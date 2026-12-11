@@ -1,0 +1,45 @@
+{
+  "name": "league-akari-native-win32",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal Windows native bindings for League Akari",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "types": "lib/input/index.ts",
+  "main": "lib/input/index.ts",
+  "files": [
+    "addons/*.node",
+    "lib/**/*",
+    "src/input/**/*",
+    "binding.gyp",
+    "scripts/**/*"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/input/index.ts",
+      "require": "./lib/input/index.ts",
+      "default": "./lib/input/index.ts"
+    },
+    "./input": {
+      "types": "./lib/input/index.ts",
+      "require": "./lib/input/index.ts",
+      "default": "./lib/input/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.js"
+  },
+  "keywords": [],
+  "author": {
+    "name": "Hanxven",
+    "email": "hanxven@gmail.com"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "node-addon-api": "^8.9.2"
+  }
+}

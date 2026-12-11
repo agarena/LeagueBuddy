@@ -1,0 +1,316 @@
+'use strict'
+
+const axios = require('axios')
+const connection = require('../lcu/connection')
+const { lcuRequest } = require('../lcu/api')
+const {
+  MatchHistoryQueryHttpApi,
+  BUILTIN_SGP_LEAGUE_SERVERS_CONFIG,
+  getSgpServerId
+} = require('../vendor/akari/sgp')
+const {
+  analyzeGames,
+  toBasicInfo,
+  toParticipants,
+  toTeams,
+  isAbort,
+  isMatchedGame,
+  isPveGame,
+  isQueue,
+  isRemake,
+  isWin
+} = require('../vendor/akari/analysis')
+const cache = require('./cache')
+const { buildTeammateStats } = require('./relationship')
+const { aggregateTimeGrid, recommendTimeSlot } = require('./time-buckets')
+
+const ALLOWED_COUNTS = [300, 500, 750, 1000]
+const MODE_LABELS = {
+  all: '全部',
+  classic: '经典',
+  ranked: '排位',
+  normal: '匹配',
+  aram: '大乱斗',
+  cherry: '斗魂竞技场',
+  urf: '无限火力',
+  oneforall: '克隆',
+  ultbook: '终极魔典'
+}
+const RANKED_QUEUES = new Set([420, 440])
+
+function fail(code, message) {
+  throw Object.assign(new Error(message), { code })
+}
+
+function normalizeMode(mode) {
+  const value = String(mode || 'all').toLowerCase()
+  const normalized = value === 'arena' ? 'cherry' : value
+  if (!Object.hasOwn(MODE_LABELS, normalized)) fail('BAD_MODE', `不支持的模式 ${mode}`)
+  return normalized
+}
+
+function normalizeOptions(options = {}) {
+  const count = Number(options.count == null ? 300 : options.count)
+  if (!ALLOWED_COUNTS.includes(count)) {
+    fail('BAD_COUNT', `count 仅支持 ${ALLOWED_COUNTS.join('/')}`)
+  }
+  const mode = normalizeMode(options.mode)
+  const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
+  if (queue != null && (!Number.isInteger(queue) || queue < 0)) {
+    fail('BAD_QUEUE', 'queue 必须是非负整数')
+  }
+  const minimumSample = Number(options.minimumSample == null ? 5 : options.minimumSample)
+  if (!Number.isInteger(minimumSample) || minimumSample < 1) {
+    fail('BAD_MINIMUM_SAMPLE', 'minimumSample 必须是正整数')
+  }
+  return {
+    mode,
+    count,
+    queue,
+    minimumSample,
+    force: !!options.force,
+    cacheDir: options.cacheDir,
+    ttlMs: options.ttlMs,
+    serverId: options.serverId ? String(options.serverId).toUpperCase() : null
+  }
+}
+
+function toWrappedGame(raw) {
+  const json = raw && raw.json
+  const gameId = Number(json && json.gameId)
+  if (!json || !Number.isFinite(gameId)) return null
+  return { gameId, source: 'sgp', data: raw }
+}
+
+function makeScope(summary) {
+  const basicInfo = toBasicInfo(summary)
+  const participants = toParticipants(summary, basicInfo)
+  const teams = toTeams(summary, basicInfo, participants)
+  return { summary, basicInfo, participants, teams }
+}
+
+function modeMatches(mode, scope) {
+  if (mode === 'all') return true
+  if (mode === 'classic') return scope.basicInfo.gameMode === 'CLASSIC'
+  if (mode === 'ranked') {
+    return scope.basicInfo.gameMode === 'CLASSIC' && RANKED_QUEUES.has(scope.basicInfo.queueId)
+  }
+  if (mode === 'normal') return scope.basicInfo.gameMode === 'CLASSIC' && scope.basicInfo.queueId === 430
+  const gameModes = {
+    aram: 'ARAM',
+    cherry: 'CHERRY',
+    urf: 'URF',
+    oneforall: 'ONEFORALL',
+    ultbook: 'ULTBOOK'
+  }
+  return scope.basicInfo.gameMode === gameModes[mode]
+}
+
+function filterGames(rawGames, { mode = 'all', queue = null, puuid } = {}) {
+  const normalizedMode = normalizeMode(mode)
+  const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, missingSelf: 0, queue: 0, mode: 0 }
+  const games = []
+  for (const raw of rawGames || []) {
+    const summary = toWrappedGame(raw)
+    if (!summary) {
+      excluded.missingSelf += 1
+      continue
+    }
+    let scope
+    try {
+      scope = makeScope(summary)
+    } catch {
+      excluded.missingSelf += 1
+      continue
+    }
+    const self = scope.participants.find((participant) => participant.puuid === puuid)
+    if (!self) {
+      excluded.missingSelf += 1
+      continue
+    }
+    if (isPveGame()(scope)) {
+      excluded.pve += 1
+      continue
+    }
+    if (!isMatchedGame()(scope)) {
+      excluded.nonMatched += 1
+      continue
+    }
+    if (isRemake()({ participant: self })) {
+      excluded.remake += 1
+      continue
+    }
+    if (isAbort()({ participant: self })) {
+      excluded.abort += 1
+      continue
+    }
+    if (queue != null && !isQueue(queue)(scope)) {
+      excluded.queue += 1
+      continue
+    }
+    if (!modeMatches(normalizedMode, scope)) {
+      excluded.mode += 1
+      continue
+    }
+    games.push(summary)
+  }
+  return { games, excluded }
+}
+
+function summarizeGames(games, puuid) {
+  const analysis = analyzeGames(
+    games.map((summary) => ({ gameId: summary.gameId, summary })),
+    puuid
+  )
+  if (!analysis) return { games: 0, wins: 0, losses: 0, winRate: 0 }
+  const { count, wins, losses, winRate } = analysis.winLoss.all
+  return { games: count, wins, losses, winRate }
+}
+
+function buildModeBreakdown(games, puuid) {
+  const byMode = new Map()
+  for (const summary of games) {
+    const scope = makeScope(summary)
+    const self = scope.participants.find((participant) => participant.puuid === puuid)
+    if (!self) continue
+    const mode = scope.basicInfo.gameMode
+    const row = byMode.get(mode) || { mode, label: MODE_LABELS[mode.toLowerCase()] || mode, games: 0, wins: 0, losses: 0, winRate: 0 }
+    row.games += 1
+    if (isWin()({ participant: self })) row.wins += 1
+    else row.losses += 1
+    row.winRate = row.wins / row.games
+    byMode.set(mode, row)
+  }
+  return [...byMode.values()].sort((a, b) => b.games - a.games || a.mode.localeCompare(b.mode))
+}
+
+function buildTimeRecords(games, puuid) {
+  return games.map((summary) => {
+    const scope = makeScope(summary)
+    const self = scope.participants.find((participant) => participant.puuid === puuid)
+    return { gameCreation: scope.basicInfo.gameCreation, win: isWin()({ participant: self }) }
+  })
+}
+
+async function fetchMatchSummaries({ puuid, serverId, count, http }) {
+  const api = new MatchHistoryQueryHttpApi(http)
+  const games = []
+  const seen = new Set()
+  let startIndex = 0
+  const maxPages = 20
+  for (let pageNumber = 0; pageNumber < maxPages && games.length < count; pageNumber += 1) {
+    const response = await api.getMatchHistorySummaryByPlayerPuuid(puuid, {
+      startIndex,
+      count,
+      __sgpServerId: serverId
+    })
+    const page = response && response.data && Array.isArray(response.data.games) ? response.data.games : null
+    if (!page) fail('SGP_BAD_RESPONSE', 'SGP SUMMARY 响应缺少 games 数组')
+    if (!page.length) break
+    for (const raw of page) {
+      const summary = toWrappedGame(raw)
+      if (!summary || seen.has(summary.gameId)) continue
+      seen.add(summary.gameId)
+      games.push(summary)
+      if (games.length >= count) break
+    }
+    startIndex += page.length
+  }
+  return games
+}
+
+function resolveServer(conn, explicitServerId) {
+  const serverId = explicitServerId || conn.sgpServerId || getSgpServerId(conn.region, conn.rsoPlatformId)
+  const config = serverId && BUILTIN_SGP_LEAGUE_SERVERS_CONFIG.servers[serverId]
+  if (!serverId || !config || !config.matchHistory) {
+    fail('SGP_SERVER_UNSUPPORTED', `无法确定受支持的 SGP 服务器${serverId ? `：${serverId}` : ''}`)
+  }
+  return { serverId, config }
+}
+
+async function loadMatchStats(options = {}, dependencies = {}) {
+  const opts = normalizeOptions(options)
+  const getConnection = dependencies.getConnection || connection.discover
+  const diagnose = dependencies.diagnose || connection.diagnose
+  const request = dependencies.request || lcuRequest
+  const createHttpClient = dependencies.createHttpClient || ((config) => axios.create(config))
+  const now = dependencies.now || Date.now
+  const conn = await getConnection({ force: false })
+  if (!conn) {
+    const diagnostic = diagnose()
+    const error = new Error(diagnostic.reason || '未检测到客户端')
+    error.code = diagnostic.needsElevation ? 'NEEDS_ELEVATION' : 'NO_CLIENT'
+    error.diagnose = diagnostic
+    throw error
+  }
+  const puuid = (conn.summoner && conn.summoner.puuid) || conn.puuid
+  if (!puuid) fail('NO_PUUID', '连接信息中缺少 puuid')
+  const { serverId, config } = resolveServer(conn, opts.serverId)
+  const cacheOptions = {
+    cacheDir: opts.cacheDir,
+    puuid,
+    serverId,
+    count: opts.count,
+    now: now(),
+    ttlMs: opts.ttlMs
+  }
+  const cached = opts.force ? null : cache.readCache(cacheOptions)
+  let fetched
+  let rawGames
+  if (cached) {
+    fetched = cached.games.map(toWrappedGame).filter(Boolean)
+    rawGames = cached.games
+  } else {
+    const tokenResponse = await request(conn, '/entitlements/v1/token', { timeout: 8000 })
+    const token = tokenResponse && tokenResponse.status === 200 && tokenResponse.json &&
+      (tokenResponse.json.accessToken || tokenResponse.json.token)
+    if (!token) fail('SGP_TOKEN_UNAVAILABLE', '无法从 LCU 获取 entitlements token')
+    const http = createHttpClient({
+      baseURL: config.matchHistory,
+      headers: { Authorization: `Bearer ${token}` },
+      timeout: 20000,
+      proxy: false
+    })
+    fetched = await fetchMatchSummaries({ puuid, serverId, count: opts.count, http })
+    rawGames = fetched.map((summary) => summary.data)
+    cache.writeCache({ ...cacheOptions, games: rawGames, fetchedAt: now() })
+  }
+
+  const filtered = filterGames(rawGames, { mode: opts.mode, queue: opts.queue, puuid })
+  const summary = {
+    requestedCount: opts.count,
+    fetchedCount: fetched.length,
+    filteredCount: filtered.games.length,
+    ...summarizeGames(filtered.games, puuid),
+    excluded: filtered.excluded
+  }
+  const timeGrid = aggregateTimeGrid(buildTimeRecords(filtered.games, puuid))
+  return {
+    source: 'sgp',
+    cached: !!cached,
+    generatedAt: new Date(now()).toISOString(),
+    puuid,
+    serverId,
+    mode: opts.mode,
+    queue: opts.queue,
+    minimumSample: opts.minimumSample,
+    summary,
+    modes: buildModeBreakdown(filtered.games, puuid),
+    timeGrid,
+    recommendation: recommendTimeSlot(timeGrid, opts.minimumSample),
+    teammates: buildTeammateStats(filtered.games, puuid, { minimumSample: opts.minimumSample })
+  }
+}
+
+module.exports = {
+  ALLOWED_COUNTS,
+  MODE_LABELS,
+  configure: cache.configure,
+  normalizeMode,
+  normalizeOptions,
+  filterGames,
+  summarizeGames,
+  buildModeBreakdown,
+  fetchMatchSummaries,
+  loadMatchStats
+}

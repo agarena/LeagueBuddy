@@ -1,0 +1,530 @@
+'use strict'
+const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron')
+const path = require('node:path')
+
+const core = require('../core')
+const connection = core.connection
+const catalog = core.catalog
+const store = require('../core/lcu/store')
+
+const DEV_URL = process.env.VITE_DEV_URL || ''
+const isDev = !!DEV_URL
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'lcu',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, bypassCSP: true },
+  },
+])
+
+let win = null
+let chatService = null
+let voiceService = null
+let signalWatcher = null
+let blueEssenceService = null
+let nativeInputService = null
+
+async function getCollectionCached(_conn, { force = false } = {}) {
+  return core.getCollection({ force })
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1360,
+    height: 880,
+    minWidth: 1100,
+    minHeight: 680,
+    backgroundColor: '#0a0e14',
+    frame: false,
+    show: false,
+    autoHideMenuBar: true,
+    title: 'LOL GO',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
+  })
+
+  win.once('ready-to-show', () => {
+    win.maximize()
+    win.show()
+  })
+
+  if (isDev) {
+    win.loadURL(DEV_URL)
+  } else {
+    const idxPath = path.join(__dirname, '..', 'dist', 'index.html')
+    const { pathToFileURL } = require('node:url')
+    const u = new URL(pathToFileURL(idxPath).href)
+    u.searchParams.set('_v', String(Date.now()))
+    win.loadURL(u.href)
+  }
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  win.on('closed', () => {
+    win = null
+  })
+
+}
+
+function handle(channel, fn) {
+  ipcMain.handle(channel, async (_evt, ...args) => {
+    try {
+      const data = await fn(...args)
+      return { ok: true, data }
+    } catch (e) {
+      return {
+        ok: false,
+        error: (e && e.message) || String(e),
+        code: (e && e.code) || 'ERROR',
+        status: (e && e.status) || 0,
+      }
+    }
+  })
+}
+
+function registerIpc() {
+  const { registerMatchStatsIpc } = require('./match-stats-ipc')
+  registerMatchStatsIpc(handle)
+  const { createElectronChatService, registerChatIpc } = require('./chat-service')
+  const { createNativeInputService } = require('./native-input-service')
+  const { createVoiceService, registerVoiceIpc } = require('./voice-service')
+  const { createSignalWatcher, registerSignalIpc } = require('./signal-watcher')
+  const { createBlueEssenceService, registerBlueEssenceIpc } = require('./blueessence-service')
+  nativeInputService = createNativeInputService()
+  chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
+  signalWatcher = createSignalWatcher({ userDataDir: app.getPath('userData'), nativeInputService, chatService })
+  voiceService = createVoiceService({
+    userDataDir: app.getPath('userData'), nativeInputService, chatService,
+
+    modelDir: path.join(app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath(), 'resources', 'models', 'asr-zh'),
+  })
+  registerChatIpc(handle, { presets: chatService.presets, service: chatService })
+  registerVoiceIpc(handle, voiceService)
+  registerSignalIpc(handle, signalWatcher)
+  blueEssenceService = createBlueEssenceService({
+    onProgress: (progress) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('be:purchase:progress', progress)
+    },
+  })
+  registerBlueEssenceIpc(handle, blueEssenceService)
+  signalWatcher.setListener((status) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('signal:status', status)
+  })
+  voiceService.setListener((status) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
+  })
+  voiceService.setKeyHandler((event) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:key', event)
+  })
+
+  handle('app:info', async () => ({
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    userData: app.getPath('userData'),
+    dev: isDev,
+  }))
+
+  async function allSkinIds() {
+    const col = await core.getCollection()
+    const out = []
+    for (const ch of col.champions || []) {
+      for (const sk of ch.skins || []) if (!sk.isBase) out.push(sk.id)
+    }
+    return out
+  }
+
+  handle('lcu:status', async (force) => {
+    const conn = await connection.discover({ force: !!force })
+    if (!conn) {
+
+      const diag = connection.diagnose()
+      return {
+        connected: false,
+        reason: diag.reason,
+        needsElevation: diag.needsElevation,
+        clientRunning: diag.clientRunning,
+        lockfile: diag.lockfile,
+      }
+    }
+    const s = conn.summoner || {}
+    return {
+      connected: true,
+      port: conn.port,
+      source: conn.source,
+      summoner: {
+        summonerId: s.summonerId,
+        puuid: s.puuid,
+        gameName: s.gameName || s.displayName || '',
+        tagLine: s.tagLine || '',
+        level: s.summonerLevel,
+        profileIconId: s.profileIconId,
+      },
+    }
+  })
+
+  handle('usage:load', async (force) => {
+    return core.getUsage({ force: !!force })
+  })
+
+  handle('app:relaunchElevated', async () => {
+    if (core.connection.isElevated()) {
+      return {
+        ok: false,
+        error:
+          '当前已经是管理员权限，重启不会改变结果。请按提示重启游戏客户端后再点右上角刷新。',
+      }
+    }
+
+    const { execFile } = require('node:child_process')
+    const fsx = require('node:fs')
+    const exe = process.execPath
+
+    const appPath = app.getAppPath()
+    let workdir = appPath
+    try {
+      if (!fsx.statSync(appPath).isDirectory()) workdir = path.dirname(appPath)
+    } catch {
+      workdir = path.dirname(appPath)
+    }
+
+    const launch = app.isPackaged
+      ? `Start-Process -FilePath "${exe}" -WorkingDirectory "${workdir}" -Verb RunAs -PassThru`
+      : `Start-Process -FilePath "${exe}" -ArgumentList '"${appPath}"' -WorkingDirectory "${workdir}" -Verb RunAs -PassThru`
+    const cmd = `$ErrorActionPreference='Stop'; $p = ${launch}; if ($p) { $p.Id }`
+    const logPath = path.join(app.getPath('userData'), 'relaunch.log')
+
+    return new Promise((resolve) => {
+      try {
+        fsx.appendFileSync(logPath, `\n[${new Date().toISOString()}] ${cmd}\n`)
+      } catch {
+        /* ignore */
+      }
+      execFile(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cmd],
+        { windowsHide: true, timeout: 120000 },
+        (err, out, errOut) => {
+          try {
+            fsx.appendFileSync(
+              logPath,
+              `  err=${(err && err.message) || 'none'} stderr=${(errOut || '').trim()} out=${(out || '').trim()}\n`
+            )
+          } catch {
+            /* ignore */
+          }
+          if (err) {
+            resolve({ ok: false, error: (errOut || '').trim() || err.message || '提权重启失败' })
+            return
+          }
+          resolve({ ok: true })
+
+          setTimeout(() => app.exit(0), 50)
+        }
+      )
+    })
+  })
+
+  handle('lcu:collection', async (force) => {
+    const conn = await connection.discover({ force: !!force })
+    if (!conn) throw Object.assign(new Error('客户端未连接'), { code: 'NO_CLIENT' })
+    return getCollectionCached(conn, { force: !!force })
+  })
+
+  handle('catalog:load', async (force) => {
+    const conn = await connection.discover()
+    const data = await catalog.load(conn, { force: !!force })
+    return {
+      source: data.source,
+      skinCount: data.skinCount,
+      championCount: data.championCount,
+      fetchedAt: data.fetchedAt,
+    }
+  })
+
+  handle('catalog:clear', async () => {
+    catalog.clear()
+    return true
+  })
+
+  handle('store:probe', async () => {
+    const conn = await connection.discover()
+    if (!conn) throw Object.assign(new Error('客户端未连接'), { code: 'NO_CLIENT' })
+    return store.probe(conn)
+  })
+
+  handle('store:prices', async (skinIds) => {
+    const conn = await connection.discover()
+    if (!conn) throw Object.assign(new Error('客户端未连接'), { code: 'NO_CLIENT' })
+    const [prices, sales] = await Promise.all([
+      store.fetchPrices(conn, { skinIds: skinIds || null }),
+      store.fetchSales(conn),
+    ])
+
+    const saleMap = new Map(sales.map((s) => [s.skinId, s]))
+    for (const [id, p] of Object.entries(prices)) {
+      const s = saleMap.get(Number(id))
+      if (s && s.saleRp && p.rp && s.saleRp < p.rp) {
+        p.originalRp = p.rp
+        p.rp = s.saleRp
+        p.discountPct = Math.round((1 - p.rp / p.originalRp) * 100)
+        p.onSale = true
+        p.saleEnd = s.endDate
+      }
+    }
+    return { prices, sales, fetchedAt: Date.now() }
+  })
+
+  handle('store:items', async (opts) => core.getStoreItems(opts || {}))
+  handle('store:mythic', async (opts) => core.getMythicShop(opts || {}))
+  handle('stats:champions', async (opts) => core.getChampionStats(opts || {}))
+  handle('activities:list', async (force) => core.getActivities({ force: !!force }))
+
+  handle('poro:status', async (force) => core.getPoroStatus({ force: !!force }))
+  handle('poro:action', async (payload) => {
+    const p = payload || {}
+    return core.poroAction(p.type, { dry: !!p.dry, goodsIds: p.goodsIds })
+  })
+  handle('poro:config', async (payload) => {
+    const p = payload || {}
+    return core.poroConfig({ op: p.op || 'get', items: p.items })
+  })
+  handle('video:map', async () => {
+    const m = core.videoMap.getMap()
+    return { generatedAt: m.generatedAt, sourceMid: m.sourceMid, count: m.count, items: m.items }
+  })
+  handle('video:refresh', async () => core.videoMap.refresh(true))
+  handle('app:checkUpdate', async (force) => core.appUpdate.check(!!force))
+  handle('plans:share', async (id) => {
+    const all = await allSkinIds()
+    return core.plans.sharePlan(id, all)
+  })
+  handle('plans:import', async (payload) => {
+    const all = await allSkinIds()
+    return core.plans.importPlan((payload && payload.code) || '', (payload && payload.name) || '', all)
+  })
+
+  handle('plans:list', async () => ({ plans: await core.listPlans() }))
+  handle('plans:save', async (payload) => core.savePlan(payload || {}))
+  handle('plans:delete', async (id) => core.deletePlan(id))
+
+  handle('app:copyText', async (text) => {
+    try {
+      const { clipboard } = require('electron')
+      clipboard.writeText(String(text || ''))
+      return { ok: true }
+    } catch (e) {
+      return { ok: false, error: e.message }
+    }
+  })
+
+  handle('app:openExternal', async (url) => {
+    if (typeof url === 'string' && /^https?:/i.test(url)) {
+      await shell.openExternal(url)
+      return { ok: true }
+    }
+    return { ok: false, error: '只允许 http/https' }
+  })
+
+  handle('win:minimize', async () => (win ? win.minimize() : null))
+  handle('win:toggleMaximize', async () => {
+    if (!win) return null
+    if (win.isMaximized()) win.unmaximize()
+    else win.maximize()
+    return win.isMaximized()
+  })
+  handle('win:close', async () => (win ? win.close() : null))
+
+  handle('analyze', async (payload) => {
+    const conn = await connection.discover()
+    if (!conn) throw Object.assign(new Error('客户端未连接'), { code: 'NO_CLIENT' })
+    const text = (payload && payload.text) || ''
+    const prices = (payload && payload.prices) || {}
+    const [usg, result] = await Promise.all([
+      core.getUsage().catch(() => null),
+      core.analyze(text, {
+        prices,
+        withPrices: !prices || !Object.keys(prices).length,
+        withUsage: false,
+        refresh: !!(payload && payload.refresh),
+      }),
+    ])
+    return {
+      ...result,
+      stats: (await core.getCollection()).stats,
+      summoner: (await core.getCollection()).summoner,
+      usage: usg ? { ...usg, byChampion: undefined } : null,
+    }
+  })
+
+  handle('skin:parse', async (payload) => {
+    const col = await core.getCollection()
+    const cat = await catalog.load(null)
+    const text = (payload && payload.text) || ''
+    const r = core.analyzer.analyze(text, col, cat, {})
+    const all = []
+    const seen = new Set()
+    for (const k of ['S', 'A', 'B', 'C', 'D', 'skip']) {
+      for (const it of r.groups[k] || []) {
+        if (seen.has(it.skinId)) continue
+        seen.add(it.skinId)
+        all.push(it)
+      }
+    }
+
+    const extra = core.analyzer.extractSkinNames(text, cat)
+    for (const sk of extra) {
+      if (seen.has(sk.id)) continue
+      seen.add(sk.id)
+      const champ = col.champions.find((c) => c.id === sk.championId)
+      all.push({
+        skinId: sk.id,
+        skinName: sk.name,
+        championId: sk.championId,
+        championName: (champ && champ.name) || sk.championName || '',
+        rarity: sk.rarity,
+        rarityLabel: sk.rarityLabel,
+        tilePath: sk.tilePath,
+      })
+    }
+    const { extractDeadline } = require('../core/dateextract')
+    return { items: all, summary: { ...r.summary, matched: all.length }, expiresAt: extractDeadline(text) }
+  })
+
+}
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock()
+
+if (!gotSingleInstanceLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (!win) return
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+  })
+
+  if (app.isPackaged) {
+    const portableDir = path.join(path.dirname(app.getPath('exe')), 'userdata')
+    try {
+      require('node:fs').mkdirSync(portableDir, { recursive: true })
+      app.setPath('userData', portableDir)
+    } catch (e) {
+
+      console.warn('[portable] 无法创建 userdata，使用默认路径:', e.message)
+    }
+  }
+
+  app.whenReady().then(() => {
+
+    core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
+    core.plansConfigure(path.join(app.getPath('userData')))
+    core.poroConfigure(path.join(app.getPath('userData')))
+    core.videoMap.configure({
+      bundledFile: path.join(app.getAppPath(), 'data', 'bili-map.json'),
+      userDataDir: app.getPath('userData'),
+    })
+    core.appUpdate.configure({
+      userDataDir: app.getPath('userData'),
+      currentVersion: app.getVersion(),
+    })
+
+    setTimeout(() => {
+      core.videoMap
+        .refresh(false)
+        .then((r) => r && r.updated && console.log('[video] 映射已更新', r.count, '条'))
+        .catch(() => {})
+    }, 6000)
+
+    const releaseDb = require('../core/release')
+    releaseDb
+      .fillMissingFromBili({ limit: 20 })
+      .then((r) => r && r.filled && console.log('[release] B 站补全', r.filled, '条'))
+      .catch(() => {})
+
+    const prestige = require('../core/prestige')
+    prestige
+      .ensureFresh()
+      .then((r) => r && r.ok && !r.skipped && console.log('[prestige] 已更新', r.count, '条'))
+      .catch(() => {})
+
+    protocol.handle('lcu', async (request) => {
+      try {
+        const u = new URL(request.url)
+        const apiPath = '/' + u.hostname + decodeURIComponent(u.pathname)
+        const conn = await connection.discover()
+        if (!conn) return new Response('no client', { status: 503 })
+        const { lcuBinary } = require('../core/lcu/api')
+        const r = await lcuBinary(conn, apiPath)
+        if (!r.status || !r.buffer) return new Response('not found', { status: 404 })
+        return new Response(r.buffer, {
+          status: 200,
+          headers: {
+            'content-type': r.contentType,
+            'cache-control': 'public, max-age=86400',
+          },
+        })
+      } catch {
+        return new Response('error', { status: 500 })
+      }
+    })
+
+    registerIpc()
+    createWindow()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
+
+app.on('before-quit', async (event) => {
+  if (!chatService && !voiceService && !signalWatcher && !blueEssenceService) return
+  event.preventDefault()
+  let stopFailed = false
+  for (const [name, service] of [
+    ['signalWatcher', signalWatcher],
+    ['voiceService', voiceService],
+    ['chatService', chatService],
+    ['blueEssenceService', blueEssenceService],
+  ]) {
+    try {
+      await service?.stop()
+    } catch (error) {
+      stopFailed = true
+      console.error(`[shutdown] ${name} stop failed`, error)
+    }
+  }
+  signalWatcher = null
+  voiceService = null
+  chatService = null
+  blueEssenceService = null
+  if (!stopFailed) {
+    try {
+      nativeInputService?.forceStop()
+    } catch (error) {
+      console.error('[shutdown] nativeInputService forceStop failed', error)
+    }
+  }
+  app.quit()
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})
+
+process.on('uncaughtException', (e) => {
+  console.error('[uncaught]', e)
+})
+process.on('unhandledRejection', (e) => {
+  console.error('[unhandled]', e)
+})

@@ -1,0 +1,89 @@
+import { execFileSync, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const ROOT = process.cwd()
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+const productName = pkg.build.productName
+const version = pkg.version
+const unpacked = path.join(ROOT, 'release', 'win-unpacked')
+const launcherSrc = path.join(ROOT, 'tools', 'launcher')
+const stageRoot = path.join(ROOT, 'release', 'portable')
+const stage = path.join(stageRoot, productName)
+const appDir = path.join(stage, '程序文件')
+const zipPath = path.join(ROOT, 'release', `LOL-GO-${version}-x64.zip`)
+
+function fail(message) {
+  console.error('[pack] ' + message)
+  process.exit(1)
+}
+
+if (!fs.existsSync(unpacked)) fail('找不到 release/win-unpacked，先运行 electron-builder --win --dir')
+
+console.log('[pack] 清理旧目录')
+fs.rmSync(stageRoot, { recursive: true, force: true })
+fs.mkdirSync(appDir, { recursive: true })
+
+console.log('[pack] 搬运 Electron 运行时 → 程序文件/')
+for (const name of fs.readdirSync(unpacked)) {
+  const from = path.join(unpacked, name)
+  const to = path.join(appDir, name)
+  try {
+    fs.renameSync(from, to)
+  } catch {
+
+    console.log(`[pack] rename 被占用，改用 robocopy 复制：${name}`)
+    const r = spawnSync('robocopy', [from, to, '/E', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], { stdio: 'inherit' })
+    if (r.status == null || r.status > 7) {
+      console.log('[pack] robocopy 失败，改用 cpSync 复制')
+      fs.cpSync(from, to, { recursive: true })
+    }
+  }
+}
+
+const innerReadme = path.join(appDir, '使用说明.txt')
+if (fs.existsSync(innerReadme)) fs.rmSync(innerReadme, { force: true })
+fs.copyFileSync(path.join(ROOT, 'docs', '使用说明.txt'), path.join(stage, '使用说明.txt'))
+
+console.log('[pack] 编译启动器')
+const cscCandidates = [
+  'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe',
+  'C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe',
+]
+const csc = cscCandidates.find((p) => fs.existsSync(p))
+if (!csc) fail('找不到 csc.exe（.NET Framework 4），无法编译启动器')
+
+const icon = path.join(ROOT, 'build', 'icon.ico')
+const cscArgs = [
+  '/nologo',
+  '/target:winexe',
+  '/platform:anycpu',
+  '/codepage:65001',
+  '/r:System.Windows.Forms.dll',
+]
+if (fs.existsSync(icon)) cscArgs.push('/win32icon:' + icon)
+cscArgs.push(
+  '/win32manifest:' + path.join(launcherSrc, 'launcher.manifest'),
+  '/out:' + path.join(stage, `${productName}.exe`),
+  path.join(launcherSrc, 'Launcher.cs')
+)
+execFileSync(csc, cscArgs, { stdio: 'inherit' })
+
+console.log('[pack] 生成 zip → ' + path.relative(ROOT, zipPath))
+if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })
+const zipScript = [
+  'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+  '[System.IO.Compression.ZipFile]::CreateFromDirectory($env:PACK_SRC, $env:PACK_ZIP, [System.IO.Compression.CompressionLevel]::Optimal, $true)',
+].join('; ')
+const zipResult = spawnSync(
+  'powershell.exe',
+  ['-NoProfile', '-NonInteractive', '-Command', zipScript],
+  {
+    env: { ...process.env, PACK_SRC: stage, PACK_ZIP: zipPath },
+    stdio: 'inherit',
+  }
+)
+if (zipResult.status !== 0) fail('zip 生成失败')
+
+const size = fs.statSync(zipPath).size
+console.log(`[pack] 完成：${path.relative(ROOT, stage)} → ${path.relative(ROOT, zipPath)} (${(size / 1048576).toFixed(1)} MB)`)

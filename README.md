@@ -1,0 +1,86 @@
+# LOL GO
+
+Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方案，以及执行明确确认的福利和聊天操作。
+
+项目与 Riot Games、腾讯无关。LCU 不是公开接口，客户端更新后可能失效，使用风险请自行判断。
+
+## 下载
+
+从 [GitHub Releases](https://github.com/agarena/lol-skin-planner/releases/latest) 下载 `LOL-GO-<版本>-x64.zip`。
+
+- Windows 10 / 11 x64
+- 已启动并登录英雄联盟国服客户端
+- 便携版不需要 Node.js 或 Python
+
+解压后运行 `LOL GO.exe`。程序需要管理员权限读取客户端连接信息。未购买代码签名证书，Windows SmartScreen 可能提示未知发布者。
+
+更新时关闭程序，解压新版本覆盖原目录，保留 `程序文件\userdata\`。卸载时删除整个文件夹。
+
+## 功能
+
+- 藏品总览、皮肤筛选与推荐值明细
+- 活动皮肤识别、方案保存与分享口令
+- 蓝色精粹商品预览、分批购买和价格复核
+- 活动、魄罗福利、战绩、语音与聊天辅助
+- 数据默认保存在本机；语音默认识别在本机完成
+
+藏品和皮肤数据通过 LCU 只读获取。魄罗领取/兑换、聊天发送及蓝色精粹购买会执行对应操作；程序不修改客户端文件、不代付。
+
+## 从源码运行
+
+需要 Windows x64、Node.js 22、Python 3、Visual Studio 2022 C++ Build Tools 和 .NET Framework 4。
+
+```powershell
+npm ci
+npm run setup:models
+npm run dev
+```
+
+开发环境需要管理员权限。不连接客户端时，可访问 `http://127.0.0.1:5199/?mock=1` 查看合成演示数据。
+
+## 构建
+
+```powershell
+npm ci
+npm run setup:models
+npm test
+npm run pack
+```
+
+产物位于 `release/LOL-GO-<版本>-x64.zip`。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
+
+语音模型首次运行 `setup:models` 时从上游下载，并按 `resources/models/asr-zh/MODEL.json` 校验 SHA256；模型不纳入 Git 仓库。
+
+## 命令行
+
+```powershell
+node cli/lol.js status --json
+node cli/lol.js collection --json
+node cli/lol.js analyze --text "星之守护者 阿狸" --json
+node cli/lol.js skin 103014 --json
+node cli/lol.js plans --json
+```
+
+CLI 需要 Node.js 18+ 和已登录的客户端，权限不足时会请求提权重试。
+
+## 目录
+
+```text
+src/         React 界面
+electron/    Electron 主进程、IPC 与系统集成
+core/        数据访问、分析、聊天、语音和购买逻辑
+cli/         命令行入口
+data/        随产品分发的静态数据
+demo/        官网合成演示数据
+site/        官网源码
+resources/   本地语音模型与许可证
+vendor/      League Akari 精选源码及原生输入模块
+tools/       构建、模型准备和启动工具
+tests/       自动化测试
+build/       应用图标
+skills/      Agent Skill
+```
+
+## 许可
+
+项目代码采用 [MIT](LICENSE)。第三方源码、模型、图标与数据分别遵循其原始许可，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) 和 [LICENSE](LICENSE) 中的数据来源声明。

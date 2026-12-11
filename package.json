@@ -1,0 +1,104 @@
+{
+  "name": "lol-go",
+  "private": true,
+  "version": "0.2.0",
+  "description": "英雄联盟藏品分析与一键代办工具",
+  "author": "YG",
+  "main": "electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "npm run build:native && npm run build:vendor && node --test tests/*.test.js",
+    "setup:models": "node tools/setup-models.mjs",
+    "build:vendor": "node tools/build-vendor.mjs",
+    "build:native": "cross-env PYTHONUTF8=1 node vendor/league-akari/native/win32-x64/scripts/build.js",
+    "predev": "npm run build:native && npm run build:vendor",
+    "prestart": "npm run build:native && npm run build:vendor",
+    "prepack": "npm run build:native && npm run build:vendor",
+    "dev": "concurrently -k -n vite,app -c cyan,magenta \"vite\" \"wait-on tcp:127.0.0.1:5199 && cross-env VITE_DEV_URL=http://127.0.0.1:5199 node tools/start-electron.js .\"",
+    "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.mjs",
+    "start": "node tools/start-electron.js .",
+    "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs"
+  },
+  "dependencies": {
+    "axios": "^1.22.0",
+    "chart.js": "4.4.7",
+    "react-chartjs-2": "5.3.0",
+    "sherpa-onnx-node": "2.0.4",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "chartjs-chart-matrix": "2.0.1",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2",
+    "node-addon-api": "^8.9.2",
+    "node-gyp": "^11.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.11",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.yg.lolgo",
+    "productName": "LOL GO",
+    "asarUnpack": [
+      "**/*.node",
+      "**/*.dll",
+      "electron/voice-worker.js",
+      "electron/voice-protocol.js",
+      "node_modules/sherpa-onnx-node/**",
+      "node_modules/sherpa-onnx-win-x64/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "core/**/*",
+      "data/**/*",
+      "package.json",
+      "!**/*.map",
+      "!**/node_modules/**/{test,__tests__,tests,powered-test,example,examples}/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/models/asr-zh",
+        "to": "models/asr-zh"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "docs/使用说明.txt",
+        "to": "使用说明.txt"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "requestedExecutionLevel": "requireAdministrator",
+      "artifactName": "LOL-GO-${version}-${arch}.${ext}"
+    }
+  },
+  "keywords": [],
+  "license": "MIT"
+}

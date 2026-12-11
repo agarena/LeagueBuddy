@@ -1,0 +1,76 @@
+'use strict'
+
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const crypto = require('node:crypto')
+
+const VERSION = 1
+const DEFAULT_TTL_MS = 10 * 60 * 1000
+let cacheDir = path.join(os.tmpdir(), 'lol-skin-planner', 'cache')
+
+function configure({ cacheDir: dir } = {}) {
+  if (dir) cacheDir = dir
+}
+
+function keyFor({ puuid, serverId, count }) {
+  return crypto.createHash('sha256').update(`${puuid}|${serverId}|${count}`).digest('hex').slice(0, 20)
+}
+
+function fileFor(options) {
+  return path.join(options.cacheDir || cacheDir, `match-stats-${keyFor(options)}.json`)
+}
+
+function sanitize(value) {
+  if (Array.isArray(value)) return value.map(sanitize)
+  if (!value || typeof value !== 'object') return value
+  const result = {}
+  for (const [key, child] of Object.entries(value)) {
+    if (/token|authorization|entitlement|secret|password/i.test(key)) continue
+    result[key] = sanitize(child)
+  }
+  return result
+}
+
+function readCache(options) {
+  try {
+    const file = fileFor(options)
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const now = options.now == null ? Date.now() : options.now
+    const ttlMs = options.ttlMs == null ? DEFAULT_TTL_MS : options.ttlMs
+    if (!data || data.version !== VERSION) return null
+    if (data.puuid !== options.puuid || data.serverId !== options.serverId || data.count !== options.count) return null
+    if (!Array.isArray(data.games)) return null
+    if (now - Number(data.fetchedAt || 0) >= ttlMs) return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+function writeCache({ games, fetchedAt, ...options }) {
+  try {
+    const file = fileFor(options)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const data = sanitize({
+      version: VERSION,
+      puuid: options.puuid,
+      serverId: options.serverId,
+      count: options.count,
+      fetchedAt: fetchedAt == null ? Date.now() : fetchedAt,
+      games
+    })
+    fs.writeFileSync(file, JSON.stringify(data), 'utf8')
+  } catch {
+    // 缓存是可选优化；写失败不应阻断战绩统计。
+  }
+}
+
+module.exports = {
+  VERSION,
+  DEFAULT_TTL_MS,
+  configure,
+  keyFor,
+  readCache,
+  writeCache
+}

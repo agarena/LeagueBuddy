@@ -1,0 +1,36 @@
+{
+  "name": "sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
+  "variant": "int8",
+  "language": "zh-en",
+  "version": "2026-06-05",
+  "license": "Apache-2.0",
+  "upstream": "https://github.com/k2-fsa/sherpa-onnx",
+  "release": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2",
+  "releaseSha256": "fa5f63d618e5a01526e275a358bb7772e403f84808a4769fba52cffd8160bf74",
+  "releaseBytes": 133895136,
+  "sourceRevision": "aa50faf0a9e45f6ea8913762151d47679ba468d7",
+  "downloadMirror": "https://www.modelscope.cn/models/yangchen1258/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05",
+  "sampleRate": 16000,
+  "files": {
+    "encoder.int8.onnx": {
+      "sha256": "908596dcc137a73b95be908ca55e88caa1b3dbbe8027c171615f4b0609c5eb1e",
+      "bytes": 155278641
+    },
+    "decoder.onnx": {
+      "sha256": "a1cbc9eac2d5e3fb6617a218c67ad6daaa7f4e0fd225f08b2c22ab0413c8c257",
+      "bytes": 11309084
+    },
+    "joiner.int8.onnx": {
+      "sha256": "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+      "bytes": 2581422
+    },
+    "tokens.txt": {
+      "sha256": "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c",
+      "bytes": 58806
+    },
+    "bpe.model": {
+      "sha256": "f87a38025a5fdd1e4e9591f6a44bb81295097ce0b80df6f4ab9f44e52c64ca5f",
+      "bytes": 119265
+    }
+  }
+}

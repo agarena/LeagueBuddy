@@ -1,0 +1,313 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const os = require('node:os')
+const vm = require('node:vm')
+const { EventEmitter } = require('node:events')
+
+const ROOT = path.resolve(__dirname, '..')
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+const notices = fs.readFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8')
+const modelDir = path.join(ROOT, 'resources', 'models', 'asr-zh')
+const modelManifest = JSON.parse(fs.readFileSync(path.join(modelDir, 'MODEL.json'), 'utf8'))
+const requiredModelFiles = ['encoder.int8.onnx', 'decoder.onnx', 'joiner.int8.onnx', 'tokens.txt', 'bpe.model']
+
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(dir, entry.name)
+    return entry.isDirectory() ? walk(file) : [file]
+  })
+}
+
+for (const lifecycle of ['prepack', 'predev', 'prestart']) {
+  test(`${lifecycle} builds native before vendor bundles`, () => {
+    assert.equal(pkg.scripts[lifecycle], 'npm run build:native && npm run build:vendor')
+  })
+}
+
+test('native build forces Python UTF-8 to avoid Windows GBK project parsing failures', () => {
+  assert.match(pkg.scripts['build:native'], /^cross-env\s+PYTHONUTF8=1\s+node\s+/)
+})
+
+test('start and dev use the Electron launcher instead of Electron Node mode', () => {
+  assert.equal(pkg.scripts.start, 'node tools/start-electron.js .')
+  assert.match(pkg.scripts.dev, /node tools\/start-electron\.js \./)
+  assert.doesNotMatch(`${pkg.scripts.start}\n${pkg.scripts.dev}`, /ELECTRON_RUN_AS_NODE/)
+})
+
+test('Electron launcher removes ELECTRON_RUN_AS_NODE before spawning', () => {
+  const launcher = path.join(ROOT, 'tools', 'start-electron.js')
+  assert.ok(fs.existsSync(launcher), 'tools/start-electron.js must exist')
+  const { launchElectron } = require(launcher)
+  const env = { ELECTRON_RUN_AS_NODE: '', VITE_DEV_URL: 'http://127.0.0.1:5199' }
+  const child = {}
+  let spawned
+  const returned = launchElectron({
+    electronPath: 'C:/fake/electron.exe',
+    args: ['.'],
+    env,
+    spawn: (...args) => { spawned = args; return child },
+  })
+  assert.equal(returned, child)
+  assert.equal(spawned[0], 'C:/fake/electron.exe')
+  assert.deepEqual(spawned[1], ['.'])
+  assert.equal(spawned[2].stdio, 'inherit')
+  assert.equal(Object.hasOwn(spawned[2].env, 'ELECTRON_RUN_AS_NODE'), false)
+  assert.equal(spawned[2].env.VITE_DEV_URL, 'http://127.0.0.1:5199')
+  assert.equal(env.ELECTRON_RUN_AS_NODE, '', 'launcher must not mutate the caller environment')
+})
+
+test('asarUnpack includes native addons, sherpa runtime, and utilityProcess worker scripts', () => {
+  assert.ok(pkg.build.asarUnpack.includes('**/*.node'))
+  assert.ok(pkg.build.asarUnpack.includes('**/*.dll'))
+  assert.ok(pkg.build.asarUnpack.includes('electron/voice-worker.js'))
+  assert.ok(pkg.build.asarUnpack.includes('electron/voice-protocol.js'))
+  assert.ok(pkg.build.asarUnpack.includes('node_modules/sherpa-onnx-node/**'))
+  assert.ok(pkg.build.asarUnpack.includes('node_modules/sherpa-onnx-win-x64/**'))
+})
+
+test('ASR models are copied to resources/models/asr-zh beside app.asar', () => {
+  assert.ok(Array.isArray(pkg.build.extraResources), 'extraResources must be configured')
+  assert.ok(
+    pkg.build.extraResources.some((entry) =>
+      entry.from === 'resources/models/asr-zh' && entry.to === 'models/asr-zh'
+    ),
+    'extraResources.to is relative to the Electron resources directory'
+  )
+})
+
+test('third-party notices and vendored Akari license are included in the package', () => {
+  assert.ok(pkg.build.files.includes('core/**/*'))
+  assert.ok(
+    pkg.build.extraFiles.some((entry) =>
+      entry.from === 'THIRD_PARTY_NOTICES.md' && entry.to === 'THIRD_PARTY_NOTICES.md'
+    )
+  )
+  assert.match(fs.readFileSync(path.join(ROOT, 'vendor', 'league-akari', 'LICENSE'), 'utf8'), /MIT License/)
+})
+
+test('third-party notices document required licenses and local Akari patches', () => {
+  assert.match(notices, /League Akari[\s\S]*?License: MIT/)
+  assert.match(notices, /sherpa-onnx-node[\s\S]*?Apache-2\.0/)
+  assert.match(notices, /Model:[\s\S]*?Apache-2\.0/)
+  assert.match(notices, /Integration-only additions\/adaptations:/)
+})
+
+const mitNotices = [
+  ['axios', /Copyright \(c\) 2014-present Matt Zabriskie & Collaborators/],
+  ['React and ReactDOM', /Copyright \(c\) Facebook, Inc\. and its affiliates\./],
+  ['react-chartjs-2', /Copyright 2020 Jeremy Ayerst/],
+  ['chartjs-chart-matrix', /Copyright \(c\) 2019-2021 Jukka Kurkela/],
+  ['Electron', /Copyright \(c\) Electron contributors[\s\S]*Copyright \(c\) 2013-2020 GitHub Inc\./],
+  ['Chart.js', /Copyright \(c\) 2014-2024 Chart\.js Contributors/],
+]
+
+for (const [name, copyrightPattern] of mitNotices) {
+  test(`third-party notices include ${name} copyright and full MIT text`, () => {
+    const section = notices.split(/^## /m).find((part) => part.startsWith(`${name}\n`))
+    assert.ok(section, `missing ${name} section`)
+    assert.match(section, /MIT License/i)
+    assert.match(section, copyrightPattern)
+    const licenseText = notices.split(/^### /m).find((part) => part.startsWith(`${name}\n`))
+    assert.ok(licenseText, `missing ${name} full license text`)
+    assert.match(licenseText, /Permission is hereby granted, free of charge/)
+    assert.match(licenseText, /The above copyright notice and this permission notice shall be\s+included/)
+    assert.match(licenseText, /THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND/)
+  })
+}
+
+test('voice model resolver follows electron-builder extraResources layout in packaged mode', () => {
+  const { resolveVoiceModelDir } = require('../electron/voice-service')
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-voice-layout-'))
+  try {
+    const resourcesPath = path.join(temp, 'resources')
+    const dirname = path.join(resourcesPath, 'app.asar', 'electron')
+    const packagedModels = path.join(resourcesPath, 'models', 'asr-zh')
+    fs.mkdirSync(packagedModels, { recursive: true })
+    const resolved = resolveVoiceModelDir({ isPackaged: true, resourcesPath, dirname })
+    assert.equal(resolved, packagedModels)
+    assert.equal(fs.existsSync(path.join(resolved, 'encoder.onnx')), false)
+    assert.equal(resolved.includes('app.asar'), false)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test('voice worker resolver uses app.asar.unpacked in packaged mode', () => {
+  const { resolveVoiceWorkerPath } = require('../electron/voice-service')
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-voice-worker-layout-'))
+  try {
+    const resourcesPath = path.join(temp, 'resources')
+    const dirname = path.join(resourcesPath, 'app.asar', 'electron')
+    const packagedWorker = path.join(resourcesPath, 'app.asar.unpacked', 'electron', 'voice-worker.js')
+    assert.equal(
+      resolveVoiceWorkerPath({ isPackaged: true, resourcesPath, dirname }),
+      packagedWorker
+    )
+    assert.equal(
+      resolveVoiceWorkerPath({ isPackaged: false, resourcesPath, dirname }),
+      path.join(dirname, 'voice-worker.js')
+    )
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test('voice service uses development model path unless explicitly overridden', () => {
+  const { createVoiceService } = require('../electron/voice-service')
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-voice-dev-'))
+  try {
+    const dirname = path.join(temp, 'electron')
+    const developmentModels = path.join(temp, 'resources', 'models', 'asr-zh')
+    fs.mkdirSync(developmentModels, { recursive: true })
+    for (const name of requiredModelFiles) fs.writeFileSync(path.join(developmentModels, name), '')
+    const service = createVoiceService({
+      dirname,
+      isPackaged: false,
+      resourcesPath: path.join(temp, 'packaged-resources'),
+      nativeInputService: { refCount: 0 },
+      configFile: path.join(temp, 'voice-config.json'),
+    })
+    const status = service.getStatus()
+    assert.equal(status.modelDir, developmentModels)
+    assert.equal(status.modelAvailable, true)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test('model manifest pins all X-ASR runtime files with sizes, hashes, and Apache license', () => {
+  assert.equal(modelManifest.name, 'sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05')
+  assert.equal(modelManifest.variant, 'int8')
+  assert.equal(modelManifest.version, '2026-06-05')
+  assert.equal(modelManifest.license, 'Apache-2.0')
+  assert.match(modelManifest.sourceRevision, /^[a-f0-9]{40}$/)
+  assert.deepEqual(Object.keys(modelManifest.files).sort(), [...requiredModelFiles].sort())
+  for (const name of requiredModelFiles) {
+    const metadata = modelManifest.files[name]
+    assert.match(metadata.sha256, /^[a-f0-9]{64}$/)
+    assert.ok(Number.isInteger(metadata.bytes) && metadata.bytes > 0)
+    assert.ok(fs.existsSync(path.join(modelDir, name)))
+  }
+  assert.ok(fs.existsSync(path.join(modelDir, 'LICENSE-2.0.txt')))
+})
+
+test('vendored Akari source contains no GPL-licensed code', () => {
+  const vendorRoot = path.join(ROOT, 'vendor', 'league-akari')
+  const textExtensions = new Set(['.ts', '.js', '.json', '.cc', '.h', '.gyp', '.md', '.txt'])
+  const gplMarker = /GNU GENERAL PUBLIC LICENSE|GPL-[0-9]|SPDX-License-Identifier:\s*GPL|General Public License/i
+  const offenders = walk(vendorRoot)
+    .filter((file) => textExtensions.has(path.extname(file).toLowerCase()))
+    .filter((file) => gplMarker.test(fs.readFileSync(file, 'utf8')))
+    .map((file) => path.relative(ROOT, file).replaceAll('\\', '/'))
+
+  assert.deepEqual(offenders, [])
+  assert.match(fs.readFileSync(path.join(vendorRoot, 'LICENSE'), 'utf8'), /MIT License/)
+})
+
+test('Windows x64 packaging keeps the existing administrator execution level', () => {
+  assert.ok(pkg.build.win.target.some((entry) => entry.arch.includes('x64')))
+  assert.equal(pkg.build.win.requestedExecutionLevel, 'requireAdministrator')
+})
+
+function loadMainShutdownHarness() {
+  const app = new EventEmitter()
+  const quits = []
+  app.requestSingleInstanceLock = () => false
+  app.quit = () => quits.push('quit')
+  const processStub = new EventEmitter()
+  processStub.env = {}
+  processStub.platform = process.platform
+  const logs = []
+  const electron = {
+    app,
+    BrowserWindow: {},
+    ipcMain: {},
+    protocol: { registerSchemesAsPrivileged() {} },
+    shell: {},
+  }
+  const context = {
+    require(name) {
+      if (name === 'electron') return electron
+      if (name === '../core') return { connection: {}, catalog: {} }
+      if (name === '../core/lcu/store') return {}
+      if (name === 'node:path') return path
+      throw new Error(`Unexpected require: ${name}`)
+    },
+    process: processStub,
+    console: {
+      log() {},
+      warn: (...args) => logs.push(['warn', ...args]),
+      error: (...args) => logs.push(['error', ...args]),
+    },
+    URL,
+    Response,
+    setTimeout,
+    clearTimeout,
+    __dirname: path.join(ROOT, 'electron'),
+    module: { exports: {} },
+    exports: {},
+  }
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8'), context, {
+    filename: path.join(ROOT, 'electron', 'main.js'),
+  })
+  quits.length = 0
+  return { app, context, logs, quits }
+}
+
+async function runBeforeQuit(harness, services) {
+  Object.assign(harness.context, {
+    __signalWatcher: services.signalWatcher,
+    __voiceService: services.voiceService,
+    __chatService: services.chatService,
+    __nativeInputService: services.nativeInputService,
+  })
+  vm.runInContext(
+    'signalWatcher = __signalWatcher; voiceService = __voiceService; chatService = __chatService; nativeInputService = __nativeInputService',
+    harness.context,
+  )
+  const handler = harness.app.listeners('before-quit')[0]
+  let prevented = false
+  await handler({ preventDefault: () => { prevented = true } }).catch(() => {})
+  return prevented
+}
+
+for (const failing of ['signal', 'voice', 'chat']) {
+  test(`before-quit attempts every stop and skips forceStop when ${failing} fails`, async () => {
+    const harness = loadMainShutdownHarness()
+    const calls = []
+    const stop = (name) => async () => {
+      calls.push(name)
+      if (failing === name) throw new Error(`${name} persist failed`)
+    }
+    const prevented = await runBeforeQuit(harness, {
+      signalWatcher: { stop: stop('signal') },
+      voiceService: { stop: stop('voice') },
+      chatService: { stop: stop('chat') },
+      nativeInputService: { forceStop: () => calls.push('force') },
+    })
+    assert.equal(prevented, true)
+    assert.deepEqual(calls, ['signal', 'voice', 'chat'])
+    assert.deepEqual(harness.quits, ['quit'])
+    assert.ok(harness.logs.some((entry) => entry[0] === 'error' && entry.join(' ').includes('persist failed')))
+    assert.equal(vm.runInContext('signalWatcher === null && voiceService === null && chatService === null', harness.context), true)
+  })
+}
+
+test('before-quit force-stops native input only after every service stop succeeds', async () => {
+  const harness = loadMainShutdownHarness()
+  const calls = []
+  const prevented = await runBeforeQuit(harness, {
+    signalWatcher: { stop: async () => { calls.push('signal') } },
+    voiceService: { stop: async () => { calls.push('voice') } },
+    chatService: { stop: async () => { calls.push('chat') } },
+    nativeInputService: { forceStop: () => calls.push('force') },
+  })
+  assert.equal(prevented, true)
+  assert.deepEqual(calls, ['signal', 'voice', 'chat', 'force'])
+  assert.deepEqual(harness.quits, ['quit'])
+  assert.deepEqual(harness.logs, [])
+})
