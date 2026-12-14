@@ -1,14 +1,13 @@
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
-const { normalizeHotkey, cleanTranscript } = require('../core/chat/voice')
+const { cleanTranscript } = require('../core/chat/voice')
 const { modelStatus } = require('./voice-worker')
 const { SAMPLE_RATE, FRAME_SAMPLES } = require('./voice-protocol')
 const { createOnlineSession, validateOnlineConfig } = require('./voice-online')
 const { createVoiceSecrets } = require('./voice-secrets')
 
 const DEFAULT_CONFIG = Object.freeze({
-  hotkey: 'CapsLock',
   silenceMs: 800,
   maxSeconds: 30,
   provider: 'local',
@@ -50,8 +49,7 @@ function createVoiceService(options = {}) {
     resourcesPath: options.resourcesPath ?? process.resourcesPath,
     dirname: options.dirname ?? __dirname,
   })
-  const configFile = options.configFile || path.join(options.userDataDir || process.env.APPDATA || require('node:os').tmpdir(), 'LOL GO', 'voice-config.json')
-  const native = options.nativeInputService || require('./native-input-service').createNativeInputService()
+  const configFile = options.configFile || path.join(options.userDataDir || process.env.APPDATA || require('node:os').tmpdir(), 'LeagueBuddy', 'voice-config.json')
   const workerPath = options.workerPath || resolveVoiceWorkerPath({
     isPackaged,
     resourcesPath: options.resourcesPath ?? process.resourcesPath,
@@ -65,8 +63,6 @@ function createVoiceService(options = {}) {
   let worker = null
   let activeOnline = null
   let readyPromise = null
-  let releaseNative = null
-  let unsubscribeKey = null
   let stopping = null
   let startPromise = null
   let stopRequested = false
@@ -76,7 +72,6 @@ function createVoiceService(options = {}) {
   let state = 'idle'
   let transcript = ''
   let error = ''
-  let keyHandler = null
   let emit = () => {}
 
   try {
@@ -85,7 +80,7 @@ function createVoiceService(options = {}) {
       config = { ...config, ...saved, online: { ...config.online, ...(saved.online || {}) }, secrets: saved.secrets || {} }
     }
   } catch { /* corrupted config falls back to safe defaults */ }
-  config.hotkey = normalizeHotkey(config.hotkey)
+  delete config.hotkey
   if (!['local', 'openai', 'deepseek', 'volcano', 'iflytek'].includes(config.provider)) config.provider = 'local'
 
   function notify() {
@@ -149,8 +144,6 @@ function createVoiceService(options = {}) {
         readyPromise = null
         error = `识别进程意外退出（${code}），请重试`
         readyReject?.(new Error(error))
-        if (releaseNative) { releaseNative(); releaseNative = null }
-        if (unsubscribeKey) { unsubscribeKey(); unsubscribeKey = null }
         state = 'error'
         notify()
       }
@@ -178,8 +171,6 @@ function createVoiceService(options = {}) {
       error,
       sampleRate: SAMPLE_RATE,
       recording: state === 'recording',
-      nativeAttached: native.refCount > 0,
-      hotkey: config.hotkey,
       localOnly: config.provider === 'local',
       online: { ...(config.online || {}) },
     }
@@ -188,12 +179,10 @@ function createVoiceService(options = {}) {
   return {
     getStatus,
     setListener(listener) { emit = listener || (() => {}); notify() },
-    setKeyHandler(handler) { keyHandler = handler },
-    handleKey(event) { if (keyHandler) keyHandler(event) },
     start() {
       if (startPromise) return startPromise
       if (stopping) return stopping.then(() => this.start())
-      if (state === 'ready' && releaseNative) return Promise.resolve(getStatus())
+      if (state === 'ready') return Promise.resolve(getStatus())
       if (config.provider === 'local' && !getStatus().modelAvailable) {
         try { fail('缺少本地中文语音模型，请按 resources/models/asr-zh/MODEL.json 安装', 'MODEL_MISSING') }
         catch (error) { return Promise.reject(error) }
@@ -205,10 +194,6 @@ function createVoiceService(options = {}) {
       state = 'starting'
       startPromise = (async () => {
         try {
-          if (!releaseNative) {
-            releaseNative = native.acquire()
-            unsubscribeKey = native.subscribe((event) => this.handleKey(event))
-          }
           if (config.provider === 'local') await ensureWorker()
           if (!stopRequested) {
             state = 'ready'
@@ -217,8 +202,6 @@ function createVoiceService(options = {}) {
           }
           return getStatus()
         } catch (e) {
-          if (releaseNative) { releaseNative(); releaseNative = null }
-          if (unsubscribeKey) { unsubscribeKey(); unsubscribeKey = null }
           const failedWorker = worker
           worker = null
           readyPromise = null
@@ -289,9 +272,7 @@ function createVoiceService(options = {}) {
         if (startPromise) await startPromise.catch(() => {})
         activeOnline?.cancel()
         activeOnline = null
-        if (!worker && !releaseNative) { state = 'idle'; notify(); return }
-        if (releaseNative) { releaseNative(); releaseNative = null }
-        if (unsubscribeKey) { unsubscribeKey(); unsubscribeKey = null }
+        if (!worker) { state = 'idle'; notify(); return }
         state = 'finalizing'
         const old = worker
         worker = null
@@ -340,7 +321,7 @@ function createVoiceService(options = {}) {
     },
     async setConfig(next) {
       const updated = { ...config, ...(next || {}), online: { ...(config.online || {}), ...((next && next.online) || {}) }, secrets: { ...(config.secrets || {}) } }
-      updated.hotkey = normalizeHotkey(updated.hotkey)
+      delete updated.hotkey
       updated.silenceMs = Math.min(3000, Math.max(400, Number(updated.silenceMs) || 800))
       updated.maxSeconds = Math.min(60, Math.max(5, Number(updated.maxSeconds) || 30))
       if (!['local', 'openai', 'deepseek', 'volcano', 'iflytek'].includes(updated.provider)) throw new Error('不支持的语音 provider')

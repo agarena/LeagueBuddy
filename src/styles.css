@@ -2995,8 +2995,22 @@ body {
 .be-more { display: flex; justify-content: center; margin-top: 14px; }
 .be-chroma-carrier { min-width: 0; }
 
+/* 购买中加载圈 */
+.be-spin {
+  width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; display: inline-block;
+  border: 2px solid rgba(255, 255, 255, .15); border-top-color: var(--accent-2);
+  animation: be-spin .8s linear infinite;
+}
+@keyframes be-spin { to { transform: rotate(360deg); } }
+
+/* 购买结果通知里的非成功明细 */
+.be-summary-rows {
+  max-height: 180px; overflow-y: auto; margin-top: 10px; padding-top: 6px;
+  border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
+}
+
 .be-chroma-open {
-  position: absolute; right: 8px; bottom: 8px; z-index: 12;
+  position: absolute; right: 8px; bottom: 8px; z-index: 7;
   border: 1px solid #4b57a8; background: #202752; color: #c7ceff;
   border-radius: 6px; padding: 4px 8px;
   font-size: 10px; font-weight: 700; cursor: pointer;
@@ -3006,7 +3020,7 @@ body {
 .be-chroma-open:hover, .be-chroma-open.on { background: #303a86; border-color: #6774d6; }
 
 .be-chroma-drawer {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 178px; z-index: 10;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 178px; z-index: 6;
   display: flex; flex-direction: column; min-height: 0;
   background: rgba(12, 14, 17, .985);
   border-left: 1px solid #414652;
@@ -3068,6 +3082,29 @@ body {
   font-size: 12px; color: #fff; background: rgba(255,255,255,.04);
 }
 .be-chroma-row.selected .be-chroma-check { background: var(--accent); border-color: var(--accent); }
+
+/* 炫彩悬停大图：固定在窗口居中、不拦截鼠标、淡入淡出（层级低于遮罩类弹窗 60） */
+.chroma-zoom {
+  position: fixed; inset: 0; z-index: 55;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(4, 6, 9, .26);
+  pointer-events: none;
+  opacity: 0; transform: scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+  will-change: opacity, transform;
+}
+.chroma-zoom.on { opacity: 1; transform: none; }
+.chroma-zoom-img {
+  display: block; width: auto; height: auto;
+  min-width: min(34vw, 320px);
+  max-width: min(70vw, 660px);
+  max-height: min(74vh, 660px);
+  object-fit: contain;
+  border-radius: 14px;
+  background: rgba(10, 13, 18, .55);
+  box-shadow: 0 24px 64px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.07);
+  -webkit-user-drag: none; user-select: none;
+}
 
 .be-cart { position: relative; }
 .be-cart-btn.has-items { border-color: var(--accent); color: var(--accent-2); }

@@ -314,6 +314,7 @@ test('blue essence page renders skin, chroma and other sections', () => {
     if (request === '../components/BlueEssenceSkinCard.jsx') return { __esModule: true, default: ({ card }) => React.createElement('div', null, card.name) }
     if (request === '../components/BlueEssenceFilterPanel.jsx') return { __esModule: true, default: () => React.createElement('aside', { className: 'filter-panel' }, '筛选') }
     if (request === '../components/LoadingState.jsx') return { __esModule: true, default: () => null }
+    if (request === '../components/ChromaHoverZoom.jsx') return { __esModule: true, default: () => null }
     if (request === '../components/Icon.jsx') return { IconSearch: () => null }
     if (request === '../lib.js') return { ROLE_ORDER: [] }
     if (request === '../lib/skinCardData.js') return { buildChampInfoMap: () => ({}), buildChromaMap: () => ({}) }
@@ -356,6 +357,26 @@ test('blue essence page renders skin, chroma and other sections', () => {
   assert.match(source, /EMPTY_FILTERS = \{[^}]*owned: 'no'/)
   assert.match(source, /'score', '推荐值'/)
   assert.match(source, /priceOptions=\{prices\}/)
+})
+
+test('blue essence purchase flow shows live progress and a dismissible result summary', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'src/pages/BlueEssencePage.jsx'), 'utf8')
+  // 确认框在发起购买前就关闭，购买过程有加载态
+  assert.ok(source.indexOf('setConfirm(null)') >= 0 && source.indexOf('setConfirm(null)') < source.indexOf('bePurchaseStart'))
+  assert.match(source, /be-spin/)
+  assert.match(source, /购买中/)
+  assert.match(source, /已成功 \$\{/)
+  // 完成后弹出结果通知，关闭即清理
+  assert.match(source, /aria-label="购买结果"/)
+  assert.match(source, /购买成功/)
+  assert.match(source, /setSummary\(buildSummary\(data\)\)/)
+  assert.match(source, /progress && !summary/)
+  assert.doesNotMatch(source, /失败或结果不明确会立即停止/)
+
+  const styles = fs.readFileSync(path.join(ROOT, 'src/styles.css'), 'utf8')
+  // 炫彩徽标/抽屉层级必须低于购物车遮罩(8)与面板(9)
+  assert.match(styles, /\.be-chroma-open \{[^}]*z-index: 7/)
+  assert.match(styles, /\.be-chroma-drawer \{[^}]*z-index: 6/)
 })
 
 const skinCardMocks = {
@@ -589,6 +610,24 @@ test('App header shows all four currencies', () => {
   assert.match(source, /essence-group/)
   assert.match(source, /nav-scroll/)
   assert.match(source, /formatWalletEssence/)
+})
+
+test('blue essence service clears the collection cache after every purchase result', async () => {
+  const { createBlueEssenceService } = require('../electron/blueessence-service')
+  const events = []
+  const original = createBlueEssenceService({
+    discover: async () => ({ port: 1234 }),
+    request: async (_conn, apiPath) => {
+      if (apiPath === '/lol-inventory/v1/wallet/IP') return { status: 200, json: { lol_blue_essence: 10000 } }
+      throw new Error(`unexpected ${apiPath}`)
+    },
+    clearCollectionCache: () => events.push('cache-cleared'),
+    onProgress: (event) => events.push(event.status),
+  })
+  const result = await original.start([item({ baseSkinOwned: false, category: 'chroma' })])
+  assert.equal(result.ok, true)
+  assert.equal(result.skipped, 1)
+  assert.deepEqual(events, ['checking', 'skipped', 'done', 'cache-cleared'])
 })
 
 test('blue essence IPC and preload expose catalog, preview, purchase, stop and status', async () => {

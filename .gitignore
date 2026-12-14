@@ -16,6 +16,9 @@ desktop.ini
 .env
 .env.*
 tools/.lcu-conn.json
+.workbuddy/
+.wbapp_*.genie
+正式发布版_*/
 
 vendor/league-akari/native/win32-x64/build/
 vendor/league-akari/native/win32-x64/addons/

@@ -1,4 +1,4 @@
-# LOL GO
+# LeagueBuddy
 
 Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方案，以及执行明确确认的福利和聊天操作。
 
@@ -6,13 +6,13 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/agarena/lol-skin-planner/releases/latest) 下载 `LOL-GO-<版本>-x64.zip`。
+从 [GitHub Releases](https://github.com/agarena/lol-skin-planner/releases/latest) 下载 `LeagueBuddy-<版本>-x64.zip`。
 
 - Windows 10 / 11 x64
 - 已启动并登录英雄联盟国服客户端
 - 便携版不需要 Node.js 或 Python
 
-解压后运行 `LOL GO.exe`。程序需要管理员权限读取客户端连接信息。未购买代码签名证书，Windows SmartScreen 可能提示未知发布者。
+解压后运行 `LeagueBuddy.exe`。程序需要管理员权限读取客户端连接信息。未购买代码签名证书，Windows SmartScreen 可能提示未知发布者。
 
 更新时关闭程序，解压新版本覆盖原目录，保留 `程序文件\userdata\`。卸载时删除整个文件夹。
 
@@ -47,7 +47,7 @@ npm test
 npm run pack
 ```
 
-产物位于 `release/LOL-GO-<版本>-x64.zip`。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
+产物位于 `release/LeagueBuddy-<版本>-x64.zip`。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
 
 语音模型首次运行 `setup:models` 时从上游下载，并按 `resources/models/asr-zh/MODEL.json` 校验 SHA256；模型不纳入 Git 仓库。
 

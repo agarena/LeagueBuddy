@@ -512,7 +512,7 @@ async function main() {
       default: {
         process.stdout.write(
           [
-            'LOL GO · 数据层 CLI',
+            'LeagueBuddy · 数据层 CLI',
             '',
             '  status                       连接状态',
             '  collection [--json] [--full] 藏品（--full 带每款皮肤）',

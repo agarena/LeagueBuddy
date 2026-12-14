@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BlueEssenceCard from '../components/BlueEssenceCard.jsx'
 import BlueEssenceSkinCard from '../components/BlueEssenceSkinCard.jsx'
 import BlueEssenceFilterPanel from '../components/BlueEssenceFilterPanel.jsx'
+import ChromaHoverZoom from '../components/ChromaHoverZoom.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import { IconSearch } from '../components/Icon.jsx'
 import { ROLE_ORDER } from '../lib.js'
@@ -18,7 +19,6 @@ import {
 } from '../lib/blueEssence.js'
 
 const EMPTY_FILTERS = { category: 'all', search: '', championId: '', owned: 'no', baseSkin: 'all', price: 'all' }
-const PROGRESS_LABELS = { checking: '校验中', buying: '购买中', sent: '成功', skipped: '已拥有', failed: '失败', done: '完成' }
 const PAGE_SIZE = 120
 const SORT_OPTIONS = [
   ['score', '推荐值'],
@@ -108,7 +108,7 @@ function CartList({ items, total, onRemove }) {
   )
 }
 
-export default function BlueEssencePage({ visible = true, api, collection, usage, stats }) {
+export default function BlueEssencePage({ visible = true, api, collection, usage, stats, onPurchased }) {
   const client = api || window.lol
   const [items, setItems] = useState([])
   const [balance, setBalance] = useState(0)
@@ -125,6 +125,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   const [purchasing, setPurchasing] = useState(false)
   const [progress, setProgress] = useState(null)
   const [results, setResults] = useState([])
+  const [summary, setSummary] = useState(null)
   const mounted = useRef(true)
 
   const refresh = useCallback(async () => {
@@ -146,6 +147,12 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
     }
   }, [client])
 
+  const onPurchaseSettled = useCallback(async (purchaseError = '') => {
+    await refresh()
+    if (purchaseError) setError(purchaseError)
+    onPurchased?.()
+  }, [refresh, onPurchased])
+
   useEffect(() => {
     mounted.current = true
     return () => { mounted.current = false }
@@ -163,16 +170,13 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   useEffect(() => {
     const off = client?.onBePurchaseProgress?.((event) => {
       setProgress(event)
-      if (event?.status === 'sent' || event?.status === 'skipped' || event?.status === 'failed') {
+      if (event?.status === 'sent' || event?.status === 'skipped' || event?.status === 'failed' || event?.status === 'pending') {
         setResults((current) => [...current.filter((row) => row.index !== event.index), event])
       }
-      if (event?.status === 'done' || event?.status === 'failed') {
-        setPurchasing(false)
-        refresh()
-      }
+      if (event?.status === 'done') setPurchasing(false)
     })
     return () => off?.()
-  }, [client, refresh])
+  }, [client])
 
   const champions = useMemo(() => {
     const map = new Map()
@@ -268,27 +272,53 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
     }
   }
 
+  function buildSummary(data) {
+    const rows = Array.isArray(data?.results) ? data.results : []
+    const sentRows = rows.filter((row) => row.status === 'sent')
+    return {
+      ok: !!data?.ok,
+      error: data?.error || '',
+      sentCount: data?.sent ?? sentRows.length,
+      skipped: data?.skipped ?? 0,
+      failed: data?.failed ?? 0,
+      pending: data?.pending ?? 0,
+      consumed: sentRows.reduce((sum, row) => sum + Number(row.item?.price || 0), 0),
+      balance: data?.balance ?? null,
+      rows,
+    }
+  }
+
   async function startPurchase() {
     if (!confirm?.affordable || purchasing) return
+    // 立即关闭确认框并进入购买中状态，避免整页被遮罩挡住看起来像卡死。
+    setConfirm(null)
+    setCartOpen(false)
+    setBottomCartOpen(false)
     setPurchasing(true)
     setResults([])
+    setSummary(null)
     setProgress({ status: 'checking', index: 0, total: selection.count })
+    let purchaseError = ''
+    let data = null
     try {
       const response = await client.bePurchaseStart(selection.items)
+      data = response?.data || null
       if (!response?.ok) throw new Error(response?.error || '购买失败')
-      if (!response.data?.ok) {
-        setResults(response.data?.results || [])
-        setError(response.data?.error || '购买已停止')
-      }
-      setSelected(new Set())
-      setConfirm(null)
-      setCartOpen(false)
-      setBottomCartOpen(false)
+      if (!data?.ok) purchaseError = data?.error || '购买已停止'
     } catch (event) {
-      setError(event.message || String(event))
+      purchaseError = event.message || String(event)
     } finally {
       setPurchasing(false)
-      refresh()
+      setSelected(new Set())
+      if (data) {
+        setSummary(buildSummary(data))
+        setProgress(null)
+        setResults([])
+      } else {
+        setProgress(null)
+        setResults([])
+      }
+      await onPurchaseSettled(purchaseError)
     }
   }
 
@@ -391,7 +421,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
             </div>
           ) : null}
 
-          <p className="small dim" style={{ margin: '14px 0 0' }}>批量购买每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩，失败或结果不明确会立即停止。</p>
+          <p className="small dim" style={{ margin: '14px 0 0' }}>批量购买每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；单件失败自动跳过并继续，不影响其余商品。</p>
         </div>
 
         {selection.count ? (
@@ -422,20 +452,24 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
           </div>
         ) : null}
 
-        {purchasing || progress ? (
+        {purchasing || (progress && !summary) ? (
           <div className="card" style={{ marginTop: 12, flexShrink: 0 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <b>购买进度</b>
+              <b className="row" style={{ gap: 9 }}>
+                {purchasing ? <span className="be-spin" /> : null}
+                {purchasing ? '购买中' : '购买进度'}
+                {progress ? ` · 已成功 ${results.filter((row) => row.status === 'sent').length}/${progress.total} 件` : ''}
+                {progress?.item?.name ? <span className="dim small">当前：{progress.item.name}</span> : null}
+              </b>
               {purchasing ? <button className="btn" onClick={stopPurchase}>立即停止</button> : null}
             </div>
-            {progress ? <p className="small dim" style={{ margin: '6px 0 0' }}>状态：{PROGRESS_LABELS[progress.status] || progress.status} {progress.index != null ? `· 第 ${progress.index + 1}/${progress.total} 件` : ''} {progress.error || ''}</p> : null}
             {results.length ? (
               <div style={{ maxHeight: 220, overflowY: 'auto' }}>
-                {results.map((row) => (
+                {[...results].sort((a, b) => (a.index ?? 0) - (b.index ?? 0)).map((row) => (
                   <div key={row.index} className="row small" style={{ borderTop: '1px solid var(--line)', marginTop: 6, paddingTop: 6, gap: 10 }}>
                     <span>{row.item?.name || ''}</span>
-                    <b className={row.status === 'sent' ? 'ok' : 'dim'} style={row.status === 'failed' ? { color: '#ff8f88' } : undefined}>{row.status === 'sent' ? '成功' : row.status === 'skipped' ? '已拥有' : '失败'}</b>
-                    <span className="dim">{row.error || row.reason || ''}</span>
+                    <b className={row.status === 'sent' ? 'ok' : 'dim'} style={row.status === 'failed' ? { color: '#ff8f88' } : undefined}>{row.status === 'sent' ? '成功' : row.status === 'skipped' ? '已跳过' : row.status === 'pending' ? '未尝试' : '失败'}</b>
+                    <span className="dim">{row.note || row.error || row.reason || ''}</span>
                   </div>
                 ))}
               </div>
@@ -452,7 +486,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
                 <br />
                 当前余额 {formatBlueEssence(confirm.balance)}，购买后剩余 {formatBlueEssence(confirm.afterBalance)}。
                 <br />
-                将逐笔自动购买，每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；失败或结果不明确会立即停止。
+                将逐笔自动购买，每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；单件失败自动跳过并继续，不影响其余商品。
               </div>
               <div className="cf-actions">
                 <button className="btn" disabled={purchasing} onClick={() => setConfirm(null)}>取消</button>
@@ -461,6 +495,40 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
             </div>
           </div>
         ) : null}
+
+        {summary ? (
+          <div className="cf-mask" role="dialog" aria-modal="true" aria-label="购买结果" onMouseDown={(event) => { if (event.target === event.currentTarget) setSummary(null) }}>
+            <div className="cf-panel" onClick={(event) => event.stopPropagation()}>
+              <div className="cf-title">{!summary.ok ? '购买已停止' : summary.failed || summary.skipped || summary.pending ? '购买完成' : '购买成功'}</div>
+              <div className="cf-text">
+                成功 <b>{summary.sentCount}</b> 件
+                {summary.skipped ? ` · 跳过 ${summary.skipped} 件` : ''}
+                {summary.failed ? ` · 失败 ${summary.failed} 件` : ''}
+                {summary.pending ? ` · 未尝试 ${summary.pending} 件` : ''}，
+                消费 <b>{formatBlueEssence(summary.consumed)}</b> 蓝色精粹。
+                <br />
+                {summary.balance != null ? <>当前余额 {formatBlueEssence(summary.balance)}。<br /></> : null}
+                {summary.error ? <span style={{ color: '#ff8f88' }}>{summary.error}</span> : null}
+              </div>
+              {summary.rows.filter((row) => row.status !== 'sent').length ? (
+                <div className="be-summary-rows">
+                  {summary.rows.filter((row) => row.status !== 'sent').map((row) => (
+                    <div key={row.index} className="row small" style={{ gap: 10 }}>
+                      <span>{row.item?.name || ''}</span>
+                      <b style={row.status === 'failed' ? { color: '#ff8f88' } : undefined}>{row.status === 'skipped' ? '已跳过' : row.status === 'pending' ? '未尝试' : '失败'}</b>
+                      <span className="dim">{row.note || row.error || row.reason || ''}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              <div className="cf-actions">
+                <button className="btn primary" onClick={() => setSummary(null)}>关闭</button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <ChromaHoverZoom />
       </div>
     </div>
   )

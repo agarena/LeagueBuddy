@@ -212,3 +212,154 @@ test('chroma image prefers the unique client preview over the store chromaPath',
   assert.equal(chroma.chromaFallbackPath, '/chroma.png')
   assert.equal(chroma.splashPath, '/splash.jpg')
 })
+
+test('statstone and rune page ownership come from the client inventory, not the catalog', async () => {
+  const conn = { port: 12345, token: 'test' }
+  const calls = []
+  const request = async (_conn, apiPath) => {
+    calls.push(apiPath)
+    if (apiPath === '/lol-inventory/v2/inventory/STATSTONE') {
+      return { status: 200, json: [{ itemId: 66600148, owned: true, inventoryType: 'STATSTONE' }, { itemId: 66600149, owned: false }] }
+    }
+    if (apiPath === '/lol-inventory/v2/inventory/SPELL_BOOK_PAGE') {
+      return { status: 200, json: [{ itemId: 1, owned: true, inventoryType: 'SPELL_BOOK_PAGE' }] }
+    }
+    return {
+      status: 200,
+      json: [
+        catalogItem({ inventoryType: 'STATSTONE', itemId: 66600148, name: '阿狸 - 基础星碑', prices: [{ currency: 'IP', cost: 2500 }] }),
+        catalogItem({ inventoryType: 'STATSTONE', itemId: 66600149, name: '布兰德 - 基础星碑', prices: [{ currency: 'IP', cost: 2500 }] }),
+        catalogItem({ inventoryType: 'SPELL_BOOK_PAGE', itemId: 1, name: '额外的符文页', prices: [{ currency: 'IP', cost: 6300 }] }),
+      ],
+    }
+  }
+  const result = await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 1000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  const byId = new Map(result.items.map((item) => [item.itemId, item]))
+  assert.equal(byId.get(66600148).owned, true)
+  assert.equal(byId.get(66600149).owned, false)
+  assert.equal(byId.get(1).owned, true)
+  assert.ok(calls.includes('/lol-inventory/v2/inventory/STATSTONE'))
+  assert.ok(calls.includes('/lol-inventory/v2/inventory/SPELL_BOOK_PAGE'))
+})
+
+test('inventory failures keep the catalog owned fallback instead of throwing', async () => {
+  const conn = { port: 12346, token: 'test' }
+  const request = async (_conn, apiPath) => {
+    if (apiPath.startsWith('/lol-inventory/')) return { status: 500, json: null }
+    return {
+      status: 200,
+      json: [
+        catalogItem({ inventoryType: 'STATSTONE', itemId: 66600148, name: '阿狸 - 基础星碑', prices: [{ currency: 'IP', cost: 2500 }], owned: true }),
+      ],
+    }
+  }
+  const result = await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 1000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  assert.equal(result.items[0].owned, true)
+})
+
+test('owned all champion statstone bundle grants every base statstone', async () => {
+  const conn = { port: 12348, token: 'test' }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-inventory/v2/inventory/STATSTONE') {
+      return { status: 200, json: [{ itemId: 66700002, owned: true, inventoryType: 'STATSTONE' }] }
+    }
+    return {
+      status: 200,
+      json: [
+        catalogItem({
+          inventoryType: 'STATSTONE',
+          itemId: 66700002,
+          name: '全英雄基础星碑礼包',
+          prices: [{ currency: 'IP', cost: 14750 }],
+          tags: ['eternals-series-starter'],
+        }),
+        catalogItem({
+          inventoryType: 'STATSTONE',
+          itemId: 66600148,
+          name: '阿狸 - 基础星碑',
+          prices: [{ currency: 'IP', cost: 2500 }],
+          tags: ['mage', 'assassin', 'eternals-series-starter'],
+        }),
+        catalogItem({
+          inventoryType: 'STATSTONE',
+          itemId: 66600001,
+          name: '亚托克斯 - 第一系列星碑',
+          prices: [{ currency: 'IP', cost: 2500 }],
+          tags: ['fighter', 'eternals-series-1'],
+        }),
+      ],
+    }
+  }
+  const result = await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 1000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  const byId = new Map(result.items.map((item) => [item.itemId, item]))
+  assert.equal(byId.get(66700002).owned, true)
+  assert.equal(byId.get(66600148).owned, true)
+  assert.equal(byId.get(66600001).owned, false)
+})
+
+test('base statstones stay unowned when the bundle is not owned', async () => {
+  const conn = { port: 12349, token: 'test' }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-inventory/v2/inventory/STATSTONE') return { status: 200, json: [] }
+    return {
+      status: 200,
+      json: [
+        catalogItem({
+          inventoryType: 'STATSTONE',
+          itemId: 66700002,
+          name: '全英雄基础星碑礼包',
+          prices: [{ currency: 'IP', cost: 14750 }],
+          tags: ['eternals-series-starter'],
+        }),
+        catalogItem({
+          inventoryType: 'STATSTONE',
+          itemId: 66600148,
+          name: '阿狸 - 基础星碑',
+          prices: [{ currency: 'IP', cost: 2500 }],
+          tags: ['mage', 'eternals-series-starter'],
+        }),
+      ],
+    }
+  }
+  const result = await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 1000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  const byId = new Map(result.items.map((item) => [item.itemId, item]))
+  assert.equal(byId.get(66700002).owned, false)
+  assert.equal(byId.get(66600148).owned, false)
+})
+
+test('rune page bundle ownership comes from the client purchase widget, not the empty bundle inventory', async () => {
+  const conn = { port: 12350, token: 'test' }
+  const calls = []
+  const request = async (_conn, apiPath) => {
+    calls.push(apiPath)
+    if (apiPath.startsWith('/lol-purchase-widget/v1/purchasable-item')) {
+      return { status: 200, json: { item: { owned: true }, purchaseOptions: [], validationErrors: [{ id: 'validation.item.owned' }] } }
+    }
+    if (apiPath === '/lol-inventory/v2/inventory/BUNDLES') return { status: 200, json: [] }
+    return {
+      status: 200,
+      json: [catalogItem({ inventoryType: 'BUNDLES', subInventoryType: 'RUNE_PAGE_BUNDLE', itemId: 245, name: '符文页X2大礼包', prices: [{ currency: 'IP', cost: 12600 }] })],
+    }
+  }
+  const result = await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 100000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  assert.equal(result.items[0].owned, true)
+  assert.ok(calls.some((path) => path.includes('inventoryType=BUNDLES') && path.includes('itemId=245')))
+  assert.equal(calls.includes('/lol-inventory/v2/inventory/BUNDLES'), false)
+})
+
+test('collection categories never trigger inventory ownership requests', async () => {
+  const conn = { port: 12347, token: 'test' }
+  const calls = []
+  const request = async (_conn, apiPath) => {
+    calls.push(apiPath)
+    return {
+      status: 200,
+      json: [
+        catalogItem({ itemId: 62, name: '孙悟空' }),
+        catalogItem({ inventoryType: 'CHAMPION_SKIN', itemId: 62016, name: '永恒之森 孙悟空' }),
+      ],
+    }
+  }
+  await loadBlueEssenceItems({ conn, request, collection: { champions: [], summoner: { ip: 1000 } }, catalog: { champions: {}, skins: {} }, force: true })
+  assert.deepEqual(calls, ['/lol-store/v1/catalog'])
+})

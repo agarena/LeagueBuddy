@@ -61,26 +61,21 @@ test('audio frames are exactly 16kHz mono Float32 and 100ms', () => {
   assert.throws(() => decodeAudioFrame(Buffer.alloc(6401)))
 })
 
-test('native input service reference-counts install/uninstall and listeners are passive', () => {
+test('native input service reference-counts install/uninstall without key listeners', () => {
   const { createNativeInputService } = require('../electron/native-input-service')
-  const { EventEmitter } = require('node:events')
   const calls = []
-  const input = new EventEmitter()
-  Object.assign(input, {
+  const input = {
     isInstalled: false,
     install() { calls.push('install'); this.isInstalled = true },
     uninstall() { calls.push('uninstall'); this.isInstalled = false },
     sendKey() { calls.push('input') },
-  })
+  }
   const service = createNativeInputService({ nativeModule: { load: () => calls.push('load'), isLoaded: () => false, instance: input } })
   const a = service.acquire()
   const b = service.acquire()
   service.stop()
   assert.equal(service.refCount, 2)
-  const seen = []
-  service.subscribe(20, (event) => seen.push(event))
-  input.emit('keyEvent', { keyCode: 20, isDown: true })
-  assert.equal(seen.length, 1)
+  assert.equal(typeof service.subscribe, 'undefined')
   assert.deepEqual(calls, ['load', 'install'])
   a()
   service.stop()
@@ -89,7 +84,6 @@ test('native input service reference-counts install/uninstall and listeners are 
   b()
   assert.equal(service.refCount, 0)
   assert.deepEqual(calls, ['load', 'install', 'uninstall'])
-  assert.equal(seen.length, 1)
 })
 
 test('chat service uses shared native service across send and voice lifetimes', async () => {
@@ -204,13 +198,9 @@ test('voice worker lifecycle uses utilityProcess and reports recognition errors 
   const { EventEmitter } = require('node:events')
   const { createVoiceService } = require('../electron/voice-service')
   let worker
-  const native = require('../electron/native-input-service').createNativeInputService({
-    nativeModule: { load() {}, isLoaded: () => true, instance: Object.assign(new EventEmitter(), { isInstalled: false, install() { this.isInstalled = true }, uninstall() { this.isInstalled = false } }) },
-  })
   const service = createVoiceService({
     modelDir: path.join(__dirname, '..', 'resources', 'models', 'asr-zh'),
     configFile: path.join(require('node:os').tmpdir(), 'voice-test-config.json'),
-    nativeInputService: native,
     spawnWorker: () => {
       worker = new EventEmitter()
       worker.messages = []
@@ -228,7 +218,6 @@ test('voice worker lifecycle uses utilityProcess and reports recognition errors 
     },
   })
   await service.start()
-  assert.equal(native.refCount, 1)
   service.startRecording()
   assert.equal(service.acceptAudio(Buffer.alloc(6400)), true)
   assert.equal(worker.messages.at(-1).samples.length, 1600)
@@ -237,85 +226,54 @@ test('voice worker lifecycle uses utilityProcess and reports recognition errors 
   assert.equal(service.getStatus().state, 'error')
   assert.match(service.getStatus().state, /error/)
   await service.stop()
-  assert.equal(native.refCount, 0)
 })
 
-test('voice service subscribes before worker ready so warmup key presses reach PTT', async () => {
+test('voice service never installs a global input hook while starting', async () => {
   const { EventEmitter } = require('node:events')
   const { createVoiceService } = require('../electron/voice-service')
-  const input = Object.assign(new EventEmitter(), {
-    isInstalled: false,
-    install() { this.isInstalled = true },
-    uninstall() { this.isInstalled = false },
-  })
-  const native = require('../electron/native-input-service').createNativeInputService({
-    nativeModule: { load() {}, isLoaded: () => true, instance: input },
-  })
-  const order = []
-  let worker
+  const { createNativeInputService } = require('../electron/native-input-service')
+  const calls = []
   const service = createVoiceService({
     modelDir: path.join(__dirname, '..', 'resources', 'models', 'asr-zh'),
-    nativeInputService: native,
+    nativeInputService: createNativeInputService({
+      nativeModule: {
+        load: () => calls.push('load'),
+        isLoaded: () => true,
+        instance: {
+          isInstalled: false,
+          install() { calls.push('install'); this.isInstalled = true },
+          uninstall() { calls.push('uninstall'); this.isInstalled = false },
+        },
+      },
+    }),
     spawnWorker: () => {
-      order.push('spawn')
-      worker = new EventEmitter()
+      const worker = new EventEmitter()
       worker.postMessage = (message) => {
         worker.sessionId = message.sessionId
         queueMicrotask(() => worker.emit('message', { type: message.type === 'init' ? 'ready' : 'end', sessionId: worker.sessionId }))
       }
+      queueMicrotask(() => worker.emit('message', { type: 'booted' }))
       return worker
     },
   })
-  const acquire = native.acquire.bind(native)
-  const subscribe = native.subscribe.bind(native)
-  native.acquire = () => { order.push('acquire'); return acquire() }
-  native.subscribe = (...args) => { order.push('subscribe'); return subscribe(...args) }
-  const starts = []
-  const stops = []
-  const controller = new PttController({ onStart: () => { starts.push('start'); return Promise.resolve() }, onStop: () => stops.push('stop') })
-  service.setKeyHandler((event) => event.isDown ? controller.press(event.keyCode) : controller.release(event.keyCode))
-  const starting = service.start()
-  assert.deepEqual(order, ['acquire', 'subscribe', 'spawn'])
-  assert.equal(native.refCount, 1, 'native must be acquired before the worker becomes ready')
-  assert.equal(service.start(), starting, 'concurrent starts must share one startup')
-  input.emit('keyEvent', { keyCode: 20, isDown: true })
-  assert.deepEqual(starts, ['start'], 'a press during warmup must reach PTT immediately')
-  input.emit('keyEvent', { keyCode: 20, isDown: false })
-  assert.deepEqual(stops, [], 'release during warmup must wait for startup')
-  worker.emit('message', { type: 'booted' })
-  await starting
-  await controller.operation
-  assert.deepEqual(stops, ['stop'])
-  assert.equal(native.refCount, 1)
-  assert.equal(service.getStatus().state, 'ready')
+  await service.start()
+  assert.deepEqual(calls, [])
+  assert.equal(service.getStatus().hotkey, undefined)
   await service.stop()
+  assert.deepEqual(calls, [])
 })
 
-test('voice service releases native and subscription when worker startup fails', async () => {
+test('voice service reports worker startup failure', async () => {
   const { EventEmitter } = require('node:events')
   const { createVoiceService } = require('../electron/voice-service')
-  const input = Object.assign(new EventEmitter(), {
-    isInstalled: false,
-    install() { this.isInstalled = true },
-    uninstall() { this.isInstalled = false },
-  })
-  const native = require('../electron/native-input-service').createNativeInputService({
-    nativeModule: { load() {}, isLoaded: () => true, instance: input },
-  })
   const worker = new EventEmitter()
   const service = createVoiceService({
     modelDir: path.join(__dirname, '..', 'resources', 'models', 'asr-zh'),
-    nativeInputService: native,
     spawnWorker: () => worker,
   })
   const starting = service.start()
-  assert.equal(native.refCount, 1)
-  assert.equal(input.listenerCount('keyEvent'), 1)
   worker.emit('exit', 7)
   await assert.rejects(starting, { code: 'ASR_START_FAILED', message: /识别进程意外退出（7）/ })
-  assert.equal(native.refCount, 0)
-  assert.equal(input.listenerCount('keyEvent'), 0)
-  assert.equal(service.getStatus().nativeAttached, false)
 })
 
 test('PTT controller preserves a release during asynchronous startup', async () => {
@@ -413,14 +371,8 @@ test('normal recording end restores ready and allows another recording', async (
   const { createVoiceService } = require('../electron/voice-service')
   let worker
   let respondToEnd = false
-  const native = {
-    refCount: 0,
-    acquire() { this.refCount += 1; return () => { this.refCount -= 1 } },
-    subscribe() { return () => {} },
-  }
   const service = createVoiceService({
     modelDir: path.join(__dirname, '..', 'resources', 'models', 'asr-zh'),
-    nativeInputService: native,
     spawnWorker: () => {
       worker = new EventEmitter()
       worker.messages = []
@@ -455,19 +407,15 @@ test('normal recording end restores ready and allows another recording', async (
 
   respondToEnd = true
   await service.stop()
-  assert.equal(native.refCount, 0)
+  assert.equal(service.getStatus().state, 'idle')
 })
 
 test('voice service stop waits for startup and ignores stale worker messages', async () => {
   const { EventEmitter } = require('node:events')
   const { createVoiceService } = require('../electron/voice-service')
   const workers = []
-  const native = require('../electron/native-input-service').createNativeInputService({
-    nativeModule: { load() {}, isLoaded: () => true, instance: Object.assign(new EventEmitter(), { isInstalled: false, install() {}, uninstall() {} }) },
-  })
   const service = createVoiceService({
     modelDir: path.join(__dirname, '..', 'resources', 'models', 'asr-zh'),
-    nativeInputService: native,
     spawnWorker: () => {
       const worker = new EventEmitter()
       worker.messages = []
@@ -487,7 +435,6 @@ test('voice service stop waits for startup and ignores stale worker messages', a
   service.setListener((status) => notifications.push(status))
   const stopping = service.stop()
   await Promise.all([starting, stopping])
-  assert.equal(native.refCount, 0)
   assert.equal(service.getStatus().state, 'idle')
   const stale = workers[0]
   const count = notifications.length

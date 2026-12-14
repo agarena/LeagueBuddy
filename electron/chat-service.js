@@ -34,7 +34,7 @@ function createElectronChatService(options = {}) {
   const discover = options.connection || connection
   const request = options.request || require('../core/lcu/api').lcuRequest
   const getGamePid = options.getGamePid || (() => queryGamePid())
-  const defaultPresetFile = path.join(options.userDataDir || process.env.APPDATA || require('node:os').tmpdir(), 'LOL GO', 'chat-presets.json')
+  const defaultPresetFile = path.join(options.userDataDir || process.env.APPDATA || require('node:os').tmpdir(), 'LeagueBuddy', 'chat-presets.json')
   const presetFile = options.presetFile || defaultPresetFile
   const ApiClass = options.ChatHttpApi || ChatHttpApi
 

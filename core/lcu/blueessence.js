@@ -48,6 +48,64 @@ function normalizeInactiveDate(value, now = Date.now()) {
   return { date, limited }
 }
 
+const COLLECTION_CATEGORIES = new Set(['champion', 'skin', 'chroma'])
+
+// 全英雄基础星碑礼包：拥有它即解锁全部基础星碑，客户端不会为单个基础星碑写入 inventory 记录，
+// 只能通过礼包本身的 tag 判断会员资格，否则 173 个基础星碑都会被误判为未拥有。
+const STATSTONE_BUNDLE_GRANTS = new Map([[66700002, 'eternals-series-starter']])
+
+function inventoryTypesNeedingOwnership(items) {
+  const types = new Set()
+  for (const item of items) {
+    if (!item || !item.inventoryType) continue
+    if (item.inventoryType === 'BUNDLES') continue
+    if (COLLECTION_CATEGORIES.has(categorizeBlueEssenceItem(item))) continue
+    types.add(String(item.inventoryType))
+  }
+  return types
+}
+
+function grantedStatstoneTags(items, inventoryOwned) {
+  const tags = new Set()
+  if (!inventoryOwned || !inventoryOwned.size) return tags
+  for (const item of items) {
+    const tag = STATSTONE_BUNDLE_GRANTS.get(Number(item.itemId))
+    if (!tag) continue
+    const owned = inventoryOwned.get(item.inventoryType)
+    if (owned && owned.has(Number(item.itemId))) tags.add(tag)
+  }
+  return tags
+}
+
+async function loadInventoryOwnedIndex(conn, inventoryTypes, request) {
+  const index = new Map()
+  if (!conn || !inventoryTypes.size) return index
+  await Promise.all(
+    [...inventoryTypes].map(async (inventoryType) => {
+      const response = await request(conn, `/lol-inventory/v2/inventory/${encodeURIComponent(inventoryType)}`, { timeout: 12000 })
+      if (!response || response.status !== 200 || !Array.isArray(response.json)) return
+      const owned = new Set()
+      for (const entry of response.json) {
+        if (entry && entry.owned) owned.add(Number(entry.itemId))
+      }
+      index.set(inventoryType, owned)
+    })
+  )
+  return index
+}
+
+async function loadBundleOwnedIndex(conn, items, request) {
+  const owned = new Set()
+  if (!conn) return owned
+  const bundles = items.filter((item) => item && item.inventoryType === 'BUNDLES' && item.subInventoryType === 'RUNE_PAGE_BUNDLE')
+  await Promise.all(bundles.map(async (item) => {
+    const query = new URLSearchParams({ inventoryType: item.inventoryType, itemId: String(item.itemId) })
+    const response = await request(conn, `/lol-purchase-widget/v1/purchasable-item?${query.toString()}`, { timeout: 10000 })
+    if (response?.status === 200 && response.json?.item?.owned) owned.add(Number(item.itemId))
+  }))
+  return owned
+}
+
 function buildBlueEssenceOwnedIndex(collection) {
   const champions = new Set()
   const skins = new Set()
@@ -107,7 +165,7 @@ function blueEssencePrice(item) {
   return (item.prices || []).find((price) => price.currency === 'IP' && Number(price.cost) > 0) || null
 }
 
-function normalizeItem(item, ownedIndex, catalog, now) {
+function normalizeItem(item, ownedIndex, catalog, now, inventoryOwned, bundleOwned, grantedTags) {
   const category = categorizeBlueEssenceItem(item)
   const itemId = Number(item.itemId)
   const chromaMeta = category === 'chroma' ? ownedIndex.chromas.get(itemId) : null
@@ -123,13 +181,20 @@ function normalizeItem(item, ownedIndex, catalog, now) {
     : category === 'chroma'
       ? chromaMeta?.championId
       : skinMeta?.championId
-  const owned = category === 'champion'
+  let owned = category === 'champion'
     ? ownedIndex.champions.has(itemId)
     : category === 'chroma'
       ? !!chromaMeta?.owned
       : category === 'skin'
         ? ownedIndex.skins.has(itemId)
-        : !!item.owned
+        : item.inventoryType === 'BUNDLES'
+          ? bundleOwned.has(itemId)
+          : inventoryOwned?.has(item.inventoryType)
+            ? inventoryOwned.get(item.inventoryType).has(itemId)
+            : !!item.owned
+  if (!owned && category === 'statstone' && grantedTags && grantedTags.size && Array.isArray(item.tags)) {
+    owned = item.tags.some((tag) => grantedTags.has(tag))
+  }
   const name = itemName(item) || skinMeta?.name || championMeta?.name || ''
   return {
     key: `${item.inventoryType}:${item.subInventoryType || ''}:${itemId}`,
@@ -168,21 +233,28 @@ function normalizeItem(item, ownedIndex, catalog, now) {
 async function loadBlueEssenceItems({ conn, collection, catalog, request = lcuRequest, now = Date.now, force = false } = {}) {
   if (!collection || !catalog) throw new Error('缺少藏品或静态目录数据')
   const cacheKey = conn?.port || null
+  let items = null
   if (!force && cacheKey && catalogCache.key === cacheKey && now() - catalogCache.at < CATALOG_TTL && catalogCache.items) {
-    return normalizeCatalog(catalogCache.items, collection, catalog, now)
+    items = catalogCache.items
+  } else {
+    const response = await request(conn, '/lol-store/v1/catalog', { timeout: 20000 })
+    if (!response || response.status !== 200 || !Array.isArray(response.json)) {
+      throw Object.assign(new Error('读取蓝色精粹商城目录失败'), { code: 'BE_CATALOG_FAILED', status: response?.status || 0 })
+    }
+    items = response.json.filter((item) => item && item.active !== false && blueEssencePrice(item))
+    if (cacheKey) catalogCache = { at: now(), key: cacheKey, items }
   }
-  const response = await request(conn, '/lol-store/v1/catalog', { timeout: 20000 })
-  if (!response || response.status !== 200 || !Array.isArray(response.json)) {
-    throw Object.assign(new Error('读取蓝色精粹商城目录失败'), { code: 'BE_CATALOG_FAILED', status: response?.status || 0 })
-  }
-  const items = response.json.filter((item) => item && item.active !== false && blueEssencePrice(item))
-  if (cacheKey) catalogCache = { at: now(), key: cacheKey, items }
-  return normalizeCatalog(items, collection, catalog, now)
+  const [inventoryOwned, bundleOwned] = await Promise.all([
+    loadInventoryOwnedIndex(conn, inventoryTypesNeedingOwnership(items), request),
+    loadBundleOwnedIndex(conn, items, request),
+  ])
+  return normalizeCatalog(items, collection, catalog, now, inventoryOwned, bundleOwned)
 }
 
-function normalizeCatalog(items, collection, catalog, now) {
+function normalizeCatalog(items, collection, catalog, now, inventoryOwned, bundleOwned) {
   const ownedIndex = buildBlueEssenceOwnedIndex(collection)
-  const normalized = items.map((item) => normalizeItem(item, ownedIndex, catalog, now()))
+  const grantedTags = grantedStatstoneTags(items, inventoryOwned)
+  const normalized = items.map((item) => normalizeItem(item, ownedIndex, catalog, now(), inventoryOwned, bundleOwned, grantedTags))
   normalized.sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, 'zh-Hans-CN') || a.name.localeCompare(b.name, 'zh-Hans-CN'))
   return {
     balance: Number(collection?.summoner?.ip || 0),

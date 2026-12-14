@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { VoiceCapture, microphoneErrorMessage } from '../audio/voice-capture.js'
-import { PttController, cleanTranscript, normalizeHotkey, sendVoiceText } from '../lib/voice.js'
+import { PttController, cleanTranscript, sendVoiceText } from '../lib/voice.js'
 
 export default function VoicePanel({ visible, hidden = false }) {
   const [status, setStatus] = useState(null)
@@ -8,22 +8,16 @@ export default function VoicePanel({ visible, hidden = false }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [mic, setMic] = useState('idle')
-  const [savedHotkey, setSavedHotkey] = useState('CapsLock')
-  const [hotkey, setHotkey] = useState('CapsLock')
   const [provider, setProvider] = useState('local')
   const [online, setOnline] = useState({ baseUrl: '', apiKey: '', model: 'whisper-1', language: 'zh', appId: '', accessToken: '', apiSecret: '' })
   const captureRef = useRef(null)
   const controllerRef = useRef(null)
-  const visibleRef = useRef(visible)
-  visibleRef.current = visible
 
   const refresh = useCallback(async () => {
     const response = await window.lol.voiceStatus()
     if (!response?.ok) throw new Error(response?.error || '语音状态读取失败')
     const next = response.data
     setStatus(next)
-    setHotkey(next.hotkey)
-    setSavedHotkey(next.hotkey)
     setProvider(next.provider || 'local')
     setOnline((current) => ({ ...current, ...(next.online || {}) }))
     setText((current) => current || next.transcript || '')
@@ -80,14 +74,13 @@ export default function VoicePanel({ visible, hidden = false }) {
 
   useEffect(() => {
     const controller = new PttController({
-      hotkey: savedHotkey,
       onStart: begin,
       onStop: finish,
       onState: setMic,
     })
     controllerRef.current = controller
     return () => { controller.cancel().catch((e) => setError(e.message)); controllerRef.current = null }
-  }, [savedHotkey, begin, finish])
+  }, [begin, finish])
 
   useEffect(() => {
     const offStatus = window.lol.onVoiceStatus?.((next) => {
@@ -95,17 +88,7 @@ export default function VoicePanel({ visible, hidden = false }) {
       setText((current) => current || next.transcript || '')
       if (next.error) setError(next.error)
     })
-    const offKey = window.lol.onVoiceKey?.((event) => {
-      if (!visibleRef.current) return
-      const controller = controllerRef.current
-      if (event.isDown) {
-        if (controller?.press(event.keyCode)) controller.operation.catch((e) => setError(e.message))
-      } else {
-        const operation = controller?.release(event.keyCode)
-        operation?.catch?.((e) => setError(e.message))
-      }
-    })
-    return () => { offStatus?.(); offKey?.() }
+    return () => { offStatus?.() }
   }, [])
 
   useEffect(() => {
@@ -117,17 +100,6 @@ export default function VoicePanel({ visible, hidden = false }) {
     captureRef.current?.close().catch(() => {})
     window.lol.voiceStop()?.catch?.(() => {})
   }, [])
-
-  async function saveHotkey() {
-    setError('')
-    try {
-      normalizeHotkey(hotkey)
-      const response = await window.lol.voiceConfig({ hotkey })
-      if (!response?.ok) throw new Error(response?.error || '热键保存失败')
-      setSavedHotkey(hotkey)
-      setStatus((current) => current ? { ...current, hotkey } : current)
-    } catch (e) { setError(e.message) }
-  }
 
   async function saveProvider() {
     setError('')
@@ -167,11 +139,6 @@ export default function VoicePanel({ visible, hidden = false }) {
           <span>处理位置</span><b>{provider === 'local' ? '本机 CPU，不上传录音或文本' : '在线服务，会发送本次录音'}</b>
         </div>
         <label className="chat-field">
-          <span>按住说话热键（虚拟键名或数字，不允许 QWER）</span>
-          <input value={hotkey} onChange={(e) => setHotkey(e.target.value)} disabled={mic === 'recording'} />
-        </label>
-        <button className="btn" disabled={hotkey === savedHotkey || mic === 'recording'} onClick={saveHotkey}>保存热键</button>
-        <label className="chat-field">
           <span>识别方式</span>
           <select value={provider} disabled={mic === 'recording'} onChange={(event) => setProvider(event.target.value)}>
             <option value="local">本地 X-ASR 模型</option>
@@ -210,7 +177,7 @@ export default function VoicePanel({ visible, hidden = false }) {
         ) : null}
         {provider !== 'local' ? <button className="btn" disabled={mic === 'recording'} onClick={saveProvider}>保存在线配置</button> : null}
         {provider !== 'local' ? <p className="chat-hint">在线识别会把本次录音发送到所选服务；失败不会自动切回本地。API Key 使用系统加密保存。</p> : null}
-        <p className="chat-hint">默认 CapsLock。录音时 QWER 仍透传给游戏；发送仍由现有输入闸门检查。</p>
+        <p className="chat-hint">不会监听系统按键；按住下方按钮（或聚焦后按住空格 / 回车）才会录音。发送仍由现有输入闸门检查。</p>
       </div>
       <div className="card voice-record-card">
         <button
@@ -227,7 +194,7 @@ export default function VoicePanel({ visible, hidden = false }) {
         >{mic === 'recording' ? '正在录音，松开结束' : '按住说话'}</button>
         <label className="chat-field">
           <span>识别文本（可编辑）</span>
-          <textarea rows={5} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} placeholder="按住 CapsLock 或上方按钮说话" />
+          <textarea rows={5} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} placeholder="按住上方按钮说话" />
         </label>
         <div className="chat-actions">
           <button className="btn primary" disabled={busy || mic === 'recording' || !cleanTranscript(text)} onClick={send}>发送</button>

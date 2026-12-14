@@ -4,7 +4,7 @@
  "origin": "国服臻彩藏馆（原画托管于 game.gtimg.cn/images/lol/act/a20230715chromahub）",
  "repo": "https://github.com/BuguoguoLoLCreator/lol-skin-explorer",
  "note": "国服臻彩 = 有独立原画的炫彩，与 Riot 的 rarity 分级无关",
- "fetchedAt": "2026-12-10T05:55:25.999Z",
+ "fetchedAt": "2026-12-12T11:24:31.230Z",
  "count": 520,
  "items": [
   {
@@ -254,9 +254,9 @@
    "chromaId": 15056,
    "name": "剪纸仙灵 希维尔 年年有余",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_72dda811bf0b40f28df7b7a4f8e7ef1b/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-953f012d-26e1-4721-aae1-edbce85b7fc6.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-953f012d-26e1-4721-aae1-edbce85b7fc6.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-953f012d-26e1-4721-aae1-edbce85b7fc6.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_7a2c1457a7112c8c49dc162d773a4f96/0"
   },
   {
@@ -515,9 +515,9 @@
    "chromaId": 22081,
    "name": "灵魂莲华 艾希 月升",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_5e3b7f3a775192264c59775c380b4d80/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-a27359a7-8381-4865-8ec1-0d6a2b6f9df1.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-a27359a7-8381-4865-8ec1-0d6a2b6f9df1.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-a27359a7-8381-4865-8ec1-0d6a2b6f9df1.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_30867b26d11d33df73eb6fd68ae2714a/0"
   },
   {
@@ -938,9 +938,9 @@
    "chromaId": 39041,
    "name": "剪纸仙灵 艾瑞莉娅 年年有余",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_1b6458fe40dbc820b8a3605c14249e3a/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-6713eab5-b7e5-4310-b404-191b8ea69170.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-6713eab5-b7e5-4310-b404-191b8ea69170.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-6713eab5-b7e5-4310-b404-191b8ea69170.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_a2f8ec648579f397f93fc7674eff8b39/0"
   },
   {
@@ -1001,9 +1001,9 @@
    "chromaId": 39060,
    "name": "灵魂莲华 艾瑞莉娅 月升",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_3ab8afc23df9680a763e307133bee05e/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-d868bd11-7361-43b9-a832-5c6566d4ba97.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-d868bd11-7361-43b9-a832-5c6566d4ba97.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-d868bd11-7361-43b9-a832-5c6566d4ba97.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_c025ce6191904f80c8be4c252cd6a547/0"
   },
   {
@@ -1433,9 +1433,9 @@
    "chromaId": 59050,
    "name": "剪纸仙灵 嘉文四世 年年有余",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_07631d3943c9b19e220c159c2ad6c1aa/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-50bd30d6-b2ee-41f5-a1bb-78d204ace9ea.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-50bd30d6-b2ee-41f5-a1bb-78d204ace9ea.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-50bd30d6-b2ee-41f5-a1bb-78d204ace9ea.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_5ada45bb018c275ea6615a5ac990e7a8/0"
   },
   {
@@ -1811,9 +1811,9 @@
    "chromaId": 76066,
    "name": "灵魂莲华 奈德丽 朝花",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_9cf104e129e0c4748a259738c22d6e17/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-386211f5-feb7-4f7d-bcfc-63cd896e33c1.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-386211f5-feb7-4f7d-bcfc-63cd896e33c1.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-386211f5-feb7-4f7d-bcfc-63cd896e33c1.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_c4666cb2ea46820f75051d5565cd53b2/0"
   },
   {
@@ -2603,9 +2603,9 @@
    "chromaId": 110067,
    "name": "灵魂莲华 韦鲁斯 朝花",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_e2bdc433c2e6c2427eef0d31703d8a8e/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-5cd13ba3-6b30-4e36-bf61-d163b5e3d049.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-5cd13ba3-6b30-4e36-bf61-d163b5e3d049.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-5cd13ba3-6b30-4e36-bf61-d163b5e3d049.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_4ca4f3f42c411d3a84c30171af79a44e/0"
   },
   {
@@ -3098,18 +3098,18 @@
    "chromaId": 143041,
    "name": "剪纸仙灵 婕拉 前程似锦",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_40c5016ca91dd5568928b39709b8d831/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-554e48fa-1dd5-4d5e-a54c-5d21b128ac63.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-554e48fa-1dd5-4d5e-a54c-5d21b128ac63.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-554e48fa-1dd5-4d5e-a54c-5d21b128ac63.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_2668f208f3f3b9e184b98aa85d73071d/0"
   },
   {
    "chromaId": 143042,
    "name": "剪纸仙灵 婕拉 年年有余",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_2230185393e76423c27fda2e55e33f38/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-7e8384ed-dd2a-46f0-b0c4-61db4ba11c68.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-7e8384ed-dd2a-46f0-b0c4-61db4ba11c68.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-7e8384ed-dd2a-46f0-b0c4-61db4ba11c68.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_331ca4fb55f58c69ce724572b5326630/0"
   },
   {
@@ -3926,9 +3926,9 @@
    "chromaId": 267061,
    "name": "剪纸仙灵 娜美 年年有余",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_bb083c3ec949b41292a45ee3525ddea3/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-b9b7fec0-6c77-4560-8d56-63f05ffb59ca.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-b9b7fec0-6c77-4560-8d56-63f05ffb59ca.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-b9b7fec0-6c77-4560-8d56-63f05ffb59ca.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_33bd42b85d3f84948cb14058b8156efc/0"
   },
   {
@@ -4628,9 +4628,9 @@
    "chromaId": 893027,
    "name": "绝息圣堂 阿萝拉 白夜奏鸣曲",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_6e03a71eff091935340747481e157fab/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-2bb83ee3-3eea-4a1a-a861-36459706e4a9.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-2bb83ee3-3eea-4a1a-a861-36459706e4a9.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-2bb83ee3-3eea-4a1a-a861-36459706e4a9.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_9afd87fedac496e91539082f33d74a6b/0"
   },
   {
@@ -4682,9 +4682,9 @@
    "chromaId": 910019,
    "name": "灵魂莲华 彗 春晓",
    "splashPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_ad4c84cf2ec8541f10785252ebb72a7f/0",
-   "uncenteredSplashPath": "",
-   "loadScreenPath": "",
-   "tilePath": "",
+   "uncenteredSplashPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-9333a945-829b-40fc-97b0-bf766b448f58.jpg",
+   "loadScreenPath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-9333a945-829b-40fc-97b0-bf766b448f58.jpg",
+   "tilePath": "https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-9333a945-829b-40fc-97b0-bf766b448f58.jpg",
    "emblemPath": "https://img.crawler.qq.com/lolwebschool/0/JAutoCMS_LCU_9be0e2f3313653da75944b80e2d49172/0"
   }
  ]

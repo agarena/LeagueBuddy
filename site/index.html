@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LOL GO — 活动皮肤，先比较，再领取</title>
-  <meta name="description" content="英雄联盟 LOL GO：读取本机客户端藏品，把活动二选一、限时折扣、神话商店变成一张可比较的清单。Windows 便携版免费下载，开源 MIT。">
+  <title>皮肤决策助手 — 活动皮肤，先比较，再领取</title>
+  <meta name="description" content="英雄联盟皮肤决策助手：读取本机客户端藏品，把活动二选一、限时折扣、神话商店变成一张可比较的清单。Windows 便携版免费下载，开源 MIT。">
   <meta name="theme-color" content="#050607">
   <link rel="icon" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="styles.css">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="LOL GO — 活动皮肤，先比较，再领取">
+  <meta property="og:title" content="皮肤决策助手 — 活动皮肤，先比较，再领取">
   <meta property="og:description" content="读取本机客户端藏品，把活动二选一、限时折扣、神话商店变成一张可比较的清单。">
   <meta property="og:image" content="assets/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="LOL GO">
+  <meta name="twitter:title" content="皮肤决策助手">
   <meta name="twitter:description" content="活动皮肤，先比较，再领取。Windows 便携版免费下载。">
   <meta name="twitter:image" content="assets/og-cover.jpg">
 
@@ -24,13 +24,13 @@
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "LOL GO",
+    "name": "皮肤决策助手",
     "operatingSystem": "Windows 10, Windows 11",
     "applicationCategory": "GameApplication",
     "softwareVersion": "0.2.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://github.com/agarena/lol-skin-planner",
-    "downloadUrl": "https://github.com/agarena/lol-skin-planner/releases/latest",
+    "downloadUrl": "assets/downloads/LeagueBuddy-0.2.0-x64.zip",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
   }
   </script>
@@ -41,9 +41,9 @@
 
   <header class="site-header" id="header">
     <div class="container nav" id="nav">
-      <a class="brand" href="#top" aria-label="LOL GO首页">
+      <a class="brand" href="#top" aria-label="皮肤决策助手首页">
         <img src="assets/icon.png" alt="" width="30" height="30">
-        <span class="brand-text"><b>LOL GO</b></span>
+        <span class="brand-text"><b>皮肤决策助手</b><em>LOL SKIN ADVISOR</em></span>
       </a>
 
       <nav class="nav-links" aria-label="主导航">
@@ -61,7 +61,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z" fill="currentColor"/></svg>
           GitHub
         </a>
-        <a class="btn btn-light btn-small" href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">下载</a>
+        <a class="btn btn-light btn-small" href="assets/downloads/LeagueBuddy-0.2.0-x64.zip?v=13" download>下载</a>
         <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -73,7 +73,7 @@
     <section class="hero container">
       <a class="announce reveal" href="#download">
         <span class="announce-dot"></span>
-        v0.2.0 · 开源 Windows 桌面工具
+        v0.2.0 已发布 · 开源 MIT
         <span class="announce-arrow">→</span>
       </a>
 
@@ -82,14 +82,14 @@
       <p class="hero-sub reveal">读取本机英雄联盟客户端的藏品，把「两个皮肤只能领一个」和「这波折扣值不值」变成一张可比较的清单。</p>
 
       <div class="hero-cta reveal">
-        <a class="btn btn-light btn-lg" href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-light btn-lg" href="assets/downloads/LeagueBuddy-0.2.0-x64.zip?v=13" download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3v-6Zm9.5-1.2L21 3v8.5h-8.5v-7.2ZM3 13h7.5v7L3 19v-6Zm9.5 0H21v8l-8.5-1.2V13Z" fill="currentColor"/></svg>
           下载 Windows 版
         </a>
         <a class="link-arrow" href="#demo">查看 60 秒演示 <span>→</span></a>
       </div>
 
-      <p class="hero-meta reveal">v0.2.0 · Windows 10/11 x64 · 便携版 · 开源代码</p>
+      <p class="hero-meta reveal">v0.2.0 · Windows 10/11 x64 · 119.6 MB · 免安装</p>
 
       <div class="hero-visual reveal">
         <div class="hero-glow" aria-hidden="true"></div>
@@ -99,14 +99,14 @@
               class="demo-frame"
               id="demoFrame"
               src="demo/index.html?tab=skins"
-              title="LOL GO 合成数据界面演示"
+              title="皮肤决策助手真实界面演示：点击任意皮肤卡片，弹出该英雄的全部皮肤"
             ></iframe>
           </div>
         </div>
-        <p class="demo-note">使用合成数据的真实界面，可直接点击皮肤卡片。</p>
+        <p class="demo-note">这是软件的真实界面，可直接点击任意皮肤卡片。</p>
       </div>
 
-      <p class="hero-proof reveal">合成演示数据：不包含真实账号、藏品或方案记录</p>
+      <p class="hero-proof reveal">真实账号数据：173 英雄 · 346 款已拥有皮肤 · 1,967 款皮肤库</p>
     </section>
 
     <section id="scenes" class="section container">
@@ -204,16 +204,16 @@
         <article class="feature-card span-5 reveal">
           <span class="feature-no">03</span>
           <h3>限定 / 折扣 / 神话，一屏筛完</h3>
-          <p>按英雄、稀有度、价格和拥有状态筛选限定、折扣和神话商店商品。</p>
+          <p>378 款限定、720 款限时折扣、108 项神话商店，按英雄、稀有度、价格和拥有状态筛选。</p>
           <img src="assets/store.webp" alt="限定皮肤视图，可按英雄、稀有度、价格和拥有状态筛选" width="1440" height="810" loading="lazy">
         </article>
 
         <article class="feature-card span-7 text-card reveal">
           <span class="feature-no">04</span>
-          <h3>本地处理、明确操作、可分享</h3>
-          <p>藏品与方案默认只保存在本机。购买、领取、兑换和聊天发送会执行明确操作。</p>
+          <h3>只读、本地、可分享</h3>
+          <p>不登录、不代付、不上传。方案可以生成分享码，朋友导入就能看到同一份清单。</p>
           <div class="badge-row">
-            <span>藏品数据只读</span>
+            <span>本地 LCU 只读</span>
             <span>无账号体系</span>
             <span>分享码可离线导入</span>
           </div>
@@ -229,11 +229,16 @@
           <h2>60 秒，看完整个流程。</h2>
           <p>活动宝箱 → 复制文案 → 粘贴识别 → 对比结果 → 商城快照。</p>
         </div>
-                                                                    
+        <!-- B 站链接：拿到后修改 app.js 顶部的 BILI 常量，两个 data-bili 入口会一起更新 -->
+        <a class="bili-pill" data-bili href="#" aria-disabled="true" title="B 站链接稍后补充">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.5h13A2.5 2.5 0 0 1 21 9v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V9a2.5 2.5 0 0 1 2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5 6 6.5m10-3 2 3M9 11.5v3.5m6-3.5v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          B 站演示
+          <span class="soon">稍后补充</span>
+        </a>
       </div>
 
       <div class="video-shell reveal">
-        <video controls playsinline preload="metadata" poster="assets/demo-poster.webp" aria-label="LOL GO 60 秒演示视频">
+        <video controls playsinline preload="metadata" poster="assets/demo-poster.webp" aria-label="皮肤决策助手 60 秒演示视频">
           <source src="assets/demo.mp4" type="video/mp4">
           你的浏览器不支持 HTML5 视频。
         </video>
@@ -263,25 +268,32 @@
             <span>Windows x64</span>
             <span class="tag">便携版</span>
           </div>
-          <p class="download-lead">解压即用，不需要安装 Node.js 或 Python。从 GitHub Releases 下载最新版本。</p>
+          <p class="download-lead">解压即用，不需要安装 Node.js 或 Python。主程序包不含本地语音模型，需要本机语音识别时请单独下载模型包。本站直连下载，不依赖 GitHub。</p>
 
           <div class="download-meta">
             <span>v0.2.0</span>
             <span>Windows 10 / 11</span>
-            <span>GitHub Releases</span>
+            <span>119.6 MB</span>
           </div>
 
-          <a class="btn btn-light btn-lg download-btn" href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">
-            前往下载
+          <a class="btn btn-light btn-lg download-btn" href="assets/downloads/LeagueBuddy-0.2.0-x64.zip?v=13" download>
+            下载 119.6 MB
             <span>↓</span>
           </a>
 
           <div class="download-alt">
+            <a href="assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip" download>本地语音模型包（123.1 MB）</a>
+            <span>·</span>
             <a href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
             <span>·</span>
             <a href="https://github.com/agarena/lol-skin-planner#从源码运行" target="_blank" rel="noopener noreferrer">从源码构建</a>
           </div>
 
+          <div class="sha-row">
+            <span>SHA256</span>
+            <code id="shaText">C07ECCD772B1AB0D1C9D972935A950D5D6984000ED318546935272EF7B6FB82B</code>
+            <button class="copy-btn" id="copySha" type="button">复制</button>
+          </div>
 
           <p class="download-fine">未签名程序，首次启动如遇 SmartScreen，请点「更多信息」→「仍要运行」。</p>
         </div>
@@ -289,14 +301,15 @@
         <aside class="install-card">
           <h3>安装四步</h3>
           <ol class="steps">
-            <li><b>1</b><span>解压到非系统目录，例如 <code>D:\Tools\LOL GO</code>。解压后根目录只有 3 项：启动器、使用说明、<code>程序文件</code></span></li>
+            <li><b>1</b><span>解压到非系统目录，例如 <code>D:\Tools\LeagueBuddy</code>。解压后根目录只有 3 项：启动器、使用说明、<code>程序文件</code></span></li>
             <li><b>2</b><span>先启动英雄联盟客户端，登录到大厅</span></li>
-            <li><b>3</b><span>双击 <code>LOL GO.exe</code>，UAC 点「是」</span></li>
+            <li><b>3</b><span>双击 <code>LeagueBuddy.exe</code>，UAC 点「是」</span></li>
             <li><b>4</b><span>顶部出现召唤师名、英雄数和皮肤数即连接成功</span></li>
+            <li><b>5</b><span>如需本地语音识别，下载「本地语音模型包」并解压到 LeagueBuddy 安装目录</span></li>
           </ol>
           <div class="install-note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5.1 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.8 12 2.1 2.1 4.3-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>藏品数据只读；购买、领取、兑换和聊天发送会执行明确操作。程序不修改客户端文件、不代付。</span>
+            <span>只读访问客户端，不修改游戏文件、不代付、不上传账号数据。</span>
           </div>
         </aside>
       </div>
@@ -314,7 +327,7 @@
       <div class="faq-list reveal">
         <details>
           <summary>会被封号吗？</summary>
-          <p>藏品数据通过本机 LCU 只读获取。购买、领取、兑换和聊天发送会执行明确操作。程序不修改客户端文件、不代付，属于第三方工具，使用风险请自行判断。</p>
+          <p>工具只读本机客户端的 LCU 接口，不修改游戏文件、不注入进程、不代打代付。它属于第三方辅助工具，不是官方产品，使用风险需要自行判断。</p>
         </details>
         <details>
           <summary>为什么需要管理员权限？</summary>
@@ -326,7 +339,7 @@
         </details>
         <details>
           <summary>我的数据会被上传吗？</summary>
-          <p>藏品、价格、方案和配置默认只保存在本机，没有账号体系或云端同步。可选在线语音服务仅在启用并配置后上传当前录音。</p>
+          <p>不会。藏品、价格、方案都只在本机读写；没有账号体系、没有遥测、没有云端同步。分享码只包含皮肤 ID，不包含召唤师名、点券或熟练度。</p>
         </details>
         <details>
           <summary>支持外服吗？</summary>
@@ -347,7 +360,7 @@
       <span class="kicker">下一次</span>
       <h2>下一次活动，<br>不用再问别人。</h2>
       <p>把选择依据留在自己手里。</p>
-      <a class="btn btn-light btn-lg" href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">下载 Windows 版 <span>↓</span></a>
+      <a class="btn btn-light btn-lg" href="assets/downloads/LeagueBuddy-0.2.0-x64.zip?v=13" download>下载 Windows 版 <span>↓</span></a>
     </section>
   </main>
 
@@ -356,9 +369,9 @@
       <div class="footer-brand">
         <a class="brand" href="#top">
           <img src="assets/icon.png" alt="" width="28" height="28">
-          <span class="brand-text"><b>LOL GO</b></span>
+          <span class="brand-text"><b>皮肤决策助手</b><em>LOL SKIN ADVISOR</em></span>
         </a>
-        <p>英雄联盟藏品与皮肤决策桌面工具。</p>
+        <p>活动皮肤先比较，再领取。开源、本地只读的 Windows 桌面工具。</p>
         <span class="license">MIT License · v0.2.0</span>
       </div>
 
@@ -372,6 +385,7 @@
       <div class="footer-col">
         <h4>内容</h4>
         <a href="#demo">演示视频</a>
+        <a data-bili href="#" aria-disabled="true">B 站演示 <span class="soon">稍后补充</span></a>
         <a href="#faq">常见问题</a>
       </div>
 
@@ -384,7 +398,7 @@
     </div>
 
     <div class="container footer-bottom">
-      <span>© <span id="year">2026</span> LOL GO</span>
+      <span>© <span id="year">2026</span> 皮肤决策助手</span>
       <span>英雄联盟及相关素材版权归 Riot Games 所有</span>
     </div>
   </footer>

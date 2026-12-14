@@ -6,12 +6,20 @@ const ROOT = process.cwd()
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const productName = pkg.build.productName
 const version = pkg.version
-const unpacked = path.join(ROOT, 'release', 'win-unpacked')
+const unpacked = path.join(ROOT, process.env.PACK_UNPACKED || path.join('release', 'win-unpacked'))
 const launcherSrc = path.join(ROOT, 'tools', 'launcher')
-const stageRoot = path.join(ROOT, 'release', 'portable')
+const stageRootDefault = path.join(ROOT, 'release', 'portable')
+let stageRoot = stageRootDefault
+try {
+  fs.rmSync(stageRoot, { recursive: true, force: true })
+} catch {
+  console.log('[pack] release/portable 清理受阻（旧文件被系统占用），改用备用 stage 目录')
+  stageRoot = process.env.PACK_STAGE_DIR || path.join(ROOT, 'release', 'portable-alt')
+  fs.rmSync(stageRoot, { recursive: true, force: true })
+}
 const stage = path.join(stageRoot, productName)
 const appDir = path.join(stage, '程序文件')
-const zipPath = path.join(ROOT, 'release', `LOL-GO-${version}-x64.zip`)
+const zipPath = path.join(ROOT, 'release', `LeagueBuddy-${version}-x64.zip`)
 
 function fail(message) {
   console.error('[pack] ' + message)
@@ -20,8 +28,7 @@ function fail(message) {
 
 if (!fs.existsSync(unpacked)) fail('找不到 release/win-unpacked，先运行 electron-builder --win --dir')
 
-console.log('[pack] 清理旧目录')
-fs.rmSync(stageRoot, { recursive: true, force: true })
+console.log('[pack] stage 目录：' + path.relative(ROOT, stageRoot))
 fs.mkdirSync(appDir, { recursive: true })
 
 console.log('[pack] 搬运 Electron 运行时 → 程序文件/')

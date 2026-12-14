@@ -61,7 +61,7 @@ function savePresets(file, items) {
 }
 
 function defaultFile() {
-  const base = process.env.LOL_CHAT_DATA_DIR || path.join(process.env.APPDATA || osTmp(), 'LOL GO')
+  const base = process.env.LOL_CHAT_DATA_DIR || path.join(process.env.APPDATA || osTmp(), 'LeagueBuddy')
   return path.join(base, 'chat-presets.json')
 }
 

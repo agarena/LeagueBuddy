@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const https = require('node:https')
 
-const DEFAULT_URL = 'https://37l0la8gfdzwtc9xij5.traesite.cn/api/latest.json'
+const DEFAULT_URL = 'https://skin-advisor-58797.app.workbuddy.host/api/latest.json?sharecode=2SLFJLFSPC'
 const CHECK_INTERVAL = 24 * 60 * 60 * 1000
 const RETRY_AFTER_FAIL = 6 * 60 * 60 * 1000
 const MAX_BYTES = 64 * 1024
@@ -72,7 +72,7 @@ function requestJson(url, redirects = 3) {
       url,
       {
         timeout: 10000,
-        headers: { Accept: 'application/json', 'User-Agent': 'LOLSkinAdvisor/' + (conf ? conf.currentVersion : '0') },
+        headers: { Accept: 'application/json', 'User-Agent': 'LeagueBuddy/' + (conf ? conf.currentVersion : '0') },
       },
       (res) => {
         const code = res.statusCode || 0

@@ -1,5 +1,5 @@
 {
-  "name": "lol-go",
+  "name": "leaguebuddy",
   "private": true,
   "version": "0.2.0",
   "description": "英雄联盟藏品分析与一键代办工具",
@@ -43,8 +43,8 @@
     "wait-on": "^8.0.1"
   },
   "build": {
-    "appId": "com.yg.lolgo",
-    "productName": "LOL GO",
+    "appId": "com.yg.leaguebuddy",
+    "productName": "LeagueBuddy",
     "asarUnpack": [
       "**/*.node",
       "**/*.dll",
@@ -96,7 +96,7 @@
         }
       ],
       "requestedExecutionLevel": "requireAdministrator",
-      "artifactName": "LOL-GO-${version}-${arch}.${ext}"
+      "artifactName": "LeagueBuddy-${version}-${arch}.${ext}"
     }
   },
   "keywords": [],

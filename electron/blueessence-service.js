@@ -12,6 +12,7 @@ function createBlueEssenceService(options = {}) {
   const request = options.request || lcuRequest
   const getCollection = options.getCollection || collection.getCollection
   const getCatalog = options.getCatalog || catalog.load
+  const clearCollectionCache = options.clearCollectionCache || collection.clearCollectionCache
   const onProgress = options.onProgress || (() => {})
   const purchaser = createBlueEssencePurchaseService({ discover, request })
 
@@ -25,7 +26,13 @@ function createBlueEssenceService(options = {}) {
   return {
     catalog: loadCatalog,
     preview: (items) => purchaser.preview(items),
-    start: (items) => purchaser.purchase(items, { onProgress }),
+    start: async (items) => {
+      try {
+        return await purchaser.purchase(items, { onProgress })
+      } finally {
+        clearCollectionCache()
+      }
+    },
     stop: () => purchaser.stop(),
     status: () => purchaser.isRunning(),
   }

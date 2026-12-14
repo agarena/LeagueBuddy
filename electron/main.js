@@ -9,6 +9,7 @@ const store = require('../core/lcu/store')
 
 const DEV_URL = process.env.VITE_DEV_URL || ''
 const isDev = !!DEV_URL
+const demo4x3 = process.argv.includes('--demo-4x3') || process.env.LEAGUEBUDDY_DEMO_4X3 === '1'
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -20,7 +21,6 @@ protocol.registerSchemesAsPrivileged([
 let win = null
 let chatService = null
 let voiceService = null
-let signalWatcher = null
 let blueEssenceService = null
 let nativeInputService = null
 
@@ -30,15 +30,15 @@ async function getCollectionCached(_conn, { force = false } = {}) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1360,
-    height: 880,
-    minWidth: 1100,
-    minHeight: 680,
+    width: demo4x3 ? 1440 : 1360,
+    height: demo4x3 ? 1080 : 880,
+    minWidth: demo4x3 ? 1200 : 1100,
+    minHeight: demo4x3 ? 900 : 680,
     backgroundColor: '#0a0e14',
     frame: false,
     show: false,
     autoHideMenuBar: true,
-    title: 'LOL GO',
+    title: 'LeagueBuddy',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -48,9 +48,16 @@ function createWindow() {
     },
   })
 
+  if (demo4x3) {
+    win.setAspectRatio(4 / 3)
+    win.setMinimumSize(1200, 900)
+  }
+
   win.once('ready-to-show', () => {
-    win.maximize()
+    if (!demo4x3) win.maximize()
+    win.center()
     win.show()
+    if (demo4x3) win.setBounds({ width: 1440, height: 1080 })
   })
 
   if (isDev) {
@@ -96,33 +103,24 @@ function registerIpc() {
   const { createElectronChatService, registerChatIpc } = require('./chat-service')
   const { createNativeInputService } = require('./native-input-service')
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')
-  const { createSignalWatcher, registerSignalIpc } = require('./signal-watcher')
   const { createBlueEssenceService, registerBlueEssenceIpc } = require('./blueessence-service')
   nativeInputService = createNativeInputService()
   chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
-  signalWatcher = createSignalWatcher({ userDataDir: app.getPath('userData'), nativeInputService, chatService })
   voiceService = createVoiceService({
-    userDataDir: app.getPath('userData'), nativeInputService, chatService,
+    userDataDir: app.getPath('userData'), chatService,
 
     modelDir: path.join(app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath(), 'resources', 'models', 'asr-zh'),
   })
   registerChatIpc(handle, { presets: chatService.presets, service: chatService })
   registerVoiceIpc(handle, voiceService)
-  registerSignalIpc(handle, signalWatcher)
   blueEssenceService = createBlueEssenceService({
     onProgress: (progress) => {
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send('be:purchase:progress', progress)
     },
   })
   registerBlueEssenceIpc(handle, blueEssenceService)
-  signalWatcher.setListener((status) => {
-    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('signal:status', status)
-  })
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
-  })
-  voiceService.setKeyHandler((event) => {
-    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:key', event)
   })
 
   handle('app:info', async () => ({
@@ -488,11 +486,10 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
-  if (!chatService && !voiceService && !signalWatcher && !blueEssenceService) return
+  if (!chatService && !voiceService && !blueEssenceService) return
   event.preventDefault()
   let stopFailed = false
   for (const [name, service] of [
-    ['signalWatcher', signalWatcher],
     ['voiceService', voiceService],
     ['chatService', chatService],
     ['blueEssenceService', blueEssenceService],
@@ -504,7 +501,6 @@ app.on('before-quit', async (event) => {
       console.error(`[shutdown] ${name} stop failed`, error)
     }
   }
-  signalWatcher = null
   voiceService = null
   chatService = null
   blueEssenceService = null

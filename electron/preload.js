@@ -40,10 +40,6 @@ contextBridge.exposeInMainWorld('lol', {
   voiceAudio: (frame) => ipcRenderer.invoke('voice:audio', frame),
   voiceStartRecording: () => ipcRenderer.invoke('voice:recording:start'),
   voiceEndRecording: () => ipcRenderer.invoke('voice:recording:end'),
-  signalStatus: () => ipcRenderer.invoke('signal:status'),
-  signalConfig: (config) => ipcRenderer.invoke('signal:config', config),
-  signalStart: () => ipcRenderer.invoke('signal:start'),
-  signalStop: () => ipcRenderer.invoke('signal:stop'),
   beCatalog: (options) => ipcRenderer.invoke('be:catalog', options),
   bePurchasePreview: (items) => ipcRenderer.invoke('be:purchase:preview', items),
   bePurchaseStart: (items) => ipcRenderer.invoke('be:purchase:start', items),
@@ -54,20 +50,10 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('be:purchase:progress', handler)
     return () => ipcRenderer.removeListener('be:purchase:progress', handler)
   },
-  onSignalStatus: (listener) => {
-    const handler = (_event, status) => listener(status)
-    ipcRenderer.on('signal:status', handler)
-    return () => ipcRenderer.removeListener('signal:status', handler)
-  },
   onVoiceStatus: (listener) => {
     const handler = (_event, status) => listener(status)
     ipcRenderer.on('voice:status', handler)
     return () => ipcRenderer.removeListener('voice:status', handler)
-  },
-  onVoiceKey: (listener) => {
-    const handler = (_event, key) => listener(key)
-    ipcRenderer.on('voice:key', handler)
-    return () => ipcRenderer.removeListener('voice:key', handler)
   },
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
   copyText: (text) => ipcRenderer.invoke('app:copyText', text),

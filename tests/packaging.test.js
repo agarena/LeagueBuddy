@@ -260,13 +260,12 @@ function loadMainShutdownHarness() {
 
 async function runBeforeQuit(harness, services) {
   Object.assign(harness.context, {
-    __signalWatcher: services.signalWatcher,
     __voiceService: services.voiceService,
     __chatService: services.chatService,
     __nativeInputService: services.nativeInputService,
   })
   vm.runInContext(
-    'signalWatcher = __signalWatcher; voiceService = __voiceService; chatService = __chatService; nativeInputService = __nativeInputService',
+    'voiceService = __voiceService; chatService = __chatService; nativeInputService = __nativeInputService',
     harness.context,
   )
   const handler = harness.app.listeners('before-quit')[0]
@@ -275,7 +274,7 @@ async function runBeforeQuit(harness, services) {
   return prevented
 }
 
-for (const failing of ['signal', 'voice', 'chat']) {
+for (const failing of ['voice', 'chat']) {
   test(`before-quit attempts every stop and skips forceStop when ${failing} fails`, async () => {
     const harness = loadMainShutdownHarness()
     const calls = []
@@ -284,16 +283,15 @@ for (const failing of ['signal', 'voice', 'chat']) {
       if (failing === name) throw new Error(`${name} persist failed`)
     }
     const prevented = await runBeforeQuit(harness, {
-      signalWatcher: { stop: stop('signal') },
       voiceService: { stop: stop('voice') },
       chatService: { stop: stop('chat') },
       nativeInputService: { forceStop: () => calls.push('force') },
     })
     assert.equal(prevented, true)
-    assert.deepEqual(calls, ['signal', 'voice', 'chat'])
+    assert.deepEqual(calls, ['voice', 'chat'])
     assert.deepEqual(harness.quits, ['quit'])
     assert.ok(harness.logs.some((entry) => entry[0] === 'error' && entry.join(' ').includes('persist failed')))
-    assert.equal(vm.runInContext('signalWatcher === null && voiceService === null && chatService === null', harness.context), true)
+    assert.equal(vm.runInContext('voiceService === null && chatService === null', harness.context), true)
   })
 }
 
@@ -301,13 +299,12 @@ test('before-quit force-stops native input only after every service stop succeed
   const harness = loadMainShutdownHarness()
   const calls = []
   const prevented = await runBeforeQuit(harness, {
-    signalWatcher: { stop: async () => { calls.push('signal') } },
     voiceService: { stop: async () => { calls.push('voice') } },
     chatService: { stop: async () => { calls.push('chat') } },
     nativeInputService: { forceStop: () => calls.push('force') },
   })
   assert.equal(prevented, true)
-  assert.deepEqual(calls, ['signal', 'voice', 'chat', 'force'])
+  assert.deepEqual(calls, ['voice', 'chat', 'force'])
   assert.deepEqual(harness.quits, ['quit'])
   assert.deepEqual(harness.logs, [])
 })

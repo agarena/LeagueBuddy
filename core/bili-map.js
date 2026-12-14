@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const https = require('node:https')
 
-const DEFAULT_URL = 'https://37l0la8gfdzwtc9xij5.traesite.cn/api/bili-map.json'
+const DEFAULT_URL = 'https://skin-advisor-58797.app.workbuddy.host/api/bili-map.json?sharecode=2SLFJLFSPC'
 const CHECK_INTERVAL = 7 * 24 * 60 * 60 * 1000
 const RETRY_AFTER_FAIL = 24 * 60 * 60 * 1000
 const MAX_BYTES = 2 * 1024 * 1024
@@ -79,7 +79,7 @@ function requestJson(url, redirects = 3) {
         timeout: 12000,
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'LOLSkinAdvisor/1.0 (video map updater)',
+          'User-Agent': 'LeagueBuddy/1.0 (video map updater)',
         },
       },
       (res) => {

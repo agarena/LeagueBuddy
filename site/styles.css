@@ -52,6 +52,8 @@ button { font-family: inherit; }
   margin: 0 auto;
 }
 
+/* ---------- Background ---------- */
+
 .bg-grid {
   position: fixed;
   inset: 0;
@@ -82,6 +84,8 @@ button { font-family: inherit; }
 }
 
 header, main, footer { position: relative; z-index: 1; }
+
+/* ---------- Header ---------- */
 
 .site-header {
   position: fixed;
@@ -175,6 +179,8 @@ header, main, footer { position: relative; z-index: 1; }
 .ghost-link:hover { color: var(--text); }
 .ghost-link svg { width: 15px; height: 15px; }
 
+/* ---------- Buttons ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -241,6 +247,8 @@ header, main, footer { position: relative; z-index: 1; }
   background: var(--text);
   border-radius: 2px;
 }
+
+/* ---------- Hero ---------- */
 
 .hero {
   padding-top: 150px;
@@ -387,6 +395,8 @@ header, main, footer { position: relative; z-index: 1; }
   object-fit: cover;
 }
 
+/* ---------- Hero：软件真实界面 iframe ---------- */
+
 .demo-window { background: #05070a; }
 
 .demo-scale {
@@ -411,6 +421,8 @@ header, main, footer { position: relative; z-index: 1; }
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* ---------- Hero mini store ---------- */
 
 .app-body {
   display: grid;
@@ -631,6 +643,8 @@ header, main, footer { position: relative; z-index: 1; }
   letter-spacing: 0.02em;
 }
 
+/* ---------- Sections ---------- */
+
 .section { padding-top: 122px; }
 
 .section-head { margin-bottom: 34px; }
@@ -670,6 +684,8 @@ header, main, footer { position: relative; z-index: 1; }
 }
 
 .section-head > .btn { flex-shrink: 0; margin-bottom: 3px; }
+
+/* ---------- Scenes ---------- */
 
 .scene-grid {
   display: grid;
@@ -807,6 +823,8 @@ header, main, footer { position: relative; z-index: 1; }
 .scene-link span { color: var(--dim); margin-left: 3px; }
 .scene-link:hover { color: #fff; }
 
+/* ---------- Features ---------- */
+
 .feature-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -939,6 +957,8 @@ header, main, footer { position: relative; z-index: 1; }
   white-space: nowrap;
 }
 
+/* ---------- Demo ---------- */
+
 .bili-pill {
   display: inline-flex;
   align-items: center;
@@ -1007,6 +1027,8 @@ header, main, footer { position: relative; z-index: 1; }
   font-family: var(--mono);
   font-weight: 500;
 }
+
+/* ---------- Download ---------- */
 
 .download-panel {
   display: grid;
@@ -1196,6 +1218,8 @@ header, main, footer { position: relative; z-index: 1; }
   margin-top: 1px;
 }
 
+/* ---------- FAQ ---------- */
+
 .faq-list {
   max-width: 900px;
   border-top: 1px solid var(--line);
@@ -1246,6 +1270,8 @@ header, main, footer { position: relative; z-index: 1; }
   font-size: 12.5px;
 }
 
+/* ---------- Closing ---------- */
+
 .closing {
   padding-top: 140px;
   padding-bottom: 120px;
@@ -1265,6 +1291,8 @@ header, main, footer { position: relative; z-index: 1; }
   color: var(--muted);
   font-size: 15px;
 }
+
+/* ---------- Footer ---------- */
 
 .site-footer {
   border-top: 1px solid var(--line);
@@ -1319,6 +1347,8 @@ header, main, footer { position: relative; z-index: 1; }
   font-size: 12px;
 }
 
+/* ---------- Toast ---------- */
+
 .toast {
   position: fixed;
   left: 50%;
@@ -1338,6 +1368,8 @@ header, main, footer { position: relative; z-index: 1; }
 }
 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Skin modal ---------- */
 
 body.modal-open { overflow: hidden; }
 
@@ -1574,12 +1606,16 @@ body.modal-open { overflow: hidden; }
 .modal-cta span { color: var(--dim); margin-left: 3px; }
 .modal-cta:hover { color: #a6f2c6; }
 
+/* ---------- Reveal ---------- */
+
 .reveal {
   transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .reveal.pending { opacity: 0; transform: translateY(18px); }
 .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 1024px) {
   .hero h1 { font-size: clamp(42px, 5.6vw, 66px); }

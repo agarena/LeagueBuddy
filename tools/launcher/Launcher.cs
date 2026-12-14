@@ -17,7 +17,7 @@ static class Program
         {
             MessageBox.Show(
                 "找不到「程序文件\\" + exeName + "」。\n\n请确认整个文件夹是一起解压的，不要把 exe 单独拖出来。",
-                "LOL GO",
+                "LeagueBuddy",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
             return;
@@ -28,6 +28,7 @@ static class Program
             FileName = exe,
             WorkingDirectory = appDir,
             UseShellExecute = true,
+            Arguments = args.Length > 0 ? "\"" + string.Join("\" \"", args) + "\"" : "",
         };
 
         try
@@ -38,7 +39,7 @@ static class Program
         {
             MessageBox.Show(
                 "启动失败：" + e.Message,
-                "LOL GO",
+                "LeagueBuddy",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }

@@ -139,6 +139,10 @@ export default function App() {
     [notify, refreshCatalog]
   )
 
+  const handlePurchased = useCallback(() => {
+    refreshAll(true)
+  }, [refreshAll])
+
   const checkAppUpdate = useCallback(
     async (force = true) => {
       setCheckBusy(true)
@@ -301,7 +305,7 @@ export default function App() {
           <div className="brand">
             <BrandLogo size={26} />
             <div className="brand-text">
-              <b>LOL GO</b>
+              <b>LeagueBuddy</b>
             </div>
           </div>
           <div className="brand-sub">
@@ -451,7 +455,7 @@ export default function App() {
           <ChatPage visible={tab === 'chat'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
-          <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} />
+          <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} />
         </div>
       </main>
 
@@ -495,7 +499,7 @@ export default function App() {
 
       {/* 底部：关于与分享链接（占位，等链接提供后替换 href） */}
       <footer className="app-footer">
-        <span className="ft-brand">LOL GO</span>
+        <span className="ft-brand">LeagueBuddy</span>
         <span className="ft-sep" />
         <span className="ft-note">本地处理 · 数据来自英雄联盟客户端</span>
         <div className="spacer" />

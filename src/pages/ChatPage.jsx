@@ -8,12 +8,10 @@ import {
   savePresetEditor,
 } from '../lib/chatPage.js'
 import VoicePanel from './VoicePanel.jsx'
-import SignalPanel from './SignalPanel.jsx'
 
 const TABS = [
   { key: 'presets', label: '预设喊话' },
   { key: 'voice', label: '语音' },
-  { key: 'signal', label: '信号' },
 ]
 
 const EMPTY = EMPTY_PRESET
@@ -220,7 +218,6 @@ export default function ChatPage({ visible }) {
       </div>
 
       <VoicePanel visible={visible && tab === 'voice'} hidden={tab !== 'voice'} />
-      <SignalPanel visible={visible && tab === 'signal'} hidden={tab !== 'signal'} />
 
       <div className="card chat-status" hidden={tab !== 'presets'}>
         <h3>发送状态 {sending ? <span className="chat-sending">发送中…</span> : null}</h3>
