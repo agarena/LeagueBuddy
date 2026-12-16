@@ -157,6 +157,23 @@ if (cellData) {
 }
 await sleep(200)
 
+// M3：切换到「不分周几」汇总视图并截图，再切回「按星期」
+const timeToggleLabels = await evalJs(`[...document.querySelectorAll('.rd-time-toggle button')].map((b) => b.textContent)`)
+await evalJs(`[...document.querySelectorAll('.rd-time-toggle button')].find((b) => b.textContent === '不分周几')?.click()`)
+await sleep(500)
+const timeSummaryAram = await evalJs(`({
+  active: document.querySelector('.rd-time-toggle button.is-active')?.textContent,
+  summaryShown: !!document.querySelector('.rd-time-summary'),
+  slots: document.querySelectorAll('.rd-slot-card').length,
+  slotLabels: [...document.querySelectorAll('.rd-slot-label')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim()),
+  matrixCells: document.querySelectorAll('.rd-heat-cell').length,
+  insight: document.querySelector('.rd-summary-foot p')?.textContent,
+})`)
+await shot('redesign-v2-time-summary-1440.png')
+await evalJs(`[...document.querySelectorAll('.rd-time-toggle button')].find((b) => b.textContent === '按星期')?.click()`)
+await sleep(500)
+const timeBackToMatrix = await evalJs(`({ cells: document.querySelectorAll('.rd-heat-cell').length, summaryShown: !!document.querySelector('.rd-time-summary') })`)
+
 // 交互：口径弹层 / 次级动作 toast / 英雄排序切换
 await evalJs(`document.querySelector('.rd-caliber-btn')?.click()`)
 await sleep(200)
@@ -221,6 +238,16 @@ const flex = await evalJs(`({
   damagePct: document.querySelector('.rd-log-list .rd-match-dmg > b')?.textContent.trim(),
 })`)
 await shot('redesign-v1-flex-1440.png')
+const flexToggleDefault = await evalJs(`document.querySelector('.rd-time-toggle button.is-active')?.textContent`)
+await evalJs(`[...document.querySelectorAll('.rd-time-toggle button')].find((b) => b.textContent === '按星期')?.click()`)
+await sleep(500)
+const flexManualWeekday = await evalJs(`({
+  active: document.querySelector('.rd-time-toggle button.is-active')?.textContent,
+  cells: document.querySelectorAll('.rd-heat-cell').length,
+  banner: document.querySelector('.rd-summary-banner.is-inline')?.textContent.replace(/\\s+/g, ' ').trim(),
+})`)
+await evalJs(`[...document.querySelectorAll('.rd-time-toggle button')].find((b) => b.textContent === '不分周几')?.click()`)
+await sleep(300)
 
 // 匹配：结果点阵 + 时段汇总
 await evalJs(`[...document.querySelectorAll('.rd-mode-tab')].find(b => b.textContent.includes('匹配'))?.click()`)
@@ -249,7 +276,7 @@ const layout1280 = await evalJs(`({
 })`)
 await shot('redesign-v1-1280.png')
 
-console.log(JSON.stringify({ initial, cardDetail, chartTip, cellReadout, caliber, toast, firstChampBefore, firstChampAfter, loadingSkeleton, detailInfo, drawerOpen, lossFilter, drawerPage2, closedByEsc, duringSwitch, solo, flex, normal, layout1280, errors, external: [...ext] }, null, 2))
+console.log(JSON.stringify({ initial, cardDetail, timeToggleLabels, timeSummaryAram, timeBackToMatrix, chartTip, cellReadout, caliber, toast, firstChampBefore, firstChampAfter, loadingSkeleton, detailInfo, drawerOpen, lossFilter, drawerPage2, closedByEsc, duringSwitch, solo, flex, flexToggleDefault, flexManualWeekday, normal, layout1280, errors, external: [...ext] }, null, 2))
 } catch (error) {
   console.error('VERIFY_FAILED:', error.message, JSON.stringify({ errors, external: [...ext] }))
   process.exitCode = 1

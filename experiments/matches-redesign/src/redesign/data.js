@@ -178,6 +178,20 @@ export function buildRolling(games, baseline) {
   }
 }
 
+export function shortSlotLabel(bucket) {
+  const start = String(bucket.startHour ?? 0).padStart(2, '0')
+  const end = String(bucket.endHour ?? 0).padStart(2, '0')
+  return `${start}–${end}`
+}
+
+export function bucketPartLabel(bucket) {
+  const hour = Number(bucket.startHour) || 0
+  if (hour < 6) return '凌晨'
+  if (hour < 12) return '上午'
+  if (hour < 18) return '下午'
+  return '夜间'
+}
+
 export function buildTime(stats, total, baseline) {
   const grid = stats.timeGrid || { cells: [], timeBuckets: [], weekdays: [] }
   const cells = grid.cells || []
@@ -260,18 +274,26 @@ export function buildTime(stats, total, baseline) {
       }
     : null
 
-  // 也记录跨时段最热格，方便摘要
+  // 跨星期汇总：最活跃时段 + 样本达标（≥15 场）里胜率最高的时段
   const busiest = enrichedCells.slice().sort((a, b) => b.games - a.games)[0] || null
+  const busiestBucket = activeBuckets.slice().sort((a, b) => b.games - a.games || a.index - b.index)[0] || null
+  const bestBucket =
+    activeBuckets
+      .filter((bucket) => bucket.games >= 15 && bucket.winRate != null)
+      .sort((a, b) => b.winRate - a.winRate || b.games - a.games || a.index - b.index)[0] || null
 
   return {
     matrixMode,
     weekdays,
     activeBuckets,
     bucketTotals: activeBuckets,
+    columns: activeBuckets.length,
     matrix,
     candidate,
     sufficientCellCount,
     busiest,
+    busiestBucket,
+    bestBucket,
   }
 }
 
