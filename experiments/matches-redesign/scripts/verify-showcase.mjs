@@ -166,6 +166,9 @@ try {
       cards: cards.length,
       imagesLoaded: [...document.querySelectorAll('.cd-skin-card .cd-skin-art > img')].filter((img) => img.complete && img.naturalWidth > 0).length,
       ownedCards: cards.filter((el) => el.classList.contains('is-owned')).length,
+      clippedCards: cards.filter((el) => el.scrollWidth > el.clientWidth + 1).length,
+      clippedBodies: [...document.querySelectorAll('.cd-skin-body')].filter((el) => el.scrollWidth > el.clientWidth + 1).length,
+      clippedDemo: [...document.querySelectorAll('.cd-demo-btn')].filter((el) => { const r = el.getBoundingClientRect(); const p = el.closest('.cd-skin-card').getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1 }).length,
       firstCard: cards[0]?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 90),
       filterGroups: [...document.querySelectorAll('.cd-filter-title span')].map((el) => el.textContent.trim()),
       viewButtons: [...document.querySelectorAll('.cd-view-btn')].map((el) => el.textContent.replace(/\\s+/g, ' ').trim()),
@@ -174,7 +177,57 @@ try {
       pageHeight: document.documentElement.scrollHeight,
     };
   })()`)
+  const cardSamples = await evalJs(`(() => {
+    const cards = [...document.querySelectorAll('.cd-skin-card')];
+    const clean = (el) => el ? el.textContent.replace(/\\s+/g, ' ').trim() : null;
+    const pick = (name) => {
+      const card = cards.find((el) => el.querySelector('.cd-skin-art-title b')?.textContent === name);
+      if (!card) return null;
+      return {
+        text: clean(card),
+        flag: clean(card.querySelector('.cd-skin-flag')),
+        tags: [...card.querySelectorAll('.cd-skin-tag')].map((el) => el.textContent),
+        price: clean(card.querySelector('.cd-skin-price')),
+        stats: clean(card.querySelector('.cd-skin-stats')),
+        score: clean(card.querySelector('.cd-score-btn')),
+        hasDemo: !!card.querySelector('.cd-demo-btn'),
+      };
+    };
+    return {
+      total: cards.length,
+      titleCount: cards.filter((c) => !!c.querySelector('.cd-skin-art-title b')).length,
+      championCountText: cards.filter((c) => /\\d+\\/\\d+/.test(c.querySelector('.cd-skin-art-title small')?.textContent || '')).length,
+      flagCount: cards.filter((c) => !!c.querySelector('.cd-skin-flag') || !!c.querySelector('.cd-state-badge.is-owned')).length,
+      cardWithTags: cards.filter((c) => c.querySelectorAll('.cd-skin-tag').length > 0).length,
+      demoCount: cards.filter((c) => !!c.querySelector('.cd-demo-btn')).length,
+      scoreCount: cards.filter((c) => !!c.querySelector('.cd-score-btn')).length,
+      sampleFlagWithDeadline: cards.map((c) => c.querySelector('.cd-skin-flag')?.textContent).find((t) => t && t.includes('结束')) || null,
+      yuanYi: pick('源计划：林 易'),
+      soulVayne: pick('摄魂使者 薇恩'),
+      starAhri: pick('星之守护者 阿狸'),
+      kdaAhri: pick('K/DA 阿狸'),
+    };
+  })()`)
   await shot('redesign-v3-showcase-skins-1440.png')
+
+  // 卡片内交互：特效演示不触发送出卡片；推荐值打开明细弹层
+  await evalJs(`document.querySelector('.cd-skin-card .cd-demo-btn')?.click()`)
+  await sleep(250)
+  const demoClick = await evalJs(`({ drawerOpen: !!document.querySelector('.rd-drawer-root.is-open'), toast: document.querySelector('.rd-toast')?.textContent.replace(/\\s+/g, ' ').trim() })`)
+  await evalJs(`document.querySelector('.cd-skin-card .cd-score-btn')?.click()`)
+  await waitFor(`document.querySelector('.cd-modal-root.is-open') && !!document.querySelector('.cd-score-modal')`, '打开推荐值明细', 4000)
+  await sleep(450)
+  const scoreModal = await evalJs(`(() => ({
+    title: document.querySelector('.cd-score-head h3')?.textContent,
+    total: document.querySelector('.cd-score-total')?.textContent.replace(/\\s+/g, ' ').trim(),
+    rows: [...document.querySelectorAll('.cd-score-row')].map((el) => el.textContent.replace(/\\s+/g, ' ').trim()),
+    foot: document.querySelector('.cd-score-foot span')?.textContent,
+  }))()`)
+  await shot('redesign-v3-showcase-score-modal-1440.png')
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await sleep(450)
+  const scoreModalClosed = await evalJs(`!document.querySelector('.cd-modal-root.is-open')`)
 
   // 筛选：限时折扣 → 未拥有 → 传说
   await clickByText('.cd-view-btn', '限时折扣')
@@ -248,7 +301,7 @@ try {
   const overview1280 = await evalJs(`({ overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, kpiColumns: getComputedStyle(document.querySelector('.cd-kpi-row')).gridTemplateColumns, overviewColumns: getComputedStyle(document.querySelector('.cd-overview-grid')).gridTemplateColumns, pageHeight: document.documentElement.scrollHeight })`)
   await shot('redesign-v3-showcase-overview-1280.png')
 
-  console.log(JSON.stringify({ overview, promptValue, planLoading, planResult, skins, saleFilter, unownedSaleFilter, saleUnownedLegendary, searchResult, emptyState, drawer, drawerClosed, refreshBusy, refreshToast, skins1280, overview1280, errors, external: [...external] }, null, 2))
+  console.log(JSON.stringify({ overview, promptValue, planLoading, planResult, skins, cardSamples, demoClick, scoreModal, scoreModalClosed, saleFilter, unownedSaleFilter, saleUnownedLegendary, searchResult, emptyState, drawer, drawerClosed, refreshBusy, refreshToast, skins1280, overview1280, errors, external: [...external] }, null, 2))
 } catch (error) {
   console.error('VERIFY_FAILED:', error.message, JSON.stringify({ errors, external: [...external] }))
   process.exitCode = 1

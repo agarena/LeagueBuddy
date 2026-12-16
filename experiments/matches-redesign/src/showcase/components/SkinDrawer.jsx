@@ -12,6 +12,15 @@ function PriceBlock({ item, compact = false }) {
       </span>
     )
   }
+  if (item.mythicSale) {
+    return (
+      <span className={'cd-price' + (compact ? ' is-compact' : '')}>
+        <b>{fmtRp(item.mythicSale.price)}<small> 神话精萃</small></b>
+        <s>{fmtRp(item.mythicSale.originalPrice)}</s>
+        <em className="cd-price-off">-{item.mythicSale.discountPct}%</em>
+      </span>
+    )
+  }
   if (item.rp == null) {
     return (
       <span className={'cd-price' + (compact ? ' is-compact' : '')}>
@@ -23,6 +32,7 @@ function PriceBlock({ item, compact = false }) {
     <span className={'cd-price' + (compact ? ' is-compact' : '')}>
       <b>{fmtRp(item.rp)}<small> 点券</small></b>
       {item.discountPct > 0 ? <s>{fmtRp(item.originalRp)}</s> : null}
+      {item.discountPct > 0 ? <em className="cd-price-off">-{item.discountPct}%</em> : null}
     </span>
   )
 }

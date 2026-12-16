@@ -1,4 +1,6 @@
 import { mockCollection, mockStoreItems, mockUsage, mockAnalysis } from '../../../../src/mock.js'
+import { buildChampInfoMap, buildChromaMap } from '../../../../src/lib/skinCardData.js'
+import { buildCtxMap, scoreSkin } from '../../../../src/lib/score.js'
 
 export const RARITY_ORDER = ['kUltimate', 'kMythic', 'kLegendary', 'kEpic', 'kNoRarity']
 
@@ -125,11 +127,25 @@ const DISPLAY_NAME_FIX = {
   92020: '玉剑传说 武剑仙',
 }
 
+const showcaseStats = { byChampion: {} }
+const champInfoMap = buildChampInfoMap(mockCollection, mockUsage, showcaseStats)
+const chromaMap = buildChromaMap(mockCollection)
+const scoreCtxMap = buildCtxMap(mockCollection, mockUsage, showcaseStats)
+
 const storeItems = (mockStoreItems.items || []).map((item, index) => {
   const meta = RARITY_META[item.rarity] || { label: item.rarityLabel || '普通', tone: 'normal' }
   const displayName = DISPLAY_NAME_FIX[item.skinId] || item.name
   const nameParts = String(displayName || '').trim().split(/\s+/)
   const series = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : ''
+  const champInfo = champInfoMap[item.championId] || null
+  const chromaInfo = chromaMap[item.skinId] || null
+  const scoreInput = {
+    ...item,
+    id: item.skinId,
+    name: displayName,
+    price: { rp: item.rp, originalRp: item.originalRp },
+  }
+  const score = scoreSkin(scoreInput, scoreCtxMap)
   return {
     ...item,
     index,
@@ -140,6 +156,9 @@ const storeItems = (mockStoreItems.items || []).map((item, index) => {
     rarityLabel: meta.label,
     rarityTone: meta.tone,
     series: series || '藏品皮肤',
+    champInfo,
+    chromaInfo,
+    score: { total: score.total, parts: score.parts },
   }
 })
 

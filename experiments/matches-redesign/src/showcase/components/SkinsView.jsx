@@ -5,6 +5,7 @@ import { RARITY_META, RARITY_ORDER, skinsData } from '../data.js'
 import PageHead from './PageHead.jsx'
 import SkinCard from './SkinCard.jsx'
 import SkinDrawer from './SkinDrawer.jsx'
+import ScoreModal from './ScoreModal.jsx'
 
 const VIEW_DEFS = [
   { key: 'all', label: '全部皮肤', test: () => true },
@@ -41,6 +42,7 @@ export default function SkinsView({ onAction }) {
   const [sort, setSort] = useState('featured')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
+  const [scoreItem, setScoreItem] = useState(null)
 
   const viewCounts = useMemo(
     () => Object.fromEntries(VIEW_DEFS.map((def) => [def.key, items.filter(def.test).length])),
@@ -275,7 +277,14 @@ export default function SkinsView({ onAction }) {
           {filtered.length ? (
             <div className="cd-skin-grid" key={`${view}|${own}|${rarity}|${sort}`}>
               {filtered.map((item, index) => (
-                <SkinCard key={item.skinId} item={item} index={index} onClick={() => setSelected(item)} />
+                <SkinCard
+                  key={item.skinId}
+                  item={item}
+                  index={index}
+                  onClick={() => setSelected(item)}
+                  onDemo={(skin) => onAction(`特效演示：${skin.name}`)}
+                  onScore={(skin) => setScoreItem(skin)}
+                />
               ))}
             </div>
           ) : (
@@ -293,6 +302,7 @@ export default function SkinsView({ onAction }) {
       </div>
 
       <SkinDrawer item={selected} onClose={() => setSelected(null)} onAction={onAction} />
+      <ScoreModal item={scoreItem} onClose={() => setScoreItem(null)} />
     </div>
   )
 }
