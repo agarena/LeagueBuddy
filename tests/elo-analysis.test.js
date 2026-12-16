@@ -213,6 +213,18 @@ test('analyzeElo：完整看板数据结构、回测与确定性', () => {
   assert.ok(result.backtest.n > 0)
   assert.ok(Number.isFinite(result.backtest.model.brier))
   assert.ok(result.backtest.calibration.length === 5)
+  assert.equal(result.meta.modelVersion, 'elo-v2')
+  for (const key of ['ensemble', 'coin', 'baseRate', 'recent10', 'state', 'bayes']) {
+    assert.ok(result.backtest.candidates[key], `缺少候选 ${key}`)
+    assert.ok(Number.isFinite(result.backtest.candidates[key].brier))
+  }
+  assert.ok(result.backtest.weights)
+  const weightSum = result.backtest.weights.coin + result.backtest.weights.baseRate + result.backtest.weights.recent10 + result.backtest.weights.bayes
+  assert.ok(Math.abs(weightSum - 1) < 0.01)
+  assert.ok([1, 4, 16, 64, 256].includes(result.backtest.weights.priorAlpha))
+  assert.ok(result.backtest.highConfidence)
+  assert.ok(result.backtest.highConfidence.n >= 0)
+  assert.ok(result.nextGame.modelProbability > 0.01 && result.nextGame.modelProbability < 0.99)
   assert.ok(result.factors.length >= 12)
   assert.ok(result.rhythm.sessions.count >= 30)
   assert.ok(result.rhythm.stopHazard.rows.length > 0)

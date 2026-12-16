@@ -151,3 +151,104 @@ test('停手 hazard 与同局表现分', () => {
   }
   assert.deepEqual(model.buildPerformanceScores([], 1800).size, 0)
 })
+
+test('贝叶斯逻辑回归：经验贝叶斯先验、后验预测与近似积分', () => {
+  const rand = model.mulberry32(41)
+  const rows = []
+  for (let i = 0; i < 400; i += 1) {
+    const x1 = rand() * 2 - 1
+    rows.push({ y: rand() < model.sigmoid(0.8 * x1) ? 1 : 0, features: { x1 } })
+  }
+  const fit = model.selectPriorPrecision(rows, ['x1'], { l2Candidates: [1, 16, 256] })
+  assert.ok([1, 16, 256].includes(fit.alpha))
+  assert.equal(fit.scored.length, 3)
+  assert.ok(fit.scored.every((s) => Number.isFinite(s.evidence)))
+  assert.ok(fit.model.converged)
+
+  // 纯噪声数据应强烈收缩（倾向选更大的先验精度）
+  const noise = []
+  for (let i = 0; i < 300; i += 1) noise.push({ y: i % 2, features: { n1: rand(), n2: rand() } })
+  const shrink = model.selectPriorPrecision(noise, ['n1', 'n2'], { l2Candidates: [1, 64] })
+  assert.equal(shrink.alpha, 64)
+
+  const pred = model.posteriorPredictive(fit.model, { x1: 0.9 }, { samples: 256, seed: 7 })
+  assert.equal(pred.samples.length, 256)
+  assert.ok(pred.low <= pred.probability && pred.probability <= pred.high)
+  assert.ok(pred.probability > 0.5)
+  const again = model.posteriorPredictive(fit.model, { x1: 0.9 }, { samples: 256, seed: 7 })
+  assert.deepEqual(pred, again)
+  const approx = model.predictBayesApprox(fit.model, { x1: 0.9 })
+  assert.ok(Math.abs(approx - pred.probability) < 0.04, `${approx} vs ${pred.probability}`)
+
+  // 先验极强时后验预测接近截距对应的常数概率
+  const strong = model.trainLogistic(rows, ['x1'], { l2: 10000 })
+  const flat = model.posteriorPredictive(strong, { x1: 0.9 }, { samples: 128, seed: 7 })
+  assert.ok(Math.abs(flat.probability - model.sigmoid(strong.intercept)) < 0.03)
+})
+
+test('贝叶斯模型平均：权重更新、因果性与候选预测', () => {
+  const weights = [0.25, 0.25, 0.25, 0.25]
+  const updated = model.updateEnsembleWeights(weights, [0.5, 0.55, 0.6, 0.7], 1, 0.5)
+  assert.ok(Math.abs(updated.reduce((a, b) => a + b, 0) - 1) < 1e-12)
+  assert.ok(updated[3] > updated[0], '预测胜率更高的候选在赢了之后权重应更大')
+  const mixed = model.mixProbabilities([0.5, 0.5, 0, 0], [0.4, 0.6, 0.9, 0.9])
+  assert.ok(Math.abs(mixed - 0.5) < 1e-12)
+  const q = model.weightedQuantile([
+    { value: 0.1, weight: 0.2 },
+    { value: 0.5, weight: 0.6 },
+    { value: 0.9, weight: 0.2 }
+  ], 0.5)
+  assert.equal(q, 0.5)
+
+  const rand = model.mulberry32(53)
+  const rows = []
+  for (let i = 0; i < 140; i += 1) {
+    const x = rand() * 2 - 1
+    rows.push({ gameId: 7000 + i, y: rand() < model.sigmoid(0.6 * x) ? 1 : 0, features: { x } })
+  }
+  const wf = model.walkForwardBayesEnsemble(rows, ['x'], {
+    minTrain: 60,
+    refitEvery: 20,
+    l2Candidates: [1, 16],
+    eta: 0.5
+  })
+  assert.equal(wf.predictions.length, 80)
+  assert.equal(wf.predictions[0].index, 60)
+  assert.ok(Math.abs(wf.weights.reduce((a, b) => a + b, 0) - 1) < 1e-12)
+  assert.ok(wf.alphaHistory.length >= 1)
+  assert.ok(wf.finalFit && wf.finalFit.model)
+  for (const row of wf.predictions) {
+    assert.ok(row.pEnsemble >= Math.min(row.pCoin, row.pBase, row.pRecent, row.pBayes) - 0.011)
+    assert.ok(row.pEnsemble <= Math.max(row.pCoin, row.pBase, row.pRecent, row.pBayes) + 0.011)
+    assert.ok(row.pBayes > 0 && row.pBayes < 1)
+    assert.equal(row.weights.length, 4)
+  }
+  // 改动最后一局不应影响之前任何预测（无未来信息泄漏）
+  const mutated = rows.map((r) => ({ ...r }))
+  mutated[139] = { ...mutated[139], y: 1 - mutated[139].y, features: { x: 9 } }
+  const again = model.walkForwardBayesEnsemble(mutated, ['x'], { minTrain: 60, refitEvery: 20, l2Candidates: [1, 16], eta: 0.5 })
+  assert.deepEqual(wf.predictions.slice(0, -1), again.predictions.slice(0, -1))
+})
+
+test('模型平均回测评估：高信心命中率与候选对比', () => {
+  const rand = model.mulberry32(67)
+  const preds = []
+  for (let i = 0; i < 200; i += 1) {
+    const confident = i < 40
+    const p = confident ? (i % 2 === 0 ? 0.62 : 0.38) : 0.5 + (rand() - 0.5) * 0.02
+    const y = confident ? ((p > 0.5) === (i % 3 !== 0) ? 1 : 0) : (rand() < 0.5 ? 1 : 0)
+    preds.push({ y, p: p, pEnsemble: p, pCoin: 0.5, pBase: 0.5, pRecent: 0.5, pState: 0.5, pBayes: p })
+  }
+  const ev = model.evaluateForecastBacktest(preds, { B: 200, baselineKeys: ['coin', 'baseRate', 'recent10', 'state', 'bayes'] })
+  assert.equal(ev.n, 200)
+  assert.ok(ev.candidates.ensemble && ev.candidates.coin && ev.candidates.bayes)
+  assert.ok(ev.highConfidence.n >= 40)
+  assert.ok(ev.highConfidence.hitRate > 0.5 && ev.highConfidence.hitRate < 1)
+  assert.ok(ev.highConfidence.ci[0] <= ev.highConfidence.hitRate)
+  assert.equal(ev.calibration.length, 5)
+
+  const flat = model.evaluateForecastBacktest([], {})
+  assert.equal(flat.n, 0)
+  assert.equal(flat.hasSignal, false)
+  assert.equal(flat.highConfidence, null)
+})

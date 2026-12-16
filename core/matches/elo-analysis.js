@@ -10,10 +10,16 @@ const {
   trainLogistic,
   predictLogistic,
   predictWithInterval,
+  posteriorPredictive,
   factorContributions,
   coefficientStats,
   walkForwardLogistic,
   evaluateBacktest,
+  walkForwardBayesEnsemble,
+  evaluateForecastBacktest,
+  mixProbabilities,
+  weightedQuantile,
+  clamp,
   wilsonInterval,
   bootstrapMeanCI,
   trainStopHazard,
@@ -32,11 +38,14 @@ const {
   shanghaiParts
 } = require('./elo-dataset')
 
-const MODEL_VERSION = 'elo-v1'
+const MODEL_VERSION = 'elo-v2'
 const MIN_MODEL_GAMES = 60
-const L2 = 1
 const MIN_TRAIN = 60
-const REFIT_EVERY = 10
+const REFIT_EVERY = 20
+const L2_CANDIDATES = [1, 4, 16, 64, 256]
+const ENSEMBLE_ETA = 0.5
+const EMBEDDED_WEIGHT_KEYS = ['coin', 'baseRate', 'recent10', 'bayes']
+const CONFIDENCE_MARGIN = 0.05
 const HAZARD_FEATURES = ['afterGames', 'loseStreak', 'winStreak', 'lateNight']
 
 const STATE_BUCKETS = [
@@ -445,7 +454,7 @@ function emptyAnalysis(scope, now) {
       generatedAt: new Date(now).toISOString()
     },
     nextGame: null,
-    backtest: { n: 0, model: null, baselines: null, bestBaseline: null, deltaVsBest: null, calibration: [], hasSignal: false },
+    backtest: { n: 0, model: null, baselines: null, candidates: {}, bestBaseline: null, deltaVsBest: null, calibration: [], hasSignal: false, highConfidence: null, weights: null },
     factors: [],
     rhythm: buildRhythm({ rows: [], sessions: [] }, null),
     arrangement: { groups: [], overall: { n: 0 }, verdict: 'no_evidence', note: '' },
@@ -488,7 +497,7 @@ function analyzeElo(store, options = {}) {
     return {
       meta,
       nextGame: null,
-      backtest: { n: 0, model: null, baselines: null, bestBaseline: null, deltaVsBest: null, calibration: [], hasSignal: false },
+      backtest: { n: 0, model: null, baselines: null, candidates: {}, bestBaseline: null, deltaVsBest: null, calibration: [], hasSignal: false, highConfidence: null, weights: null },
       factors: [],
       rhythm,
       arrangement,
@@ -497,9 +506,23 @@ function analyzeElo(store, options = {}) {
   }
 
   const featureNames = dataset.featureNames
-  const wf = walkForwardLogistic(rows, featureNames, { minTrain: MIN_TRAIN, refitEvery: REFIT_EVERY, l2: L2 })
-  const backtest = evaluateBacktest(wf.predictions, { B: 2000, minSignalN: 60 })
-  const model = trainLogistic(rows, featureNames, { l2: L2 })
+  // 贝叶斯模型平均：硬币 / 历史基准率 / 近 10 场收缩胜率 / 贝叶斯个人状态模型（经验贝叶斯先验）
+  const wf = walkForwardBayesEnsemble(rows, featureNames, {
+    minTrain: MIN_TRAIN,
+    refitEvery: REFIT_EVERY,
+    l2Candidates: L2_CANDIDATES,
+    eta: ENSEMBLE_ETA
+  })
+  const backtest = evaluateForecastBacktest(wf.predictions, {
+    B: 2000,
+    minSignalN: 60,
+    baselineKeys: ['coin', 'baseRate', 'recent10', 'state', 'bayes'],
+    confidenceMargin: CONFIDENCE_MARGIN
+  })
+  const finalFit = wf.finalFit || { alpha: 1, model: trainLogistic(rows, featureNames, { l2: 1 }) }
+  const model = finalFit.model
+  const weights = wf.weights
+  const weightsObj = Object.fromEntries(EMBEDDED_WEIGHT_KEYS.map((key, i) => [key, round(weights[i], 4)]))
   const stats = coefficientStats(model)
   const factors = stats.rows.map((row) => ({
     key: row.key,
@@ -512,15 +535,39 @@ function analyzeElo(store, options = {}) {
     significant: row.significant
   }))
 
-  const prediction = predictWithInterval(model, nextInfo.features, { z: 1.2816 })
+  // 下一局：各候选预测 → 模型平均概率；区间由贝叶斯后验样本 + 基线点质量按权重混合
+  const recentRows = rows.slice(-10)
+  const recentWins = recentRows.reduce((a, r) => a + r.y, 0)
+  const pCoin = 0.5
+  const pBase = (wins + 1) / (rows.length + 2)
+  const pRecent = (recentWins + 2.5) / (recentRows.length + 5)
+  const bayes = posteriorPredictive(model, nextInfo.features, { samples: 512, seed: 20261216 })
+  const ensembleProbability = mixProbabilities(weights, [pCoin, pBase, pRecent, bayes.probability])
+  const mixturePairs = []
+  const bayesWeight = weights[3] || 0
+  for (const value of bayes.samples) mixturePairs.push({ value, weight: bayesWeight / bayes.samples.length })
+  mixturePairs.push({ value: pCoin, weight: weights[0] || 0 })
+  mixturePairs.push({ value: pBase, weight: weights[1] || 0 })
+  mixturePairs.push({ value: pRecent, weight: weights[2] || 0 })
+  const mixLow = clamp(weightedQuantile(mixturePairs, 0.1), 0.01, 0.99)
+  const mixHigh = clamp(weightedQuantile(mixturePairs, 0.9), 0.01, 0.99)
+
   const factorRows = activeFactorRows(model, nextInfo.features)
   const topFactors = factorRows.filter((row) => Math.abs(row.deltaPp) >= 0.05).slice(0, 4)
   const confidence = backtest.hasSignal ? 'strong' : 'weak'
   const nextGame = {
-    probability: round(prediction.probability, 4),
-    low: round(prediction.low, 4),
-    high: round(prediction.high, 4),
+    probability: round(ensembleProbability, 4),
+    low: round(Math.min(mixLow, ensembleProbability), 4),
+    high: round(Math.max(mixHigh, ensembleProbability), 4),
+    modelProbability: round(bayes.probability, 4),
     confidence,
+    weights: weightsObj,
+    components: {
+      coin: round(pCoin, 4),
+      baseRate: round(pBase, 4),
+      recent10: round(pRecent, 4),
+      bayes: round(bayes.probability, 4)
+    },
     factors: topFactors,
     allFactors: factorRows.slice(0, 8),
     context: {
@@ -534,25 +581,23 @@ function analyzeElo(store, options = {}) {
   }
   nextGame.advice = buildAdvice(dataset, nextInfo, nextGame, rhythm)
 
+  const roundMetrics = (metrics) => (metrics ? {
+    brier: round(metrics.brier, 4),
+    logLoss: round(metrics.logLoss, 4),
+    auc: round(metrics.auc, 4),
+    accuracy: round(metrics.accuracy, 4),
+    meanPredicted: round(metrics.meanPredicted, 4),
+    actualWinRate: round(metrics.actualWinRate, 4)
+  } : null)
+
   return {
     meta,
     nextGame,
     backtest: {
       n: backtest.n,
-      model: backtest.model ? {
-        brier: round(backtest.model.brier, 4),
-        logLoss: round(backtest.model.logLoss, 4),
-        auc: round(backtest.model.auc, 4),
-        accuracy: round(backtest.model.accuracy, 4),
-        meanPredicted: round(backtest.model.meanPredicted, 4),
-        actualWinRate: round(backtest.model.actualWinRate, 4)
-      } : null,
-      baselines: backtest.baselines ? Object.fromEntries(Object.entries(backtest.baselines).map(([key, value]) => [key, {
-        brier: round(value.brier, 4),
-        logLoss: round(value.logLoss, 4),
-        auc: round(value.auc, 4),
-        accuracy: round(value.accuracy, 4)
-      }])) : null,
+      model: roundMetrics(backtest.model),
+      baselines: backtest.baselines ? Object.fromEntries(Object.entries(backtest.baselines).map(([key, value]) => [key, roundMetrics(value)])) : null,
+      candidates: backtest.candidates ? Object.fromEntries(Object.entries(backtest.candidates).map(([key, value]) => [key, roundMetrics(value)])) : {},
       bestBaseline: backtest.bestBaseline,
       deltaVsBest: backtest.deltaVsBest ? {
         brier: round(backtest.deltaVsBest.brier, 4),
@@ -567,7 +612,17 @@ function analyzeElo(store, options = {}) {
         predicted: round(row.predicted, 4),
         actual: round(row.actual, 4)
       })),
-      hasSignal: backtest.hasSignal
+      hasSignal: backtest.hasSignal,
+      highConfidence: backtest.highConfidence ? {
+        margin: backtest.highConfidence.margin,
+        n: backtest.highConfidence.n,
+        hits: backtest.highConfidence.hits,
+        hitRate: round(backtest.highConfidence.hitRate, 4),
+        ci: backtest.highConfidence.ci ? backtest.highConfidence.ci.map((v) => round(v, 4)) : null,
+        coverage: round(backtest.highConfidence.coverage, 4),
+        sufficient: backtest.highConfidence.sufficient
+      } : null,
+      weights: { ...weightsObj, priorAlpha: finalFit.alpha }
     },
     factors,
     rhythm,

@@ -18,7 +18,19 @@ const BASELINE_LABELS = {
   coin: '硬币 50%',
   baseRate: '历史基准率',
   recent10: '近 10 场收缩胜率',
+  state: '个人状态(MAP)',
+  bayes: '贝叶斯个人',
+  ensemble: '模型平均',
 }
+
+const CANDIDATE_ROWS = [
+  ['ensemble', '模型平均'],
+  ['bayes', '贝叶斯个人（后验预测）'],
+  ['state', '个人状态（MAP）'],
+  ['recent10', '近 10 场收缩胜率'],
+  ['baseRate', '历史基准率'],
+  ['coin', '硬币 50%'],
+]
 
 const SOURCE_LABELS = {
   local: '本地',
@@ -264,9 +276,12 @@ export default function EloLabPage({ api, visible = true }) {
                 <>
                   <div className="elo-next-top">
                     <div className="elo-prob-wrap">
-                      <span className="elo-prob-label">下一把胜率</span>
+                      <span className="elo-prob-label">下一把胜率（模型平均）</span>
                       <b className="elo-prob">{formatPercent(analysis.nextGame.probability, 0)}</b>
                       <span className="elo-prob-range">80% 区间 {formatInterval(analysis.nextGame.low, analysis.nextGame.high)}</span>
+                      <span className="elo-prob-range">
+                        贝叶斯个人子模型 {formatPercent(analysis.nextGame.modelProbability)} · 权重 硬币 {formatPercent(analysis.nextGame.weights?.coin, 0)} / 基准 {formatPercent(analysis.nextGame.weights?.baseRate, 0)} / 近10场 {formatPercent(analysis.nextGame.weights?.recent10, 0)} / 贝叶斯 {formatPercent(analysis.nextGame.weights?.bayes, 0)}
+                      </span>
                     </div>
                     <div className="elo-next-side">
                       <Badge tone={confidenceInfo(analysis.nextGame.confidence).cls}>{confidenceInfo(analysis.nextGame.confidence).label}</Badge>
@@ -315,11 +330,11 @@ export default function EloLabPage({ api, visible = true }) {
               )}
             </Section>
 
-            <Section title="模型自证" meta={`Walk-forward 因果回测 · ${analysis.backtest.n} 局`}>
+            <Section title="模型自证（贝叶斯模型平均）" meta={`Walk-forward 因果回测 · ${analysis.backtest.n} 局`}>
               {analysis.backtest.model ? (
                 <>
                   <div className="elo-metrics">
-                    <Metric label="模型 Brier" value={analysis.backtest.model.brier} sub={`最优基线 ${BASELINE_LABELS[analysis.backtest.bestBaseline] || analysis.backtest.bestBaseline} ${analysis.backtest.baselines?.[analysis.backtest.bestBaseline]?.brier ?? '—'}`} />
+                    <Metric label="模型平均 Brier" value={analysis.backtest.model.brier} sub={`最优单模型 ${BASELINE_LABELS[analysis.backtest.bestBaseline] || analysis.backtest.bestBaseline} ${analysis.backtest.baselines?.[analysis.backtest.bestBaseline]?.brier ?? '—'}`} />
                     <Metric
                       label="Brier 优势（基线−模型，正=更好）"
                       value={formatSigned(analysis.backtest.deltaVsBest?.brier, 4)}
@@ -331,12 +346,47 @@ export default function EloLabPage({ api, visible = true }) {
                   </div>
                   <div className={`elo-verdict ${analysis.backtest.hasSignal ? 'good' : 'plain'}`}>
                     {analysis.backtest.hasSignal
-                      ? '模型在因果回测中显著优于基线（Brier 与 LogLoss 的 95% CI 均大于 0），预测有微弱但真实的优势。'
-                      : '预测力未超过基线：匹配系统在平衡胜率，模型大多数时候只能给出接近 50% 的概率；下方因子仍可描述你的状态。'}
+                      ? '模型平均在因果回测中显著优于所有单模型（Brier 与 LogLoss 的 95% CI 均大于 0），预测有微弱但真实的优势。'
+                      : '预测力未超过最优单模型：匹配系统在平衡胜率，模型平均会自动把权重压向硬币/基准率；下方因子仍可描述你的状态。'}
+                  </div>
+                  <p className="elo-inline-note">
+                    模型平均权重（贝叶斯逐局更新）：硬币 {formatPercent(analysis.backtest.weights?.coin, 0)} · 历史基准率 {formatPercent(analysis.backtest.weights?.baseRate, 0)} · 近 10 场收缩 {formatPercent(analysis.backtest.weights?.recent10, 0)} · 贝叶斯个人 {formatPercent(analysis.backtest.weights?.bayes, 0)}；经验贝叶斯先验精度 α = {analysis.backtest.weights?.priorAlpha}。
+                  </p>
+                  <p className="elo-inline-note">
+                    高信心局（预测偏离 50% ≥ {Math.round((analysis.backtest.highConfidence?.margin ?? 0.05) * 100)}pp）：
+                    {analysis.backtest.highConfidence && analysis.backtest.highConfidence.n > 0 ? (
+                      <>
+                        {' '}{analysis.backtest.highConfidence.n} 场，命中 {analysis.backtest.highConfidence.hits} 场（{formatPercent(analysis.backtest.highConfidence.hitRate)}，95% CI {formatPercent(analysis.backtest.highConfidence.ci?.[0])} ~ {formatPercent(analysis.backtest.highConfidence.ci?.[1])}），覆盖率 {formatPercent(analysis.backtest.highConfidence.coverage)}。
+                        {analysis.backtest.highConfidence.sufficient ? '' : ' 样本不足 20 场，仅供参考。'}
+                      </>
+                    ) : ' 没有预测偏离 50% 超过阈值的对局。'}
+                  </p>
+                  <div className="elo-table-wrap">
+                    <table className="elo-table compact">
+                      <thead>
+                        <tr><th>候选模型</th><th>Brier</th><th>LogLoss</th><th>AUC</th><th>命中率</th><th>平均预测</th></tr>
+                      </thead>
+                      <tbody>
+                        {CANDIDATE_ROWS.map(([key, label]) => {
+                          const row = analysis.backtest.candidates?.[key]
+                          if (!row) return null
+                          return (
+                            <tr key={key} className={key === 'ensemble' ? 'sig' : ''}>
+                              <td>{label}</td>
+                              <td>{row.brier ?? '—'}</td>
+                              <td>{row.logLoss ?? '—'}</td>
+                              <td>{row.auc ?? '—'}</td>
+                              <td>{formatPercent(row.accuracy)}</td>
+                              <td>{formatPercent(row.meanPredicted)}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                   <table className="elo-table compact">
                     <thead>
-                      <tr><th>预测区间</th><th>平均预测</th><th>实际胜率</th><th>样本</th></tr>
+                      <tr><th>预测区间（校准）</th><th>平均预测</th><th>实际胜率</th><th>样本</th></tr>
                     </thead>
                     <tbody>
                       {analysis.backtest.calibration.map((row) => (
@@ -357,7 +407,7 @@ export default function EloLabPage({ api, visible = true }) {
           </div>
 
           {analysis.factors && analysis.factors.length ? (
-            <Section title="我的规律因子榜" meta="标准化系数 · 每 +1 个标准差对胜率的影响（pp）">
+            <Section title="贝叶斯规律因子榜" meta="高斯先验 + 拉普拉斯后验 · 每 +1 个标准差的胜率影响（pp）">
               <div className="elo-table-wrap">
                 <table className="elo-table">
                   <thead>
@@ -382,7 +432,7 @@ export default function EloLabPage({ api, visible = true }) {
                   </tbody>
                 </table>
               </div>
-              <p className="elo-note">标准化系数在逻辑回归中计算，截距不惩罚；CI 跨 0 视为不显著。因子显著性仅表示「与胜负相关」，不代表因果。</p>
+              <p className="elo-note">系数来自经验贝叶斯先验精度的贝叶斯逻辑回归（α 越大收缩越强），区间由拉普拉斯后验协方差近似得到；CI 跨 0 视为不显著，仅表示与胜负相关、不代表因果。</p>
             </Section>
           ) : null}
 

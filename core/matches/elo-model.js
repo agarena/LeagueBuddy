@@ -554,6 +554,336 @@ function buildPerformanceScores(participants, durationSec) {
   return result
 }
 
+
+
+// ===== 贝叶斯逻辑回归 / 经验贝叶斯先验 / 模型平均 =====
+
+function logDetSPD(matrix) {
+  const n = matrix.length
+  const L = Array.from({ length: n }, () => new Array(n).fill(0))
+  for (let i = 0; i < n; i += 1) {
+    for (let j = 0; j <= i; j += 1) {
+      let sum = matrix[i][j]
+      for (let k = 0; k < j; k += 1) sum -= L[i][k] * L[j][k]
+      if (i === j) {
+        if (sum <= 1e-12) return null
+        L[i][j] = Math.sqrt(sum)
+      } else {
+        L[i][j] = sum / L[j][j]
+      }
+    }
+  }
+  let logDet = 0
+  for (let i = 0; i < n; i += 1) logDet += Math.log(L[i][i])
+  return logDet
+}
+
+function choleskyWithJitter(matrix) {
+  const n = matrix.length
+  for (const jitter of [0, 1e-10, 1e-8, 1e-6, 1e-4]) {
+    const L = Array.from({ length: n }, () => new Array(n).fill(0))
+    let ok = true
+    for (let i = 0; i < n && ok; i += 1) {
+      for (let j = 0; j <= i; j += 1) {
+        let sum = matrix[i][j] + (i === j ? jitter : 0)
+        for (let k = 0; k < j; k += 1) sum -= L[i][k] * L[j][k]
+        if (i === j) {
+          if (sum <= 1e-12) {
+            ok = false
+            break
+          }
+          L[i][j] = Math.sqrt(sum)
+        } else {
+          L[i][j] = sum / L[j][j]
+        }
+      }
+    }
+    if (ok) return L
+  }
+  return null
+}
+
+function normalDraw(rand) {
+  let u = 0
+  while (u <= 1e-12) u = rand()
+  const v = rand()
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
+}
+
+// 从后验 N(β_MAP, Cov) 抽样参数向量（权重在前、截距在末），确定性种子
+function samplePosteriorParams(model, options = {}) {
+  const samples = Number.isInteger(options.samples) ? options.samples : 512
+  const rand = mulberry32(options.seed == null ? 20261216 : options.seed)
+  const pcount = model.featureNames.length + 1
+  const mean = [...model.weights, model.intercept]
+  const L = choleskyWithJitter(model.cov)
+  if (!L) return Array.from({ length: samples }, () => mean.slice())
+  const draws = []
+  for (let s = 0; s < samples; s += 1) {
+    const z = new Array(pcount)
+    for (let i = 0; i < pcount; i += 1) z[i] = normalDraw(rand)
+    const draw = new Array(pcount)
+    for (let i = 0; i < pcount; i += 1) {
+      let value = mean[i]
+      for (let j = 0; j <= i; j += 1) value += L[i][j] * z[j]
+      draw[i] = value
+    }
+    draws.push(draw)
+  }
+  return draws
+}
+
+function standardizedVector(model, features) {
+  const v = new Array(model.featureNames.length + 1)
+  for (let i = 0; i < model.featureNames.length; i += 1) {
+    const name = model.featureNames[i]
+    const raw = Number.isFinite(features[name]) ? features[name] : model.means[i] || 0
+    v[i] = (raw - model.means[i]) / (model.stds[i] || 1)
+  }
+  v[model.featureNames.length] = 1
+  return v
+}
+
+// 后验预测分布：对后验参数抽样并积分 E[sigmoid(η)]，返回均值、区间（默认 80%）与排序样本
+function posteriorPredictive(model, features, options = {}) {
+  const samples = Number.isInteger(options.samples) ? options.samples : 512
+  const v = standardizedVector(model, features)
+  const draws = samplePosteriorParams(model, { samples, seed: options.seed })
+  const values = draws.map((beta) => {
+    let eta = 0
+    for (let i = 0; i < v.length; i += 1) eta += beta[i] * v[i]
+    return sigmoid(eta)
+  }).sort((a, b) => a - b)
+  const probability = clamp(mean(values), 0.01, 0.99)
+  const lowQ = options.lowQ == null ? 0.1 : options.lowQ
+  const highQ = options.highQ == null ? 0.9 : options.highQ
+  const low = clamp(values[Math.floor(lowQ * (values.length - 1))], 0.01, 0.99)
+  const high = clamp(values[Math.floor(highQ * (values.length - 1))], 0.01, 0.99)
+  return {
+    probability,
+    low: Math.min(low, probability),
+    high: Math.max(high, probability),
+    samples: values
+  }
+}
+
+// 逻辑正态近似（用于回测中的快速后验预测积分）：
+// E[sigmoid(η)] ≈ sigmoid(E[η] / sqrt(1 + π·Var(η)/8))
+function predictBayesApprox(model, features) {
+  const v = standardizedVector(model, features)
+  let eta = 0
+  for (let i = 0; i < v.length; i += 1) {
+    const coef = i < model.weights.length ? model.weights[i] : model.intercept
+    eta += coef * v[i]
+  }
+  let variance = 0
+  if (Array.isArray(model.cov)) {
+    for (let i = 0; i < v.length; i += 1) {
+      for (let j = 0; j < v.length; j += 1) variance += v[i] * (model.cov[i]?.[j] || 0) * v[j]
+    }
+  }
+  const scale = 1 / Math.sqrt(1 + (Math.PI / 8) * Math.max(0, variance))
+  return clamp(sigmoid(eta * scale), 0.01, 0.99)
+}
+
+function modelLogLikelihood(model, rows) {
+  let sum = 0
+  for (const row of rows) {
+    const p = clamp(predictLogistic(model, row.features), 1e-6, 1 - 1e-6)
+    sum += row.y ? Math.log(p) : Math.log(1 - p)
+  }
+  return sum
+}
+
+// 经验贝叶斯：在候选先验精度 α（=1/τ²）中，用拉普拉斯近似边际似然（evidence）选最优
+function selectPriorPrecision(rows, featureNames, options = {}) {
+  const candidates = Array.isArray(options.l2Candidates) && options.l2Candidates.length
+    ? options.l2Candidates
+    : [0.5, 1, 2, 4, 8]
+  const d = featureNames.length
+  let best = null
+  const scored = []
+  for (const alpha of candidates) {
+    const model = trainLogistic(rows, featureNames, {
+      l2: alpha,
+      maxIter: options.maxIter || 40,
+      tol: options.tol
+    })
+    const logLik = modelLogLikelihood(model, rows)
+    let ss = 0
+    for (const w of model.weights) ss += w * w
+    const logDet = model.hessian ? logDetSPD(model.hessian) : null
+    // 忽略与 α 无关的常数项：log p(y|w) - 0.5α||w||² + 0.5d·log α - 0.5 log|H|
+    const evidence = logLik - 0.5 * alpha * ss + 0.5 * d * Math.log(alpha) - 0.5 * (logDet == null ? 0 : logDet)
+    scored.push({ alpha, evidence, model })
+    if (!best || evidence > best.evidence) best = { alpha, evidence, model }
+  }
+  return {
+    alpha: best ? best.alpha : 1,
+    model: best ? best.model : trainLogistic(rows, featureNames, { l2: 1 }),
+    evidence: best ? best.evidence : null,
+    scored: scored.map((item) => ({ alpha: item.alpha, evidence: item.evidence }))
+  }
+}
+
+const ENSEMBLE_KEYS = ['coin', 'baseRate', 'recent10', 'bayes']
+
+function updateEnsembleWeights(weights, probabilities, y, eta = 0.5) {
+  const next = weights.map((w, i) => {
+    const p = clamp(probabilities[i], 1e-6, 1 - 1e-6)
+    const lik = y ? p : 1 - p
+    return w * Math.pow(lik, eta)
+  })
+  const total = next.reduce((a, b) => a + b, 0)
+  if (!(total > 0) || !Number.isFinite(total)) return weights.map(() => 1 / weights.length)
+  return next.map((w) => w / total)
+}
+
+function mixProbabilities(weights, probabilities) {
+  let p = 0
+  for (let i = 0; i < weights.length; i += 1) p += weights[i] * probabilities[i]
+  return clamp(p, 0.01, 0.99)
+}
+
+// 加权分位（用于模型平均的后验预测区间：贝叶斯样本 + 基线点质量）
+function weightedQuantile(pairs, q) {
+  const sorted = [...pairs].sort((a, b) => a.value - b.value)
+  let acc = 0
+  for (const item of sorted) {
+    acc += item.weight
+    if (acc >= q) return item.value
+  }
+  return sorted.length ? sorted[sorted.length - 1].value : 0.5
+}
+
+// Walk-forward 贝叶斯模型平均：
+// 候选 = 硬币 50% / 历史基准率 / 近 10 场收缩胜率 / 贝叶斯个人模型（经验贝叶斯先验 + 后验预测近似）。
+// 权重从均匀先验开始，每局只根据此前已发生的预测似然做温和贝叶斯更新（η=0.5 防过度自信）。
+function walkForwardBayesEnsemble(rows, featureNames, options = {}) {
+  const minTrain = Number.isInteger(options.minTrain) ? options.minTrain : 60
+  const refitEvery = Number.isInteger(options.refitEvery) ? options.refitEvery : 20
+  const l2Candidates = Array.isArray(options.l2Candidates) ? options.l2Candidates : [0.5, 1, 2, 4, 8]
+  const eta = Number.isFinite(options.eta) ? options.eta : 0.5
+  const predictions = []
+  let weights = ENSEMBLE_KEYS.map(() => 1 / ENSEMBLE_KEYS.length)
+  if (!Array.isArray(rows) || rows.length <= minTrain) {
+    return { predictions, finalFit: null, weights, alphaHistory: [] }
+  }
+  let currentFit = null
+  let lastTrainAt = -Infinity
+  let winSum = 0
+  const recentWindow = []
+  const alphaHistory = []
+
+  for (let i = 0; i < rows.length; i += 1) {
+    if (i >= minTrain) {
+      if (!currentFit || i - lastTrainAt >= refitEvery) {
+        currentFit = selectPriorPrecision(rows.slice(0, i), featureNames, { l2Candidates })
+        lastTrainAt = i
+        alphaHistory.push({ index: i, alpha: currentFit.alpha })
+      }
+      const row = rows[i]
+      const y = row.y ? 1 : 0
+      const pCoin = 0.5
+      const pBase = (winSum + 1) / (i + 2)
+      const recentWins = recentWindow.reduce((a, b) => a + b, 0)
+      const recentN = recentWindow.length
+      const pRecent = (recentWins + 2.5) / (recentN + 5)
+      const pState = predictLogistic(currentFit.model, row.features)
+      const pBayes = predictBayesApprox(currentFit.model, row.features)
+      const pEnsemble = mixProbabilities(weights, [pCoin, pBase, pRecent, pBayes])
+      predictions.push({
+        index: i,
+        gameId: row.gameId,
+        y,
+        p: pEnsemble,
+        pEnsemble,
+        pCoin,
+        pBase,
+        pRecent,
+        pState,
+        pBayes,
+        weights: weights.slice()
+      })
+      weights = updateEnsembleWeights(weights, [pCoin, pBase, pRecent, pBayes], y, eta)
+    }
+    winSum += rows[i].y ? 1 : 0
+    recentWindow.push(rows[i].y ? 1 : 0)
+    if (recentWindow.length > 10) recentWindow.shift()
+  }
+  const finalFit = selectPriorPrecision(rows, featureNames, { l2Candidates })
+  return { predictions, finalFit, weights, alphaHistory }
+}
+
+function evaluateForecastBacktest(predictions, options = {}) {
+  const n = predictions.length
+  const keys = {
+    ensemble: 'pEnsemble',
+    coin: 'pCoin',
+    baseRate: 'pBase',
+    recent10: 'pRecent',
+    state: 'pState',
+    bayes: 'pBayes'
+  }
+  if (!n) {
+    return {
+      n: 0,
+      model: null,
+      candidates: {},
+      baselines: {},
+      bestBaseline: null,
+      deltaVsBest: null,
+      calibration: [],
+      hasSignal: false,
+      highConfidence: null,
+      confidenceMargin: options.confidenceMargin == null ? 0.05 : options.confidenceMargin
+    }
+  }
+  const candidates = {}
+  for (const [name, key] of Object.entries(keys)) {
+    candidates[name] = summarizeMetrics(predictions, key)
+  }
+  const baselineNames = Array.isArray(options.baselineKeys) && options.baselineKeys.length
+    ? options.baselineKeys
+    : ['coin', 'baseRate', 'recent10']
+  const bestName = baselineNames.reduce((best, name) => {
+    if (!best) return name
+    return (candidates[name]?.brier ?? 1) < (candidates[best]?.brier ?? 1) ? name : best
+  }, null)
+  const delta = bootstrapDiffCI(predictions, keys.ensemble, keys[bestName], options)
+  const minSignalN = Number.isInteger(options.minSignalN) ? options.minSignalN : 60
+  const hasSignal = n >= minSignalN && delta.brierCi95[0] > 0 && delta.logLossCi95[0] > 0
+  const margin = Number.isFinite(options.confidenceMargin) ? options.confidenceMargin : 0.05
+  const confident = predictions.filter((row) => Math.abs(row.pEnsemble - 0.5) >= margin - 1e-12)
+  const hits = confident.filter((row) => (row.pEnsemble >= 0.5 ? 1 : 0) === row.y).length
+  const highConfidence = {
+    margin,
+    n: confident.length,
+    hits,
+    hitRate: confident.length ? hits / confident.length : null,
+    ci: confident.length ? wilsonInterval(hits, confident.length) : null,
+    coverage: confident.length / n,
+    sufficient: confident.length >= 20
+  }
+  return {
+    n,
+    model: candidates.ensemble,
+    candidates,
+    baselines: candidates,
+    bestBaseline: bestName,
+    deltaVsBest: {
+      brier: delta.brierDiff,
+      brierCi95: delta.brierCi95,
+      logLoss: delta.logLossDiff,
+      logLossCi95: delta.logLossCi95
+    },
+    calibration: calibrationTable(predictions.map((row) => ({ y: row.y, p: row.pEnsemble }))),
+    hasSignal,
+    highConfidence,
+    confidenceMargin: margin
+  }
+}
+
 module.exports = {
   EPS,
   clamp,
@@ -581,5 +911,18 @@ module.exports = {
   evaluateBacktest,
   wilsonInterval,
   trainStopHazard,
-  buildPerformanceScores
+  buildPerformanceScores,
+  logDetSPD,
+  choleskyWithJitter,
+  samplePosteriorParams,
+  posteriorPredictive,
+  predictBayesApprox,
+  modelLogLikelihood,
+  selectPriorPrecision,
+  ENSEMBLE_KEYS,
+  updateEnsembleWeights,
+  mixProbabilities,
+  weightedQuantile,
+  walkForwardBayesEnsemble,
+  evaluateForecastBacktest
 }
