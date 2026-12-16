@@ -1,0 +1,64 @@
+/* Command Deck 全局设计令牌：深墨底、冷青主信号、琥珀基准、珊瑚负向 */
+:root {
+  --cd-bg: #05090d;
+  --cd-bg-2: #070d14;
+  --cd-panel: #0b141d;
+  --cd-panel-2: #101d29;
+  --cd-panel-hi: #152534;
+  --cd-line: rgba(124, 160, 180, 0.18);
+  --cd-line-soft: rgba(124, 160, 180, 0.1);
+  --cd-line-strong: rgba(124, 160, 180, 0.32);
+  --cd-text: #e9f2f5;
+  --cd-muted: #93a8b5;
+  --cd-dim: #6c8291;
+  --cd-teal: #4fe3c1;
+  --cd-teal-soft: rgba(79, 227, 193, 0.14);
+  --cd-teal-line: rgba(79, 227, 193, 0.42);
+  --cd-amber: #e8b86a;
+  --cd-amber-soft: rgba(232, 184, 106, 0.13);
+  --cd-amber-line: rgba(232, 184, 106, 0.42);
+  --cd-red: #ff6f6b;
+  --cd-red-soft: rgba(255, 111, 107, 0.13);
+  --cd-red-line: rgba(255, 111, 107, 0.4);
+  --cd-violet: #a997ff;
+  --cd-blue: #6fb8ff;
+  --cd-violet-soft: rgba(169, 151, 255, 0.14);
+  --cd-violet-line: rgba(169, 151, 255, 0.4);
+  --cd-mono: 'Cascadia Mono', 'Cascadia Code', 'Consolas', 'SFMono-Regular', monospace;
+  --cd-display: 'Bahnschrift', 'DIN Alternate', 'Microsoft YaHei UI', sans-serif;
+  --cd-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
+  --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cd-radius: 4px;
+  --cd-fs-min: 11px;
+
+  /* 桥接旧变量，未重排页面先获得统一色彩与字号 */
+  --bg: var(--cd-bg);
+  --bg-2: var(--cd-bg-2);
+  --panel: var(--cd-panel);
+  --panel-2: var(--cd-panel-2);
+  --line: var(--cd-line);
+  --line-2: var(--cd-line-strong);
+  --text: var(--cd-text);
+  --muted: var(--cd-muted);
+  --dim: var(--cd-dim);
+  --gold: var(--cd-teal);
+  --gold-2: #effaf9;
+  --blue: var(--cd-blue);
+  --green: var(--cd-teal);
+  --red: var(--cd-red);
+  --purple: var(--cd-violet);
+  --pink: #f09acb;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: var(--cd-radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

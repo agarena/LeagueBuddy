@@ -1,0 +1,546 @@
+/* Command Deck 外壳：顶栏、导航、钱包、页脚 */
+.cd-topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  flex: 0 0 auto;
+  background: rgba(5, 10, 15, 0.92);
+  border-bottom: 1px solid var(--cd-line);
+  backdrop-filter: blur(14px);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.cd-topbar::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(79, 227, 193, 0.55), transparent 25%, transparent 75%, rgba(232, 184, 106, 0.4));
+}
+
+.cd-topbar button,
+.cd-topbar input,
+.cd-topbar a,
+.cd-topbar [tabindex],
+.cd-topbar .cd-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.cd-brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.cd-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cd-brand .brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: linear-gradient(145deg, rgba(79, 227, 193, 0.22), rgba(8, 18, 24, 0.95));
+  border: 1px solid var(--cd-teal-line);
+  color: var(--cd-teal);
+  box-shadow: 0 0 16px rgba(79, 227, 193, 0.16);
+}
+
+.cd-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+
+.cd-brand-text b {
+  font-family: var(--cd-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f2fafc;
+  white-space: nowrap;
+}
+
+.cd-brand-text span {
+  margin-top: 2px;
+  font-family: var(--cd-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+
+.cd-nav-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 120px;
+  height: 56px;
+  display: flex;
+  align-items: stretch;
+}
+
+.nav-scroll {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  color: var(--cd-muted);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s var(--cd-ease);
+}
+
+.nav-btn:hover {
+  color: var(--cd-text);
+}
+
+.nav-btn.on {
+  color: var(--cd-teal);
+}
+
+.nav-btn.on::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--cd-teal);
+  box-shadow: 0 0 12px rgba(79, 227, 193, 0.6);
+}
+
+.nav-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+.nav-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  min-height: 16px;
+  border-radius: 2px;
+  border: 1px solid var(--cd-line);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  color: var(--cd-muted);
+}
+
+.nav-btn.on .nav-count {
+  border-color: var(--cd-teal-line);
+  color: var(--cd-teal);
+  background: var(--cd-teal-soft);
+}
+
+.nav-scroll-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 32px;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 3px;
+  background: rgba(6, 13, 20, 0.96);
+  color: var(--cd-teal);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.cd-account {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  max-width: 158px;
+  padding: 4px 8px;
+  border: 1px solid var(--cd-line-soft);
+  border-radius: 3px;
+  background: rgba(11, 20, 29, 0.55);
+}
+
+.cd-account .dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cd-dim);
+}
+
+.cd-account .dot.on {
+  background: var(--cd-teal);
+  box-shadow: 0 0 0 3px rgba(79, 227, 193, 0.14), 0 0 10px rgba(79, 227, 193, 0.55);
+}
+
+.cd-account .dot.off {
+  background: var(--cd-red);
+  box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.14);
+}
+
+.cd-account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.cd-account-text b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cd-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cd-account-text b em {
+  font-style: normal;
+  color: var(--cd-dim);
+}
+
+.cd-account-text span {
+  font-size: 11px;
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+
+.cd-account .icon-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  color: var(--cd-muted);
+}
+
+.cd-statbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-left: 1px solid var(--cd-line);
+  border-right: 1px solid var(--cd-line);
+  height: 28px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+
+.stat b {
+  font-family: var(--cd-mono);
+  font-size: 13px;
+  color: var(--cd-text);
+  font-weight: 600;
+}
+
+.stat.gold b {
+  color: var(--cd-amber);
+}
+
+.cd-wallet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--cd-line-soft);
+  border-radius: 3px;
+  background: rgba(11, 20, 29, 0.55);
+  cursor: default;
+}
+
+.cd-wallet .rp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--cd-amber);
+  font-family: var(--cd-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cd-wallet .rp small {
+  font-family: var(--cd-sans);
+  font-size: 11px;
+  color: var(--cd-dim);
+}
+
+.essence-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+}
+
+.essence {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--cd-muted);
+}
+
+.essence::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cd-muted);
+}
+
+.essence.blue::before { background: var(--cd-blue); }
+.essence.orange::before { background: var(--cd-amber); }
+.essence.purple::before { background: var(--cd-violet); }
+.essence-suffix { color: var(--cd-dim); font-family: var(--cd-sans); font-size: 11px; }
+
+.cd-wallet-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  min-width: 186px;
+  padding: 8px 10px;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 3px;
+  background: rgba(6, 13, 20, 0.98);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--cd-muted);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.16s var(--cd-ease), transform 0.16s var(--cd-ease), visibility 0.16s;
+  pointer-events: none;
+}
+
+.cd-wallet:hover .cd-wallet-pop,
+.cd-wallet:focus-within .cd-wallet-pop,
+.cd-wallet:focus .cd-wallet-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.cd-wallet-pop-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cd-wallet-pop-row b {
+  color: var(--cd-text);
+  font-family: var(--cd-mono);
+  font-weight: 600;
+}
+
+.cd-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.icon-btn,
+.cd-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--cd-muted);
+  cursor: pointer;
+  transition: color 0.16s var(--cd-ease), border-color 0.16s var(--cd-ease), background 0.16s var(--cd-ease);
+}
+
+.icon-btn:hover:not(:disabled),
+.cd-icon-btn:hover:not(:disabled) {
+  color: var(--cd-teal);
+  border-color: var(--cd-teal-line);
+  background: var(--cd-teal-soft);
+}
+
+.icon-btn:disabled,
+.cd-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cd-win-controls {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  margin-right: -16px;
+  flex: 0 0 auto;
+}
+
+.win-controls {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  margin-right: -16px;
+}
+
+.win-btn {
+  width: 38px;
+  height: 56px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cd-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.win-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cd-text);
+}
+
+.win-btn.close:hover {
+  background: var(--cd-red);
+  color: #fff;
+}
+
+.cd-main,
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.tab-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.banner {
+  background: linear-gradient(90deg, rgba(232, 184, 106, 0.14), rgba(232, 184, 106, 0.03));
+  border-bottom: 1px solid var(--cd-amber-line);
+  color: #f4d9a2;
+  font-size: 13px;
+  padding: 8px 16px;
+}
+
+.cd-footer,
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  padding: 0 16px;
+  flex: 0 0 auto;
+  border-top: 1px solid var(--cd-line);
+  background: rgba(5, 10, 15, 0.88);
+  color: var(--cd-dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ft-brand {
+  font-family: var(--cd-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cd-muted);
+}
+
+.ft-sep {
+  width: 1px;
+  height: 11px;
+  background: var(--cd-line-strong);
+}
+
+.ft-note {
+  color: var(--cd-dim);
+}
+
+.ft-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  color: var(--cd-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ft-link:hover,
+.ft-link.primary {
+  color: var(--cd-teal);
+}
+
+.ft-ver {
+  font-family: var(--cd-mono);
+  color: var(--cd-dim);
+}
+
+/* 窄窗口：收紧顶栏辅助信息，页签仍可横向滚动 */
+@media (max-width: 1320px) {
+  .cd-topbar { gap: 8px; padding-left: 12px; }
+  .nav-btn { padding: 0 7px; font-size: 12.5px; }
+  .cd-statbar { gap: 6px; padding: 0 7px; }
+  .cd-account { max-width: 130px; }
+  .cd-brand-text span { display: none; }
+  .essence-suffix { display: none; }
+}
+
+@media (max-width: 1120px) {
+  .cd-account-text { display: none; }
+  .cd-account { padding: 5px 7px; }
+  .cd-statbar { display: none; }
+}

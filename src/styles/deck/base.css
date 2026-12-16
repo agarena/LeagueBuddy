@@ -1,0 +1,271 @@
+/* 把既有页面的基础控件统一到 Command Deck 语言，后加载覆盖旧规则 */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1000px 520px at 8% -8%, rgba(79, 227, 193, 0.11), transparent 62%),
+    radial-gradient(900px 480px at 92% -4%, rgba(232, 184, 106, 0.07), transparent 60%),
+    linear-gradient(180deg, #060b10 0%, #05090d 44%, #04080b 100%);
+  color: var(--cd-text);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(111, 184, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111, 184, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 0%, #000 20%, transparent 92%);
+  mask-image: radial-gradient(ellipse 95% 75% at 50% 0%, #000 20%, transparent 92%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgba(79, 227, 193, 0.28);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070c11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 160, 180, 0.28);
+  border: 2px solid #070c11;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 227, 193, 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cd-teal);
+  outline-offset: 2px;
+}
+
+.mono,
+.cd-mono {
+  font-family: var(--cd-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--cd-line-strong);
+  background: rgba(16, 29, 41, 0.86);
+  color: var(--cd-text);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s var(--cd-ease), color 0.16s var(--cd-ease), background 0.16s var(--cd-ease), transform 0.16s var(--cd-ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--cd-teal-line);
+  color: var(--cd-teal);
+  background: rgba(79, 227, 193, 0.08);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, rgba(79, 227, 193, 0.2), rgba(79, 227, 193, 0.1));
+  border-color: var(--cd-teal-line);
+  color: var(--cd-teal);
+  box-shadow: inset 0 0 0 1px rgba(79, 227, 193, 0.08), 0 0 18px rgba(79, 227, 193, 0.08);
+}
+
+.btn.primary:hover:not(:disabled) {
+  color: #04130f;
+  background: var(--cd-teal);
+  border-color: var(--cd-teal);
+  filter: none;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--cd-line);
+  color: var(--cd-muted);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  color: var(--cd-teal);
+  border-color: var(--cd-teal-line);
+}
+
+.btn.danger {
+  border-color: var(--cd-red-line);
+  color: var(--cd-red);
+  background: rgba(255, 111, 107, 0.07);
+}
+
+.btn.danger:hover:not(:disabled) {
+  border-color: var(--cd-red);
+  color: #fff;
+  background: rgba(255, 111, 107, 0.24);
+}
+
+.input,
+.textarea,
+.select {
+  border-radius: 3px;
+  border: 1px solid var(--cd-line-strong);
+  background: rgba(7, 13, 20, 0.9);
+  color: var(--cd-text);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+  padding: 7px 10px;
+  transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease);
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--cd-teal-line);
+  box-shadow: 0 0 0 3px rgba(79, 227, 193, 0.12);
+  outline: none;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(13, 23, 33, 0.94), rgba(9, 17, 25, 0.94));
+  border: 1px solid var(--cd-line);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.card h3,
+.ov-card h3,
+.ov-section h3 {
+  color: var(--cd-text);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.empty {
+  color: var(--cd-muted);
+  border: 1px dashed var(--cd-line-strong);
+  border-radius: 4px;
+  background: rgba(11, 20, 29, 0.55);
+  padding: 28px 16px;
+}
+
+.empty-icon {
+  color: var(--cd-dim);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 120;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 3px;
+  border: 1px solid var(--cd-teal-line);
+  background: rgba(7, 16, 21, 0.96);
+  color: var(--cd-text);
+  font-size: 13px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(79, 227, 193, 0.1);
+  animation: cd-pop 0.18s var(--cd-ease);
+}
+
+@keyframes cd-pop {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.drawer-mask,
+.modal-mask,
+.popover-mask,
+.mh-modal-mask {
+  background: rgba(2, 6, 10, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.drawer-panel {
+  background: linear-gradient(180deg, #0b1520, #070e15);
+  border-left: 1px solid var(--cd-teal-line);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.6);
+}
+
+.drawer-head {
+  background: rgba(79, 227, 193, 0.04);
+  border-bottom: 1px solid var(--cd-line);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(79, 227, 193, 0.25);
+  border-top-color: var(--cd-teal);
+  animation: cd-spin 0.75s linear infinite;
+}
+
+@keyframes cd-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rd-app,
+.app {
+  background: transparent;
+}
+
+/* 小字号统一抬高到可读下限 */
+.cd-min-type,
+.tag,
+.rb,
+.nav-count,
+.fp-tag,
+.pill,
+.stat,
+.skin-card-tags .tag,
+.skin-card-foot,
+.skin-card-foot .stats-line,
+.skin-card-meta,
+.skin-card-price .cur {
+  font-size: max(11px, 1em);
+}
+
+/* 通用截图/滚动容器避免横向溢出 */
+.main,
+.tab-pane {
+  min-width: 0;
+}

@@ -1,0 +1,29 @@
+/* Elo 实验室外层兼容样式：只做视觉桥接，不触碰逻辑 */
+.elo-page {
+  padding: 18px 22px 32px;
+}
+
+.elo-hero h1,
+.elo-hero h2 {
+  font-family: var(--cd-display);
+  letter-spacing: 0.03em;
+}
+
+.elo-card,
+.elo-next-card,
+.elo-message {
+  background: linear-gradient(180deg, rgba(13, 23, 33, 0.94), rgba(9, 17, 25, 0.94));
+  border-color: var(--cd-line);
+  border-radius: 4px;
+}
+
+.elo-scope-tabs button.is-active {
+  color: var(--cd-teal);
+  border-color: var(--cd-teal-line);
+  background: var(--cd-teal-soft);
+}
+
+.elo-prob {
+  font-family: var(--cd-mono);
+  color: var(--cd-teal);
+}
