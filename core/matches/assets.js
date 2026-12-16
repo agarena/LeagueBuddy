@@ -41,11 +41,11 @@ function pickId(obj, keys) {
 
 async function buildAssets(conn, request) {
   const [championSummary, perks, perkStyles, spells, cherryAugments] = await Promise.all([
-    fetchJson(conn, request, '/lol-game-data/v1/champion-summary.json'),
-    fetchJson(conn, request, '/lol-game-data/v1/perks.json'),
-    fetchJson(conn, request, '/lol-game-data/v1/perkstyles.json'),
-    fetchJson(conn, request, '/lol-game-data/v1/summoner-spells.json'),
-    fetchJson(conn, request, '/lol-game-data/v1/cherry/augments.json')
+    fetchJson(conn, request, '/lol-game-data/assets/v1/champion-summary.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/perks.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/perkstyles.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/summoner-spells.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/cherry-augments.json')
   ])
 
   const champions = {}
@@ -91,7 +91,7 @@ async function buildAssets(conn, request) {
       for (const entry of list) {
         const id = pickId(entry, ['id', 'augmentId'])
         if (id == null) continue
-        augmentMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath || entry.icon) }
+        augmentMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath || entry.icon || entry.iconLarge || entry.iconSmall) }
       }
     }
   }

@@ -282,8 +282,16 @@ export function loadGameAssets(api) {
   if (!assetsPromise) {
     assetsPromise = Promise.resolve()
       .then(() => api.matchAssets())
-      .then((response) => (response && response.ok ? response.data : null))
-      .catch(() => null)
+      .then((response) => {
+        const data = response && response.ok ? response.data : null
+        if (!data || !data.champions || !Object.keys(data.champions).length) {
+          // 未连接客户端/接口失败时不缓存空结果，连接后可重试
+          assetsPromise = null
+          return null
+        }
+        return data
+      })
+      .catch(() => { assetsPromise = null; return null })
   }
   return assetsPromise
 }

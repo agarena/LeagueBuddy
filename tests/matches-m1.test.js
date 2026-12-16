@@ -471,6 +471,47 @@ test('export：通过 pickPath 选择保存位置，取消时不写文件', asyn
   assert.ok(fs.existsSync(result.outPath))
 })
 
+test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名称', async () => {
+  const assetsMod = require('../core/matches/assets')
+  assetsMod.clearGameAssets()
+  const calls = []
+  const request = async (_conn, apiPath) => {
+    calls.push(apiPath)
+    if (apiPath === '/lol-game-data/assets/v1/champion-summary.json') {
+      return {
+        status: 200,
+        json: [
+          { id: 164, name: '青钢影', alias: 'Camille', squarePortraitPath: '/lol-game-data/assets/v1/champion-icons/164.png' },
+          { id: -1, name: '无', alias: '' }
+        ]
+      }
+    }
+    if (apiPath === '/lol-game-data/assets/v1/perks.json') return { status: 200, json: [{ id: 8005, name: '强攻', iconPath: '/lol-game-data/assets/v1/perk-images/x.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/perkstyles.json') return { status: 200, json: [{ id: 8000, name: '精密', iconPath: '/lol-game-data/assets/v1/perk-images/y.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/summoner-spells.json') return { status: 200, json: [{ id: 4, name: '闪现', iconPath: '/lol-game-data/assets/v1/spell/Flash.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/cherry-augments.json') return { status: 200, json: [{ id: 7001, name: '海克斯', iconLarge: '/lol-game-data/assets/v1/augment/z.png' }] }
+    return { status: 404, json: null }
+  }
+  try {
+    const data = await assetsMod.getGameAssets({ force: true }, { request, getConnection: async () => ({ port: 1, token: 't' }) })
+    assert.equal(data.champions[164].name, '青钢影')
+    assert.equal(data.champions[-1], undefined)
+    assert.equal(data.perks[8005].name, '强攻')
+    assert.equal(data.perkStyles[8000].icon, 'lcu://lol-game-data/assets/v1/perk-images/y.png')
+    assert.equal(data.spells[4].name, '闪现')
+    assert.equal(data.augments[7001].name, '海克斯')
+    for (const p of [
+      '/lol-game-data/assets/v1/champion-summary.json',
+      '/lol-game-data/assets/v1/perks.json',
+      '/lol-game-data/assets/v1/perkstyles.json',
+      '/lol-game-data/assets/v1/summoner-spells.json',
+      '/lol-game-data/assets/v1/cherry-augments.json'
+    ]) assert.ok(calls.includes(p), `missing ${p}`)
+  } finally {
+    assetsMod.clearGameAssets()
+  }
+})
+
 test('modeMatches：匹配 / 单双 / 灵活 / 大乱斗（含 KIWI 新模式）口径', () => {
   const { modeMatches } = require('../core/matches/duo')
   const mk = (over) => ({ gameMode: 'CLASSIC', queueId: 420, isRanked: true, ...over })

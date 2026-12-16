@@ -186,6 +186,22 @@ test('LP displays are removed from the stats page and game detail', () => {
   assert.equal(/formatLpChip/.test(lib), false)
 })
 
+test('loadGameAssets retries after a failed/empty response so names load after connecting', async () => {
+  const { loadGameAssets } = loadSource('src/lib/matchStats.js')
+  let calls = 0
+  const api = {
+    matchAssets: async () => {
+      calls += 1
+      if (calls === 1) return { ok: false, error: '未检测到客户端' }
+      return { ok: true, data: { champions: { 164: { name: '青钢影' } } } }
+    }
+  }
+  assert.equal(await loadGameAssets(api), null)
+  const data = await loadGameAssets(api)
+  assert.equal(data.champions[164].name, '青钢影')
+  assert.equal(calls, 2)
+})
+
 test('file exports ask for a save location via native dialog and respect cancel', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'electron', 'main.js'), 'utf8')
   assert.match(main, /dialog\.showSaveDialog/)

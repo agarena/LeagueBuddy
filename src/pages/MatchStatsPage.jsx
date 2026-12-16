@@ -78,7 +78,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const client = api || window.lol
   const minimumSample = data?.minimumSample || 5
 
-  // 图标素材（英雄名/符文/召唤师技能），一次性拉取并缓存
+  // 图标素材（英雄名/符文/召唤师技能）；未拿到时在连接状态变化/切回页签后重试
   useEffect(() => {
     if (!visible || assets) return
     let cancelled = false
@@ -86,7 +86,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       if (!cancelled) setAssets(result)
     })
     return () => { cancelled = true }
-  }, [client, visible, assets])
+  }, [client, visible, assets, connected])
 
   // 本地统计 + 对局列表（同参数、同版本号共同刷新）
   // loadStatsWithRetry：首次失败（冷启动瞬时竞态）静默重试一次，仍失败才进入错误态。
