@@ -53,6 +53,7 @@ export default defineConfig({
       input: {
         baseline: path.join(experimentRoot, 'index.html'),
         redesign: path.join(experimentRoot, 'redesign.html'),
+        showcase: path.join(experimentRoot, 'showcase.html'),
       },
     },
   },

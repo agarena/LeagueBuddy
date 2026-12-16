@@ -9,7 +9,8 @@
 | 1 | 静态快照 + 浏览器现状回放（`http://127.0.0.1:5280/`） | 已完成 |
 | 2 | 现状审计 + 模块重设计方案 | 已完成，已确认 |
 | 3 | 风格设计（静态视觉 + 动态效果 + 大屏氛围）：`http://127.0.0.1:5280/redesign.html` | 已按反馈迭代（字号放大、对局卡片补齐信息、术语改为「个百分点」、时段「按星期 / 不分周几」切换与 00–06 自适应），等待确认 |
-| 4 | 正式接入主项目 | 等待阶段 3 风格确认后开始 |
+| 3+ | 全应用统一试验版（外壳 + 总览 + 皮肤）：`http://127.0.0.1:5280/showcase.html?tab=overview` / `?tab=skins` | 已交付，等待确认 |
+| 4 | 正式接入主项目（外壳/令牌 + 总览/皮肤，再分批次其余页面） | 等待阶段 3+ 确认后开始 |
 
 文档：
 
@@ -17,11 +18,13 @@
 - `analysis/02-module-proposal.md`：模块重设计方案（M0-M6、数据与图表结构、删除项、去重表）
 - `analysis/03-style-direction.md`：阶段 3 风格与动效方向「Command Deck · 战术指挥台」（令牌、布局、动效清单、待确认项）
 - `analysis/04-app-wide-consistency.md`：全应用风格一致性评估（主项目其它页面现状截图审计、优先级、共用层与推进顺序）
+- `analysis/05-showcase-prototype.md`：全应用统一试验版说明（Command Deck 外壳 + 总览 + 皮肤、交互/验证/待确认）
 
 ## 页面入口
 
 - 现状回放：`http://127.0.0.1:5280/`（顶部右侧有跳到风格方案的链接）
 - 阶段 3 风格方案：`http://127.0.0.1:5280/redesign.html`
+- 全应用统一试验版：`http://127.0.0.1:5280/showcase.html?tab=overview`（总览） / `?tab=skins`（皮肤）
 - 主项目其他页面只读预览（审计用，mock 数据不修改主项目）：`http://127.0.0.1:5280/preview-other.html?mock=1&tab=overview`（`tab` 可换 `skins / activities / elo / poro / plans / chat / blueEssence`）
 
 ## 目录结构
@@ -30,6 +33,7 @@
 experiments/matches-redesign/
 ├── index.html                     现状回放入口（只读引入主项目 MatchStatsPage）
 ├── redesign.html                  阶段 3 风格方案入口（战绩指挥台）
+├── showcase.html                  全应用统一试验版入口（外壳 + 总览 + 皮肤）
 ├── preview-other.html             主项目其他页签只读预览（全应用风格审计）
 ├── vite.config.mjs                独立 Vite 配置（127.0.0.1:5280；忽略 .tmp/public/screenshots 监听）
 ├── src/
@@ -49,6 +53,8 @@ experiments/matches-redesign/
 │   ├── serve.mjs                  启动独立 Vite 服务
 │   ├── verify-baseline.mjs        CDP 验证现状回放（模式切换/展开/全部对局）
 │   ├── verify-redesign.mjs        CDP 验证风格方案（悬停、排序、详情、抽屉、模式切换、1280）
+│   ├── verify-showcase.mjs        CDP 验证全应用试验版（外壳、总览 KPI/AI 输入、皮肤筛选/抽屉、1280）
+│   ├── fetch-showcase-images.mjs  一次性缓存 22 张示例皮肤原画（Data Dragon 静态图）
 │   └── capture-current-pages.mjs  截取主项目其他页签现状（screenshots/current-*.png）
 ├── analysis/                      阶段 2/3 文档
 ├── public/
@@ -68,6 +74,12 @@ node experiments/matches-redesign/scripts/verify-baseline.mjs
 
 # 验证阶段 3 风格方案（四模式、悬停读数、展开详情、档案抽屉、1280 宽度）
 node experiments/matches-redesign/scripts/verify-redesign.mjs
+
+# 验证全应用统一试验版（外壳、总览 AI 输入、皮肤筛选/空态/抽屉、刷新反馈、1280）
+node experiments/matches-redesign/scripts/verify-showcase.mjs
+
+# 可选：一次性缓存示例皮肤原画（已有图片会跳过）
+node experiments/matches-redesign/scripts/fetch-showcase-images.mjs
 
 # 可选：重新生成本机静态快照（已有 assets.json 时跳过素材下载）
 node experiments/matches-redesign/scripts/snapshot.mjs
