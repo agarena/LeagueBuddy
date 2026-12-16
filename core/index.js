@@ -17,10 +17,22 @@ const activities = require('./activities')
 const videoMap = require('./bili-map')
 const appUpdate = require('./app-update')
 const matchStats = require('./matches/service')
+const matchStore = require('./matches/store')
+const matchSync = require('./matches/sync')
+const matchAnalysis = require('./matches/analysis')
+const matchDuo = require('./matches/duo')
+const matchExport = require('./matches/export')
+const matchAssets = require('./matches/assets')
+const matchReport = require('./matches/report')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
   if (cacheDir) matchStats.configure({ cacheDir })
+}
+
+function matchesConfigure({ dataDir } = {}) {
+  if (dataDir) matchStore.configure({ dataDir })
+  if (dataDir) matchSync.configureStore({ dataDir })
 }
 
 async function requireConn() {
@@ -246,6 +258,45 @@ async function loadMatchStats(options = {}) {
   return matchStats.loadMatchStats(options)
 }
 
+// 解析本地战绩档案：显式 puuid 优先，否则取数据目录中最近更新的档案
+function resolveMatchStore(options = {}) {
+  const opts = options || {}
+  if (opts.puuid) return matchStore.loadStore({ puuid: opts.puuid, dataDir: opts.dataDir })
+  return matchStore.loadLatestStore({ dataDir: opts.dataDir })
+}
+
+// 以下三个包装函数负责先从本地库读 store，再交给口径/统计引擎
+// （不能直接别名导出 computeXxx：IPC 第一参数是 options，不是 store）
+async function matchesLocalStats(options = {}) {
+  const { store } = resolveMatchStore(options)
+  return matchAnalysis.computeStatsFromStore(store, options)
+}
+
+async function matchesDuo(options = {}) {
+  const { store } = resolveMatchStore(options)
+  return matchDuo.computeDuoStats(store, options)
+}
+
+async function matchesGames(options = {}) {
+  const { store } = resolveMatchStore(options)
+  return matchAnalysis.listGamesFromStore(store, options)
+}
+
+async function matchesGameDetail(options = {}) {
+  const { store } = resolveMatchStore(options)
+  return matchAnalysis.gameDetailFromStore(store, options)
+}
+
+async function matchesAssets(options = {}) {
+  return matchAssets.getGameAssets(options)
+}
+
+// 生涯报告数据（分享长图源数据）：本地档案聚合，不依赖客户端在线
+async function matchesReportData(options = {}) {
+  const { store } = resolveMatchStore(options)
+  return matchReport.buildReportData(store, options)
+}
+
 async function listPlans() {
   return plans.listPlans()
 }
@@ -305,6 +356,15 @@ module.exports = {
   getChampionStats,
   getTopChampions,
   loadMatchStats,
+  matchesConfigure,
+  matchesSync: matchSync.syncMatchStore,
+  matchesLocalStats,
+  matchesDuo,
+  matchesGames,
+  matchesGameDetail,
+  matchesAssets,
+  matchesReportData,
+  matchesExport: matchExport.exportMatchJson,
   getActivities,
   activities,
   getPoroStatus,

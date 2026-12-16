@@ -16,6 +16,19 @@ contextBridge.exposeInMainWorld('lol', {
   storeMythic: (opts) => ipcRenderer.invoke('store:mythic', opts),
   championStats: (opts) => ipcRenderer.invoke('stats:champions', opts),
   matchStatsLoad: (opts) => ipcRenderer.invoke('matches:load', opts),
+  matchSync: (opts) => ipcRenderer.invoke('matches:sync', opts),
+  matchLocal: (opts) => ipcRenderer.invoke('matches:local', opts),
+  matchDuo: (opts) => ipcRenderer.invoke('matches:duo', opts),
+  matchGames: (opts) => ipcRenderer.invoke('matches:games', opts),
+  matchGameDetail: (opts) => ipcRenderer.invoke('matches:game', opts),
+  matchAssets: () => ipcRenderer.invoke('matches:assets'),
+  matchExport: (opts) => ipcRenderer.invoke('matches:export', opts),
+  matchReportExport: (opts) => ipcRenderer.invoke('matches:report:export', opts),
+  onMatchSyncProgress: (listener) => {
+    const handler = (_event, progress) => listener(progress)
+    ipcRenderer.on('matches:sync:progress', handler)
+    return () => ipcRenderer.removeListener('matches:sync:progress', handler)
+  },
   activities: (force) => ipcRenderer.invoke('activities:list', force),
   poroStatus: (force) => ipcRenderer.invoke('poro:status', force),
   poroAction: (payload) => ipcRenderer.invoke('poro:action', payload),

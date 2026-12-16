@@ -69,6 +69,10 @@
       {
         "from": "resources/models/asr-zh",
         "to": "models/asr-zh"
+      },
+      {
+        "from": "resources/report",
+        "to": "report"
       }
     ],
     "extraFiles": [

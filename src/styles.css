@@ -2964,6 +2964,7 @@ body {
 .stats-controls .btn { height: 34px; display: inline-flex; align-items: center; gap: 7px; }
 .stats-message { padding: 11px 14px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
 .stats-message.error { color: #f3a3a3; border-color: rgba(220, 90, 90, .4); }
+.stats-message .stats-retry { margin-left: 10px; padding: 3px 14px; font-size: 12px; }
 .stats-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .stats-card { display: grid; gap: 5px; padding: 16px 18px; }
 .stats-card span, .stats-card small { color: var(--muted); font-size: 12px; }
@@ -3140,3 +3141,159 @@ body {
   cursor: pointer;
 }
 .be-selected-toggle:hover { color: var(--accent-2); }
+
+/* ================= M2 战绩面板：同步 / 对局明细 ================= */
+
+.stats-controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.stats-controls select {
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--text); font-size: 12.5px; padding: 6px 8px;
+}
+.stats-controls select:focus { outline: none; border-color: var(--gold); }
+
+.stats-sync {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 14px; margin: 0 0 12px; font-size: 12.5px; color: var(--muted);
+}
+.stats-sync.error { border-color: rgba(255, 107, 107, 0.45); color: #ff8f8f; }
+.stats-sync-text { flex: 1; line-height: 1.6; }
+.stats-sync-bar {
+  width: 180px; height: 6px; border-radius: 4px; overflow: hidden;
+  background: var(--bg-2); flex: 0 0 auto;
+}
+.stats-sync-bar .indeterminate {
+  display: block; height: 100%; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: mg-slide 1.2s linear infinite;
+}
+@keyframes mg-slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+
+.stats-empty-cta {
+  background: var(--panel); border: 1px dashed rgba(200, 170, 110, 0.5); border-radius: var(--radius);
+  padding: 22px 18px; margin-bottom: 14px; text-align: center;
+}
+.stats-empty-cta p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+.stats-message.notice { border-color: rgba(200, 170, 110, 0.4); color: var(--gold-2); }
+
+.stats-games { margin-top: 14px; padding: 14px 16px; }
+.stats-games .stats-card-head { margin-bottom: 10px; }
+
+/* 中性图标占位：几何纹样（禁止文字占位） */
+.mg-icon-tile {
+  position: relative; display: inline-block; flex: 0 0 auto;
+  background: linear-gradient(140deg, #1b2634, #0d141d);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mg-icon-tile::after {
+  content: ''; position: absolute; inset: 28%;
+  transform: rotate(45deg);
+  border: 1.5px solid rgba(200, 170, 110, 0.28);
+}
+
+/* 对局行 */
+.mg-list { display: flex; flex-direction: column; gap: 6px; }
+.mg-item { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); overflow: hidden; }
+.mg-item:has(.mg-detail) { border-color: rgba(200, 170, 110, 0.35); }
+.mg-row {
+  display: grid; grid-template-columns: 44px 40px minmax(120px, 1.3fr) 110px minmax(150px, 1fr) 84px 20px;
+  gap: 10px; align-items: center;
+  width: 100%; padding: 9px 12px;
+  background: none; border: 0; cursor: pointer; text-align: left;
+  color: var(--text); font: inherit;
+}
+.mg-row:hover { background: rgba(200, 170, 110, 0.06); }
+.mg-row:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.mg-result {
+  justify-self: start;
+  padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+}
+.mg-result[data-result='win'] { background: rgba(64, 168, 106, 0.16); color: #6fd69b; }
+.mg-result[data-result='loss'] { background: rgba(224, 82, 82, 0.14); color: #ff9a9a; }
+.mg-result[data-result='remake'], .mg-result[data-result='abort'] { background: rgba(160, 168, 184, 0.14); color: var(--muted); }
+.mg-champ { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: linear-gradient(140deg, #1b2634, #0d141d); }
+.mg-champ-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mg-champ-name b { font-size: 13px; color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-champ-name small { font-size: 11px; color: var(--dim); }
+.mg-row-kda { font-size: 12.5px; color: var(--text); font-variant-numeric: tabular-nums; }
+.mg-row-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mg-row-meta b { font-size: 12px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-row-meta small { font-size: 11px; color: var(--dim); }
+.mg-lp { font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mg-lp[data-positive='true'] { color: #6fd69b; }
+.mg-lp[data-positive='false']:not([data-zero='true']) { color: #ff9a9a; }
+.mg-lp i {
+  font-style: normal; margin-left: 4px; padding: 0 4px; border-radius: 4px;
+  font-size: 10px; font-weight: 500;
+  background: rgba(160, 168, 184, 0.14); color: var(--muted);
+}
+.mg-chevron { color: var(--dim); transition: transform 0.15s; font-size: 12px; }
+.mg-chevron.open { transform: rotate(180deg); color: var(--gold); }
+.mg-lp.muted { color: transparent; }
+
+/* 对局详情 */
+.mg-detail { padding: 4px 12px 14px; border-top: 1px solid var(--line); }
+.mg-detail.loading, .mg-detail.error { display: flex; align-items: center; gap: 10px; padding: 16px; color: var(--muted); font-size: 12.5px; }
+.mg-detail-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 2px; font-size: 12.5px; color: var(--muted);
+}
+.mg-detail-title { color: var(--gold-2); font-weight: 700; }
+.mg-side { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; }
+.mg-side[data-side='blue'] { background: rgba(79, 130, 194, 0.18); color: #9ec3ef; }
+.mg-side[data-side='red'] { background: rgba(224, 82, 82, 0.16); color: #ff9a9a; }
+.mg-lp-chip { font-weight: 700; color: #6fd69b; font-variant-numeric: tabular-nums; }
+.mg-lp-chip[data-positive='false']:not([data-zero='true']) { color: #ff9a9a; }
+.mg-badge {
+  padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
+  background: rgba(200, 170, 110, 0.14); color: var(--gold-2);
+}
+.mg-badge.kill { background: rgba(224, 82, 82, 0.16); color: #ffb3b3; }
+.mg-badge.solo { background: rgba(160, 108, 224, 0.16); color: #cbaaf5; }
+.mg-badge.warn { background: rgba(160, 168, 184, 0.16); color: var(--muted); }
+
+.mg-team { margin-top: 8px; }
+.mg-team[data-side='enemy'] { opacity: 0.92; }
+.mg-team-head {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 4px 2px 6px; font-size: 12.5px;
+}
+.mg-team-head b { color: var(--gold-2); letter-spacing: 0.3px; }
+.mg-team-head span { color: var(--dim); font-size: 11px; }
+
+.mg-player {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.25fr) 100px 48px 76px minmax(184px, 1fr) minmax(48px, auto) minmax(120px, 0.8fr) auto;
+  gap: 10px; align-items: center;
+  padding: 6px 8px; border-radius: 8px;
+}
+.mg-player:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+.mg-player.self { background: rgba(200, 170, 110, 0.08); box-shadow: inset 2px 0 0 var(--gold); }
+.mg-player[data-result='loss'] .mg-player-name { color: var(--muted); }
+.mg-player-champ { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.mg-player-champ img { object-fit: cover; }
+.mg-player-names { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mg-player-name {
+  font-size: 12.5px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mg-player-sub { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-player-spells, .mg-player-runes, .mg-player-augments { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mg-keystone { border-radius: 50%; }
+.mg-player-runes img { border-radius: 50%; }
+.mg-player-items { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; }
+.mg-player-items img { object-fit: cover; }
+.mg-player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mg-player-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* 分页 */
+.mg-pager {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  margin-top: 12px; font-size: 12px; color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .mg-row { grid-template-columns: 44px 40px minmax(110px, 1.3fr) 96px minmax(130px, 1fr) 72px 20px; }
+  .mg-player { grid-template-columns: minmax(130px, 1.25fr) 92px 44px 70px minmax(160px, 1fr) minmax(40px, auto) minmax(110px, 0.8fr) auto; }
+}

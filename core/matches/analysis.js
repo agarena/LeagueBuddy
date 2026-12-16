@@ -1,0 +1,280 @@
+'use strict'
+
+// 从本地存储聚合战绩统计（与 loadMatchStats 输出结构保持一致，
+// 供战绩面板切换数据源使用，不再依赖每次重新请求 SGP）。
+
+const { aggregateTimeGrid, recommendTimeSlot } = require('./time-buckets')
+const { modeMatches } = require('./duo')
+const { RANKED_QUEUES } = require('./normalize')
+
+function buildTeammateRows(store, selfPuuid, baseGames, minimumSample) {
+  const byPuuid = new Map()
+  for (const { game, self } of baseGames) {
+    const myTeam = game.isCherrySubteam ? `S${self.playerSubteamId}` : `T${self.teamId}`
+    for (const p of store.participants[String(game.gameId)] || []) {
+      if (p.puuid === selfPuuid) continue
+      const sameTeam = (game.isCherrySubteam ? `S${p.playerSubteamId}` : `T${p.teamId}`) === myTeam
+      if (!sameTeam) continue
+      const row = byPuuid.get(p.puuid) || {
+        puuid: p.puuid,
+        gameName: p.gameName || '',
+        tagLine: p.tagLine || '',
+        games: 0,
+        wins: 0,
+        losses: 0
+      }
+      row.games += 1
+      if (self.win) row.wins += 1
+      else row.losses += 1
+      byPuuid.set(p.puuid, row)
+    }
+  }
+  return [...byPuuid.values()]
+    .map((row) => ({
+      ...row,
+      winRate: row.games ? row.wins / row.games : 0,
+      minimumSample,
+      sampleSufficient: row.games >= minimumSample
+    }))
+    .sort((a, b) => b.games - a.games || b.winRate - a.winRate || a.gameName.localeCompare(b.gameName))
+}
+
+function computeStatsFromStore(store, options = {}) {
+  const selfPuuid = options.selfPuuid || store.puuid
+  if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  const mode = options.mode == null || options.mode === '' ? 'all' : String(options.mode).toLowerCase()
+  const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
+  const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
+  const minimumSample = Number.isInteger(options.minimumSample) && options.minimumSample > 0 ? options.minimumSample : 5
+
+  // 全量对局（不过滤，排除项在下方循环中逐一计数）
+  const all = Object.values(store.games)
+    .sort((a, b) => b.creation - a.creation)
+
+  const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
+  const base = []
+  for (const game of all) {
+    const rows = store.participants[String(game.gameId)] || []
+    const self = rows.find((p) => p.puuid === selfPuuid)
+    if (!self) {
+      excluded.missingSelf += 1
+      continue
+    }
+    if (game.kind === 'pve') {
+      excluded.pve += 1
+      continue
+    }
+    if (game.kind !== 'matched') {
+      excluded.nonMatched += 1
+      continue
+    }
+    if (self.remake) {
+      excluded.remake += 1
+      continue
+    }
+    if (self.abort) {
+      excluded.abort += 1
+      continue
+    }
+    if (queue != null && game.queueId !== queue) {
+      excluded.queue += 1
+      continue
+    }
+    if (!modeMatches(mode, game)) {
+      excluded.mode += 1
+      continue
+    }
+    if (base.length >= count) continue
+    base.push({ game, self })
+  }
+
+  const wins = base.filter(({ self }) => self.win).length
+  const games = base.length
+  let lpDeltaSum = 0
+  let lpKnown = 0
+  for (const { game } of base) {
+    if (game.selfLp && Number.isFinite(game.selfLp.lpDelta)) {
+      lpDeltaSum += game.selfLp.lpDelta
+      lpKnown += 1
+    }
+  }
+  const summary = {
+    requestedCount: count,
+    storedCount: all.length,
+    filteredCount: games,
+    games,
+    wins,
+    losses: games - wins,
+    winRate: games ? wins / games : 0,
+    // LP 变化为相邻场推算（M1 口径），仅在有记录的场次上汇总
+    lpDeltaSum: lpKnown ? lpDeltaSum : null,
+    lpKnown
+  }
+
+  // 英雄榜：按我使用的英雄聚合（含 KDA 均值，供面板图表使用）
+  const byChampion = new Map()
+  for (const { self } of base) {
+    const championId = Number(self.championId)
+    if (!Number.isFinite(championId) || championId <= 0) continue
+    const row = byChampion.get(championId) || {
+      championId,
+      games: 0,
+      wins: 0,
+      losses: 0,
+      kills: 0,
+      deaths: 0,
+      assists: 0
+    }
+    row.games += 1
+    if (self.win) row.wins += 1
+    else row.losses += 1
+    row.kills += Number(self.kills) || 0
+    row.deaths += Number(self.deaths) || 0
+    row.assists += Number(self.assists) || 0
+    byChampion.set(championId, row)
+  }
+  const champions = [...byChampion.values()]
+    .map((row) => ({
+      ...row,
+      winRate: row.games ? row.wins / row.games : 0,
+      kda: row.deaths > 0 ? (row.kills + row.assists) / row.deaths : row.kills + row.assists
+    }))
+    .sort((a, b) => b.games - a.games || b.winRate - a.winRate || b.kda - a.kda)
+
+  const byMode = new Map()
+  for (const { game, self } of base) {
+    const key = game.gameMode
+    const row = byMode.get(key) || { mode: key, label: key, games: 0, wins: 0, losses: 0, winRate: 0 }
+    row.games += 1
+    if (self.win) row.wins += 1
+    row.losses = row.games - row.wins
+    row.winRate = row.wins / row.games
+    byMode.set(key, row)
+  }
+
+  const timeGrid = aggregateTimeGrid(base.map(({ game, self }) => ({ gameCreation: game.creation, win: self.win })))
+
+  return {
+    source: 'store',
+    generatedAt: new Date().toISOString(),
+    puuid: selfPuuid,
+    serverId: store.serverId,
+    mode,
+    queue,
+    minimumSample,
+    summary,
+    modes: [...byMode.values()].sort((a, b) => b.games - a.games),
+    champions,
+    timeGrid,
+    recommendation: recommendTimeSlot(timeGrid, minimumSample),
+    teammates: buildTeammateRows(store, selfPuuid, base, minimumSample),
+    excluded
+  }
+}
+
+// 对局明细列表（列表行，不含 10 人详情；展开单局走 gameDetailFromStore）
+function listGamesFromStore(store, options = {}) {
+  const selfPuuid = options.selfPuuid || store.puuid
+  if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  const mode = options.mode == null || options.mode === '' ? 'all' : String(options.mode).toLowerCase()
+  const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
+  const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
+
+  const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
+  const games = []
+  let filteredTotal = 0
+  const all = Object.values(store.games)
+    .filter((g) => g.kind === 'matched' || g.kind === 'pve' || g.kind === 'other')
+    .sort((a, b) => b.creation - a.creation)
+  for (const game of all) {
+    const rows = store.participants[String(game.gameId)] || []
+    const self = rows.find((p) => p.puuid === selfPuuid)
+    if (!self) {
+      excluded.missingSelf += 1
+      continue
+    }
+    if (game.kind === 'pve') {
+      excluded.pve += 1
+      continue
+    }
+    if (game.kind !== 'matched') {
+      excluded.nonMatched += 1
+      continue
+    }
+    if (self.remake) {
+      excluded.remake += 1
+      continue
+    }
+    if (self.abort) {
+      excluded.abort += 1
+      continue
+    }
+    if (queue != null && game.queueId !== queue) {
+      excluded.queue += 1
+      continue
+    }
+    if (!modeMatches(mode, game)) {
+      excluded.mode += 1
+      continue
+    }
+    filteredTotal += 1
+    if (games.length >= count) continue
+    games.push({
+      gameId: game.gameId,
+      creation: game.creation,
+      durationSec: game.durationSec,
+      queueId: game.queueId,
+      gameMode: game.gameMode,
+      kind: game.kind,
+      isRanked: game.isRanked === true,
+      isCherrySubteam: game.isCherrySubteam === true,
+      selfLp: game.selfLp || null,
+      championId: self.championId,
+      position: self.position || null,
+      side: self.side || null,
+      kills: self.kills,
+      deaths: self.deaths,
+      assists: self.assists,
+      kda: self.kda,
+      cs: self.cs,
+      goldEarned: self.goldEarned,
+      damageDealt: self.damageDealt,
+      result: self.result,
+      win: self.win === true
+    })
+  }
+
+  return {
+    source: 'store',
+    generatedAt: new Date().toISOString(),
+    puuid: selfPuuid,
+    serverId: store.serverId,
+    mode,
+    queue,
+    requestedCount: count,
+    storedCount: all.length,
+    filteredTotal,
+    excluded,
+    games
+  }
+}
+
+// 单局详情：双方全部参与者原始行（渲染层结合素材接口补名称/图标）
+function gameDetailFromStore(store, options = {}) {
+  const selfPuuid = options.selfPuuid || store.puuid
+  if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  const gameId = Number(options.gameId)
+  if (!Number.isFinite(gameId)) throw Object.assign(new Error('缺少 gameId'), { code: 'BAD_GAME_ID' })
+  const game = store.games[String(gameId)] || null
+  if (!game) throw Object.assign(new Error(`本地库中没有对局 ${gameId}`), { code: 'NOT_FOUND' })
+  return {
+    source: 'store',
+    generatedAt: new Date().toISOString(),
+    puuid: selfPuuid,
+    gameId,
+    game,
+    participants: store.participants[String(gameId)] || []
+  }
+}
+
+module.exports = { computeStatsFromStore, buildTeammateRows, listGamesFromStore, gameDetailFromStore, RANKED_QUEUES }

@@ -228,6 +228,32 @@ function resolveServer(conn, explicitServerId) {
   return { serverId, config }
 }
 
+// 解析 SGP 查询身份（puuid / serverId / config），无需 token，供缓存命中前的轻量判断复用
+function resolveMatchIdentity(conn, explicitServerId) {
+  const puuid = (conn.summoner && conn.summoner.puuid) || conn.puuid
+  if (!puuid) fail('NO_PUUID', '连接信息中缺少 puuid')
+  const { serverId, config } = resolveServer(conn, explicitServerId)
+  return { puuid, serverId, config }
+}
+
+// 构造 SGP 战绩查询上下文（puuid / serverId / http / api），供 loadMatchStats 与 sync 复用
+async function createMatchContext({ conn, serverId: explicitServerId, request, createHttpClient, timeoutMs = 20000 } = {}) {
+  const { puuid, serverId, config } = resolveMatchIdentity(conn, explicitServerId)
+  const requestFn = request || lcuRequest
+  const tokenResponse = await requestFn(conn, '/entitlements/v1/token', { timeout: 8000 })
+  const token = tokenResponse && tokenResponse.status === 200 && tokenResponse.json &&
+    (tokenResponse.json.accessToken || tokenResponse.json.token)
+  if (!token) fail('SGP_TOKEN_UNAVAILABLE', '无法从 LCU 获取 entitlements token')
+  const createFn = createHttpClient || ((cfg) => axios.create(cfg))
+  const http = createFn({
+    baseURL: config.matchHistory,
+    headers: { Authorization: `Bearer ${token}` },
+    timeout: timeoutMs,
+    proxy: false
+  })
+  return { puuid, serverId, config, http, api: new MatchHistoryQueryHttpApi(http) }
+}
+
 async function loadMatchStats(options = {}, dependencies = {}) {
   const opts = normalizeOptions(options)
   const getConnection = dependencies.getConnection || connection.discover
@@ -243,9 +269,7 @@ async function loadMatchStats(options = {}, dependencies = {}) {
     error.diagnose = diagnostic
     throw error
   }
-  const puuid = (conn.summoner && conn.summoner.puuid) || conn.puuid
-  if (!puuid) fail('NO_PUUID', '连接信息中缺少 puuid')
-  const { serverId, config } = resolveServer(conn, opts.serverId)
+  const { puuid, serverId } = resolveMatchIdentity(conn, opts.serverId)
   const cacheOptions = {
     cacheDir: opts.cacheDir,
     puuid,
@@ -261,15 +285,11 @@ async function loadMatchStats(options = {}, dependencies = {}) {
     fetched = cached.games.map(toWrappedGame).filter(Boolean)
     rawGames = cached.games
   } else {
-    const tokenResponse = await request(conn, '/entitlements/v1/token', { timeout: 8000 })
-    const token = tokenResponse && tokenResponse.status === 200 && tokenResponse.json &&
-      (tokenResponse.json.accessToken || tokenResponse.json.token)
-    if (!token) fail('SGP_TOKEN_UNAVAILABLE', '无法从 LCU 获取 entitlements token')
-    const http = createHttpClient({
-      baseURL: config.matchHistory,
-      headers: { Authorization: `Bearer ${token}` },
-      timeout: 20000,
-      proxy: false
+    const { http } = await createMatchContext({
+      conn,
+      serverId: opts.serverId,
+      request,
+      createHttpClient
     })
     fetched = await fetchMatchSummaries({ puuid, serverId, count: opts.count, http })
     rawGames = fetched.map((summary) => summary.data)
@@ -312,5 +332,6 @@ module.exports = {
   summarizeGames,
   buildModeBreakdown,
   fetchMatchSummaries,
+  createMatchContext,
   loadMatchStats
 }

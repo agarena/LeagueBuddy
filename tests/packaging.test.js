@@ -221,6 +221,7 @@ function loadMainShutdownHarness() {
   const processStub = new EventEmitter()
   processStub.env = {}
   processStub.platform = process.platform
+  processStub.argv = []
   const logs = []
   const electron = {
     app,

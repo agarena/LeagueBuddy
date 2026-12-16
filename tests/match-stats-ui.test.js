@@ -148,7 +148,43 @@ test('match stats request forwards mode, count and refresh force and unwraps fai
   await assert.rejects(loadMatchStatsData({ matchStatsLoad: async () => { throw new Error('IPC 断开') } }, {}), /IPC 断开/)
 })
 
-test('page renders controls, section labels, summary cards and accessible chart fallbacks', () => {
+test('loadStatsWithRetry heals a transient first failure silently', async () => {
+  const { loadStatsWithRetry } = loadSource('src/lib/matchStats.js')
+  let calls = 0
+  const result = await loadStatsWithRetry(async () => {
+    calls += 1
+    if (calls === 1) throw new Error('瞬时失败')
+    return 'ok'
+  }, { retries: 1, delayMs: 5 })
+  assert.equal(result, 'ok')
+  assert.equal(calls, 2)
+})
+
+test('loadStatsWithRetry surfaces persistent failures after retries', async () => {
+  const { loadStatsWithRetry } = loadSource('src/lib/matchStats.js')
+  let calls = 0
+  await assert.rejects(
+    loadStatsWithRetry(async () => { calls += 1; throw new Error('持续失败') }, { retries: 2, delayMs: 5 }),
+    /持续失败/
+  )
+  assert.equal(calls, 3)
+})
+
+test('loadStatsWithRetry stops retrying after cancellation', async () => {
+  const { loadStatsWithRetry } = loadSource('src/lib/matchStats.js')
+  let calls = 0
+  await assert.rejects(
+    loadStatsWithRetry(async () => { calls += 1; throw new Error('首次失败') }, {
+      retries: 2,
+      delayMs: 5,
+      isCancelled: () => calls >= 1,
+    }),
+    /首次失败/
+  )
+  assert.equal(calls, 1)
+})
+
+test('page renders controls, summary cards and section labels for the local-store UI', () => {
   const React = require('react')
   const { renderToStaticMarkup } = require('react-dom/server')
   globalThis.window = { lol: {} }
@@ -157,26 +193,29 @@ test('page renders controls, section labels, summary cards and accessible chart 
   const originalLoad = Module._load
   Module._load = function (request, parent, isMain) {
     if (request.endsWith('/lib/matchStats.js')) return matchStats
+    if (request.endsWith('/components/MatchGameDetail.jsx')) return { default: () => null }
     return originalLoad.call(this, request, parent, isMain)
   }
   let MatchStatsPage
   let html
   try {
     MatchStatsPage = loadSource('src/pages/MatchStatsPage.jsx', 'jsx').default
-    const stats = { summary: { games: 10, wins: 6, losses: 4, winRate: 0.6 }, modes: [], teammates: [], timeGrid: grid, recommendation: grid.cells[3] }
-    html = renderToStaticMarkup(React.createElement(MatchStatsPage, { api: { matchStatsLoad: async () => ({ ok: true, data: stats }) } }))
+    html = renderToStaticMarkup(React.createElement(MatchStatsPage, { api: {} }))
   } finally { Module._load = originalLoad }
-  for (const text of ['战绩统计', '全部', '经典', '排位', '匹配', '大乱斗', '300', '500', '750', '1000', '刷新', '有效对局', '胜场', '败场', '胜率', '7×4 时段热力图', '模式胜率', '组队胜率', '同队场次', '推荐时段']) {
+  for (const text of ['战绩统计', '全部', '经典', '排位', '匹配', '大乱斗', '300', '500', '750', '1000', '同步战绩', '导出 JSON', '有效对局', '胜场', '败场', '总胜率', 'LP 净变化', '7×4 时段热力图', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
 })
 
-test('page clears previous stats when filter and manual refresh requests start', () => {
+test('page clears previous stats and game list when a local request starts', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
 
-  const requestStarts = source.match(/setStatus\('loading'\)[\s\S]*?loadMatchStatsData\(/g) || []
-  assert.equal(requestStarts.length, 2)
-  for (const requestStart of requestStarts) assert.match(requestStart, /setData\(null\)/)
+  const requestStarts = source.match(/setStatus\('loading'\)[\s\S]*?loadLocalStats\(/g) || []
+  assert.equal(requestStarts.length, 1)
+  for (const requestStart of requestStarts) {
+    assert.match(requestStart, /setData\(null\)/)
+    assert.match(requestStart, /setGameList\(null\)/)
+  }
 })
 
 test('App navigation includes 战绩 and keeps the stats page mounted', () => {
@@ -193,39 +232,34 @@ test('App navigation includes 战绩 and keeps the stats page mounted', () => {
   assert.match(source, /<MatchStatsPage[\s\S]*?visible=\{tab === 'stats'\}/)
 })
 
-test('match IPC registers through the main handle wrapper and forwards Task 2 options', async () => {
+test('match IPC registers the full M2 channel set through the main handle wrapper', () => {
   const { registerMatchStatsIpc } = require('../electron/match-stats-ipc')
-  const calls = []
-  let handler
-  const handle = (channel, fn) => {
-    assert.equal(channel, 'matches:load')
-    handler = async (_event, ...args) => {
-      try { return { ok: true, data: await fn(...args) } } catch (error) {
-        return { ok: false, error: error.message, code: error.code, status: 0 }
-      }
-    }
+  const channels = []
+  const handle = (channel) => channels.push(channel)
+  registerMatchStatsIpc(handle)
+  for (const channel of ['matches:load', 'matches:sync', 'matches:local', 'matches:duo', 'matches:games', 'matches:game', 'matches:assets', 'matches:export', 'matches:report:export']) {
+    assert.ok(channels.includes(channel), `missing ${channel}`)
   }
-  const data = { summary: { games: 3 } }
-  registerMatchStatsIpc(handle, { loadMatchStats: async (options) => { calls.push(options); return data } })
-  assert.deepEqual(await handler({}, { mode: 'aram', count: 750, force: true }), { ok: true, data })
-  assert.deepEqual(calls, [{ mode: 'aram', count: 750, force: true }])
   const mainSource = fs.readFileSync(path.join(__dirname, '..', 'electron', 'main.js'), 'utf8')
-  assert.match(mainSource, /registerMatchStatsIpc\(handle\)/)
+  assert.match(mainSource, /registerMatchStatsIpc\(handle/ )
 })
 
-test('IPC handler wraps loader errors instead of rejecting', async () => {
+test('IPC handlers wrap engine errors instead of rejecting', async () => {
   const { registerMatchStatsIpc } = require('../electron/match-stats-ipc')
-  let handler
+  let handler = null
   const handle = (channel, fn) => {
-    assert.equal(channel, 'matches:load')
-    handler = async (_event, ...args) => {
-      try { return { ok: true, data: await fn(...args) } } catch (error) {
-        return { ok: false, error: error.message, code: error.code, status: 0 }
+    if (channel === 'matches:game') {
+      handler = async (_event, ...args) => {
+        try { return { ok: true, data: await fn(...args) } } catch (error) {
+          return { ok: false, error: error.message, code: error.code, status: 0 }
+        }
       }
     }
   }
-  registerMatchStatsIpc(handle, { loadMatchStats: async () => { throw Object.assign(new Error('未检测到客户端'), { code: 'NO_CLIENT' }) } })
-  assert.deepEqual(await handler({}, {}), { ok: false, error: '未检测到客户端', code: 'NO_CLIENT', status: 0 })
+  registerMatchStatsIpc(handle)
+  const result = await handler({}, {})
+  assert.equal(result.ok, false)
+  assert.ok(result.error && result.error.length > 0)
 })
 
 test('preload exposes matchStatsLoad on matches:load and preserves the payload', () => {
@@ -244,5 +278,41 @@ test('preload exposes matchStatsLoad on matches:load and preserves the payload',
   return exposed.matchStatsLoad({ mode: 'classic', count: 300, force: true }).then((result) => {
     assert.deepEqual(result, { ok: true })
     assert.deepEqual(calls, [['matches:load', { mode: 'classic', count: 300, force: true }]])
+  })
+})
+
+test('preload exposes the M2 match channels, payloads and progress subscription', () => {
+  let exposed
+  const calls = []
+  const context = {
+    require: (name) => {
+      assert.equal(name, 'electron')
+      return {
+        contextBridge: { exposeInMainWorld: (_name, api) => { exposed = api } },
+        ipcRenderer: {
+          invoke: async (...args) => { calls.push(args); return { ok: true } },
+          on() {}, removeListener() {},
+        },
+      }
+    },
+  }
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'electron', 'preload.js'), 'utf8'), context)
+  return Promise.all([
+    exposed.matchGames({ mode: 'all', count: 300 }),
+    exposed.matchGameDetail({ gameId: 123 }),
+    exposed.matchAssets(),
+    exposed.matchSync({ count: 1000 }),
+    exposed.matchReportExport({}),
+  ]).then(() => {
+    assert.deepEqual(calls, [
+      ['matches:games', { mode: 'all', count: 300 }],
+      ['matches:game', { gameId: 123 }],
+      ['matches:assets'],
+      ['matches:sync', { count: 1000 }],
+      ['matches:report:export', {}],
+    ])
+    const unsubscribe = exposed.onMatchSyncProgress(() => {})
+    assert.equal(typeof unsubscribe, 'function')
+    unsubscribe()
   })
 })

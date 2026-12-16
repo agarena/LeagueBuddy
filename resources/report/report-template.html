@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>LeagueBuddy 生涯报告</title>
+<style>
+/* ===== 字体：豆包 CDN 远端首选，系统栈仅回退 ===== */
+@font-face {
+  font-family: "Source Han Serif CN";
+  src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-serif-cn/source-han-serif-cn-semi-bold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Source Han Sans SC VF";
+  src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+  font-weight: 250 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Smiley Sans";
+  src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/smiley-sans/smiley-sans-oblique.ttf") format("truetype");
+  font-weight: 400;
+  font-style: oblique;
+}
+
+:root {
+  --bg: #0a0e14;
+  --panel: #10161f;
+  --panel-2: #131a26;
+  --line: rgba(200, 170, 110, 0.16);
+  --gold: #c8aa6e;
+  --gold-bright: #f0e6d2;
+  --gold-dim: #785a28;
+  --cyan: #0ac8b9;
+  --red: #e84057;
+  --ink: #cdbe91;
+  --ink-dim: #8a7f6d;
+  --ink-faint: #5b5546;
+  --serif: "Source Han Serif CN", "Songti SC", "SimSun", serif;
+  --sans: "Source Han Sans SC VF", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --num: "Smiley Sans", "Source Han Sans SC VF", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); }
+body {
+  width: 750px;
+  font-family: var(--sans);
+  font-weight: 400;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.canvas { width: 750px; position: relative; overflow: hidden; }
+
+/* ===== 通用装饰 ===== */
+.section { padding: 0 48px; margin-top: 88px; }
+.section-head { display: flex; align-items: center; gap: 20px; margin-bottom: 36px; }
+.section-head .bar { width: 8px; height: 44px; background: linear-gradient(180deg, var(--gold), var(--gold-dim)); border-radius: 2px; }
+.section-head .titles .kicker { font-size: 24px; letter-spacing: 6px; color: var(--gold); font-weight: 500; }
+.section-head .titles .name { font-family: var(--serif); font-size: 52px; line-height: 1.25; color: var(--gold-bright); font-weight: 600; }
+.section-note { font-size: 27px; line-height: 1.6; color: var(--ink-dim); margin: -16px 0 34px; }
+.section-note b { color: var(--gold); font-weight: 500; }
+.divider { display: flex; align-items: center; gap: 14px; padding: 0 48px; margin-top: 88px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
+.divider::after { background: linear-gradient(90deg, var(--line), transparent); }
+.divider .gem { width: 12px; height: 12px; background: linear-gradient(135deg, var(--gold), var(--gold-dim)); transform: rotate(45deg); opacity: 0.85; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 30px; }
+
+/* ===== 图标与几何占位（严禁文字占位） ===== */
+.icon { position: relative; display: inline-block; overflow: hidden; background: linear-gradient(135deg, #1c2430, #12181f); border-radius: 12px; flex: none; }
+.icon::after { content: ""; position: absolute; inset: 0; margin: auto; width: 34%; height: 34%; background: linear-gradient(135deg, rgba(200,170,110,0.5), rgba(120,90,40,0.25)); transform: rotate(45deg); border: 1px solid rgba(200,170,110,0.35); }
+.icon img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+.icon.champ { border-radius: 14px; border: 1px solid rgba(200,170,110,0.28); }
+.icon.big { border-radius: 20px; border: 2px solid rgba(200,170,110,0.45); }
+.icon.big::after { width: 44%; height: 44%; }
+
+/* ===== 第 1 幕：开屏 ===== */
+.cover { position: relative; padding: 96px 48px 64px; overflow: hidden; }
+.cover .glow { position: absolute; width: 620px; height: 620px; left: 65px; top: -190px; background: radial-gradient(circle, rgba(200,170,110,0.13) 0%, rgba(10,200,185,0.05) 45%, transparent 70%); }
+.cover .season { display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px; border: 1px solid var(--line); border-radius: 999px; font-size: 24px; letter-spacing: 5px; color: var(--gold); white-space: nowrap; }
+.cover .season i { width: 10px; height: 10px; background: var(--cyan); transform: rotate(45deg); }
+.cover .year { font-family: var(--num); font-size: 150px; line-height: 1.05; color: var(--gold-bright); font-style: oblique; margin-top: 34px; }
+.cover .hello { font-family: var(--serif); font-size: 56px; line-height: 1.4; color: var(--gold-bright); font-weight: 600; margin-top: 10px; }
+.cover .hello .player { color: var(--gold); }
+.cover .meta { margin-top: 26px; font-size: 27px; color: var(--ink-dim); line-height: 1.7; }
+.cover .hero-card { display: flex; align-items: center; gap: 28px; margin-top: 54px; padding: 26px 28px; background: linear-gradient(90deg, rgba(200,170,110,0.10), rgba(200,170,110,0.02)); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 16px; }
+.cover .hero-card .icon.big { width: 126px; height: 126px; }
+.cover .hero-card .info { flex: 1; min-width: 0; }
+.cover .hero-card .info .cap { font-size: 24px; letter-spacing: 4px; color: var(--gold); }
+.cover .hero-card .info .name { font-family: var(--serif); font-size: 46px; color: var(--gold-bright); font-weight: 600; margin-top: 6px; }
+.cover .hero-card .info .stats { display: flex; gap: 20px; margin-top: 14px; font-size: 23px; color: var(--ink-dim); white-space: nowrap; }
+.cover .hero-card .info .stats b { color: var(--ink); font-weight: 500; font-family: var(--num); font-size: 30px; }
+.cover .foot { margin-top: 64px; display: flex; align-items: center; gap: 16px; color: var(--ink-faint); font-size: 24px; letter-spacing: 3px; }
+.cover .foot::before, .cover .foot::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(200,170,110,0.25)); }
+.cover .foot::after { background: linear-gradient(90deg, rgba(200,170,110,0.25), transparent); }
+
+/* ===== 第 2 幕：年度数字 ===== */
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.numbers .cell { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px 24px 24px; position: relative; }
+.numbers .cell.hot { border-color: rgba(200,170,110,0.45); background: linear-gradient(180deg, rgba(200,170,110,0.10), rgba(16,22,31,0.9)); }
+.numbers .cap { font-size: 24px; color: var(--ink-dim); letter-spacing: 3px; }
+.numbers .val { font-family: var(--num); font-style: oblique; font-size: 72px; line-height: 1.15; color: var(--gold-bright); margin-top: 8px; }
+.numbers .val small { font-size: 30px; font-style: normal; color: var(--ink-dim); font-family: var(--sans); margin-left: 4px; }
+.numbers .sub { font-size: 22px; color: var(--ink-faint); margin-top: 6px; }
+.numbers .sub.warn { color: var(--gold); }
+
+/* ===== 第 3 幕：时间画像 ===== */
+.heatmap { display: grid; grid-template-columns: 64px repeat(4, 1fr); gap: 10px; align-items: stretch; }
+.heatmap .corner { }
+.heatmap .col-label { text-align: center; font-size: 21px; color: var(--ink-faint); padding-bottom: 4px; }
+.heatmap .row-label { display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 23px; color: var(--ink-dim); }
+.heatmap .cell { position: relative; height: 74px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04); }
+.heatmap .cell.filled { border-color: rgba(200,170,110,0.2); }
+.heatmap .cell.best { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.legend { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 22px; color: var(--ink-faint); }
+.legend .swatch { width: 26px; height: 14px; border-radius: 4px; }
+.time-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.time-cards .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+.time-cards .card .cap { font-size: 23px; color: var(--gold); letter-spacing: 3px; }
+.time-cards .card .big { font-family: var(--serif); font-size: 40px; line-height: 1.4; color: var(--gold-bright); font-weight: 600; margin-top: 10px; }
+.time-cards .card .big .accent { color: var(--cyan); white-space: nowrap; display: inline-block; }
+.time-cards .card .note { font-size: 24px; color: var(--ink-dim); margin-top: 8px; line-height: 1.55; }
+
+/* ===== 第 4 幕：英雄羁绊 ===== */
+.champ-list { display: flex; flex-direction: column; gap: 14px; }
+.champ-row { display: flex; align-items: center; gap: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; }
+.champ-row.top1 { border-color: rgba(200,170,110,0.5); background: linear-gradient(90deg, rgba(200,170,110,0.12), var(--panel)); }
+.champ-row .icon.champ { width: 76px; height: 76px; }
+.champ-row .who { width: 170px; flex: none; }
+.champ-row .who .n { font-family: var(--serif); font-size: 31px; color: var(--gold-bright); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.champ-row .who .g { font-size: 22px; color: var(--ink-faint); margin-top: 2px; }
+.champ-row .track { flex: 1; height: 22px; background: rgba(255,255,255,0.05); border-radius: 999px; overflow: hidden; }
+.champ-row .track span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+.champ-row .wr { width: 150px; text-align: right; flex: none; }
+.champ-row .wr .p { font-family: var(--num); font-style: oblique; font-size: 38px; color: var(--gold-bright); }
+.champ-row .wr .g { font-size: 21px; color: var(--ink-faint); }
+
+/* ===== 第 5 幕：高光时刻 ===== */
+.hl-list { display: flex; flex-direction: column; gap: 20px; }
+.hl-card { display: flex; gap: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; position: relative; overflow: hidden; }
+.hl-card.win { border-left: 4px solid var(--cyan); }
+.hl-card.loss { border-left: 4px solid var(--red); }
+.hl-card .badge { position: absolute; top: 0; right: 0; padding: 8px 18px; border-radius: 0 16px 0 14px; font-size: 22px; letter-spacing: 3px; color: #0a0e14; font-weight: 700; background: linear-gradient(90deg, var(--gold), #dfb877); }
+.hl-card.win .badge { background: linear-gradient(90deg, var(--cyan), #4ae3d6); }
+.hl-card.loss .badge { background: linear-gradient(90deg, var(--red), #f2637a); color: #fff; }
+.hl-card .icon.champ { width: 104px; height: 104px; }
+.hl-card .body { flex: 1; min-width: 0; }
+.hl-card .kind { font-size: 23px; letter-spacing: 4px; color: var(--gold); }
+.hl-card .kda-line { font-family: var(--num); font-style: oblique; font-size: 52px; line-height: 1.2; color: var(--gold-bright); margin-top: 4px; }
+.hl-card .kda-line small { font-size: 26px; color: var(--ink-dim); font-style: normal; margin-left: 12px; }
+.hl-card .stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; font-size: 23px; color: var(--ink-dim); }
+.hl-card .stats b { color: var(--ink); font-weight: 500; font-family: var(--num); }
+.hl-card .items { display: flex; gap: 8px; margin-top: 12px; }
+.hl-card .items .icon { width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(200,170,110,0.22); }
+
+/* ===== 第 6 幕：车队与内鬼 ===== */
+.duo-self { display: flex; align-items: stretch; gap: 20px; margin-bottom: 24px; }
+.duo-self .half { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+.duo-self .half .cap { font-size: 23px; color: var(--ink-dim); letter-spacing: 2px; }
+.duo-self .half .val { font-family: var(--num); font-style: oblique; font-size: 62px; color: var(--gold-bright); margin-top: 6px; }
+.duo-self .half .val.good { color: var(--cyan); }
+.duo-self .half .note { font-size: 22px; color: var(--ink-faint); margin-top: 4px; }
+.friend-list { display: flex; flex-direction: column; gap: 16px; }
+.friend-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.friend-card .head { display: flex; align-items: center; gap: 16px; }
+.friend-card .head .name { font-family: var(--serif); font-size: 33px; color: var(--gold-bright); font-weight: 600; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend-card .verdict { padding: 7px 16px; border-radius: 999px; font-size: 23px; letter-spacing: 2px; flex: none; }
+.friend-card .verdict.traitor { color: #ffb3c0; background: rgba(232,64,87,0.16); border: 1px solid rgba(232,64,87,0.45); }
+.friend-card .verdict.mvp { color: #7ff0e6; background: rgba(10,200,185,0.12); border: 1px solid rgba(10,200,185,0.4); }
+.friend-card .verdict.normal { color: var(--gold); background: rgba(200,170,110,0.10); border: 1px solid var(--line); }
+.friend-card .verdict.insufficient { color: var(--ink-faint); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.compare .col .lab { display: flex; justify-content: space-between; font-size: 22px; color: var(--ink-faint); margin-bottom: 8px; }
+.compare .col .lab b { color: var(--ink-dim); font-weight: 500; font-family: var(--num); font-size: 26px; }
+.compare .track { height: 18px; border-radius: 999px; background: rgba(255,255,255,0.05); overflow: hidden; }
+.compare .track span { display: block; height: 100%; border-radius: 999px; }
+.compare .col.duo .track span { background: linear-gradient(90deg, #8a6d3b, var(--gold)); }
+.compare .col.solo .track span { background: linear-gradient(90deg, #0e7c72, var(--cyan)); }
+.friend-card .delta { margin-top: 16px; font-size: 24px; color: var(--ink-dim); line-height: 1.55; }
+.friend-card .delta b { font-weight: 500; }
+.friend-card .delta b.down { color: var(--red); }
+.friend-card .delta b.up { color: var(--cyan); }
+.duo-empty { background: var(--panel); border: 1px dashed var(--line); border-radius: 16px; padding: 40px; text-align: center; font-size: 26px; color: var(--ink-faint); line-height: 1.7; }
+
+/* ===== 第 7 幕：搭档与对手 ===== */
+.rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.rivals .col-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+.rivals .col-card .cap { font-size: 25px; letter-spacing: 3px; color: var(--gold); margin-bottom: 18px; }
+.rivals .row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+.rivals .row:first-of-type { border-top: none; }
+.rivals .row .name { font-size: 27px; color: var(--ink); max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rivals .row .num { text-align: right; }
+.rivals .row .num b { font-family: var(--num); font-style: oblique; font-size: 30px; color: var(--gold-bright); font-weight: 400; }
+.rivals .row .num .g { font-size: 20px; color: var(--ink-faint); }
+.rivals .empty { font-size: 24px; color: var(--ink-faint); padding: 10px 0; line-height: 1.6; }
+
+/* ===== 第 8 幕：年度称号收束 ===== */
+.outro { padding: 110px 48px 70px; text-align: center; position: relative; overflow: hidden; }
+.outro .glow2 { position: absolute; width: 700px; height: 700px; left: 25px; top: 40px; background: radial-gradient(circle, rgba(200,170,110,0.14) 0%, transparent 65%); }
+.outro .cap { font-size: 26px; letter-spacing: 10px; color: var(--gold); }
+.outro .title { font-family: var(--serif); font-size: 96px; line-height: 1.3; font-weight: 600; margin-top: 26px; background: linear-gradient(180deg, #f5ead0, var(--gold) 55%, #8a6d3b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.outro .subtitle { font-size: 30px; line-height: 1.75; color: var(--ink-dim); margin-top: 30px; max-width: 600px; display: inline-block; }
+.outro .sign { margin-top: 70px; display: inline-flex; flex-direction: column; align-items: center; gap: 18px; }
+.outro .qr { width: 150px; height: 150px; border: 1px dashed rgba(200,170,110,0.45); border-radius: 12px; position: relative; background: rgba(200,170,110,0.04); }
+.outro .qr::after { content: ""; position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; background: linear-gradient(135deg, rgba(200,170,110,0.55), rgba(120,90,40,0.3)); transform: rotate(45deg); border: 1px solid rgba(200,170,110,0.4); }
+.outro .qr-cap { font-size: 23px; color: var(--ink-faint); letter-spacing: 2px; }
+.outro .brand { margin-top: 64px; font-size: 23px; letter-spacing: 4px; color: var(--ink-faint); white-space: nowrap; }
+.outro .brand b { color: var(--gold); font-weight: 500; }
+.outro .endline { margin: 44px auto 0; width: 200px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); position: relative; }
+.outro .endline::after { content: ""; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--gold); transform: rotate(45deg); opacity: 0.8; }
+</style>
+</head>
+<body>
+<div class="canvas" id="app"></div>
+<script>
+'use strict'
+const CDN_BASE = 'https://ddragon.leagueoflegends.com/cdn/15.1.1'
+const ICON = {
+  champion: (id) => 'https://cdn.communitydragon.org/latest/champion/' + id + '/square',
+  item: (id) => CDN_BASE + '/img/item/' + id + '.png'
+}
+window.iconFail = function (el) { el.remove() }
+
+const pctText = (v, digits = 1) => v == null || !Number.isFinite(v) ? '—' : (v * 100).toFixed(digits) + '%'
+const sign = (v) => v > 0 ? '+' + v : String(v)
+function dateOf(ts) { const d = new Date(ts); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') }
+function clockOf(sec) { const m = Math.floor(sec / 60); return m + ':' + String(sec % 60).padStart(2, '0') }
+const kdaRow = (k, d, a) => `${k} / ${d} / ${a}`
+function fill(text, vars) {
+  return String(text || '').replace(/\{(\w+)\}/g, (m, key) => (vars && vars[key] != null ? vars[key] : m))
+}
+function icon(cls, url) {
+  return '<span class="icon ' + cls + '"><img src="' + url + '" onerror="iconFail(this)"></span>'
+}
+const KIND_LABEL = { penta: '五杀时刻', quadra: '四杀时刻', kda: '超神发挥', damage: '伤害机器', carry: '一夫当关' }
+const VERDICT_LABEL = { traitor: '内鬼实锤', mvp: '黄金搭档', normal: '势均力敌', insufficient: '样本不足' }
+
+let CHAMP_NAMES = {}
+async function loadChampNames() {
+  try {
+    const res = await fetch(CDN_BASE + '/data/zh_CN/champion.json')
+    const json = await res.json()
+    const map = {}
+    for (const key of Object.keys(json.data || {})) map[json.data[key].key] = json.data[key].name
+    CHAMP_NAMES = map
+  } catch { CHAMP_NAMES = {} }
+}
+const champName = (id) => CHAMP_NAMES[String(id)] || ''
+
+function sectionHead(kicker, name) {
+  return '<div class="section-head"><div class="bar"></div><div class="titles"><div class="kicker">' + kicker + '</div><div class="name">' + name + '</div></div></div>'
+}
+
+function renderCover(d) {
+  const sig = d.profile.signatureChampionId
+  const vars = { n: d.numbers.games }
+  return '<div class="cover">' +
+    '<div class="glow"></div>' +
+    '<span class="season"><i></i>LOL 生涯报告 · ' + (d.season.first ? dateOf(d.season.first) + ' — ' + dateOf(d.season.last) : '') + '</span>' +
+    '<div class="year">' + (d.season.first ? new Date(d.season.first).getFullYear() : '') + '</div>' +
+    '<div class="hello">这一年，<span class="player">' + (d.profile.gameName || '召唤师') + '</span> 在峡谷<br>留下了 ' + d.numbers.games + ' 场对局</div>' +
+    '<div class="meta">跨越 ' + d.season.spanDays + ' 天 · ' + (d.serverId || '') + ' · 与 ' + (d.duo.friends ? d.duo.friends.length : 0) + ' 位玩家并肩作战</div>' +
+    (sig ? '<div class="hero-card">' + icon('big', ICON.champion(sig)) +
+      '<div class="info"><div class="cap">本命英雄</div><div class="name">' + (champName(sig) || '本命英雄') + '</div>' +
+      '<div class="stats"><span>同游 <b>' + d.profile.signatureGames + '</b> 局</span><span>胜率 <b>' + pctText(d.profile.signatureWinRate) + '</b></span><span>场均 KDA <b>' + (d.profile.signatureKda ? d.profile.signatureKda.toFixed(1) : '—') + '</b></span></div></div></div>' : '') +
+    '<div class="foot">LEAGUE OF LEGENDS · YEAR IN REVIEW</div>' +
+  '</div>'
+}
+
+function renderNumbers(d) {
+  const n = d.numbers
+  const cells = [
+    { cap: '有效对局', val: n.games, hot: true },
+    { cap: '总胜率', val: pctText(n.winRate), hot: true },
+    { cap: '最高积分' + (n.lpPeakKnown ? '' : ''), val: n.lpPeakKnown ? n.lpPeak : null, sub: n.lpPeakKnown ? 'LP · 相邻场推算' : '暂无 LP 记录，同步后生成' },
+    { cap: '最长连胜', val: n.bestStreak, sub: '最长连跪 ' + n.worstStreak + ' 场', warn: n.bestStreak >= 8 },
+    { cap: '场均 KDA', val: n.kda ? n.kda.toFixed(1) : null, sub: kdaRow(n.kills, n.deaths, n.assists) },
+    { cap: '五杀次数', val: n.pentas, sub: '四杀 ' + n.quadras + ' 次', warn: n.pentas > 0 }
+  ]
+  return sectionHead('CHAPTER 01', '你的一年，用数字说话') +
+    '<div class="numbers">' + cells.map((c) =>
+      '<div class="cell' + (c.hot ? ' hot' : '') + '"><div class="cap">' + c.cap + '</div>' +
+      '<div class="val">' + (c.val == null ? '—' : c.val) + (typeof c.val === 'number' && c.cap === '最高积分' ? '' : '') + '</div>' +
+      (c.sub ? '<div class="sub' + (c.warn ? ' warn' : '') + '">' + c.sub + '</div>' : '') +
+    '</div>').join('') + '</div>'
+}
+
+function renderTime(d) {
+  const cells = d.timeGrid.cells
+  const max = Math.max(1, ...cells.map((c) => c.games))
+  const best = d.bestCell
+  const colLabels = ['00-06', '06-12', '12-18', '18-24'].map((t) => '<div class="col-label">' + t + '</div>').join('')
+  let rows = ''
+  for (let wd = 0; wd < 7; wd += 1) {
+    rows += '<div class="row-label">' + (cells.find((c) => c.weekday === wd) || {}).weekdayLabel + '</div>'
+    for (let tb = 0; tb < 4; tb += 1) {
+      const cell = cells.find((c) => c.weekday === wd && c.timeBucket === tb) || { games: 0 }
+      const filled = cell.games > 0
+      const alpha = 0.14 + 0.72 * (cell.games / max)
+      const style = filled ? 'background:rgba(200,170,110,' + alpha.toFixed(3) + ')' : ''
+      const isBest = best && filled && best.weekday === wd && best.timeBucket === tb
+      rows += '<div class="cell' + (filled ? ' filled' : '') + (isBest ? ' best' : '') + '" style="' + style + '"></div>'
+    }
+  }
+  const night = d.nightShare
+  return sectionHead('CHAPTER 02', '什么时候的你，最强？') +
+    '<div class="panel"><div class="heatmap"><div class="corner"></div>' + colLabels + rows + '</div>' +
+    '<div class="legend"><span class="swatch" style="background:rgba(200,170,110,0.16)"></span><span class="swatch" style="background:rgba(200,170,110,0.45)"></span><span class="swatch" style="background:rgba(200,170,110,0.86)"></span>颜色越亮 · 该时段场次越多</div></div>' +
+    '<div class="time-cards">' +
+    (best ? '<div class="card"><div class="cap">巅峰时段</div><div class="big">' + best.weekdayLabel + '<br><span class="accent">' + best.timeLabel + '</span></div><div class="note">' + best.games + ' 场对局 · 胜率 ' + pctText(best.winRate) + '</div></div>' : '') +
+    (night ? '<div class="card"><div class="cap">深夜画像</div><div class="big"><span class="accent">' + pctText(night.share, 0) + '</span> 在 18 点后</div><div class="note">夜间 ' + night.games + ' 场 · 胜率 ' + pctText(night.winRate) + '</div></div>' : '') +
+    '</div>'
+}
+
+function renderChampions(d) {
+  const list = d.champions || []
+  if (!list.length) return ''
+  const maxGames = Math.max(...list.map((c) => c.games), 1)
+  return sectionHead('CHAPTER 03', '与你并肩的英雄们') +
+    '<div class="champ-list">' + list.map((c, i) =>
+      '<div class="champ-row' + (i === 0 ? ' top1' : '') + '">' + icon('champ', ICON.champion(c.championId)) +
+      '<div class="who"><div class="n">' + (champName(c.championId) || '未知英雄') + '</div><div class="g">' + c.games + ' 场</div></div>' +
+      '<div class="track"><span style="width:' + Math.round((c.games / maxGames) * 100) + '%"></span></div>' +
+      '<div class="wr"><div class="p">' + pctText(c.winRate) + '</div><div class="g">胜率 · KDA ' + c.kda.toFixed(1) + '</div></div>' +
+    '</div>').join('') + '</div>'
+}
+
+function renderHighlights(d) {
+  const list = d.highlights || []
+  if (!list.length) return ''
+  return sectionHead('CHAPTER 04', '那些值得吹一年的局') +
+    '<div class="hl-list">' + list.map((h) =>
+      '<div class="hl-card ' + (h.win ? 'win' : 'loss') + '"><span class="badge">' + (h.win ? '胜利' : '败北') + '</span>' +
+      icon('champ', ICON.champion(h.championId)) +
+      '<div class="body"><div class="kind">' + (KIND_LABEL[h.type] || '高光时刻') + ' · ' + dateOf(h.creation) + ' · ' + clockOf(h.durationSec) + '</div>' +
+      '<div class="kda-line">' + h.kills + ' / ' + h.deaths + ' / ' + h.assists + '<small>KDA ' + (h.kda ? h.kda.toFixed(1) : '—') + ' · ' + (champName(h.championId) || '') + '</small></div>' +
+      '<div class="stats"><span>伤害 <b>' + h.damageDealt.toLocaleString() + '</b></span><span>补刀 <b>' + h.cs + '</b></span><span>经济 <b>' + h.goldEarned.toLocaleString() + '</b></span></div>' +
+      '<div class="items">' + (h.items || []).filter(Boolean).slice(0, 6).map((id) => icon('', ICON.item(id))).join('') + '</div>' +
+      '</div></div>').join('') + '</div>'
+}
+
+function renderDuo(d) {
+  const duo = d.duo || {}
+  const friends = (duo.friends || []).slice(0, 6)
+  const self = duo.self || {}
+  let cards = ''
+  if (friends.length) {
+    cards = '<div class="friend-list">' + friends.map((f) => {
+      const duoW = f.duoWinRate == null ? 0 : f.duoWinRate
+      const soloW = f.soloWinRate == null ? 0 : f.soloWinRate
+      let deltaLine = '<div class="delta">组队 ' + f.duoGames + ' 场 · 单排 ' + f.soloGames + ' 场</div>'
+      if (f.delta != null) {
+        const cls = f.delta <= 0 ? 'down' : 'up'
+        const word = f.delta <= 0 ? 'TA 在场时，你的胜率反而低' : 'TA 在场时，你的胜率更高'
+        deltaLine = '<div class="delta">' + word + ' <b class="' + cls + '">' + sign((f.delta * 100).toFixed(1)) + '%</b>（组队 ' + pctText(f.duoWinRate) + ' / 单排 ' + pctText(f.soloWinRate) + '）</div>'
+      }
+      return '<div class="friend-card"><div class="head"><span class="name">' + f.name + '</span><span class="verdict ' + f.verdict + '">' + (VERDICT_LABEL[f.verdict] || '') + '</span></div>' +
+        '<div class="compare"><div class="col duo"><div class="lab"><span>和 TA 组队</span><b>' + pctText(f.duoWinRate) + '</b></div><div class="track"><span style="width:' + Math.round(duoW * 100) + '%"></span></div></div>' +
+        '<div class="col solo"><div class="lab"><span>TA 的单排</span><b>' + pctText(f.soloWinRate) + '</b></div><div class="track"><span style="width:' + Math.round(soloW * 100) + '%"></span></div></div></div>' +
+        deltaLine + '</div>'
+    }).join('') + '</div>'
+  } else {
+    cards = '<div class="duo-empty">这一年你大多是独自战斗——<br>还没有出现组队 ≥ 2 场的固定伙伴。</div>'
+  }
+  const duoRate = self.winRate
+  const aloneRate = self.aloneWinRate
+  return sectionHead('CHAPTER 05', '和你组队的人，靠谱吗？') +
+    '<div class="duo-self">' +
+    '<div class="half"><div class="cap">组队时胜率</div><div class="val">' + pctText(duoRate) + '</div><div class="note">朋友在场的对局</div></div>' +
+    '<div class="half"><div class="cap">独自作战胜率</div><div class="val' + (aloneRate != null && duoRate != null && aloneRate > duoRate ? ' good' : '') + '">' + pctText(aloneRate) + '</div><div class="note">固定伙伴都不在场的对局</div></div>' +
+    '</div>' + cards
+}
+
+function renderRivals(d) {
+  const partners = d.partners || []
+  const rivals = d.rivals || []
+  const partnerRows = partners.length ? partners.map((p) =>
+    '<div class="row"><span class="name">' + p.name + '</span><span class="num"><b>' + pctText(p.winRate) + '</b><div class="g">同队 ' + p.games + ' 场</div></span></div>').join('')
+    : '<div class="empty">暂无常驻搭档数据</div>'
+  const rivalRows = rivals.length ? rivals.map((p) =>
+    '<div class="row"><span class="name">' + p.name + '</span><span class="num"><b>' + pctText(p.winRate) + '</b><div class="g">相遇 ' + p.games + ' 次</div></span></div>').join('')
+    : '<div class="empty">暂无足够样本的对手</div>'
+  return sectionHead('CHAPTER 06', '常驻搭档 & 最怕遇到的人') +
+    '<div class="rivals">' +
+    '<div class="col-card"><div class="cap">最常并肩 · TOP3</div>' + partnerRows + '</div>' +
+    '<div class="col-card"><div class="cap">同场最多 · TOP3</div>' + rivalRows + '</div>' +
+    '</div>'
+}
+
+function renderOutro(d) {
+  const n = d.numbers
+  const vars = {
+    n: d.title.key === 'night' ? pctText(d.nightShare ? d.nightShare.share : null, 0)
+      : d.title.key === 'lonewolf' ? pctText(n.aloneWinRate)
+      : d.title.key === 'traitor' ? pctText((d.duo.friends.find((f) => f.verdict === 'traitor') || {}).duoWinRate)
+      : d.title.key === 'signature' ? d.profile.signatureGames
+      : d.title.key === 'streak' ? n.bestStreak
+      : n.pentas || n.games,
+    p: pctText(n.winRate),
+    c: champName(d.profile.signatureChampionId) || '本命英雄'
+  }
+  return '<div class="divider"><span class="gem"></span></div>' +
+    '<div class="outro"><div class="glow2"></div>' +
+    '<div class="cap">YOUR TITLE · 2026</div>' +
+    '<div class="title">' + d.title.title + '</div>' +
+    '<div class="subtitle">' + fill(d.title.subtitle, vars) + '</div>' +
+    '<div class="sign"><div class="qr"></div><div class="qr-cap">扫码生成你的生涯报告</div></div>' +
+    '<div class="brand">由 <b>LeagueBuddy</b> 生成 · 数据来自本地战绩档案</div>' +
+    '<div class="endline"></div>' +
+  '</div>'
+}
+
+async function renderReport(d) {
+  await loadChampNames()
+  const app = document.getElementById('app')
+  app.innerHTML =
+    renderCover(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderNumbers(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderTime(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderChampions(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderHighlights(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderDuo(d) +
+    '<div class="divider"><span class="gem"></span></div>' +
+    renderRivals(d) +
+    renderOutro(d)
+  // 等待全部图片就绪（成功或失败降级），再等字体与一帧绘制
+  const images = [...app.querySelectorAll('img')]
+  await Promise.all(images.map((img) => img.decode().catch(() => {})))
+  try { await document.fonts.ready } catch {}
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+}
+
+window.__renderReport = renderReport
+window.__getReportHeight = () => Math.ceil(document.getElementById('app').getBoundingClientRect().height)
+</script>
+</body>
+</html>

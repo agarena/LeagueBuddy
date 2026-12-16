@@ -67,6 +67,7 @@ function createWindow() {
     const { pathToFileURL } = require('node:url')
     const u = new URL(pathToFileURL(idxPath).href)
     u.searchParams.set('_v', String(Date.now()))
+    if (process.argv.includes('--tab=stats')) u.searchParams.set('tab', 'stats')
     win.loadURL(u.href)
   }
 
@@ -79,6 +80,10 @@ function createWindow() {
     win = null
   })
 
+  // renderer 错误/警告转发到主进程控制台（便于后台启动时诊断首屏问题）
+  win.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    if (level >= 2) console.log('[renderer:%s] %s (%s:%s)', level >= 3 ? 'error' : 'warn', message, sourceId, line)
+  })
 }
 
 function handle(channel, fn) {
@@ -99,7 +104,11 @@ function handle(channel, fn) {
 
 function registerIpc() {
   const { registerMatchStatsIpc } = require('./match-stats-ipc')
-  registerMatchStatsIpc(handle)
+  registerMatchStatsIpc(handle, {
+    emit: (channel, payload) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
+    },
+  })
   const { createElectronChatService, registerChatIpc } = require('./chat-service')
   const { createNativeInputService } = require('./native-input-service')
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')
@@ -425,6 +434,7 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
 
     core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
+    core.matchesConfigure({ dataDir: path.join(app.getPath('userData'), 'db') })
     core.plansConfigure(path.join(app.getPath('userData')))
     core.poroConfigure(path.join(app.getPath('userData')))
     core.videoMap.configure({

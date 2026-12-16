@@ -125,3 +125,204 @@ export async function loadMatchStatsData(api, { mode = 'all', count = 300, force
   if (!response?.ok) throw new Error(response?.error || '战绩加载失败')
   return response.data
 }
+
+// ---------- M2：本地数据源 + 素材 + 对局明细 ----------
+
+export const QUEUE_LABELS = {
+  420: '单双排',
+  440: '灵活排位',
+  450: '极地大乱斗',
+  900: '无限火力',
+  1020: '克隆大作战',
+  430: '普通匹配',
+  1700: '斗魂竞技场',
+  830: '人机 · 入门',
+  840: '人机 · 新手',
+  850: '人机 · 普通',
+}
+
+export const POSITION_LABELS = {
+  TOP: '上路',
+  JUNGLE: '打野',
+  MIDDLE: '中路',
+  BOTTOM: '下路',
+  UTILITY: '辅助',
+}
+
+export function queueLabel(queueId) {
+  return QUEUE_LABELS[queueId] || (queueId != null ? `队列 ${queueId}` : '')
+}
+
+export function positionLabel(position) {
+  return position && POSITION_LABELS[position] ? POSITION_LABELS[position] : ''
+}
+
+export function championIconUrl(id) {
+  if (!id) return null
+  return `lcu://lol-game-data/assets/v1/champion-icons/${id}.png`
+}
+
+export function itemIconUrl(id) {
+  if (!id) return null
+  return `lcu://lol-game-data/assets/v1/item-icons/${id}.png`
+}
+
+export function formatGameClock(durationSec) {
+  const total = Math.max(0, Math.round(Number(durationSec) || 0))
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+export function formatGameDay(creationMs) {
+  if (!Number.isFinite(Number(creationMs))) return '—'
+  const date = new Date(Number(creationMs))
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const day = 864e5
+  const hhmm = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  const diff = startOfToday - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+  if (diff === 0) return `今天 ${hhmm}`
+  if (diff === day) return `昨天 ${hhmm}`
+  const sameYear = date.getFullYear() === now.getFullYear()
+  const md = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return sameYear ? `${md} ${hhmm}` : `${date.getFullYear()}-${md} ${hhmm}`
+}
+
+export function formatKdaRow(row) {
+  if (!row) return '—'
+  const kda = Number(row.kda)
+  const ratio = Number.isFinite(kda) && row.deaths > 0 ? kda.toFixed(1) : Number.isFinite(kda) ? String(kda) : null
+  return ratio ? `${row.kills}/${row.deaths}/${row.assists} (${ratio})` : `${row.kills}/${row.deaths}/${row.assists}`
+}
+
+export function formatLpChip(selfLp) {
+  if (!selfLp || !Number.isFinite(selfLp.lpDelta)) return null
+  const delta = selfLp.lpDelta
+  const sign = delta > 0 ? `+${delta}` : String(delta)
+  return { text: `${sign} LP`, estimated: selfLp.estimated === true, positive: delta > 0, zero: delta === 0 }
+}
+
+// 图标素材：assets（LCU 静态数据）优先，缺失时走本地协议路径；
+// 两者都没有时组件层降级为中性占位（不使用文字占位）
+export function resolveAssetIcon(entry) {
+  return entry && entry.icon ? entry.icon : null
+}
+
+export function getChampionName(assets, championId) {
+  const entry = assets && assets.champions && assets.champions[championId]
+  return entry && entry.name ? entry.name : ''
+}
+
+// 英雄榜柱状图（按场次取前 N，双轴：胜率 + 场次，样式与模式胜率一致）
+export function buildChampionChartData(champions = [], nameOf, minimumSample = 5, topN = 10) {
+  const entries = champions.slice(0, topN).map((row) => ({
+    championId: row.championId,
+    label: (nameOf && nameOf(row.championId)) || `英雄 ${row.championId}`,
+    winRate: Number(((row.winRate || 0) * 100).toFixed(1)),
+    games: row.games,
+    kda: row.kda,
+    sampleSufficient: row.games >= minimumSample,
+  }))
+  return {
+    labels: entries.map((entry) => entry.label),
+    datasets: [
+      {
+        label: '胜率 (%)',
+        data: entries.map((entry) => ({ ...entry, x: entry.label, y: entry.winRate })),
+        backgroundColor: entries.map((entry) => entry.sampleSufficient ? 'rgba(201, 162, 39, 0.75)' : 'rgba(201, 162, 39, 0.25)'),
+        yAxisID: 'y',
+      },
+      {
+        label: '场次',
+        data: entries.map((entry) => ({ ...entry, x: entry.label, y: entry.games })),
+        backgroundColor: entries.map((entry) => entry.sampleSufficient ? 'rgba(88, 126, 182, 0.45)' : 'rgba(88, 126, 182, 0.15)'),
+        yAxisID: 'y1',
+      },
+    ],
+  }
+}
+
+export function getChampionTooltip(context) {
+  const champ = context?.raw || {}
+  const sample = champ.sampleSufficient ? '' : `（样本不足）`
+  const value = context?.datasetIndex === 1 ? `${champ.y} 场` : `${Number(champ.y).toFixed(1)}%`
+  const kda = Number.isFinite(champ.kda) ? ` · 场均 KDA ${champ.kda.toFixed(1)}` : ''
+  return [`${champ.label || ''}${sample}`, `${context?.dataset?.label || ''}：${value}${kda}`]
+}
+
+let assetsPromise = null
+
+export function loadGameAssets(api) {
+  if (!assetsPromise) {
+    assetsPromise = Promise.resolve()
+      .then(() => api.matchAssets())
+      .then((response) => (response && response.ok ? response.data : null))
+      .catch(() => null)
+  }
+  return assetsPromise
+}
+
+export async function loadLocalStats(api, { mode = 'all', count = 300 } = {}) {
+  const response = await api.matchLocal({ mode, count })
+  if (!response?.ok) throw new Error(response?.error || '本地战绩读取失败')
+  return response.data
+}
+
+export async function loadGameList(api, { mode = 'all', count = 300 } = {}) {
+  const response = await api.matchGames({ mode, count })
+  if (!response?.ok) throw new Error(response?.error || '对局列表读取失败')
+  return response.data
+}
+
+// 带一次性自愈重试的加载编排：首次失败（如冷启动瞬时竞态、档案原子写窗口）静默重试，
+// 仍失败才把最后一次错误抛给调用方。isCancelled 供 effect 清理后短路，避免竞态写入。
+export async function loadStatsWithRetry(loadOnce, { retries = 1, delayMs = 600, isCancelled = () => false } = {}) {
+  let lastErr = null
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, delayMs))
+    if (isCancelled()) throw lastErr || new Error('cancelled')
+    try {
+      return await loadOnce()
+    } catch (err) {
+      lastErr = err
+    }
+  }
+  throw lastErr
+}
+
+export async function loadGameDetail(api, gameId) {
+  const response = await api.matchGameDetail({ gameId })
+  if (!response?.ok) throw new Error(response?.error || '对局详情读取失败')
+  return response.data
+}
+
+export async function syncMatchStore(api, { count = 1000 } = {}) {
+  const response = await api.matchSync({ count })
+  if (!response?.ok) throw new Error(response?.error || '同步失败')
+  return response.data
+}
+
+export function describeSyncResult(result) {
+  if (!result) return ''
+  const lp = result.lpSamplesAdded ? ` · LP 记录 +${result.lpSamplesAdded}` : ''
+  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 库内 ${result.stored} 场${lp}`
+}
+
+export function describeSyncStage(progress) {
+  if (!progress) return '准备同步…'
+  if (progress.stage === 'connect') return '正在连接客户端…'
+  if (progress.stage === 'fetch') return `正在拉取对局数据（已获取 ${progress.fetched ?? 0} 场）…`
+  if (progress.stage === 'done') return '同步完成'
+  return '同步中…'
+}
+
+export function describeExcluded(excluded = {}) {
+  const parts = []
+  if (excluded.pve) parts.push(`人机 ${excluded.pve}`)
+  if (excluded.nonMatched) parts.push(`自定义/其他 ${excluded.nonMatched}`)
+  if (excluded.remake) parts.push(`重开 ${excluded.remake}`)
+  if (excluded.abort) parts.push(`中断 ${excluded.abort}`)
+  if (excluded.missingSelf) parts.push(`无本人记录 ${excluded.missingSelf}`)
+  return parts.length ? `已排除：${parts.join(' · ')}` : ''
+}
