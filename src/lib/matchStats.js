@@ -424,7 +424,10 @@ export function describeSyncResult(result) {
   const perMode = result.modes
     ? Object.values(result.modes).map((item) => `${SYNC_MODE_LABELS[item.mode] || item.mode} ${item.stored} 场`).join(' · ')
     : ''
-  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 四模式窗口 ${perMode || `${result.stored} 场`}`
+  const failed = result.errors && result.errors.length
+    ? ` · 部分模式失败：${result.errors.map((item) => `${SYNC_MODE_LABELS[item.mode] || item.mode} ${item.message || item.code || ''}`).join('；')}`
+    : ''
+  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 四模式窗口 ${perMode || `${result.stored} 场`}${failed}`
 }
 
 export function describeSyncStage(progress) {

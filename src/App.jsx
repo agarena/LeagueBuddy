@@ -210,6 +210,15 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (drawer !== 'settings') return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setDrawer(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [drawer])
+
   const scrollNav = useCallback(() => {
     const el = navRef.current
     if (!el) return
