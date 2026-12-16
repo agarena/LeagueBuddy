@@ -72,7 +72,8 @@ function findLatestStore(dataDir) {
 }
 
 async function exportMatchJson(options = {}) {
-  const dataDir = options.dataDir
+  // 未显式指定目录时跟随应用配置的档案目录（与同步/面板一致），而不是误落到 ~/.leaguebuddy
+  const dataDir = options.dataDir || storeMod.getDataDir()
   let store = null
   let file = null
   if (options.puuid) {

@@ -12,7 +12,7 @@ import { Bar, Chart as ChartWrapper } from 'react-chartjs-2'
 import MatchGameDetail from '../components/MatchGameDetail.jsx'
 import {
   MATCH_MODES,
-  SAMPLE_COUNTS,
+  MATCH_SAMPLE_COUNT,
   buildChampionChartData,
   buildHeatmapData,
   buildModeChartData,
@@ -45,7 +45,6 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, MatrixController, Matri
 
 const textColor = '#aab4c5'
 const gridColor = 'rgba(255,255,255,.07)'
-const SYNC_COUNTS = [300, 500, 750, 1000]
 const PAGE_SIZE = 20
 
 const RESULT_LABELS = { win: '胜', loss: '败', remake: '重开', abort: '中断' }
@@ -66,9 +65,7 @@ function LpChip({ selfLp }) {
 }
 
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
-  const [mode, setMode] = useState('all')
-  const [count, setCount] = useState(300)
-  const [syncCount, setSyncCount] = useState(1000)
+  const [mode, setMode] = useState(MATCH_MODES[0][0])
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
   const [status, setStatus] = useState('loading')
@@ -112,8 +109,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     setData(null)
     setGameList(null)
     loadStatsWithRetry(() => Promise.all([
-      loadLocalStats(client, { mode, count }),
-      loadGameList(client, { mode, count }).catch(() => null),
+      loadLocalStats(client, { mode, count: MATCH_SAMPLE_COUNT }),
+      loadGameList(client, { mode, count: MATCH_SAMPLE_COUNT }).catch(() => null),
     ]), { retries: 1, delayMs: 600, isCancelled: () => requestId !== requestRef.current })
       .then(([statsResult, listResult]) => {
         if (requestId !== requestRef.current) return
@@ -127,7 +124,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         setStatus('error')
       })
     return () => { requestRef.current += 1 }
-  }, [client, visible, mode, count, version, connected])
+  }, [client, visible, mode, version, connected])
 
   // 客户端连上后清掉此前“未检测到客户端”类失败提示，页面自动回到可操作状态
   useEffect(() => {
@@ -155,17 +152,17 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     setSyncDone(null)
     setSyncProgress(null)
     try {
-      const result = await syncMatchStore(client, { count: syncCount })
+      const result = await syncMatchStore(client, { count: MATCH_SAMPLE_COUNT })
       // onMatchSyncProgress 的 done 事件负责刷新数据；此处兜底（进度通道不可用时）
       setSyncDone(result)
       setVersion((v) => v + 1)
       setPage(1)
     } catch (err) {
-      setSyncError(err.message || '同步失败')
+      setSyncError(err.code ? `${err.message || '同步失败'}（${err.code}）` : (err.message || '同步失败'))
     } finally {
       setSyncBusy(false)
     }
-  }, [client, syncBusy, syncCount])
+  }, [client, syncBusy])
 
   const runExport = useCallback(async () => {
     setNotice('')
@@ -275,6 +272,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const storedCount = summary.storedCount ?? 0
   const needsSync = status === 'success' && storedCount === 0
   const lpSummary = summary.lpKnown ? `${summary.lpDeltaSum > 0 ? '+' : ''}${summary.lpDeltaSum} LP` : null
+  const modeIndex = Math.max(0, MATCH_MODES.findIndex(([value]) => value === mode))
 
   return (
     <section className="stats-page" aria-busy={status === 'loading'} hidden={!visible}>
@@ -284,24 +282,25 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
           <p className="stats-subtitle">本地对局库驱动，秒开秒筛；同步一次，多处复用。时间按北京时间统计。</p>
         </div>
         <div className="stats-controls">
-          <label>
-            模式
-            <select value={mode} onChange={(event) => setMode(event.target.value)} aria-label="模式">
-              {MATCH_MODES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          <label>
-            样本量
-            <select value={count} onChange={(event) => { setCount(Number(event.target.value)); setPage(1) }} aria-label="样本量">
-              {SAMPLE_COUNTS.map((value) => <option key={value} value={value}>{value} 场</option>)}
-            </select>
-          </label>
-          <label>
-            同步
-            <select value={syncCount} onChange={(event) => setSyncCount(Number(event.target.value))} aria-label="同步场数" disabled={syncBusy}>
-              {SYNC_COUNTS.map((value) => <option key={value} value={value}>{value} 场</option>)}
-            </select>
-          </label>
+          <div className="mode-slider" role="tablist" aria-label="模式">
+            <span
+              className="mode-slider-thumb"
+              aria-hidden="true"
+              style={{ transform: `translateX(${modeIndex * 100}%)` }}
+            />
+            {MATCH_MODES.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={mode === value}
+                className={'mode-slider-btn' + (mode === value ? ' on' : '')}
+                onClick={() => { if (mode !== value) { setMode(value); setPage(1) } }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <button className="btn primary" onClick={runSync} disabled={syncBusy}>
             {syncBusy ? <span className="spin" aria-label="同步中" /> : null}
             {syncBusy ? '同步中…' : '同步战绩'}
@@ -467,7 +466,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         <div className="card stats-chart-card stats-recommend">
           <div className="stats-card-head"><h3>推荐时段</h3><span>仅供参考，不影响游戏决策</span></div>
           <p>{getRecommendationCopy(data?.recommendation, minimumSample)}</p>
-          <small>只比较达到最低样本量的时段；优先胜率，其次场次。不会把样本不足的时段作为推荐。</small>
+          <small>只比较达到最低样本数的时段；优先胜率，其次场次。不会把样本不足的时段作为推荐。</small>
         </div>
       </div>
 
@@ -515,7 +514,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
             )
           })}
           {!pageGames.length && status === 'success' ? (
-            <div className="stats-chart-empty">当前筛选下没有对局；试试切换模式或样本量。</div>
+            <div className="stats-chart-empty">当前筛选下没有对局；试试切换模式。</div>
           ) : null}
           {status === 'loading' ? <div className="stats-chart-empty"><span className="spin" aria-label="加载中" /> 正在读取本地战绩…</div> : null}
         </div>

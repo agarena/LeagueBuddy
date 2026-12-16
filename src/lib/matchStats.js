@@ -1,17 +1,13 @@
 
 export const MATCH_MODES = [
-  ['all', '全部'],
-  ['classic', '经典'],
-  ['ranked', '排位'],
   ['normal', '匹配'],
+  ['solo', '单双'],
+  ['flex', '灵活'],
   ['aram', '大乱斗'],
-  ['cherry', '斗魂竞技场'],
-  ['urf', '无限火力'],
-  ['oneforall', '克隆'],
-  ['ultbook', '终极魔典'],
 ]
 
-export const SAMPLE_COUNTS = [300, 500, 750, 1000]
+// 面板与同步统一按可抓取的最大样本量 1000 场
+export const MATCH_SAMPLE_COUNT = 1000
 
 export function formatPercent(value) {
   return Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : '—'
@@ -108,7 +104,7 @@ export function buildTeammateRows(rows = [], minimumSample = 5, sortBy = 'winRat
 
 export function getRecommendationCopy(recommendation, minimumSample = 5) {
   if (!recommendation?.eligible) {
-    return `样本不足：暂时没有达到至少 ${minimumSample} 场的时段，暂不推荐；可增加样本量或更换模式。`
+    return `样本不足：暂时没有达到至少 ${minimumSample} 场的时段，暂不推荐；可同步更多对局或更换模式。`
   }
   return `推荐时段：${recommendation.weekdayLabel} ${recommendation.timeLabel}，胜率 ${formatPercent(recommendation.winRate)}（${recommendation.games} 场，${recommendation.wins} 胜 ${recommendation.losses} 负）。`
 }
@@ -119,7 +115,7 @@ export function getStatsMessage({ status, error, summary } = {}) {
   if (status === 'success' && !summary?.games) {
     // 空库由「本地还没有战绩数据」引导块承接，不再叠一条“暂无战绩”
     if (summary?.storedCount === 0) return ''
-    return '暂无战绩：当前模式没有可统计的有效对局，请切换模式或增加样本量。'
+    return '暂无战绩：当前模式没有可统计的有效对局，请切换模式或同步更多对局。'
   }
   return ''
 }
@@ -303,7 +299,11 @@ export async function loadGameDetail(api, gameId) {
 
 export async function syncMatchStore(api, { count = 1000 } = {}) {
   const response = await api.matchSync({ count })
-  if (!response?.ok) throw new Error(response?.error || '同步失败')
+  if (!response?.ok) {
+    const error = new Error(response?.error || '同步失败')
+    error.code = response?.code || ''
+    throw error
+  }
   return response.data
 }
 

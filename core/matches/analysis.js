@@ -10,7 +10,10 @@ const { RANKED_QUEUES } = require('./normalize')
 const GAME_MODE_LABELS = {
   CLASSIC: '经典',
   ARAM: '大乱斗',
+  KIWI: '大乱斗',
+  KIWI_JADE: '大乱斗',
   CHERRY: '斗魂竞技场',
+  SWIFTPLAY: '快速匹配',
   URF: '无限火力',
   ONEFORALL: '克隆',
   ULTBOOK: '终极魔典'
@@ -152,12 +155,13 @@ function computeStatsFromStore(store, options = {}) {
   const byMode = new Map()
   for (const { game, self } of base) {
     const key = game.gameMode
-    const row = byMode.get(key) || { mode: key, label: GAME_MODE_LABELS[key] || key, games: 0, wins: 0, losses: 0, winRate: 0 }
+    const label = GAME_MODE_LABELS[key] || key
+    const row = byMode.get(label) || { mode: key, label, games: 0, wins: 0, losses: 0, winRate: 0 }
     row.games += 1
     if (self.win) row.wins += 1
     row.losses = row.games - row.wins
     row.winRate = row.wins / row.games
-    byMode.set(key, row)
+    byMode.set(label, row)
   }
 
   const timeGrid = aggregateTimeGrid(base.map(({ game, self }) => ({ gameCreation: game.creation, win: self.win })))

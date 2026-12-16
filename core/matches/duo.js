@@ -17,6 +17,8 @@ const MODE_LABELS = {
   classic: '经典',
   ranked: '排位',
   normal: '匹配',
+  solo: '单双',
+  flex: '灵活',
   aram: '大乱斗',
   cherry: '斗魂竞技场',
   urf: '无限火力',
@@ -24,12 +26,18 @@ const MODE_LABELS = {
   ultbook: '终极魔典'
 }
 
+// 大乱斗家族：极地大乱斗(ARAM) 与本季新模式 KIWI（2400/2410/2450，嚎哭深渊）
+const ARAM_GAME_MODES = new Set(['ARAM', 'KIWI', 'KIWI_JADE'])
+
 function modeMatches(mode, game) {
   if (mode === 'all') return true
   if (mode === 'classic') return game.gameMode === 'CLASSIC'
   if (mode === 'ranked') return game.gameMode === 'CLASSIC' && RANKED_QUEUES.has(game.queueId)
-  if (mode === 'normal') return game.gameMode === 'CLASSIC' && game.queueId === 430
-  const byMode = { aram: 'ARAM', cherry: 'CHERRY', urf: 'URF', oneforall: 'ONEFORALL', ultbook: 'ULTBOOK' }
+  if (mode === 'solo') return game.queueId === 420
+  if (mode === 'flex') return game.queueId === 440
+  if (mode === 'normal') return game.queueId === 430 || game.queueId === 480
+  if (mode === 'aram') return ARAM_GAME_MODES.has(game.gameMode) || game.queueId === 450
+  const byMode = { cherry: 'CHERRY', urf: 'URF', oneforall: 'ONEFORALL', ultbook: 'ULTBOOK' }
   return game.gameMode === byMode[mode]
 }
 
@@ -241,4 +249,4 @@ function computeDuoStats(store, options = {}) {
   }
 }
 
-module.exports = { computeDuoStats, modeMatches, MODE_LABELS }
+module.exports = { computeDuoStats, modeMatches, MODE_LABELS, ARAM_GAME_MODES }

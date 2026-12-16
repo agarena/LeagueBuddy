@@ -419,6 +419,45 @@ test('store：loadLatestStore 取最近更新档案', () => {
   assert.equal(latest.store.puuid, 'puuid-new', '应取 mtime 最新的档案')
 })
 
+test('export：未显式指定 dataDir 时跟随应用配置的档案目录', async () => {
+  participantSeq = 1
+  const dir = tmpDir()
+  const { store } = storeMod.loadStore({ puuid: SELF, dataDir: dir })
+  storeMod.upsertGames(store, [
+    normalizeSummary(makeSummary({
+      gameId: 5101, creation: 1_700_000_000_000,
+      players: [makeParticipant({ puuid: SELF, win: true })]
+    }), SELF)
+  ])
+  storeMod.saveStore(store, { dataDir: dir })
+
+  const prev = storeMod.getDataDir()
+  const outPath = path.join(dir, 'out', 'configured.json')
+  try {
+    storeMod.configure({ dataDir: dir })
+    const result = await exportMatchJson({ outPath })
+    assert.equal(result.gameCount, 1)
+    assert.equal(JSON.parse(fs.readFileSync(outPath, 'utf8')).meta.gameCount, 1)
+  } finally {
+    storeMod.configure({ dataDir: prev })
+  }
+})
+
+test('modeMatches：匹配 / 单双 / 灵活 / 大乱斗（含 KIWI 新模式）口径', () => {
+  const { modeMatches } = require('../core/matches/duo')
+  const mk = (over) => ({ gameMode: 'CLASSIC', queueId: 420, isRanked: true, ...over })
+  assert.equal(modeMatches('solo', mk({ queueId: 420 })), true)
+  assert.equal(modeMatches('solo', mk({ queueId: 440 })), false)
+  assert.equal(modeMatches('flex', mk({ queueId: 440 })), true)
+  assert.equal(modeMatches('normal', mk({ queueId: 430, isRanked: false })), true)
+  assert.equal(modeMatches('normal', mk({ queueId: 420 })), false)
+  assert.equal(modeMatches('normal', mk({ gameMode: 'SWIFTPLAY', queueId: 480, isRanked: false })), true)
+  assert.equal(modeMatches('aram', mk({ gameMode: 'ARAM', queueId: 450, isRanked: false })), true)
+  assert.equal(modeMatches('aram', mk({ gameMode: 'KIWI', queueId: 2400, isRanked: false })), true)
+  assert.equal(modeMatches('aram', mk({ gameMode: 'KIWI_JADE', queueId: 2450, isRanked: false })), true)
+  assert.equal(modeMatches('aram', mk({ gameMode: 'CLASSIC', queueId: 420 })), false)
+})
+
 test('analysis：空档案返回零数据而非 NO_SELF 错误', () => {
   const empty = storeMod.createEmptyStore({})
   const stats = computeStatsFromStore(empty, { mode: 'all', count: 300 })

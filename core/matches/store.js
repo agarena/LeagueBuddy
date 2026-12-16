@@ -164,6 +164,7 @@ function storeStats(store) {
 module.exports = {
   STORE_VERSION,
   configure,
+  getDataDir: () => dataDir,
   fileFor,
   createEmptyStore,
   loadStore,

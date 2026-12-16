@@ -910,8 +910,11 @@ function mockModeMatches(mode, game) {
   if (value === 'all') return game.kind === 'matched'
   if (value === 'classic') return game.gameMode === 'CLASSIC' && game.kind === 'matched'
   if (value === 'ranked') return game.gameMode === 'CLASSIC' && game.isRanked
-  if (value === 'normal') return game.gameMode === 'CLASSIC' && game.queueId === 430
-  const byMode = { aram: 'ARAM', cherry: 'CHERRY', urf: 'URF', oneforall: 'ONEFORALL', ultbook: 'ULTBOOK' }
+  if (value === 'solo') return game.queueId === 420
+  if (value === 'flex') return game.queueId === 440
+  if (value === 'normal') return game.queueId === 430 || game.queueId === 480
+  if (value === 'aram') return ['ARAM', 'KIWI', 'KIWI_JADE'].includes(game.gameMode) || game.queueId === 450
+  const byMode = { cherry: 'CHERRY', urf: 'URF', oneforall: 'ONEFORALL', ultbook: 'ULTBOOK' }
   return game.gameMode === byMode[value]
 }
 

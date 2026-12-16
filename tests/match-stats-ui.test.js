@@ -143,7 +143,7 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
 test('stats page reloads when connection state changes and clears stale sync failure', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
-  assert.match(source, /\}, \[client, visible, mode, count, version, connected\]\)/)
+  assert.match(source, /\}, \[client, visible, mode, version, connected\]\)/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
   assert.match(source, /连接后本页会自动更新/)
 })
@@ -228,9 +228,26 @@ test('page renders controls, summary cards and section labels for the local-stor
     MatchStatsPage = loadSource('src/pages/MatchStatsPage.jsx', 'jsx').default
     html = renderToStaticMarkup(React.createElement(MatchStatsPage, { api: {} }))
   } finally { Module._load = originalLoad }
-  for (const text of ['战绩统计', '全部', '经典', '排位', '匹配', '大乱斗', '300', '500', '750', '1000', '同步战绩', '导出 JSON', '有效对局', '胜场', '败场', '总胜率', 'LP 净变化', '7×4 时段热力图', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
+  for (const text of ['战绩统计', '匹配', '单双', '灵活', '大乱斗', '同步战绩', '导出 JSON', '生成分享图', '有效对局', '胜场', '败场', '总胜率', 'LP 净变化', '7×4 时段热力图', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
+  assert.equal(html.includes('<select'), false, '样本量/同步场数下拉已移除')
+  assert.equal(html.includes('aria-label="样本量"'), false)
+  assert.equal(html.includes('aria-label="同步场数"'), false)
+})
+
+test('mode filter exposes only the four required modes as an animated slider', () => {
+  const { MATCH_MODES, MATCH_SAMPLE_COUNT } = loadSource('src/lib/matchStats.js')
+  assert.deepEqual(MATCH_MODES, [['normal', '匹配'], ['solo', '单双'], ['flex', '灵活'], ['aram', '大乱斗']])
+  assert.equal(MATCH_SAMPLE_COUNT, 1000)
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(page, /className="mode-slider"/)
+  assert.match(page, /className="mode-slider-thumb"/)
+  assert.match(page, /translateX\(\$\{modeIndex \* 100\}%\)/)
+  assert.match(page, /count: MATCH_SAMPLE_COUNT/)
+  assert.equal(/<select/.test(page), false, '页面不应再有下拉选择框')
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')
+  assert.match(css, /\.mode-slider-thumb[\s\S]*transition:\s*transform/)
 })
 
 test('page clears previous stats and game list when a local request starts', () => {
