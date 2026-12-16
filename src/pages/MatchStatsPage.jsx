@@ -9,7 +9,7 @@ import {
 } from 'chart.js'
 import { MatrixController, MatrixElement } from 'chartjs-chart-matrix'
 import { Bar, Chart as ChartWrapper } from 'react-chartjs-2'
-import MatchGameDetail from '../components/MatchGameDetail.jsx'
+import MatchListCard from '../components/MatchListCard.jsx'
 import {
   MATCH_MODES,
   MATCH_SAMPLE_COUNT,
@@ -18,12 +18,9 @@ import {
   buildHeatmapData,
   buildModeChartData,
   buildTeammateRows,
-  championIconUrl,
   describeExcluded,
   describeSyncResult,
   describeSyncStage,
-  formatGameClock,
-  formatGameDay,
   formatPercent,
   getChampionName,
   getChampionTooltip,
@@ -37,8 +34,6 @@ import {
   loadLocalStats,
   loadStatsWithRetry,
   orderMatchModes,
-  positionLabel,
-  queueLabel,
   syncMatchStore,
 } from '../lib/matchStats.js'
 
@@ -47,12 +42,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, MatrixController, Matri
 const textColor = '#aab4c5'
 const gridColor = 'rgba(255,255,255,.07)'
 const PAGE_SIZE = 20
-
-const RESULT_LABELS = { win: '胜', loss: '败', remake: '重开', abort: '中断' }
-
-function ResultBadge({ result }) {
-  return <span className="mg-result" data-result={result}>{RESULT_LABELS[result] || '—'}</span>
-}
+const MAIN_LIST_LIMIT = 5
 
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
   const [mode, setMode] = useState(MATCH_MODES[0][0])
@@ -71,6 +61,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const [notice, setNotice] = useState('')
   const [reportBusy, setReportBusy] = useState(false)
   const [page, setPage] = useState(1)
+  const [showAll, setShowAll] = useState(false)
   const [expandedGameId, setExpandedGameId] = useState(null)
   const [detailStates, setDetailStates] = useState({})
   const detailCache = useRef(new Map())
@@ -124,6 +115,13 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   useEffect(() => {
     if (connected) setSyncError('')
   }, [connected])
+
+  useEffect(() => {
+    if (!showAll) return undefined
+    const onKey = (event) => { if (event.key === 'Escape') setShowAll(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showAll])
 
   // 首次拿到近 7 天模式顺序后，默认选中最近一周玩得最多的模式（仅自动一次，不打断手动切换）
   useEffect(() => {
@@ -278,6 +276,25 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const orderedModes = useMemo(() => orderMatchModes(modeOrder), [modeOrder])
   const modeIndex = Math.max(0, orderedModes.findIndex(([value]) => value === mode))
   const dayModeIndex = Math.max(0, HEATMAP_DAY_MODES.findIndex(([value]) => value === dayMode))
+  const topGames = listGames.slice(0, MAIN_LIST_LIMIT)
+  const showMore = listGames.length > MAIN_LIST_LIMIT
+  const renderGameCard = (row) => {
+    const expanded = expandedGameId === row.gameId
+    const detailState = detailStates[row.gameId] || { loading: false, error: '' }
+    return (
+      <MatchListCard
+        key={row.gameId}
+        row={row}
+        assets={assets}
+        selfPuuid={data?.puuid}
+        expanded={expanded}
+        onToggle={() => toggleGame(row.gameId)}
+        detail={detailCache.current.get(row.gameId)}
+        detailState={detailState}
+        onRetryDetail={() => retryDetail(row.gameId)}
+      />
+    )
+  }
 
   return (
     <section className="stats-page" aria-busy={status === 'loading'} hidden={!visible}>
@@ -498,58 +515,47 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       <div className="card stats-games">
         <div className="stats-card-head">
           <h3>对局明细</h3>
-          <span>
-            共 {listGames.length} 场 · 点击行展开双方 10 人详情
-            {listGames.length > PAGE_SIZE ? ` · 第 ${safePage}/${totalPages} 页` : ''}
-          </span>
+          <span>共 {listGames.length} 场 · 默认展示最近 {MAIN_LIST_LIMIT} 场 · 点击卡片展开双方 10 人详情</span>
         </div>
-        <div className="mg-list" role="list">
-          {pageGames.map((row) => {
-            const expanded = expandedGameId === row.gameId
-            const detailState = detailStates[row.gameId] || { loading: false, error: '' }
-            const champName = getChampionName(assets, row.championId) || (row.championId ? `英雄 ${row.championId}` : '—')
-            return (
-              <div className="mg-item" role="listitem" key={row.gameId}>
-                <button className="mg-row" onClick={() => toggleGame(row.gameId)} aria-expanded={expanded}>
-                  <ResultBadge result={row.result} />
-                  <img className="mg-champ" src={assets?.champions?.[row.championId]?.icon || championIconUrl(row.championId)} alt="" loading="lazy" draggable={false} onError={(event) => { event.currentTarget.style.visibility = 'hidden' }} />
-                  <span className="mg-champ-name">
-                    <b>{champName}</b>
-                    <small>{positionLabel(row.position) || queueLabel(row.queueId)}</small>
-                  </span>
-                  <span className="mg-row-kda">{row.kills}/{row.deaths}/{row.assists}</span>
-                  <span className="mg-row-meta">
-                    <b>{queueLabel(row.queueId) || row.gameMode}{row.isRanked ? ' · 排位' : ''}</b>
-                    <small>{formatGameClock(row.durationSec)} · {formatGameDay(row.creation)}</small>
-                  </span>
-                  <span className={'mg-chevron' + (expanded ? ' open' : '')} aria-hidden="true">▾</span>
-                </button>
-                {expanded ? (
-                  <MatchGameDetail
-                    detail={detailCache.current.get(row.gameId)}
-                    assets={assets}
-                    selfPuuid={data?.puuid}
-                    loading={detailState.loading}
-                    error={detailState.error}
-                    onRetry={() => retryDetail(row.gameId)}
-                  />
-                ) : null}
-              </div>
-            )
-          })}
-          {!pageGames.length && status === 'success' ? (
+        <div className="mh-list" role="list">
+          {topGames.map(renderGameCard)}
+          {!listGames.length && status === 'success' ? (
             <div className="stats-chart-empty">当前筛选下没有对局；试试切换模式。</div>
           ) : null}
           {status === 'loading' ? <div className="stats-chart-empty"><span className="spin" aria-label="加载中" /> 正在读取本地战绩…</div> : null}
         </div>
-        {totalPages > 1 ? (
-          <div className="mg-pager">
-            <button className="btn ghost" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage <= 1}>上一页</button>
-            <span>{safePage} / {totalPages}</span>
-            <button className="btn ghost" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage >= totalPages}>下一页</button>
+        {showMore ? (
+          <div className="mh-more">
+            <button className="btn ghost" onClick={() => { setPage(1); setShowAll(true) }}>查看更多（共 {listGames.length} 场）</button>
           </div>
         ) : null}
       </div>
+
+      {showAll ? (
+        <div className="mh-modal-mask" onClick={(event) => { if (event.target === event.currentTarget) setShowAll(false) }}>
+          <div className="mh-modal" role="dialog" aria-modal="true" aria-label="全部对局">
+            <div className="mh-modal-head">
+              <h3>全部对局</h3>
+              <span>共 {listGames.length} 场</span>
+              <div className="spacer" />
+              <button className="btn ghost mh-modal-close" onClick={() => setShowAll(false)}>关闭</button>
+            </div>
+            <div className="mh-modal-body">
+              <div className="mh-list" role="list">
+                {pageGames.map(renderGameCard)}
+                {!pageGames.length ? <div className="stats-chart-empty">当前筛选下没有对局。</div> : null}
+              </div>
+              {totalPages > 1 ? (
+                <div className="mg-pager">
+                  <button className="btn ghost" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage <= 1}>上一页</button>
+                  <span>{safePage} / {totalPages}</span>
+                  <button className="btn ghost" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage >= totalPages}>下一页</button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

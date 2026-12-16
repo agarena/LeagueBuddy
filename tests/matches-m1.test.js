@@ -366,6 +366,10 @@ test('analysis：listGamesFromStore 列表行与排除计数', () => {
   assert.equal(row.side, 'blue')
   assert.equal(row.win, true)
   assert.equal(row.selfLp, null)
+  assert.equal(row.mapId, 11)
+  assert.ok(Array.isArray(row.items) && Array.isArray(row.spells) && Array.isArray(row.augments))
+  assert.ok(Array.isArray(row.players) && row.players.length === 1)
+  assert.equal(row.players[0].isSelf, true)
 
   const capped = listGamesFromStore(store, { selfPuuid: SELF, mode: 'all', count: 1 })
   assert.equal(capped.games.length, 1)

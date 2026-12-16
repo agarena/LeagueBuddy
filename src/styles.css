@@ -3322,3 +3322,79 @@ body {
   .mg-row { grid-template-columns: 44px 40px minmax(110px, 1.3fr) 96px minmax(130px, 1fr) 72px 20px; }
   .mg-player { grid-template-columns: minmax(130px, 1.25fr) 92px 44px 70px minmax(160px, 1fr) minmax(40px, auto) minmax(110px, 0.8fr) auto; }
 }
+
+/* ================= 对局明细：阿卡丽风格卡片 ================= */
+
+.mh-list { display: flex; flex-direction: column; gap: 8px; }
+.mh-item { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); overflow: hidden; }
+.mh-item[data-result='win'] { border-left: 3px solid rgba(64, 168, 106, 0.8); }
+.mh-item[data-result='loss'] { border-left: 3px solid rgba(224, 82, 82, 0.75); }
+.mh-item[data-result='remake'], .mh-item[data-result='abort'] { border-left: 3px solid rgba(160, 168, 184, 0.5); }
+.mh-card {
+  display: grid;
+  grid-template-columns: 60px 40px minmax(0, 1fr) minmax(196px, 252px) 18px;
+  gap: 12px; align-items: center;
+  width: 100%; padding: 10px 12px;
+  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.mh-card:hover { background: rgba(200, 170, 110, 0.045); }
+.mh-card:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.mh-champ { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mh-result { font-size: 11px; font-weight: 700; color: var(--muted); }
+.mh-result[data-result='win'] { color: #6fd69b; }
+.mh-result[data-result='loss'] { color: #ff9a9a; }
+.mh-result[data-result='remake'], .mh-result[data-result='abort'] { color: #b6bfce; }
+.mh-runes { display: grid; grid-template-columns: repeat(2, 18px); gap: 4px; align-content: center; justify-content: center; }
+.mh-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mh-stats-line { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; }
+.mh-kda { display: flex; flex-direction: column; gap: 1px; }
+.mh-kda b { font-size: 16px; font-weight: 700; color: var(--gold-2); font-variant-numeric: tabular-nums; letter-spacing: 0.3px; }
+.mh-stat { display: flex; flex-direction: column; gap: 1px; }
+.mh-stat b { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.mh-kda small, .mh-stat small { font-size: 10.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.mh-items { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+.mh-items img { object-fit: cover; }
+.mh-augments { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mh-augment {
+  padding: 1px 7px; border-radius: 999px; font-size: 10.5px; color: #d9c48f;
+  background: rgba(200, 170, 110, 0.12); border: 1px solid rgba(200, 170, 110, 0.24);
+  max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mh-augment.more { color: var(--muted); }
+.mh-foot { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; min-width: 0; }
+.mh-roster-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mh-player { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; color: var(--muted); }
+.mh-player img { object-fit: cover; background: var(--bg-2); flex: 0 0 auto; }
+.mh-player-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mh-player.self { color: var(--gold-2); font-weight: 700; }
+.mh-chevron { color: var(--dim); font-size: 12px; transition: transform 0.15s; justify-self: center; }
+.mh-chevron.open { transform: rotate(180deg); color: var(--gold); }
+.mh-more { display: flex; justify-content: center; margin-top: 12px; }
+
+/* 全部对局弹层 */
+.mh-modal-mask {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center; padding: 28px;
+  background: rgba(4, 8, 14, 0.72); backdrop-filter: blur(3px);
+}
+.mh-modal {
+  width: min(1180px, 100%); max-height: min(86vh, 1000px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.mh-modal-head { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.mh-modal-head h3 { margin: 0; font-size: 16px; }
+.mh-modal-head span { color: var(--muted); font-size: 12px; }
+.mh-modal-body { padding: 14px 16px 16px; overflow: auto; }
+.mh-modal-close { margin-left: auto; }
+
+@media (max-width: 1200px) {
+  .mh-card { grid-template-columns: 60px 40px minmax(0, 1fr) minmax(170px, 210px) 18px; }
+  .mh-stats-line { gap: 14px; }
+}
+@media (max-width: 980px) {
+  .mh-card { grid-template-columns: 60px 40px minmax(0, 1fr) 18px; }
+  .mh-roster { display: none; }
+}

@@ -256,6 +256,7 @@ function listGamesFromStore(store, options = {}) {
       durationSec: game.durationSec,
       queueId: game.queueId,
       gameMode: game.gameMode,
+      mapId: game.mapId ?? null,
       kind: game.kind,
       isRanked: game.isRanked === true,
       isCherrySubteam: game.isCherrySubteam === true,
@@ -270,8 +271,21 @@ function listGamesFromStore(store, options = {}) {
       cs: self.cs,
       goldEarned: self.goldEarned,
       damageDealt: self.damageDealt,
+      items: self.items || [],
+      spells: self.spells || [],
+      perks: self.perks || null,
+      augments: self.augments || [],
       result: self.result,
-      win: self.win === true
+      win: self.win === true,
+      players: rows.map((p) => ({
+        puuid: p.puuid,
+        gameName: p.gameName || '',
+        tagLine: p.tagLine || '',
+        championId: p.championId,
+        teamId: p.teamId,
+        playerSubteamId: p.playerSubteamId ?? 0,
+        isSelf: p.puuid === selfPuuid
+      }))
     })
   }
 

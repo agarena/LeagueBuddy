@@ -174,6 +174,10 @@ export const QUEUE_LABELS = {
   900: '无限火力',
   1020: '克隆大作战',
   430: '普通匹配',
+  480: '快速匹配',
+  2400: '海克斯大乱斗',
+  2410: '海克斯大乱斗',
+  2450: '海克斯大乱斗',
   1700: '斗魂竞技场',
   830: '人机 · 入门',
   840: '人机 · 新手',
@@ -226,6 +230,29 @@ export function formatGameDay(creationMs) {
   const sameYear = date.getFullYear() === now.getFullYear()
   const md = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   return sameYear ? `${md} ${hhmm}` : `${date.getFullYear()}-${md} ${hhmm}`
+}
+
+export function formatRelativeTime(creationMs, now = Date.now()) {
+  const diff = Math.max(0, now - Number(creationMs))
+  if (!Number.isFinite(diff)) return '—'
+  const minute = 60 * 1000
+  const hour = 60 * minute
+  const day = 24 * hour
+  if (diff < minute) return '刚刚'
+  if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`
+  if (diff < day) return `${Math.floor(diff / hour)} 小时前`
+  return `${Math.floor(diff / day)} 天前`
+}
+
+const MAP_LABELS = {
+  11: '召唤师峡谷',
+  12: '嚎哭深渊',
+  30: '斗魂竞技场',
+}
+
+export function mapLabel(mapId, gameMode) {
+  if (gameMode === 'KIWI' || gameMode === 'KIWI_JADE') return '屠夫之桥'
+  return MAP_LABELS[mapId] || (mapId != null ? `地图 ${mapId}` : '')
 }
 
 export function formatKdaRow(row) {

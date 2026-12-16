@@ -159,6 +159,70 @@ test('stats page reloads when connection state changes and clears stale sync fai
   assert.match(source, /连接后本页会自动更新/)
 })
 
+test('match card formatting helpers handle relative time, map and queue labels', () => {
+  const { formatRelativeTime, mapLabel, queueLabel } = loadSource('src/lib/matchStats.js')
+  const now = 1_800_000_000_000
+  assert.equal(formatRelativeTime(now - 30 * 60000, now), '30 分钟前')
+  assert.equal(formatRelativeTime(now - 3 * 3600000, now), '3 小时前')
+  assert.equal(formatRelativeTime(now - 2 * 86400000, now), '2 天前')
+  assert.equal(mapLabel(11, 'CLASSIC'), '召唤师峡谷')
+  assert.equal(mapLabel(12, 'KIWI'), '屠夫之桥')
+  assert.equal(queueLabel(2400), '海克斯大乱斗')
+})
+
+test('match list card renders Akari-style summary rows', () => {
+  const React = require('react')
+  const { renderToStaticMarkup } = require('react-dom/server')
+  const matchStats = loadSource('src/lib/matchStats.js')
+  const originalLoad = Module._load
+  Module._load = function (request, parent, isMain) {
+    if (request.endsWith('/lib/matchStats.js')) return matchStats
+    if (request.endsWith('MatchGameDetail.jsx')) {
+      return {
+        default: () => null,
+        MatchIcon: ({ title }) => React.createElement('i', { 'data-title': title || '' }),
+        IconTile: () => React.createElement('i', { 'data-tile': '1' }),
+      }
+    }
+    return originalLoad.call(this, request, parent, isMain)
+  }
+  try {
+    const Card = loadSource('src/components/MatchListCard.jsx', 'jsx').default
+    const row = {
+      gameId: 1, creation: Date.now() - 2 * 86400000, durationSec: 1745,
+      queueId: 420, gameMode: 'CLASSIC', mapId: 11, isCherrySubteam: false, isRanked: true,
+      championId: 164, kills: 3, deaths: 9, assists: 6, kda: 1, cs: 150, damageDealt: 15044,
+      items: [3006, 0, 3072], spells: [4, 14], perks: { styles: [] }, augments: [7001], result: 'loss', win: false,
+      players: [
+        { puuid: 'self', gameName: '123', tagLine: '87166', championId: 164, teamId: 100, isSelf: true },
+        { puuid: 'mate', gameName: '队友甲', tagLine: '1', championId: 103, teamId: 100, isSelf: false },
+        { puuid: 'foe', gameName: '对手乙', tagLine: '2', championId: 22, teamId: 200, isSelf: false }
+      ]
+    }
+    const assets = {
+      champions: { 164: { name: '青钢影' }, 103: { name: '九尾妖狐' }, 22: { name: '寒冰射手' } },
+      augments: { 7001: { name: '伤害强化' } },
+    }
+    const html = renderToStaticMarkup(React.createElement(Card, { row, assets, selfPuuid: 'self', expanded: false, onToggle: () => {} }))
+    for (const text of ['青钢影', '失败', '3 / 9 / 6', '15.0k', '150', '伤害强化', '单双排', '召唤师峡谷', '123', '队友甲', '对手乙']) {
+      assert.ok(html.includes(text), `missing ${text}`)
+    }
+    assert.ok(/天前/.test(html), '应显示相对时间')
+  } finally {
+    Module._load = originalLoad
+  }
+})
+
+test('stats page caps main match list at 5 and opens all matches in a modal', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(page, /const MAIN_LIST_LIMIT = 5/)
+  assert.match(page, /listGames\.slice\(0, MAIN_LIST_LIMIT\)/)
+  assert.match(page, /查看更多（共 \{listGames\.length\} 场）/)
+  assert.match(page, /className="mh-modal"/)
+  assert.match(page, /import MatchListCard from '\.\.\/components\/MatchListCard\.jsx'/)
+  assert.equal(/<ResultBadge|className="mg-list"/.test(page), false)
+})
+
 test('mode tabs are ordered by recent 7-day activity and default to the most played mode', () => {
   const { orderMatchModes } = loadSource('src/lib/matchStats.js')
   assert.deepEqual(orderMatchModes(['aram', 'solo', 'normal', 'flex']).map(([value]) => value), ['aram', 'solo', 'normal', 'flex'])
@@ -290,6 +354,7 @@ test('page renders controls, summary cards and section labels for the local-stor
   Module._load = function (request, parent, isMain) {
     if (request.endsWith('/lib/matchStats.js')) return matchStats
     if (request.endsWith('/components/MatchGameDetail.jsx')) return { default: () => null }
+    if (request.endsWith('/components/MatchListCard.jsx')) return { default: () => null }
     return originalLoad.call(this, request, parent, isMain)
   }
   let MatchStatsPage
