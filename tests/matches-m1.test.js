@@ -417,3 +417,22 @@ test('store：loadLatestStore 取最近更新档案', () => {
   assert.equal(latest.existed, true)
   assert.equal(latest.store.puuid, 'puuid-new', '应取 mtime 最新的档案')
 })
+
+test('analysis：空档案返回零数据而非 NO_SELF 错误', () => {
+  const empty = storeMod.createEmptyStore({})
+  const stats = computeStatsFromStore(empty, { mode: 'all', count: 300 })
+  assert.equal(stats.summary.storedCount, 0)
+  assert.equal(stats.summary.games, 0)
+  assert.deepEqual(stats.modes, [])
+  assert.deepEqual(stats.champions, [])
+  assert.deepEqual(stats.teammates, [])
+  const list = listGamesFromStore(empty, { mode: 'all', count: 300 })
+  assert.equal(list.storedCount, 0)
+  assert.equal(list.filteredTotal, 0)
+  assert.deepEqual(list.games, [])
+
+  const broken = storeMod.createEmptyStore({})
+  broken.games['1'] = { gameId: 1, creation: 1, kind: 'matched', queueId: 430, gameMode: 'CLASSIC' }
+  assert.throws(() => computeStatsFromStore(broken, {}), /缺少 selfPuuid/)
+  assert.throws(() => listGamesFromStore(broken, {}), /缺少 selfPuuid/)
+})

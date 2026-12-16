@@ -136,6 +136,16 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
   assert.match(getStatsMessage({ status: 'loading' }), /加载/)
   assert.match(getStatsMessage({ status: 'error', error: '未检测到客户端' }), /未检测到客户端/)
   assert.match(getStatsMessage({ status: 'success', summary: { games: 0 } }), /暂无战绩/)
+  assert.equal(getStatsMessage({ status: 'success', summary: { games: 0, storedCount: 0 } }), '', '空库由空态引导块承接，不叠加暂无战绩')
+  assert.match(getStatsMessage({ status: 'success', summary: { games: 0, storedCount: 10 } }), /暂无战绩/)
+})
+
+test('stats page reloads when connection state changes and clears stale sync failure', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
+  assert.match(source, /\}, \[client, visible, mode, count, version, connected\]\)/)
+  assert.match(source, /if \(connected\) setSyncError\(''\)/)
+  assert.match(source, /连接后本页会自动更新/)
 })
 
 test('match stats request forwards mode, count and refresh force and unwraps failures', async () => {
@@ -229,7 +239,7 @@ test('App navigation includes 战绩 and keeps the stats page mounted', () => {
   try { ({ TABS } = loadSource('src/App.jsx', 'jsx')) } finally { Module._load = originalLoad }
   assert.ok(TABS.some((tab) => tab.key === 'stats' && tab.label === '战绩'))
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'App.jsx'), 'utf8')
-  assert.match(source, /<MatchStatsPage[\s\S]*?visible=\{tab === 'stats'\}/)
+  assert.match(source, /<MatchStatsPage[\s\S]*?connected=\{connected\}[\s\S]*?visible=\{tab === 'stats'\}/)
 })
 
 test('match IPC registers the full M2 channel set through the main handle wrapper', () => {

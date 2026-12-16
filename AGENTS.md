@@ -19,6 +19,7 @@
 - 桌面上只有一个测试入口：「LeagueBuddy 测试版」快捷方式，固定指向 `release/current/LeagueBuddy/LeagueBuddy.exe`（便携版结构：外层启动器 + `程序文件/`）。
 - 每次要让用户测试前，必须用**最新已提交代码**重新打包，并覆盖到 `release/current/LeagueBuddy/`；覆盖时保留 `程序文件/userdata/` 里的用户数据。桌面快捷方式不需要重建。
 - `release/` 下只保留 `release/current/`（当前最新版文件夹与其 zip 安装包）。不得在 `release/`、项目根目录、`site/` 或其他位置并存其他可运行的旧版本/旧安装包；如需保留安装包，只能是最新一版的同一个包；旧版本一律移出项目隔离。
+- 产物只保留一份：重建时直接覆盖 `release/current/`，不保留历史构建副本；需要查看或重建历史版本时，通过 git 对应提交处理。
 - 交付前确认：桌面快捷方式仍指向 `release/current/LeagueBuddy/LeagueBuddy.exe`，且该产物来自最新提交（打包内容与源码一致）。
 
 ## 常用验证入口（给 AI/开发者自检，不是给用户的操作方式）

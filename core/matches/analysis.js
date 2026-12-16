@@ -41,15 +41,14 @@ function buildTeammateRows(store, selfPuuid, baseGames, minimumSample) {
 
 function computeStatsFromStore(store, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
-  if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  // 空库（尚未同步过）不是错误，按零数据处理；有对局却缺 puuid 才视为档案损坏
+  const all = Object.values(store.games)
+    .sort((a, b) => b.creation - a.creation)
+  if (!selfPuuid && all.length > 0) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
   const mode = options.mode == null || options.mode === '' ? 'all' : String(options.mode).toLowerCase()
   const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
   const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
   const minimumSample = Number.isInteger(options.minimumSample) && options.minimumSample > 0 ? options.minimumSample : 5
-
-  // 全量对局（不过滤，排除项在下方循环中逐一计数）
-  const all = Object.values(store.games)
-    .sort((a, b) => b.creation - a.creation)
 
   const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
   const base = []
@@ -175,7 +174,6 @@ function computeStatsFromStore(store, options = {}) {
 // 对局明细列表（列表行，不含 10 人详情；展开单局走 gameDetailFromStore）
 function listGamesFromStore(store, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
-  if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
   const mode = options.mode == null || options.mode === '' ? 'all' : String(options.mode).toLowerCase()
   const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
   const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
@@ -186,6 +184,8 @@ function listGamesFromStore(store, options = {}) {
   const all = Object.values(store.games)
     .filter((g) => g.kind === 'matched' || g.kind === 'pve' || g.kind === 'other')
     .sort((a, b) => b.creation - a.creation)
+  // 空库（尚未同步过）不是错误，按空列表处理；有对局却缺 puuid 才视为档案损坏
+  if (!selfPuuid && all.length > 0) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
   for (const game of all) {
     const rows = store.participants[String(game.gameId)] || []
     const self = rows.find((p) => p.puuid === selfPuuid)

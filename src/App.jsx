@@ -443,7 +443,7 @@ export default function App() {
           <ActivityPage />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
-          <MatchStatsPage api={api} visible={tab === 'stats'} />
+          <MatchStatsPage api={api} connected={connected} visible={tab === 'stats'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
           <PoroPage visible={tab === 'poro'} notify={notify} />

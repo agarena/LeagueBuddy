@@ -116,7 +116,11 @@ export function getRecommendationCopy(recommendation, minimumSample = 5) {
 export function getStatsMessage({ status, error, summary } = {}) {
   if (status === 'loading') return '正在加载战绩统计…'
   if (status === 'error') return `战绩加载失败：${error || '未知错误'}`
-  if (status === 'success' && !summary?.games) return '暂无战绩：当前模式没有可统计的有效对局，请切换模式或增加样本量。'
+  if (status === 'success' && !summary?.games) {
+    // 空库由「本地还没有战绩数据」引导块承接，不再叠一条“暂无战绩”
+    if (summary?.storedCount === 0) return ''
+    return '暂无战绩：当前模式没有可统计的有效对局，请切换模式或增加样本量。'
+  }
   return ''
 }
 

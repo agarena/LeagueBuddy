@@ -65,7 +65,7 @@ function LpChip({ selfLp }) {
   )
 }
 
-export default function MatchStatsPage({ api, visible = true }) {
+export default function MatchStatsPage({ api, visible = true, connected = false }) {
   const [mode, setMode] = useState('all')
   const [count, setCount] = useState(300)
   const [syncCount, setSyncCount] = useState(1000)
@@ -103,6 +103,7 @@ export default function MatchStatsPage({ api, visible = true }) {
 
   // 本地统计 + 对局列表（同参数、同版本号共同刷新）
   // loadStatsWithRetry：首次失败（冷启动瞬时竞态）静默重试一次，仍失败才进入错误态。
+  // connected 参与依赖：客户端后启动/在首页重新连接后，页面自动重新加载，无需手动重试。
   useEffect(() => {
     if (!visible) return
     const requestId = ++requestRef.current
@@ -126,7 +127,12 @@ export default function MatchStatsPage({ api, visible = true }) {
         setStatus('error')
       })
     return () => { requestRef.current += 1 }
-  }, [client, visible, mode, count, version])
+  }, [client, visible, mode, count, version, connected])
+
+  // 客户端连上后清掉此前“未检测到客户端”类失败提示，页面自动回到可操作状态
+  useEffect(() => {
+    if (connected) setSyncError('')
+  }, [connected])
 
   // 订阅同步进度广播
   useEffect(() => {
@@ -302,7 +308,11 @@ export default function MatchStatsPage({ api, visible = true }) {
       </div> : null}
       {needsSync ? (
         <div className="stats-empty-cta">
-          <p>本地还没有战绩数据。同步一次（默认 1000 场）后，这里会变成你的完整对局库。</p>
+          <p>
+            {connected
+              ? '本地还没有战绩数据。点「立即同步」（默认 1000 场）后，这里会变成你的完整对局库。'
+              : '本地还没有战绩数据。请先启动英雄联盟客户端并登录到大厅，连接后本页会自动更新；随后点「立即同步」（默认 1000 场）即可生成你的对局库。'}
+          </p>
           <button className="btn primary" onClick={runSync} disabled={syncBusy}>
             {syncBusy ? <span className="spin" aria-label="同步中" /> : null}
             立即同步
