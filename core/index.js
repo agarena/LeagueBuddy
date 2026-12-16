@@ -24,6 +24,10 @@ const matchDuo = require('./matches/duo')
 const matchExport = require('./matches/export')
 const matchAssets = require('./matches/assets')
 const matchReport = require('./matches/report')
+const modeAnalysis = require('./matches/mode-analysis')
+const modeStore = require('./matches/mode-store')
+const soloStore = require('./matches/teammate-solo-store')
+const teammateSync = require('./matches/teammate-sync')
 const eloAnalysis = require('./matches/elo-analysis')
 const eloLedger = require('./matches/elo-ledger')
 const eloLineupMod = require('./matches/elo-lineup')
@@ -35,6 +39,8 @@ function configure({ cacheDir } = {}) {
 
 function matchesConfigure({ dataDir, assetsCacheDir } = {}) {
   if (dataDir) matchStore.configure({ dataDir })
+  if (dataDir) modeStore.configure({ dataDir })
+  if (dataDir) soloStore.configure({ dataDir })
   if (dataDir) matchSync.configureStore({ dataDir })
   if (assetsCacheDir) matchAssets.configure({ cacheDir: assetsCacheDir })
   if (dataDir) {
@@ -276,6 +282,7 @@ function resolveMatchStore(options = {}) {
 // 以下三个包装函数负责先从本地库读 store，再交给口径/统计引擎
 // （不能直接别名导出 computeXxx：IPC 第一参数是 options，不是 store）
 async function matchesLocalStats(options = {}) {
+  if (modeAnalysis.isPrimaryMode(options.mode)) return modeAnalysis.computeModeStatsData(options)
   const { store } = resolveMatchStore(options)
   return matchAnalysis.computeStatsFromStore(store, options)
 }
@@ -286,13 +293,33 @@ async function matchesDuo(options = {}) {
 }
 
 async function matchesGames(options = {}) {
+  if (modeAnalysis.isPrimaryMode(options.mode)) return modeAnalysis.listModeGamesData(options)
   const { store } = resolveMatchStore(options)
   return matchAnalysis.listGamesFromStore(store, options)
 }
 
 async function matchesGameDetail(options = {}) {
-  const { store } = resolveMatchStore(options)
-  return matchAnalysis.gameDetailFromStore(store, options)
+  return modeAnalysis.findModeGameDetail(options)
+}
+
+async function matchesTeammates(options = {}) {
+  return teammateSync.teammatesView(options)
+}
+
+async function matchesTeammatesSync(options = {}, deps = {}) {
+  const conn = await requireConn()
+  const ctx = await matchStats.createMatchContext({ conn, serverId: options.serverId })
+  return teammateSync.syncModeTeammates({
+    ...options,
+    puuid: ctx.puuid,
+    serverId: ctx.serverId,
+    http: ctx.http,
+    dataDir: options.dataDir || modeStore.getDataDir()
+  }, {
+    onProgress: deps.onProgress,
+    fetchPage: deps.fetchPage,
+    now: deps.now
+  })
 }
 
 async function matchesAssets(options = {}) {
@@ -461,6 +488,8 @@ module.exports = {
   matchesDuo,
   matchesGames,
   matchesGameDetail,
+  matchesTeammates,
+  matchesTeammatesSync,
   matchesAssets,
   matchesReportData,
   matchesExport: matchExport.exportMatchJson,

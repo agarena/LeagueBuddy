@@ -19,6 +19,13 @@ contextBridge.exposeInMainWorld('lol', {
   matchSync: (opts) => ipcRenderer.invoke('matches:sync', opts),
   matchLocal: (opts) => ipcRenderer.invoke('matches:local', opts),
   matchDuo: (opts) => ipcRenderer.invoke('matches:duo', opts),
+  matchTeammates: (opts) => ipcRenderer.invoke('matches:teammates', opts),
+  matchTeammatesSync: (opts) => ipcRenderer.invoke('matches:teammates:sync', opts),
+  onMatchTeammatesProgress: (listener) => {
+    const handler = (_event, progress) => listener(progress)
+    ipcRenderer.on('matches:teammates:progress', handler)
+    return () => ipcRenderer.removeListener('matches:teammates:progress', handler)
+  },
   matchGames: (opts) => ipcRenderer.invoke('matches:games', opts),
   matchGameDetail: (opts) => ipcRenderer.invoke('matches:game', opts),
   matchAssets: () => ipcRenderer.invoke('matches:assets'),

@@ -192,24 +192,28 @@ function buildTimeRecords(games, puuid) {
   })
 }
 
-async function fetchMatchSummaries({ puuid, serverId, count, http }) {
+async function fetchMatchSummaryPage({ puuid, serverId, startIndex = 0, count = 100, tag = null, tagsQueryType = null, http }) {
   const api = new MatchHistoryQueryHttpApi(http)
+  const options = { startIndex, count, __sgpServerId: serverId }
+  if (tag) {
+    options.tag = tag
+    if (tagsQueryType) options.tagsQueryType = tagsQueryType
+  }
+  const response = await api.getMatchHistorySummaryByPlayerPuuid(puuid, options)
+  const page = response && response.data && Array.isArray(response.data.games) ? response.data.games : null
+  if (!page) fail('SGP_BAD_RESPONSE', 'SGP SUMMARY 响应缺少 games 数组')
+  return { page, wrapped: page.map(toWrappedGame).filter(Boolean), rawCount: page.length }
+}
+
+async function fetchMatchSummaries({ puuid, serverId, count, http, tag = null, tagsQueryType = null, maxPages = 20 }) {
   const games = []
   const seen = new Set()
   let startIndex = 0
-  const maxPages = 20
   for (let pageNumber = 0; pageNumber < maxPages && games.length < count; pageNumber += 1) {
-    const response = await api.getMatchHistorySummaryByPlayerPuuid(puuid, {
-      startIndex,
-      count,
-      __sgpServerId: serverId
-    })
-    const page = response && response.data && Array.isArray(response.data.games) ? response.data.games : null
-    if (!page) fail('SGP_BAD_RESPONSE', 'SGP SUMMARY 响应缺少 games 数组')
+    const { page, wrapped } = await fetchMatchSummaryPage({ puuid, serverId, startIndex, count, tag, tagsQueryType, http })
     if (!page.length) break
-    for (const raw of page) {
-      const summary = toWrappedGame(raw)
-      if (!summary || seen.has(summary.gameId)) continue
+    for (const summary of wrapped) {
+      if (seen.has(summary.gameId)) continue
       seen.add(summary.gameId)
       games.push(summary)
       if (games.length >= count) break
@@ -331,6 +335,7 @@ module.exports = {
   filterGames,
   summarizeGames,
   buildModeBreakdown,
+  fetchMatchSummaryPage,
   fetchMatchSummaries,
   createMatchContext,
   loadMatchStats

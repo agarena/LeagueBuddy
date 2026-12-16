@@ -20,6 +20,10 @@ const GAME_MODE_LABELS = {
   ULTBOOK: '终极魔典'
 }
 
+function Game_effectiveTeam(game, participant) {
+  return game.isCherrySubteam ? `S${participant.playerSubteamId}` : `T${participant.teamId}`
+}
+
 function buildTeammateRows(store, selfPuuid, baseGames, minimumSample) {
   const byPuuid = new Map()
   for (const { game, self } of baseGames) {
@@ -120,10 +124,36 @@ function computeStatsFromStore(store, options = {}) {
   const games = base.length
   let lpDeltaSum = 0
   let lpKnown = 0
-  for (const { game } of base) {
+  let totalKills = 0
+  let totalDeaths = 0
+  let totalAssists = 0
+  let kpSum = 0
+  let kpKnown = 0
+  let damageShareSum = 0
+  let damageShareKnown = 0
+  for (const { game, self } of base) {
     if (game.selfLp && Number.isFinite(game.selfLp.lpDelta)) {
       lpDeltaSum += game.selfLp.lpDelta
       lpKnown += 1
+    }
+    const kills = Number(self.kills) || 0
+    const deaths = Number(self.deaths) || 0
+    const assists = Number(self.assists) || 0
+    totalKills += kills
+    totalDeaths += deaths
+    totalAssists += assists
+    if (Number.isFinite(Number(self.killParticipation))) {
+      kpSum += Number(self.killParticipation)
+      kpKnown += 1
+    }
+    const rows = store.participants[String(game.gameId)] || []
+    const myTeam = Game_effectiveTeam(game, self)
+    const teamDamage = rows
+      .filter((p) => Game_effectiveTeam(game, p) === myTeam)
+      .reduce((sum, p) => sum + (Number(p.damageDealt) || 0), 0)
+    if (teamDamage > 0 && Number.isFinite(Number(self.damageDealt))) {
+      damageShareSum += Number(self.damageDealt) / teamDamage
+      damageShareKnown += 1
     }
   }
   const summary = {
@@ -136,7 +166,13 @@ function computeStatsFromStore(store, options = {}) {
     winRate: games ? wins / games : 0,
     // LP 变化为相邻场推算（M1 口径），仅在有记录的场次上汇总
     lpDeltaSum: lpKnown ? lpDeltaSum : null,
-    lpKnown
+    lpKnown,
+    kills: totalKills,
+    deaths: totalDeaths,
+    assists: totalAssists,
+    kda: totalDeaths > 0 ? (totalKills + totalAssists) / totalDeaths : totalKills + totalAssists,
+    killParticipation: kpKnown ? kpSum / kpKnown : null,
+    damageShare: damageShareKnown ? damageShareSum / damageShareKnown : null
   }
 
   // 英雄榜：按我使用的英雄聚合（含 KDA 均值，供面板图表使用）

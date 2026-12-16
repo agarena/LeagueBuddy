@@ -30,6 +30,18 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
     threshold: options?.threshold,
     minDuoGames: options?.minDuoGames,
   }))
+  handle('matches:teammates', (options) => core.matchesTeammates({
+    mode: options?.mode,
+    minDuoGames: options?.minDuoGames,
+    now: options?.now,
+  }))
+  handle('matches:teammates:sync', (options) => core.matchesTeammatesSync({
+    mode: options?.mode,
+    force: !!options?.force,
+    minDuoGames: options?.minDuoGames,
+  }, {
+    onProgress: (progress) => notify('matches:teammates:progress', progress),
+  }))
   handle('matches:games', (options) => core.matchesGames(options || {}))
   handle('matches:game', (options) => core.matchesGameDetail(options || {}))
   handle('matches:assets', () => core.matchesAssets())
