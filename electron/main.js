@@ -6,6 +6,7 @@ const core = require('../core')
 const connection = core.connection
 const catalog = core.catalog
 const store = require('../core/lcu/store')
+const { scheduleTestAutoExit } = require('./test-auto-exit')
 
 const DEV_URL = process.env.VITE_DEV_URL || ''
 const isDev = !!DEV_URL
@@ -488,6 +489,7 @@ if (!gotSingleInstanceLock) {
 
     registerIpc()
     createWindow()
+    scheduleTestAutoExit(process.argv, () => app.quit())
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()

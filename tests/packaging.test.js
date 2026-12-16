@@ -235,6 +235,7 @@ function loadMainShutdownHarness() {
       if (name === 'electron') return electron
       if (name === '../core') return { connection: {}, catalog: {} }
       if (name === '../core/lcu/store') return {}
+      if (name === './test-auto-exit') return require('../electron/test-auto-exit')
       if (name === 'node:path') return path
       throw new Error(`Unexpected require: ${name}`)
     },
@@ -308,4 +309,39 @@ test('before-quit force-stops native input only after every service stop succeed
   assert.deepEqual(calls, ['voice', 'chat', 'force'])
   assert.deepEqual(harness.quits, ['quit'])
   assert.deepEqual(harness.logs, [])
+})
+
+test('test auto-exit flag parses only explicit positive minutes', () => {
+  const { parseTestAutoExitMinutes } = require('../electron/test-auto-exit')
+  assert.equal(parseTestAutoExitMinutes([]), 0)
+  assert.equal(parseTestAutoExitMinutes(['--other']), 0)
+  assert.equal(parseTestAutoExitMinutes(['--test-auto-exit=abc']), 0)
+  assert.equal(parseTestAutoExitMinutes(['--test-auto-exit=0']), 0)
+  assert.equal(parseTestAutoExitMinutes(['--test-auto-exit=-5']), 0)
+  assert.equal(parseTestAutoExitMinutes(['--test-auto-exit=15']), 15)
+})
+
+test('test auto-exit schedules a single normal quit after the requested minutes', () => {
+  const { scheduleTestAutoExit } = require('../electron/test-auto-exit')
+  let scheduled = null
+  let quitCalls = 0
+  const handle = scheduleTestAutoExit(['--test-auto-exit=15'], () => { quitCalls += 1 }, {
+    setTimer: (fn, ms) => { scheduled = { fn, ms }; return 1 },
+    log: () => {},
+  })
+  assert.equal(handle, 1)
+  assert.equal(scheduled.ms, 15 * 60 * 1000)
+  assert.equal(quitCalls, 0)
+  scheduled.fn()
+  assert.equal(quitCalls, 1)
+  assert.equal(
+    scheduleTestAutoExit([], () => {}, { setTimer: () => { throw new Error('无参数时不应安排定时器') } }),
+    null
+  )
+})
+
+test('main process wires test auto-exit only when launched with the explicit flag', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /require\('\.\/test-auto-exit'\)/)
+  assert.match(source, /scheduleTestAutoExit\(process\.argv, \(\) => app\.quit\(\)\)/)
 })
