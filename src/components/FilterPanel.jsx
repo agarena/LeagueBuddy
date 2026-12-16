@@ -240,7 +240,8 @@ export default function FilterPanel({
   }
 
   return (
-    <aside className="filter-panel">
+    <aside className="filter-panel cd-filter-panel">
+      <div className="fp-console-head"><b>F1</b> 筛选控制台 <span className="rd-meta-mono">FILTER CONSOLE</span></div>
       <div className="fp-scroll">
         <div className="fp-top">
           <input

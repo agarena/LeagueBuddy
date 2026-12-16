@@ -403,6 +403,18 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
     return [{ key: 'all', title: '', groups: [{ key: 'all', title: '', items: shown }] }]
   }, [shown, list, groupMode, champById, champInfoMap])
 
+  const storeStats = useMemo(() => {
+    const items = (data && data.items) || []
+    return {
+      total: items.length,
+      owned: items.filter((x) => x.owned).length,
+      onSale: items.filter((x) => x.onSale).length,
+      limited: items.filter((x) => x.limitedTime).length,
+      purchasable: items.filter((x) => x.purchasable).length,
+      mythicSale: items.filter((x) => x.mythicSale).length
+    }
+  }, [data])
+
   if (loading && !data) {
     return <LoadingState title="正在读取商城数据" hint="首次加载需要 1~2 秒，之后会缓存，切页不再等待" />
   }
@@ -412,7 +424,23 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   }
 
   return (
-    <div className="store-layout">
+    <div className="store-page">
+      <header className="cd-page-head store-page-head">
+        <div>
+          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> SKIN ARCHIVE <em>//</em> MODULE F1</div>
+          <h1 className="cd-page-title">皮肤图鉴</h1>
+          <p className="cd-page-sub">筛选控制台 + 3:4 竖版皮肤卡；拥有、限时、折扣、稀有度、炫彩与推荐值信息保持完整。</p>
+        </div>
+        <div className="store-stats" aria-label="图鉴统计">
+          <span>目录 <b>{storeStats.total}</b></span>
+          <span className="is-teal">已拥有 <b>{storeStats.owned}</b></span>
+          <span className="is-amber">限时打折 <b>{storeStats.onSale}</b></span>
+          <span className="is-amber">限时销售 <b>{storeStats.limited}</b></span>
+          <span>点券直购 <b>{storeStats.purchasable}</b></span>
+          <span>神话特惠 <b>{storeStats.mythicSale}</b></span>
+        </div>
+      </header>
+      <div className="store-layout">
       <FilterPanel
         items={data ? data.items : []}
         champions={(collection && collection.champions) || []}
@@ -551,6 +579,7 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
           onClose={() => setScorePop(null)}
         />
       ) : null}
+      </div>
     </div>
   )
 }

@@ -1,7 +1,6 @@
 import { rarityClass, rarityHex, tileUrl, fmtRp } from '../lib.js'
 import { scoreOf } from '../lib/score.js'
 import { openSkinVideo } from '../lib/videos.js'
-import Thumb from './Thumb.jsx'
 
 export default function SkinCard({
   skin: x,
@@ -61,129 +60,142 @@ export default function SkinCard({
 
   const displayPrice = priceValue ?? x.rp
   const formatPrice = priceFormatter || fmtRp
+  const widePath = x.splashPath || x.tilePath
+  const iconPath = widePath ? '' : x.iconPath || ''
+  const bgPath = widePath || iconPath
+
+  const flagParts = []
+  if (!x.owned) {
+    if (x.limitedTime) flagParts.push('限时销售')
+    if (x.discountPct > 0) flagParts.push('-' + x.discountPct + '%')
+    if (x.saleEnd) {
+      const m = String(x.saleEnd).match(/^(\d{4})-(\d{2})-(\d{2})/)
+      if (m) flagParts.push(m[2] + '-' + m[3] + '结束')
+    }
+  }
 
   return (
     <div
-      className={'skin-card ' + rarityClass(x.rarity) + (x.owned ? ' owned' : '') + (selectable ? ' selectable' : '') + (selected ? ' selected' : '')}
+      className={
+        'skin-card cd-skin-card ' +
+        rarityClass(x.rarity) +
+        (x.owned ? ' owned' : '') +
+        (selectable ? ' selectable' : '') +
+        (selected ? ' selected' : '')
+      }
       style={{ '--rarity': rarityHex(x.rarity) }}
       onClick={handleClick}
       title={clickHint || (selectable ? name : `查看 ${championName} 的全部皮肤`)}
     >
-      {(() => {
-        const widePath = x.splashPath || x.tilePath
-        const iconPath = widePath ? '' : x.iconPath || ''
-        const bgPath = widePath || iconPath
-        return (
-          <div
-            className={'skin-card-bg' + (iconPath ? ' icon-bg' : '') + (!bgPath ? ' bg-empty' : '')}
-            style={bgPath ? { backgroundImage: `url("${tileUrl(bgPath)}")` } : undefined}
-          >
-            {!bgPath ? (name || '?').slice(0, 1) : null}
+      <div
+        className={'skin-card-bg cd-skin-art' + (iconPath ? ' icon-bg' : '') + (!bgPath ? ' bg-empty' : '')}
+        style={bgPath ? { backgroundImage: `url("${tileUrl(bgPath)}")` } : undefined}
+      >
+        {!bgPath ? (name || '?').slice(0, 1) : null}
+      </div>
+      <div className="cd-skin-vignette" aria-hidden="true" />
+
+      <div className="cd-skin-topline">
+        {x.owned ? <span className="skin-card-ribbon cd-skin-ribbon">已拥有</span> : null}
+        {!x.owned && flagParts.length ? (
+          <span className="skin-card-flag cd-skin-flag">
+            {flagParts.map((part, index) => (
+              <span key={part} className="cd-skin-flag-part">
+                {index > 0 ? ' ' : ''}{part}
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </div>
+
+      {selectable ? (
+        <span className={'skin-card-check cd-skin-check' + (selected ? ' on' : '')} aria-hidden="true">
+          {selected ? '✓' : ''}
+        </span>
+      ) : null}
+
+      <div className="skin-card-overlay cd-skin-overlay">
+        <div className="cd-skin-heading">
+          <div className="skin-card-name cd-skin-name" title={name}>
+            {name}
           </div>
-        )
-      })()}
-
-      {/* ① 右上角：已拥有 → 绿丝带；未拥有 → 折扣/限时角标 */}
-      {x.owned ? (
-        <span className="skin-card-ribbon">已拥有</span>
-      ) : (
-        (() => {
-          const parts = []
-          if (x.limitedTime) parts.push('限时销售')
-          if (x.discountPct > 0) parts.push('-' + x.discountPct + '%')
-          if (x.saleEnd) {
-            const m = String(x.saleEnd).match(/^(\d{4})-(\d{2})-(\d{2})/)
-            if (m) parts.push(m[2] + '-' + m[3] + '结束')
-          }
-          if (!parts.length) return null
-          return <span className="skin-card-flag">{parts.join(' ')}</span>
-        })()
-      )}
-
-      {/* 勾选态（确认弹窗、蓝色精粹购买） */}
-      {selectable ? <span className="skin-card-check">{selected ? '✓' : ''}</span> : null}
-
-      <div className="skin-card-overlay">
-        {/* ③ 名称 */}
-        <div className="skin-card-name" title={name}>
-          {name}
+          {(x.rarityLabel || x.rarity) ? (
+            <span className={'rb cd-skin-rarity ' + rarityClass(x.rarity)}>{x.rarityLabel || ''}</span>
+          ) : null}
         </div>
 
-        {/* ④ 英雄名 · 拥有数 · 稀有度 */}
-        <div className="skin-card-meta">
+        <div className="skin-card-meta cd-skin-meta">
           {ci ? (
             <span className="champ-skin-count">
-              {championName} {ci.skinOwned}/{ci.skinTotal}
+              {championName} <em>{ci.skinOwned}/{ci.skinTotal}</em>
             </span>
           ) : (
             <span className="champ-skin-count">{championName}</span>
           )}
-          <span className={'rb ' + rarityClass(x.rarity)}>{x.rarityLabel || ''}</span>
         </div>
 
-        {/* ⑤ 状态标签 */}
-        <div className="skin-card-tags">
-          {showCategoryTag && x.categoryLabel ? <span className="tag">{x.categoryLabel}</span> : null}
-          {x.baseSkinOwned === false ? <span className="tag warn">缺少原皮肤</span> : null}
-          {ci && !ci.hasSkin ? <span className="tag warn">无皮肤</span> : null}
-          {ci && ci.tierRanked === 1 ? <span className="tag t1">排位T1</span> : null}
-          {ci && ci.tierAram === 1 ? <span className="tag t1">乱斗T1</span> : null}
+        <div className="skin-card-tags cd-skin-tags">
+          {showCategoryTag && x.categoryLabel ? <span className="tag cd-tag">{x.categoryLabel}</span> : null}
+          {x.baseSkinOwned === false ? <span className="tag warn cd-tag">缺少原皮肤</span> : null}
+          {ci && !ci.hasSkin ? <span className="tag warn cd-tag">无皮肤</span> : null}
+          {ci && ci.tierRanked === 1 ? <span className="tag t1 cd-tag">排位T1</span> : null}
+          {ci && ci.tierAram === 1 ? <span className="tag t1 cd-tag">乱斗T1</span> : null}
           {ci && x.rarityRank > ci.maxOwnedRank ? (
-            <span className="tag up" title={`该英雄你拥有的最高档是${ci.maxOwnedLabel}`}>
+            <span className="tag up cd-tag" title={`该英雄你拥有的最高档是${ci.maxOwnedLabel}`}>
               未拥有高档（当前{ci.maxOwnedLabel}）
             </span>
           ) : null}
         </div>
 
-        {/* ⑥ 价格 */}
-        <div className="skin-card-price">
-          {x.owned ? (
-            <span className="cur green">已拥有</span>
-          ) : x.mythicSale ? (
-            <>
-              <span className="price-now">{x.mythicSale.price}</span>
-              <span className="price-old">{x.mythicSale.originalPrice}</span>
-              <span className="price-off">-{x.mythicSale.discountPct}%</span>
-              <span className="cur">神话精萃</span>
-            </>
-          ) : x.purchasable || displayPrice != null ? (
-            <>
-              <span className="price-now">{formatPrice(displayPrice)}</span>
-              {x.discountPct > 0 ? (
-                <>
-                  <span className="price-old">{fmtRp(x.originalRp)}</span>
-                  <span className="price-off">-{x.discountPct}%</span>
-                </>
-              ) : null}
-              {currencyLabel ? <span className="cur">{currencyLabel}</span> : null}
-            </>
-          ) : priceText ? (
-            <span className="cur purple">{priceText}</span>
-          ) : (
-            <span className="cur purple">非点券直购</span>
-          )}
+        <div className="cd-skin-price-row">
+          <div className="skin-card-price cd-skin-price">
+            {x.owned ? (
+              <span className="cur green cd-cur-owned">已拥有</span>
+            ) : x.mythicSale ? (
+              <>
+                <span className="price-now">{x.mythicSale.price}</span>
+                <span className="price-old">{x.mythicSale.originalPrice}</span>
+                <span className="price-off">-{x.mythicSale.discountPct}%</span>
+                <span className="cur">神话精萃</span>
+              </>
+            ) : x.purchasable || displayPrice != null ? (
+              <>
+                <span className="price-now">{formatPrice(displayPrice)}</span>
+                {x.discountPct > 0 ? (
+                  <>
+                    <span className="price-old">{fmtRp(x.originalRp)}</span>
+                    <span className="price-off">-{x.discountPct}%</span>
+                  </>
+                ) : null}
+                {currencyLabel ? <span className="cur">{currencyLabel}</span> : null}
+              </>
+            ) : priceText ? (
+              <span className="cur purple">{priceText}</span>
+            ) : (
+              <span className="cur purple">非点券直购</span>
+            )}
+          </div>
+
+          {!hideDemo ? (
+            <div className="skin-card-demo cd-skin-demo">
+              <button
+                type="button"
+                className="demo-link"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  openSkinVideo(skinId, name)
+                }}
+                title={'在 B 站查看「' + (name || '') + '」的皮肤特效'}
+              >
+                特效演示
+              </button>
+            </div>
+          ) : null}
         </div>
 
-        {/* 特效演示：有映射直开视频，没有则回退 B 站搜索 */}
-        {!hideDemo ? (
-          <div className="skin-card-demo">
-            <button
-              className="demo-link"
-              onClick={(e) => {
-                e.stopPropagation()
-                openSkinVideo(skinId, name)
-              }}
-              title={'在 B 站查看「' + (name || '') + '」的皮肤特效'}
-            >
-              特效演示
-            </button>
-          </div>
-        ) : null}
-
-        {/* ⑦ 元信息 + 推荐值 */}
-        <div className="skin-card-foot">
+        <div className="skin-card-foot cd-skin-foot">
           <span className="stats-line">
-            {ci && ci.masteryLevel ? <span>LV.{ci.masteryLevel}</span> : null}
+            {ci && ci.masteryLevel ? <span title={`英雄熟练度 LV.${ci.masteryLevel}`}>LV.{ci.masteryLevel}</span> : null}
             {x.releaseLabel ? (
               <span className="rel-date" title={'上线 ' + x.releaseLabel}>
                 {String(x.releaseLabel).slice(0, 7)}
@@ -203,9 +215,10 @@ export default function SkinCard({
           {sc ? (
             <span className="score-chip">
               <button
+                type="button"
                 className="score-num"
-                onClick={(e) => {
-                  e.stopPropagation()
+                onClick={(event) => {
+                  event.stopPropagation()
                   onScore &&
                     onScore({
                       ...x,
@@ -223,7 +236,6 @@ export default function SkinCard({
         </div>
       </div>
 
-      {/* 卡内扩展位：蓝色精粹炫彩按钮/抽屉用，普通皮肤页不传 children 时不渲染 */}
       {children}
     </div>
   )
