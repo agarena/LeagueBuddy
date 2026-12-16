@@ -548,59 +548,73 @@ export const mockApi = {
   checkUpdate: async () => ({ ok: true, data: { available: false, currentVersion: 'mock', checkedAt: Date.now() } }),
 
   // ---------- M2 战绩（本地对局库） ----------
-  matchStatsLoad: async () => ({ ok: true, data: mockLocalStats('all', 300) }),
-  matchLocal: async ({ mode, count } = {}) => ({ ok: true, data: mockLocalStats(mode || 'all', count || 300) }),
-  matchGames: async ({ mode, count } = {}) => ({ ok: true, data: mockGameList(mode || 'all', count || 300) }),
+  matchStatsLoad: async () => ({ ok: true, data: mockLocalStats('normal', 1000) }),
+  matchLocal: async ({ mode, count } = {}) => ({ ok: true, data: mockLocalStats(mode || 'normal', count || 1000) }),
+  matchGames: async ({ mode, count } = {}) => ({ ok: true, data: mockGameList(mode || 'normal', count || 1000) }),
   matchGameDetail: async ({ gameId } = {}) => {
     const item = MOCK_MATCH_GAMES.find((g) => g.game.gameId === Number(gameId))
     if (!item) return { ok: false, error: '本地库中没有对局 ' + gameId }
     return {
       ok: true,
-      data: { source: 'store', generatedAt: new Date().toISOString(), puuid: MOCK_SELF_PUUID, gameId: Number(gameId), game: item.game, participants: item.participants },
+      data: { source: 'store', generatedAt: new Date().toISOString(), puuid: MOCK_SELF_PUUID, gameId: Number(gameId), game: item.game, participants: item.participants, mock: true },
     }
   },
   matchAssets: async () => ({ ok: true, data: MOCK_MATCH_ASSETS }),
   matchDuo: async ({ mode, count } = {}) => ({ ok: true, data: mockDuoStats(mode || 'all', count || 50) }),
+  matchTeammates: async ({ mode } = {}) => ({ ok: true, data: mockTeammateData(mode || 'normal') }),
+  matchTeammatesSync: async ({ mode } = {}) => {
+    const data = mockTeammateData(mode || 'normal')
+    const progress = mockTeammatesProgressHandler
+    if (progress) {
+      setTimeout(() => progress({ stage: 'teammates-start', mode: data.mode, total: data.qualifiedCount, skipped: data.qualifiedCount, qualified: data.qualifiedCount }), 80)
+      setTimeout(() => progress({ stage: 'teammates-done', mode: data.mode, qualified: data.qualifiedCount, total: 0, skipped: data.qualifiedCount, fetched: 0, failed: 0, mock: true }), 260)
+    }
+    return { ok: true, data: { mode: data.mode, qualified: data.qualifiedCount, total: 0, skipped: data.qualifiedCount, fetched: 0, failed: 0, results: [], mock: true } }
+  },
+  onMatchTeammatesProgress: (listener) => {
+    mockTeammatesProgressHandler = listener
+    return () => { if (mockTeammatesProgressHandler === listener) mockTeammatesProgressHandler = null }
+  },
   matchExport: async () => ({ ok: true, data: { outPath: 'C:\\Users\\mock\\Desktop\\LeagueBuddy-战绩导出-mock.json', gameCount: MOCK_MATCH_GAMES.length } }),
   matchReportExport: async () => ({ ok: true, data: { outPath: 'C:\\Users\\mock\\AppData\\LeagueBuddy\\reports\\生涯报告-mock.png', width: 1500, height: 7200 } }),
   matchSync: async ({ count } = {}) => {
-    // 模拟增量同步：追加 3 局新对局，并按阶段推送进度
+    // 模拟四模式增量同步并推送阶段进度
     const added = mockAppendFreshGames(3)
+    const perMode = {}
+    for (const key of ['normal', 'solo', 'flex', 'aram']) {
+      const data = mockLocalStats(key, 1000)
+      perMode[key] = { mode: key, file: `mock-${key}.json`, fetched: data.summary.games, added: key === 'solo' ? added.length : 0, updated: 0, stored: data.summary.games, capped: false, exhausted: true, source: 'mock', tagSupported: true, syncedAt: new Date().toISOString() }
+    }
+    const result = {
+      puuid: MOCK_SELF_PUUID,
+      serverId: 'MOCK',
+      file: '~/.leaguebuddy/mock.json',
+      fetched: Object.values(perMode).reduce((sum, item) => sum + item.fetched, 0),
+      added: added.length,
+      updated: 0,
+      stored: Object.values(perMode).reduce((sum, item) => sum + item.stored, 0),
+      legacyStored: MOCK_MATCH_GAMES.length,
+      modes: perMode,
+      errors: [],
+      lpSamplesAdded: 2,
+      lpAssigned: 2,
+      syncedAt: new Date().toISOString(),
+      mock: true
+    }
     const progress = mockSyncProgressHandler
     if (progress) {
       setTimeout(() => progress({ stage: 'connect' }), 60)
-      setTimeout(() => progress({ stage: 'fetch', fetched: count || 1000 }), 200)
-      setTimeout(() => {
-        progress({
-          stage: 'done',
-          puuid: MOCK_SELF_PUUID,
-          serverId: 'MOCK',
-          file: '~/.leaguebuddy/mock.json',
-          fetched: (count || 1000),
-          added: added.length,
-          updated: 0,
-          stored: MOCK_MATCH_GAMES.length,
-          lpSamplesAdded: 2,
-          lpAssigned: 2,
-          syncedAt: new Date().toISOString(),
-        })
-      }, 420)
+      let delay = 140
+      for (const item of Object.values(perMode)) {
+        setTimeout(() => progress({ stage: 'mode-start', mode: item.mode }), delay)
+        delay += 90
+        setTimeout(() => progress({ stage: 'mode-done', ...item }), delay)
+        delay += 60
+      }
+      setTimeout(() => progress({ stage: 'done', ...result }), delay + 40)
+      await new Promise((resolve) => setTimeout(resolve, delay + 80))
     }
-    return {
-      ok: true,
-      data: {
-        puuid: MOCK_SELF_PUUID,
-        serverId: 'MOCK',
-        file: '~/.leaguebuddy/mock.json',
-        fetched: count || 1000,
-        added: added.length,
-        updated: 0,
-        stored: MOCK_MATCH_GAMES.length,
-        lpSamplesAdded: 2,
-        lpAssigned: 2,
-        syncedAt: new Date().toISOString(),
-      },
-    }
+    return { ok: true, data: result }
   },
   onMatchSyncProgress: (listener) => {
     mockSyncProgressHandler = listener
@@ -612,6 +626,7 @@ export const mockApi = {
 
 const MOCK_SELF_PUUID = 'mock-self-puuid-0001'
 let mockSyncProgressHandler = null
+let mockTeammatesProgressHandler = null
 
 let mockSeed = 20261215
 function mockRnd() {
@@ -775,7 +790,7 @@ function mockBuildGame(index, options = {}) {
   const ranked = options.ranked === true
   const creation = options.creation ?? (Date.now() - (index + 1) * 36e5 * mockInt(6, 14))
   const gameMode = cherry ? 'CHERRY' : options.aram ? 'ARAM' : options.urf ? 'URF' : options.oneforall ? 'ONEFORALL' : 'CLASSIC'
-  const queueId = cherry ? 1700 : options.aram ? 450 : options.urf ? 900 : options.oneforall ? 1020 : ranked ? 420 : 430
+  const queueId = cherry ? 1700 : options.aram ? 450 : options.urf ? 900 : options.oneforall ? 1020 : options.flex ? 440 : ranked ? 420 : 430
   const win = mockRnd() < (options.forceWin ?? 0.52)
   const myChampion = mockRnd() < 0.62 ? mockPick(MOCK_MAIN_CHAMPS) : mockPick(MOCK_OFF_CHAMPS)
   const myPosition = gameMode === 'ARAM' ? null : mockPick(MOCK_POSITIONS)
@@ -876,6 +891,21 @@ const MOCK_MATCH_GAMES = (() => {
     games.push(item)
     index += 1
   }
+  // 四个常玩模式补齐确定性的同队样本（仅 mock 展示用）：每个模式约 10 场，三位示例队友轮流出现
+  const modeSpecs = [
+    { ranked: true, tag: 'solo' },
+    { tag: 'normal' },
+    { aram: true, tag: 'aram' },
+    { flex: true, tag: 'flex' }
+  ]
+  for (const spec of modeSpecs) {
+    for (let i = 0; i < 12; i += 1) {
+      const friend = MOCK_FRIENDS[i % MOCK_FRIENDS.length]
+      const item = mockBuildGame(index, { ...spec, friend, forceWin: i % 3 !== 0 })
+      games.push(item)
+      index += 1
+    }
+  }
   // 朋友自己的对局（我不在场）——供 M3 内鬼口径的单排统计
   for (const friend of MOCK_FRIENDS) {
     for (let i = 0; i < 4; i++) {
@@ -935,8 +965,61 @@ function mockValidGames(mode, count) {
   return { rows, excluded, total: sorted.length }
 }
 
+function mockDamageShare(item, self) {
+  const sameTeam = (p) => p.teamId === self.teamId
+  const teamDamage = item.participants.filter(sameTeam).reduce((sum, p) => sum + (Number(p.damageDealt) || 0), 0)
+  return teamDamage > 0 ? Number(((Number(self.damageDealt) || 0) / teamDamage).toFixed(4)) : 0
+}
+
+function mockTagsFor(item, self) {
+  const tags = []
+  if (self.kills >= 10) tags.push({ label: '★ 击杀高光', content: `${self.kills} 次击杀`, color: '#8a6d3b' })
+  if (self.deaths === 0) tags.push({ label: '零阵亡', content: '本局 0 次阵亡', color: '#2f6f66' })
+  if ((self.kda || 0) >= 4) tags.push({ label: 'KDA 4+', content: `KDA ${self.kda}`, color: '#4b5d8a' })
+  if (self.pentaKills > 0) tags.push({ label: '五杀', content: '本局拿到五杀', color: '#8a4b6d' })
+  if (!tags.length && self.win) tags.push({ label: '胜利', content: '本局获胜', color: '#2f6f66' })
+  return tags
+}
+
+function mockWindow(rows, mode, limit = 1000) {
+  const creations = rows.map(({ item }) => item.game.creation).filter(Number.isFinite)
+  return {
+    mode,
+    count: rows.length,
+    limit,
+    requested: limit,
+    start: creations.length ? Math.min(...creations) : null,
+    end: creations.length ? Math.max(...creations) : null,
+    syncedAt: Date.now(),
+    source: 'mock',
+    capped: rows.length >= limit,
+    exhausted: true,
+    partial: false,
+    tagSupported: true
+  }
+}
+
+function mockModeOverview() {
+  const overview = {}
+  for (const key of ['normal', 'solo', 'flex', 'aram']) {
+    const { rows } = mockValidGames(key, 1000)
+    const wins = rows.filter(({ self }) => self.win).length
+    overview[key] = {
+      mode: key,
+      games: rows.length,
+      wins,
+      losses: rows.length - wins,
+      winRate: rows.length ? wins / rows.length : 0,
+      window: mockWindow(rows, key)
+    }
+  }
+  return overview
+}
+
 function mockLocalStats(mode, count) {
-  const { rows, excluded, total } = mockValidGames(mode, count)
+  const requested = count || 1000
+  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const { rows, excluded, total } = mockValidGames(key, requested)
   const wins = rows.filter(({ self }) => self.win).length
   const games = rows.length
   const byMode = new Map()
@@ -944,6 +1027,13 @@ function mockLocalStats(mode, count) {
   const teammates = new Map()
   let lpSum = 0
   let lpKnown = 0
+  let kills = 0
+  let deaths = 0
+  let assists = 0
+  let kpSum = 0
+  let kpKnown = 0
+  let damageShareSum = 0
+  let damageShareKnown = 0
   for (const { item, self } of rows) {
     const row = byMode.get(item.game.gameMode) || { mode: item.game.gameMode, label: (MOCK_MODE_ROWS.find((m) => m.mode === item.game.gameMode) || {}).label || item.game.gameMode, games: 0, wins: 0, losses: 0, winRate: 0 }
     row.games += 1
@@ -962,6 +1052,12 @@ function mockLocalStats(mode, count) {
       lpSum += item.game.selfLp.lpDelta
       lpKnown += 1
     }
+    kills += Number(self.kills) || 0
+    deaths += Number(self.deaths) || 0
+    assists += Number(self.assists) || 0
+    if (self.killParticipation != null) { kpSum += Number(self.killParticipation) || 0; kpKnown += 1 }
+    damageShareSum += mockDamageShare(item, self)
+    damageShareKnown += 1
     for (const p of item.participants) {
       if (p.puuid === MOCK_SELF_PUUID || p.teamId !== self.teamId || item.game.isCherrySubteam) continue
       const t = teammates.get(p.puuid) || { puuid: p.puuid, gameName: p.gameName, tagLine: p.tagLine, games: 0, wins: 0, losses: 0 }
@@ -973,16 +1069,22 @@ function mockLocalStats(mode, count) {
   }
   const timeGrid = mockTimeGrid(rows.map(({ item, self }) => ({ creation: item.game.creation, win: self.win })))
   const eligibleCell = timeGrid.cells.filter((cell) => cell.games >= 5).sort((a, b) => b.winRate - a.winRate)[0]
+  const modeOverview = mockModeOverview()
+  const modeOrder = ['normal', 'solo', 'flex', 'aram'].sort((a, b) => (modeOverview[b].games - modeOverview[a].games) || (['normal', 'solo', 'flex', 'aram'].indexOf(a) - ['normal', 'solo', 'flex', 'aram'].indexOf(b)))
   return {
-    source: 'store',
+    source: 'mock-mode-store',
     generatedAt: new Date().toISOString(),
     puuid: MOCK_SELF_PUUID,
     serverId: 'MOCK',
-    mode: mockModeOf(mode),
+    mode: key,
     queue: null,
     minimumSample: 5,
+    mock: true,
+    modeOrder,
+    modeOverview,
+    window: mockWindow(rows, key, requested),
     summary: {
-      requestedCount: count,
+      requestedCount: requested,
       storedCount: total,
       filteredCount: games,
       games,
@@ -991,6 +1093,12 @@ function mockLocalStats(mode, count) {
       winRate: games ? wins / games : 0,
       lpDeltaSum: lpKnown ? lpSum : null,
       lpKnown,
+      kills,
+      deaths,
+      assists,
+      kda: deaths > 0 ? (kills + assists) / deaths : kills + assists,
+      killParticipation: kpKnown ? kpSum / kpKnown : null,
+      damageShare: damageShareKnown ? damageShareSum / damageShareKnown : null
     },
     modes: [...byMode.values()].sort((a, b) => b.games - a.games),
     champions: [...byChampion.values()].map((row) => ({
@@ -1035,17 +1143,22 @@ function mockTimeGrid(records) {
 }
 
 function mockGameList(mode, count) {
-  const { rows, excluded, total } = mockValidGames(mode, count)
+  const requested = count || 1000
+  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const { rows, excluded, total } = mockValidGames(key, requested)
+  const windowInfo = mockWindow(rows, key, requested)
   return {
-    source: 'store',
+    source: 'mock-mode-store',
     generatedAt: new Date().toISOString(),
     puuid: MOCK_SELF_PUUID,
     serverId: 'MOCK',
-    mode: mockModeOf(mode),
+    mode: key,
     queue: null,
-    requestedCount: count,
+    mock: true,
+    requestedCount: requested,
     storedCount: total,
     filteredTotal: rows.length,
+    window: windowInfo,
     excluded,
     games: rows.map(({ item, self }) => ({
       gameId: item.game.gameId,
@@ -1053,6 +1166,7 @@ function mockGameList(mode, count) {
       durationSec: item.game.durationSec,
       queueId: item.game.queueId,
       gameMode: item.game.gameMode,
+      mapId: item.game.mapId,
       kind: item.game.kind,
       isRanked: item.game.isRanked,
       isCherrySubteam: item.game.isCherrySubteam,
@@ -1064,12 +1178,112 @@ function mockGameList(mode, count) {
       deaths: self.deaths,
       assists: self.assists,
       kda: self.kda,
+      killParticipation: self.killParticipation,
+      damageShare: mockDamageShare(item, self),
+      tags: mockTagsFor(item, self),
       cs: self.cs,
       goldEarned: self.goldEarned,
       damageDealt: self.damageDealt,
+      items: self.items || [],
+      spells: self.spells || [],
+      perks: self.perks || null,
+      augments: self.augments || [],
       result: self.result,
-      win: self.win,
+      isSurrender: self.isSurrender === true,
+      win: self.win === true,
+      players: item.participants.map((p) => ({
+        puuid: p.puuid,
+        gameName: p.gameName || '',
+        tagLine: p.tagLine || '',
+        championId: p.championId,
+        teamId: p.teamId,
+        playerSubteamId: p.playerSubteamId ?? 0,
+        isSelf: p.puuid === MOCK_SELF_PUUID
+      }))
     })),
+  }
+}
+
+function mockCompareRates(soloWins, soloGames, duoWins, duoGames) {
+  if (!soloGames || !duoGames) return null
+  const diff = soloWins * duoGames - duoWins * soloGames
+  const denom = soloGames * duoGames
+  if (diff * 100 > denom) return '内鬼'
+  if (diff * 100 < -denom) return '混子'
+  return null
+}
+
+function mockTeammateData(mode) {
+  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const { rows } = mockValidGames(key, 1000)
+  const byFriend = new Map()
+  for (const { item, self } of rows) {
+    for (const p of item.participants) {
+      if (p.puuid === MOCK_SELF_PUUID || p.teamId !== self.teamId) continue
+      if (!MOCK_FRIENDS.some((friend) => friend.puuid === p.puuid)) continue
+      const row = byFriend.get(p.puuid) || {
+        puuid: p.puuid,
+        name: `${p.gameName}#${p.tagLine}`,
+        gameName: p.gameName,
+        tagLine: p.tagLine,
+        duoGames: 0,
+        duoWins: 0
+      }
+      row.duoGames += 1
+      if (self.win) row.duoWins += 1
+      byFriend.set(p.puuid, row)
+    }
+  }
+  const qualified = [...byFriend.values()]
+    .filter((row) => row.duoGames >= 5)
+    .sort((a, b) => b.duoGames - a.duoGames || a.name.localeCompare(b.name))
+  const teammates = qualified.map((row, index) => {
+    const duoWinRate = row.duoWins / row.duoGames
+    const soloGames = 100
+    let soloWins = Math.round(duoWinRate * soloGames)
+    if (index === 0) soloWins = Math.min(100, soloWins + 10)
+    if (index === 1) soloWins = Math.max(0, soloWins - 10)
+    const soloWinRate = soloWins / soloGames
+    const label = mockCompareRates(soloWins, soloGames, row.duoWins, row.duoGames)
+    return {
+      ...row,
+      rank: index + 1,
+      duoLosses: row.duoGames - row.duoWins,
+      duoWinRate,
+      soloGames,
+      soloWins,
+      soloLosses: soloGames - soloWins,
+      soloWinRate,
+      delta: soloWinRate - duoWinRate,
+      verdict: label === '内鬼' ? 'traitor' : label === '混子' ? 'fish' : null,
+      label,
+      sampleState: 'ready',
+      mock: true,
+      soloFetchedAt: Date.now(),
+      soloStale: false,
+      soloError: null,
+      soloFresh: true
+    }
+  })
+  // 额外展示无单排样本与抓取失败两种降级态（仅 mock）
+  if (!teammates.length) {
+    teammates.push({
+      puuid: 'mock-friend-insufficient', name: '样本不足队友#0001', gameName: '样本不足队友', tagLine: '0001', rank: 1,
+      duoGames: 6, duoWins: 3, duoLosses: 3, duoWinRate: 0.5,
+      soloGames: 0, soloWins: 0, soloLosses: 0, soloWinRate: null, delta: null, verdict: null, label: null,
+      sampleState: 'insufficient', mock: true, soloFetchedAt: Date.now(), soloStale: false, soloError: null, soloFresh: true
+    })
+  }
+  return {
+    mode: key,
+    selfPuuid: MOCK_SELF_PUUID,
+    mock: true,
+    minDuoGames: 5,
+    threshold: 0.01,
+    qualifiedCount: teammates.length,
+    excludedCount: Math.max(0, byFriend.size - qualified.length),
+    teammates,
+    window: mockWindow(rows, key)
   }
 }
 

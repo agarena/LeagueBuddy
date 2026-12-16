@@ -389,6 +389,24 @@ export async function loadGameDetail(api, gameId) {
   return response.data
 }
 
+export async function loadTeammates(api, { mode = 'solo' } = {}) {
+  if (!api || typeof api.matchTeammates !== 'function') return null
+  const response = await api.matchTeammates({ mode })
+  if (!response?.ok) throw new Error(response?.error || '常驻队友读取失败')
+  return response.data
+}
+
+export async function syncTeammates(api, { mode = 'solo', force = false } = {}) {
+  if (!api || typeof api.matchTeammatesSync !== 'function') return null
+  const response = await api.matchTeammatesSync({ mode, force: !!force })
+  if (!response?.ok) {
+    const error = new Error(response?.error || '队友单排数据同步失败')
+    error.code = response?.code || ''
+    throw error
+  }
+  return response.data
+}
+
 export async function syncMatchStore(api, { count = 1000 } = {}) {
   const response = await api.matchSync({ count })
   if (!response?.ok) {
@@ -399,15 +417,24 @@ export async function syncMatchStore(api, { count = 1000 } = {}) {
   return response.data
 }
 
+const SYNC_MODE_LABELS = { normal: '匹配', solo: '单排/双排', flex: '灵活组排', aram: '大乱斗' }
+
 export function describeSyncResult(result) {
   if (!result) return ''
-  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 库内 ${result.stored} 场`
+  const perMode = result.modes
+    ? Object.values(result.modes).map((item) => `${SYNC_MODE_LABELS[item.mode] || item.mode} ${item.stored} 场`).join(' · ')
+    : ''
+  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 四模式窗口 ${perMode || `${result.stored} 场`}`
 }
 
 export function describeSyncStage(progress) {
   if (!progress) return '准备同步…'
+  const modeLabel = SYNC_MODE_LABELS[progress.mode] || progress.mode || ''
   if (progress.stage === 'connect') return '正在连接客户端…'
-  if (progress.stage === 'fetch') return `正在拉取对局数据（已获取 ${progress.fetched ?? 0} 场）…`
+  if (progress.stage === 'mode-start') return `正在拉取${modeLabel}最近对局…`
+  if (progress.stage === 'mode-done') return `${modeLabel}完成：窗口 ${progress.stored} 场（新增 ${progress.added}，更新 ${progress.updated}）`
+  if (progress.stage === 'mode-error') return `${modeLabel}同步失败：${progress.error || '未知错误'}`
+  if (progress.stage === 'fetch') return `${modeLabel ? `${modeLabel}：` : ''}已拉取有效对局 ${progress.fetched ?? 0} 场`
   if (progress.stage === 'done') return '同步完成'
   return '同步中…'
 }

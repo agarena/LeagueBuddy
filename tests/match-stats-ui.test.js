@@ -6,7 +6,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 const Module = require('node:module')
-const { transformSync } = require('esbuild')
+const { transformSync, buildSync } = require('esbuild')
 
 function loadSource(relativePath, loader = 'js') {
   const filename = path.join(__dirname, '..', relativePath)
@@ -15,6 +15,16 @@ function loadSource(relativePath, loader = 'js') {
   loaded.filename = filename
   loaded.paths = Module._nodeModulePaths(path.dirname(filename))
   loaded._compile(code, filename)
+  return loaded.exports
+}
+
+function loadBundled(relativePath) {
+  const filename = path.join(__dirname, '..', relativePath)
+  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', write: false, logLevel: 'silent' })
+  const loaded = new Module(filename, module)
+  loaded.filename = filename
+  loaded.paths = Module._nodeModulePaths(path.dirname(filename))
+  loaded._compile(out.outputFiles[0].text, filename)
   return loaded.exports
 }
 
@@ -154,9 +164,10 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
 test('stats page reloads when connection state changes and clears stale sync failure', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
-  assert.match(source, /\}, \[client, visible, mode, version, connected\]\)/)
+  assert.match(source, /\[client, visible, mode, version, connected\]/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
-  assert.match(source, /连接后本页会自动更新/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(source, /loadTeammates\(client, \{ mode \}\)/)
 })
 
 test('match card formatting helpers handle relative time, map and queue labels', () => {
@@ -231,43 +242,65 @@ test('match list card renders Akari-style summary rows', () => {
   }
 })
 
-test('stats page caps main match list at 5 and opens all matches in a modal', () => {
+test('stats page caps main match list at 5 and opens all matches in an archive drawer', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(page, /const MAIN_LIST_LIMIT = 5/)
-  assert.match(page, /listGames\.slice\(0, MAIN_LIST_LIMIT\)/)
-  assert.match(page, /查看更多（共 \{listGames\.length\} 场）/)
-  assert.match(page, /className="mh-modal"/)
+  const log = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchLogPanel.jsx'), 'utf8')
+  assert.match(log, /const MAIN_LIMIT = 5/)
+  assert.match(log, /games\.slice\(0, MAIN_LIMIT\)/)
+  assert.match(log, /全部对局档案/)
+  assert.match(log, /<Overlay[^>]*variant="right"/)
+  assert.match(log, /PAGE_SIZE = 20/)
+  assert.match(page, /<ArchiveDrawer/)
   assert.match(page, /import MatchListCard from '\.\.\/components\/MatchListCard\.jsx'/)
-  assert.equal(/<ResultBadge|className="mg-list"/.test(page), false)
 })
 
-test('mode tabs are ordered by recent 7-day activity and default to the most played mode', () => {
-  const { orderMatchModes } = loadSource('src/lib/matchStats.js')
+test('mode tabs are ordered by recent activity and default to the most played mode', () => {
+  const { orderMatchModes, MATCH_MODES } = loadSource('src/lib/matchStats.js')
   assert.deepEqual(orderMatchModes(['aram', 'solo', 'normal', 'flex']).map(([value]) => value), ['aram', 'solo', 'normal', 'flex'])
   assert.deepEqual(orderMatchModes(null).map(([value]) => value), ['normal', 'solo', 'flex', 'aram'])
   assert.deepEqual(orderMatchModes(['flex']).map(([value]) => value)[0], 'flex')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(page, /orderMatchModes\(modeOrder\)/)
-  assert.match(page, /setModeOrder\(statsResult\.modeOrder\)/)
+  const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
   assert.match(page, /modeAutoPicked/)
+  assert.match(page, /data\.modeOrder/)
+  assert.match(scope, /rank\.get\(a\) \?\? 99\) - \(rank\.get\(b\) \?\? 99\)/)
+  assert.equal(new Set(MATCH_MODES.map(([value]) => value)).size, 4)
 })
 
-test('heatmap chart maps per-cell colors and sizes through dataset scriptable options', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(source, /backgroundColor: \(ctx\) => \(ctx\.raw && ctx\.raw\.backgroundColor\) \|\| 'transparent'/)
-  assert.match(source, /width: \(ctx\) =>/)
-  assert.match(source, /height: \(ctx\) =>/)
+test('M3 time matrix adapts columns and omits empty 00–06 bucket', () => {
+  const { buildTime } = loadBundled('src/lib/matchDeck.js')
+  const cells = []
+  for (let weekday = 0; weekday < 7; weekday += 1) {
+    for (let timeBucket = 0; timeBucket < 4; timeBucket += 1) {
+      cells.push({ weekday, timeBucket, games: timeBucket === 0 ? 0 : (weekday === 0 && timeBucket === 3 ? 6 : 1), wins: timeBucket === 0 ? 0 : (weekday === 0 && timeBucket === 3 ? 4 : 0), losses: 0, winRate: 0 })
+    }
+  }
+  const stats = {
+    timeGrid: {
+      timeBuckets: [
+        { index: 0, label: '00:00-06:00', startHour: 0, endHour: 6 },
+        { index: 1, label: '06:00-12:00', startHour: 6, endHour: 12 },
+        { index: 2, label: '12:00-18:00', startHour: 12, endHour: 18 },
+        { index: 3, label: '18:00-24:00', startHour: 18, endHour: 24 }
+      ],
+      weekdays: Array.from({ length: 7 }, (_, index) => ({ index, label: `周${index}` })),
+      cells
+    }
+  }
+  const time = buildTime(stats, 30, 0.5)
+  assert.equal(time.activeBuckets.length, 3, '无对局的 00–06 列不应出现')
+  assert.equal(time.activeBuckets.some((bucket) => bucket.index === 0), false)
+  assert.equal(time.columns, 3)
+  assert.equal(time.matrix[0].cells.length, 3)
 })
 
-test('heatmap date grouping defaults to no weekday split and toggles workday/weekend', () => {
-  const { HEATMAP_DAY_MODES } = loadSource('src/lib/matchStats.js')
-  assert.deepEqual(HEATMAP_DAY_MODES, [['all', '不区分周几'], ['workweek', '工作日 / 周末']])
-  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(page, /useState\(HEATMAP_DAY_MODES\[0\]\[0\]\)/)
-  assert.match(page, /buildHeatmapData\(data\?\.timeGrid, minimumSample, dayMode\)/)
-  assert.match(page, /setDayMode\(value\)/)
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')
-  assert.match(css, /\.mode-slider\.compact \.mode-slider-thumb[\s\S]*width: calc\(\(100% - 4px\) \/ 2\)/)
+test('M3 time panel supports weekday / all-days switching', () => {
+  const panel = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'TimePanel.jsx'), 'utf8')
+  assert.match(panel, /\[\["weekday", '按星期'\], \['time', '不分周几'\]\]|\[\['weekday', '按星期'\], \['time', '不分周几'\]\]/)
+  assert.match(panel, /time\.activeBuckets\.map/)
+  assert.match(panel, /time\.strongMatrix \? 'weekday' : 'time'/)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
+  assert.match(css, /grid-template-columns: 48px repeat\(var\(--rd-time-cols/)
 })
 
 test('LP displays are removed from the stats page and game detail', () => {
@@ -362,57 +395,49 @@ test('loadStatsWithRetry stops retrying after cancellation', async () => {
   assert.equal(calls, 1)
 })
 
-test('page renders controls, summary cards and section labels for the local-store UI', () => {
-  const React = require('react')
-  const { renderToStaticMarkup } = require('react-dom/server')
-  globalThis.window = { lol: {} }
-  const matchStats = loadSource('src/lib/matchStats.js')
-
-  const originalLoad = Module._load
-  Module._load = function (request, parent, isMain) {
-    if (request.endsWith('/lib/matchStats.js')) return matchStats
-    if (request.endsWith('/components/MatchGameDetail.jsx')) return { default: () => null }
-    if (request.endsWith('/components/MatchListCard.jsx')) return { default: () => null }
-    return originalLoad.call(this, request, parent, isMain)
+test('M0–M6 components provide controls, module labels and no LP displays or sample selects', () => {
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
+  const page = read('src/pages/MatchStatsPage.jsx')
+  const files = [
+    page,
+    read('src/components/match/ScopeBar.jsx'),
+    read('src/components/match/MetricsPanel.jsx'),
+    read('src/components/match/TrendPanel.jsx'),
+    read('src/components/match/TimePanel.jsx'),
+    read('src/components/match/ChampionPanel.jsx'),
+    read('src/components/match/TeammatesPanel.jsx'),
+    read('src/components/match/MatchLogPanel.jsx')
+  ].join('\n')
+  for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '不分周几', '内鬼', '混子', '个百分点']) {
+    assert.ok(files.includes(text), `missing ${text}`)
   }
-  let MatchStatsPage
-  let html
-  try {
-    MatchStatsPage = loadSource('src/pages/MatchStatsPage.jsx', 'jsx').default
-    html = renderToStaticMarkup(React.createElement(MatchStatsPage, { api: {} }))
-  } finally { Module._load = originalLoad }
-  for (const text of ['战绩统计', '匹配', '单双', '灵活', '大乱斗', '同步战绩', '导出 JSON', '生成分享图', '有效对局', '胜场', '败场', '总胜率', '时段热力图', '不区分周几', '工作日 / 周末', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
-    assert.ok(html.includes(text), `missing ${text}`)
-  }
-  assert.equal(html.includes('LP 净变化'), false, 'LP 净变化卡片已移除')
-  assert.equal(html.includes('<select'), false, '样本量/同步场数下拉已移除')
-  assert.equal(html.includes('aria-label="样本量"'), false)
-  assert.equal(html.includes('aria-label="同步场数"'), false)
+  assert.equal(/LP 净变化|LpChip|lpSummary/.test(files), false, 'LP 净变化已移除')
+  assert.equal(/<select[^>]*aria-label="(样本量|同步场数)"/.test(page), false)
+  assert.match(page, /COUNT|MATCH_SAMPLE_COUNT/)
+  assert.match(page, /mode: 'solo'|mode, count: MATCH_SAMPLE_COUNT/)
 })
 
-test('mode filter exposes only the four required modes as an animated slider', () => {
+test('four mode tabs are full names and request 1000 games per mode', () => {
   const { MATCH_MODES, MATCH_SAMPLE_COUNT } = loadSource('src/lib/matchStats.js')
   assert.deepEqual(MATCH_MODES, [['normal', '匹配'], ['solo', '单双'], ['flex', '灵活'], ['aram', '大乱斗']])
   assert.equal(MATCH_SAMPLE_COUNT, 1000)
+  const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(page, /className="mode-slider"/)
-  assert.match(page, /className="mode-slider-thumb"/)
-  assert.match(page, /translateX\(\$\{modeIndex \* 100\}%\)/)
+  assert.match(scope, /role="tablist" aria-label="模式"/)
+  assert.match(scope, /rd-mode-tab/)
   assert.match(page, /count: MATCH_SAMPLE_COUNT/)
-  assert.equal(/<select/.test(page), false, '页面不应再有下拉选择框')
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')
-  assert.match(css, /\.mode-slider-thumb[\s\S]*transition:\s*transform/)
+  assert.match(page, /loadGameList\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
+  assert.match(css, /\.rd-mode-tab\.is-active/)
 })
 
-test('page clears previous stats and game list when a local request starts', () => {
+test('mode switch keeps previous window under sampling overlay and reloads the selected mode', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-
-  const requestStarts = source.match(/setStatus\('loading'\)[\s\S]*?loadLocalStats\(/g) || []
-  assert.equal(requestStarts.length, 1)
-  for (const requestStart of requestStarts) {
-    assert.match(requestStart, /setData\(null\)/)
-    assert.match(requestStart, /setGameList\(null\)/)
-  }
+  assert.match(source, /setSwitching\(true\)/)
+  assert.match(source, /rd-dashboard' \+ \(switching \? ' is-sampling' : ''\)/)
+  assert.match(source, /SAMPLING · 正在重新采样/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(source, /if \(!firstLoad\)|if \(firstLoad\) setStatus\('loading'\)/)
 })
 
 test('App navigation includes 战绩 and keeps the stats page mounted', () => {

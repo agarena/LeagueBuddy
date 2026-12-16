@@ -31,8 +31,8 @@ import {
 const MOCK = typeof location !== 'undefined' && /[?&]mock=1/.test(location.search)
 const INIT_TAB = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab')) || 'overview'
 
-if (MOCK) window.lol = mockApi
-const api = MOCK ? mockApi : window.lol
+if (MOCK && typeof window !== 'undefined') window.lol = mockApi
+const api = MOCK ? mockApi : (typeof window !== 'undefined' ? window.lol : undefined)
 
 const RELEASES_URL = 'https://github.com/agarena/lol-skin-planner/releases/latest'
 

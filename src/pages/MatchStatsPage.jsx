@@ -1,80 +1,62 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Tooltip,
-  Legend,
-} from 'chart.js'
-import { MatrixController, MatrixElement } from 'chartjs-chart-matrix'
-import { Bar, Chart as ChartWrapper } from 'react-chartjs-2'
 import MatchListCard from '../components/MatchListCard.jsx'
+import ScopeBar from '../components/match/ScopeBar.jsx'
+import MetricsPanel from '../components/match/MetricsPanel.jsx'
+import TrendPanel from '../components/match/TrendPanel.jsx'
+import TimePanel from '../components/match/TimePanel.jsx'
+import ChampionPanel from '../components/match/ChampionPanel.jsx'
+import TeammatesPanel from '../components/match/TeammatesPanel.jsx'
+import MatchLogPanel, { ArchiveDrawer } from '../components/match/MatchLogPanel.jsx'
+import { StateView } from '../components/deck/index.js'
 import {
-  MATCH_MODES,
   MATCH_SAMPLE_COUNT,
-  HEATMAP_DAY_MODES,
-  buildChampionChartData,
-  buildHeatmapData,
-  buildModeChartData,
-  buildTeammateRows,
-  describeExcluded,
-  describeSyncResult,
-  describeSyncStage,
-  formatPercent,
-  getChampionName,
-  getChampionTooltip,
-  getHeatmapTooltip,
-  getModeTooltip,
-  getRecommendationCopy,
-  getStatsMessage,
   loadGameAssets,
   loadGameDetail,
   loadGameList,
   loadLocalStats,
   loadStatsWithRetry,
-  orderMatchModes,
+  loadTeammates,
   syncMatchStore,
+  syncTeammates
 } from '../lib/matchStats.js'
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, MatrixController, MatrixElement, Tooltip, Legend)
-
-const textColor = '#aab4c5'
-const gridColor = 'rgba(255,255,255,.07)'
-const PAGE_SIZE = 20
-const MAIN_LIST_LIMIT = 5
+import { MODE_KEYS, MODE_META, buildDashboard } from '../lib/matchDeck.js'
 
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
-  const [mode, setMode] = useState(MATCH_MODES[0][0])
-  const [modeOrder, setModeOrder] = useState(null)
-  const [dayMode, setDayMode] = useState(HEATMAP_DAY_MODES[0][0])
+  const [mode, setMode] = useState('normal')
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
+  const [teammatesDoc, setTeammatesDoc] = useState(null)
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
+  const [switching, setSwitching] = useState(false)
   const [assets, setAssets] = useState(null)
-  const [sortBy, setSortBy] = useState('winRate')
   const [syncBusy, setSyncBusy] = useState(false)
   const [syncProgress, setSyncProgress] = useState(null)
   const [syncDone, setSyncDone] = useState(null)
   const [syncError, setSyncError] = useState('')
   const [notice, setNotice] = useState('')
   const [reportBusy, setReportBusy] = useState(false)
-  const [page, setPage] = useState(1)
-  const [showAll, setShowAll] = useState(false)
   const [expandedGameId, setExpandedGameId] = useState(null)
   const [detailStates, setDetailStates] = useState({})
+  const [archiveOpen, setArchiveOpen] = useState(false)
+  const [soloState, setSoloState] = useState({ busy: false, progress: null, error: '' })
+  const [version, setVersion] = useState(0)
+
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
-  const detailRequestRef = useRef(0)
+  const dataRef = useRef(null)
+  const modeRef = useRef(mode)
   const modeAutoPicked = useRef(false)
-  const [version, setVersion] = useState(0)
-  const client = api || window.lol
-  const minimumSample = data?.minimumSample || 5
+  const soloBusyRef = useRef(false)
+  const soloAutoRef = useRef(new Set())
+  const soloRequestRef = useRef(0)
+  dataRef.current = data
+  modeRef.current = mode
 
-  // 图标素材（英雄名/符文/召唤师技能）；未拿到时在连接状态变化/切回页签后重试
+  const client = api || window.lol
+
   useEffect(() => {
-    if (!visible || assets) return
+    if (!visible || assets) return undefined
     let cancelled = false
     loadGameAssets(client).then((result) => {
       if (!cancelled) setAssets(result)
@@ -82,66 +64,76 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     return () => { cancelled = true }
   }, [client, visible, assets, connected])
 
-  // 本地统计 + 对局列表（同参数、同版本号共同刷新）
-  // loadStatsWithRetry：首次失败（冷启动瞬时竞态）静默重试一次，仍失败才进入错误态。
-  // connected 参与依赖：客户端后启动/在首页重新连接后，页面自动重新加载，无需手动重试。
   useEffect(() => {
-    if (!visible) return
+    if (!visible) return undefined
     const requestId = ++requestRef.current
-    setStatus('loading')
+    const firstLoad = !dataRef.current
+    if (firstLoad) setStatus('loading')
+    else setSwitching(true)
     setError('')
-    setData(null)
-    setGameList(null)
-    loadStatsWithRetry(() => Promise.all([
+    setNotice('')
+
+    let cancelled = false
+    const startedAt = Date.now()
+    const loadOnce = () => Promise.all([
       loadLocalStats(client, { mode, count: MATCH_SAMPLE_COUNT }),
       loadGameList(client, { mode, count: MATCH_SAMPLE_COUNT }).catch(() => null),
-    ]), { retries: 1, delayMs: 600, isCancelled: () => requestId !== requestRef.current })
-      .then(([statsResult, listResult]) => {
-        if (requestId !== requestRef.current) return
+      loadTeammates(client, { mode }).catch(() => null)
+    ]).then(async (results) => {
+      const elapsed = Date.now() - startedAt
+      if (results[0] && dataRef.current && elapsed < 320) {
+        await new Promise((resolve) => setTimeout(resolve, 320 - elapsed))
+      }
+      return results
+    })
+
+    loadStatsWithRetry(loadOnce, { retries: 1, delayMs: 600, isCancelled: () => cancelled || requestId !== requestRef.current })
+      .then(([statsResult, listResult, teammatesResult]) => {
+        if (cancelled || requestId !== requestRef.current) return
         setData(statsResult)
-        setGameList(listResult)
-        if (Array.isArray(statsResult?.modeOrder) && statsResult.modeOrder.length) setModeOrder(statsResult.modeOrder)
+        setGameList(listResult || { games: [] })
+        setTeammatesDoc(teammatesResult)
+        setDetailStates({})
+        detailCache.current.clear()
+        setExpandedGameId(null)
         setStatus('success')
+        setSwitching(false)
+        if (!modeAutoPicked.current && Array.isArray(statsResult?.modeOrder) && statsResult.modeOrder.length) {
+          modeAutoPicked.current = true
+          const top = statsResult.modeOrder[0]
+          const current = modeRef.current
+          if (top && top !== current && MODE_KEYS.includes(top)) {
+            setSwitching(true)
+            setMode(top)
+          }
+        }
       })
       .catch((err) => {
-        if (requestId !== requestRef.current) return
+        if (cancelled || requestId !== requestRef.current) return
         setError(err.message || '未知错误')
         setStatus('error')
+        setSwitching(false)
       })
-    return () => { requestRef.current += 1 }
+
+    return () => { cancelled = true; requestRef.current += 1 }
   }, [client, visible, mode, version, connected])
 
-  // 客户端连上后清掉此前“未检测到客户端”类失败提示，页面自动回到可操作状态
   useEffect(() => {
     if (connected) setSyncError('')
   }, [connected])
 
   useEffect(() => {
-    if (!showAll) return undefined
-    const onKey = (event) => { if (event.key === 'Escape') setShowAll(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [showAll])
-
-  // 首次拿到近 7 天模式顺序后，默认选中最近一周玩得最多的模式（仅自动一次，不打断手动切换）
-  useEffect(() => {
-    if (modeAutoPicked.current || !Array.isArray(modeOrder) || !modeOrder.length) return
-    modeAutoPicked.current = true
-    const top = modeOrder[0]
-    if (top && top !== mode) setMode(top)
-  }, [modeOrder, mode])
-
-  // 订阅同步进度广播
-  useEffect(() => {
-    if (!visible || !client.onMatchSyncProgress) return
+    if (!visible || !client.onMatchSyncProgress) return undefined
     return client.onMatchSyncProgress((progress) => {
       setSyncProgress(progress)
-      if (progress?.stage === 'done') {
-        setSyncDone(progress)
-        setSyncBusy(false)
-        setVersion((v) => v + 1)
-        setPage(1)
-      }
+      if (progress?.stage === 'done') setSyncDone(progress)
+    })
+  }, [client, visible])
+
+  useEffect(() => {
+    if (!visible || !client.onMatchTeammatesProgress) return undefined
+    return client.onMatchTeammatesProgress((progress) => {
+      setSoloState((prev) => ({ ...prev, progress }))
     })
   }, [client, visible])
 
@@ -153,10 +145,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     setSyncProgress(null)
     try {
       const result = await syncMatchStore(client, { count: MATCH_SAMPLE_COUNT })
-      // onMatchSyncProgress 的 done 事件负责刷新数据；此处兜底（进度通道不可用时）
       setSyncDone(result)
-      setVersion((v) => v + 1)
-      setPage(1)
+      soloAutoRef.current.clear()
+      setVersion((value) => value + 1)
     } catch (err) {
       setSyncError(err.code ? `${err.message || '同步失败'}（${err.code}）` : (err.message || '同步失败'))
     } finally {
@@ -198,89 +189,79 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     }
   }, [client, reportBusy])
 
-  const toggleGame = useCallback(async (gameId) => {
-    if (expandedGameId === gameId) {
-      setExpandedGameId(null)
+  const loadDetail = useCallback(async (gameId) => {
+    if (detailCache.current.has(gameId)) {
+      setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
       return
     }
-    setExpandedGameId(gameId)
-    if (detailCache.current.has(gameId)) return
-    const token = ++detailRequestRef.current
+    const token = ++soloRequestRef.current
     setDetailStates((prev) => ({ ...prev, [gameId]: { loading: true, error: '' } }))
     try {
       const detail = await loadGameDetail(client, gameId)
-      if (token !== detailRequestRef.current) return
       detailCache.current.set(gameId, detail)
-      setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
+      if (token > 0) setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
     } catch (err) {
-      if (token !== detailRequestRef.current) return
       setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: err.message || '读取失败' } }))
     }
-  }, [client, expandedGameId])
-
-  const retryDetail = useCallback((gameId) => {
-    const token = ++detailRequestRef.current
-    setDetailStates((prev) => ({ ...prev, [gameId]: { loading: true, error: '' } }))
-    loadGameDetail(client, gameId)
-      .then((detail) => {
-        if (token !== detailRequestRef.current) return
-        detailCache.current.set(gameId, detail)
-        setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
-      })
-      .catch((err) => {
-        if (token !== detailRequestRef.current) return
-        setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: err.message || '读取失败' } }))
-      })
   }, [client])
 
-  const nameOf = useCallback((championId) => getChampionName(assets, championId), [assets])
-  const heatmap = useMemo(() => {
-    const built = buildHeatmapData(data?.timeGrid, minimumSample, dayMode)
-    const columns = Math.max(1, built.xLabels.length)
-    const rows = Math.max(1, built.yLabels.length)
-    return {
-      ...built,
-      // chartjs-chart-matrix 只读取 dataset 级脚本化选项：逐格颜色与尺寸必须在这里映射
-      datasets: built.datasets.map((dataset) => ({
-        ...dataset,
-        backgroundColor: (ctx) => (ctx.raw && ctx.raw.backgroundColor) || 'transparent',
-        borderColor: 'rgba(10, 14, 20, 0.85)',
-        borderWidth: 1,
-        borderRadius: 3,
-        width: (ctx) => {
-          const area = ctx.chart && ctx.chart.chartArea
-          return area ? Math.max(8, area.width / columns - 5) : 20
-        },
-        height: (ctx) => {
-          const area = ctx.chart && ctx.chart.chartArea
-          return area ? Math.max(8, area.height / rows - 5) : 20
-        },
-      })),
+  const toggleGame = useCallback((gameId) => {
+    setExpandedGameId((prev) => {
+      if (prev === gameId) return null
+      if (!detailCache.current.has(gameId)) loadDetail(gameId)
+      return gameId
+    })
+  }, [loadDetail])
+
+  const retryDetail = useCallback((gameId) => {
+    detailCache.current.delete(gameId)
+    loadDetail(gameId)
+  }, [loadDetail])
+
+  const runTeammateSync = useCallback(async (force = false) => {
+    if (soloBusyRef.current || !client || typeof client.matchTeammatesSync !== 'function') return
+    const syncMode = modeRef.current
+    soloBusyRef.current = true
+    setSoloState({ busy: true, progress: null, error: '' })
+    try {
+      await syncTeammates(client, { mode: syncMode, force })
+      const refreshed = await loadTeammates(client, { mode: syncMode }).catch(() => null)
+      if (modeRef.current === syncMode && refreshed) setTeammatesDoc(refreshed)
+    } catch (err) {
+      if (modeRef.current === syncMode) {
+        setSoloState((prev) => ({ ...prev, error: err.code ? `${err.message}（${err.code}）` : (err.message || '同步失败') }))
+      }
+    } finally {
+      soloBusyRef.current = false
+      setSoloState((prev) => ({ ...prev, busy: false, progress: null }))
     }
-  }, [data, minimumSample, dayMode])
-  const modeChart = useMemo(() => buildModeChartData(data?.modes, minimumSample), [data, minimumSample])
-  const championChart = useMemo(() => buildChampionChartData(data?.champions || [], nameOf, minimumSample), [data, nameOf, minimumSample])
-  const teammates = useMemo(() => buildTeammateRows(data?.teammates, minimumSample, sortBy), [data, minimumSample, sortBy])
-  const summary = data?.summary || {}
-  const excludedCopy = useMemo(() => describeExcluded(data?.excluded), [data])
-  const message = getStatsMessage({ status, error, summary })
-  const tooltip = useCallback((context) => getHeatmapTooltip({ ...context, minimumSample }), [minimumSample])
-  const championTooltip = useCallback((context) => getChampionTooltip(context), [])
-  const hasGames = status === 'success' && summary.games > 0
-  const listGames = gameList?.games || []
-  const totalPages = Math.max(1, Math.ceil(listGames.length / PAGE_SIZE))
-  const safePage = Math.min(page, totalPages)
-  const pageGames = listGames.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-  const storedCount = summary.storedCount ?? 0
-  const needsSync = status === 'success' && storedCount === 0
-  const orderedModes = useMemo(() => orderMatchModes(modeOrder), [modeOrder])
-  const modeIndex = Math.max(0, orderedModes.findIndex(([value]) => value === mode))
-  const dayModeIndex = Math.max(0, HEATMAP_DAY_MODES.findIndex(([value]) => value === dayMode))
-  const topGames = listGames.slice(0, MAIN_LIST_LIMIT)
-  const showMore = listGames.length > MAIN_LIST_LIMIT
-  const renderGameCard = (row) => {
+  }, [client])
+
+  useEffect(() => {
+    if (!visible || status !== 'success' || !teammatesDoc || !client || typeof client.matchTeammatesSync !== 'function') return
+    const key = `${mode}:${version}`
+    if (soloAutoRef.current.has(key) || soloBusyRef.current) return
+    const pending = (teammatesDoc.teammates || []).some((row) => row.sampleState === 'pending')
+    if (!pending) return
+    soloAutoRef.current.add(key)
+    runTeammateSync(false)
+  }, [visible, status, mode, version, teammatesDoc, client, runTeammateSync])
+
+  const selectMode = useCallback((next) => {
+    if (next === modeRef.current) return
+    modeAutoPicked.current = true
+    setSwitching(true)
+    setExpandedGameId(null)
+    setMode(next)
+  }, [])
+
+  const dash = useMemo(
+    () => data ? buildDashboard({ stats: data, gamesDoc: gameList || { games: [] }, teammatesView: teammatesDoc, assets }) : null,
+    [data, gameList, teammatesDoc, assets]
+  )
+
+  const renderGameCard = useCallback((row) => {
     const expanded = expandedGameId === row.gameId
-    const detailState = detailStates[row.gameId] || { loading: false, error: '' }
     return (
       <MatchListCard
         key={row.gameId}
@@ -290,271 +271,95 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         expanded={expanded}
         onToggle={() => toggleGame(row.gameId)}
         detail={detailCache.current.get(row.gameId)}
-        detailState={detailState}
+        detailState={detailStates[row.gameId] || { loading: false, error: '' }}
         onRetryDetail={() => retryDetail(row.gameId)}
       />
     )
-  }
+  }, [assets, data?.puuid, detailStates, expandedGameId, retryDetail, toggleGame])
+
+  const loadingFirst = status === 'loading' && !data
+  const errorFirst = status === 'error' && !data && error
+  const needsSync = status === 'success' && data && data.window && data.window.count === 0
+  const canAct = !!data && Number(data.summary?.games) > 0
 
   return (
-    <section className="stats-page" aria-busy={status === 'loading'} hidden={!visible}>
-      <div className="stats-head">
-        <div>
-          <h2>战绩统计</h2>
-          <p className="stats-subtitle">本地对局库驱动，秒开秒筛；同步一次，多处复用。时间按北京时间统计。</p>
-        </div>
-        <div className="stats-controls">
-          <div className="mode-slider" role="tablist" aria-label="模式">
-            <span
-              className="mode-slider-thumb"
-              aria-hidden="true"
-              style={{ transform: `translateX(${modeIndex * 100}%)` }}
-            />
-            {orderedModes.map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={mode === value}
-                className={'mode-slider-btn' + (mode === value ? ' on' : '')}
-                onClick={() => { modeAutoPicked.current = true; if (mode !== value) { setMode(value); setPage(1) } }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button className="btn primary" onClick={runSync} disabled={syncBusy}>
-            {syncBusy ? <span className="spin" aria-label="同步中" /> : null}
-            {syncBusy ? '同步中…' : '同步战绩'}
-          </button>
-          <button className="btn ghost" onClick={runExport} disabled={!hasGames}>导出 JSON</button>
-          <button className="btn ghost" onClick={runReportExport} disabled={!hasGames || reportBusy}>
-            {reportBusy ? <span className="spin" aria-label="生成中" /> : null}
-            {reportBusy ? '生成中…' : '生成分享图'}
-          </button>
-        </div>
-      </div>
-
-      {syncBusy || syncError || syncDone ? (
-        <div className={'stats-sync ' + (syncError ? 'error' : 'active')} role={syncError ? 'alert' : 'status'}>
-          <div className="stats-sync-text">
-            {syncError ? `同步失败：${syncError}` : describeSyncStage(syncBusy ? syncProgress : { stage: 'done' })}
-            {!syncBusy && syncDone ? describeSyncResult(syncDone) : ''}
-          </div>
-          {syncBusy ? <div className="stats-sync-bar"><span className="indeterminate" /></div> : null}
-        </div>
+    <section className="stats-page rd-page" aria-busy={status === 'loading'} hidden={!visible}>
+      {loadingFirst ? (
+        <StateView title="正在读取当前模式的战绩窗口" hint="首次加载会同时准备 1000 场窗口、统计与常驻队友数据。" />
       ) : null}
-
-      {notice ? <div className="stats-message notice" role="status">{notice}</div> : null}
-      {message ? <div className={'stats-message ' + status} role={status === 'error' ? 'alert' : 'status'}>
-        {message}
-        {status === 'error' ? <button className="btn ghost stats-retry" onClick={() => setVersion((v) => v + 1)}>重试</button> : null}
-      </div> : null}
-      {needsSync ? (
-        <div className="stats-empty-cta">
-          <p>
-            {connected
-              ? '本地还没有战绩数据。点「立即同步」（默认 1000 场）后，这里会变成你的完整对局库。'
-              : '本地还没有战绩数据。请先启动英雄联盟客户端并登录到大厅，连接后本页会自动更新；随后点「立即同步」（默认 1000 场）即可生成你的对局库。'}
-          </p>
-          <button className="btn primary" onClick={runSync} disabled={syncBusy}>
-            {syncBusy ? <span className="spin" aria-label="同步中" /> : null}
-            立即同步
-          </button>
-        </div>
+      {errorFirst ? (
+        <StateView
+          tone="error"
+          title="战绩加载失败"
+          hint={error}
+          action={<button type="button" className="btn" onClick={() => setVersion((value) => value + 1)}>重试</button>}
+        />
       ) : null}
-      {data ? <p className="stats-meta">
-        来源 本地对局库{data.serverId ? ` · ${data.serverId}` : ''} · 库内 {storedCount} 场
-        {gameList ? ` · 当前筛选 ${gameList.filteredTotal ?? listGames.length} 场` : ''}
-        {excludedCopy ? ` · ${excludedCopy}` : ''}
-        {data.generatedAt ? ` · 统计时间 ${new Date(data.generatedAt).toLocaleString('zh-CN')}` : ''}
-      </p> : null}
+      {status === 'error' && data ? <div className="rd-notice is-error">战绩刷新失败：{error}</div> : null}
 
-      <div className="stats-cards">
-        {[
-          ['有效对局', summary.games ?? '—', '当前模式下的有效样本'],
-          ['胜场', summary.wins ?? '—', '胜利对局'],
-          ['败场', summary.losses ?? '—', '失败对局'],
-          ['总胜率', summary.games ? formatPercent(summary.winRate) : '—', '胜场 / 有效对局'],
-        ].map(([label, value, hint]) => (
-          <div className="card stats-card" key={label}>
-            <span>{label}</span>
-            <b>{value}</b>
-            <small>{hint}</small>
-          </div>
-        ))}
-      </div>
+      {data && dash ? (
+        <>
+          <ScopeBar
+            mode={mode}
+            modeOrder={data.modeOrder || []}
+            overview={dash.meta.modeOverview}
+            dash={dash}
+            onSelectMode={selectMode}
+            onSync={runSync}
+            onExport={runExport}
+            onReport={runReportExport}
+            syncBusy={syncBusy}
+            syncProgress={syncProgress}
+            syncDone={syncDone}
+            syncError={syncError}
+            notice={notice}
+            reportBusy={reportBusy}
+            canAct={canAct}
+            needsSync={needsSync}
+            connected={connected}
+            onImmediateSync={runSync}
+            switchBusy={switching}
+          />
 
-      <div className="stats-grid">
-        <div className="card stats-chart-card stats-heatmap">
-          <div className="stats-card-head">
-            <div className="heatmap-title">
-              <h3>时段热力图</h3>
-              <div className="mode-slider compact" role="tablist" aria-label="日期分组">
-                <span
-                  className="mode-slider-thumb"
-                  aria-hidden="true"
-                  style={{ transform: `translateX(${dayModeIndex * 100}%)` }}
-                />
-                {HEATMAP_DAY_MODES.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="tab"
-                    aria-selected={dayMode === value}
-                    className={'mode-slider-btn' + (dayMode === value ? ' on' : '')}
-                    onClick={() => setDayMode(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <span>颜色越绿胜率越高；灰色表示样本不足（至少 {minimumSample} 场）</span>
-          </div>
-          <div className="stats-canvas" style={{ height: heatmap.yLabels.length === 1 ? 150 : 210 }} role="img" aria-label="时段胜率热力图，可悬停查看胜率和样本数">
-            {hasGames ? <ChartWrapper
-              type="matrix"
-              data={heatmap}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-                plugins: {
-                  legend: { display: false },
-                  tooltip: { callbacks: { title: () => '', label: tooltip } },
-                },
-                scales: {
-                  x: { type: 'category', labels: heatmap.xLabels, offset: true, grid: { display: false }, ticks: { color: textColor }, border: { color: gridColor } },
-                  y: { type: 'category', labels: heatmap.yLabels, offset: true, grid: { display: false }, ticks: { color: textColor }, border: { color: gridColor } },
-                },
-              }}
-            /> : <div className="stats-chart-empty">暂无可绘制的战绩</div>}
-          </div>
-        </div>
-
-        <div className="card stats-chart-card stats-modes">
-          <div className="stats-card-head"><h3>模式胜率</h3><span>胜率与场次对照；浅色表示样本不足（至少 {minimumSample} 场）</span></div>
-          <div className="stats-canvas" role="img" aria-label="各游戏模式胜率柱状图">
-            {hasGames && data.modes.length ? <Bar
-              data={modeChart}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: textColor } }, tooltip: { callbacks: {
-                  title: (items) => getModeTooltip({ ...items[0], minimumSample }, minimumSample)[0],
-                  label: (item) => getModeTooltip({ ...item, minimumSample }, minimumSample)[1],
-                } } },
-                scales: {
-                  x: { ticks: { color: textColor }, grid: { display: false } },
-                  y: { min: 0, max: 100, title: { display: true, text: '胜率 (%)', color: textColor }, ticks: { color: textColor }, grid: { color: gridColor } },
-                  y1: { position: 'right', min: 0, title: { display: true, text: '场次', color: textColor }, ticks: { color: textColor, precision: 0 }, grid: { display: false } },
-                },
-              }}
-            /> : <div className="stats-chart-empty">暂无模式数据</div>}
-          </div>
-        </div>
-
-        <div className="card stats-chart-card stats-champions">
-          <div className="stats-card-head"><h3>英雄榜</h3><span>按场次排序的前 10 个英雄；浅色表示样本不足</span></div>
-          <div className="stats-canvas" role="img" aria-label="常用英雄胜率柱状图">
-            {hasGames && data.champions?.length ? <Bar
-              data={championChart}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: textColor } }, tooltip: { callbacks: {
-                  title: (items) => getChampionTooltip(items[0])[0],
-                  label: (item) => getChampionTooltip(item)[1],
-                } } },
-                scales: {
-                  x: { ticks: { color: textColor, maxRotation: 45, minRotation: 0 }, grid: { display: false } },
-                  y: { min: 0, max: 100, title: { display: true, text: '胜率 (%)', color: textColor }, ticks: { color: textColor }, grid: { color: gridColor } },
-                  y1: { position: 'right', min: 0, title: { display: true, text: '场次', color: textColor }, ticks: { color: textColor, precision: 0 }, grid: { display: false } },
-                },
-              }}
-            /> : <div className="stats-chart-empty">暂无英雄数据</div>}
-          </div>
-        </div>
-
-        <div className="card stats-chart-card stats-team">
-          <div className="stats-card-head"><h3>组队胜率</h3><span>仅统计同队场次</span></div>
-          <div className="stats-table-wrap">
-            <table className="stats-table">
-              <thead><tr>
-                <th>队友</th>
-                <th aria-sort={sortBy === 'games' ? 'descending' : 'none'}>
-                  <button className="stats-sort" onClick={() => setSortBy('games')}>同队场次 {sortBy === 'games' ? '↓' : '↕'}</button>
-                </th>
-                <th>胜场</th><th>败场</th>
-                <th aria-sort={sortBy === 'winRate' ? 'descending' : 'none'}>
-                  <button className="stats-sort" onClick={() => setSortBy('winRate')}>胜率 {sortBy === 'winRate' ? '↓' : '↕'}</button>
-                </th>
-                <th>样本</th>
-              </tr></thead>
-              <tbody>
-                {teammates.map((row) => <tr key={row.puuid}>
-                  <td title={row.puuid}>{row.name}</td>
-                  <td>{row.games}</td><td>{row.wins}</td><td>{row.losses}</td>
-                  <td>{formatPercent(row.winRate)}</td>
-                  <td>{row.sampleSufficient ? '充足' : `样本不足（至少 ${minimumSample} 场）`}</td>
-                </tr>)}
-                {!teammates.length ? <tr><td colSpan={6} className="stats-chart-empty">暂无组队记录</td></tr> : null}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card stats-chart-card stats-recommend">
-          <div className="stats-card-head"><h3>推荐时段</h3><span>仅供参考，不影响游戏决策</span></div>
-          <p>{getRecommendationCopy(data?.recommendation, minimumSample)}</p>
-          <small>只比较达到最低样本数的时段；优先胜率，其次场次。不会把样本不足的时段作为推荐。</small>
-        </div>
-      </div>
-
-      <div className="card stats-games">
-        <div className="stats-card-head">
-          <h3>对局明细</h3>
-          <span>共 {listGames.length} 场 · 默认展示最近 {MAIN_LIST_LIMIT} 场 · 点击右侧箭头展开双方 10 人详情</span>
-        </div>
-        <div className="mh-list" role="list">
-          {topGames.map(renderGameCard)}
-          {!listGames.length && status === 'success' ? (
-            <div className="stats-chart-empty">当前筛选下没有对局；试试切换模式。</div>
-          ) : null}
-          {status === 'loading' ? <div className="stats-chart-empty"><span className="spin" aria-label="加载中" /> 正在读取本地战绩…</div> : null}
-        </div>
-        {showMore ? (
-          <div className="mh-more">
-            <button className="btn ghost" onClick={() => { setPage(1); setShowAll(true) }}>查看更多（共 {listGames.length} 场）</button>
-          </div>
-        ) : null}
-      </div>
-
-      {showAll ? (
-        <div className="mh-modal-mask" onClick={(event) => { if (event.target === event.currentTarget) setShowAll(false) }}>
-          <div className="mh-modal" role="dialog" aria-modal="true" aria-label="全部对局">
-            <div className="mh-modal-head">
-              <h3>全部对局</h3>
-              <span>共 {listGames.length} 场</span>
-              <div className="spacer" />
-              <button className="btn ghost mh-modal-close" onClick={() => setShowAll(false)}>关闭</button>
-            </div>
-            <div className="mh-modal-body">
-              <div className="mh-list" role="list">
-                {pageGames.map(renderGameCard)}
-                {!pageGames.length ? <div className="stats-chart-empty">当前筛选下没有对局。</div> : null}
-              </div>
-              {totalPages > 1 ? (
-                <div className="mg-pager">
-                  <button className="btn ghost" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage <= 1}>上一页</button>
-                  <span>{safePage} / {totalPages}</span>
-                  <button className="btn ghost" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage >= totalPages}>下一页</button>
+          <div className={'rd-dashboard' + (switching ? ' is-sampling' : '')}>
+            {!canAct ? (
+              <StateView
+                title={`${MODE_META[mode]?.label || '当前模式'}窗口暂无有效对局`}
+                hint={needsSync ? '同步四个模式窗口后即可查看该模式的指标、走势、时段、英雄、队友与对局日志。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
+              />
+            ) : (
+              <>
+                <div className="rd-row rd-row-overview">
+                  <MetricsPanel dash={dash} />
+                  <TrendPanel dash={dash} />
                 </div>
-              ) : null}
-            </div>
+                <div className="rd-row rd-row-middle">
+                  <TimePanel dash={dash} mode={mode} />
+                  <ChampionPanel dash={dash} />
+                </div>
+                <div className="rd-row rd-row-duo">
+                  <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
+                </div>
+                <div className="rd-row rd-row-log">
+                  <MatchLogPanel dash={dash} loading={false} onOpenArchive={() => setArchiveOpen(true)} renderGameCard={renderGameCard} />
+                </div>
+              </>
+            )}
+            {switching ? (
+              <div className="cd-sample-mask rd-sample-full" role="status">
+                <span>SAMPLING · 正在重新采样 {MODE_META[mode]?.label} 窗口…</span>
+              </div>
+            ) : null}
           </div>
-        </div>
+
+          <ArchiveDrawer
+            open={archiveOpen}
+            onClose={() => setArchiveOpen(false)}
+            dash={dash}
+            assets={assets}
+            renderGameCard={renderGameCard}
+          />
+        </>
       ) : null}
     </section>
   )
