@@ -12,9 +12,19 @@
 - 未经用户明确同意，不要 `git push` 到远端。
 - 接手任务时先看 `git status` 与 `git log -5`，确认当前基线；有未提交改动先说明再动手。
 
-## 常用验证入口
+## 唯一测试入口与版本口径（务必遵守）
+
+测试和交付一律以**最终打包产物**为准，按普通用户的真实使用方式验证（只通过桌面快捷方式打开应用、在界面上点点点）；不得要求用户运行命令行、脚本或开发模式。
+
+- 桌面上只有一个测试入口：「LeagueBuddy 测试版」快捷方式，固定指向 `release/current/LeagueBuddy/LeagueBuddy.exe`（便携版结构：外层启动器 + `程序文件/`）。
+- 每次要让用户测试前，必须用**最新已提交代码**重新打包，并覆盖到 `release/current/LeagueBuddy/`；覆盖时保留 `程序文件/userdata/` 里的用户数据。桌面快捷方式不需要重建。
+- `release/` 下只保留 `release/current/`（当前最新版文件夹与其 zip 安装包）。不得在 `release/`、项目根目录、`site/` 或其他位置并存其他可运行的旧版本/旧安装包；如需保留安装包，只能是最新一版的同一个包；旧版本一律移出项目隔离。
+- 交付前确认：桌面快捷方式仍指向 `release/current/LeagueBuddy/LeagueBuddy.exe`，且该产物来自最新提交（打包内容与源码一致）。
+
+## 常用验证入口（给 AI/开发者自检，不是给用户的操作方式）
 
 - 全量测试：`npm test`（编译原生输入模块与 vendor 后运行 `tests/*.test.js`）
 - 前端构建：`npm run build`（产物在 `dist/`）
+- 打包便携版：`npm run pack`（产出 `release/portable/LeagueBuddy/` 与 `release/LeagueBuddy-<版本>-x64.zip`，随后需覆盖到 `release/current/`）
 - 从源码启动已构建版本：`npm run start`（需管理员权限读取客户端连接信息）
 - 开发模式：`npm run dev`（合成演示数据：`http://127.0.0.1:5199/?mock=1`）
