@@ -1,14 +1,51 @@
 'use strict'
 
-// LCU 静态游戏数据（英雄名 / 符文 / 召唤师技能 / 斗魂海克斯），供战绩面板渲染
+// LCU 静态游戏数据（英雄名 / 符文 / 召唤师技能 / 斗魂海克斯 / 装备），供战绩面板渲染
 // 图标与名称。图标一律走 lcu:// 资产协议（客户端本地文件，不依赖外网 CDN）。
-// 客户端未连接或接口缺失时返回 null，渲染层据此降级（隐藏图标 / 显示 ID）。
+// 连接成功后写入本地磁盘缓存（assets.json + icons/），客户端未开或重启后仍可用。
+
+const fs = require('node:fs')
+const path = require('node:path')
 
 const connection = require('../lcu/connection')
 const { lcuRequest } = require('../lcu/api')
 
 const TTL_MS = 24 * 60 * 60 * 1000
 let cache = { at: 0, data: null, inflight: null }
+let diskCacheDir = ''
+
+function configure({ cacheDir } = {}) {
+  if (cacheDir != null) diskCacheDir = cacheDir
+}
+
+function metaFile() {
+  return diskCacheDir ? path.join(diskCacheDir, 'assets.json') : ''
+}
+
+function readDiskCache() {
+  const file = metaFile()
+  if (!file) return null
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (!raw || typeof raw !== 'object' || !raw.champions) return null
+    return raw
+  } catch {
+    return null
+  }
+}
+
+function writeDiskCache(data) {
+  const file = metaFile()
+  if (!file) return
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const tmp = `${file}.tmp`
+    fs.writeFileSync(tmp, JSON.stringify(data), 'utf8')
+    fs.renameSync(tmp, file)
+  } catch {
+    /* 写缓存失败不影响本次返回 */
+  }
+}
 
 // LCU 各接口返回的 iconPath 形态不一（/lol-game-data/...、相对路径、CDN URL），
 // 统一归一为可直接 <img src> 的地址
@@ -40,12 +77,13 @@ function pickId(obj, keys) {
 }
 
 async function buildAssets(conn, request) {
-  const [championSummary, perks, perkStyles, spells, cherryAugments] = await Promise.all([
+  const [championSummary, perks, perkStyles, spells, cherryAugments, items] = await Promise.all([
     fetchJson(conn, request, '/lol-game-data/assets/v1/champion-summary.json'),
     fetchJson(conn, request, '/lol-game-data/assets/v1/perks.json'),
     fetchJson(conn, request, '/lol-game-data/assets/v1/perkstyles.json'),
     fetchJson(conn, request, '/lol-game-data/assets/v1/summoner-spells.json'),
-    fetchJson(conn, request, '/lol-game-data/assets/v1/cherry-augments.json')
+    fetchJson(conn, request, '/lol-game-data/assets/v1/cherry-augments.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/items.json')
   ])
 
   const champions = {}
@@ -101,13 +139,26 @@ async function buildAssets(conn, request) {
     }
   }
 
+  const itemMap = {}
+  if (Array.isArray(items)) {
+    for (const entry of items) {
+      const id = Number(entry && entry.id)
+      if (!Number.isFinite(id) || id <= 0) continue
+      itemMap[id] = {
+        name: entry.name ? String(entry.name) : '',
+        icon: toIconUrl(entry.iconPath)
+      }
+    }
+  }
+
   return {
     fetchedAt: new Date().toISOString(),
     champions,
     perks: perkMap,
     perkStyles: perkStyleMap,
     spells: spellMap,
-    augments: augmentMap
+    augments: augmentMap,
+    items: itemMap
   }
 }
 
@@ -119,16 +170,25 @@ async function getGameAssets({ force = false } = {}, dependencies = {}) {
   const job = (async () => {
     try {
       const conn = await getConnection({ force: false })
-      if (!conn) return null
-      const data = await buildAssets(conn, request)
-      cache = { at: Date.now(), data, inflight: null }
-      return data
+      if (conn) {
+        const data = await buildAssets(conn, request)
+        if (data && (Object.keys(data.champions).length > 0 || Object.keys(data.items || {}).length > 0)) {
+          cache = { at: Date.now(), data, inflight: null }
+          writeDiskCache(data)
+          return data
+        }
+      }
     } catch {
-      return null
-    } finally {
-      cache.inflight = null
+      /* 连接/请求失败时回退磁盘缓存 */
     }
-  })()
+    // 客户端未开或请求失败：回退本地磁盘缓存（不限制新鲜度）
+    const disk = readDiskCache()
+    if (disk) {
+      cache = { at: Date.now(), data: disk, inflight: null }
+      return disk
+    }
+    return null
+  })().finally(() => { cache.inflight = null })
   cache.inflight = job
   return job
 }
@@ -137,4 +197,4 @@ function clearGameAssets() {
   cache = { at: 0, data: null, inflight: null }
 }
 
-module.exports = { getGameAssets, clearGameAssets, toIconUrl }
+module.exports = { getGameAssets, clearGameAssets, toIconUrl, configure }

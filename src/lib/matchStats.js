@@ -210,6 +210,17 @@ export function itemIconUrl(id) {
   return `lcu://lol-game-data/assets/v1/item-icons/${id}.png`
 }
 
+// 装备图标候选：优先 LCU items.json 里自带的 iconPath，再回退固定路径
+export function itemIconUrls(itemId, itemsMap) {
+  if (!itemId) return []
+  const urls = []
+  const mapped = itemsMap && itemsMap[itemId] && itemsMap[itemId].icon
+  if (mapped) urls.push(mapped)
+  urls.push(`lcu://lol-game-data/assets/v1/items/${itemId}.png`)
+  urls.push(itemIconUrl(itemId))
+  return [...new Set(urls.filter(Boolean))]
+}
+
 export function formatGameClock(durationSec) {
   const total = Math.max(0, Math.round(Number(durationSec) || 0))
   const m = Math.floor(total / 60)

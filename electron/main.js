@@ -1,6 +1,8 @@
 'use strict'
 const { app, BrowserWindow, ipcMain, protocol, shell, dialog } = require('electron')
 const path = require('node:path')
+const fs = require('node:fs')
+const crypto = require('node:crypto')
 
 const core = require('../core')
 const connection = core.connection
@@ -446,7 +448,10 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
 
     core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
-    core.matchesConfigure({ dataDir: path.join(app.getPath('userData'), 'db') })
+    core.matchesConfigure({
+      dataDir: path.join(app.getPath('userData'), 'db'),
+      assetsCacheDir: path.join(app.getPath('userData'), 'cache', 'lcu-assets'),
+    })
     core.plansConfigure(path.join(app.getPath('userData')))
     core.poroConfigure(path.join(app.getPath('userData')))
     core.videoMap.configure({
@@ -478,14 +483,44 @@ if (!gotSingleInstanceLock) {
       .catch(() => {})
 
     protocol.handle('lcu', async (request) => {
+      const contentTypeByPath = (p) => {
+        const ext = path.extname(p).toLowerCase()
+        if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg'
+        if (ext === '.webp') return 'image/webp'
+        if (ext === '.svg') return 'image/svg+xml'
+        if (ext === '.json') return 'application/json'
+        return 'image/png'
+      }
       try {
         const u = new URL(request.url)
         const apiPath = '/' + u.hostname + decodeURIComponent(u.pathname)
+        // 图标落本地缓存：首次从客户端取回后写盘，之后离线/重启也能显示
+        const iconDir = path.join(app.getPath('userData'), 'cache', 'lcu-assets', 'icons')
+        const cacheFile = path.join(iconDir, crypto.createHash('sha1').update(apiPath).digest('hex') + (path.extname(u.pathname) || '.png'))
+        try {
+          const cached = fs.readFileSync(cacheFile)
+          return new Response(cached, {
+            status: 200,
+            headers: { 'content-type': contentTypeByPath(cacheFile), 'cache-control': 'public, max-age=86400' },
+          })
+        } catch {
+          /* 未命中磁盘缓存，走客户端获取 */
+        }
         const conn = await connection.discover()
         if (!conn) return new Response('no client', { status: 503 })
         const { lcuBinary } = require('../core/lcu/api')
         const r = await lcuBinary(conn, apiPath)
         if (!r.status || !r.buffer) return new Response('not found', { status: 404 })
+        if (r.status === 200) {
+          try {
+            fs.mkdirSync(iconDir, { recursive: true })
+            const tmp = `${cacheFile}.tmp`
+            fs.writeFileSync(tmp, r.buffer)
+            fs.renameSync(tmp, cacheFile)
+          } catch {
+            /* 写缓存失败不影响本次返回 */
+          }
+        }
         return new Response(r.buffer, {
           status: 200,
           headers: {

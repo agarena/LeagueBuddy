@@ -529,6 +529,9 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
     if (apiPath === '/lol-game-data/assets/v1/cherry-augments.json') {
       return { status: 200, json: [{ id: 7001, nameTRA: '海克斯', augmentSmallIconPath: '/lol-game-data/assets/v1/augment/z.png' }] }
     }
+    if (apiPath === '/lol-game-data/assets/v1/items.json') {
+      return { status: 200, json: [{ id: 3006, name: '狂战士胫甲', iconPath: '/lol-game-data/assets/ASSETS/Items/Icons2D/3006.png' }, { id: 0, name: '空' }] }
+    }
     return { status: 404, json: null }
   }
   try {
@@ -540,14 +543,43 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
     assert.equal(data.spells[4].name, '闪现')
     assert.equal(data.augments[7001].name, '海克斯')
     assert.equal(data.augments[7001].icon, 'lcu://lol-game-data/assets/v1/augment/z.png')
+    assert.equal(data.items[3006].name, '狂战士胫甲')
+    assert.equal(data.items[3006].icon, 'lcu://lol-game-data/assets/ASSETS/Items/Icons2D/3006.png')
     for (const p of [
       '/lol-game-data/assets/v1/champion-summary.json',
       '/lol-game-data/assets/v1/perks.json',
       '/lol-game-data/assets/v1/perkstyles.json',
       '/lol-game-data/assets/v1/summoner-spells.json',
-      '/lol-game-data/assets/v1/cherry-augments.json'
+      '/lol-game-data/assets/v1/cherry-augments.json',
+      '/lol-game-data/assets/v1/items.json'
     ]) assert.ok(calls.includes(p), `missing ${p}`)
   } finally {
+    assetsMod.clearGameAssets()
+  }
+})
+
+test('assets：连接失败时回退本地磁盘缓存（离线仍可用元数据）', async () => {
+  const assetsMod = require('../core/matches/assets')
+  const dir = tmpDir()
+  assetsMod.clearGameAssets()
+  assetsMod.configure({ cacheDir: dir })
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-game-data/assets/v1/champion-summary.json') return { status: 200, json: [{ id: 164, name: '青钢影' }] }
+    if (apiPath === '/lol-game-data/assets/v1/items.json') return { status: 200, json: [{ id: 3006, name: '狂战士胫甲', iconPath: '/lol-game-data/assets/ASSETS/Items/Icons2D/3006.png' }] }
+    return { status: 404, json: null }
+  }
+  try {
+    const live = await assetsMod.getGameAssets({ force: true }, { request, getConnection: async () => ({ port: 1, token: 't' }) })
+    assert.equal(live.champions[164].name, '青钢影')
+    assetsMod.clearGameAssets()
+    const offline = await assetsMod.getGameAssets({ force: true }, {
+      request: async () => ({ status: 0, json: null }),
+      getConnection: async () => null
+    })
+    assert.equal(offline.champions[164].name, '青钢影')
+    assert.equal(offline.items[3006].icon, 'lcu://lol-game-data/assets/ASSETS/Items/Icons2D/3006.png')
+  } finally {
+    assetsMod.configure({ cacheDir: '' })
     assetsMod.clearGameAssets()
   }
 })

@@ -4,7 +4,7 @@ import {
   formatGameClock,
   formatKdaRow,
   getChampionName,
-  itemIconUrl,
+  itemIconUrls,
   positionLabel,
   queueLabel,
 } from '../lib/matchStats.js'
@@ -106,7 +106,7 @@ function PlayerRow({ player, assets, isSelf }) {
       <div className="mg-player-items">
         {(player.items || []).slice(0, 7).map((itemId, index) => (
           itemId
-            ? <MatchIcon key={index} srcs={[itemIconUrl(itemId)]} size={22} radius={4} />
+            ? <MatchIcon key={index} srcs={itemIconUrls(itemId, assets?.items)} size={22} radius={4} />
             : <IconTile key={index} size={22} radius={4} />
         ))}
       </div>

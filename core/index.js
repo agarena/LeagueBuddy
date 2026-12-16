@@ -30,9 +30,10 @@ function configure({ cacheDir } = {}) {
   if (cacheDir) matchStats.configure({ cacheDir })
 }
 
-function matchesConfigure({ dataDir } = {}) {
+function matchesConfigure({ dataDir, assetsCacheDir } = {}) {
   if (dataDir) matchStore.configure({ dataDir })
   if (dataDir) matchSync.configureStore({ dataDir })
+  if (assetsCacheDir) matchAssets.configure({ cacheDir: assetsCacheDir })
 }
 
 async function requireConn() {

@@ -237,6 +237,8 @@ function loadMainShutdownHarness() {
       if (name === '../core/lcu/store') return {}
       if (name === './test-auto-exit') return require('../electron/test-auto-exit')
       if (name === 'node:path') return path
+      if (name === 'node:fs') return fs
+      if (name === 'node:crypto') return require('node:crypto')
       throw new Error(`Unexpected require: ${name}`)
     },
     process: processStub,

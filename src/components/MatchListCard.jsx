@@ -5,7 +5,7 @@ import {
   formatGameClock,
   formatRelativeTime,
   getChampionName,
-  itemIconUrl,
+  itemIconUrls,
   mapLabel,
   queueLabel,
 } from '../lib/matchStats.js'
@@ -13,17 +13,21 @@ import MatchGameDetail from './MatchGameDetail.jsx'
 
 // 对局卡片：按 LeagueAkari MatchCardOverview 的结构与口径移植，数据源换成本地 store 行。
 
-function LcuImage({ src, size, className = '', title = '', radius = 2 }) {
-  if (!src) return <span className={`mc-empty-icon ${className}`} style={{ width: size, height: size, borderRadius: radius }} />
+function LcuImage({ src, srcs, size, className = '', title = '', radius = 2 }) {
+  const candidates = [...new Set((srcs || [src]).filter(Boolean))]
+  const [index, setIndex] = useState(0)
+  if (!candidates.length || index >= candidates.length) {
+    return <span className={`mc-empty-icon ${className}`} style={{ width: size, height: size, borderRadius: radius }} />
+  }
   return (
     <img
-      src={src}
+      src={candidates[index]}
       className={`mc-lcu-image ${className}`}
       style={{ width: size, height: size, borderRadius: radius }}
       title={title || undefined}
       draggable={false}
       loading="lazy"
-      onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
+      onError={() => setIndex((i) => i + 1)}
     />
   )
 }
@@ -297,9 +301,9 @@ export default function MatchListCard({
 
               <div className="mc-items">
                 {items.slice(0, 6).map((itemId, index) => (
-                  <LcuImage key={`item-${index}`} src={itemId ? itemIconUrl(itemId) : null} size={20} />
+                  <LcuImage key={`item-${index}`} srcs={itemIconUrls(itemId, assets?.items)} size={20} />
                 ))}
-                <LcuImage src={items[6] ? itemIconUrl(items[6]) : null} size={20} />
+                <LcuImage srcs={itemIconUrls(items[6], assets?.items)} size={20} />
               </div>
 
               <div className="mc-tags-wrap">

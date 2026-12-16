@@ -172,6 +172,19 @@ test('match card formatting helpers handle relative time, map and queue labels',
   assert.equal(queueLabel(420), '排位赛 单排/双排')
 })
 
+test('item icon candidates prefer LCU items.json iconPath then fixed fallbacks', () => {
+  const { itemIconUrls } = loadSource('src/lib/matchStats.js')
+  assert.deepEqual(
+    itemIconUrls(3006, { 3006: { icon: 'lcu://lol-game-data/assets/ASSETS/Items/Icons2D/3006.png' } }),
+    [
+      'lcu://lol-game-data/assets/ASSETS/Items/Icons2D/3006.png',
+      'lcu://lol-game-data/assets/v1/items/3006.png',
+      'lcu://lol-game-data/assets/v1/item-icons/3006.png'
+    ]
+  )
+  assert.deepEqual(itemIconUrls(0, {}), [])
+})
+
 test('match list card renders Akari-style summary rows', () => {
   const React = require('react')
   const { renderToStaticMarkup } = require('react-dom/server')
