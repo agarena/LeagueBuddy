@@ -1,4 +1,4 @@
-import { pct, signedPp } from '../data.js'
+import { pct } from '../data.js'
 import Panel from './Panel.jsx'
 
 export default function TeammatesPanel({ dash }) {
@@ -44,8 +44,13 @@ export default function TeammatesPanel({ dash }) {
                   <div className="rd-duo-metric">
                     <label>同队胜率</label>
                     <b className={`is-${tone}`}>{pct(row.winRate)}</b>
-                    <small className={`is-${tone}`}>
-                      {signedPp(row.delta)} <em>vs 基线</em>
+                    <small
+                      className={`is-${tone}`}
+                      title={`个人基线 ${pct(baseline)} · 同队胜率 ${pct(row.winRate)}`}
+                    >
+                      {Math.abs(row.delta) < 0.05
+                        ? '与基线持平'
+                        : `较基线${row.delta > 0 ? '高' : '低'}${Math.abs(row.delta).toFixed(1)}个百分点`}
                     </small>
                   </div>
                 </div>

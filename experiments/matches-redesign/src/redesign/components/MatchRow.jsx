@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   championOf,
   fmtDateTime,
   formatClock,
   formatExtremeNumber,
+  formatRelativeTime,
+  mapLabel,
   matchQueueLabel,
   matchTagColor,
 } from '../data.js'
@@ -12,15 +14,91 @@ import MatchDetail, { MatchDetailSkeleton } from './MatchDetail.jsx'
 
 const MIN_DETAIL_LOAD_MS = 260
 
+function hideBroken(event) {
+  event.currentTarget.style.visibility = 'hidden'
+}
+
+function buildLineup(game, assets, selfPuuid) {
+  const players = game.players || []
+  if (!players.length) return []
+  const groups = new Map()
+  for (const player of players) {
+    const key = game.isCherrySubteam ? `S${player.playerSubteamId ?? 0}` : `T${player.teamId}`
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(player)
+  }
+  const keys = [...groups.keys()]
+  const selfPlayer = players.find((player) => player.isSelf || player.puuid === selfPuuid)
+  const selfKey = selfPlayer
+    ? game.isCherrySubteam
+      ? `S${selfPlayer.playerSubteamId ?? 0}`
+      : `T${selfPlayer.teamId}`
+    : keys[0]
+  keys.sort((a, b) => (a === selfKey ? -1 : b === selfKey ? 1 : String(a).localeCompare(String(b))))
+  return keys.slice(0, 2).map((key, index) => ({
+    key,
+    ally: index === 0,
+    players: groups.get(key).slice(0, 5).map((player) => {
+      const champ = championOf(assets, player.championId)
+      return {
+        ...player,
+        displayName: player.gameName || champ.name,
+        champName: champ.name,
+        icon: champ.icon,
+        isSelf: player.isSelf || player.puuid === selfPuuid,
+      }
+    }),
+  }))
+}
+
+function MatchKit({ game, assets }) {
+  const spells = (game.spells || [])
+    .map((id) => assets?.spells?.[id])
+    .filter((entry) => entry && entry.icon)
+    .slice(0, 2)
+  const styles = game.perks?.styles || []
+  const keystoneId = Number(styles[0]?.selections?.[0]) || 0
+  const subStyleId = Number(styles[1]?.style) || 0
+  const runes = [assets?.perks?.[keystoneId], assets?.perkStyles?.[subStyleId]].filter((entry) => entry && entry.icon)
+  const augments = runes.length
+    ? []
+    : (game.augments || [])
+        .map((id) => assets?.augments?.[id])
+        .filter((entry) => entry && entry.icon)
+        .slice(0, 2)
+  const icons = [...spells, ...(runes.length ? runes : augments)].slice(0, 4)
+  while (icons.length < 4) icons.push(null)
+  return (
+    <span className="rd-match-kit" aria-label="召唤师技能与符文">
+      {icons.map((entry, index) => (
+        <span className="rd-kit-slot" key={index} title={entry?.name || undefined}>
+          {entry?.icon ? (
+            <img src={entry.icon} alt="" loading="lazy" draggable={false} onError={hideBroken} />
+          ) : null}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export default function MatchRow({ game, index = 0, assets, selfPuuid, loadDetail, compact = false }) {
   const [expanded, setExpanded] = useState(false)
   const [state, setState] = useState({ status: 'idle', detail: null, error: '' })
   const tokenRef = useRef(0)
+
   const champ = championOf(assets, game.championId)
   const kp = Math.round((Number(game.killParticipation) || 0) * 100)
   const damageShare = Math.round(Number(game.damageShare) || 0)
-  const tags = (game.tags || []).slice(0, 2)
-  const extraTags = Math.max(0, (game.tags || []).length - 2)
+  const cs = Number(game.cs) || 0
+  const minutes = Math.max(1, (Number(game.durationSec) || 0) / 60)
+  const csPerMin = (cs / minutes).toFixed(1)
+  const tags = (game.tags || []).slice(0, 4)
+  const extraTags = Math.max(0, (game.tags || []).length - 4)
+  const items = (game.items || []).slice(0, 7)
+  const lineup = useMemo(() => buildLineup(game, assets, selfPuuid), [game, assets, selfPuuid])
+  const queue = matchQueueLabel(game)
+  const map = mapLabel(game.mapId, game.gameMode)
+  const relative = formatRelativeTime(game.creation)
 
   useEffect(() => () => {
     tokenRef.current += 1
@@ -65,69 +143,118 @@ export default function MatchRow({ game, index = 0, assets, selfPuuid, loadDetai
       }
       style={{ '--rd-i': index }}
     >
-      <button type="button" className="rd-match-row" onClick={toggle} aria-expanded={expanded}>
-        <span className="rd-match-result">
-          <b>{game.win ? '胜' : '负'}</b>
-          <small>{game.win ? 'WIN' : 'LOSS'}</small>
-        </span>
-
-        <span className="rd-match-champ">
-          <img
-            className="rd-match-champ-img"
-            src={champ.icon}
-            alt=""
-            loading="lazy"
-            draggable={false}
-            onError={(event) => {
-              event.currentTarget.style.visibility = 'hidden'
-            }}
-          />
-          <span className="rd-match-champ-text">
-            <b title={champ.name}>{champ.name}</b>
-            <small title={matchQueueLabel(game)}>{matchQueueLabel(game)}</small>
+      <button type="button" className="rd-match-card" onClick={toggle} aria-expanded={expanded}>
+        <span className="rd-match-body">
+          <span className="rd-match-hero">
+            <span className="rd-match-portrait">
+              <img
+                src={champ.icon}
+                alt={champ.name}
+                loading="lazy"
+                draggable={false}
+                onError={hideBroken}
+              />
+            </span>
+            <span className={`rd-match-verdict ${game.win ? 'is-win' : 'is-loss'}`}>{game.win ? '胜利' : '失败'}</span>
           </span>
-        </span>
 
-        <span className="rd-match-kda">
-          <b>
-            {game.kills}
-            <i>/</i>
-            {game.deaths}
-            <i>/</i>
-            {game.assists}
-          </b>
-          <small>
-            KDA {Number(game.kda || 0).toFixed(2)} · 参团 {kp}%
-          </small>
-        </span>
+          <MatchKit game={game} assets={assets} />
 
-        <span className="rd-match-dmg">
-          <span className="rd-match-dmg-top">
+          <span className="rd-match-stat rd-match-kda">
+            <b>
+              {game.kills}
+              <i>/</i>
+              {game.deaths}
+              <i>/</i>
+              {game.assists}
+            </b>
+            <small>
+              KDA {Number(game.kda || 0).toFixed(2)} · 参团 {kp}%
+            </small>
+          </span>
+
+          <span className="rd-match-stat rd-match-dmg">
             <b>{damageShare}%</b>
             <small>{formatExtremeNumber(game.damageDealt)} 伤害</small>
           </span>
-          <span className="rd-match-dmg-bar" aria-hidden="true">
-            <i style={{ width: `${Math.min(100, (Number(game.damageShare) || 0) * 2.5)}%` }} />
+
+          <span className="rd-match-stat rd-match-cs">
+            <b>
+              {cs}
+              <em> 补兵</em>
+            </b>
+            <small>{csPerMin} / 分钟</small>
           </span>
-          <small>{game.gameMode === 'CLASSIC' && game.cs != null ? `补刀 ${game.cs}` : `时长 ${formatClock(game.durationSec)}`}</small>
+
+          <span className="rd-match-kitrow">
+            <span className="rd-match-items" aria-label="装备">
+              {Array.from({ length: 7 }).map((_, slot) => {
+                const itemId = items[slot]
+                return (
+                  <span className={`rd-item-slot${itemId ? '' : ' is-empty'}`} key={slot}>
+                    {itemId ? (
+                      <img
+                        src={`/game-assets/v1/item-icons/${itemId}.png`}
+                        alt=""
+                        loading="lazy"
+                        draggable={false}
+                        onError={hideBroken}
+                      />
+                    ) : null}
+                  </span>
+                )
+              })}
+            </span>
+            <span className="rd-match-tags">
+              {tags.map((tag, tagIndex) => (
+                <span
+                  key={`${tag.label}-${tagIndex}`}
+                  className={`rd-tag is-${matchTagColor(tag, tagIndex)}`}
+                  title={tag.content || undefined}
+                >
+                  {tag.label}
+                </span>
+              ))}
+              {extraTags > 0 ? <span className="rd-tag is-more">+{extraTags}</span> : null}
+            </span>
+          </span>
+
+          <span className="rd-match-lineup" aria-label="双方 10 人阵容">
+            {lineup.map((team) => (
+              <span className={`rd-lineup-team ${team.ally ? 'is-ally' : 'is-enemy'}`} key={team.key}>
+                {team.players.map((player) => (
+                  <span
+                    className={`rd-lineup-player${player.isSelf ? ' is-self' : ''}`}
+                    key={player.puuid || player.displayName}
+                    title={`${player.displayName}${player.isSelf ? '（我）' : ''} · ${player.champName}`}
+                  >
+                    <img src={player.icon} alt="" loading="lazy" draggable={false} onError={hideBroken} />
+                    <span>{player.displayName}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+
+          <span className="rd-match-chevron" aria-hidden="true">
+            <IconChevron className={expanded ? 'is-open' : ''} />
+          </span>
         </span>
 
         <span className="rd-match-meta">
-          <b>{formatClock(game.durationSec)}</b>
-          <small>{fmtDateTime(game.creation)}</small>
-        </span>
-
-        <span className="rd-match-tags">
-          {tags.map((tag, tagIndex) => (
-            <span key={`${tag.label}-${tagIndex}`} className={`rd-tag is-${matchTagColor(tag, tagIndex)}`} title={tag.content || undefined}>
-              {tag.label}
-            </span>
-          ))}
-          {extraTags > 0 ? <span className="rd-tag is-more">+{extraTags}</span> : null}
-        </span>
-
-        <span className="rd-match-chevron" aria-hidden="true">
-          <IconChevron className={expanded ? 'is-open' : ''} />
+          <span className="rd-match-champ-name">{champ.name}</span>
+          <i aria-hidden="true" />
+          <span className="rd-match-queue">{queue}</span>
+          <i aria-hidden="true" />
+          <span>{formatClock(game.durationSec)}</span>
+          <i aria-hidden="true" />
+          <span title={fmtDateTime(game.creation)}>{relative}</span>
+          {map ? (
+            <>
+              <i aria-hidden="true" />
+              <span>{map}</span>
+            </>
+          ) : null}
         </span>
       </button>
 

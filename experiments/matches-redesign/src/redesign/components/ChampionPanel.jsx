@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { pct, signedPp } from '../data.js'
+import { pct, compareShort } from '../data.js'
 import Panel from './Panel.jsx'
 
 function ChampionAvatar({ champ }) {
@@ -96,7 +96,7 @@ export default function ChampionPanel({ dash }) {
               <div className="rd-champ-wr">
                 <b className={`is-${tone}`}>{pct(champ.winRate)}</b>
                 <span className={`rd-champ-delta is-${tone}`}>
-                  {signedPp(champ.delta, 1)}
+                  {compareShort(champ.delta, 1)}
                   {champ.sampleLevel === 'limited' ? <i title="样本 5–19 场，仅作参考">*</i> : null}
                 </span>
               </div>

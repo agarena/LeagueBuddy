@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { fmtDateTime, fmtMonthDay, pct, signedPp } from '../data.js'
+import { fmtDateTime, fmtMonthDay, pct, compareShort } from '../data.js'
 import AnimatedNumber from './AnimatedNumber.jsx'
 import Panel from './Panel.jsx'
 
@@ -98,7 +98,7 @@ function RollingChart({ rolling, baseline }) {
         ) : null}
 
         <line x1={pad.left} y1={baselineY} x2={W - pad.right} y2={baselineY} className="rd-chart-base" />
-        <text x={W - pad.right} y={baselineY - 6} textAnchor="end" className="rd-chart-base-label">
+        <text x={W - pad.right - 16} y={baselineY - 7} textAnchor="end" className="rd-chart-base-label">
           个人基线 {pct(baseline)}
         </text>
 
@@ -168,7 +168,7 @@ function RollingChart({ rolling, baseline }) {
           <div className="rd-chart-tip-sub">
             近 {hoverPoint.games} 场 · {hoverPoint.wins} 胜 {hoverPoint.losses} 负 ·{' '}
             <em className={hoverPoint.winRate >= baseline ? 'is-up' : 'is-down'}>
-              {signedPp((hoverPoint.winRate - baseline) * 100)}
+              较基线{compareShort((hoverPoint.winRate - baseline) * 100)}
             </em>
           </div>
         </div>
@@ -316,7 +316,7 @@ export default function FormPanel({ dash }) {
               <span className="rd-chart-delta">
                 近 20 场较前 20 场{' '}
                 <b className={recent20.winRate >= prev20.winRate ? 'is-up' : 'is-down'}>
-                  {signedPp((recent20.winRate - prev20.winRate) * 100)}
+                  {compareShort((recent20.winRate - prev20.winRate) * 100)}
                 </b>
               </span>
             ) : null}

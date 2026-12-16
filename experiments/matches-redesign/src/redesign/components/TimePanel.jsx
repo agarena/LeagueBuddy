@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from 'react'
-import { pct, signedPp } from '../data.js'
+import { pct, compareShort } from '../data.js'
 import Panel from './Panel.jsx'
 
 function shortSlot(bucket) {
@@ -68,7 +68,7 @@ export default function TimePanel({ dash }) {
               <span className="rd-inspector-slot">{fullLabel}</span>
               <b className={hovered.winRate >= baseline ? 'is-up' : 'is-down'}>{pct(hovered.winRate)}</b>
             </div>
-            <span className={'rd-delta-chip ' + (hovered.delta >= 0 ? 'is-up' : 'is-down')}>{signedPp(hovered.delta)}</span>
+            <span className={'rd-delta-chip ' + (hovered.delta >= 0 ? 'is-up' : 'is-down')}>{compareShort(hovered.delta)}</span>
           </div>
           <div className="rd-inspector-facts">
             <span>
@@ -91,7 +91,7 @@ export default function TimePanel({ dash }) {
               ? `样本不足 5 场，不参与胜率判断，仅展示原始计数。`
               : hovered.games < 15
                 ? `样本 ${hovered.games} 场，波动较大，建议与其他时段合并观察。`
-                : `较个人基线 ${pct(baseline)} ${hovered.delta >= 0 ? '高' : '低'} ${Math.abs(hovered.delta).toFixed(1)}pp。`}
+                : `较个人基线 ${pct(baseline)} ${hovered.delta >= 0 ? '高' : '低'} ${Math.abs(hovered.delta).toFixed(1)} 个百分点。`}
           </p>
         </div>
       )
@@ -130,7 +130,7 @@ export default function TimePanel({ dash }) {
           <p className="rd-inspector-copy">
             {c.confident
               ? `区间下界高于个人基线 ${pct(baseline)}，可作为优先开黑时段参考。`
-              : `较个人基线 ${pct(baseline)} 高 ${(c.delta).toFixed(1)}pp，但 95% 区间与基线仍有重叠，仅作探索性提示。`}
+              : `较个人基线 ${pct(baseline)} 高 ${(c.delta).toFixed(1)} 个百分点，但 95% 区间与基线仍有重叠，仅作探索性提示。`}
           </p>
         </div>
       )
@@ -287,7 +287,7 @@ export default function TimePanel({ dash }) {
                   <i style={{ width: `${(bucket.share / maxShare) * 100}%` }} />
                 </div>
                 <span className="rd-slot-sub">
-                  {bucket.wins} 胜 {bucket.losses} 负 · 较基线 {signedPp(bucket.delta)}
+                  {bucket.wins} 胜 {bucket.losses} 负 · 较基线{compareShort(bucket.delta)}
                 </span>
               </div>
             ))}

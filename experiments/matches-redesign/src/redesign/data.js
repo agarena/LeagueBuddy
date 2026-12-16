@@ -1,4 +1,11 @@
-import { queueLabel, formatGameClock, formatExtremeNumber, positionLabel } from '../../../../src/lib/matchStats.js'
+import {
+  queueLabel,
+  mapLabel,
+  formatGameClock,
+  formatExtremeNumber,
+  formatRelativeTime,
+  positionLabel,
+} from '../../../../src/lib/matchStats.js'
 
 export const MODE_ORDER = ['aram', 'solo', 'normal', 'flex']
 
@@ -58,11 +65,16 @@ export function pct(rate, digits = 1) {
   return Number.isFinite(rate) ? `${(rate * 100).toFixed(digits)}%` : '—'
 }
 
-export function signedPp(value, digits = 1) {
+export function compareShort(value, digits = 1) {
   if (!Number.isFinite(value)) return '—'
-  const rounded = Number(Math.abs(value).toFixed(digits))
-  const sign = value > 0 ? '+' : value < 0 ? '-' : '±'
-  return `${sign}${rounded.toFixed(digits)}pp`
+  if (Math.abs(value) < 0.05) return '与基线持平'
+  return `${value > 0 ? '高' : '低'} ${Math.abs(value).toFixed(digits)} 个百分点`
+}
+
+export function compareText(value, digits = 1) {
+  if (!Number.isFinite(value)) return '—'
+  if (Math.abs(value) < 0.05) return '与基线持平'
+  return `${value > 0 ? '高于' : '低于'}基线 ${Math.abs(value).toFixed(digits)} 个百分点`
 }
 
 export function num(value, digits = 0) {
@@ -391,4 +403,4 @@ export function matchTagColor(tag, index) {
   return index % 2 === 0 ? 'teal' : 'slate'
 }
 
-export { queueLabel, formatExtremeNumber, positionLabel, formatGameClock }
+export { queueLabel, mapLabel, formatRelativeTime, formatExtremeNumber, positionLabel, formatGameClock }

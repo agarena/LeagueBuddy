@@ -1,4 +1,4 @@
-import { pct, signedPp, num } from '../data.js'
+import { pct, compareShort } from '../data.js'
 import AnimatedNumber from './AnimatedNumber.jsx'
 import Panel from './Panel.jsx'
 
@@ -32,7 +32,9 @@ export default function MetricsPanel({ dash }) {
             </div>
           </div>
           <span className={`rd-delta-chip is-${tone}`}>
-            {delta50 >= 0 ? '高于 50%' : '低于 50%'} {signedPp(delta50)}
+            {Math.abs(delta50) < 0.05
+              ? '等于 50%'
+              : `${delta50 > 0 ? '高于' : '低于'} 50% ${Math.abs(delta50).toFixed(1)} 个百分点`}
           </span>
         </div>
 

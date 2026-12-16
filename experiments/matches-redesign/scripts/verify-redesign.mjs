@@ -114,6 +114,19 @@ const read = () =>
   }))()`)
 
 const initial = await read()
+const cardDetail = await evalJs(`(() => {
+  const card = document.querySelector('.rd-panel-log .rd-match-card');
+  if (!card) return null;
+  return {
+    lineups: card.querySelectorAll('.rd-lineup-player').length,
+    kitIcons: card.querySelectorAll('.rd-kit-slot img').length,
+    itemIcons: card.querySelectorAll('.rd-item-slot img').length,
+    tags: card.querySelectorAll('.rd-tag').length,
+    hasCS: card.textContent.includes('补兵') && card.textContent.includes('/ 分钟'),
+    meta: card.querySelector('.rd-match-meta')?.textContent.replace(/\\s+/g, ' ').trim(),
+    ppVisible: /(?:\\+|-)?\\d+(?:\\.\\d+)?\\s*pp\\b/i.test(document.body.innerText),
+  };
+})()`)
 await shot('redesign-v1-full-1440.png')
 
 // 悬停折线图
@@ -161,11 +174,11 @@ await evalJs(`[...document.querySelectorAll('.rd-toggle button')].find(b => b.te
 await sleep(350)
 
 // 展开第一局（先检查加载骨架）
-await evalJs(`window.scrollTo(0, 0); document.querySelector('.rd-panel-log .rd-match-row')?.click()`)
+await evalJs(`window.scrollTo(0, 0); document.querySelector('.rd-panel-log .rd-match-card')?.click()`)
 const loadingSkeleton = await evalJs(`!!document.querySelector('.rd-panel-log .rd-detail-skeleton')`)
 await waitFor(`document.querySelectorAll('.rd-panel-log .rd-match.is-open .rd-player').length >= 10`, '展开对局详情', 6000)
 const detailInfo = await evalJs(`({ players: document.querySelectorAll('.rd-log-list .rd-match.is-open .rd-player').length, head: document.querySelector('.rd-log-list .rd-match.is-open .rd-detail-head')?.textContent.replace(/\\s+/g,' ').trim() })`)
-await sleep(550)
+await sleep(650)
 await shot('redesign-v1-detail-1440.png')
 
 // 打开档案抽屉
@@ -176,7 +189,7 @@ await shot('redesign-v1-drawer-1440.png')
 // 筛选负场
 await evalJs(`[...document.querySelectorAll('.rd-filter-tab')].find(b => b.textContent.includes('负'))?.click()`)
 await sleep(400)
-const lossFilter = await evalJs(`({ active: document.querySelector('.rd-filter-tab.is-active')?.textContent.replace(/\\s+/g,' ').trim(), firstResult: document.querySelector('.rd-drawer .rd-match-result b')?.textContent, count: document.querySelector('.rd-drawer-count')?.textContent.replace(/\\s+/g,' ').trim() })`)
+const lossFilter = await evalJs(`({ active: document.querySelector('.rd-filter-tab.is-active')?.textContent.replace(/\\s+/g,' ').trim(), firstResult: document.querySelector('.rd-drawer .rd-match-verdict')?.textContent, count: document.querySelector('.rd-drawer-count')?.textContent.replace(/\\s+/g,' ').trim() })`)
 await evalJs(`document.querySelector('.rd-drawer-foot .rd-page-btn:last-child')?.click()`)
 await sleep(250)
 const drawerPage2 = await evalJs(`document.querySelector('.rd-page-indicator')?.textContent.replace(/\\s+/g,' ').trim()`)
@@ -197,7 +210,7 @@ await shot('redesign-v1-solo-1440.png')
 // 灵活：低样本时段汇总降级
 await evalJs(`[...document.querySelectorAll('.rd-mode-tab')].find(b => b.textContent.includes('灵活'))?.click()`)
 await waitFor(`document.querySelector('.rd-mode-tab.is-active .rd-mode-name b')?.textContent === '灵活' && !document.querySelector('.rd-stage-veil')`, '切换到灵活', 6000)
-await sleep(900)
+await sleep(1350)
 const flex = await evalJs(`({
   winrate: document.querySelector('.rd-winrate-value')?.textContent.trim(),
   timeSummary: !!document.querySelector('.rd-time-summary'),
@@ -205,7 +218,7 @@ const flex = await evalJs(`({
   champRows: document.querySelectorAll('.rd-champ-row').length,
   champFold: document.querySelector('.rd-champ-fold')?.textContent.replace(/\\s+/g,' ').trim(),
   duoCards: document.querySelectorAll('.rd-duo-card').length,
-  damagePct: document.querySelector('.rd-log-list .rd-match-dmg-top b')?.textContent.trim(),
+  damagePct: document.querySelector('.rd-log-list .rd-match-dmg > b')?.textContent.trim(),
 })`)
 await shot('redesign-v1-flex-1440.png')
 
@@ -227,7 +240,7 @@ await shot('redesign-v1-normal-1440.png')
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 1000, deviceScaleFactor: 1, mobile: false })
 await evalJs(`[...document.querySelectorAll('.rd-mode-tab')].find(b => b.textContent.includes('大乱斗'))?.click()`)
 await waitFor(`document.querySelector('.rd-mode-tab.is-active .rd-mode-name b')?.textContent === '大乱斗' && !document.querySelector('.rd-stage-veil')`, '切回大乱斗', 6000)
-await sleep(900)
+await sleep(1350)
 const layout1280 = await evalJs(`({
   overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   overview: getComputedStyle(document.querySelector('.rd-row-overview')).gridTemplateColumns,
@@ -236,7 +249,7 @@ const layout1280 = await evalJs(`({
 })`)
 await shot('redesign-v1-1280.png')
 
-console.log(JSON.stringify({ initial, chartTip, cellReadout, caliber, toast, firstChampBefore, firstChampAfter, loadingSkeleton, detailInfo, drawerOpen, lossFilter, drawerPage2, closedByEsc, duringSwitch, solo, flex, normal, layout1280, errors, external: [...ext] }, null, 2))
+console.log(JSON.stringify({ initial, cardDetail, chartTip, cellReadout, caliber, toast, firstChampBefore, firstChampAfter, loadingSkeleton, detailInfo, drawerOpen, lossFilter, drawerPage2, closedByEsc, duringSwitch, solo, flex, normal, layout1280, errors, external: [...ext] }, null, 2))
 } catch (error) {
   console.error('VERIFY_FAILED:', error.message, JSON.stringify({ errors, external: [...ext] }))
   process.exitCode = 1
