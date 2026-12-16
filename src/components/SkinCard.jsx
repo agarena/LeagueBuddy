@@ -60,6 +60,7 @@ export default function SkinCard({
 
   const displayPrice = priceValue ?? x.rp
   const formatPrice = priceFormatter || fmtRp
+  const currencyText = currencyLabel === undefined ? '点券' : currencyLabel
   const widePath = x.splashPath || x.tilePath
   const iconPath = widePath ? '' : x.iconPath || ''
   const bgPath = widePath || iconPath
@@ -167,7 +168,7 @@ export default function SkinCard({
                     <span className="price-off">-{x.discountPct}%</span>
                   </>
                 ) : null}
-                {currencyLabel ? <span className="cur">{currencyLabel}</span> : null}
+                {currencyText ? <span className="cur">{currencyText}</span> : null}
               </>
             ) : priceText ? (
               <span className="cur purple">{priceText}</span>
