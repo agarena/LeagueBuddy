@@ -9,6 +9,13 @@ export const MATCH_MODES = [
 // 面板与同步统一按可抓取的最大样本量 1000 场
 export const MATCH_SAMPLE_COUNT = 1000
 
+// 按最近 7 天对局数给出的顺序重排四档模式；缺失/不全时用默认顺序兜底
+export function orderMatchModes(modeOrder) {
+  if (!Array.isArray(modeOrder) || !modeOrder.length) return MATCH_MODES
+  const rank = new Map(modeOrder.map((value, index) => [value, index]))
+  return [...MATCH_MODES].sort((a, b) => (rank.get(a[0]) ?? 99) - (rank.get(b[0]) ?? 99))
+}
+
 export function formatPercent(value) {
   return Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : '—'
 }

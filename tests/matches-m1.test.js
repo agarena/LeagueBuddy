@@ -471,6 +471,36 @@ test('export：通过 pickPath 选择保存位置，取消时不写文件', asyn
   assert.ok(fs.existsSync(result.outPath))
 })
 
+test('analysis：modeOrder 按近 7 天有效对局数降序，并列按默认顺序', () => {
+  participantSeq = 1
+  const dir = tmpDir()
+  const { store } = storeMod.loadStore({ puuid: SELF, dataDir: dir })
+  const now = 1_800_000_000_000
+  const day = 86_400_000
+  const mk = (gameId, creation, queueId, gameMode) => normalizeSummary(makeSummary({
+    gameId, creation, queueId, gameMode,
+    players: [makeParticipant({ puuid: SELF, win: true })]
+  }), SELF)
+  storeMod.upsertGames(store, [
+    mk(7001, now - 1 * day, 420, 'CLASSIC'),
+    mk(7002, now - 2 * day, 420, 'CLASSIC'),
+    mk(7003, now - 3 * day, 420, 'CLASSIC'),
+    mk(7004, now - 1 * day, 2400, 'KIWI'),
+    mk(7005, now - 2 * day, 450, 'ARAM'),
+    mk(7006, now - 1 * day, 430, 'CLASSIC'),
+    mk(7007, now - 9 * day, 430, 'CLASSIC'),
+    mk(7008, now - 10 * day, 430, 'CLASSIC'),
+    mk(7009, now - 11 * day, 430, 'CLASSIC'),
+    mk(7010, now - 12 * day, 430, 'CLASSIC')
+  ])
+  const recent = computeStatsFromStore(store, { selfPuuid: SELF, mode: 'all', count: 1000, now })
+  assert.deepEqual(recent.modeCounts7d, { normal: 1, solo: 3, flex: 0, aram: 2 })
+  assert.deepEqual(recent.modeOrder, ['solo', 'aram', 'normal', 'flex'])
+
+  const old = computeStatsFromStore(store, { selfPuuid: SELF, mode: 'all', count: 1000, now: now + 30 * day })
+  assert.deepEqual(old.modeOrder, ['normal', 'solo', 'flex', 'aram'], '无近 7 天数据时回退默认顺序')
+})
+
 test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名称', async () => {
   const assetsMod = require('../core/matches/assets')
   assetsMod.clearGameAssets()

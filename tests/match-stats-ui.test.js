@@ -159,6 +159,17 @@ test('stats page reloads when connection state changes and clears stale sync fai
   assert.match(source, /连接后本页会自动更新/)
 })
 
+test('mode tabs are ordered by recent 7-day activity and default to the most played mode', () => {
+  const { orderMatchModes } = loadSource('src/lib/matchStats.js')
+  assert.deepEqual(orderMatchModes(['aram', 'solo', 'normal', 'flex']).map(([value]) => value), ['aram', 'solo', 'normal', 'flex'])
+  assert.deepEqual(orderMatchModes(null).map(([value]) => value), ['normal', 'solo', 'flex', 'aram'])
+  assert.deepEqual(orderMatchModes(['flex']).map(([value]) => value)[0], 'flex')
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(page, /orderMatchModes\(modeOrder\)/)
+  assert.match(page, /setModeOrder\(statsResult\.modeOrder\)/)
+  assert.match(page, /modeAutoPicked/)
+})
+
 test('heatmap chart maps per-cell colors and sizes through dataset scriptable options', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /backgroundColor: \(ctx\) => \(ctx\.raw && ctx\.raw\.backgroundColor\) \|\| 'transparent'/)

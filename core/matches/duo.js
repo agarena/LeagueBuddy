@@ -29,14 +29,22 @@ const MODE_LABELS = {
 // 大乱斗家族：极地大乱斗(ARAM) 与本季新模式 KIWI（2400/2410/2450，嚎哭深渊）
 const ARAM_GAME_MODES = new Set(['ARAM', 'KIWI', 'KIWI_JADE'])
 
+// 面板的四档模式（默认顺序，也是近 7 天票数并列时的兜底顺序）
+const PRIMARY_MODES = ['normal', 'solo', 'flex', 'aram']
+
+function primaryModeOf(game) {
+  if (game.queueId === 420) return 'solo'
+  if (game.queueId === 440) return 'flex'
+  if (game.queueId === 430 || game.queueId === 480) return 'normal'
+  if (ARAM_GAME_MODES.has(game.gameMode) || game.queueId === 450) return 'aram'
+  return null
+}
+
 function modeMatches(mode, game) {
   if (mode === 'all') return true
   if (mode === 'classic') return game.gameMode === 'CLASSIC'
   if (mode === 'ranked') return game.gameMode === 'CLASSIC' && RANKED_QUEUES.has(game.queueId)
-  if (mode === 'solo') return game.queueId === 420
-  if (mode === 'flex') return game.queueId === 440
-  if (mode === 'normal') return game.queueId === 430 || game.queueId === 480
-  if (mode === 'aram') return ARAM_GAME_MODES.has(game.gameMode) || game.queueId === 450
+  if (PRIMARY_MODES.includes(mode)) return primaryModeOf(game) === mode
   const byMode = { cherry: 'CHERRY', urf: 'URF', oneforall: 'ONEFORALL', ultbook: 'ULTBOOK' }
   return game.gameMode === byMode[mode]
 }
@@ -249,4 +257,4 @@ function computeDuoStats(store, options = {}) {
   }
 }
 
-module.exports = { computeDuoStats, modeMatches, MODE_LABELS, ARAM_GAME_MODES }
+module.exports = { computeDuoStats, modeMatches, primaryModeOf, PRIMARY_MODES, MODE_LABELS, ARAM_GAME_MODES }

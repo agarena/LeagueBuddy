@@ -4,7 +4,7 @@
 // 供战绩面板切换数据源使用，不再依赖每次重新请求 SGP）。
 
 const { aggregateTimeGrid, recommendTimeSlot } = require('./time-buckets')
-const { modeMatches } = require('./duo')
+const { modeMatches, primaryModeOf, PRIMARY_MODES } = require('./duo')
 const { RANKED_QUEUES } = require('./normalize')
 
 const GAME_MODE_LABELS = {
@@ -61,6 +61,22 @@ function computeStatsFromStore(store, options = {}) {
   const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
   const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
   const minimumSample = Number.isInteger(options.minimumSample) && options.minimumSample > 0 ? options.minimumSample : 5
+
+  // 模式顺序：按最近 7 天（有效对局）各模式场次从多到少排序，并列时沿用默认顺序
+  const now = Number.isFinite(options.now) ? options.now : Date.now()
+  const recentCutoff = now - 7 * 24 * 60 * 60 * 1000
+  const modeCounts7d = Object.fromEntries(PRIMARY_MODES.map((modeKey) => [modeKey, 0]))
+  for (const game of all) {
+    if (game.creation < recentCutoff || game.kind !== 'matched') continue
+    const rows = store.participants[String(game.gameId)] || []
+    const self = rows.find((p) => p.puuid === selfPuuid)
+    if (!self || self.remake || self.abort) continue
+    const modeKey = primaryModeOf(game)
+    if (modeKey) modeCounts7d[modeKey] += 1
+  }
+  const modeOrder = [...PRIMARY_MODES].sort(
+    (a, b) => (modeCounts7d[b] - modeCounts7d[a]) || (PRIMARY_MODES.indexOf(a) - PRIMARY_MODES.indexOf(b))
+  )
 
   const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
   const base = []
@@ -174,6 +190,8 @@ function computeStatsFromStore(store, options = {}) {
     mode,
     queue,
     minimumSample,
+    modeOrder,
+    modeCounts7d,
     summary,
     modes: [...byMode.values()].sort((a, b) => b.games - a.games),
     champions,

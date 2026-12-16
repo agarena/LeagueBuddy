@@ -36,6 +36,7 @@ import {
   loadGameList,
   loadLocalStats,
   loadStatsWithRetry,
+  orderMatchModes,
   positionLabel,
   queueLabel,
   syncMatchStore,
@@ -55,6 +56,7 @@ function ResultBadge({ result }) {
 
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
   const [mode, setMode] = useState(MATCH_MODES[0][0])
+  const [modeOrder, setModeOrder] = useState(null)
   const [dayMode, setDayMode] = useState(HEATMAP_DAY_MODES[0][0])
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
@@ -74,6 +76,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
   const detailRequestRef = useRef(0)
+  const modeAutoPicked = useRef(false)
   const [version, setVersion] = useState(0)
   const client = api || window.lol
   const minimumSample = data?.minimumSample || 5
@@ -106,6 +109,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         if (requestId !== requestRef.current) return
         setData(statsResult)
         setGameList(listResult)
+        if (Array.isArray(statsResult?.modeOrder) && statsResult.modeOrder.length) setModeOrder(statsResult.modeOrder)
         setStatus('success')
       })
       .catch((err) => {
@@ -120,6 +124,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   useEffect(() => {
     if (connected) setSyncError('')
   }, [connected])
+
+  // 首次拿到近 7 天模式顺序后，默认选中最近一周玩得最多的模式（仅自动一次，不打断手动切换）
+  useEffect(() => {
+    if (modeAutoPicked.current || !Array.isArray(modeOrder) || !modeOrder.length) return
+    modeAutoPicked.current = true
+    const top = modeOrder[0]
+    if (top && top !== mode) setMode(top)
+  }, [modeOrder, mode])
 
   // 订阅同步进度广播
   useEffect(() => {
@@ -263,7 +275,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const pageGames = listGames.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const storedCount = summary.storedCount ?? 0
   const needsSync = status === 'success' && storedCount === 0
-  const modeIndex = Math.max(0, MATCH_MODES.findIndex(([value]) => value === mode))
+  const orderedModes = useMemo(() => orderMatchModes(modeOrder), [modeOrder])
+  const modeIndex = Math.max(0, orderedModes.findIndex(([value]) => value === mode))
   const dayModeIndex = Math.max(0, HEATMAP_DAY_MODES.findIndex(([value]) => value === dayMode))
 
   return (
@@ -280,14 +293,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
               aria-hidden="true"
               style={{ transform: `translateX(${modeIndex * 100}%)` }}
             />
-            {MATCH_MODES.map(([value, label]) => (
+            {orderedModes.map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 role="tab"
                 aria-selected={mode === value}
                 className={'mode-slider-btn' + (mode === value ? ' on' : '')}
-                onClick={() => { if (mode !== value) { setMode(value); setPage(1) } }}
+                onClick={() => { modeAutoPicked.current = true; if (mode !== value) { setMode(value); setPage(1) } }}
               >
                 {label}
               </button>
