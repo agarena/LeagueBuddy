@@ -276,6 +276,7 @@ function listGamesFromStore(store, options = {}) {
       perks: self.perks || null,
       augments: self.augments || [],
       result: self.result,
+      isSurrender: self.isSurrender === true,
       win: self.win === true,
       players: rows.map((p) => ({
         puuid: p.puuid,

@@ -43,43 +43,47 @@ export default function MatchListCard({
   onRetryDetail,
 }) {
   const result = row.result || (row.win ? 'win' : 'loss')
+  const resultLabel = result === 'loss' && row.isSurrender ? '投降' : (RESULT_LABELS[result] || '—')
   const spells = (row.spells || []).slice(0, 2)
   const primaryStyle = row.perks?.styles?.[0]
   const subStyle = row.perks?.styles?.[1]
-  const keystone = primaryStyle?.selections?.[0]
+  const primaryStyleId = Number(primaryStyle?.style) || 0
+  const subStyleId = Number(subStyle?.style) || 0
+  const keystone = Number(primaryStyle?.selections?.[0]) || 0
   const items = (row.items || []).slice(0, 7)
   const augments = (row.augments || []).filter(Boolean)
   const columns = rosterColumns(row)
   const minutes = Math.max(1, (Number(row.durationSec) || 0) / 60)
   const csPerMin = row.cs != null ? (Number(row.cs) / minutes).toFixed(1) : '—'
   const kda = Number.isFinite(Number(row.kda)) ? Number(row.kda).toFixed(2) : '—'
+  const kdaLabel = Number(row.deaths) === 0 ? '完美' : `KDA ${kda}`
 
   return (
     <div className="mh-item" data-result={result} role="listitem">
       <button className="mh-card" onClick={onToggle} aria-expanded={expanded}>
         <span className="mh-champ">
           <MatchIcon srcs={[assets?.champions?.[row.championId]?.icon, championIconUrl(row.championId)]} size={46} radius={8} title={getChampionName(assets, row.championId)} />
-          <span className="mh-result" data-result={result}>{RESULT_LABELS[result] || '—'}</span>
+          <span className="mh-result" data-result={result}>{resultLabel}</span>
         </span>
         <span className="mh-runes">
           {spells.map((spellId, index) => (
             <MatchIcon key={`spell-${index}`} srcs={[assets?.spells?.[spellId]?.icon]} size={18} radius={4} title={assets?.spells?.[spellId]?.name || ''} />
           ))}
-          {primaryStyle ? (
-            <MatchIcon srcs={[assets?.perkStyles?.[primaryStyle.style]?.icon]} size={18} radius={4} title={assets?.perkStyles?.[primaryStyle.style]?.name || ''} />
+          {primaryStyleId > 0 ? (
+            <MatchIcon srcs={[assets?.perkStyles?.[primaryStyleId]?.icon]} size={18} radius={4} title={assets?.perkStyles?.[primaryStyleId]?.name || ''} />
           ) : null}
-          {keystone ? (
+          {keystone > 0 ? (
             <MatchIcon srcs={[assets?.perks?.[keystone]?.icon]} size={18} radius={4} title={assets?.perks?.[keystone]?.name || ''} />
           ) : null}
-          {subStyle ? (
-            <MatchIcon srcs={[assets?.perkStyles?.[subStyle.style]?.icon]} size={18} radius={4} title={assets?.perkStyles?.[subStyle.style]?.name || ''} />
+          {subStyleId > 0 ? (
+            <MatchIcon srcs={[assets?.perkStyles?.[subStyleId]?.icon]} size={18} radius={4} title={assets?.perkStyles?.[subStyleId]?.name || ''} />
           ) : null}
         </span>
         <span className="mh-main">
           <span className="mh-stats-line">
             <span className="mh-kda">
               <b>{row.kills} / {row.deaths} / {row.assists}</b>
-              <small>KDA {kda}</small>
+              <small>{kdaLabel}</small>
             </span>
             <span className="mh-stat">
               <b>{formatDamage(row.damageDealt)}</b>

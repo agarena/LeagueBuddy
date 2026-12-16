@@ -192,7 +192,7 @@ test('match list card renders Akari-style summary rows', () => {
       gameId: 1, creation: Date.now() - 2 * 86400000, durationSec: 1745,
       queueId: 420, gameMode: 'CLASSIC', mapId: 11, isCherrySubteam: false, isRanked: true,
       championId: 164, kills: 3, deaths: 9, assists: 6, kda: 1, cs: 150, damageDealt: 15044,
-      items: [3006, 0, 3072], spells: [4, 14], perks: { styles: [] }, augments: [7001], result: 'loss', win: false,
+      items: [3006, 0, 3072], spells: [4, 14], perks: { styles: [] }, augments: [7001], result: 'loss', isSurrender: true, win: false,
       players: [
         { puuid: 'self', gameName: '123', tagLine: '87166', championId: 164, teamId: 100, isSelf: true },
         { puuid: 'mate', gameName: '队友甲', tagLine: '1', championId: 103, teamId: 100, isSelf: false },
@@ -204,7 +204,7 @@ test('match list card renders Akari-style summary rows', () => {
       augments: { 7001: { name: '伤害强化' } },
     }
     const html = renderToStaticMarkup(React.createElement(Card, { row, assets, selfPuuid: 'self', expanded: false, onToggle: () => {} }))
-    for (const text of ['青钢影', '失败', '3 / 9 / 6', '15.0k', '150', '伤害强化', '单双排', '召唤师峡谷', '123', '队友甲', '对手乙']) {
+    for (const text of ['青钢影', '投降', '3 / 9 / 6', '15.0k', '150', '伤害强化', '单双排', '召唤师峡谷', '123', '队友甲', '对手乙']) {
       assert.ok(html.includes(text), `missing ${text}`)
     }
     assert.ok(/天前/.test(html), '应显示相对时间')

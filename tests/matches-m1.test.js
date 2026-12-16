@@ -366,6 +366,7 @@ test('analysis：listGamesFromStore 列表行与排除计数', () => {
   assert.equal(row.side, 'blue')
   assert.equal(row.win, true)
   assert.equal(row.selfLp, null)
+  assert.equal(row.isSurrender, false)
   assert.equal(row.mapId, 11)
   assert.ok(Array.isArray(row.items) && Array.isArray(row.spells) && Array.isArray(row.augments))
   assert.ok(Array.isArray(row.players) && row.players.length === 1)
@@ -521,9 +522,13 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
       }
     }
     if (apiPath === '/lol-game-data/assets/v1/perks.json') return { status: 200, json: [{ id: 8005, name: '强攻', iconPath: '/lol-game-data/assets/v1/perk-images/x.png' }] }
-    if (apiPath === '/lol-game-data/assets/v1/perkstyles.json') return { status: 200, json: [{ id: 8000, name: '精密', iconPath: '/lol-game-data/assets/v1/perk-images/y.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/perkstyles.json') {
+      return { status: 200, json: { schemaVersion: 1, styles: [{ id: 8000, name: '精密', iconPath: '/lol-game-data/assets/v1/perk-images/y.png' }] } }
+    }
     if (apiPath === '/lol-game-data/assets/v1/summoner-spells.json') return { status: 200, json: [{ id: 4, name: '闪现', iconPath: '/lol-game-data/assets/v1/spell/Flash.png' }] }
-    if (apiPath === '/lol-game-data/assets/v1/cherry-augments.json') return { status: 200, json: [{ id: 7001, name: '海克斯', iconLarge: '/lol-game-data/assets/v1/augment/z.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/cherry-augments.json') {
+      return { status: 200, json: [{ id: 7001, nameTRA: '海克斯', augmentSmallIconPath: '/lol-game-data/assets/v1/augment/z.png' }] }
+    }
     return { status: 404, json: null }
   }
   try {
@@ -534,6 +539,7 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
     assert.equal(data.perkStyles[8000].icon, 'lcu://lol-game-data/assets/v1/perk-images/y.png')
     assert.equal(data.spells[4].name, '闪现')
     assert.equal(data.augments[7001].name, '海克斯')
+    assert.equal(data.augments[7001].icon, 'lcu://lol-game-data/assets/v1/augment/z.png')
     for (const p of [
       '/lol-game-data/assets/v1/champion-summary.json',
       '/lol-game-data/assets/v1/perks.json',

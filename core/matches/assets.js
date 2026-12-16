@@ -67,12 +67,14 @@ async function buildAssets(conn, request) {
   }
 
   const perkStyleMap = {}
-  if (Array.isArray(perkStyles)) {
-    for (const entry of perkStyles) {
-      const id = pickId(entry, ['id', 'styleId'])
-      if (id == null) continue
-      perkStyleMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath) }
-    }
+  // /perkstyles.json 实际返回 { schemaVersion, styles: [...] }，兼容直接数组形态
+  const styleList = Array.isArray(perkStyles)
+    ? perkStyles
+    : (perkStyles && Array.isArray(perkStyles.styles) ? perkStyles.styles : [])
+  for (const entry of styleList) {
+    const id = pickId(entry, ['id', 'styleId'])
+    if (id == null) continue
+    perkStyleMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath) }
   }
 
   const spellMap = {}
@@ -91,7 +93,10 @@ async function buildAssets(conn, request) {
       for (const entry of list) {
         const id = pickId(entry, ['id', 'augmentId'])
         if (id == null) continue
-        augmentMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath || entry.icon || entry.iconLarge || entry.iconSmall) }
+        augmentMap[id] = {
+          name: entry.name ? String(entry.name) : (entry.nameTRA ? String(entry.nameTRA) : ''),
+          icon: toIconUrl(entry.iconPath || entry.icon || entry.augmentSmallIconPath || entry.iconLarge || entry.iconSmall)
+        }
       }
     }
   }

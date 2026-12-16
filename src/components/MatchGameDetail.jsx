@@ -62,7 +62,9 @@ function PlayerRow({ player, assets, isSelf }) {
   const perkStyles = player.perks?.styles || []
   const primaryStyle = perkStyles[0]
   const subStyle = perkStyles[1]
-  const keystone = primaryStyle?.selections?.[0]
+  const primaryStyleId = Number(primaryStyle?.style) || 0
+  const subStyleId = Number(subStyle?.style) || 0
+  const keystone = Number(primaryStyle?.selections?.[0]) || 0
   const augments = (player.augments || []).filter(Boolean)
   const multikill = Object.entries(MULTIKILL_LABELS).find(([key]) => (player[key] || 0) > 0)
   const spells = (player.spells || []).slice(0, 2)
@@ -93,13 +95,13 @@ function PlayerRow({ player, assets, isSelf }) {
         ))}
       </div>
       <div className="mg-player-runes">
-        {primaryStyle ? (
+        {primaryStyleId > 0 ? (
           <>
-            <MatchIcon srcs={[assets?.perkStyles?.[primaryStyle.style]?.icon]} size={20} radius={4} title={assets?.perkStyles?.[primaryStyle.style]?.name} />
-            {keystone ? <MatchIcon srcs={[assets?.perks?.[keystone]?.icon]} size={20} radius={4} title={assets?.perks?.[keystone]?.name} className="mg-keystone" /> : null}
+            <MatchIcon srcs={[assets?.perkStyles?.[primaryStyleId]?.icon]} size={20} radius={4} title={assets?.perkStyles?.[primaryStyleId]?.name} />
+            {keystone > 0 ? <MatchIcon srcs={[assets?.perks?.[keystone]?.icon]} size={20} radius={4} title={assets?.perks?.[keystone]?.name} className="mg-keystone" /> : null}
           </>
         ) : null}
-        {subStyle ? <MatchIcon srcs={[assets?.perkStyles?.[subStyle.style]?.icon]} size={20} radius={4} title={assets?.perkStyles?.[subStyle.style]?.name} /> : null}
+        {subStyleId > 0 ? <MatchIcon srcs={[assets?.perkStyles?.[subStyleId]?.icon]} size={20} radius={4} title={assets?.perkStyles?.[subStyleId]?.name} /> : null}
       </div>
       <div className="mg-player-items">
         {(player.items || []).slice(0, 7).map((itemId, index) => (
@@ -178,7 +180,7 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, error, load
         </span>
         <span>时长 {formatGameClock(game.durationSec)}</span>
         {game.side ? <span className="mg-side" data-side={game.side}>{game.side === 'blue' ? '蓝方' : '红方'}</span> : null}
-        {self?.result ? <span className="mg-badge" data-result={self.result}>{self.result === 'win' ? '胜利' : self.result === 'remake' ? '重开' : self.result === 'abort' ? '中断' : '失败'}</span> : null}
+        {self?.result ? <span className="mg-badge" data-result={self.result}>{self.result === 'win' ? '胜利' : self.result === 'remake' ? '重开' : self.result === 'abort' ? '中断' : self.isSurrender ? '投降' : '失败'}</span> : null}
       </div>
       {teams.map((team) => (
         <div className="mg-team" key={team.key} data-side={team.side}>
