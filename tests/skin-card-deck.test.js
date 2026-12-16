@@ -152,6 +152,20 @@ test('皮肤卡样式保持 3:4 且覆盖旧 min-height，可见标签字号不�
   assert.equal(sizes.some((size) => size < 11), false)
 })
 
+test('皮肤卡恢复稀有度彩色边框、旧版卡片尺寸与更清晰的字号层级', () => {
+  const skins = fs.readFileSync(path.join(ROOT, 'src/styles/deck/skins.css'), 'utf8')
+  const components = fs.readFileSync(path.join(ROOT, 'src/styles/deck/components.css'), 'utf8')
+  assert.match(skins, /border:\s*2px solid var\(--rarity/)
+  assert.match(skins, /grid-template-columns:\s*repeat\(auto-fill, minmax\(214px, 1fr\)\)/)
+  assert.equal(/minmax\(176px, 1fr\)/.test(skins), false, '皮肤网格不再缩到 176px')
+  assert.match(skins, /\.cd-skin-name\s*\{[\s\S]*font-size:\s*15px/)
+  assert.match(skins, /\.cd-skin-price \.price-now\s*\{[^}]*font-size:\s*17px/)
+  assert.match(skins, /\.skin-card-name[\s\S]*font-weight:\s*800/)
+  assert.match(components, /\.cd-page-title\s*\{[^}]*font-size:\s*27px/)
+  const pages = fs.readFileSync(path.join(ROOT, 'src/styles/deck/pages.css'), 'utf8')
+  assert.match(pages, /\.plan-skin-grid\s*\{[^}]*minmax\(214px, 1fr\)/)
+})
+
 test('皮肤页保留全部视图、筛选、再显示 240 与神话商店，并新增统计条和筛选控制台', () => {
   const store = fs.readFileSync(path.join(ROOT, 'src/pages/StorePage.jsx'), 'utf8')
   const filter = fs.readFileSync(path.join(ROOT, 'src/components/FilterPanel.jsx'), 'utf8')

@@ -44,6 +44,12 @@ test('Command Deck shell keeps drag region and all currencies', () => {
   assert.match(shellCss, /-webkit-app-region:\s*no-drag/)
 })
 
+test('Command Deck toast overrides fixed top so it stays a compact bottom toast', () => {
+  const base = fs.readFileSync(path.join(ROOT, 'src/styles/deck/base.css'), 'utf8')
+  assert.match(base, /\.toast\s*\{[\s\S]*?top:\s*auto;[\s\S]*?bottom:\s*28px;/)
+  assert.match(base, /max-width:\s*min\(560px, 90vw\)/)
+})
+
 test('Command Deck tokens define required signal colors and reduced motion fallback', () => {
   const tokens = fs.readFileSync(path.join(ROOT, 'src/styles/deck/tokens.css'), 'utf8')
   assert.match(tokens, /--cd-teal:\s*#4fe3c1/i)
