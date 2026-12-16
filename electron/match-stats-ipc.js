@@ -37,6 +37,20 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
     outPath: options?.outPath || undefined,
     pickPath: pickSavePath,
   }))
+  handle('elo:analyze', (options) => core.eloAnalysis({
+    scope: options?.scope,
+  }))
+  handle('elo:predict', (options) => core.eloPredictNext({
+    scope: options?.scope,
+  }))
+  handle('elo:ledger', () => core.eloLedgerView())
+  handle('elo:void', (options) => core.eloVoidPrediction({
+    scope: options?.scope,
+  }))
+  handle('elo:lineup', (options) => core.eloLineup({
+    gameId: options?.gameId,
+    force: !!options?.force,
+  }))
   handle('matches:report:export', async (options) => {
     const data = await core.matchesReportData({ puuid: options?.puuid || undefined })
     let outPath = options?.outPath || undefined

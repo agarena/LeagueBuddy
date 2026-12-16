@@ -24,6 +24,9 @@ const matchDuo = require('./matches/duo')
 const matchExport = require('./matches/export')
 const matchAssets = require('./matches/assets')
 const matchReport = require('./matches/report')
+const eloAnalysis = require('./matches/elo-analysis')
+const eloLedger = require('./matches/elo-ledger')
+const eloLineupMod = require('./matches/elo-lineup')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
@@ -34,6 +37,10 @@ function matchesConfigure({ dataDir, assetsCacheDir } = {}) {
   if (dataDir) matchStore.configure({ dataDir })
   if (dataDir) matchSync.configureStore({ dataDir })
   if (assetsCacheDir) matchAssets.configure({ cacheDir: assetsCacheDir })
+  if (dataDir) {
+    eloLedger.configure({ dataDir })
+    eloLineupMod.configure({ dataDir })
+  }
 }
 
 async function requireConn() {
@@ -298,6 +305,97 @@ async function matchesReportData(options = {}) {
   return matchReport.buildReportData(store, options)
 }
 
+// ===== Elo 实验室：数学建模分析 / 预测账本 / 双方近期战绩 =====
+
+function eloNow(options) {
+  return Number.isFinite(options && options.now) ? options.now : Date.now()
+}
+
+async function eloAnalysisWithLedger(options = {}) {
+  const { store } = resolveMatchStore(options)
+  const now = eloNow(options)
+  const analysis = eloAnalysis.analyzeElo(store, { scope: options.scope, now })
+  let ledgerState = null
+  if (store.puuid) {
+    const { ledger } = eloLedger.loadLedger({ puuid: store.puuid, dataDir: options.dataDir })
+    const settled = eloLedger.settleLedger(ledger, store, { now, selfPuuid: store.puuid })
+    if (settled.settled > 0) eloLedger.saveLedger(ledger, { puuid: store.puuid, dataDir: options.dataDir })
+    ledgerState = eloLedger.ledgerView(ledger)
+  } else {
+    ledgerState = eloLedger.ledgerView(eloLedger.createEmptyLedger({}))
+  }
+  return { analysis, ledger: ledgerState }
+}
+
+async function eloPredictNext(options = {}) {
+  const { store } = resolveMatchStore(options)
+  if (!store.puuid) throw Object.assign(new Error('缺少本地战绩档案'), { code: 'NO_SELF' })
+  const now = eloNow(options)
+  const { ledger } = eloLedger.loadLedger({ puuid: store.puuid, dataDir: options.dataDir })
+  eloLedger.settleLedger(ledger, store, { now, selfPuuid: store.puuid })
+  const analysis = eloAnalysis.analyzeElo(store, { scope: options.scope, now })
+  if (!analysis.meta.sufficient || !analysis.nextGame) {
+    throw Object.assign(
+      new Error(`有效对局不足 ${analysis.meta.minModelGames} 局，暂时无法生成预测`),
+      { code: 'INSUFFICIENT_DATA' }
+    )
+  }
+  const entry = eloLedger.createPrediction(ledger, {
+    scope: analysis.meta.scope,
+    now,
+    probability: analysis.nextGame.probability,
+    low: analysis.nextGame.low,
+    high: analysis.nextGame.high,
+    confidence: analysis.nextGame.confidence,
+    modelVersion: analysis.meta.modelVersion,
+    factors: analysis.nextGame.factors,
+    predictedAtGameCount: analysis.meta.validGames
+  })
+  eloLedger.saveLedger(ledger, { puuid: store.puuid, dataDir: options.dataDir })
+  return { analysis, ledger: eloLedger.ledgerView(ledger), createdId: entry.id }
+}
+
+async function eloLedgerView(options = {}) {
+  const { store } = resolveMatchStore(options)
+  if (!store.puuid) return eloLedger.ledgerView(eloLedger.createEmptyLedger({}))
+  const now = eloNow(options)
+  const { ledger } = eloLedger.loadLedger({ puuid: store.puuid, dataDir: options.dataDir })
+  const settled = eloLedger.settleLedger(ledger, store, { now, selfPuuid: store.puuid })
+  if (settled.settled > 0) eloLedger.saveLedger(ledger, { puuid: store.puuid, dataDir: options.dataDir })
+  return eloLedger.ledgerView(ledger)
+}
+
+async function eloVoidPrediction(options = {}) {
+  const { store } = resolveMatchStore(options)
+  if (!store.puuid) return eloLedger.ledgerView(eloLedger.createEmptyLedger({}))
+  const now = eloNow(options)
+  const { ledger } = eloLedger.loadLedger({ puuid: store.puuid, dataDir: options.dataDir })
+  const count = eloLedger.voidPending(ledger, { scope: options.scope, now, reason: options.reason || 'manual' })
+  if (count > 0) eloLedger.saveLedger(ledger, { puuid: store.puuid, dataDir: options.dataDir })
+  return { ...eloLedger.ledgerView(ledger), voided: count }
+}
+
+async function eloLineup(options = {}) {
+  const { store } = resolveMatchStore(options)
+  if (!store.puuid) return { available: false, reason: 'NO_STORE' }
+  const now = eloNow(options)
+  let fetchPlayerMatches = null
+  let fetchUnavailableReason = null
+  try {
+    fetchPlayerMatches = await eloLineupMod.createSgpPlayerFetcher()
+  } catch (err) {
+    fetchUnavailableReason = (err && err.code) || 'NO_CLIENT'
+  }
+  return eloLineupMod.getLineupForm(store, {
+    gameId: options.gameId,
+    now,
+    dataDir: options.dataDir,
+    force: !!options.force,
+    ttlMs: options.ttlMs,
+    fetchUnavailableReason
+  }, { fetchPlayerMatches })
+}
+
 async function listPlans() {
   return plans.listPlans()
 }
@@ -366,6 +464,11 @@ module.exports = {
   matchesAssets,
   matchesReportData,
   matchesExport: matchExport.exportMatchJson,
+  eloAnalysis: eloAnalysisWithLedger,
+  eloPredictNext,
+  eloLedgerView,
+  eloVoidPrediction,
+  eloLineup,
   getActivities,
   activities,
   getPoroStatus,

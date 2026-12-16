@@ -3503,3 +3503,117 @@ body {
 .mc-expand:hover { background: rgba(255, 255, 255, 0.1); }
 .mc-arrow { transition: transform 0.15s; color: rgba(255, 255, 255, 0.6); transform: rotate(-90deg); }
 .mc-arrow.open { transform: rotate(90deg); }
+
+
+/* ===== Elo 实验室（独立页面首版） ===== */
+.elo-page { flex: 1; min-height: 0; overflow: auto; padding: 22px 26px 34px; color: var(--text); }
+.elo-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+.elo-hero h2 { margin: 0 0 6px; font-size: 21px; }
+.elo-hero p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; max-width: 760px; }
+.elo-scope-tabs { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+.elo-scope-btn { height: 30px; padding: 0 13px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.elo-scope-btn:hover { color: var(--text); }
+.elo-scope-btn.on { background: linear-gradient(140deg, var(--gold), #8a6d33); color: #1a1206; font-weight: 700; }
+.elo-summary-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px 14px; flex-wrap: wrap; padding: 9px 13px; margin-bottom: 13px; border: 1px solid var(--line); border-radius: 8px; background: rgba(23, 32, 46, 0.55); color: var(--muted); font-size: 12px; line-height: 1.6; }
+.elo-summary-bar b { color: var(--gold-2); font-weight: 600; }
+.elo-message { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; margin-bottom: 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; line-height: 1.6; }
+.elo-message.warn { border-color: rgba(200, 170, 110, 0.4); background: rgba(200, 170, 110, 0.08); color: var(--gold-2); }
+.elo-message.error { border-color: rgba(248, 81, 73, 0.4); background: rgba(248, 81, 73, 0.08); color: #ffb4ae; }
+.elo-grid.two { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.elo-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, rgba(23, 32, 46, 0.92), rgba(17, 26, 38, 0.92)); box-shadow: var(--shadow); margin-bottom: 14px; }
+.elo-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.elo-card-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--gold-2); }
+.elo-card-head span { color: var(--dim); font-size: 11px; line-height: 1.5; }
+.elo-next-top { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.elo-prob-wrap { display: grid; gap: 3px; align-content: start; }
+.elo-prob-label { color: var(--muted); font-size: 12px; }
+.elo-prob { font-size: 46px; line-height: 1.05; font-weight: 700; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+.elo-prob-range { color: var(--muted); font-size: 12px; }
+.elo-next-side { display: grid; gap: 6px; justify-items: end; align-content: start; max-width: 270px; }
+.elo-context { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: right; }
+.elo-context.subtle { color: var(--dim); font-size: 11px; }
+.elo-factors { display: grid; gap: 7px; margin: 14px 0 12px; }
+.elo-factor { display: grid; grid-template-columns: minmax(120px, 170px) 1fr 62px; align-items: center; gap: 10px; font-size: 12px; }
+.elo-factor-label { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elo-factor-track { height: 7px; border-radius: 99px; background: #0d141e; overflow: hidden; }
+.elo-factor-track i { display: block; height: 100%; border-radius: 99px; }
+.elo-factor-track i.pos { background: var(--green); }
+.elo-factor-track i.neg { background: var(--red); }
+.elo-factor b { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.elo-advice { margin: 10px 0 12px; padding: 10px 12px; border-left: 2px solid var(--gold); border-radius: 0 7px 7px 0; background: rgba(200, 170, 110, 0.08); color: var(--gold-2); font-size: 13px; line-height: 1.65; }
+.elo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.elo-pending-note { color: var(--dim); font-size: 11px; line-height: 1.5; }
+.elo-notice { margin-top: 8px; color: var(--gold-2); font-size: 12px; }
+.elo-metrics, .elo-lineup-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.elo-metric { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 14, 20, 0.45); }
+.elo-metric span { color: var(--muted); font-size: 11px; }
+.elo-metric b { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
+.elo-metric small { color: var(--dim); font-size: 11px; line-height: 1.45; }
+.elo-metric.good b { color: #7ee787; }
+.elo-verdict { padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; font-size: 12px; line-height: 1.65; }
+.elo-verdict.good { border: 1px solid rgba(63, 185, 80, 0.35); background: rgba(63, 185, 80, 0.08); color: #9be9a8; }
+.elo-verdict.plain { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); color: var(--muted); }
+.elo-table-wrap { overflow-x: auto; }
+.elo-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.elo-table th { padding: 7px 10px; text-align: left; color: var(--dim); font-weight: 500; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.elo-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); color: var(--text); white-space: nowrap; }
+.elo-table.compact th, .elo-table.compact td { padding: 6px 8px; }
+.elo-table tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+.elo-table tr.sig td { color: var(--gold-2); }
+.elo-table td small { color: var(--dim); font-size: 11px; }
+.elo-note { margin: 10px 0 0; color: var(--dim); font-size: 11px; line-height: 1.65; }
+.elo-inline-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.elo-muted { color: var(--dim); font-size: 12px; }
+.pos { color: #56d364; }
+.neg { color: #ff7b72; }
+.elo-badge { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: 11px; line-height: 1.65; color: var(--muted); white-space: nowrap; }
+.elo-badge.strong, .elo-badge.ok, .elo-badge.good { border-color: rgba(63, 185, 80, 0.4); background: rgba(63, 185, 80, 0.1); color: #7ee787; }
+.elo-badge.weak, .elo-badge.gold { border-color: rgba(200, 170, 110, 0.45); background: rgba(200, 170, 110, 0.1); color: var(--gold-2); }
+.elo-badge.insufficient, .elo-badge.warn { border-color: rgba(248, 81, 73, 0.4); background: rgba(248, 81, 73, 0.1); color: #ffb4ae; }
+.elo-rhythm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; }
+.elo-rhythm-split h4 { margin: 12px 0 8px; font-size: 12px; font-weight: 600; color: var(--gold-2); }
+.elo-hist { display: grid; gap: 5px; }
+.elo-hist-row { display: grid; grid-template-columns: 44px 1fr 30px 38px; align-items: center; gap: 8px; font-size: 12px; }
+.elo-hist-row span { color: var(--muted); }
+.elo-hist-track { height: 8px; border-radius: 99px; background: #0d141e; overflow: hidden; }
+.elo-hist-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4aa3df, var(--gold)); }
+.elo-hist-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.elo-hist-row small { color: var(--dim); text-align: right; }
+.elo-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.elo-slot { display: grid; gap: 2px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(10, 14, 20, 0.35); }
+.elo-slot span { color: var(--muted); font-size: 10px; line-height: 1.4; }
+.elo-slot b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.elo-slot small { color: var(--dim); font-size: 10px; }
+.elo-arrangement-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.elo-lineup-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.elo-lineup-toolbar p { margin: 0; max-width: 660px; line-height: 1.65; }
+.elo-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.elo-team { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: rgba(10, 14, 20, 0.35); }
+.elo-team.ally { border-top: 2px solid #4aa3df; }
+.elo-team.enemy { border-top: 2px solid var(--red); }
+.elo-team-head { display: grid; gap: 2px; padding: 10px 12px; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--line); }
+.elo-team-head b { font-size: 13px; color: var(--text); }
+.elo-team-head span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.elo-team-list { display: grid; gap: 6px; padding: 8px; }
+.elo-player { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 7px; background: rgba(23, 32, 46, 0.55); }
+.elo-player-main { min-width: 0; }
+.elo-player-name { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); }
+.elo-player-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.elo-player-sub { margin-top: 2px; color: var(--dim); font-size: 11px; white-space: nowrap; }
+.elo-player-form { display: grid; gap: 2px; text-align: right; flex: 0 0 auto; }
+.elo-player-form b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gold-2); }
+.elo-player-form span { color: var(--dim); font-size: 10px; white-space: nowrap; }
+.elo-player-form.muted b { color: var(--dim); }
+.elo-src { font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.08); }
+.elo-src.local, .elo-src.fetched { color: #7ee787; }
+.elo-src.cache { color: #79c0ff; }
+.elo-src.stale { color: var(--gold-2); }
+.elo-src.none { color: #ffb4ae; }
+.elo-table tr.ledger-pending td { color: var(--gold-2); }
+.elo-table tr.ledger-void td { color: var(--dim); }
+@media (max-width: 1080px) {
+  .elo-grid.two, .elo-rhythm-split, .elo-teams { grid-template-columns: minmax(0, 1fr); }
+  .elo-metrics, .elo-lineup-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .elo-next-side { justify-items: start; text-align: left; max-width: none; }
+  .elo-context { text-align: left; }
+}

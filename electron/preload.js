@@ -24,6 +24,11 @@ contextBridge.exposeInMainWorld('lol', {
   matchAssets: () => ipcRenderer.invoke('matches:assets'),
   matchExport: (opts) => ipcRenderer.invoke('matches:export', opts),
   matchReportExport: (opts) => ipcRenderer.invoke('matches:report:export', opts),
+  eloAnalysis: (opts) => ipcRenderer.invoke('elo:analyze', opts),
+  eloPredict: (opts) => ipcRenderer.invoke('elo:predict', opts),
+  eloLedger: (opts) => ipcRenderer.invoke('elo:ledger', opts),
+  eloVoid: (opts) => ipcRenderer.invoke('elo:void', opts),
+  eloLineup: (opts) => ipcRenderer.invoke('elo:lineup', opts),
   onMatchSyncProgress: (listener) => {
     const handler = (_event, progress) => listener(progress)
     ipcRenderer.on('matches:sync:progress', handler)

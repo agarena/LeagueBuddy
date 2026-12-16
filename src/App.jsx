@@ -7,6 +7,7 @@ import ActivityPage from './pages/ActivityPage.jsx'
 import PoroPage from './pages/PoroPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
+import EloLabPage from './pages/EloLabPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
@@ -40,6 +41,7 @@ export const TABS = [
   { key: 'skins', label: '皮肤' },
   { key: 'activities', label: '活动' },
   { key: 'stats', label: '战绩' },
+  { key: 'elo', label: 'Elo实验室' },
   { key: 'poro', label: '魄罗' },
   { key: 'plans', label: '方案' },
   { key: 'chat', label: '聊天' },
@@ -444,6 +446,9 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPage api={api} connected={connected} visible={tab === 'stats'} />
+        </div>
+        <div className="tab-pane" style={{ display: tab === 'elo' ? 'flex' : 'none' }}>
+          <EloLabPage api={api} visible={tab === 'elo'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
           <PoroPage visible={tab === 'poro'} notify={notify} />
