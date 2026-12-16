@@ -4,6 +4,7 @@ import BlueEssenceSkinCard from '../components/BlueEssenceSkinCard.jsx'
 import BlueEssenceFilterPanel from '../components/BlueEssenceFilterPanel.jsx'
 import ChromaHoverZoom from '../components/ChromaHoverZoom.jsx'
 import LoadingState from '../components/LoadingState.jsx'
+import NotConnected from '../components/NotConnected.jsx'
 import { IconSearch } from '../components/Icon.jsx'
 import { ROLE_ORDER } from '../lib.js'
 import { buildChampInfoMap, buildChromaMap } from '../lib/skinCardData.js'
@@ -108,7 +109,7 @@ function CartList({ items, total, onRemove }) {
   )
 }
 
-export default function BlueEssencePage({ visible = true, api, collection, usage, stats, onPurchased }) {
+export default function BlueEssencePage({ visible = true, api, collection, usage, stats, onPurchased, connected = true, status, onRefresh }) {
   const client = api || window.lol
   const [items, setItems] = useState([])
   const [balance, setBalance] = useState(0)
@@ -324,6 +325,10 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
 
   async function stopPurchase() {
     await client?.bePurchaseStop?.()
+  }
+
+  if (!connected) {
+    return <NotConnected status={status} onRefresh={onRefresh} hint="连接客户端后，这里会列出蓝色精粹商城可购买的皮肤、炫彩与道具" />
   }
 
   return (

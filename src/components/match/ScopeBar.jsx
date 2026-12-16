@@ -136,9 +136,9 @@ export default function ScopeBar({
         <div className={'rd-sync-banner' + (syncError ? ' is-error' : '')} role={syncError ? 'alert' : 'status'}>
           <div className="rd-sync-line">
             <b>{syncError ? '同步失败' : syncBusy ? '正在同步四模式窗口' : '同步完成'}</b>
-            <span>{syncError || describeSyncStage(syncBusy ? syncProgress : { stage: 'done' })}</span>
+            <span>{syncError || (syncBusy ? describeSyncStage(syncProgress) : '四模式窗口已重新采样')}</span>
           </div>
-          {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone)}</div> : null}
+          {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone).replace(/^同步完成：/, '')}</div> : null}
           {syncBusy ? <div className="rd-sync-bar"><i /></div> : null}
         </div>
       ) : null}

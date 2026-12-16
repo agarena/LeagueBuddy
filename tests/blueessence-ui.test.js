@@ -314,6 +314,7 @@ test('blue essence page renders skin, chroma and other sections', () => {
     if (request === '../components/BlueEssenceSkinCard.jsx') return { __esModule: true, default: ({ card }) => React.createElement('div', null, card.name) }
     if (request === '../components/BlueEssenceFilterPanel.jsx') return { __esModule: true, default: () => React.createElement('aside', { className: 'filter-panel' }, '筛选') }
     if (request === '../components/LoadingState.jsx') return { __esModule: true, default: () => null }
+    if (request === '../components/NotConnected.jsx') return { __esModule: true, default: () => null }
     if (request === '../components/ChromaHoverZoom.jsx') return { __esModule: true, default: () => null }
     if (request === '../components/Icon.jsx') return { IconSearch: () => null }
     if (request === '../lib.js') return { ROLE_ORDER: [] }

@@ -16,6 +16,17 @@ test('总览页使用 Command Deck KPI 与收藏缺口结构，并保留全部�
   assert.match(source, /ChampIconRow/)
   assert.match(source, /FavCard/)
   assert.match(source, /handleImage/)
+  assert.match(source, /setParsing\(true\)\s*\n\s*setImgNote\(''\)/)
+})
+
+test('战绩同步完成横幅不重复提示，队友自动同步避开模式切换竞态', () => {
+  const scope = read('src/components/match/ScopeBar.jsx')
+  assert.match(scope, /四模式窗口已重新采样/)
+  assert.equal(/describeSyncStage\(syncBusy \? syncProgress : \{ stage: 'done' \}\)/.test(scope), false)
+  const page = read('src/pages/MatchStatsPage.jsx')
+  assert.match(page, /if \(!visible \|\| switching \|\| status !== 'success' \|\| !teammatesDoc/)
+  assert.match(page, /teammatesDoc\.mode !== mode/)
+  assert.match(page, /\[visible, switching, status, mode, version, teammatesDoc, client, runTeammateSync, soloState\.busy\]/)
 })
 
 test('活动页保留刷新与点击跳转并新增免费/低价筛选状态', () => {

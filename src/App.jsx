@@ -495,7 +495,7 @@ export default function App() {
           <ChatPage visible={tab === 'chat'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
-          <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} />
+          <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />
         </div>
       </main>
 

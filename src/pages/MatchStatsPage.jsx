@@ -238,14 +238,16 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   }, [client])
 
   useEffect(() => {
-    if (!visible || status !== 'success' || !teammatesDoc || !client || typeof client.matchTeammatesSync !== 'function') return
+    if (!visible || switching || status !== 'success' || !teammatesDoc || !client || typeof client.matchTeammatesSync !== 'function') return
+    if (teammatesDoc.mode && teammatesDoc.mode !== mode) return
+    if (soloBusyRef.current) return
     const key = `${mode}:${version}`
-    if (soloAutoRef.current.has(key) || soloBusyRef.current) return
+    if (soloAutoRef.current.has(key)) return
     const pending = (teammatesDoc.teammates || []).some((row) => row.sampleState === 'pending')
     if (!pending) return
     soloAutoRef.current.add(key)
     runTeammateSync(false)
-  }, [visible, status, mode, version, teammatesDoc, client, runTeammateSync])
+  }, [visible, switching, status, mode, version, teammatesDoc, client, runTeammateSync, soloState.busy])
 
   const selectMode = useCallback((next) => {
     if (next === modeRef.current) return

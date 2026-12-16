@@ -250,6 +250,7 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
     const raw = typeof overrideText === 'string' ? overrideText : text || ''
     if (!raw.trim()) return
     setParsing(true)
+    setImgNote('')
     try {
 
       if (/咕咕[\s\S]{2,400}嘎嘎/.test(raw)) {
