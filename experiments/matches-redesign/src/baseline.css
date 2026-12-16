@@ -33,3 +33,15 @@
   margin-left: auto;
   color: var(--dim);
 }
+
+.baseline-link {
+  color: #4fe3c1;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(79, 227, 193, 0.4);
+  padding-bottom: 1px;
+}
+
+.baseline-link:hover {
+  color: #d7fff8;
+  border-bottom-color: #4fe3c1;
+}

@@ -13,6 +13,7 @@ function BaselineReplay() {
         <span className="baseline-pill">现状回放</span>
         <span>静态快照 · 本机 1000 场对局</span>
         <span className="baseline-hint">仅实验目录 · 不改主项目代码</span>
+        <a className="baseline-link" href="./redesign.html">阶段 3 风格方案 · 战绩指挥台 →</a>
       </div>
       <MatchStatsPage api={staticApi} visible />
     </div>

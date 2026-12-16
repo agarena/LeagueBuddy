@@ -29,6 +29,19 @@ export default defineConfig({
     port: 5280,
     strictPort: true,
     fs: { allow: [projectRoot] },
+    watch: {
+      ignored: ['**/.tmp/**', '**/screenshots/**', '**/public/**', '**/dist/**'],
+    },
   },
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1500 },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: {
+      input: {
+        baseline: path.join(experimentRoot, 'index.html'),
+        redesign: path.join(experimentRoot, 'redesign.html'),
+      },
+    },
+  },
 })

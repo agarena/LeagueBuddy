@@ -31,6 +31,8 @@ const staticOnly = (action) => ({
   error: `现状回放使用静态快照，不执行${action}`,
 })
 
+export const loadSnapshotJson = (name) => loadJson(name)
+
 export const staticApi = {
   matchAssets: () => responseOf('assets.json'),
   matchLocal: ({ mode = 'normal' } = {}) => responseOf(`stats-${mode}.json`),
