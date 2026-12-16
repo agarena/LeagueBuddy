@@ -47,7 +47,8 @@ export default function BlueEssenceFilterPanel({ items = [], categories = [], pr
   }, [champions, champQuery])
 
   return (
-    <aside className="filter-panel">
+    <aside className="filter-panel cd-filter-panel">
+      <div className="fp-console-head"><b>BE</b> 购买筛选 <span className="rd-meta-mono">FILTER CONSOLE</span></div>
       <div className="fp-scroll">
         <div className="fp-top">
           <input className="input fp-search" placeholder="搜索皮肤 / 炫彩 / 英雄" value={filters.search} onChange={(event) => set({ search: event.target.value })} />

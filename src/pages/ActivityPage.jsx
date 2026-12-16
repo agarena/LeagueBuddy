@@ -14,6 +14,7 @@ export default function ActivityPage() {
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
   const [err, setErr] = useState(null)
+  const [filter, setFilter] = useState('all')
 
   function load(force) {
     if (!window.lol || !window.lol.activities) {
@@ -43,6 +44,7 @@ export default function ActivityPage() {
   }, [])
 
   const items = (data && data.items) || []
+  const shownItems = filter === 'all' ? items : items.filter((item) => item.category === filter)
   const updated = data && data.fetchedAt ? new Date(data.fetchedAt) : null
 
   return (
@@ -67,13 +69,16 @@ export default function ActivityPage() {
       </header>
 
       <div className="act-summary">
-        <span className="act-sum-item free">
-          <b>{data ? data.freeCount : '-'}</b> 个免费
-        </span>
-        <span className="act-sum-item low">
-          <b>{data ? data.lowCount : '-'}</b> 个低价抽奖
-        </span>
+        <span className="act-sum-item free"><b>{data ? data.freeCount : '-'}</b> 个免费</span>
+        <span className="act-sum-item low"><b>{data ? data.lowCount : '-'}</b> 个低价抽奖</span>
         <span className="act-sum-tip">活动规则与奖励以官方页面为准</span>
+        <div className="act-filters" role="tablist" aria-label="活动类型筛选">
+          {[['all', '全部', items.length], ['free', '免费', data ? data.freeCount : 0], ['low', '低价抽奖', data ? data.lowCount : 0]].map(([key, label, count]) => (
+            <button key={key} type="button" role="tab" aria-selected={filter === key} className={'act-filter-btn' + (filter === key ? ' is-active' : '')} onClick={() => setFilter(key)}>
+              {label} <b>{count}</b>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="act-scroll">
@@ -88,12 +93,12 @@ export default function ActivityPage() {
 
         {!err && loading && !data ? <div className="act-state">正在读取官方活动列表…</div> : null}
 
-        {!err && data && !items.length ? (
-          <div className="act-state">当前没有进行中的免费或低价皮肤活动</div>
+        {!err && data && !shownItems.length ? (
+          <div className="act-state">{items.length ? '当前筛选下没有活动' : '当前没有进行中的免费或低价皮肤活动'}</div>
         ) : null}
 
         <div className="act-grid">
-          {items.map((a) => (
+          {shownItems.map((a) => (
             <article key={a.id} className={'act-card ' + a.category}>
               <div
                 className="act-media"

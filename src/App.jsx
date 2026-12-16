@@ -31,7 +31,13 @@ import {
 const MOCK = typeof location !== 'undefined' && /[?&]mock=1/.test(location.search)
 const INIT_TAB = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab')) || 'overview'
 
-if (MOCK && typeof window !== 'undefined') window.lol = mockApi
+if (MOCK) {
+  try {
+    window.lol = mockApi
+  } catch {
+    // Electron preload 暴露的 window.lol 为只读；开发期用 LEAGUEBUDDY_NO_PRELOAD=1 启动 mock 检查
+  }
+}
 const api = MOCK ? mockApi : (typeof window !== 'undefined' ? window.lol : undefined)
 
 const RELEASES_URL = 'https://github.com/agarena/lol-skin-planner/releases/latest'

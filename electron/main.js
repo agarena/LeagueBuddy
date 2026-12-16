@@ -43,7 +43,7 @@ function createWindow() {
     autoHideMenuBar: true,
     title: 'LeagueBuddy',
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: !app.isPackaged && process.env.LEAGUEBUDDY_NO_PRELOAD === '1' ? undefined : path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,

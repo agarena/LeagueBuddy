@@ -9,10 +9,15 @@ import {
   formatDateTime,
   formatInterval,
   formatPercent,
-  formatPp,
+  formatPp as formatPpRaw,
   formatSigned,
   summarizeEntries,
 } from '../lib/elo.js'
+
+function formatPp(value) {
+  const text = formatPpRaw(value)
+  return text === '—' ? text : `${text.replace(/pp$/, '')} 个百分点`
+}
 
 const BASELINE_LABELS = {
   coin: '硬币 50%',
@@ -353,7 +358,7 @@ export default function EloLabPage({ api, visible = true }) {
                     模型平均权重（贝叶斯逐局更新）：硬币 {formatPercent(analysis.backtest.weights?.coin, 0)} · 历史基准率 {formatPercent(analysis.backtest.weights?.baseRate, 0)} · 近 10 场收缩 {formatPercent(analysis.backtest.weights?.recent10, 0)} · 贝叶斯个人 {formatPercent(analysis.backtest.weights?.bayes, 0)}；经验贝叶斯先验精度 α = {analysis.backtest.weights?.priorAlpha}。
                   </p>
                   <p className="elo-inline-note">
-                    高信心局（预测偏离 50% ≥ {Math.round((analysis.backtest.highConfidence?.margin ?? 0.05) * 100)}pp）：
+                    高信心局（预测偏离 50% ≥ {Math.round((analysis.backtest.highConfidence?.margin ?? 0.05) * 100)} 个百分点）：
                     {analysis.backtest.highConfidence && analysis.backtest.highConfidence.n > 0 ? (
                       <>
                         {' '}{analysis.backtest.highConfidence.n} 场，命中 {analysis.backtest.highConfidence.hits} 场（{formatPercent(analysis.backtest.highConfidence.hitRate)}，95% CI {formatPercent(analysis.backtest.highConfidence.ci?.[0])} ~ {formatPercent(analysis.backtest.highConfidence.ci?.[1])}），覆盖率 {formatPercent(analysis.backtest.highConfidence.coverage)}。
@@ -407,14 +412,14 @@ export default function EloLabPage({ api, visible = true }) {
           </div>
 
           {analysis.factors && analysis.factors.length ? (
-            <Section title="贝叶斯规律因子榜" meta="高斯先验 + 拉普拉斯后验 · 每 +1 个标准差的胜率影响（pp）">
+            <Section title="贝叶斯规律因子榜" meta="高斯先验 + 拉普拉斯后验 · 每 +1 个标准差的胜率影响（个百分点）">
               <div className="elo-table-wrap">
                 <table className="elo-table">
                   <thead>
                     <tr>
                       <th>因子</th>
                       <th>每 +1 标准差 Δ胜率</th>
-                      <th>95% CI（pp）</th>
+                      <th>95% CI（个百分点）</th>
                       <th>标准化系数</th>
                       <th>是否显著</th>
                     </tr>

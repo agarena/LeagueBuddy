@@ -1,0 +1,76 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+
+const ROOT = path.resolve(__dirname, '..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+test('总览页使用 Command Deck KPI 与收藏缺口结构，并保留全部原有流程', () => {
+  const source = read('src/pages/OverviewPage.jsx')
+  for (const text of ['皮肤收藏率', '英雄覆盖', '零皮肤英雄', '高阶缺口', '收藏缺口', '常玩英雄', 'AI 选皮肤顾问', 'ov-kpis', 'cd-panel', 'AnalysisModal', 'onAnalyze', 'window.lol.importPlan', 'window.lol.skinParse', 'onOpenSkins']) {
+    assert.ok(source.includes(text), `OverviewPage missing ${text}`)
+  }
+  assert.match(source, /ChampIconRow/)
+  assert.match(source, /FavCard/)
+  assert.match(source, /handleImage/)
+})
+
+test('活动页保留刷新与点击跳转并新增免费/低价筛选状态', () => {
+  const source = read('src/pages/ActivityPage.jsx')
+  for (const text of ['const [filter, setFilter]', 'shownItems', 'act-filters', 'openExternal', 'activities(!!force)', '重试']) {
+    assert.ok(source.includes(text), `ActivityPage missing ${text}`)
+  }
+  assert.match(source, /filter === 'all' \? items : items\.filter/)
+})
+
+test('魄罗页保留全部动作与配置流程，只通过统一 CSS 换肤', () => {
+  const source = read('src/pages/PoroPage.jsx')
+  for (const text of ["runAction('signin'", "runAction('claimTiers'", "runAction('chest'", "runAction('runAll'", 'previewRun', 'saveConfig', 'clearConfig', 'confirmRun', 'runLog']) {
+    assert.ok(source.includes(text), `PoroPage missing ${text}`)
+  }
+  const css = read('src/styles/deck/pages.css')
+  assert.match(css, /\.poro-page\s*\{/)
+  assert.match(css, /\.poro-card\s*\{/)
+})
+
+test('方案 / 聊天 / 蓝色精粹页面保留原业务入口并统一页面壳样式', () => {
+  const plan = read('src/pages/PlanPage.jsx')
+  const chat = read('src/pages/ChatPage.jsx')
+  const be = read('src/pages/BlueEssencePage.jsx')
+  const beChroma = read('src/components/BlueEssenceSkinCard.jsx')
+  for (const text of ['listPlans', 'savePlan', 'deletePlan', 'sharePlan', 'importPlan', 'setEditMode', 'selectable={!!selectable}', 'ScorePopover']) {
+    assert.ok(plan.includes(text), `PlanPage missing ${text}`)
+  }
+  for (const text of ['chatPresetsLoad', 'chatPresetsSave', 'chatSend', 'chatStop', 'VoicePanel']) {
+    assert.ok(chat.includes(text), `ChatPage missing ${text}`)
+  }
+  for (const text of ['beCatalog', 'bePurchasePreview', 'bePurchaseStart', 'bePurchaseStop', 'BlueEssenceSkinCard', 'be-chroma-drawer', 'store-page', 'cd-page-head']) {
+    assert.ok(be.includes(text) || beChroma.includes(text), `BlueEssence missing ${text}`)
+  }
+  const css = read('src/styles/deck/pages.css')
+  for (const selector of ['.plan-page', '.chat-page', '.chat-layout', '.be-cart-panel', '.be-bottom-cart']) {
+    assert.ok(css.includes(selector), `pages.css missing ${selector}`)
+  }
+})
+
+test('界面文案不出现 pp，统一使用“个百分点”', () => {
+  const elo = read('src/pages/EloLabPage.jsx')
+  assert.match(elo, /个百分点/)
+  assert.equal(/（pp）|\}pp|CI（pp）/.test(elo), false)
+  const matchUi = [
+    'src/pages/MatchStatsPage.jsx',
+    'src/components/match/ScopeBar.jsx',
+    'src/components/match/MetricsPanel.jsx',
+    'src/components/match/TrendPanel.jsx',
+    'src/components/match/TimePanel.jsx',
+    'src/components/match/ChampionPanel.jsx',
+    'src/components/match/TeammatesPanel.jsx',
+    'src/components/match/MatchLogPanel.jsx',
+    'src/lib/matchDeck.js',
+    'src/lib/deckFormat.js'
+  ].map(read).join('\n')
+  assert.equal(/\bpp\b/.test(matchUi.replace(/replace\(\/pp\$\/, ''\)/g, '')), false)
+})

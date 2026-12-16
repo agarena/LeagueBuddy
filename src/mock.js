@@ -546,6 +546,23 @@ export const mockApi = {
     return mockPoroConfig
   },
   checkUpdate: async () => ({ ok: true, data: { available: false, currentVersion: 'mock', checkedAt: Date.now() } }),
+  activities: async () => ({
+    ok: true,
+    data: {
+      fetchedAt: Date.now(),
+      freeCount: 2,
+      lowCount: 1,
+      items: [
+        { id: 'mock-act-1', name: '示例活动 · 周末免费皮肤体验', desc: 'mock 展示数据：免费活动卡片布局、截止日期与跳转按钮。', category: 'free', begin: '12-01', end: '12-31', daysLeft: 12, url: 'https://example.com' },
+        { id: 'mock-act-2', name: '示例活动 · 掌盟签到领皮肤', desc: 'mock 展示数据：每日签到累计领取奖励。', category: 'free', begin: '12-05', end: '01-05', daysLeft: 24, url: 'https://example.com' },
+        { id: 'mock-act-3', name: '示例活动 · 低价抽奖宝箱', desc: 'mock 展示数据：低价抽奖活动卡片。', category: 'low', begin: '12-10', end: '12-20', daysLeft: 1, url: 'https://example.com' }
+      ]
+    }
+  }),
+  chatPresetsLoad: async () => ({ ok: true, data: mockChatPresets }),
+  chatPresetsSave: async (presets) => { mockChatPresets = presets; return { ok: true, data: presets } },
+  chatSend: async (lines) => ({ ok: true, data: { sent: lines.length, results: lines.map((line, index) => ({ index, line, status: 'sent', ok: true })) } }),
+  chatStop: async () => ({ ok: true, data: true }),
 
   // ---------- M2 战绩（本地对局库） ----------
   matchStatsLoad: async () => ({ ok: true, data: mockLocalStats('normal', 1000) }),
@@ -627,6 +644,10 @@ export const mockApi = {
 const MOCK_SELF_PUUID = 'mock-self-puuid-0001'
 let mockSyncProgressHandler = null
 let mockTeammatesProgressHandler = null
+let mockChatPresets = [
+  { id: 'mock-preset-1', text: '稳住，我们能赢！', enabled: true },
+  { id: 'mock-preset-2', text: '集合打大龙', enabled: true }
+]
 
 let mockSeed = 20261215
 function mockRnd() {
@@ -899,7 +920,7 @@ const MOCK_MATCH_GAMES = (() => {
     { flex: true, tag: 'flex' }
   ]
   for (const spec of modeSpecs) {
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 18; i += 1) {
       const friend = MOCK_FRIENDS[i % MOCK_FRIENDS.length]
       const item = mockBuildGame(index, { ...spec, friend, forceWin: i % 3 !== 0 })
       games.push(item)
@@ -1119,7 +1140,7 @@ function mockTimeGrid(records) {
   const cells = []
   for (let weekday = 0; weekday < 7; weekday++) {
     for (let bucket = 0; bucket < 4; bucket++) {
-      cells.push({ weekday, bucket, weekdayLabel: MOCK_WEEKDAYS[weekday], timeLabel: MOCK_TIME_BUCKETS[bucket], games: 0, wins: 0, losses: 0, winRate: 0 })
+      cells.push({ weekday, bucket, timeBucket: bucket, weekdayLabel: MOCK_WEEKDAYS[weekday], timeLabel: MOCK_TIME_BUCKETS[bucket], games: 0, wins: 0, losses: 0, winRate: 0 })
     }
   }
   for (const record of records) {
@@ -1127,7 +1148,7 @@ function mockTimeGrid(records) {
     const weekday = (date.getDay() + 6) % 7
     const hour = date.getHours()
     const bucket = hour < 6 ? 0 : hour < 12 ? 1 : hour < 18 ? 2 : 3
-    const cell = cells.find((c) => c.weekday === weekday && c.bucket === bucket)
+    const cell = cells.find((c) => c.weekday === weekday && c.timeBucket === bucket)
     if (!cell) continue
     cell.games += 1
     if (record.win) cell.wins += 1

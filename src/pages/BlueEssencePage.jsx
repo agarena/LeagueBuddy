@@ -327,7 +327,21 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   }
 
   return (
-    <div className="store-layout">
+    <div className="store-page be-page">
+      <header className="cd-page-head store-page-head">
+        <div>
+          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> BLUE ESSENCE SHOP <em>//</em> MODULE BE</div>
+          <h1 className="cd-page-title">蓝色精粹购买</h1>
+          <p className="cd-page-sub">筛选蓝色精粹商城皮肤、炫彩与道具，勾选后统一核对并批量购买；页内所有商品卡片沿用 Command Deck 竖卡。</p>
+        </div>
+        <div className="store-stats" aria-label="蓝色精粹购买状态">
+          <span>余额 <b>{formatBlueEssence(balance)}</b></span>
+          <span>商品 <b>{totalCount}</b></span>
+          <span className="is-teal">已选 <b>{selection.count}</b></span>
+          <span className="is-amber">合计 <b>{formatBlueEssence(selection.total)}</b></span>
+        </div>
+      </header>
+      <div className="store-layout">
       <BlueEssenceFilterPanel items={items} categories={categories} priceOptions={prices} filters={filters} onChange={setFilters} champions={champions} />
 
       <div className="store-main">
@@ -529,6 +543,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
         ) : null}
 
         <ChromaHoverZoom />
+      </div>
       </div>
     </div>
   )

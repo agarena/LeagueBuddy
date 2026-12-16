@@ -226,8 +226,6 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
   }, [champs, usageMap, statsMap])
 
   const pct = s.skinTotal ? (s.skinOwned / s.skinTotal) * 100 : 0
-  const R = 44
-  const C = 2 * Math.PI * R
 
   const makeDefaultPlanName = async () => {
     const d = new Date()
@@ -365,96 +363,119 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
     return <NotConnected status={status} onRefresh={onRefresh} onElevate={onElevate} hint="连接客户端后，这里会显示你的收藏完成度、稀有度分布、常玩英雄和皮肤分析" />
   }
 
-  return (
-    <div className="ov-page">
-      {/* ── 上 62%：左总览 + 右常玩 ── */}
-      <div className="ov-top">
-        <section className="card ov-left">
-          <div className="ov-head">
-            {/* 圆环在左上 */}
-            <div className="ov-ring-wrap">
-              <svg className="ov-ring" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r={R} className="ov-ring-bg" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={R}
-                  className="ov-ring-fg"
-                  strokeDasharray={C}
-                  strokeDashoffset={C * (1 - Math.min(1, pct / 100))}
-                  transform="rotate(-90 50 50)"
-                />
-              </svg>
-              <div className="ov-ring-text">
-                <div className="ov-ring-num">{s.skinOwned}</div>
-                <div className="ov-ring-total">/ {s.skinTotal}</div>
-                <div className="ov-ring-pct">{pct.toFixed(1)}%</div>
-              </div>
-            </div>
+  const champPct = s.championTotal ? (s.championOwned / s.championTotal) * 100 : 0
 
-            {/* 稀有度徽章：一行多个 */}
-            <div className="ov-gems">
+  return (
+    <div className="ov-cd-page">
+      <header className="cd-page-head">
+        <div>
+          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> COLLECTION OVERVIEW <em>//</em> MODULE O1</div>
+          <h1 className="cd-page-title">收藏总览</h1>
+          <p className="cd-page-sub">一屏看清收藏完成度、缺口英雄与常玩英雄的皮肤覆盖；底部直接输入皮肤名或方案口令进入分级建议。</p>
+        </div>
+        <div className="cd-toolbar">
+          <button type="button" className="btn" onClick={onRefresh}>同步藏品</button>
+          <button type="button" className="btn primary" onClick={() => onOpenSkins && onOpenSkins(null)}>打开皮肤图鉴</button>
+        </div>
+      </header>
+
+      <div className="ov-kpis">
+        <div className="cd-kpi is-teal">
+          <div className="cd-kpi-label"><span>皮肤收藏率</span><span>{s.skinOwned ?? 0} / {s.skinTotal ?? 0}</span></div>
+          <div className="cd-kpi-value">{pct.toFixed(1)}<small>%</small></div>
+          <div className="cd-bar" style={{ marginTop: 8 }}><i style={{ width: `${Math.min(100, pct)}%` }} /></div>
+        </div>
+        <div className="cd-kpi">
+          <div className="cd-kpi-label"><span>英雄覆盖</span><span>{s.championOwned ?? 0} / {s.championTotal ?? 0}</span></div>
+          <div className="cd-kpi-value">{champPct.toFixed(1)}<small>%</small></div>
+          <div className="cd-kpi-hint">已拥有英雄占图鉴总数</div>
+        </div>
+        <div className="cd-kpi is-amber">
+          <div className="cd-kpi-label"><span>零皮肤英雄</span><span>ZERO SKIN</span></div>
+          <div className="cd-kpi-value">{zeroSkin.length}<small> 位</small></div>
+          <div className="cd-kpi-hint">已拥有英雄中尚无任何皮肤</div>
+        </div>
+        <div className="cd-kpi is-red">
+          <div className="cd-kpi-label"><span>高阶缺口</span><span>LEGEND+</span></div>
+          <div className="cd-kpi-value">{noLegend.length}<small> 位</small></div>
+          <div className="cd-kpi-hint">无传说及以上 · 其中 {noEpic.length} 位无史诗及以上</div>
+        </div>
+      </div>
+
+      <div className="ov-top">
+        <section className="cd-panel ov-left">
+          <header className="cd-panel-head">
+            <div className="cd-panel-id">
+              <span className="cd-panel-code">O2</span>
+              <h2 className="cd-panel-title">收藏缺口</h2>
+              <span className="cd-panel-en">COLLECTION GAPS</span>
+            </div>
+            <div className="cd-panel-meta">稀有度覆盖 · 缺口英雄</div>
+          </header>
+          <div className="cd-panel-body ov-left-body">
+            <div className="ov-rarity-bars">
               {gemStats.map((g) => (
-                <span
-                  key={g.key}
-                  className={'gem-chip g-' + g.key}
-                  title={`${g.label}：拥有 ${g.owned} / 共 ${g.total}`}
-                >
-                  {g.label}
-                  <b>{g.owned}</b>
-                  <em>/{g.total}</em>
-                </span>
+                <div className="ov-rarity-row" key={g.key}>
+                  <span className="ov-rarity-label">{g.label}</span>
+                  <div className="cd-bar"><i style={{ width: `${g.total ? (g.owned / g.total) * 100 : 0}%` }} /></div>
+                  <b>{g.owned}<small>/{g.total}</small></b>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="ov-sec">
-            <div className="ov-sec-head">
-              <span>零皮肤英雄</span>
-              <b>{zeroSkin.length}</b>
+            <div className="ov-sec">
+              <div className="ov-sec-head"><span>零皮肤英雄</span><b>{zeroSkin.length}</b></div>
+              <ChampIconRow list={zeroSkin} tierMap={tierMap} />
             </div>
-            <ChampIconRow list={zeroSkin} tierMap={tierMap} />
-          </div>
-
-          <div className="ov-sec">
-            <div className="ov-sec-head">
-              <span>无史诗及以上皮肤</span>
-              <b>{noEpic.length}</b>
+            <div className="ov-sec">
+              <div className="ov-sec-head"><span>无史诗及以上皮肤</span><b>{noEpic.length}</b></div>
+              <ChampIconRow list={noEpic} tierMap={tierMap} />
             </div>
-            <ChampIconRow list={noEpic} tierMap={tierMap} />
-          </div>
-
-          <div className="ov-sec">
-            <div className="ov-sec-head">
-              <span>无传说及以上皮肤</span>
-              <b>{noLegend.length}</b>
+            <div className="ov-sec">
+              <div className="ov-sec-head"><span>无传说及以上皮肤</span><b>{noLegend.length}</b></div>
+              <ChampIconRow list={noLegend} tierMap={tierMap} />
             </div>
-            <ChampIconRow list={noLegend} tierMap={tierMap} />
           </div>
         </section>
 
-        <section className="card ov-right">
-          <h3 className="ov-right-title">常玩英雄</h3>
-          <div className="fav-list">
-            {favs.map((f) => (
-              <FavCard
-                key={f.champ.id}
-                champ={f.champ}
-                tier={f.tier}
-                lv={f.lv}
-                ownedSkins={f.ownedSk}
-                missingSkins={f.missSk}
-                total={f.total}
-                priceMap={priceMap}
-              />
-            ))}
-            {!favs.length ? <div className="dim small">还没有英雄成就数据</div> : null}
+        <section className="cd-panel ov-right">
+          <header className="cd-panel-head">
+            <div className="cd-panel-id">
+              <span className="cd-panel-code">O3</span>
+              <h2 className="cd-panel-title">常玩英雄</h2>
+              <span className="cd-panel-en">MOST PLAYED</span>
+            </div>
+            <div className="cd-panel-meta">按综合熟练度排序 · 前 6 位</div>
+          </header>
+          <div className="cd-panel-body ov-right-body">
+            <div className="fav-list">
+              {favs.map((f) => (
+                <FavCard
+                  key={f.champ.id}
+                  champ={f.champ}
+                  tier={f.tier}
+                  lv={f.lv}
+                  ownedSkins={f.ownedSk}
+                  missingSkins={f.missSk}
+                  total={f.total}
+                  priceMap={priceMap}
+                />
+              ))}
+              {!favs.length ? <div className="dim small">还没有英雄成就数据</div> : null}
+            </div>
           </div>
         </section>
       </div>
 
-      {/* ── 下 38%：皮肤分析 ── */}
-      <section className="card ov-bottom">
+      <section className="cd-panel ov-bottom">
+        <header className="cd-panel-head">
+          <div className="cd-panel-id">
+            <span className="cd-panel-code">O4</span>
+            <h2 className="cd-panel-title">AI 选皮肤顾问</h2>
+            <span className="cd-panel-en">SKIN ADVISOR</span>
+          </div>
+          <div className="cd-panel-meta">输入皮肤名、粘贴方案口令，确认后生成分级建议</div>
+        </header>
+        <div className="cd-panel-body">
         <div className="ds-box">
           <textarea
             className="ds-textarea"
@@ -481,7 +502,7 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
             </button>
           </div>
         </div>
-
+        </div>
         {/* 弹窗承载确认与结果，这里不再内嵌 */}
       </section>
 
