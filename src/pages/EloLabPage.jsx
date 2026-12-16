@@ -321,13 +321,13 @@ export default function EloLabPage({ api, visible = true }) {
                   <div className="elo-metrics">
                     <Metric label="模型 Brier" value={analysis.backtest.model.brier} sub={`最优基线 ${BASELINE_LABELS[analysis.backtest.bestBaseline] || analysis.backtest.bestBaseline} ${analysis.backtest.baselines?.[analysis.backtest.bestBaseline]?.brier ?? '—'}`} />
                     <Metric
-                      label="Brier 优势（模型−基线）"
+                      label="Brier 优势（基线−模型，正=更好）"
                       value={formatSigned(analysis.backtest.deltaVsBest?.brier, 4)}
                       sub={`95% CI ${formatSigned(analysis.backtest.deltaVsBest?.brierCi95?.[0], 4)} ~ ${formatSigned(analysis.backtest.deltaVsBest?.brierCi95?.[1], 4)}`}
                       tone={analysis.backtest.hasSignal ? 'good' : 'plain'}
                     />
                     <Metric label="AUC" value={analysis.backtest.model.auc ?? '—'} sub={`命中率 ${formatPercent(analysis.backtest.model.accuracy)}`} />
-                    <Metric label="LogLoss 优势" value={formatSigned(analysis.backtest.deltaVsBest?.logLoss, 4)} sub={`95% CI ${formatSigned(analysis.backtest.deltaVsBest?.logLossCi95?.[0], 4)} ~ ${formatSigned(analysis.backtest.deltaVsBest?.logLossCi95?.[1], 4)}`} />
+                    <Metric label="LogLoss 优势（基线−模型）" value={formatSigned(analysis.backtest.deltaVsBest?.logLoss, 4)} sub={`95% CI ${formatSigned(analysis.backtest.deltaVsBest?.logLossCi95?.[0], 4)} ~ ${formatSigned(analysis.backtest.deltaVsBest?.logLossCi95?.[1], 4)}`} />
                   </div>
                   <div className={`elo-verdict ${analysis.backtest.hasSignal ? 'good' : 'plain'}`}>
                     {analysis.backtest.hasSignal
