@@ -6,6 +6,7 @@ import AnalysisModal from '../components/AnalysisModal.jsx'
 import NotConnected from '../components/NotConnected.jsx'
 import SkinMiniCard from '../components/SkinMiniCard.jsx'
 import { IconPlus, IconArrowUp, IconImage } from '../components/Icon.jsx'
+import { PageHead } from '../components/deck/index.js'
 
 const GEM = {
   kUltimate: { n: 9, label: '终极' },
@@ -365,20 +366,28 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
   }
 
   const champPct = s.championTotal ? (s.championOwned / s.championTotal) * 100 : 0
+  const sm = collection.summoner || {}
 
   return (
     <div className="ov-cd-page">
-      <header className="cd-page-head">
-        <div>
-          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> COLLECTION OVERVIEW <em>//</em> MODULE O1</div>
-          <h1 className="cd-page-title">收藏总览</h1>
-          <p className="cd-page-sub">一屏看清收藏完成度、缺口英雄与常玩英雄的皮肤覆盖；底部直接输入皮肤名或方案口令进入分级建议。</p>
-        </div>
-        <div className="cd-toolbar">
-          <button type="button" className="btn" onClick={onRefresh}>同步藏品</button>
-          <button type="button" className="btn primary" onClick={() => onOpenSkins && onOpenSkins(null)}>打开皮肤图鉴</button>
-        </div>
-      </header>
+      <PageHead
+        code="OVERVIEW"
+        en="COLLECTION COMMAND"
+        title="收藏总览"
+        meta={<p>从收藏完成度、缺口英雄到常玩英雄，一屏定位下一步补哪款皮肤；底部输入想比较的皮肤生成分级建议。</p>}
+        actions={
+          <>
+            <button type="button" className="btn" onClick={onRefresh}>同步藏品</button>
+            <button type="button" className="btn primary" onClick={() => onOpenSkins && onOpenSkins(null)}>打开皮肤图鉴</button>
+          </>
+        }
+        strip={[
+          { label: '召唤师', value: sm.gameName ? `${sm.gameName}${sm.tagLine ? `#${sm.tagLine}` : ''}` : '已连接' },
+          { label: '藏品目录', value: `${Number(s.skinTotal || 0).toLocaleString('en-US')} 款皮肤` },
+          { label: '英雄名册', value: `${s.championTotal || 0} 位英雄` },
+          { label: '数据源', value: '本地藏品库' }
+        ]}
+      />
 
       <div className="ov-kpis">
         <div className="cd-kpi is-teal">

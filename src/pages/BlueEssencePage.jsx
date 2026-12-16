@@ -5,7 +5,8 @@ import BlueEssenceFilterPanel from '../components/BlueEssenceFilterPanel.jsx'
 import ChromaHoverZoom from '../components/ChromaHoverZoom.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import NotConnected from '../components/NotConnected.jsx'
-import { IconSearch } from '../components/Icon.jsx'
+import { IconSearch, IconRefresh } from '../components/Icon.jsx'
+import { PageHead } from '../components/deck/index.js'
 import { ROLE_ORDER } from '../lib.js'
 import { buildChampInfoMap, buildChromaMap } from '../lib/skinCardData.js'
 import { buildCtxMap, scoreOf } from '../lib/score.js'
@@ -333,27 +334,39 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
 
   return (
     <div className="store-page be-page">
-      <header className="cd-page-head store-page-head">
-        <div>
-          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> BLUE ESSENCE SHOP <em>//</em> MODULE BE</div>
-          <h1 className="cd-page-title">蓝色精粹购买</h1>
-          <p className="cd-page-sub">筛选蓝色精粹商城皮肤、炫彩与道具，勾选后统一核对并批量购买；页内所有商品卡片沿用 Command Deck 竖卡。</p>
-        </div>
-        <div className="store-stats" aria-label="蓝色精粹购买状态">
-          <span>余额 <b>{formatBlueEssence(balance)}</b></span>
-          <span>商品 <b>{totalCount}</b></span>
-          <span className="is-teal">已选 <b>{selection.count}</b></span>
-          <span className="is-amber">合计 <b>{formatBlueEssence(selection.total)}</b></span>
-        </div>
-      </header>
+      <PageHead
+        code="BLUE ESSENCE SHOP"
+        en="PURCHASE CONSOLE"
+        title="蓝色精粹购买"
+        meta={<p>筛选蓝色精粹商城皮肤、炫彩与道具；勾选后统一核对并批量购买，每件商品都会在购买前重新校验价格与余额。</p>}
+        actions={
+          <button type="button" className="btn primary" onClick={refresh} disabled={loading || purchasing}>
+            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 刷新商城
+          </button>
+        }
+        strip={[
+          { label: '当前余额', value: `${formatBlueEssence(balance)} 蓝色精粹` },
+          { label: '可购买商品', value: `${totalCount} 件` },
+          { label: '已选', value: `${selection.count} 件` },
+          { label: '合计', value: `${formatBlueEssence(selection.total)} 蓝色精粹` },
+          { label: '数据源', value: '本地 LCU 商城' }
+        ]}
+      />
       <div className="store-layout">
       <BlueEssenceFilterPanel items={items} categories={categories} priceOptions={prices} filters={filters} onChange={setFilters} champions={champions} />
 
       <div className="store-main">
-        <div className="store-head">
-          <span className="small dim">
-            {loading ? '读取中…' : `共 ${totalCount} 件 · 余额 ${formatBlueEssence(balance)} 蓝色精粹`}
-          </span>
+        <div className="store-head cd-armory-bar">
+          <div className="cd-armory-title">
+            <div>
+              <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> RESULT SET <em>//</em> BLUE ESSENCE</div>
+              <h2>
+                {(categories.find((c) => c[0] === filters.category) || ['all', '全部'])[1]}
+                <b>{loading ? '…' : totalCount}</b>
+                <small>件 · 余额 {formatBlueEssence(balance)} 蓝色精粹</small>
+              </h2>
+            </div>
+          </div>
           <div className="spacer" />
           <div className="be-cart">
             <button className={'btn be-cart-btn' + (selection.count ? ' has-items' : '')} onClick={() => { setBottomCartOpen(false); setCartOpen((value) => !value) }} disabled={!selection.count}>

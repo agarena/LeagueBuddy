@@ -156,8 +156,10 @@ test('皮肤卡恢复稀有度彩色边框、旧版卡片尺寸与更清晰的�
   const skins = fs.readFileSync(path.join(ROOT, 'src/styles/deck/skins.css'), 'utf8')
   const components = fs.readFileSync(path.join(ROOT, 'src/styles/deck/components.css'), 'utf8')
   assert.match(skins, /border:\s*2px solid var\(--rarity/)
-  assert.match(skins, /grid-template-columns:\s*repeat\(auto-fill, minmax\(214px, 1fr\)\)/)
-  assert.equal(/minmax\(176px, 1fr\)/.test(skins), false, '皮肤网格不再缩到 176px')
+  assert.match(skins, /\.skin-grid\s*\{[^}]*minmax\(245px, 1fr\)/)
+  assert.match(skins, /@media \(min-width: 1600px\)[\s\S]*?\.skin-grid\s*\{[^}]*minmax\(300px, 1fr\)/)
+  assert.match(skins, /@media \(min-width: 2300px\)[\s\S]*?\.skin-grid\s*\{[^}]*minmax\(340px, 1fr\)/)
+  assert.equal(/\.skin-grid\s*\{[^}]*minmax\(186px/.test(skins), false, '皮肤网格不再缩到 186px')
   assert.match(skins, /\.cd-skin-name\s*\{[\s\S]*font-size:\s*15px/)
   assert.match(skins, /\.cd-skin-price \.price-now\s*\{[^}]*font-size:\s*17px/)
   assert.match(skins, /\.skin-card-name[\s\S]*font-weight:\s*800/)
@@ -169,7 +171,7 @@ test('皮肤卡恢复稀有度彩色边框、旧版卡片尺寸与更清晰的�
 test('皮肤页保留全部视图、筛选、再显示 240 与神话商店，并新增统计条和筛选控制台', () => {
   const store = fs.readFileSync(path.join(ROOT, 'src/pages/StorePage.jsx'), 'utf8')
   const filter = fs.readFileSync(path.join(ROOT, 'src/components/FilterPanel.jsx'), 'utf8')
-  for (const text of ['全部皮肤', '神话商店', '精品推荐', '限时打折', '限时销售', '限定', '最新上市', '再显示 240 款', 'MythicBoard', 'ChampSkinPopover', 'ScorePopover', 'store-page', 'store-stats']) {
+  for (const text of ['全部皮肤', '神话商店', '精品推荐', '限时打折', '限时销售', '限定', '最新上市', '再显示 240 款', 'MythicBoard', 'ChampSkinPopover', 'ScorePopover', 'store-page', 'PageHead', 'cd-armory-bar']) {
     assert.ok(store.includes(text), `StorePage missing ${text}`)
   }
   for (const text of ['筛选控制台', '拥有状态', '获取方式', '皮肤系列', '稀有度', '上线年份', '方案', '搜索皮肤 / 英雄']) {

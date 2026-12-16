@@ -337,9 +337,171 @@
 .cd-page-sub {
   margin: 5px 0 0;
   max-width: 780px;
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
   color: var(--cd-muted);
+}
+
+/* 与 Command Deck 试验版一致的大页头：标题块 + 分隔线 + 右侧说明/动作 + 底部数据条 */
+.cd-scope-head {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  background: linear-gradient(180deg, rgba(14, 24, 35, 0.94), rgba(8, 14, 21, 0.92));
+  border: 1px solid var(--cd-line);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  animation: cd-panel-in 0.5s var(--cd-ease) both;
+}
+
+.cd-scope-head::before,
+.cd-scope-head::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.cd-scope-head::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--cd-teal-line);
+  border-left: 1px solid var(--cd-teal-line);
+}
+
+.cd-scope-head::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--cd-amber-line);
+  border-bottom: 1px solid var(--cd-amber-line);
+}
+
+.cd-scope-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 16px 11px 18px;
+}
+
+.cd-scope-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 18px;
+  border-right: 1px solid var(--cd-line);
+  min-width: 0;
+}
+
+.cd-scope-title .cd-page-title {
+  margin: 0;
+  font-family: var(--cd-display);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: #f4fbfd;
+  text-shadow: 0 0 24px rgba(79, 227, 193, 0.12);
+  white-space: nowrap;
+}
+
+.cd-scope-head .cd-eyebrow {
+  margin-bottom: 0;
+  letter-spacing: 0.17em;
+  color: var(--cd-dim);
+}
+
+.cd-scope-head .cd-eyebrow em {
+  color: rgba(232, 184, 106, 0.75);
+}
+
+.cd-scope-meta {
+  min-width: 0;
+  max-width: 580px;
+  padding-left: 2px;
+}
+
+.cd-scope-meta p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--cd-muted);
+}
+
+.cd-scope-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  flex-wrap: wrap;
+}
+
+.cd-scope-actions .btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.cd-scope-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  min-height: 34px;
+  padding: 6px 16px 7px 18px;
+  border-top: 1px solid var(--cd-line);
+  background: rgba(4, 9, 13, 0.35);
+}
+
+.cd-scope-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--cd-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--cd-muted);
+  white-space: nowrap;
+}
+
+.cd-scope-item label {
+  color: var(--cd-dim);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cd-scope-item b {
+  font-weight: 500;
+  color: #c7d8e0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-scope-item em {
+  font-style: normal;
+  color: var(--cd-teal);
+}
+
+.cd-scope-item em.is-mid { color: var(--cd-amber); }
+.cd-scope-item em.is-low { color: var(--cd-red); }
+
+@media (max-width: 1280px) {
+  .cd-scope-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 14px;
+    padding: 11px 14px 10px 15px;
+  }
+  .cd-scope-title {
+    grid-column: 1;
+    grid-row: 1;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .cd-scope-title .cd-page-title { font-size: 24px; }
+  .cd-scope-actions { grid-column: 2; grid-row: 1; }
+  .cd-scope-meta { grid-column: 1 / -1; grid-row: 2; max-width: none; padding-left: 0; }
+  .cd-scope-meta p { font-size: 12.5px; }
+  .cd-scope-strip { padding: 6px 14px 7px 15px; gap: 6px 14px; }
 }
 
 .cd-toolbar {

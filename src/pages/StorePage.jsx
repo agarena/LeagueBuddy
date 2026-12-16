@@ -4,7 +4,8 @@ import Thumb from '../components/Thumb.jsx'
 import FilterPanel from '../components/FilterPanel.jsx'
 import ChampSkinPopover from '../components/ChampSkinPopover.jsx'
 import NotConnected from '../components/NotConnected.jsx'
-import { IconSearch } from '../components/Icon.jsx'
+import { IconSearch, IconRefresh } from '../components/Icon.jsx'
+import { PageHead } from '../components/deck/index.js'
 import LoadingState from '../components/LoadingState.jsx'
 import SkinCard from '../components/SkinCard.jsx'
 import {
@@ -425,21 +426,25 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
 
   return (
     <div className="store-page">
-      <header className="cd-page-head store-page-head">
-        <div>
-          <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> SKIN ARCHIVE <em>//</em> MODULE F1</div>
-          <h1 className="cd-page-title">皮肤图鉴</h1>
-          <p className="cd-page-sub">筛选控制台 + 3:4 竖版皮肤卡；拥有、限时、折扣、稀有度、炫彩与推荐值信息保持完整。</p>
-        </div>
-        <div className="store-stats" aria-label="图鉴统计">
-          <span>目录 <b>{storeStats.total}</b></span>
-          <span className="is-teal">已拥有 <b>{storeStats.owned}</b></span>
-          <span className="is-amber">限时打折 <b>{storeStats.onSale}</b></span>
-          <span className="is-amber">限时销售 <b>{storeStats.limited}</b></span>
-          <span>点券直购 <b>{storeStats.purchasable}</b></span>
-          <span>神话特惠 <b>{storeStats.mythicSale}</b></span>
-        </div>
-      </header>
+      <PageHead
+        code="SKIN ARMORY"
+        en="COLLECTION LOADOUT"
+        title="皮肤图鉴"
+        meta={<p>按视图、拥有状态与稀有度筛选皮肤；点击任意卡片查看英雄皮肤与推荐值明细。</p>}
+        actions={
+          <button type="button" className="btn primary" onClick={onRefresh} disabled={loading}>
+            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 同步藏品
+          </button>
+        }
+        strip={[
+          { label: '图鉴条目', value: `${storeStats.total} 款` },
+          { label: '已拥有', value: `${storeStats.owned} 款` },
+          { label: '未拥有', value: `${storeStats.total - storeStats.owned} 款` },
+          { label: '折扣中', value: `${storeStats.onSale} 款` },
+          { label: '限时销售', value: `${storeStats.limited} 款` },
+          { label: '数据源', value: '本地 LCU 图鉴' }
+        ]}
+      />
       <div className="store-layout">
       <FilterPanel
         items={data ? data.items : []}
@@ -466,14 +471,19 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
         setOnlyNoEpic={setOnlyNoEpic}
       />
       <div className="store-main">
-      <div className="store-head">
-        <span className="small dim">
-          {loading ? '读取中…' : `${list.length} 款`}
-          {view !== 'all' ? ' · ' + ((VIEWS.find((v) => v.key === view) || {}).label || '') : ''}
-          {onlyUnowned ? ' · 仅未拥有' : ''}
-        </span>
+      <div className="store-head cd-armory-bar">
+        <div className="cd-armory-title">
+          <div>
+            <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> RESULT SET <em>//</em> SKIN ARMORY</div>
+            <h2>
+              {(VIEWS.find((v) => v.key === view) || {}).label || '全部皮肤'}
+              <b>{loading ? '…' : list.length}</b>
+              <small>款{onlyUnowned ? ' · 仅未拥有' : ''}{planFilter ? ' · 方案筛选' : ''}</small>
+            </h2>
+          </div>
+        </div>
         <div className="spacer" />
-        <label className="row small dim" style={{ gap: 6 }}>
+        <label className="row small dim cd-sort-label" style={{ gap: 6 }}>
           排序
           <select className="select" style={{ width: 132 }} value={groupMode} onChange={(e) => setGroupMode(e.target.value)}>
             <option value="score">推荐值</option>

@@ -58,7 +58,7 @@ test('方案 / 聊天 / 蓝色精粹页面保留原业务入口并统一页面�
   for (const text of ['chatPresetsLoad', 'chatPresetsSave', 'chatSend', 'chatStop', 'VoicePanel']) {
     assert.ok(chat.includes(text), `ChatPage missing ${text}`)
   }
-  for (const text of ['beCatalog', 'bePurchasePreview', 'bePurchaseStart', 'bePurchaseStop', 'BlueEssenceSkinCard', 'be-chroma-drawer', 'store-page', 'cd-page-head']) {
+  for (const text of ['beCatalog', 'bePurchasePreview', 'bePurchaseStart', 'bePurchaseStop', 'BlueEssenceSkinCard', 'be-chroma-drawer', 'store-page', 'PageHead']) {
     assert.ok(be.includes(text) || beChroma.includes(text), `BlueEssence missing ${text}`)
   }
   const css = read('src/styles/deck/pages.css')

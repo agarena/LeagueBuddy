@@ -1,4 +1,5 @@
 export { default as Panel } from './Panel.jsx'
+export { default as PageHead } from './PageHead.jsx'
 export { default as Segmented } from './Segmented.jsx'
 export { default as StatusChip } from './StatusChip.jsx'
 export { default as DeltaText } from './DeltaText.jsx'
