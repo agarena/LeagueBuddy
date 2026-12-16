@@ -31,20 +31,31 @@ for (let weekday = 0; weekday < 7; weekday += 1) {
 }
 grid.cells[3] = { weekday: 0, weekdayLabel: '周0', timeBucket: 3, timeLabel: '18:00-24:00', games: 6, wins: 4, losses: 2, winRate: 4 / 6 }
 
-test('heatmap keeps all 28 slots and marks empty and insufficient samples', () => {
+test('heatmap defaults to all days combined and can split workday/weekend', () => {
   const { buildHeatmapData } = loadSource('src/lib/matchStats.js')
+
   const data = buildHeatmapData(grid, 5)
-  assert.equal(data.yLabels.length, 7)
+  assert.deepEqual(data.yLabels, ['每天'])
   assert.equal(data.xLabels.length, 4)
-  assert.equal(data.datasets[0].data.length, 28)
+  assert.equal(data.datasets[0].data.length, 4)
   assert.deepEqual(data.datasets[0].data[3], {
-    x: '18:00-24:00', y: '周0', games: 6, wins: 4, losses: 2, winRate: 4 / 6, sampleSufficient: true,
+    x: '18:00-24:00', y: '每天', games: 6, wins: 4, losses: 2, winRate: 4 / 6, sampleSufficient: true,
     backgroundColor: 'hsl(145, 45%, 28%)',
   })
   assert.equal(data.datasets[0].data[0].sampleSufficient, false)
   assert.equal(data.datasets[0].data[0].backgroundColor, '#1b2230')
-  assert.match(heatmapTooltipText({ raw: data.datasets[0].data[3] }, 5), /胜率 66\.7%[\s\S]*6 场[\s\S]*4 胜 2 负/)
+  assert.match(heatmapTooltipText({ raw: data.datasets[0].data[3] }, 5), /每天 18:00-24:00[\s\S]*胜率 66\.7%[\s\S]*6 场[\s\S]*4 胜 2 负/)
   assert.match(heatmapTooltipText({ raw: data.datasets[0].data[0] }, 5), /样本不足[\s\S]*至少 5 场/)
+
+  const split = buildHeatmapData(grid, 5, 'workweek')
+  assert.deepEqual(split.yLabels, ['周一至周五', '周六周日'])
+  assert.equal(split.datasets[0].data.length, 8)
+  const workday = split.datasets[0].data.find((cell) => cell.y === '周一至周五' && cell.x === '18:00-24:00')
+  assert.equal(workday.games, 6)
+  assert.equal(workday.wins, 4)
+  const weekend = split.datasets[0].data.find((cell) => cell.y === '周六周日' && cell.x === '18:00-24:00')
+  assert.equal(weekend.games, 0)
+  assert.equal(weekend.backgroundColor, '#1b2230')
 })
 
 function heatmapTooltipText(context, minimumSample) {
@@ -155,6 +166,26 @@ test('heatmap chart maps per-cell colors and sizes through dataset scriptable op
   assert.match(source, /height: \(ctx\) =>/)
 })
 
+test('heatmap date grouping defaults to no weekday split and toggles workday/weekend', () => {
+  const { HEATMAP_DAY_MODES } = loadSource('src/lib/matchStats.js')
+  assert.deepEqual(HEATMAP_DAY_MODES, [['all', '不区分周几'], ['workweek', '工作日 / 周末']])
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(page, /useState\(HEATMAP_DAY_MODES\[0\]\[0\]\)/)
+  assert.match(page, /buildHeatmapData\(data\?\.timeGrid, minimumSample, dayMode\)/)
+  assert.match(page, /setDayMode\(value\)/)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')
+  assert.match(css, /\.mode-slider\.compact \.mode-slider-thumb[\s\S]*width: calc\(\(100% - 4px\) \/ 2\)/)
+})
+
+test('LP displays are removed from the stats page and game detail', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.equal(/LpChip|formatLpChip|LP 净变化|lpSummary/.test(page), false)
+  const detail = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'MatchGameDetail.jsx'), 'utf8')
+  assert.equal(/selfLp|lpDelta|lp-chip/.test(detail), false)
+  const lib = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'matchStats.js'), 'utf8')
+  assert.equal(/formatLpChip/.test(lib), false)
+})
+
 test('file exports ask for a save location via native dialog and respect cancel', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'electron', 'main.js'), 'utf8')
   assert.match(main, /dialog\.showSaveDialog/)
@@ -240,9 +271,10 @@ test('page renders controls, summary cards and section labels for the local-stor
     MatchStatsPage = loadSource('src/pages/MatchStatsPage.jsx', 'jsx').default
     html = renderToStaticMarkup(React.createElement(MatchStatsPage, { api: {} }))
   } finally { Module._load = originalLoad }
-  for (const text of ['战绩统计', '匹配', '单双', '灵活', '大乱斗', '同步战绩', '导出 JSON', '生成分享图', '有效对局', '胜场', '败场', '总胜率', 'LP 净变化', '7×4 时段热力图', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
+  for (const text of ['战绩统计', '匹配', '单双', '灵活', '大乱斗', '同步战绩', '导出 JSON', '生成分享图', '有效对局', '胜场', '败场', '总胜率', '时段热力图', '不区分周几', '工作日 / 周末', '模式胜率', '英雄榜', '组队胜率', '同队场次', '推荐时段', '对局明细']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
+  assert.equal(html.includes('LP 净变化'), false, 'LP 净变化卡片已移除')
   assert.equal(html.includes('<select'), false, '样本量/同步场数下拉已移除')
   assert.equal(html.includes('aria-label="样本量"'), false)
   assert.equal(html.includes('aria-label="同步场数"'), false)

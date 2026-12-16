@@ -168,8 +168,6 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, error, load
   if (!detail?.game) return null
   const game = detail.game
   const self = detail.participants.find((p) => p.puuid === selfPuuid) || null
-  const selfLp = game.selfLp || null
-  const lpDelta = selfLp && Number.isFinite(selfLp.lpDelta) ? selfLp.lpDelta : null
 
   return (
     <div className="mg-detail">
@@ -180,11 +178,6 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, error, load
         </span>
         <span>时长 {formatGameClock(game.durationSec)}</span>
         {game.side ? <span className="mg-side" data-side={game.side}>{game.side === 'blue' ? '蓝方' : '红方'}</span> : null}
-        {lpDelta != null ? (
-          <span className="mg-lp-chip" data-positive={lpDelta > 0} data-zero={lpDelta === 0}>
-            {lpDelta > 0 ? `+${lpDelta}` : lpDelta} LP{selfLp.estimated ? '（推算）' : ''}
-          </span>
-        ) : null}
         {self?.result ? <span className="mg-badge" data-result={self.result}>{self.result === 'win' ? '胜利' : self.result === 'remake' ? '重开' : self.result === 'abort' ? '中断' : '失败'}</span> : null}
       </div>
       {teams.map((team) => (

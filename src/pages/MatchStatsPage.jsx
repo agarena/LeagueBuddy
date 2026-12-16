@@ -13,6 +13,7 @@ import MatchGameDetail from '../components/MatchGameDetail.jsx'
 import {
   MATCH_MODES,
   MATCH_SAMPLE_COUNT,
+  HEATMAP_DAY_MODES,
   buildChampionChartData,
   buildHeatmapData,
   buildModeChartData,
@@ -23,7 +24,6 @@ import {
   describeSyncStage,
   formatGameClock,
   formatGameDay,
-  formatLpChip,
   formatPercent,
   getChampionName,
   getChampionTooltip,
@@ -53,19 +53,9 @@ function ResultBadge({ result }) {
   return <span className="mg-result" data-result={result}>{RESULT_LABELS[result] || '—'}</span>
 }
 
-function LpChip({ selfLp }) {
-  const chip = formatLpChip(selfLp)
-  if (!chip) return <span className="mg-lp muted">—</span>
-  return (
-    <span className="mg-lp" data-positive={chip.positive} data-zero={chip.zero} title={chip.estimated ? 'LP 为相邻排位场推算' : ''}>
-      {chip.text}
-      {chip.estimated ? <i>推算</i> : null}
-    </span>
-  )
-}
-
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
   const [mode, setMode] = useState(MATCH_MODES[0][0])
+  const [dayMode, setDayMode] = useState(HEATMAP_DAY_MODES[0][0])
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
   const [status, setStatus] = useState('loading')
@@ -235,7 +225,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
 
   const nameOf = useCallback((championId) => getChampionName(assets, championId), [assets])
   const heatmap = useMemo(() => {
-    const built = buildHeatmapData(data?.timeGrid, minimumSample)
+    const built = buildHeatmapData(data?.timeGrid, minimumSample, dayMode)
     const columns = Math.max(1, built.xLabels.length)
     const rows = Math.max(1, built.yLabels.length)
     return {
@@ -257,7 +247,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         },
       })),
     }
-  }, [data, minimumSample])
+  }, [data, minimumSample, dayMode])
   const modeChart = useMemo(() => buildModeChartData(data?.modes, minimumSample), [data, minimumSample])
   const championChart = useMemo(() => buildChampionChartData(data?.champions || [], nameOf, minimumSample), [data, nameOf, minimumSample])
   const teammates = useMemo(() => buildTeammateRows(data?.teammates, minimumSample, sortBy), [data, minimumSample, sortBy])
@@ -273,8 +263,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const pageGames = listGames.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   const storedCount = summary.storedCount ?? 0
   const needsSync = status === 'success' && storedCount === 0
-  const lpSummary = summary.lpKnown ? `${summary.lpDeltaSum > 0 ? '+' : ''}${summary.lpDeltaSum} LP` : null
   const modeIndex = Math.max(0, MATCH_MODES.findIndex(([value]) => value === mode))
+  const dayModeIndex = Math.max(0, HEATMAP_DAY_MODES.findIndex(([value]) => value === dayMode))
 
   return (
     <section className="stats-page" aria-busy={status === 'loading'} hidden={!visible}>
@@ -356,7 +346,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
           ['胜场', summary.wins ?? '—', '胜利对局'],
           ['败场', summary.losses ?? '—', '失败对局'],
           ['总胜率', summary.games ? formatPercent(summary.winRate) : '—', '胜场 / 有效对局'],
-          ['LP 净变化', lpSummary ?? '—', summary.lpKnown ? `近 ${summary.lpKnown} 场排位有推算记录` : '同步排位后积累记录'],
         ].map(([label, value, hint]) => (
           <div className="card stats-card" key={label}>
             <span>{label}</span>
@@ -369,10 +358,31 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       <div className="stats-grid">
         <div className="card stats-chart-card stats-heatmap">
           <div className="stats-card-head">
-            <h3>7×4 时段热力图</h3>
+            <div className="heatmap-title">
+              <h3>时段热力图</h3>
+              <div className="mode-slider compact" role="tablist" aria-label="日期分组">
+                <span
+                  className="mode-slider-thumb"
+                  aria-hidden="true"
+                  style={{ transform: `translateX(${dayModeIndex * 100}%)` }}
+                />
+                {HEATMAP_DAY_MODES.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={dayMode === value}
+                    className={'mode-slider-btn' + (dayMode === value ? ' on' : '')}
+                    onClick={() => setDayMode(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <span>颜色越绿胜率越高；灰色表示样本不足（至少 {minimumSample} 场）</span>
           </div>
-          <div className="stats-canvas" role="img" aria-label="星期与时段胜率热力图，可悬停查看胜率和样本数">
+          <div className="stats-canvas" style={{ height: heatmap.yLabels.length === 1 ? 150 : 210 }} role="img" aria-label="时段胜率热力图，可悬停查看胜率和样本数">
             {hasGames ? <ChartWrapper
               type="matrix"
               data={heatmap}
@@ -499,7 +509,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
                     <b>{queueLabel(row.queueId) || row.gameMode}{row.isRanked ? ' · 排位' : ''}</b>
                     <small>{formatGameClock(row.durationSec)} · {formatGameDay(row.creation)}</small>
                   </span>
-                  <LpChip selfLp={row.selfLp} />
                   <span className={'mg-chevron' + (expanded ? ' open' : '')} aria-hidden="true">▾</span>
                 </button>
                 {expanded ? (

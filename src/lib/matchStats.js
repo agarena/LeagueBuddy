@@ -21,24 +21,56 @@ function slotColor(winRate, sufficient) {
   return '#343b49'
 }
 
-export function buildHeatmapData(grid, minimumSample = 5) {
-  const cells = grid?.cells || []
-  const data = cells.map((cell) => {
-    const sufficient = cell.games >= minimumSample
-    return {
-      x: cell.timeLabel,
-      y: cell.weekdayLabel,
-      games: cell.games,
-      wins: cell.wins,
-      losses: cell.losses,
-      winRate: cell.games ? cell.winRate : null,
-      sampleSufficient: sufficient,
-      backgroundColor: cell.games ? slotColor(cell.winRate, sufficient) : '#1b2230',
+export const HEATMAP_DAY_MODES = [
+  ['all', '不区分周几'],
+  ['workweek', '工作日 / 周末'],
+]
+
+function heatmapDayGroups(dayMode) {
+  if (dayMode === 'workweek') {
+    return [
+      { label: '周一至周五', weekdays: [0, 1, 2, 3, 4] },
+      { label: '周六周日', weekdays: [5, 6] },
+    ]
+  }
+  return [{ label: '每天', weekdays: [0, 1, 2, 3, 4, 5, 6] }]
+}
+
+export function buildHeatmapData(grid, minimumSample = 5, dayMode = 'all') {
+  const buckets = grid?.timeBuckets || []
+  const bySlot = new Map()
+  for (const cell of grid?.cells || []) bySlot.set(`${cell.weekday}:${cell.timeBucket}`, cell)
+  const groups = heatmapDayGroups(dayMode)
+  const data = []
+  for (const group of groups) {
+    for (const bucket of buckets) {
+      let games = 0
+      let wins = 0
+      let losses = 0
+      for (const weekday of group.weekdays) {
+        const cell = bySlot.get(`${weekday}:${bucket.index}`)
+        if (!cell) continue
+        games += cell.games || 0
+        wins += cell.wins || 0
+        losses += cell.losses || 0
+      }
+      const winRate = games ? wins / games : 0
+      const sufficient = games >= minimumSample
+      data.push({
+        x: bucket.label,
+        y: group.label,
+        games,
+        wins,
+        losses,
+        winRate: games ? winRate : null,
+        sampleSufficient: sufficient,
+        backgroundColor: games ? slotColor(winRate, sufficient) : '#1b2230',
+      })
     }
-  })
+  }
   return {
-    xLabels: (grid?.timeBuckets || []).map((bucket) => bucket.label),
-    yLabels: (grid?.weekdays || []).map((day) => day.label),
+    xLabels: buckets.map((bucket) => bucket.label),
+    yLabels: groups.map((group) => group.label),
     datasets: [{ label: '对局胜率', data }],
   }
 }
@@ -196,13 +228,6 @@ export function formatKdaRow(row) {
   return ratio ? `${row.kills}/${row.deaths}/${row.assists} (${ratio})` : `${row.kills}/${row.deaths}/${row.assists}`
 }
 
-export function formatLpChip(selfLp) {
-  if (!selfLp || !Number.isFinite(selfLp.lpDelta)) return null
-  const delta = selfLp.lpDelta
-  const sign = delta > 0 ? `+${delta}` : String(delta)
-  return { text: `${sign} LP`, estimated: selfLp.estimated === true, positive: delta > 0, zero: delta === 0 }
-}
-
 // 图标素材：assets（LCU 静态数据）优先，缺失时走本地协议路径；
 // 两者都没有时组件层降级为中性占位（不使用文字占位）
 export function resolveAssetIcon(entry) {
@@ -309,8 +334,7 @@ export async function syncMatchStore(api, { count = 1000 } = {}) {
 
 export function describeSyncResult(result) {
   if (!result) return ''
-  const lp = result.lpSamplesAdded ? ` · LP 记录 +${result.lpSamplesAdded}` : ''
-  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 库内 ${result.stored} 场${lp}`
+  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 库内 ${result.stored} 场`
 }
 
 export function describeSyncStage(progress) {
