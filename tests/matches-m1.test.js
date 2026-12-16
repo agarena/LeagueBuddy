@@ -443,6 +443,34 @@ test('export：未显式指定 dataDir 时跟随应用配置的档案目录', as
   }
 })
 
+test('export：通过 pickPath 选择保存位置，取消时不写文件', async () => {
+  participantSeq = 1
+  const dir = tmpDir()
+  const { store } = storeMod.loadStore({ puuid: SELF, dataDir: dir })
+  storeMod.upsertGames(store, [
+    normalizeSummary(makeSummary({
+      gameId: 5201, creation: 1_700_000_000_000,
+      players: [makeParticipant({ puuid: SELF, win: true })]
+    }), SELF)
+  ])
+  storeMod.saveStore(store, { dataDir: dir })
+
+  let pickArgs = null
+  const canceled = await exportMatchJson({
+    puuid: SELF, dataDir: dir,
+    pickPath: async (opts) => { pickArgs = opts; return null }
+  })
+  assert.equal(canceled.canceled, true)
+  assert.ok(pickArgs && /leaguebuddy-matches-/.test(pickArgs.defaultPath))
+  assert.ok(pickArgs.filters[0].extensions.includes('json'))
+
+  const chosen = path.join(dir, 'chosen-export')
+  const result = await exportMatchJson({ puuid: SELF, dataDir: dir, pickPath: async () => chosen })
+  assert.equal(result.gameCount, 1)
+  assert.equal(result.outPath, chosen + '.json')
+  assert.ok(fs.existsSync(result.outPath))
+})
+
 test('modeMatches：匹配 / 单双 / 灵活 / 大乱斗（含 KIWI 新模式）口径', () => {
   const { modeMatches } = require('../core/matches/duo')
   const mk = (over) => ({ gameMode: 'CLASSIC', queueId: 420, isRanked: true, ...over })

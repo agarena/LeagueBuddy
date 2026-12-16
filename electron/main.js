@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, protocol, shell, dialog } = require('electron')
 const path = require('node:path')
 
 const core = require('../core')
@@ -103,12 +103,23 @@ function handle(channel, fn) {
   })
 }
 
+// 需要落盘给用户打开的文件（导出 JSON、分享长图等）一律先弹系统另存为窗口
+async function pickSavePath(options) {
+  const owner = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null
+  const result = owner
+    ? await dialog.showSaveDialog(owner, options)
+    : await dialog.showSaveDialog(options)
+  if (!result || result.canceled || !result.filePath) return null
+  return result.filePath
+}
+
 function registerIpc() {
   const { registerMatchStatsIpc } = require('./match-stats-ipc')
   registerMatchStatsIpc(handle, {
     emit: (channel, payload) => {
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
     },
+    pickSavePath,
   })
   const { createElectronChatService, registerChatIpc } = require('./chat-service')
   const { createNativeInputService } = require('./native-input-service')

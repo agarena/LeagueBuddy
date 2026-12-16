@@ -1,9 +1,9 @@
 'use strict'
 
 const core = require('../core')
-const { exportReportPng } = require('./report-exporter')
+const { exportReportPng, suggestReportPath } = require('./report-exporter')
 
-function registerMatchStatsIpc(handle, { emit } = {}) {
+function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
   const notify = (channel, payload) => {
     if (typeof emit === 'function') emit(channel, payload)
   }
@@ -35,10 +35,20 @@ function registerMatchStatsIpc(handle, { emit } = {}) {
   handle('matches:assets', () => core.matchesAssets())
   handle('matches:export', (options) => core.matchesExport({
     outPath: options?.outPath || undefined,
+    pickPath: pickSavePath,
   }))
   handle('matches:report:export', async (options) => {
     const data = await core.matchesReportData({ puuid: options?.puuid || undefined })
-    return exportReportPng({ data, outPath: options?.outPath || undefined })
+    let outPath = options?.outPath || undefined
+    if (!outPath && typeof pickSavePath === 'function') {
+      outPath = await pickSavePath({
+        title: '保存生涯报告长图',
+        defaultPath: suggestReportPath(),
+        filters: [{ name: 'PNG 图片', extensions: ['png'] }],
+      })
+      if (!outPath) return { canceled: true }
+    }
+    return exportReportPng({ data, outPath })
   })
 }
 

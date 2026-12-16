@@ -169,7 +169,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     try {
       const response = await client.matchExport({})
       if (response?.ok) {
-        setNotice(`已导出 ${response.data?.gameCount ?? 0} 场对局到：${response.data?.outPath || '桌面'}`)
+        if (response.data?.canceled) return
+        setNotice(`已导出 ${response.data?.gameCount ?? 0} 场对局到：${response.data?.outPath || ''}`)
       } else {
         setNotice(`导出失败：${response?.error || '未知错误'}`)
       }
@@ -185,6 +186,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     try {
       const response = await client.matchReportExport({})
       if (response?.ok) {
+        if (response.data?.canceled) return
         setNotice(`分享长图已生成：${response.data?.outPath || ''}（${response.data?.width ?? '?'}×${response.data?.height ?? '?'}）`)
       } else {
         setNotice(`分享图生成失败：${response?.error || '未知错误'}`)

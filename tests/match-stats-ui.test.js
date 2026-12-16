@@ -155,6 +155,18 @@ test('heatmap chart maps per-cell colors and sizes through dataset scriptable op
   assert.match(source, /height: \(ctx\) =>/)
 })
 
+test('file exports ask for a save location via native dialog and respect cancel', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'electron', 'main.js'), 'utf8')
+  assert.match(main, /dialog\.showSaveDialog/)
+  assert.match(main, /pickSavePath,/)
+  const ipc = fs.readFileSync(path.join(__dirname, '..', 'electron', 'match-stats-ipc.js'), 'utf8')
+  assert.match(ipc, /pickPath: pickSavePath/)
+  assert.match(ipc, /defaultPath: suggestReportPath\(\)/)
+  assert.match(ipc, /if \(!outPath\) return \{ canceled: true \}/)
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.equal((page.match(/response\.data\?\.canceled/g) || []).length, 2)
+})
+
 test('excluded copy names mode and queue filters so counts reconcile', () => {
   const { describeExcluded } = loadSource('src/lib/matchStats.js')
   const mixed = describeExcluded({ mode: 455, remake: 27 })

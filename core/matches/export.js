@@ -104,7 +104,22 @@ async function exportMatchJson(options = {}) {
     participants: gameIds.map((id) => ({ gameId: Number(id), players: store.participants[id] || [] }))
   }
 
-  const outPath = options.outPath || defaultOutputPath(store.puuid)
+  let outPath = options.outPath || ''
+  if (!outPath) {
+    const suggested = defaultOutputPath(store.puuid)
+    if (typeof options.pickPath === 'function') {
+      const picked = await options.pickPath({
+        title: '导出对局 JSON',
+        defaultPath: suggested,
+        filters: [{ name: 'JSON 文件', extensions: ['json'] }]
+      })
+      if (!picked) return { canceled: true, gameCount: 0 }
+      outPath = picked
+      if (!path.extname(outPath)) outPath += '.json'
+    } else {
+      outPath = suggested
+    }
+  }
   fs.mkdirSync(path.dirname(outPath), { recursive: true })
   fs.writeFileSync(outPath, JSON.stringify(out), 'utf8')
   return { outPath, gameCount: gameIds.length, bytes: fs.statSync(outPath).size, sourceFile: file }

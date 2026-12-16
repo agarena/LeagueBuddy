@@ -42,7 +42,8 @@ async function exportReportPng({ data, templatePath, outPath } = {}) {
   if (!fs.existsSync(tpl)) {
     throw Object.assign(new Error(`报告模板不存在：${tpl}`), { code: 'TEMPLATE_MISSING' })
   }
-  const target = outPath || path.join(app.getPath('userData'), 'reports', `生涯报告-${stamp()}.png`)
+  const rawTarget = outPath || path.join(app.getPath('userData'), 'reports', `生涯报告-${stamp()}.png`)
+  const target = /\.png$/i.test(rawTarget) ? rawTarget : `${rawTarget}.png`
 
   const win = new BrowserWindow({
     width: VIEW_CSS_WIDTH * PREFERRED_ZOOM,
@@ -106,4 +107,13 @@ function stamp() {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`
 }
 
-module.exports = { exportReportPng, defaultTemplatePath }
+function suggestReportPath() {
+  const name = `生涯报告-${stamp()}.png`
+  try {
+    return path.join(app.getPath('desktop'), name)
+  } catch {
+    return path.join(app.getPath('userData'), 'reports', name)
+  }
+}
+
+module.exports = { exportReportPng, defaultTemplatePath, suggestReportPath }
