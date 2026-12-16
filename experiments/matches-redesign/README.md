@@ -16,11 +16,13 @@
 - `analysis/01-current-audit.md`：现状逐块审计（真实数据证据、重复指标矩阵、缺失信息与口径限制）
 - `analysis/02-module-proposal.md`：模块重设计方案（M0-M6、数据与图表结构、删除项、去重表）
 - `analysis/03-style-direction.md`：阶段 3 风格与动效方向「Command Deck · 战术指挥台」（令牌、布局、动效清单、待确认项）
+- `analysis/04-app-wide-consistency.md`：全应用风格一致性评估（主项目其它页面现状截图审计、优先级、共用层与推进顺序）
 
 ## 页面入口
 
 - 现状回放：`http://127.0.0.1:5280/`（顶部右侧有跳到风格方案的链接）
 - 阶段 3 风格方案：`http://127.0.0.1:5280/redesign.html`
+- 主项目其他页面只读预览（审计用，mock 数据不修改主项目）：`http://127.0.0.1:5280/preview-other.html?mock=1&tab=overview`（`tab` 可换 `skins / activities / elo / poro / plans / chat / blueEssence`）
 
 ## 目录结构
 
@@ -28,6 +30,7 @@
 experiments/matches-redesign/
 ├── index.html                     现状回放入口（只读引入主项目 MatchStatsPage）
 ├── redesign.html                  阶段 3 风格方案入口（战绩指挥台）
+├── preview-other.html             主项目其他页签只读预览（全应用风格审计）
 ├── vite.config.mjs                独立 Vite 配置（127.0.0.1:5280；忽略 .tmp/public/screenshots 监听）
 ├── src/
 │   ├── main.jsx                   现状回放壳 + 跳转风格方案链接
@@ -45,7 +48,8 @@ experiments/matches-redesign/
 │   ├── snapshot.mjs               一次性生成四档模式静态 JSON + 缓存图标
 │   ├── serve.mjs                  启动独立 Vite 服务
 │   ├── verify-baseline.mjs        CDP 验证现状回放（模式切换/展开/全部对局）
-│   └── verify-redesign.mjs        CDP 验证风格方案（悬停、排序、详情、抽屉、模式切换、1280）
+│   ├── verify-redesign.mjs        CDP 验证风格方案（悬停、排序、详情、抽屉、模式切换、1280）
+│   └── capture-current-pages.mjs  截取主项目其他页签现状（screenshots/current-*.png）
 ├── analysis/                      阶段 2/3 文档
 ├── public/
 │   ├── data/                      静态快照（gitignore，含本机真实数据）
@@ -68,6 +72,9 @@ node experiments/matches-redesign/scripts/verify-redesign.mjs
 # 可选：重新生成本机静态快照（已有 assets.json 时跳过素材下载）
 node experiments/matches-redesign/scripts/snapshot.mjs
 # 指定其它数据目录：--data-dir <dir>；修复缺失素材：--repair-assets
+
+# 可选：截取主项目其它页面现状用于全应用风格审计
+node experiments/matches-redesign/scripts/capture-current-pages.mjs
 
 # 可选：构建检查（产物在实验目录 dist/，已 gitignore）
 npx vite build --config experiments/matches-redesign/vite.config.mjs

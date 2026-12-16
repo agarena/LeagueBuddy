@@ -20,10 +20,22 @@ function rewriteLcuAssetUrls() {
   }
 }
 
+// 只读预览主项目页面时，复用主项目 vite.config 对 CJS 语音模块的兼容转换
+function chatVoiceCjsEsm() {
+  return {
+    name: 'preview-chat-voice-cjs-esm',
+    apply: 'serve',
+    transform(code, id) {
+      if (!/core[\\/]chat[\\/]voice\.js$/.test(id)) return null
+      return { code: code.replace(/module\.exports\s*=/, 'const voiceExports = ') + '\nexport default voiceExports\n', map: null }
+    },
+  }
+}
+
 export default defineConfig({
   root: experimentRoot,
   base: './',
-  plugins: [react(), rewriteLcuAssetUrls()],
+  plugins: [react(), rewriteLcuAssetUrls(), chatVoiceCjsEsm()],
   server: {
     host: '127.0.0.1',
     port: 5280,
