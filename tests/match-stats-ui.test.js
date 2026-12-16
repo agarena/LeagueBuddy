@@ -165,9 +165,11 @@ test('match card formatting helpers handle relative time, map and queue labels',
   assert.equal(formatRelativeTime(now - 30 * 60000, now), '30 分钟前')
   assert.equal(formatRelativeTime(now - 3 * 3600000, now), '3 小时前')
   assert.equal(formatRelativeTime(now - 2 * 86400000, now), '2 天前')
+  assert.match(formatRelativeTime(now - 5 * 86400000, now), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
   assert.equal(mapLabel(11, 'CLASSIC'), '召唤师峡谷')
   assert.equal(mapLabel(12, 'KIWI'), '屠夫之桥')
   assert.equal(queueLabel(2400), '海克斯大乱斗')
+  assert.equal(queueLabel(420), '排位赛 单排/双排')
 })
 
 test('match list card renders Akari-style summary rows', () => {
@@ -178,11 +180,7 @@ test('match list card renders Akari-style summary rows', () => {
   Module._load = function (request, parent, isMain) {
     if (request.endsWith('/lib/matchStats.js')) return matchStats
     if (request.endsWith('MatchGameDetail.jsx')) {
-      return {
-        default: () => null,
-        MatchIcon: ({ title }) => React.createElement('i', { 'data-title': title || '' }),
-        IconTile: () => React.createElement('i', { 'data-tile': '1' }),
-      }
+      return { default: () => null }
     }
     return originalLoad.call(this, request, parent, isMain)
   }
@@ -191,8 +189,12 @@ test('match list card renders Akari-style summary rows', () => {
     const row = {
       gameId: 1, creation: Date.now() - 2 * 86400000, durationSec: 1745,
       queueId: 420, gameMode: 'CLASSIC', mapId: 11, isCherrySubteam: false, isRanked: true,
-      championId: 164, kills: 3, deaths: 9, assists: 6, kda: 1, cs: 150, damageDealt: 15044,
-      items: [3006, 0, 3072], spells: [4, 14], perks: { styles: [] }, augments: [7001], result: 'loss', isSurrender: true, win: false,
+      championId: 164, position: 'MIDDLE', kills: 3, deaths: 9, assists: 6, kda: 1, killParticipation: 0.47,
+      damageShare: 17, cs: 150, damageDealt: 15044,
+      items: [3006, 0, 3072], spells: [4, 14],
+      perks: { styles: [{ style: 8000, selections: [8010] }, { style: 8100, selections: [8143] }] },
+      augments: [], result: 'loss', isSurrender: true, win: false,
+      tags: [{ label: '★ 伤害', color: '#991b1b', content: '全场最高伤害' }],
       players: [
         { puuid: 'self', gameName: '123', tagLine: '87166', championId: 164, teamId: 100, isSelf: true },
         { puuid: 'mate', gameName: '队友甲', tagLine: '1', championId: 103, teamId: 100, isSelf: false },
@@ -201,13 +203,16 @@ test('match list card renders Akari-style summary rows', () => {
     }
     const assets = {
       champions: { 164: { name: '青钢影' }, 103: { name: '九尾妖狐' }, 22: { name: '寒冰射手' } },
-      augments: { 7001: { name: '伤害强化' } },
+      spells: { 4: { icon: 'spell4', name: '闪现' } },
+      perks: { 8010: { icon: 'perk8010', name: '征服者' } },
+      perkStyles: { 8100: { icon: 'style8100', name: '主宰' } },
     }
     const html = renderToStaticMarkup(React.createElement(Card, { row, assets, selfPuuid: 'self', expanded: false, onToggle: () => {} }))
-    for (const text of ['青钢影', '投降', '3 / 9 / 6', '15.0k', '150', '伤害强化', '单双排', '召唤师峡谷', '123', '队友甲', '对手乙']) {
+    for (const text of ['青钢影', '投降', 'class="mc-kills">3<', 'class="mc-deaths">9<', 'class="mc-assists">6<', '15,044', '17%', '★ 伤害', '排位赛 单排/双排', '召唤师峡谷', '123', '队友甲', '对手乙', 'mc-card', 'mc-bgtint', 'mc-roster', 'mc-expand']) {
       assert.ok(html.includes(text), `missing ${text}`)
     }
     assert.ok(/天前/.test(html), '应显示相对时间')
+    assert.ok(html.includes('47%'), 'KDA 下方应显示参团率')
   } finally {
     Module._load = originalLoad
   }

@@ -552,6 +552,39 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
   }
 })
 
+test('card-extras：伤害占比与标签按阿卡丽口径计算', () => {
+  const { buildCardExtras } = require('../core/matches/card-extras')
+  const rows = [
+    {
+      puuid: 'me', teamId: 100, kills: 10, deaths: 0, assists: 5, killParticipation: 0.8,
+      damageDealt: 30000, damageTaken: 20000, totalHeal: 5000, damageToTowers: 3000,
+      goldEarned: 15000, cs: 200, ccSeconds: 30, doubleKills: 2, tripleKills: 0, quadraKills: 0,
+      pentaKills: 0, soloKills: 3
+    },
+    {
+      puuid: 'mate', teamId: 100, kills: 2, deaths: 5, assists: 3, killParticipation: 0.4,
+      damageDealt: 10000, damageTaken: 15000, totalHeal: 1000, damageToTowers: 500,
+      goldEarned: 10000, cs: 120, ccSeconds: 5, doubleKills: 0, tripleKills: 0, quadraKills: 0,
+      pentaKills: 0, soloKills: 0
+    },
+    {
+      puuid: 'foe', teamId: 200, kills: 1, deaths: 8, assists: 2, killParticipation: 0.5,
+      damageDealt: 12000, damageTaken: 18000, totalHeal: 2000, damageToTowers: 800,
+      goldEarned: 9000, cs: 100, ccSeconds: 10, doubleKills: 0, tripleKills: 0, quadraKills: 0,
+      pentaKills: 0, soloKills: 0
+    }
+  ]
+  const extras = buildCardExtras(rows, 'me')
+  assert.equal(extras.damageShare, 75)
+  assert.equal(extras.killParticipation, 0.8)
+  const labels = extras.tags.map((tag) => tag.label)
+  for (const expected of ['★ 伤害', '★ 承伤', '★ 治疗', '★ 拆塔', '单杀×3', '双杀×2', '★ 金币', '★ 伤转率', '★ 补兵', '★ 击杀', '★ 参团', '★ 控制']) {
+    assert.ok(labels.includes(expected), `missing tag ${expected}`)
+  }
+  assert.ok(extras.tags.find((tag) => tag.label === '★ 伤害').content.includes('全场最高伤害：30,000'))
+  assert.ok(extras.tags.every((tag) => typeof tag.color === 'string' && tag.color.startsWith('#')))
+})
+
 test('modeMatches：匹配 / 单双 / 灵活 / 大乱斗（含 KIWI 新模式）口径', () => {
   const { modeMatches } = require('../core/matches/duo')
   const mk = (over) => ({ gameMode: 'CLASSIC', queueId: 420, isRanked: true, ...over })

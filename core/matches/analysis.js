@@ -6,6 +6,7 @@
 const { aggregateTimeGrid, recommendTimeSlot } = require('./time-buckets')
 const { modeMatches, primaryModeOf, PRIMARY_MODES } = require('./duo')
 const { RANKED_QUEUES } = require('./normalize')
+const { buildCardExtras } = require('./card-extras')
 
 const GAME_MODE_LABELS = {
   CLASSIC: '经典',
@@ -250,6 +251,7 @@ function listGamesFromStore(store, options = {}) {
     }
     filteredTotal += 1
     if (games.length >= count) continue
+    const extras = buildCardExtras(rows, selfPuuid, { isCherrySubteam: game.isCherrySubteam === true })
     games.push({
       gameId: game.gameId,
       creation: game.creation,
@@ -268,6 +270,9 @@ function listGamesFromStore(store, options = {}) {
       deaths: self.deaths,
       assists: self.assists,
       kda: self.kda,
+      killParticipation: extras.killParticipation,
+      damageShare: extras.damageShare,
+      tags: extras.tags,
       cs: self.cs,
       goldEarned: self.goldEarned,
       damageDealt: self.damageDealt,

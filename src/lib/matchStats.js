@@ -168,7 +168,7 @@ export async function loadMatchStatsData(api, { mode = 'all', count = 300, force
 // ---------- M2：本地数据源 + 素材 + 对局明细 ----------
 
 export const QUEUE_LABELS = {
-  420: '单双排',
+  420: '排位赛 单排/双排',
   440: '灵活排位',
   450: '极地大乱斗',
   900: '无限火力',
@@ -233,15 +233,29 @@ export function formatGameDay(creationMs) {
 }
 
 export function formatRelativeTime(creationMs, now = Date.now()) {
-  const diff = Math.max(0, now - Number(creationMs))
-  if (!Number.isFinite(diff)) return '—'
+  const ts = Number(creationMs)
+  if (!Number.isFinite(ts)) return '—'
+  const diff = Math.max(0, now - ts)
   const minute = 60 * 1000
   const hour = 60 * minute
   const day = 24 * hour
-  if (diff < minute) return '刚刚'
+  if (diff > 3 * day) {
+    const d = new Date(ts)
+    const p = (v) => String(v).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+  }
+  if (diff < minute) return '几秒前'
   if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`
   if (diff < day) return `${Math.floor(diff / hour)} 小时前`
   return `${Math.floor(diff / day)} 天前`
+}
+
+const compactZhFormatter = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2, notation: 'compact', compactDisplay: 'short' })
+
+export function formatExtremeNumber(value, threshold = 10000000) {
+  const num = Number(value) || 0
+  if (Math.abs(num) < threshold) return num.toLocaleString('en-US')
+  return compactZhFormatter.format(num)
 }
 
 const MAP_LABELS = {

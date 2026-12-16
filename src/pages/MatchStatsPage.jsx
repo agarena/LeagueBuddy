@@ -515,7 +515,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       <div className="card stats-games">
         <div className="stats-card-head">
           <h3>对局明细</h3>
-          <span>共 {listGames.length} 场 · 默认展示最近 {MAIN_LIST_LIMIT} 场 · 点击卡片展开双方 10 人详情</span>
+          <span>共 {listGames.length} 场 · 默认展示最近 {MAIN_LIST_LIMIT} 场 · 点击右侧箭头展开双方 10 人详情</span>
         </div>
         <div className="mh-list" role="list">
           {topGames.map(renderGameCard)}
