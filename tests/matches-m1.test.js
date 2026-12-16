@@ -326,6 +326,7 @@ test('analysis：computeStatsFromStore 聚合、排除计数与队友榜', () =>
   assert.equal(stats.excluded.missingSelf, 1)
   const classic = stats.modes.find((m) => m.mode === 'CLASSIC')
   assert.ok(classic && classic.games === 3)
+  assert.equal(classic.label, '经典')
   assert.ok(stats.timeGrid, '时段热力应有输出')
   const teammateB = stats.teammates.find((r) => r.puuid === B)
   assert.ok(teammateB, 'B 应出现在队友榜')

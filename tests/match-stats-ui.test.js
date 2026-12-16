@@ -39,7 +39,7 @@ test('heatmap keeps all 28 slots and marks empty and insufficient samples', () =
   assert.equal(data.datasets[0].data.length, 28)
   assert.deepEqual(data.datasets[0].data[3], {
     x: '18:00-24:00', y: '周0', games: 6, wins: 4, losses: 2, winRate: 4 / 6, sampleSufficient: true,
-    backgroundColor: 'hsl(145 45% 28%)',
+    backgroundColor: 'hsl(145, 45%, 28%)',
   })
   assert.equal(data.datasets[0].data[0].sampleSufficient, false)
   assert.equal(data.datasets[0].data[0].backgroundColor, '#1b2230')
@@ -146,6 +146,22 @@ test('stats page reloads when connection state changes and clears stale sync fai
   assert.match(source, /\}, \[client, visible, mode, count, version, connected\]\)/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
   assert.match(source, /连接后本页会自动更新/)
+})
+
+test('heatmap chart maps per-cell colors and sizes through dataset scriptable options', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(source, /backgroundColor: \(ctx\) => \(ctx\.raw && ctx\.raw\.backgroundColor\) \|\| 'transparent'/)
+  assert.match(source, /width: \(ctx\) =>/)
+  assert.match(source, /height: \(ctx\) =>/)
+})
+
+test('excluded copy names mode and queue filters so counts reconcile', () => {
+  const { describeExcluded } = loadSource('src/lib/matchStats.js')
+  const mixed = describeExcluded({ mode: 455, remake: 27 })
+  assert.match(mixed, /模式筛选 455/)
+  assert.match(mixed, /重开 27/)
+  assert.match(describeExcluded({ queue: 3 }), /队列筛选 3/)
+  assert.equal(describeExcluded({}), '')
 })
 
 test('match stats request forwards mode, count and refresh force and unwraps failures', async () => {

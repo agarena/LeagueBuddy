@@ -7,6 +7,15 @@ const { aggregateTimeGrid, recommendTimeSlot } = require('./time-buckets')
 const { modeMatches } = require('./duo')
 const { RANKED_QUEUES } = require('./normalize')
 
+const GAME_MODE_LABELS = {
+  CLASSIC: '经典',
+  ARAM: '大乱斗',
+  CHERRY: '斗魂竞技场',
+  URF: '无限火力',
+  ONEFORALL: '克隆',
+  ULTBOOK: '终极魔典'
+}
+
 function buildTeammateRows(store, selfPuuid, baseGames, minimumSample) {
   const byPuuid = new Map()
   for (const { game, self } of baseGames) {
@@ -143,7 +152,7 @@ function computeStatsFromStore(store, options = {}) {
   const byMode = new Map()
   for (const { game, self } of base) {
     const key = game.gameMode
-    const row = byMode.get(key) || { mode: key, label: key, games: 0, wins: 0, losses: 0, winRate: 0 }
+    const row = byMode.get(key) || { mode: key, label: GAME_MODE_LABELS[key] || key, games: 0, wins: 0, losses: 0, winRate: 0 }
     row.games += 1
     if (self.win) row.wins += 1
     row.losses = row.games - row.wins

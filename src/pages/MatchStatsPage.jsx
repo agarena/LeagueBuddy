@@ -235,7 +235,30 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   }, [client])
 
   const nameOf = useCallback((championId) => getChampionName(assets, championId), [assets])
-  const heatmap = useMemo(() => buildHeatmapData(data?.timeGrid, minimumSample), [data, minimumSample])
+  const heatmap = useMemo(() => {
+    const built = buildHeatmapData(data?.timeGrid, minimumSample)
+    const columns = Math.max(1, built.xLabels.length)
+    const rows = Math.max(1, built.yLabels.length)
+    return {
+      ...built,
+      // chartjs-chart-matrix 只读取 dataset 级脚本化选项：逐格颜色与尺寸必须在这里映射
+      datasets: built.datasets.map((dataset) => ({
+        ...dataset,
+        backgroundColor: (ctx) => (ctx.raw && ctx.raw.backgroundColor) || 'transparent',
+        borderColor: 'rgba(10, 14, 20, 0.85)',
+        borderWidth: 1,
+        borderRadius: 3,
+        width: (ctx) => {
+          const area = ctx.chart && ctx.chart.chartArea
+          return area ? Math.max(8, area.width / columns - 5) : 20
+        },
+        height: (ctx) => {
+          const area = ctx.chart && ctx.chart.chartArea
+          return area ? Math.max(8, area.height / rows - 5) : 20
+        },
+      })),
+    }
+  }, [data, minimumSample])
   const modeChart = useMemo(() => buildModeChartData(data?.modes, minimumSample), [data, minimumSample])
   const championChart = useMemo(() => buildChampionChartData(data?.champions || [], nameOf, minimumSample), [data, nameOf, minimumSample])
   const teammates = useMemo(() => buildTeammateRows(data?.teammates, minimumSample, sortBy), [data, minimumSample, sortBy])

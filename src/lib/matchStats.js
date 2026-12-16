@@ -20,8 +20,8 @@ export function formatPercent(value) {
 function slotColor(winRate, sufficient) {
   if (!sufficient) return '#1b2230'
 
-  if (winRate < 0.5) return `hsl(0 55% ${22 + winRate * 18}%)`
-  if (winRate > 0.5) return `hsl(145 45% ${22 + (winRate - 0.5) * 36}%)`
+  if (winRate < 0.5) return `hsl(0, 55%, ${22 + winRate * 18}%)`
+  if (winRate > 0.5) return `hsl(145, 45%, ${22 + (winRate - 0.5) * 36}%)`
   return '#343b49'
 }
 
@@ -327,6 +327,8 @@ export function describeExcluded(excluded = {}) {
   if (excluded.nonMatched) parts.push(`自定义/其他 ${excluded.nonMatched}`)
   if (excluded.remake) parts.push(`重开 ${excluded.remake}`)
   if (excluded.abort) parts.push(`中断 ${excluded.abort}`)
+  if (excluded.queue) parts.push(`队列筛选 ${excluded.queue}`)
+  if (excluded.mode) parts.push(`模式筛选 ${excluded.mode}`)
   if (excluded.missingSelf) parts.push(`无本人记录 ${excluded.missingSelf}`)
   return parts.length ? `已排除：${parts.join(' · ')}` : ''
 }
