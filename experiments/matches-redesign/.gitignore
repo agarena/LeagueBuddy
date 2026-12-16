@@ -1,0 +1,11 @@
+# 本机真实数据快照与缓存素材：仅本机实验使用，不提交
+public/data/
+public/game-assets/
+
+# 浏览器验证截图（含真实玩家昵称）
+screenshots/
+
+# 实验构建产物与本地临时文件
+dist/
+.tmp/
+*.log
