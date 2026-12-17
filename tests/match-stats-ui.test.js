@@ -666,15 +666,17 @@ test('同步文案区分头部增量、历史补足与常驻队友刷新阶段',
     stored: 1469,
     scanExhausted: true,
     modes: { solo: { mode: 'solo', stored: 469 }, aram: { mode: 'aram', stored: 1000 }, flex: { mode: 'flex', stored: 0 }, normal: { mode: 'normal', stored: 0 } }
-  }), /新增 2 场[\s\S]*更新 1 场[\s\S]*单排\/双排 469 场[\s\S]*大乱斗 1000 场[\s\S]*源端可读历史已全部收录/)
+  }), /新增 2 场[\s\S]*更新 1 场[\s\S]*单排\/双排 469 场[\s\S]*大乱斗 1000 场[\s\S]*源端全局历史（约 1000 场）已按模式归档/)
   assert.match(describeSyncResult({ added: 0, stored: 0, partial: true, modes: {} }), /历史窗口继续补足中/)
 })
 
-test('同步横幅区分警告态并展示按模式补拉阶段', () => {
+test('同步横幅区分警告态，界面口径说明源端仅提供约 1000 场全局历史且不再按模式补拉', () => {
   const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
   assert.match(scope, /rd-sync-banner' \+ \(syncError \? ' is-error' : \(!syncBusy && syncDone && syncDone\.warning \? ' is-warn' : ''\)\)/)
   assert.match(scope, /同步部分完成/)
   assert.match(scope, /syncDone && syncDone\.warning/)
-  const { describeSyncStage } = loadSource('src/lib/matchStats.js')
-  assert.match(describeSyncStage({ stage: 'scan', phase: 'tags', mode: 'solo', modeCounts: { solo: 469 } }), /按模式补拉单排\/双排[\s\S]*469/)
+  assert.match(scope, /国服接口只提供账号最近约 1000 场全局历史/)
+  assert.match(scope, /每模式各自保留最近 1000 场/)
+  const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'matchStats.js'), 'utf8')
+  assert.equal(/按模式补拉/.test(stats), false, '不再展示按模式补拉阶段文案')
 })

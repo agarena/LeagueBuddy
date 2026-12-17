@@ -45,8 +45,7 @@ function createEmptyModeStore({ puuid = null, serverId = null, mode = null, limi
       tagSupported: null,
       lastFetched: 0,
       lastAdded: 0,
-      lastUpdated: 0,
-      tagExhausted: false
+      lastUpdated: 0
     },
     games: {},
     participants: {}

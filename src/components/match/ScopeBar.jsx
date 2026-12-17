@@ -63,7 +63,7 @@ export default function ScopeBar({
     ? windowInfo.capped || windowInfo.count >= windowInfo.limit
       ? `本模式 ${windowInfo.limit} 场窗口已满`
       : windowInfo.exhausted
-        ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 源端可读历史已全部收录`
+        ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 源端约 1000 场全局历史已归档`
         : `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 历史窗口继续补足中`
     : '等待窗口数据'
 
@@ -76,7 +76,7 @@ export default function ScopeBar({
             MATCH INTELLIGENCE <em>//</em> MODULE 0
           </div>
           <h1 className="cd-page-title">战绩指挥台</h1>
-          <p className="cd-page-sub">四个模式各自统计最近 1000 场有效对局，进入页签会自动增量刷新；切换模式后，下方指标、走势、时段、英雄、队友与对局日志全部只读当前模式窗口。</p>
+          <p className="cd-page-sub">四个模式各自维护最近 1000 场有效对局窗口；国服接口只提供账号最近约 1000 场全局历史，首次同步按模式归档，之后每场新对局各自累计。进入页签自动增量刷新，下方所有模块只读当前模式窗口。</p>
         </div>
         <div className="rd-scope-actions">
           <button type="button" className="btn primary" onClick={onSync} disabled={syncBusy}>
@@ -124,12 +124,13 @@ export default function ScopeBar({
           <label>时区</label>
           <b>UTC+8 · 北京时间</b>
         </span>
-        {excluded ? (
-          <details className="rd-excluded">
-            <summary>口径与排除</summary>
-            <span>{excluded}</span>
-          </details>
-        ) : null}
+        <details className="rd-excluded">
+          <summary>口径与排除</summary>
+          <span>
+            口径：每模式各自保留最近 1000 场；国服接口仅提供账号最近约 1000 场全局历史，按模式归档后随新对局持续累计。
+            {excluded ? ` · ${excluded}` : ''}
+          </span>
+        </details>
       </div>
 
       {switchBusy ? <div className="rd-sample-mask" role="status"><span>重新采样 {MODE_META[mode]?.label} 窗口…</span></div> : null}
@@ -147,7 +148,7 @@ export default function ScopeBar({
                       ? describeSyncStage(syncProgress)
                       : (syncDone && syncDone.warning
                         ? syncDone.warning
-                        : (syncDone?.scanExhausted ? '四模式独立窗口已更新' : '四模式独立窗口已更新，历史窗口继续补足中')))}
+                        : (syncDone?.scanExhausted ? '四模式独立窗口已更新 · 源端全局历史已按模式归档' : '四模式独立窗口已更新，历史窗口继续补足中')))}
                 </span>
               </div>
               {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone).replace(/^同步完成：/, '')}</div> : null}
@@ -163,7 +164,7 @@ export default function ScopeBar({
             <b>本地还没有当前模式的战绩窗口</b>
             <span>
               {connected
-                ? '点击「立即同步」将按四个模式分别拉取各自最近 1000 场有效对局，建立当前模式的独立窗口；进入页签后也会自动增量刷新。'
+                ? '点击「立即同步」会拉取账号最近约 1000 场全局历史并按模式归档成四个独立窗口（每模式各自保留最近 1000 场，后续新对局持续累计）；进入页签后也会自动增量刷新。'
                 : '请先启动英雄联盟客户端并登录大厅；连接后本页会自动刷新，随后可同步四个模式的独立窗口。'}
             </span>
           </div>

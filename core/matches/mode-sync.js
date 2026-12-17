@@ -3,6 +3,8 @@
 // 每模式窗口同步：
 //   - syncModeStore：按队列标签抓取（队友单排数据等兼容路径），标签不可用时回退未过滤分页；
 //   - syncAllModes：四模式共用的未过滤全局分页扫描，头部增量刷新 + 持久化游标分批补足各模式窗口。
+// 数据口径：国服 SGP 摘要接口只提供账号最近约 1000 场全局历史（不分模式），各模式窗口从这份全局历史按模式归档；
+// 全局历史扫完后不再按模式单独补拉，后续新对局会各自累计到对应模式窗口（每模式上限 1000 场）。
 // 所有结果再做归一化、有效性与 primaryModeOf 校验，按 gameId 去重后写入对应模式库。
 
 const { normalizeSummary } = require('./normalize')
@@ -38,8 +40,7 @@ async function collectStreams({
   fetchPage,
   http,
   serverId,
-  incremental = false,
-  adaptivePageSize = false
+  incremental = false
 }) {
   const collected = new Map()
   const newIds = new Set()
@@ -81,40 +82,7 @@ async function collectStreams({
       })
       requests += 1
       stream.pages += 1
-      let rawCountOnPage = pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
-      if (!rawCountOnPage && adaptivePageSize && currentCount > 20 && stream.cursor > 0) {
-        let switched = null
-        let validEmpty = false
-        for (const smaller of [100, 50, 20].filter((size) => size < currentCount)) {
-          try {
-            const probe = await fetchPage({
-              puuid,
-              serverId,
-              http,
-              startIndex: stream.cursor,
-              count: smaller,
-              tag: stream.tag || null
-            })
-            requests += 1
-            const probeCount = probe.rawCount != null ? probe.rawCount : (probe.page ? probe.page.length : 0)
-            if (probeCount > 0) {
-              switched = { pageResult: probe, rawCountOnPage: probeCount, smaller }
-              break
-            }
-            validEmpty = true
-          } catch {
-            /* 继续探测更小页长 */
-          }
-        }
-        if (switched) {
-          pageResult = switched.pageResult
-          rawCountOnPage = switched.rawCountOnPage
-          stream.pageSize = switched.smaller
-        } else if (validEmpty) {
-          stream.exhausted = true
-          continue
-        }
-      }
+      const rawCountOnPage = pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
       if (!rawCountOnPage) {
         stream.exhausted = true
         continue
@@ -274,10 +242,11 @@ async function syncModeStore(options = {}, dependencies = {}) {
 }
 
 // 全模式共享一次未过滤分页扫描：
+//   - 数据口径：国服 SGP 摘要接口只保留账号最近约 1000 场全局历史（不区分模式），四个模式从同一份全局历史按模式归档；
+//     全局历史扫完即结束，不再按模式单独补拉；之后每场新对局各自累计到对应模式，每模式各自保留最近 1000 场。
 //   - 头部增量：从 startIndex=0 向后翻页，直到某一页没有任何新模式有效对局，后续刷新通常 1–2 个请求；
-//   - 历史补足：各模式窗口独立上限（默认各 1000），未满且历史未扫描完时从持久化游标继续深挖；
-//   - 边界探测：大页长返回空页时会用更小页长再验证，避免把一次空响应误判成历史结束；
-//   - 标签补拉：全局历史扫完后仍不足窗口上限的模式，再按队列标签单独补拉一次；
+//   - 历史补足：各模式窗口独立上限（默认各 1000），未满且全局历史未扫描完时从持久化游标继续深挖；
+//   - 边界探测：大页长返回空页时会用更小页长再验证，避免把一次空响应误判成全局历史结束；
 //   - 中途页面失败会保留已拉取进度并返回 warning，不让整次同步失败。
 async function syncAllModes(options = {}, dependencies = {}) {
   const inputModes = Array.isArray(options.modes) && options.modes.length
@@ -534,58 +503,6 @@ async function syncAllModes(options = {}, dependencies = {}) {
     partial = true
   }
 
-  // 全局历史扫完后仍未满 1000 场的模式，再按队列标签单独补拉一次（每种模式只补拉一次，失败可下次重试）
-  const tagTopUps = {}
-  if (!headError && scanExhausted && needsMore()) {
-    for (const mode of selectedModes) {
-      if (modeCount(mode) >= limit) continue
-      const { store } = loadedStores[mode]
-      if (store.meta && store.meta.tagExhausted === true) continue
-      const queues = MODE_QUEUES[mode] || []
-      if (!queues.length) continue
-      const existingIds = new Set(Object.keys(store.games || {}))
-      if (newItems[mode]) for (const id of newItems[mode].keys()) existingIds.add(id)
-      emit({ stage: 'scan', phase: 'tags', mode, modeCounts: modeCounts(), selectedModes })
-      try {
-        const collected = await collectStreams({
-          streams: queues.map((queueId) => ({ key: String(queueId), tag: queueTag(queueId), cursor: 0, pages: 0, exhausted: false })),
-          mode,
-          puuid,
-          existingIds,
-          limit,
-          pageSize: Math.min(activePageSize, 200),
-          maxPages: 60,
-          fetchPage,
-          http,
-          serverId,
-          incremental: false,
-          adaptivePageSize: true
-        })
-        requests += collected.requests || 0
-        let added = 0
-        for (const [id, item] of collected.collected) {
-          if (existingIds.has(id)) continue
-          if (!newItems[mode]) newItems[mode] = new Map()
-          if (!newItems[mode].has(id)) {
-            newItems[mode].set(id, item)
-            added += 1
-          }
-        }
-        tagTopUps[mode] = {
-          added,
-          exhausted: collected.exhausted === true || collected.capped === true,
-          capped: collected.capped === true,
-          rejected: false
-        }
-      } catch (error) {
-        const status = Number(error && (error.status || (error.response && error.response.status)))
-        const rejected = [400, 404, 405, 409, 422].includes(status) || (error && error.code === 'BAD_TAG')
-        tagTopUps[mode] = { added: 0, exhausted: rejected, capped: false, rejected }
-        if (!rejected) warnings.push(friendlyError(error))
-      }
-    }
-  }
-
   const syncedAt = nowFn()
   const modesSummary = {}
   for (const mode of selectedModes) {
@@ -595,17 +512,14 @@ async function syncAllModes(options = {}, dependencies = {}) {
     const stored = Object.keys(store.games || {}).length
     const full = stored >= limit
     const modeExhausted = headError ? !!(store.meta && store.meta.exhausted) : scanExhausted
-    const tagTop = tagTopUps[mode]
-    const tagExhausted = !!(store.meta && store.meta.tagExhausted) || !!(tagTop && tagTop.exhausted)
-    const modePartial = headError || (!full && !modeExhausted) || !!(tagTop && !tagTop.exhausted && modeCount(mode) < limit)
+    const modePartial = headError || (!full && !modeExhausted)
     if (!headError) {
       storeMod.updateModeMeta(store, {
         source: 'sgp-scan',
         capped: full,
         exhausted: modeExhausted,
         partial: !full && !modeExhausted,
-        tagSupported: tagTop ? !tagTop.rejected : null,
-        tagExhausted,
+        tagSupported: null,
         lastFetched: seenValid[mode] ? seenValid[mode].size : 0,
         lastAdded: upsert.added,
         lastUpdated: upsert.updated,
@@ -629,7 +543,7 @@ async function syncAllModes(options = {}, dependencies = {}) {
       exhausted: modeExhausted,
       partial: modePartial,
       source: 'sgp-scan',
-      tagSupported: tagTop ? !tagTop.rejected : null,
+      tagSupported: null,
       syncedAt: new Date(syncedAt).toISOString()
     }
     modesSummary[mode] = summary

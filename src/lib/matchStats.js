@@ -428,7 +428,7 @@ export function describeSyncResult(result) {
     ? ` · 部分模式失败：${result.errors.map((item) => `${SYNC_MODE_LABELS[item.mode] || item.mode} ${item.message || item.code || ''}`).join('；')}`
     : ''
   const historyNote = result.scanExhausted
-    ? ' · 源端可读历史已全部收录'
+    ? ' · 源端全局历史（约 1000 场）已按模式归档'
     : (result.partial ? ' · 历史窗口继续补足中' : '')
   const delta = `新增 ${result.added || 0} 场${result.updated ? ` · 更新 ${result.updated} 场` : ''}`
   return `同步完成：${delta} · 四模式窗口 ${perMode || `${result.stored} 场`}${historyNote}${failed}`
@@ -444,11 +444,6 @@ export function describeSyncStage(progress) {
       return progress.requests
         ? `正在增量同步最新对局（已扫描 ${progress.scanned ?? 0} 条记录，确认已追上缓存）…`
         : '正在增量同步最新对局…'
-    }
-    if (progress.phase === 'tags') {
-      const label = SYNC_MODE_LABELS[progress.mode] || progress.mode || ''
-      const count = progress.modeCounts && progress.modeCounts[progress.mode]
-      return `正在按模式补拉${label}历史对局${count != null ? `（当前 ${count} 场）` : ''}…`
     }
     const counts = progress.modeCounts
       ? Object.entries(progress.modeCounts)

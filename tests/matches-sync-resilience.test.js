@@ -154,7 +154,7 @@ test('历史边界大页长返回空页时自动降级小页长复验并继续�
   assert.ok(requests.some((request) => request.tag === null && request.startIndex === 20 && request.count === 20), '空页后用 20 条小页长复验并继续')
 })
 
-test('全局历史耗尽后按模式标签补拉，且补拉耗尽后记住不再重复请求', async () => {
+test('全局历史耗尽后不再按模式单独补拉，各模式只从全局历史归档', async () => {
   const dataDir = tmpDir()
   const base = 1_700_000_000_000
   const untagged = [
@@ -167,27 +167,26 @@ test('全局历史耗尽后按模式标签补拉，且补拉耗尽后记住不�
     ...untagged.filter((item) => item.data.json.queueId === 420),
     ...Array.from({ length: 6 }, (_, i) => rawSummary({ gameId: 400100 + i, creation: base + 5000 + i * 1000, queueId: 420 }))
   ]
-  const tagRequests = []
+  const requests = []
   const fetchPage = async ({ startIndex, count, tag }) => {
-    if (tag === 'q_420') {
-      tagRequests.push({ startIndex, count })
-      return pageOf(taggedSolo, startIndex, count)
-    }
+    requests.push({ startIndex, count, tag })
+    if (tag === 'q_420') return pageOf(taggedSolo, startIndex, count)
     if (tag) return { page: [], wrapped: [], rawCount: 0 }
     return pageOf(untagged, startIndex, count)
   }
   const opts = { puuid: SELF, dataDir, limit: 100, pageSize: 4, headPages: 2, backfillPages: 2, fetchPage }
   const first = await syncAllModes(opts)
-  assert.equal(first.modes.solo.stored, 8, '标签补拉应补齐 untagged 之外的同模式对局')
+  assert.equal(first.modes.solo.stored, 2, '单排只归档全局历史中属于单排的对局')
   assert.equal(first.modes.aram.stored, 2)
-  const tagCallsAfterFirst = tagRequests.length
-  assert.ok(tagCallsAfterFirst > 0)
+  assert.equal(first.scanExhausted, true)
+  assert.ok(requests.every((request) => request.tag === null), '不再发起按模式标签的补拉请求')
 
   const second = await syncAllModes(opts)
-  assert.equal(tagRequests.length, tagCallsAfterFirst, '标签补拉确认耗尽后，后续同步不应重复扫标签历史')
-  assert.equal(second.modes.solo.stored, 8)
+  assert.equal(second.modes.solo.stored, 2)
+  assert.ok(requests.every((request) => request.tag === null))
   const solo = modeStore.loadModeStore({ puuid: SELF, mode: 'solo', dataDir }).store
-  assert.equal(solo.meta.tagExhausted, true)
+  assert.equal(solo.meta.exhausted, true)
+  assert.equal(solo.meta.tagExhausted, undefined)
 })
 
 test('同步页面拉取持续失败时保留已拉取进度并返回 warning 而非整次报错', async () => {

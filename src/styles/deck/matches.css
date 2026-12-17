@@ -115,9 +115,10 @@
 .rd-mode-tab-bottom em.is-empty { color: var(--cd-dim); }
 
 .rd-scope-strip { gap: 6px 16px; }
-.rd-excluded { font-size: 11px; color: var(--cd-dim); }
+.rd-excluded { font-size: 11px; color: var(--cd-dim); max-width: 100%; }
+.rd-excluded[open] { flex-basis: 100%; }
 .rd-excluded summary { cursor: pointer; color: var(--cd-muted); }
-.rd-excluded span { display: inline-block; margin-left: 6px; color: var(--cd-dim); }
+.rd-excluded span { display: block; margin-top: 4px; color: var(--cd-dim); line-height: 1.5; }
 
 .rd-sample-mask {
   position: absolute;
