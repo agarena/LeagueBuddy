@@ -171,6 +171,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       setSyncDone(result)
       soloAutoRef.current.clear()
       if (client && typeof client.matchTeammatesSync === 'function') {
+        for (let wait = 0; wait < 600 && soloBusyRef.current; wait += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
         setSyncProgress({ stage: 'teammates', teammate: { stage: 'teammates-start' } })
         await runTeammateSync(manual)
       }
@@ -266,6 +269,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     if (soloBusyRef.current) return
     const key = `${mode}:${version}`
     if (soloAutoRef.current.has(key)) return
+    if (syncBusyRef.current) return
     const pending = (teammatesDoc.teammates || []).some((row) => row.sampleState === 'pending')
     if (!pending) return
     soloAutoRef.current.add(key)
