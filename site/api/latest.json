@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.0",
-  "publishedAt": "2026-12-13T20:15:00+08:00",
-  "notes": "v0.2.0 更新内容\n- 新增「魄罗」页：喜庆魄罗礼物自动签到，从第 1 档连续领取到当前解锁的最高档，每档领取前后自动核对\n- 新增商城每日免费宝箱一键领取（必得 10~1000 蓝色精粹）\n- 新增魄罗商店商品浏览与按配置自动兑换：勾选商品保存配置，自动兑换到限购内最大次数，每件兑换前重新核对价格与余额\n- 一键领取默认先预览将执行的步骤，确认后才真实执行；执行日志逐条展示结果，任一步失败即停止后续操作\n- 登录态自适应：微信登录已支持自动领取；QQ 登录可查看状态\n- 修复决策框保存方案时到期时间丢失的问题\n- 本地语音模型改为单独下载，主程序包不包含模型",
-  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.2.0-x64.zip?sharecode=2SLFJLFSPC",
-  "sha256": "C07ECCD772B1AB0D1C9D972935A950D5D6984000ED318546935272EF7B6FB82B",
-  "size": 125479037,
+  "version": "0.3.0",
+  "publishedAt": "2026-12-17T23:30:00+08:00",
+  "notes": "v0.3.0 更新内容\n- 全新 Command Deck 指挥台界面：顶栏、页脚、皮肤卡与筛选控制台统一改版\n- 战绩页重构为 M0–M6 指挥台，补齐时段节奏分布与 INSPECTOR 条件分析\n- 统一四模式战绩数据口径：导出与报告读取完整并集，时段前三与文本分析阈值一致\n- 战绩页进入自动增量同步，串联常驻队友刷新；修复同步 503 与并发刷新竞态\n- 修复扫描游标与模式库文件被误选为旧全局战绩库的问题\n- 对局卡片改为 LeagueAkari 原样移植，英雄榜与详情名称显示修复\n- 新增 Elo 预测账本与实验室看板，贝叶斯逻辑回归模型升级\n- 游戏素材与装备图标改为本地磁盘缓存\n- 导出 JSON 与分享长图改为先弹系统另存为窗口选择保存位置\n- 优化未连接客户端时的引导面板",
+  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.3.0-x64.zip?sharecode=2SLFJLFSPC",
+  "sha256": "76EF3A540CC18069F089B36FCC16183317E322F9AD11D1F4C85A4E2572CF4022",
+  "size": 125573213,
   "models": {
     "name": "本地语音模型包",
     "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip?sharecode=2SLFJLFSPC",
