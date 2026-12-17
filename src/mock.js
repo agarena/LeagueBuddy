@@ -615,18 +615,29 @@ export const mockApi = {
       errors: [],
       lpSamplesAdded: 2,
       lpAssigned: 2,
+      requests: 2,
+      raw: 200,
+      scanExhausted: true,
+      partial: false,
       syncedAt: new Date().toISOString(),
       mock: true
     }
     const progress = mockSyncProgressHandler
     if (progress) {
       setTimeout(() => progress({ stage: 'connect' }), 60)
-      let delay = 140
+      setTimeout(() => progress({
+        stage: 'scan',
+        phase: 'head',
+        scanned: 200,
+        requests: 1,
+        modeCounts: Object.fromEntries(Object.entries(perMode).map(([key, item]) => [key, item.stored])),
+      }), 140)
+      let delay = 220
       for (const item of Object.values(perMode)) {
         setTimeout(() => progress({ stage: 'mode-start', mode: item.mode }), delay)
-        delay += 90
+        delay += 70
         setTimeout(() => progress({ stage: 'mode-done', ...item }), delay)
-        delay += 60
+        delay += 50
       }
       setTimeout(() => progress({ stage: 'done', ...result }), delay + 40)
       await new Promise((resolve) => setTimeout(resolve, delay + 80))

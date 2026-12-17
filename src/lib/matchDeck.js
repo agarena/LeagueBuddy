@@ -265,8 +265,107 @@ export function buildTime(stats, total, baseline) {
   }
 }
 
-export function championOf(assets, championId) {
-  const meta = assets?.champions?.[championId]
+function timeDeltaSentence(delta, baseline) {
+  if (!Number.isFinite(delta)) return ''
+  if (Math.abs(delta) < 0.05) return `与个人基线 ${pct(baseline)} 基本持平`
+  return `较个人基线 ${pct(baseline)} ${delta > 0 ? '高' : '低'} ${Math.abs(delta).toFixed(1)} 个百分点`
+}
+
+export function buildTimeSummaryInsight(time, total, baseline) {
+  const busiest = time?.busiestBucket
+  if (!busiest) return '当前模式暂无带时间信息的有效对局。'
+  const head = `${shortSlotLabel(busiest)} 是主要活跃时段：${busiest.games} 场（占 ${pct(busiest.share)}），胜率 ${pct(busiest.winRate)}，${timeDeltaSentence(busiest.delta, baseline)}。`
+  if (!time.bestBucket) {
+    return `${head}各时段样本均不足 15 场，暂不比较时段优劣；继续积累对局后会给出更稳的时段判断。`
+  }
+  const eligibleCount = (time.bucketTotals || []).filter((bucket) => bucket.games >= 15).length
+  const best = time.bestBucket
+  if (eligibleCount <= 1) {
+    return `${head}仅 ${shortSlotLabel(best)} 达到 15 场样本门槛，暂不做多时段优劣比较；继续积累对局后再判断。`
+  }
+  if (best.index === busiest.index) {
+    return `${head}它也是样本 ≥15 场的时段里胜率最高的一段；时段汇总仍受单局波动影响，仅用于安排时间参考。`
+  }
+  return `${head}样本 ≥15 场的时段中，${shortSlotLabel(best)} 胜率最高：${pct(best.winRate)}（${best.games} 场，${timeDeltaSentence(best.delta, baseline)}）。时段汇总仍受单局波动影响，仅用于安排时间参考。`
+}
+
+// M3 右侧 INSPECTOR 的条件分析模型：
+// 优先显示悬停/聚焦单元格的读数，其次显示候选时段，最后给出低样本/无候选提示。
+export function buildTimeInspectorModel({ time, total = 0, baseline = 0, hovered = null } = {}) {
+  if (hovered) {
+    const slot = `${hovered.weekdayLabel || ''} · ${String(hovered.timeLabel || '').replace('-', '–')}`
+    if (!hovered.games) {
+      return {
+        kind: 'cell-empty',
+        slot,
+        headline: '暂无对局',
+        headlineTone: 'empty',
+        deltaChip: null,
+        deltaTone: '',
+        tag: null,
+        facts: [],
+        copy: '该时段在当前模式没有记录。'
+      }
+    }
+    const facts = [
+      { label: '样本', value: `${hovered.games} 场` },
+      { label: '战绩', value: `${hovered.wins} 胜 ${hovered.losses} 负` },
+      { label: '95% 区间', value: hovered.ci ? `${pct(hovered.ci.low)}–${pct(hovered.ci.high)}` : '—' }
+    ]
+    let copy
+    if (!hovered.sufficient) copy = '样本不足 5 场，不参与胜率判断，仅展示原始计数。'
+    else if (hovered.games < 15) copy = `样本 ${hovered.games} 场，波动较大，建议与其他时段合并观察。`
+    else if (Math.abs(hovered.delta) < 0.05) copy = `与个人基线 ${pct(baseline)} 基本持平。`
+    else copy = `较个人基线 ${pct(baseline)} ${hovered.delta > 0 ? '高' : '低'} ${Math.abs(hovered.delta).toFixed(1)} 个百分点。`
+    return {
+      kind: 'cell',
+      slot,
+      headline: pct(hovered.winRate),
+      headlineTone: hovered.winRate >= baseline ? 'up' : 'down',
+      deltaChip: compareShort(hovered.delta),
+      deltaTone: hovered.delta >= 0 ? 'up' : 'down',
+      tag: null,
+      facts,
+      copy
+    }
+  }
+  if (time?.candidate) {
+    const candidate = time.candidate
+    const confident = !!candidate.confident
+    return {
+      kind: 'candidate',
+      slot: `${candidate.weekdayLabel || ''} · ${String(candidate.timeLabel || '').replace('-', '–')}`,
+      headline: pct(candidate.winRate),
+      headlineTone: candidate.winRate >= baseline ? 'up' : 'down',
+      deltaChip: null,
+      deltaTone: '',
+      tag: { label: confident ? '相对稳定优势' : '偏高 · 样本有限', solid: confident },
+      facts: [
+        { label: '样本', value: `${candidate.games} 场` },
+        { label: '战绩', value: `${candidate.wins} 胜 ${candidate.losses} 负` },
+        { label: '95% 区间', value: candidate.ciLow != null ? `${pct(candidate.ciLow)}–${pct(candidate.ciHigh)}` : '—' }
+      ],
+      copy: confident
+        ? `区间下界高于个人基线 ${pct(baseline)}，可作为优先开黑时段参考。`
+        : `较个人基线 ${pct(baseline)} ${Number(candidate.delta) >= 0 ? '高' : '低'} ${Math.abs(Number(candidate.delta) || 0).toFixed(1)} 个百分点，但 95% 区间与基线仍有重叠，仅作探索性提示。`
+    }
+  }
+  return {
+    kind: 'empty',
+    slot: '时段洞察',
+    headline: '暂无足够样本',
+    headlineTone: 'empty',
+    deltaChip: null,
+    deltaTone: '',
+    tag: null,
+    facts: [],
+    copy: time?.strongMatrix
+      ? '当前没有单格样本达到 15 场，暂不给出时段倾向。'
+      : `当前模式只有 ${total} 场，按星期拆分后单格样本不足 5 场；建议切回「不分周几」查看时段汇总。`
+  }
+}
+
+export function championOf(assets, championId) {  const meta = assets?.champions?.[championId]
   return {
     name: meta?.name || `英雄 ${championId}`,
     icon: meta?.icon || `lcu://lol-game-data/assets/v1/champion-icons/${championId}.png`

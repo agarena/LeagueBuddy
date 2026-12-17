@@ -1,54 +1,105 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Panel, Segmented } from '../deck/index.js'
-import { pct, compareShort, shortSlotLabel, bucketPartLabel } from '../../lib/matchDeck.js'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Panel } from '../deck/index.js'
+import {
+  pct,
+  shortSlotLabel,
+  bucketPartLabel,
+  buildTimeSummaryInsight,
+  buildTimeInspectorModel
+} from '../../lib/matchDeck.js'
 
-function cellTone(cell) {
-  if (!cell.games) return 'is-empty'
-  if (!cell.sufficient) return 'is-low'
-  if (cell.delta > 1) return 'is-up'
-  if (cell.delta < -1) return 'is-down'
-  return 'is-flat'
+function cellBackground(cell) {
+  if (!cell.games) return { '--rd-cell-bg': 'rgba(116,140,156,0.035)', '--rd-cell-line': 'rgba(116,140,156,0.12)' }
+  if (!cell.sufficient) return { '--rd-cell-bg': 'rgba(139,160,173,0.075)', '--rd-cell-line': 'rgba(139,160,173,0.18)' }
+  const mag = Math.min(1, Math.abs(cell.delta) / 18)
+  const alpha = 0.1 + mag * 0.42
+  if (cell.delta >= 1) {
+    return {
+      '--rd-cell-bg': `rgba(79,227,193,${alpha.toFixed(2)})`,
+      '--rd-cell-line': `rgba(79,227,193,${(0.22 + mag * 0.45).toFixed(2)})`
+    }
+  }
+  if (cell.delta <= -1) {
+    return {
+      '--rd-cell-bg': `rgba(255,111,107,${alpha.toFixed(2)})`,
+      '--rd-cell-line': `rgba(255,111,107,${(0.22 + mag * 0.45).toFixed(2)})`
+    }
+  }
+  return { '--rd-cell-bg': 'rgba(168,183,196,0.09)', '--rd-cell-line': 'rgba(168,183,196,0.2)' }
 }
 
-function deltaSentence(delta) {
-  if (!Number.isFinite(delta)) return ''
+function slotDeltaText(delta) {
+  if (!Number.isFinite(delta)) return '—'
   if (Math.abs(delta) < 0.05) return '与个人基线持平'
   return `较个人基线${delta > 0 ? '高' : '低'} ${Math.abs(delta).toFixed(1)} 个百分点`
 }
 
-function buildInsight(time) {
-  const busiest = time.busiestBucket
-  if (!busiest) return '当前模式暂无带时间信息的有效对局。'
-  const head = `${shortSlotLabel(busiest)} 是主要活跃时段：${busiest.games} 场（占 ${pct(busiest.share)}），胜率 ${pct(busiest.winRate)}，${deltaSentence(busiest.delta)}。`
-  if (!time.bestBucket) {
-    return `${head} 各时段样本均不足 15 场，暂不比较优劣，仅作时间安排参考。`
-  }
-  if (time.bestBucket.index === busiest.index) {
-    return `${head} 它也是样本 ≥15 场的时段里胜率最高的一段；时段对比仅作参考。`
-  }
-  return `${head} 样本 ≥15 场的时段中，${shortSlotLabel(time.bestBucket)} 胜率最高：${pct(time.bestBucket.winRate)}（${time.bestBucket.games} 场，${deltaSentence(time.bestBucket.delta)}）。`
+function InspectorBody({ model }) {
+  return (
+    <div className="rd-inspector-body">
+      <div className="rd-inspector-headline">
+        <div>
+          <span className="rd-inspector-slot">{model.slot}</span>
+          <b className={model.headlineTone === 'empty' ? 'rd-inspector-empty' : `is-${model.headlineTone}`}>{model.headline}</b>
+        </div>
+        {model.tag ? (
+          <span className={'rd-tentative-tag' + (model.tag.solid ? ' is-solid' : '')}>{model.tag.label}</span>
+        ) : null}
+        {model.deltaChip ? (
+          <span className={'rd-delta-chip is-' + model.deltaTone}>{model.deltaChip}</span>
+        ) : null}
+      </div>
+      {model.facts.length ? (
+        <div className="rd-inspector-facts">
+          {model.facts.map((fact) => (
+            <span key={fact.label}>
+              <label>{fact.label}</label>
+              <b>{fact.value}</b>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <p className="rd-inspector-copy">{model.copy}</p>
+    </div>
+  )
 }
 
 export default function TimePanel({ dash, mode }) {
-  const { time, baseline } = dash
+  const { time, baseline, total } = dash
   const [view, setView] = useState(time.strongMatrix ? 'weekday' : 'time')
-  const [selectedKey, setSelectedKey] = useState(null)
+  const [hoverKey, setHoverKey] = useState(null)
 
   useEffect(() => {
     setView(time.strongMatrix ? 'weekday' : 'time')
-    setSelectedKey(null)
+    setHoverKey(null)
   }, [mode, time.strongMatrix])
 
-  const cells = useMemo(() => time.matrix.flatMap((row) => row.cells), [time])
-  const selected = useMemo(() => {
-    if (!selectedKey) return null
-    const [weekday, bucket] = selectedKey.split(':').map(Number)
-    return cells.find((cell) => cell.weekday === weekday && cell.timeBucket === bucket) || null
-  }, [selectedKey, cells])
+  const showWeekday = view === 'weekday'
+  const changeView = (next) => {
+    if (next === view) return
+    setHoverKey(null)
+    setView(next)
+  }
 
+  const hovered = useMemo(() => {
+    if (!hoverKey) return null
+    const [weekday, timeBucket] = hoverKey.split(':').map(Number)
+    for (const row of time.matrix || []) {
+      if (row.index !== weekday) continue
+      const cell = row.cells.find((item) => item.timeBucket === timeBucket)
+      if (cell) return cell
+    }
+    return null
+  }, [hoverKey, time])
+
+  const activeIsCandidate = !hovered && !!time.candidate
   const maxShare = Math.max(0.0001, ...time.bucketTotals.map((bucket) => bucket.share))
   const cols = time.activeBuckets.length
-  const insight = useMemo(() => buildInsight(time), [time])
+  const summaryInsight = useMemo(() => buildTimeSummaryInsight(time, total, baseline), [time, total, baseline])
+  const inspectorModel = useMemo(
+    () => buildTimeInspectorModel({ time, total, baseline, hovered }),
+    [time, total, baseline, hovered]
+  )
 
   return (
     <Panel
@@ -59,114 +110,214 @@ export default function TimePanel({ dash, mode }) {
       delay={160}
       meta={
         <div className="rd-panel-meta-row">
-          <Segmented
-            ariaLabel="时段分组"
-            value={view}
-            onChange={(next) => { setSelectedKey(null); setView(next) }}
-            options={[['weekday', '按星期'], ['time', '不分周几']]}
-          />
-          <span className="rd-meta-mono">{view === 'weekday' ? `${cols} 时段 × 7 天` : `${cols} 个活跃时段`}</span>
+          <div className="rd-toggle rd-time-toggle" role="group" aria-label="时段视图切换">
+            <button
+              type="button"
+              className={showWeekday ? 'is-active' : ''}
+              aria-pressed={showWeekday}
+              onClick={() => changeView('weekday')}
+            >
+              按星期
+            </button>
+            <button
+              type="button"
+              className={!showWeekday ? 'is-active' : ''}
+              aria-pressed={!showWeekday}
+              onClick={() => changeView('time')}
+            >
+              不分周几
+            </button>
+          </div>
+          <span className="rd-meta-mono">{showWeekday ? `${cols} 时段 × 7 天` : `${cols} 个活跃时段`}</span>
         </div>
       }
     >
       {!cols ? (
         <div className="cd-empty-mini">当前模式没有带时间信息的有效对局。</div>
-      ) : view === 'weekday' ? (
+      ) : showWeekday ? (
         <>
-          <div className="rd-time-note">
-            <span>只展示有对局的时段列（00–06 无对局自动隐藏）；每格标出胜率与样本量。</span>
-            <span className="rd-meta-mono">{time.sufficientCellCount} 格 ≥5 场</span>
-          </div>
-          <div className="rd-time-matrix-wrap">
-            <div className="rd-time-matrix" style={{ '--rd-time-cols': cols }}>
-              <div className="rd-time-corner">星期</div>
-              {time.activeBuckets.map((bucket) => (
-                <div className="rd-time-col-head" key={bucket.index} title={bucket.label}>
-                  <b>{shortSlotLabel(bucket)}</b>
-                  <small>{bucketPartLabel(bucket)} · {bucket.games} 场</small>
-                </div>
-              ))}
-              {time.matrix.map((row) => (
-                <div className="rd-time-row" key={row.index} style={{ display: 'contents' }}>
-                  <div className={'rd-time-row-head' + (row.weekend ? ' is-weekend' : '')}>{row.label}</div>
-                  {row.cells.map((cell) => {
-                    const key = `${cell.weekday}:${cell.timeBucket}`
-                    return (
-                      <button
-                        type="button"
-                        key={key}
-                        className={'rd-time-cell ' + cellTone(cell) + (selectedKey === key ? ' is-selected' : '')}
-                        title={cell.games ? `${cell.weekdayLabel} ${cell.timeLabel} · ${cell.games} 场 · ${pct(cell.winRate)}` : `${cell.weekdayLabel} ${cell.timeLabel} · 暂无对局`}
-                        onClick={() => setSelectedKey(selectedKey === key ? null : key)}
-                      >
-                        {cell.games ? (
-                          <>
-                            <b>{cell.sufficient ? pct(cell.winRate) : `${cell.games} 场`}</b>
-                            <small>{cell.sufficient ? `${cell.games} 场` : '样本不足'}</small>
-                          </>
-                        ) : (
-                          <span className="rd-time-empty">·</span>
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              ))}
+          {!time.strongMatrix ? (
+            <div className="rd-summary-banner is-inline">
+              <span className="rd-chip is-warn">LOW SAMPLE</span>
+              <p>
+                当前模式只有 <b>{total}</b> 场，按星期拆分参考意义不足；建议切回「不分周几」看时段汇总。
+              </p>
             </div>
-          </div>
-          <div className="rd-time-inspector">
-            {selected ? (
-              selected.games ? (
-                <>
-                  <b>{selected.weekdayLabel} · {selected.timeLabel.replace('-', '–')}</b>
-                  <span>{selected.games} 场 · {selected.wins} 胜 {selected.losses} 负 · 胜率 {pct(selected.winRate)}</span>
-                  <span className={selected.delta >= 0 ? 'is-up' : 'is-down'}>{selected.sufficient ? deltaSentence(selected.delta) : '样本不足 5 场，仅展示原始计数'}</span>
-                  {selected.ci ? <span>95% 区间 {pct(selected.ci.low)}–{pct(selected.ci.high)}</span> : null}
-                </>
-              ) : (
-                <><b>{selected.weekdayLabel} · {selected.timeLabel}</b><span>该时段在当前模式没有记录。</span></>
-              )
-            ) : time.candidate ? (
-              <>
-                <b>候选时段 {time.candidate.weekdayLabel} · {time.candidate.timeLabel.replace('-', '–')}</b>
-                <span>{time.candidate.games} 场 · 胜率 {pct(time.candidate.winRate)} · {compareShort(time.candidate.delta)}</span>
-                <span className={'rd-tentative-tag ' + (time.candidate.confident ? 'is-solid' : 'is-tentative')}>
-                  {time.candidate.confident ? '区间下界高于基线' : '偏高 · 样本有限'}
-                </span>
-              </>
-            ) : (
-              <><b>时段洞察</b><span>{insight}</span></>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="rd-time-bars">
-            {time.bucketTotals.map((bucket) => (
-              <div className="rd-time-bar-row" key={bucket.index}>
-                <div className="rd-time-bar-label">
+          ) : null}
+          <div className="rd-time-layout">
+            <div
+              className="rd-matrix"
+              data-cols={cols}
+              style={{ '--rd-cols': cols }}
+              role="grid"
+              aria-label="星期与时段胜率矩阵"
+              onPointerLeave={() => setHoverKey(null)}
+            >
+              <div className="rd-matrix-corner" role="columnheader">
+                <span>星期</span>
+                <small>时段</small>
+              </div>
+              {time.activeBuckets.map((bucket) => (
+                <div className="rd-col-head" key={bucket.index} role="columnheader">
                   <b>{shortSlotLabel(bucket)}</b>
                   <small>{bucketPartLabel(bucket)}</small>
                 </div>
-                <div className="rd-time-bar-track">
+              ))}
+              {time.matrix.map((row, rowIndex) => (
+                <Fragment key={row.index}>
+                  <div className={'rd-row-head' + (row.weekend ? ' is-weekend' : '')} role="rowheader">
+                    <b>{row.label}</b>
+                    <small>{row.weekend ? 'WEEKEND' : `D${rowIndex + 1}`}</small>
+                  </div>
+                  {row.cells.map((cell, colIndex) => {
+                    const key = `${row.index}:${cell.timeBucket}`
+                    const isCandidate = time.candidate &&
+                      time.candidate.weekday === row.index &&
+                      time.candidate.timeBucket === cell.timeBucket
+                    const isHover = hoverKey === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="gridcell"
+                        className={
+                          'rd-heat-cell' +
+                          (cell.games ? '' : ' is-empty') +
+                          (cell.games > 0 && !cell.sufficient ? ' is-thin' : '') +
+                          (isCandidate ? ' is-candidate' : '') +
+                          (isHover ? ' is-hover' : '')
+                        }
+                        style={{ ...cellBackground(cell), '--rd-i': rowIndex * cols + colIndex }}
+                        onPointerEnter={() => setHoverKey(key)}
+                        onFocus={() => setHoverKey(key)}
+                        onBlur={() => setHoverKey((current) => (current === key ? null : current))}
+                        aria-label={
+                          cell.games
+                            ? `${cell.weekdayLabel} ${cell.timeLabel}，${cell.games} 场，胜率 ${pct(cell.winRate)}`
+                            : `${cell.weekdayLabel} ${cell.timeLabel}，暂无对局`
+                        }
+                      >
+                        {cell.games >= 5 ? (
+                          <>
+                            <b>{pct(cell.winRate, 1)}</b>
+                            <small>n={cell.games}</small>
+                          </>
+                        ) : cell.games > 0 ? (
+                          <>
+                            <b className="rd-cell-thin">n={cell.games}</b>
+                            <small>样本少</small>
+                          </>
+                        ) : (
+                          <span className="rd-cell-dash">—</span>
+                        )}
+                        {isCandidate ? <i className="rd-cell-mark" aria-hidden="true" /> : null}
+                      </button>
+                    )
+                  })}
+                </Fragment>
+              ))}
+            </div>
+
+            <aside className="rd-time-side" aria-label="时段分布与读数分析">
+              <div className="rd-dist">
+                <div className="rd-side-title">
+                  <span>时段分布</span>
+                  <small>VOLUME / WIN</small>
+                </div>
+                {time.bucketTotals.map((bucket) => (
+                  <div className="rd-dist-row" key={bucket.index}>
+                    <span className="rd-dist-label">{shortSlotLabel(bucket)}</span>
+                    <div className="rd-dist-track">
+                      <i style={{ width: `${(bucket.share / maxShare) * 100}%` }} />
+                    </div>
+                    <span className="rd-dist-n">{bucket.games}场</span>
+                    <b className={bucket.delta >= 0 ? 'is-up' : 'is-down'}>{pct(bucket.winRate)}</b>
+                  </div>
+                ))}
+              </div>
+
+              <div className={'rd-inspector' + (hovered ? ' is-focus' : '')} data-kind={inspectorModel.kind}>
+                <div className="rd-inspector-title">
+                  <span>
+                    {hovered
+                      ? 'INSPECTOR · 单元格读数'
+                      : activeIsCandidate
+                        ? 'CANDIDATE · 候选时段'
+                        : 'INSPECTOR · 时段读数'}
+                  </span>
+                  <i aria-hidden="true" />
+                </div>
+                <InspectorBody model={inspectorModel} />
+              </div>
+            </aside>
+          </div>
+        </>
+      ) : (
+        <div className="rd-time-summary">
+          {!time.strongMatrix ? (
+            <div className="rd-summary-banner">
+              <span className="rd-chip is-warn">LOW SAMPLE</span>
+              <p>
+                当前模式只有 <b>{total}</b> 场，按星期 × 时段拆分参考意义不足，已自动切换为时段汇总。
+              </p>
+            </div>
+          ) : null}
+          <div className="rd-summary-slots">
+            {time.bucketTotals.map((bucket, index) => (
+              <div className="rd-slot-card" key={bucket.index} style={{ '--rd-i': index }}>
+                <span className="rd-slot-label">
+                  {shortSlotLabel(bucket)} · {bucketPartLabel(bucket)}
+                </span>
+                <div className="rd-slot-main">
+                  <b className={bucket.delta >= 0 ? 'is-up' : 'is-down'}>{pct(bucket.winRate)}</b>
+                  <span>
+                    {bucket.games} 场 · 占 {pct(bucket.share, 1)}
+                  </span>
+                </div>
+                <div className="rd-slot-bar">
                   <i style={{ width: `${(bucket.share / maxShare) * 100}%` }} />
                 </div>
-                <div className="rd-time-bar-facts">
-                  <b>{bucket.games} 场</b>
-                  <small>占 {pct(bucket.share, 0)}</small>
-                </div>
-                <div className="rd-time-bar-rate">
-                  <b className={bucket.delta >= 0 ? 'is-up' : 'is-down'}>{pct(bucket.winRate)}</b>
-                  <small>{bucket.winRate == null ? '—' : `${bucket.wins} 胜 ${bucket.losses} 负`}</small>
-                </div>
+                <span className="rd-slot-sub">
+                  {bucket.wins} 胜 {bucket.losses} 负 · {slotDeltaText(bucket.delta)}
+                </span>
               </div>
             ))}
           </div>
-          <p className="rd-time-insight">{insight}</p>
-          {!time.strongMatrix ? <p className="rd-panel-footnote">当前样本偏少，按星期拆分后单格样本不足；已默认收起星期矩阵，仍可切换到「按星期」查看原始计数。</p> : null}
-        </>
+          <div className="rd-summary-foot">
+            <span className="rd-inspector-title">
+              <span>{time.strongMatrix ? '时段洞察 · 不分周几' : '时段洞察 · 低样本汇总'}</span>
+              <i aria-hidden="true" />
+            </span>
+            <p>{summaryInsight}</p>
+          </div>
+        </div>
       )}
-      {view === 'weekday' && !time.strongMatrix ? <p className="rd-panel-footnote">当前样本偏少，矩阵只展示原始计数与低饱和度样本；结论以跨时段汇总为准，不把单格偶然高胜率当成稳定优势。</p> : null}
+      <div className="rd-panel-footnote rd-time-footnote">
+        {showWeekday ? (
+          <>
+            <span>
+              <i className="rd-legend-up" /> 高于基线
+            </span>
+            <span>
+              <i className="rd-legend-down" /> 低于基线
+            </span>
+            <span>
+              <i className="rd-legend-thin" /> 样本 &lt;5 场
+            </span>
+            <span className="rd-fn-note">颜色 = 相对个人基线 {pct(baseline)} 的偏差；悬停或聚焦格子查看右侧读数分析</span>
+          </>
+        ) : (
+          <>
+            <span>
+              <i className="rd-legend-up" /> 高于基线
+            </span>
+            <span>
+              <i className="rd-legend-down" /> 低于基线
+            </span>
+            <span className="rd-fn-note">不分周几：合并当前模式 7 天数据；颜色 = 相对个人基线 {pct(baseline)} 的偏差</span>
+          </>
+        )}
+      </div>
     </Panel>
   )
 }

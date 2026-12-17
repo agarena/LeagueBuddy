@@ -296,11 +296,83 @@ test('M3 time matrix adapts columns and omits empty 00–06 bucket', () => {
 
 test('M3 time panel supports weekday / all-days switching', () => {
   const panel = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'TimePanel.jsx'), 'utf8')
-  assert.match(panel, /\[\["weekday", '按星期'\], \['time', '不分周几'\]\]|\[\['weekday', '按星期'\], \['time', '不分周几'\]\]/)
+  assert.match(panel, /按星期/)
+  assert.match(panel, /不分周几/)
   assert.match(panel, /time\.activeBuckets\.map/)
   assert.match(panel, /time\.strongMatrix \? 'weekday' : 'time'/)
+  for (const text of ['rd-time-layout', 'rd-time-side', '时段分布', 'VOLUME / WIN', 'rd-inspector', 'INSPECTOR · 单元格读数', 'CANDIDATE · 候选时段', 'rd-summary-slots', 'rd-summary-foot', 'buildTimeInspectorModel', 'buildTimeSummaryInsight']) {
+    assert.ok(panel.includes(text), `TimePanel missing ${text}`)
+  }
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
-  assert.match(css, /grid-template-columns: 48px repeat\(var\(--rd-time-cols/)
+  assert.match(css, /grid-template-columns: 44px repeat\(var\(--rd-cols, 3\), minmax\(0, 1fr\)\)/)
+  assert.match(css, /\.rd-time-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1\.62fr\) minmax\(188px, 0\.88fr\)/)
+  assert.match(css, /\.rd-inspector\s*\{/)
+})
+
+test('M3 time inspector conditional logic covers cell, candidate and low-sample states', () => {
+  const { buildTimeInspectorModel, buildTimeSummaryInsight, buildTime } = loadBundled('src/lib/matchDeck.js')
+  const cells = []
+  for (let weekday = 0; weekday < 7; weekday += 1) {
+    for (let timeBucket = 0; timeBucket < 4; timeBucket += 1) {
+      const games = timeBucket === 0 ? 0 : 20
+      const wins = timeBucket === 0 ? 0 : (weekday === 5 && timeBucket === 3 ? 16 : 10)
+      cells.push({ weekday, weekdayLabel: `周${weekday}`, timeBucket, timeLabel: ['00:00-06:00', '06:00-12:00', '12:00-18:00', '18:00-24:00'][timeBucket], games, wins, losses: games - wins, winRate: games ? wins / games : 0 })
+    }
+  }
+  const stats = {
+    timeGrid: {
+      timeBuckets: [
+        { index: 0, label: '00:00-06:00', startHour: 0, endHour: 6 },
+        { index: 1, label: '06:00-12:00', startHour: 6, endHour: 12 },
+        { index: 2, label: '12:00-18:00', startHour: 12, endHour: 18 },
+        { index: 3, label: '18:00-24:00', startHour: 18, endHour: 24 }
+      ],
+      weekdays: Array.from({ length: 7 }, (_, index) => ({ index, label: `周${index}` })),
+      cells
+    }
+  }
+  const time = buildTime(stats, 420, 0.5)
+  const candidate =  time.candidate
+
+  const candidateModel = buildTimeInspectorModel({ time, total: 420, baseline: 0.5, hovered: null })
+  assert.equal(candidateModel.kind, 'candidate')
+  assert.equal(candidateModel.tag.solid, true)
+  assert.match(candidateModel.copy, /区间下界高于个人基线|仅作探索性提示/)
+  assert.equal(candidateModel.facts.length, 3)
+  assert.ok(candidateModel.facts.some((fact) => fact.label === '95% 区间'))
+
+  const hoverStrong = { weekdayLabel: '周六', timeLabel: '18:00-24:00', games: 24, wins: 16, losses: 8, winRate: 2 / 3, delta: 16.7, sufficient: true, ci: { low: 0.53, high: 0.8 } }
+  const hoverModel = buildTimeInspectorModel({ time, total: 420, baseline: 0.5, hovered: hoverStrong })
+  assert.equal(hoverModel.kind, 'cell')
+  assert.equal(hoverModel.headline, '66.7%')
+  assert.equal(hoverModel.deltaTone, 'up')
+  assert.match(hoverModel.copy, /较个人基线 50\.0% 高 16\.7 个百分点/)
+
+  const hoverThin = { weekdayLabel: '周五', timeLabel: '06:00-12:00', games: 3, wins: 1, losses: 2, winRate: 1 / 3, delta: -16.7, sufficient: false, ci: { low: 0.06, high: 0.79 } }
+  const thinModel = buildTimeInspectorModel({ time, total: 420, baseline: 0.5, hovered: hoverThin })
+  assert.match(thinModel.copy, /样本不足 5 场/)
+  assert.equal(thinModel.headlineTone, 'down')
+
+  const mediumModel = buildTimeInspectorModel({ time, total: 420, baseline: 0.5, hovered: { ...hoverStrong, games: 10, wins: 5, losses: 5, winRate: 0.5, delta: 0, sufficient: true } })
+  assert.match(mediumModel.copy, /样本 10 场，波动较大/)
+
+  const emptyCellModel = buildTimeInspectorModel({ time, total: 420, baseline: 0.5, hovered: { weekdayLabel: '周一', timeLabel: '00:00-06:00', games: 0, wins: 0, losses: 0, winRate: null, delta: null, sufficient: false } })
+  assert.equal(emptyCellModel.kind, 'cell-empty')
+  assert.match(emptyCellModel.copy, /没有记录/)
+
+  const noCandidateTime = { ...time, candidate: null, strongMatrix: false }
+  const lowSampleModel = buildTimeInspectorModel({ time: noCandidateTime, total: 12, baseline: 0.5, hovered: null })
+  assert.equal(lowSampleModel.kind, 'empty')
+  assert.match(lowSampleModel.copy, /当前模式只有 12 场/)
+  const strongNoCandidate = buildTimeInspectorModel({ time: { ...time, candidate: null, strongMatrix: true }, total: 120, baseline: 0.5, hovered: null })
+  assert.match(strongNoCandidate.copy, /没有单格样本达到 15 场/)
+
+  const insight = buildTimeSummaryInsight(time, 420, 0.5)
+  assert.match(insight, /主要活跃时段/)
+  assert.match(insight, /个百分点/)
+  assert.equal(/\bpp\b/.test(insight), false)
+  const lowInsight = buildTimeSummaryInsight({ ...time, bestBucket: null, busiestBucket: time.busiestBucket }, 10, 0.5)
+  assert.match(lowInsight, /均不足 15 场/)
 })
 
 test('LP displays are removed from the stats page and game detail', () => {
