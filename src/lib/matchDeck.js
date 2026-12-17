@@ -265,28 +265,78 @@ export function buildTime(stats, total, baseline) {
   }
 }
 
-function timeDeltaSentence(delta, baseline) {
-  if (!Number.isFinite(delta)) return ''
-  if (Math.abs(delta) < 0.05) return `与个人基线 ${pct(baseline)} 基本持平`
-  return `较个人基线 ${pct(baseline)} ${delta > 0 ? '高' : '低'} ${Math.abs(delta).toFixed(1)} 个百分点`
+export function buildTimeTotals(time, baseline = 0) {
+  let grandGames = 0
+  let grandWins = 0
+  const rowTotals = (time?.matrix || []).map((row) => {
+    let games = 0
+    let wins = 0
+    for (const cell of row.cells || []) {
+      games += Number(cell.games) || 0
+      wins += Number(cell.wins) || 0
+    }
+    grandGames += games
+    grandWins += wins
+    const winRate = games ? wins / games : null
+    return {
+      weekday: row.index,
+      label: row.label,
+      weekend: !!row.weekend,
+      games,
+      wins,
+      losses: games - wins,
+      winRate,
+      delta: winRate == null ? null : (winRate - baseline) * 100,
+      sufficient: games >= 5
+    }
+  })
+  const winRate = grandGames ? grandWins / grandGames : null
+  return {
+    rowTotals,
+    grand: {
+      games: grandGames,
+      wins: grandWins,
+      losses: grandGames - grandWins,
+      winRate,
+      delta: winRate == null ? null : (winRate - baseline) * 100,
+      sufficient: grandGames >= 5
+    }
+  }
 }
 
-export function buildTimeSummaryInsight(time, total, baseline) {
-  const busiest = time?.busiestBucket
-  if (!busiest) return '当前模式暂无带时间信息的有效对局。'
-  const head = `${shortSlotLabel(busiest)} 是主要活跃时段：${busiest.games} 场（占 ${pct(busiest.share)}），胜率 ${pct(busiest.winRate)}，${timeDeltaSentence(busiest.delta, baseline)}。`
-  if (!time.bestBucket) {
-    return `${head}各时段样本均不足 15 场，暂不比较时段优劣；继续积累对局后会给出更稳的时段判断。`
+export function buildTopTimeSlots(time, { limit = 3, minGames = 5, baseline = 0 } = {}) {
+  const list = []
+  for (const row of time?.matrix || []) {
+    for (const cell of row.cells || []) {
+      if (!cell || (Number(cell.games) || 0) < minGames) continue
+      const winRate = Number.isFinite(cell.winRate)
+        ? cell.winRate
+        : cell.games
+          ? cell.wins / cell.games
+          : null
+      if (winRate == null) continue
+      const weekdayLabel = cell.weekdayLabel || row.label || ''
+      list.push({
+        key: `${row.index}:${cell.timeBucket}`,
+        weekday: row.index,
+        weekdayLabel,
+        weekend: !!row.weekend,
+        timeBucket: cell.timeBucket,
+        timeLabel: cell.timeLabel,
+        shortLabel: `${weekdayLabel} · ${String(cell.timeLabel || '').replace('-', '–')}`,
+        games: Number(cell.games) || 0,
+        wins: Number(cell.wins) || 0,
+        losses: Number(cell.losses) || 0,
+        winRate,
+        delta: (winRate - baseline) * 100,
+        ci: cell.ci || null
+      })
+    }
   }
-  const eligibleCount = (time.bucketTotals || []).filter((bucket) => bucket.games >= 15).length
-  const best = time.bestBucket
-  if (eligibleCount <= 1) {
-    return `${head}仅 ${shortSlotLabel(best)} 达到 15 场样本门槛，暂不做多时段优劣比较；继续积累对局后再判断。`
-  }
-  if (best.index === busiest.index) {
-    return `${head}它也是样本 ≥15 场的时段里胜率最高的一段；时段汇总仍受单局波动影响，仅用于安排时间参考。`
-  }
-  return `${head}样本 ≥15 场的时段中，${shortSlotLabel(best)} 胜率最高：${pct(best.winRate)}（${best.games} 场，${timeDeltaSentence(best.delta, baseline)}）。时段汇总仍受单局波动影响，仅用于安排时间参考。`
+  return list
+    .sort((a, b) => b.winRate - a.winRate || b.games - a.games || a.weekday - b.weekday || a.timeBucket - b.timeBucket)
+    .slice(0, limit)
+    .map((item, index) => ({ ...item, rank: index + 1 }))
 }
 
 // M3 右侧 INSPECTOR 的条件分析模型：
@@ -361,11 +411,12 @@ export function buildTimeInspectorModel({ time, total = 0, baseline = 0, hovered
     facts: [],
     copy: time?.strongMatrix
       ? '当前没有单格样本达到 15 场，暂不给出时段倾向。'
-      : `当前模式只有 ${total} 场，按星期拆分后单格样本不足 5 场；建议切回「不分周几」查看时段汇总。`
+      : `当前模式只有 ${total} 场，按星期拆分后单格样本不足 5 场；继续积累对局后会给出更稳的时段判断。`
   }
 }
 
-export function championOf(assets, championId) {  const meta = assets?.champions?.[championId]
+export function championOf(assets, championId) {
+  const meta = assets?.champions?.[championId]
   return {
     name: meta?.name || `英雄 ${championId}`,
     icon: meta?.icon || `lcu://lol-game-data/assets/v1/champion-icons/${championId}.png`

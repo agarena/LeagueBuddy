@@ -294,23 +294,44 @@ test('M3 time matrix adapts columns and omits empty 00–06 bucket', () => {
   assert.equal(time.matrix[0].cells.length, 3)
 })
 
-test('M3 time panel supports weekday / all-days switching', () => {
+test('M3 time panel is a single matrix with bottom/right totals, top-3 slots and text analysis', () => {
   const panel = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'TimePanel.jsx'), 'utf8')
-  assert.match(panel, /按星期/)
-  assert.match(panel, /不分周几/)
+  assert.equal(/不分周几/.test(panel), false, '不再提供单独的“不分周几”视图页签')
+  assert.equal(/rd-time-toggle/.test(panel), false, '不再渲染独立视图切换器')
   assert.match(panel, /time\.activeBuckets\.map/)
-  assert.match(panel, /time\.strongMatrix \? 'weekday' : 'time'/)
-  for (const text of ['rd-time-layout', 'rd-time-side', '时段分布', 'VOLUME / WIN', 'rd-inspector', 'INSPECTOR · 单元格读数', 'CANDIDATE · 候选时段', 'rd-summary-slots', 'rd-summary-foot', 'buildTimeInspectorModel', 'buildTimeSummaryInsight']) {
+  for (const text of [
+    'rd-time-layout',
+    'rd-time-side',
+    'rd-col-total-head',
+    '按日期',
+    '按时段',
+    'rd-heat-total',
+    'rd-row-total',
+    'rd-col-total',
+    'rd-grand-total',
+    'buildTimeTotals',
+    '胜率前三',
+    'TOP 3 TIME SLOTS',
+    'rd-top3-list',
+    'buildTopTimeSlots',
+    'rd-inspector',
+    'ANALYSIS · 单元格读数',
+    'ANALYSIS · 时段分析',
+    'buildTimeInspectorModel'
+  ]) {
     assert.ok(panel.includes(text), `TimePanel missing ${text}`)
   }
+  assert.equal(/rd-dist|时段分布|VOLUME \/ WIN|rd-summary-slots/.test(panel), false, '右侧不再使用旧分布条/汇总卡样式')
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
-  assert.match(css, /grid-template-columns: 44px repeat\(var\(--rd-cols, 3\), minmax\(0, 1fr\)\)/)
+  assert.match(css, /grid-template-columns: 44px repeat\(var\(--rd-cols, 3\), minmax\(0, 1fr\)\) minmax\(74px, 0\.85fr\)/)
   assert.match(css, /\.rd-time-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1\.62fr\) minmax\(188px, 0\.88fr\)/)
+  assert.match(css, /\.rd-heat-total\s*\{/)
+  assert.match(css, /\.rd-top3-item\s*\{/)
   assert.match(css, /\.rd-inspector\s*\{/)
 })
 
-test('M3 time inspector conditional logic covers cell, candidate and low-sample states', () => {
-  const { buildTimeInspectorModel, buildTimeSummaryInsight, buildTime } = loadBundled('src/lib/matchDeck.js')
+test('M3 time inspector, totals and top-3 slots follow sample-based conditional logic', () => {
+  const { buildTimeInspectorModel, buildTimeTotals, buildTopTimeSlots, buildTime } = loadBundled('src/lib/matchDeck.js')
   const cells = []
   for (let weekday = 0; weekday < 7; weekday += 1) {
     for (let timeBucket = 0; timeBucket < 4; timeBucket += 1) {
@@ -367,12 +388,29 @@ test('M3 time inspector conditional logic covers cell, candidate and low-sample 
   const strongNoCandidate = buildTimeInspectorModel({ time: { ...time, candidate: null, strongMatrix: true }, total: 120, baseline: 0.5, hovered: null })
   assert.match(strongNoCandidate.copy, /没有单格样本达到 15 场/)
 
-  const insight = buildTimeSummaryInsight(time, 420, 0.5)
-  assert.match(insight, /主要活跃时段/)
-  assert.match(insight, /个百分点/)
-  assert.equal(/\bpp\b/.test(insight), false)
-  const lowInsight = buildTimeSummaryInsight({ ...time, bestBucket: null, busiestBucket: time.busiestBucket }, 10, 0.5)
-  assert.match(lowInsight, /均不足 15 场/)
+  const totals = buildTimeTotals(time, 0.5)
+  assert.equal(totals.rowTotals.length, 7)
+  const saturday = totals.rowTotals.find((row) => row.weekday === 5)
+  assert.equal(saturday.games, 60)
+  assert.equal(saturday.wins, 36)
+  assert.equal(saturday.winRate, 0.6)
+  assert.equal(saturday.sufficient, true)
+  assert.equal(totals.grand.games, 420)
+  assert.ok(Math.abs(totals.grand.winRate - 216 / 420) < 1e-9)
+  assert.ok(Math.abs(totals.grand.delta - (216 / 420 - 0.5) * 100) < 1e-9)
+
+  const top = buildTopTimeSlots(time, { limit: 3, minGames: 5, baseline: 0.5 })
+  assert.equal(top.length, 3)
+  assert.equal(top[0].weekday, 5)
+  assert.equal(top[0].timeBucket, 3)
+  assert.equal(top[0].rank, 1)
+  assert.match(top[0].shortLabel, /周5 · 18:00–24:00/)
+  assert.equal(top[0].winRate, 0.8)
+  assert.equal(top[0].games, 20)
+  assert.ok(top.every((slot) => slot.games >= 5 && slot.rank >= 1 && slot.rank <= 3))
+  assert.equal(new Set(top.map((slot) => slot.key)).size, 3)
+  const topWithLowSample = buildTopTimeSlots({ ...time, matrix: time.matrix.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, games: 2 })) })) }, { limit: 3, minGames: 5 })
+  assert.equal(topWithLowSample.length, 0, '样本不足 5 场的时段不进入胜率前三')
 })
 
 test('LP displays are removed from the stats page and game detail', () => {
@@ -480,7 +518,7 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
     read('src/components/match/TeammatesPanel.jsx'),
     read('src/components/match/MatchLogPanel.jsx')
   ].join('\n')
-  for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '不分周几', '内鬼', '混子', '个百分点']) {
+  for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '胜率前三', '内鬼', '混子', '个百分点']) {
     assert.ok(files.includes(text), `missing ${text}`)
   }
   assert.equal(/LP 净变化|LpChip|lpSummary/.test(files), false, 'LP 净变化已移除')
