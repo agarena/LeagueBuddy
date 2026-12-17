@@ -7,6 +7,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const storeMod = require('./store')
+const modeAnalysis = require('./mode-analysis')
 
 const FIELD_NOTES = {
   games: {
@@ -75,19 +76,11 @@ function findLatestStore(dataDir) {
 async function exportMatchJson(options = {}) {
   // 未显式指定目录时跟随应用配置的档案目录（与同步/面板一致），而不是误落到 ~/.leaguebuddy
   const dataDir = options.dataDir || storeMod.getDataDir()
-  let store = null
-  let file = null
-  if (options.puuid) {
-    const loaded = storeMod.loadStore({ puuid: options.puuid, dataDir })
-    store = loaded.store
-    file = loaded.file
-  } else {
-    file = findLatestStore(dataDir)
-    if (!file) throw Object.assign(new Error('本地还没有任何对局数据，请先同步'), { code: 'NO_STORE' })
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
-    store = raw
-  }
-  if (!store || !store.games || !Object.keys(store.games).length) {
+  const resolved = modeAnalysis.loadFullUnionStore({ puuid: options.puuid, dataDir })
+  const store = resolved.store
+  const file = resolved.file
+  if (!file || !store) throw Object.assign(new Error('本地还没有任何对局数据，请先同步'), { code: 'NO_STORE' })
+  if (!store.games || !Object.keys(store.games).length) {
     throw Object.assign(new Error('本地还没有任何对局数据，请先同步'), { code: 'EMPTY_STORE' })
   }
 

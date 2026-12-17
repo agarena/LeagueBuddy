@@ -112,7 +112,7 @@ export default function TimePanel({ dash, mode }) {
     [totals]
   )
   const topSlots = useMemo(
-    () => buildTopTimeSlots(time, { limit: 3, minGames: 5, baseline }),
+    () => (time.strongMatrix ? buildTopTimeSlots(time, { limit: 3, minGames: 15, baseline }) : []),
     [time, baseline]
   )
   const inspectorModel = useMemo(
@@ -274,7 +274,11 @@ export default function TimePanel({ dash, mode }) {
                     ))}
                   </ol>
                 ) : (
-                  <div className="rd-top3-empty">暂无达到 5 场样本的时段，继续积累对局后再排名。</div>
+                  <div className="rd-top3-empty">
+                    {time.strongMatrix
+                      ? '达到 15 场样本的时段不足 3 个，继续积累对局后再排名。'
+                      : '当前模式样本偏少，暂不生成胜率前三排名；继续积累对局后再比较时段优劣。'}
+                  </div>
                 )}
               </div>
 

@@ -326,10 +326,10 @@ async function matchesAssets(options = {}) {
   return matchAssets.getGameAssets(options)
 }
 
-// 生涯报告数据（分享长图源数据）：本地档案聚合，不依赖客户端在线
+// 生涯报告数据（分享长图源数据）：四模式并集本地档案聚合，不依赖客户端在线
 async function matchesReportData(options = {}) {
-  const { store } = resolveMatchStore(options)
-  return matchReport.buildReportData(store, options)
+  const union = modeAnalysis.loadFullUnionStore({ puuid: options.puuid, dataDir: options.dataDir })
+  return matchReport.buildReportData(union.store, options)
 }
 
 // ===== Elo 实验室：数学建模分析 / 预测账本 / 双方近期战绩 =====

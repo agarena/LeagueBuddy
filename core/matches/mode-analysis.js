@@ -1,7 +1,7 @@
 'use strict'
 
 // 按模式窗口读取与统计：战绩页所有模块的数据入口。
-// 旧全局 store 只负责兼容 Elo/报告；这里只读当前模式自己的 1000 场库。
+// 旧全局 store 只负责 Elo 实验室兼容；报告/导出使用四模式并集的完整本地库。
 
 const fs = require('node:fs')
 const legacyStore = require('./store')
@@ -197,6 +197,48 @@ function findModeGameDetail(options = {}) {
   return gameDetailFromStore(legacy.store, { selfPuuid, gameId })
 }
 
+// 四模式并集的完整本地库（每模式各自最多 1000 场，合计最多 4000 场）：
+// 供导出 JSON 与生涯报告使用，避免旧的全局 1000 场视图截断已收录的其他模式对局。
+// 保留旧全局库中的 LP 推算字段与 lpSamples；若还没有模式库文件则退回旧全局库。
+function loadFullUnionStore({ puuid, dataDir, serverId } = {}) {
+  const selfPuuid = resolveSelfPuuid({ puuid, dataDir })
+  if (!selfPuuid) {
+    const latest = legacyStore.loadLatestStore({ dataDir })
+    return { store: latest.store, puuid: latest.store ? latest.store.puuid || null : null, source: 'legacy', file: latest.file }
+  }
+  migrateLegacyForPuuid({ puuid: selfPuuid, dataDir, serverId })
+  const legacy = legacyStore.loadStore({ puuid: selfPuuid, dataDir, serverId })
+  const hasModeStores = PRIMARY_MODES.some((mode) => fs.existsSync(modeStore.fileFor({ puuid: selfPuuid, mode, dataDir })))
+  if (!hasModeStores) {
+    return { store: legacy.store, puuid: selfPuuid, source: 'legacy', file: legacy.file }
+  }
+  const games = {}
+  const participants = {}
+  for (const mode of PRIMARY_MODES) {
+    const { store } = modeStore.loadModeStore({ puuid: selfPuuid, serverId, mode, dataDir })
+    for (const game of Object.values(store.games || {})) {
+      const id = String(game.gameId)
+      if (games[id] || !store.participants[id]) continue
+      const legacyGame = legacy.store.games && legacy.store.games[id]
+      games[id] = legacyGame && legacyGame.selfLp && !game.selfLp ? { ...game, selfLp: legacyGame.selfLp } : game
+      participants[id] = store.participants[id]
+    }
+  }
+  return {
+    store: {
+      ...legacy.store,
+      puuid: selfPuuid,
+      serverId: legacy.store.serverId || serverId || null,
+      games,
+      participants,
+      lpSamples: Array.isArray(legacy.store.lpSamples) ? legacy.store.lpSamples : []
+    },
+    puuid: selfPuuid,
+    source: 'modes-union',
+    file: legacy.file
+  }
+}
+
 module.exports = {
   MODE_LABELS,
   isPrimaryMode,
@@ -209,5 +251,6 @@ module.exports = {
   computeModeOrder,
   computeModeStatsData,
   listModeGamesData,
-  findModeGameDetail
+  findModeGameDetail,
+  loadFullUnionStore
 }

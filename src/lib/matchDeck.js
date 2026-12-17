@@ -304,7 +304,7 @@ export function buildTimeTotals(time, baseline = 0) {
   }
 }
 
-export function buildTopTimeSlots(time, { limit = 3, minGames = 5, baseline = 0 } = {}) {
+export function buildTopTimeSlots(time, { limit = 3, minGames = 15, baseline = 0 } = {}) {
   const list = []
   for (const row of time?.matrix || []) {
     for (const cell of row.cells || []) {

@@ -1,7 +1,9 @@
 'use strict'
 
-// 每模式窗口同步：按队列标签优先抓取，标签不可用时回退到全量分页 + 本地模式过滤。
-// 所有结果再过一遍归一化、有效性与 primaryModeOf 校验，按 gameId 去重后写入模式库。
+// 每模式窗口同步：
+//   - syncModeStore：按队列标签抓取（队友单排数据等兼容路径），标签不可用时回退未过滤分页；
+//   - syncAllModes：四模式共用的未过滤全局分页扫描，头部增量刷新 + 持久化游标分批补足各模式窗口。
+// 所有结果再做归一化、有效性与 primaryModeOf 校验，按 gameId 去重后写入对应模式库。
 
 const { normalizeSummary } = require('./normalize')
 const { primaryModeOf } = require('./duo')

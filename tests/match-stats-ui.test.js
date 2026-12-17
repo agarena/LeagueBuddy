@@ -399,7 +399,7 @@ test('M3 time inspector, totals and top-3 slots follow sample-based conditional 
   assert.ok(Math.abs(totals.grand.winRate - 216 / 420) < 1e-9)
   assert.ok(Math.abs(totals.grand.delta - (216 / 420 - 0.5) * 100) < 1e-9)
 
-  const top = buildTopTimeSlots(time, { limit: 3, minGames: 5, baseline: 0.5 })
+  const top = buildTopTimeSlots(time, { limit: 3, minGames: 15, baseline: 0.5 })
   assert.equal(top.length, 3)
   assert.equal(top[0].weekday, 5)
   assert.equal(top[0].timeBucket, 3)
@@ -407,10 +407,15 @@ test('M3 time inspector, totals and top-3 slots follow sample-based conditional 
   assert.match(top[0].shortLabel, /周5 · 18:00–24:00/)
   assert.equal(top[0].winRate, 0.8)
   assert.equal(top[0].games, 20)
-  assert.ok(top.every((slot) => slot.games >= 5 && slot.rank >= 1 && slot.rank <= 3))
+  assert.ok(top.every((slot) => slot.games >= 15 && slot.rank >= 1 && slot.rank <= 3))
   assert.equal(new Set(top.map((slot) => slot.key)).size, 3)
-  const topWithLowSample = buildTopTimeSlots({ ...time, matrix: time.matrix.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, games: 2 })) })) }, { limit: 3, minGames: 5 })
-  assert.equal(topWithLowSample.length, 0, '样本不足 5 场的时段不进入胜率前三')
+  assert.deepEqual(
+    { weekday: top[0].weekday, timeBucket: top[0].timeBucket },
+    { weekday: candidate.weekday, timeBucket: candidate.timeBucket },
+    '胜率前三第一名与右侧文本分析的候选时段保持一致'
+  )
+  const topWithLowSample = buildTopTimeSlots({ ...time, matrix: time.matrix.map((row) => ({ ...row, cells: row.cells.map((cell) => ({ ...cell, games: 10 })) })) }, { limit: 3, minGames: 15 })
+  assert.equal(topWithLowSample.length, 0, '样本不足 15 场的时段不进入胜率前三')
 })
 
 test('LP displays are removed from the stats page and game detail', () => {

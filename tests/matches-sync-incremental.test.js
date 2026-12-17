@@ -345,3 +345,49 @@ test('loadLatestStore 不会被更新的模式库或扫描游标文件误选为�
   const { findLatestStore } = require('../core/matches/export')
   assert.equal(findLatestStore(dataDir), legacyFile)
 })
+
+test('导出与生涯报告使用四模式并集完整库，不再被旧全局 1000 场视图截断', async () => {
+  const dataDir = tmpDir()
+  const base = 1_700_000_000_000
+  const { normalizeSummary } = require('../core/matches/normalize')
+  const legacyStore = require('../core/matches/store')
+  const { loadFullUnionStore } = require('../core/matches/mode-analysis')
+  const { exportMatchJson } = require('../core/matches/export')
+  const core = require('../core')
+
+  const all = []
+  let id = 700000
+  for (const [mode, count, queueId, gameMode] of [['solo', 600, 420, 'CLASSIC'], ['aram', 600, 450, 'ARAM']]) {
+    const store = modeStore.createEmptyModeStore({ puuid: SELF, mode })
+    const items = []
+    for (let i = 0; i < count; i += 1) {
+      const raw = rawSummary({ gameId: id, creation: base + id * 1000, queueId, gameMode })
+      raw.gameId = id
+      const item = normalizeSummary(raw, SELF)
+      items.push(item)
+      all.push(item)
+      id += 1
+    }
+    modeStore.upsertModeGames(store, items)
+    modeStore.saveModeStore(store, { dataDir })
+  }
+  // 旧全局库按旧口径只保留最近 1000 场（模拟四模式合计 1200 场时的截断）
+  const legacy = legacyStore.createEmptyStore({ puuid: SELF })
+  for (const item of all.sort((a, b) => b.game.creation - a.game.creation).slice(0, 1000)) {
+    legacy.games[String(item.game.gameId)] = item.game
+    legacy.participants[String(item.game.gameId)] = item.participants
+  }
+  legacyStore.saveStore(legacy, { dataDir })
+
+  const union = loadFullUnionStore({ puuid: SELF, dataDir })
+  assert.equal(union.source, 'modes-union')
+  assert.equal(Object.keys(union.store.games).length, 1200)
+
+  const outPath = path.join(dataDir, 'union-export.json')
+  const exported = await exportMatchJson({ puuid: SELF, dataDir, outPath })
+  assert.equal(exported.gameCount, 1200)
+  assert.equal(JSON.parse(fs.readFileSync(outPath, 'utf8')).meta.gameCount, 1200)
+
+  const report = await core.matchesReportData({ puuid: SELF, dataDir })
+  assert.equal(report.season.storedGames, 1200)
+})
