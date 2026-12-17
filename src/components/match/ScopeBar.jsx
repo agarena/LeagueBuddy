@@ -61,8 +61,10 @@ export default function ScopeBar({
   const excluded = describeExcluded(dash?.stats?.excluded)
   const windowStatus = windowInfo
     ? windowInfo.capped || windowInfo.count >= windowInfo.limit
-      ? `最近 ${windowInfo.limit} 场窗口已满`
-      : `已收录 ${windowInfo.count}/${windowInfo.limit} 场`
+      ? `本模式 ${windowInfo.limit} 场窗口已满`
+      : windowInfo.exhausted
+        ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 源端可读历史已全部收录`
+        : `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 历史窗口继续补足中`
     : '等待窗口数据'
 
   return (
@@ -74,7 +76,7 @@ export default function ScopeBar({
             MATCH INTELLIGENCE <em>//</em> MODULE 0
           </div>
           <h1 className="cd-page-title">战绩指挥台</h1>
-          <p className="cd-page-sub">四个模式各自统计最近 1000 场有效对局；切换模式后，下方指标、走势、时段、英雄、队友与对局日志全部只读当前模式窗口。</p>
+          <p className="cd-page-sub">四个模式各自统计最近 1000 场有效对局，进入页签会自动增量刷新；切换模式后，下方指标、走势、时段、英雄、队友与对局日志全部只读当前模式窗口。</p>
         </div>
         <div className="rd-scope-actions">
           <button type="button" className="btn primary" onClick={onSync} disabled={syncBusy}>
@@ -135,8 +137,8 @@ export default function ScopeBar({
       {syncBusy || syncError || syncDone ? (
         <div className={'rd-sync-banner' + (syncError ? ' is-error' : '')} role={syncError ? 'alert' : 'status'}>
           <div className="rd-sync-line">
-            <b>{syncError ? '同步失败' : syncBusy ? '正在同步四模式窗口' : '同步完成'}</b>
-            <span>{syncError || (syncBusy ? describeSyncStage(syncProgress) : '四模式窗口已重新采样')}</span>
+            <b>{syncError ? '同步失败' : syncBusy ? '正在同步四模式独立窗口' : '同步完成'}</b>
+            <span>{syncError || (syncBusy ? describeSyncStage(syncProgress) : (syncDone?.scanExhausted ? '四模式独立窗口已更新' : '四模式独立窗口已更新，历史窗口继续补足中'))}</span>
           </div>
           {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone).replace(/^同步完成：/, '')}</div> : null}
           {syncBusy ? <div className="rd-sync-bar"><i /></div> : null}
@@ -151,7 +153,7 @@ export default function ScopeBar({
             <b>本地还没有当前模式的战绩窗口</b>
             <span>
               {connected
-                ? '点击「立即同步」将分别拉取四个模式最近 1000 场有效对局，并建立当前模式的独立窗口。'
+                ? '点击「立即同步」将按四个模式分别拉取各自最近 1000 场有效对局，建立当前模式的独立窗口；进入页签后也会自动增量刷新。'
                 : '请先启动英雄联盟客户端并登录大厅；连接后本页会自动刷新，随后可同步四个模式的独立窗口。'}
             </span>
           </div>

@@ -427,14 +427,41 @@ export function describeSyncResult(result) {
   const failed = result.errors && result.errors.length
     ? ` · 部分模式失败：${result.errors.map((item) => `${SYNC_MODE_LABELS[item.mode] || item.mode} ${item.message || item.code || ''}`).join('；')}`
     : ''
-  return `同步完成：拉取 ${result.fetched} 场 · 新增 ${result.added} · 更新 ${result.updated} · 四模式窗口 ${perMode || `${result.stored} 场`}${failed}`
+  const historyNote = result.scanExhausted
+    ? ' · 源端可读历史已全部收录'
+    : (result.partial ? ' · 历史窗口继续补足中' : '')
+  const delta = `新增 ${result.added || 0} 场${result.updated ? ` · 更新 ${result.updated} 场` : ''}`
+  return `同步完成：${delta} · 四模式窗口 ${perMode || `${result.stored} 场`}${historyNote}${failed}`
 }
 
 export function describeSyncStage(progress) {
   if (!progress) return '准备同步…'
   const modeLabel = SYNC_MODE_LABELS[progress.mode] || progress.mode || ''
   if (progress.stage === 'connect') return '正在连接客户端…'
-  if (progress.stage === 'mode-start') return `正在拉取${modeLabel}最近对局…`
+  if (progress.stage === 'mode-start') return `正在同步${modeLabel}窗口…`
+  if (progress.stage === 'scan') {
+    if (progress.phase === 'head') {
+      return progress.requests
+        ? `正在增量同步最新对局（已扫描 ${progress.scanned ?? 0} 条记录，确认已追上缓存）…`
+        : '正在增量同步最新对局…'
+    }
+    const counts = progress.modeCounts
+      ? Object.entries(progress.modeCounts)
+          .map(([key, value]) => `${SYNC_MODE_LABELS[key] || key} ${value}`)
+          .join(' · ')
+      : ''
+    return `正在补足各模式独立窗口${counts ? `（${counts}）` : ''}…`
+  }
+  if (progress.stage === 'teammates') {
+    const p = progress.teammate || {}
+    if (p.stage === 'teammate-start') return `正在刷新常驻队友单排数据：${p.name || '队友'}…`
+    if (p.stage === 'teammate-done') return `${p.name || '常驻队友'} 单排数据已更新`
+    if (p.stage === 'teammates-start') {
+      return p.total ? `准备刷新 ${p.total} 名常驻队友的单排数据（缓存跳过 ${p.skipped ?? 0} 名）…` : '正在核对常驻队友单排缓存…'
+    }
+    if (p.stage === 'teammates-done') return `常驻队友数据已同步（刷新 ${p.fetched ?? 0} 名，失败 ${p.failed ?? 0} 名）`
+    return '正在刷新常驻队友单排数据…'
+  }
   if (progress.stage === 'mode-done') return `${modeLabel}完成：窗口 ${progress.stored} 场（新增 ${progress.added}，更新 ${progress.updated}）`
   if (progress.stage === 'mode-error') return `${modeLabel}同步失败：${progress.error || '未知错误'}`
   if (progress.stage === 'fetch') return `${modeLabel ? `${modeLabel}：` : ''}已拉取有效对局 ${progress.fetched ?? 0} 场`

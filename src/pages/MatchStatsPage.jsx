@@ -47,6 +47,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const dataRef = useRef(null)
   const modeRef = useRef(mode)
   const modeAutoPicked = useRef(false)
+  const syncBusyRef = useRef(false)
   const soloBusyRef = useRef(false)
   const soloAutoRef = useRef(new Set())
   const soloRequestRef = useRef(0)
@@ -134,11 +135,33 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     if (!visible || !client.onMatchTeammatesProgress) return undefined
     return client.onMatchTeammatesProgress((progress) => {
       setSoloState((prev) => ({ ...prev, progress }))
+      if (syncBusyRef.current) setSyncProgress({ stage: 'teammates', teammate: progress })
     })
   }, [client, visible])
 
-  const runSync = useCallback(async () => {
-    if (syncBusy) return
+  const runTeammateSync = useCallback(async (force = false) => {
+    if (soloBusyRef.current || !client || typeof client.matchTeammatesSync !== 'function') return
+    const syncMode = modeRef.current
+    soloBusyRef.current = true
+    setSoloState({ busy: true, progress: null, error: '' })
+    try {
+      await syncTeammates(client, { mode: syncMode, force })
+      const refreshed = await loadTeammates(client, { mode: syncMode }).catch(() => null)
+      if (modeRef.current === syncMode && refreshed) setTeammatesDoc(refreshed)
+    } catch (err) {
+      if (modeRef.current === syncMode) {
+        setSoloState((prev) => ({ ...prev, error: err.code ? `${err.message}（${err.code}）` : (err.message || '同步失败') }))
+      }
+    } finally {
+      soloBusyRef.current = false
+      setSoloState((prev) => ({ ...prev, busy: false, progress: null }))
+    }
+  }, [client])
+
+  const runSync = useCallback(async (options = {}) => {
+    const manual = !!(options && options.manual === true)
+    if (syncBusyRef.current) return
+    syncBusyRef.current = true
     setSyncBusy(true)
     setSyncError('')
     setSyncDone(null)
@@ -147,13 +170,32 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       const result = await syncMatchStore(client, { count: MATCH_SAMPLE_COUNT })
       setSyncDone(result)
       soloAutoRef.current.clear()
+      if (client && typeof client.matchTeammatesSync === 'function') {
+        setSyncProgress({ stage: 'teammates', teammate: { stage: 'teammates-start' } })
+        await runTeammateSync(manual)
+      }
       setVersion((value) => value + 1)
     } catch (err) {
       setSyncError(err.code ? `${err.message || '同步失败'}（${err.code}）` : (err.message || '同步失败'))
     } finally {
+      syncBusyRef.current = false
       setSyncBusy(false)
     }
-  }, [client, syncBusy])
+  }, [client, runTeammateSync])
+
+  // 进入战绩页签时自动做一次增量同步：先展示本地缓存，同步完成后再刷新视图
+  useEffect(() => {
+    if (!visible || !connected || !client || typeof client.matchSync !== 'function') return undefined
+    let cancelled = false
+    const timer = setTimeout(() => {
+      if (cancelled || syncBusyRef.current) return
+      runSync({ auto: true })
+    }, 250)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [visible, connected, client, runSync])
 
   const runExport = useCallback(async () => {
     setNotice('')
@@ -217,25 +259,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     detailCache.current.delete(gameId)
     loadDetail(gameId)
   }, [loadDetail])
-
-  const runTeammateSync = useCallback(async (force = false) => {
-    if (soloBusyRef.current || !client || typeof client.matchTeammatesSync !== 'function') return
-    const syncMode = modeRef.current
-    soloBusyRef.current = true
-    setSoloState({ busy: true, progress: null, error: '' })
-    try {
-      await syncTeammates(client, { mode: syncMode, force })
-      const refreshed = await loadTeammates(client, { mode: syncMode }).catch(() => null)
-      if (modeRef.current === syncMode && refreshed) setTeammatesDoc(refreshed)
-    } catch (err) {
-      if (modeRef.current === syncMode) {
-        setSoloState((prev) => ({ ...prev, error: err.code ? `${err.message}（${err.code}）` : (err.message || '同步失败') }))
-      }
-    } finally {
-      soloBusyRef.current = false
-      setSoloState((prev) => ({ ...prev, busy: false, progress: null }))
-    }
-  }, [client])
 
   useEffect(() => {
     if (!visible || switching || status !== 'success' || !teammatesDoc || !client || typeof client.matchTeammatesSync !== 'function') return
@@ -307,7 +330,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
             overview={dash.meta.modeOverview}
             dash={dash}
             onSelectMode={selectMode}
-            onSync={runSync}
+            onSync={() => runSync({ manual: true })}
             onExport={runExport}
             onReport={runReportExport}
             syncBusy={syncBusy}
@@ -319,7 +342,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
             canAct={canAct}
             needsSync={needsSync}
             connected={connected}
-            onImmediateSync={runSync}
+            onImmediateSync={() => runSync({ manual: true })}
             switchBusy={switching}
           />
 

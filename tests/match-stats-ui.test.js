@@ -538,3 +538,19 @@ test('preload exposes the M2 match channels, payloads and progress subscription'
     unsubscribe()
   })
 })
+
+test('同步文案区分头部增量、历史补足与常驻队友刷新阶段', () => {
+  const { describeSyncStage, describeSyncResult } = loadSource('src/lib/matchStats.js')
+  assert.match(describeSyncStage({ stage: 'scan', phase: 'head', requests: 1, scanned: 200 }), /增量同步最新对局[\s\S]*确认已追上缓存/)
+  assert.match(describeSyncStage({ stage: 'scan', phase: 'backfill', scanned: 1200, modeCounts: { solo: 300, aram: 280 } }), /补足各模式独立窗口[\s\S]*单排\/双排 300/)
+  assert.match(describeSyncStage({ stage: 'teammates', teammate: { stage: 'teammates-start', total: 3, skipped: 1 } }), /3 名常驻队友/)
+  assert.match(describeSyncStage({ stage: 'teammates', teammate: { stage: 'teammate-start', name: '队友甲' } }), /队友甲/)
+  assert.match(describeSyncResult({
+    added: 2,
+    updated: 1,
+    stored: 1469,
+    scanExhausted: true,
+    modes: { solo: { mode: 'solo', stored: 469 }, aram: { mode: 'aram', stored: 1000 }, flex: { mode: 'flex', stored: 0 }, normal: { mode: 'normal', stored: 0 } }
+  }), /新增 2 场[\s\S]*更新 1 场[\s\S]*单排\/双排 469 场[\s\S]*大乱斗 1000 场[\s\S]*源端可读历史已全部收录/)
+  assert.match(describeSyncResult({ added: 0, stored: 0, partial: true, modes: {} }), /历史窗口继续补足中/)
+})
