@@ -83,6 +83,8 @@ function loadLatestStore({ dataDir: dir } = {}) {
   try {
     for (const name of fs.readdirSync(targetDir)) {
       if (!/^lol-matches-.*\.json$/.test(name)) continue
+      // 模式库与同步扫描游标也用 lol-matches-* 前缀，不能当作旧全局库读取
+      if (/^lol-matches-(mode|scan)-/.test(name)) continue
       const file = path.join(targetDir, name)
       try {
         const stat = fs.statSync(file)

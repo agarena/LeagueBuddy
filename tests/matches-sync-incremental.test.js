@@ -315,3 +315,33 @@ test('collectStreams 增量模式在窗口未满时也不会重复扫完旧页',
   assert.equal(result.collected.size, 10, '已缓存窗口不重复收集旧对局')
   assert.equal(result.newIds.size, 0)
 })
+
+test('loadLatestStore 不会被更新的模式库或扫描游标文件误选为旧全局库', async () => {
+  const dataDir = tmpDir()
+  const legacy = require('../core/matches/store')
+  const base = 1_700_000_000_000
+  const legacyStore = legacy.createEmptyStore({ puuid: SELF, serverId: 'TEST' })
+  legacyStore.games['1'] = { gameId: 1, creation: base, kind: 'matched' }
+  legacyStore.participants['1'] = [participant({ puuid: SELF })]
+  legacy.saveStore(legacyStore, { dataDir })
+  const legacyFile = path.join(dataDir, 'lol-matches-self-incremental.json')
+
+  const oldTime = new Date(Date.now() - 60_000)
+  fs.utimesSync(legacyFile, oldTime, oldTime)
+
+  const scan = scanState.createEmptyScanState({ puuid: SELF })
+  scan.scanNextIndex = 1000
+  scan.scanExhausted = true
+  scanState.saveScanState(scan, { dataDir })
+  const mode = modeStore.createEmptyModeStore({ puuid: SELF, mode: 'solo' })
+  modeStore.saveModeStore(mode, { dataDir })
+
+  const latest = legacy.loadLatestStore({ dataDir })
+  assert.equal(latest.existed, true)
+  assert.equal(latest.file, legacyFile)
+  assert.equal(latest.store.puuid, SELF)
+  assert.equal(Object.keys(latest.store.games).length, 1)
+
+  const { findLatestStore } = require('../core/matches/export')
+  assert.equal(findLatestStore(dataDir), legacyFile)
+})

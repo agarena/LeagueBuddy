@@ -57,6 +57,7 @@ function findLatestStore(dataDir) {
   }
   for (const name of entries) {
     if (!/^lol-matches-.+\.json$/.test(name)) continue
+    if (/^lol-matches-(mode|scan)-/.test(name)) continue
     const file = path.join(dir, name)
     try {
       const stat = fs.statSync(file)
