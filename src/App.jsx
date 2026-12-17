@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import OverviewPage from './pages/OverviewPage.jsx'
@@ -306,25 +306,56 @@ export default function App() {
   const summoner = (collection && collection.summoner) || (status && status.summoner) || {}
   const stats = (collection && collection.stats) || {}
 
-  const tabCounts = useMemo(
-    () => ({
-      skins: stats.championOwned || null,
-      decide: analysis ? analysis.summary.matched : null,
-    }),
-    [stats, analysis]
-  )
-
   return (
     <div className="app cd-app">
-      <header className="topbar cd-topbar">
-        <div className="cd-brand-block">
-          <div className="cd-brand">
-            <BrandLogo size={26} />
-            <div className="cd-brand-text">
-              <b>LEAGUEBUDDY</b>
-              <span>COMMAND DECK</span>
-            </div>
+      <header className="cd-topbar">
+        <div className="cd-brand">
+          <BrandLogo size={28} />
+          <div className="cd-brand-text">
+            <b>LEAGUEBUDDY</b>
+            <span>COMMAND DECK</span>
           </div>
+        </div>
+
+        <div className="cd-nav-wrap">
+          <nav className="cd-nav" ref={navRef} aria-label="主导航">
+            {TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className={'cd-nav-item' + (tab === t.key ? ' is-active' : '')}
+                onClick={() => setTab(t.key)}
+                aria-current={tab === t.key ? 'page' : undefined}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          {navOverflow ? (
+            <button
+              type="button"
+              className="nav-scroll-btn"
+              title={navAtEnd ? '向左滚动页签' : '向右滚动页签'}
+              aria-label={navAtEnd ? '向左滚动页签' : '向右滚动页签'}
+              onClick={scrollNav}
+            >
+              {navAtEnd ? <IconChevronLeft size={14} /> : <IconChevronRight size={14} />}
+            </button>
+          ) : null}
+        </div>
+
+        <div className="cd-top-right">
+          {connected ? (
+            <div className="cd-statbar">
+              <span className="stat" title="已拥有英雄">
+                英雄 <b>{stats.championOwned ?? '—'}</b>
+              </span>
+              <span className="stat" title="已拥有皮肤">
+                皮肤 <b>{stats.skinOwned ?? '—'}</b>
+              </span>
+            </div>
+          ) : null}
+
           <div className="cd-account">
             <span className={'dot ' + (connected ? 'on' : 'off')} />
             {connected ? (
@@ -342,7 +373,13 @@ export default function App() {
                   </b>
                   <span>{summoner.level ? `Lv.${summoner.level} · ` : ''}已连接</span>
                 </div>
-                <button className="icon-btn eye-btn brand-eye" title={showName ? '隐藏召唤师名' : '显示召唤师名'} onClick={() => setShowName((v) => !v)}>
+                <button
+                  type="button"
+                  className="cd-account-eye"
+                  title={showName ? '隐藏召唤师名' : '显示召唤师名'}
+                  aria-label={showName ? '隐藏召唤师名' : '显示召唤师名'}
+                  onClick={() => setShowName((v) => !v)}
+                >
                   {showName ? <IconEye size={13} /> : <IconEyeOff size={13} />}
                 </button>
               </>
@@ -353,87 +390,49 @@ export default function App() {
               </div>
             )}
           </div>
-        </div>
 
-        <div className="cd-nav-wrap">
-          <nav className="nav nav-scroll" ref={navRef}>
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                className={'nav-btn' + (tab === t.key ? ' on' : '')}
-                onClick={() => setTab(t.key)}
-                aria-current={tab === t.key ? 'page' : undefined}
-              >
-                {t.label}
-                {tabCounts[t.key] != null ? <span className="nav-count">{tabCounts[t.key]}</span> : null}
-              </button>
-            ))}
-          </nav>
-          {navOverflow ? (
-            <button
-              className="nav-scroll-btn"
-              title={navAtEnd ? '向左滚动页签' : '向右滚动页签'}
-              onClick={scrollNav}
-            >
-              {navAtEnd ? <IconChevronLeft size={14} /> : <IconChevronRight size={14} />}
+          <div className="cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产">
+            <span className="rp">
+              <small>点券</small>
+              <b>{summoner.rp != null ? Number(summoner.rp).toLocaleString('zh-CN') : '—'}</b>
+            </span>
+            {[summoner.ip, summoner.orange, summoner.mythic].some((v) => v != null) ? (
+              <span className="essence-group" title="蓝色精粹 / 橙色精粹 / 神话精萃">
+                <span className="essence blue" title="蓝色精粹">{formatWalletEssence(summoner.ip ?? 0)}</span>
+                <span className="essence orange" title="橙色精粹">{formatWalletEssence(summoner.orange ?? 0)}</span>
+                <span className="essence purple" title="神话精萃">{formatWalletEssence(summoner.mythic ?? 0)}</span>
+              </span>
+            ) : null}
+            {connected ? (
+              <span className="cd-wallet-pop" role="tooltip">
+                <span className="cd-wallet-pop-row"><span>点券</span><b>{Number(summoner.rp || 0).toLocaleString('zh-CN')}</b></span>
+                <span className="cd-wallet-pop-row"><i className="cd-ess-dot is-blue" aria-hidden="true" /><span>蓝色精粹</span><b>{Number(summoner.ip || 0).toLocaleString('zh-CN')}</b></span>
+                <span className="cd-wallet-pop-row"><i className="cd-ess-dot is-orange" aria-hidden="true" /><span>橙色精粹</span><b>{Number(summoner.orange || 0).toLocaleString('zh-CN')}</b></span>
+                <span className="cd-wallet-pop-row"><i className="cd-ess-dot is-mythic" aria-hidden="true" /><span>神话精萃</span><b>{Number(summoner.mythic || 0).toLocaleString('zh-CN')}</b></span>
+              </span>
+            ) : null}
+          </div>
+
+          <div className="cd-top-actions">
+            <button type="button" className="cd-icon-btn" title="刷新" aria-label="刷新" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
+              {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
             </button>
-          ) : null}
-        </div>
+            <button type="button" className="cd-icon-btn" title="设置" aria-label="设置" onClick={() => setDrawer('settings')}>
+              <IconSettings size={15} />
+            </button>
+          </div>
 
-        <div className="cd-statbar statbar">
-          {connected ? (
-            <>
-              <span className="stat" title="已拥有英雄">
-                英雄 <b>{stats.championOwned ?? '—'}</b>
-              </span>
-              <span className="stat" title="已拥有皮肤">
-                皮肤 <b>{stats.skinOwned ?? '—'}</b>
-              </span>
-            </>
-          ) : null}
-        </div>
-
-        <div className="cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产">
-          <span className="rp">
-            <small>点券</small>
-            <b>{summoner.rp != null ? Number(summoner.rp).toLocaleString('zh-CN') : '—'}</b>
-          </span>
-          {[summoner.ip, summoner.orange, summoner.mythic].some((v) => v != null) ? (
-            <span className="essence-group" title="蓝色精粹 / 橙色精粹 / 神话精粹">
-              <span className="essence blue" title="蓝色精粹">{formatWalletEssence(summoner.ip ?? 0)}</span>
-              <span className="essence orange" title="橙色精粹">{formatWalletEssence(summoner.orange ?? 0)}</span>
-              <span className="essence purple" title="神话精萃">{formatWalletEssence(summoner.mythic ?? 0)}</span>
-              <span className="essence-suffix">精粹</span>
-            </span>
-          ) : null}
-          {connected ? (
-            <span className="cd-wallet-pop" role="tooltip">
-              <span className="cd-wallet-pop-row"><span>点券</span><b>{Number(summoner.rp || 0).toLocaleString('zh-CN')}</b></span>
-              <span className="cd-wallet-pop-row"><span>蓝色精粹</span><b>{Number(summoner.ip || 0).toLocaleString('zh-CN')}</b></span>
-              <span className="cd-wallet-pop-row"><span>橙色精粹</span><b>{Number(summoner.orange || 0).toLocaleString('zh-CN')}</b></span>
-              <span className="cd-wallet-pop-row"><span>神话精萃</span><b>{Number(summoner.mythic || 0).toLocaleString('zh-CN')}</b></span>
-            </span>
-          ) : null}
-        </div>
-
-        <div className="cd-top-actions">
-          <button className="icon-btn cd-icon-btn" title="刷新" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
-            {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-          </button>
-          <button className="icon-btn cd-icon-btn" title="设置" onClick={() => setDrawer('settings')}>
-            <IconSettings size={15} />
-          </button>
-        </div>
-        <div className="win-controls">
-          <button className="win-btn" title="最小化" onClick={() => api.winMinimize()}>
-            <IconMinimize size={13} />
-          </button>
-          <button className="win-btn" title="最大化" onClick={() => api.winToggleMaximize()}>
-            <IconMaximize size={13} />
-          </button>
-          <button className="win-btn close" title="关闭" onClick={() => api.winClose()}>
-            <IconX size={13} />
-          </button>
+          <div className="cd-win-controls" aria-label="窗口控制">
+            <button type="button" title="最小化" aria-label="最小化" onClick={() => api.winMinimize()}>
+              <IconMinimize size={13} />
+            </button>
+            <button type="button" title="最大化" aria-label="最大化" onClick={() => api.winToggleMaximize()}>
+              <IconMaximize size={13} />
+            </button>
+            <button type="button" className="is-close" title="关闭" aria-label="关闭" onClick={() => api.winClose()}>
+              <IconX size={13} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -539,7 +538,7 @@ export default function App() {
       ) : null}
 
       {/* 底部：关于与分享链接（占位，等链接提供后替换 href） */}
-      <footer className="app-footer cd-footer">
+      <footer className="cd-footer">
         <span className="ft-brand">LeagueBuddy</span>
         <span className="ft-sep" />
         <span className="ft-note">本地处理 · 数据来自英雄联盟客户端</span>

@@ -35,6 +35,11 @@ test('Command Deck shell keeps drag region and all currencies', () => {
   const app = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf8')
   const shellCss = fs.readFileSync(path.join(ROOT, 'src/styles/deck/shell.css'), 'utf8')
   assert.match(app, /cd-topbar/)
+  assert.match(app, /cd-nav-item/)
+  assert.match(app, /cd-account-eye/)
+  assert.match(app, /cd-win-controls/)
+  assert.doesNotMatch(app, /className="topbar cd-topbar"/)
+  assert.doesNotMatch(app, /nav-btn/)
   assert.match(app, /蓝色精粹/)
   assert.match(app, /橙色精粹/)
   assert.match(app, /神话精萃/)
@@ -42,6 +47,10 @@ test('Command Deck shell keeps drag region and all currencies', () => {
   assert.match(app, /nav-scroll/)
   assert.match(shellCss, /-webkit-app-region:\s*drag/)
   assert.match(shellCss, /-webkit-app-region:\s*no-drag/)
+  assert.match(shellCss, /\.cd-nav-item\.is-active::before/)
+  assert.match(shellCss, /\.cd-nav-item\.is-active::after/)
+  assert.match(shellCss, /\.cd-wallet \.rp\b/)
+  assert.match(shellCss, /\.cd-wallet \.essence-group\b/)
 })
 
 test('Command Deck toast overrides fixed top so it stays a compact bottom toast', () => {
