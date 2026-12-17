@@ -5,6 +5,7 @@ export default function NotConnected({ status, onRefresh, onElevate, busy, hint 
   const [localBusy, setLocalBusy] = useState(false)
   const needsElevation = !!(status && status.needsElevation)
   const isBusy = busy || localBusy
+  const offline = !needsElevation && !(status && status.clientRunning)
 
   const doRefresh = async () => {
     setLocalBusy(true)
@@ -18,15 +19,24 @@ export default function NotConnected({ status, onRefresh, onElevate, busy, hint 
   return (
     <div className="nc-wrap">
       <div className="nc-card">
-        <div className="nc-icon">{needsElevation ? <IconLock size={46} /> : <IconGamepad size={46} />}</div>
-
-        <h2 className="nc-title">
-          {needsElevation
-            ? '需要管理员权限才能读取客户端凭据'
-            : status && status.clientRunning
-              ? '已检测到客户端，但连接失败'
-              : '未检测到英雄联盟客户端'}
-        </h2>
+        <div className="nc-head">
+          <div className={'nc-icon' + (needsElevation ? ' is-warn' : '')}>
+            {needsElevation ? <IconLock size={24} /> : <IconGamepad size={24} />}
+          </div>
+          <div className="nc-heading">
+            <div className="cd-eyebrow">
+              <i className="cd-eyebrow-tick" aria-hidden="true" />
+              CLIENT LINK <em>//</em> {needsElevation ? 'ELEVATION REQUIRED' : offline ? 'OFFLINE' : 'CONNECTION ISSUE'}
+            </div>
+            <h2 className="nc-title">
+              {needsElevation
+                ? '需要管理员权限才能读取客户端凭据'
+                : status && status.clientRunning
+                  ? '已检测到客户端，但连接失败'
+                  : '未检测到英雄联盟客户端'}
+            </h2>
+          </div>
+        </div>
 
         <p className="nc-desc">
           {needsElevation
@@ -36,19 +46,25 @@ export default function NotConnected({ status, onRefresh, onElevate, busy, hint 
               : hint || '请先启动英雄联盟客户端并登录到大厅，然后点下面的刷新按钮。'}
         </p>
 
-        {!needsElevation && !(status && status.clientRunning) ? (
+        {offline ? (
           <ol className="nc-steps">
             <li>
-              <span className="nc-step-num">1</span>
-              启动英雄联盟客户端（从 WeGame 或桌面快捷方式启动，**不要**直接点 LeagueClient.exe）
+              <span className="nc-step-num">01</span>
+              <span className="nc-step-text">
+                启动英雄联盟客户端（从 WeGame 或桌面快捷方式启动，<b>不要</b>直接点 LeagueClient.exe）
+              </span>
             </li>
             <li>
-              <span className="nc-step-num">2</span>
-              登录账号，停在**大厅界面**（选人、对局中也可以）
+              <span className="nc-step-num">02</span>
+              <span className="nc-step-text">
+                登录账号，停在<b>大厅界面</b>（选人、对局中也可以）
+              </span>
             </li>
             <li>
-              <span className="nc-step-num">3</span>
-              回到这里点「刷新」
+              <span className="nc-step-num">03</span>
+              <span className="nc-step-text">
+                回到这里点「刷新连接」重新检测
+              </span>
             </li>
           </ol>
         ) : null}

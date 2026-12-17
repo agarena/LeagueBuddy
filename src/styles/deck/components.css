@@ -623,3 +623,211 @@
 @media (max-width: 1180px) {
   .cd-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* 未连接客户端：Command Deck 连接引导面板（覆盖旧版金色圆角卡片） */
+.nc-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+}
+
+.nc-card {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  padding: 26px 28px 22px;
+  border-radius: 4px;
+  border: 1px solid var(--cd-line);
+  background:
+    radial-gradient(720px 240px at 10% -12%, rgba(79, 227, 193, 0.08), transparent 62%),
+    linear-gradient(180deg, rgba(13, 23, 33, 0.97), rgba(8, 15, 22, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 24px 60px rgba(0, 0, 0, 0.42);
+  text-align: left;
+  animation: cd-panel-in 0.34s var(--cd-ease) both;
+}
+
+.nc-card::before,
+.nc-card::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.nc-card::before {
+  left: -1px;
+  top: -1px;
+  border-left: 1px solid var(--cd-teal-line);
+  border-top: 1px solid var(--cd-teal-line);
+}
+
+.nc-card::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--cd-teal-line);
+  border-bottom: 1px solid var(--cd-teal-line);
+}
+
+.nc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.nc-icon {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 1px solid var(--cd-teal-line);
+  border-radius: 3px;
+  background: var(--cd-teal-soft);
+  color: var(--cd-teal);
+  box-shadow: inset 0 0 18px rgba(79, 227, 193, 0.08);
+  filter: none;
+}
+
+.nc-icon.is-warn {
+  border-color: var(--cd-amber-line);
+  background: var(--cd-amber-soft);
+  color: var(--cd-amber);
+  box-shadow: inset 0 0 18px rgba(232, 184, 106, 0.08);
+}
+
+.nc-icon svg {
+  width: 24px;
+  height: 24px;
+  color: inherit;
+}
+
+.nc-heading {
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.nc-heading .cd-eyebrow {
+  margin-bottom: 5px;
+}
+
+.nc-title {
+  margin: 0;
+  font-family: var(--cd-display);
+  font-size: 23px;
+  line-height: 1.22;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  color: #f4fbfd;
+  text-shadow: 0 0 24px rgba(79, 227, 193, 0.1);
+}
+
+.nc-desc {
+  margin: 13px 0 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--cd-muted);
+}
+
+.nc-steps {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 2px 14px;
+  border-radius: 3px;
+  border: 1px solid var(--cd-line-soft);
+  background: rgba(4, 9, 13, 0.55);
+}
+
+.nc-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--cd-muted);
+}
+
+.nc-steps li + li {
+  border-top: 1px solid var(--cd-line-soft);
+}
+
+.nc-step-num {
+  flex: 0 0 auto;
+  min-width: 28px;
+  margin: 1px 0 0;
+  padding: 2px 6px;
+  border: 1px solid var(--cd-amber-line);
+  border-radius: 2px;
+  background: var(--cd-amber-soft);
+  color: var(--cd-amber);
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+.nc-step-text {
+  min-width: 0;
+}
+
+.nc-step-text b {
+  color: var(--cd-text);
+  font-weight: 600;
+}
+
+.nc-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nc-card .nc-btn {
+  min-height: 36px;
+  padding: 8px 20px;
+  border-radius: 3px;
+  border: 1px solid var(--cd-teal-line);
+  background: linear-gradient(180deg, rgba(79, 227, 193, 0.2), rgba(79, 227, 193, 0.1));
+  color: var(--cd-teal);
+  font-family: var(--cd-sans);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(79, 227, 193, 0.08), 0 0 18px rgba(79, 227, 193, 0.08);
+  transition: border-color 0.16s var(--cd-ease), color 0.16s var(--cd-ease), background 0.16s var(--cd-ease), transform 0.16s var(--cd-ease);
+}
+
+.nc-card .nc-btn:hover:not(:disabled) {
+  background: var(--cd-teal);
+  border-color: var(--cd-teal);
+  color: #04130f;
+  box-shadow: 0 0 22px rgba(79, 227, 193, 0.28);
+  filter: none;
+  transform: translateY(-1px);
+}
+
+.nc-card .nc-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.nc-detail {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cd-line-soft);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--cd-dim);
+}
+
+@media (max-width: 720px) {
+  .nc-wrap { padding: 24px 14px; }
+  .nc-card { padding: 20px 18px 18px; }
+  .nc-title { font-size: 20px; }
+}

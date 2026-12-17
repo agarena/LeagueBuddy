@@ -34,6 +34,17 @@ test('战绩同步完成横幅不重复提示，进页签自动增量同步并�
   assert.match(page, /await runTeammateSync\(manual\)/, '手动刷新同时刷新常驻队友单排数据')
 })
 
+test('未连接引导使用 Command Deck 面板并正确渲染强调文案', () => {
+  const source = read('src/components/NotConnected.jsx')
+  assert.equal(source.includes('**'), false, '不能把 markdown 星号当文案显示')
+  for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>不要</b>', '<b>大厅界面</b>', '刷新连接', 'cd-eyebrow']) {
+    assert.ok(source.includes(text), `NotConnected missing ${text}`)
+  }
+  const css = read('src/styles/deck/components.css')
+  assert.match(css, /\.nc-card\s*\{/)
+  assert.match(css, /\.nc-card \.nc-btn\s*\{/)
+})
+
 test('活动页保留刷新与点击跳转并新增免费/低价筛选状态', () => {
   const source = read('src/pages/ActivityPage.jsx')
   for (const text of ['const [filter, setFilter]', 'shownItems', 'act-filters', 'openExternal', 'activities(!!force)', '重试']) {
