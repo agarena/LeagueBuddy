@@ -38,7 +38,8 @@ async function collectStreams({
   fetchPage,
   http,
   serverId,
-  incremental = false
+  incremental = false,
+  adaptivePageSize = false
 }) {
   const collected = new Map()
   const newIds = new Set()
@@ -69,17 +70,51 @@ async function collectStreams({
       if (stream.exhausted) continue
       if (stream.pages >= maxPages) continue
       active = true
-      const pageResult = await fetchPage({
+      const currentCount = stream.pageSize || pageSize
+      let pageResult = await fetchPage({
         puuid,
         serverId,
         http,
         startIndex: stream.cursor,
-        count: pageSize,
+        count: currentCount,
         tag: stream.tag || null
       })
       requests += 1
       stream.pages += 1
-      const rawCountOnPage = pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
+      let rawCountOnPage = pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
+      if (!rawCountOnPage && adaptivePageSize && currentCount > 20 && stream.cursor > 0) {
+        let switched = null
+        let validEmpty = false
+        for (const smaller of [100, 50, 20].filter((size) => size < currentCount)) {
+          try {
+            const probe = await fetchPage({
+              puuid,
+              serverId,
+              http,
+              startIndex: stream.cursor,
+              count: smaller,
+              tag: stream.tag || null
+            })
+            requests += 1
+            const probeCount = probe.rawCount != null ? probe.rawCount : (probe.page ? probe.page.length : 0)
+            if (probeCount > 0) {
+              switched = { pageResult: probe, rawCountOnPage: probeCount, smaller }
+              break
+            }
+            validEmpty = true
+          } catch {
+            /* 继续探测更小页长 */
+          }
+        }
+        if (switched) {
+          pageResult = switched.pageResult
+          rawCountOnPage = switched.rawCountOnPage
+          stream.pageSize = switched.smaller
+        } else if (validEmpty) {
+          stream.exhausted = true
+          continue
+        }
+      }
       if (!rawCountOnPage) {
         stream.exhausted = true
         continue
@@ -241,7 +276,9 @@ async function syncModeStore(options = {}, dependencies = {}) {
 // 全模式共享一次未过滤分页扫描：
 //   - 头部增量：从 startIndex=0 向后翻页，直到某一页没有任何新模式有效对局，后续刷新通常 1–2 个请求；
 //   - 历史补足：各模式窗口独立上限（默认各 1000），未满且历史未扫描完时从持久化游标继续深挖；
-//   - 同一局只会落入 primaryModeOf 决定的那个模式库，互不共用 1000 场池。
+//   - 边界探测：大页长返回空页时会用更小页长再验证，避免把一次空响应误判成历史结束；
+//   - 标签补拉：全局历史扫完后仍不足窗口上限的模式，再按队列标签单独补拉一次；
+//   - 中途页面失败会保留已拉取进度并返回 warning，不让整次同步失败。
 async function syncAllModes(options = {}, dependencies = {}) {
   const inputModes = Array.isArray(options.modes) && options.modes.length
     ? options.modes.map((mode) => String(mode || '').toLowerCase()).filter((mode) => PRIMARY_MODES.includes(mode))
@@ -268,6 +305,15 @@ async function syncAllModes(options = {}, dependencies = {}) {
     } catch {
       /* 进度回调异常不影响同步 */
     }
+  }
+
+  const friendlyError = (error) => {
+    const status = Number(error && (error.status || (error.response && error.response.status)))
+    if ([408, 425, 429, 500, 502, 503, 504].includes(status)) {
+      return `服务端暂时繁忙（${status}），已保留本地已拉取进度，稍后会自动重试`
+    }
+    if (error && error.code === 'ERR_BAD_RESPONSE') return '服务端响应异常，已保留本地已拉取进度，稍后会自动重试'
+    return `部分页面拉取失败：${(error && error.message) || String(error)}`
   }
 
   const loadedStores = {}
@@ -300,6 +346,21 @@ async function syncAllModes(options = {}, dependencies = {}) {
   let rawBeforeOldHead = 0
   let firstRawGameId = null
   let historyEnded = false
+  let activePageSize = pageSize
+  const warnings = []
+
+  const rawCountOf = (pageResult) => {
+    if (!pageResult) return 0
+    return pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
+  }
+
+  const callPage = async (startIndex, count, tag = null, retryOptions = null) => {
+    requests += 1
+    pagesFetched += 1
+    const params = { puuid, serverId, http, startIndex, count, tag }
+    if (retryOptions) params.__retryOptions = retryOptions
+    return fetchPage(params)
+  }
 
   const modeCount = (mode) => {
     const store = loadedStores[mode].store
@@ -316,7 +377,7 @@ async function syncAllModes(options = {}, dependencies = {}) {
   const modeCounts = () => Object.fromEntries(PRIMARY_MODES.map((mode) => [mode, modeCount(mode)]))
 
   const applyPage = (pageResult) => {
-    const rawCountOnPage = pageResult.rawCount != null ? pageResult.rawCount : (pageResult.page ? pageResult.page.length : 0)
+    const rawCountOnPage = rawCountOf(pageResult)
     const wrapped = Array.isArray(pageResult.wrapped) ? pageResult.wrapped : []
     let newRawOnPage = 0
     let newSelectedOnPage = 0
@@ -354,22 +415,72 @@ async function syncAllModes(options = {}, dependencies = {}) {
     return { rawCountOnPage, newRawOnPage, newSelectedOnPage }
   }
 
+  // 大页长在历史边界返回空页（或持续失败）时，用更小页长复验一次；若小页长有数据则切换页长继续
+  const fetchUntaggedAdaptive = async (startIndex, desiredCount) => {
+    let result
+    try {
+      result = await callPage(startIndex, desiredCount, null)
+    } catch (error) {
+      if (startIndex === 0) throw error
+      let validEmptyProbe = null
+      for (const smaller of [100, 50, 20].filter((size) => size < desiredCount)) {
+        try {
+          const probe = await callPage(startIndex, smaller, null, { maxRetries: 1, baseDelayMs: 150, maxDelayMs: 300 })
+          if (rawCountOf(probe) > 0) {
+            return { result: probe, count: smaller, exhausted: false, switched: true }
+          }
+          if (!validEmptyProbe) validEmptyProbe = { result: probe, count: smaller, exhausted: true, switched: false }
+        } catch {
+          /* 探测继续 */
+        }
+      }
+      if (validEmptyProbe) return validEmptyProbe
+      throw error
+    }
+    const firstCount = rawCountOf(result)
+    if (firstCount > 0 || startIndex === 0 || desiredCount <= 20) {
+      return { result, count: desiredCount, exhausted: firstCount === 0, switched: false }
+    }
+    let validEmptyProbe = null
+    for (const smaller of [100, 50, 20].filter((size) => size < desiredCount)) {
+      try {
+        const probe = await callPage(startIndex, smaller, null, { maxRetries: 1, baseDelayMs: 150, maxDelayMs: 300 })
+        if (rawCountOf(probe) > 0) {
+          return { result: probe, count: smaller, exhausted: false, switched: true }
+        }
+        if (!validEmptyProbe) validEmptyProbe = { result: probe, count: smaller, exhausted: true, switched: false }
+      } catch {
+        /* 探测失败不改变最终判定，继续试更小页长 */
+      }
+    }
+    if (validEmptyProbe) return validEmptyProbe
+    return { result, count: desiredCount, exhausted: true, switched: false }
+  }
+
   for (const mode of selectedModes) emit({ stage: 'mode-start', mode, limit })
   emit({ stage: 'scan', phase: 'head', scanned: 0, requests: 0, modeCounts: modeCounts(), selectedModes })
 
   let headCursor = 0
-  for (let round = 0; round < headPages; round += 1) {
-    const pageResult = await fetchPage({ puuid, serverId, http, startIndex: headCursor, count: pageSize, tag: null })
-    requests += 1
-    pagesFetched += 1
-    const { rawCountOnPage, newRawOnPage, newSelectedOnPage } = applyPage(pageResult)
-    if (!rawCountOnPage) {
-      historyEnded = true
-      break
+  let headError = null
+  let headFetchedAny = false
+  try {
+    for (let round = 0; round < headPages; round += 1) {
+      const fetched = await fetchUntaggedAdaptive(headCursor, activePageSize)
+      if (fetched.switched) activePageSize = fetched.count
+      const pageResult = fetched.result
+      const { rawCountOnPage, newRawOnPage, newSelectedOnPage } = applyPage(pageResult)
+      if (!rawCountOnPage) {
+        if (fetched.exhausted) historyEnded = true
+        break
+      }
+      headFetchedAny = true
+      headCursor += rawCountOnPage
+      emit({ stage: 'scan', phase: 'head', scanned: rawTotal, requests, modeCounts: modeCounts(), selectedModes })
+      if (newSelectedOnPage === 0 || newRawOnPage === 0) break
     }
-    headCursor += rawCountOnPage
-    emit({ stage: 'scan', phase: 'head', scanned: rawTotal, requests, modeCounts: modeCounts(), selectedModes })
-    if (newSelectedOnPage === 0 || newRawOnPage === 0) break
+  } catch (error) {
+    headError = friendlyError(error)
+    warnings.push(headError)
   }
 
   let scanExhausted = previousExhausted || historyEnded
@@ -386,63 +497,128 @@ async function syncAllModes(options = {}, dependencies = {}) {
 
   let partial = false
   const needsMore = () => selectedModes.some((mode) => modeCount(mode) < limit)
-  if (!scanExhausted && needsMore() && backfillPages > 0) {
-    for (let round = 0; round < backfillPages; round += 1) {
-      if (!needsMore()) break
-      const pageResult = await fetchPage({ puuid, serverId, http, startIndex: scanIndex, count: pageSize, tag: null })
-      requests += 1
-      pagesFetched += 1
-      const { rawCountOnPage, newRawOnPage } = applyPage(pageResult)
-      if (!rawCountOnPage) {
-        scanExhausted = true
-        break
+  if (!headError && !scanExhausted && needsMore() && backfillPages > 0) {
+    try {
+      for (let round = 0; round < backfillPages; round += 1) {
+        if (!needsMore()) break
+        const fetched = await fetchUntaggedAdaptive(scanIndex, activePageSize)
+        if (fetched.switched) activePageSize = fetched.count
+        const pageResult = fetched.result
+        const { rawCountOnPage, newRawOnPage } = applyPage(pageResult)
+        if (!rawCountOnPage) {
+          if (fetched.exhausted) scanExhausted = true
+          break
+        }
+        scanIndex += rawCountOnPage
+        emit({
+          stage: 'scan',
+          phase: 'backfill',
+          scanned: rawTotal,
+          requests,
+          scanIndex,
+          modeCounts: modeCounts(),
+          selectedModes
+        })
+        if (newRawOnPage === 0) {
+          // 服务端分页返回重复数据时推进游标后暂停，避免陷入死循环
+          partial = true
+          break
+        }
       }
-      scanIndex += rawCountOnPage
-      emit({
-        stage: 'scan',
-        phase: 'backfill',
-        scanned: rawTotal,
-        requests,
-        scanIndex,
-        modeCounts: modeCounts(),
-        selectedModes
-      })
-      if (newRawOnPage === 0) {
-        // 服务端分页返回重复数据时推进游标后暂停，避免陷入死循环
-        partial = true
-        break
-      }
+    } catch (error) {
+      partial = true
+      warnings.push(friendlyError(error))
     }
     if (!scanExhausted && needsMore()) partial = true
+  } else if (headError) {
+    partial = true
+  }
+
+  // 全局历史扫完后仍未满 1000 场的模式，再按队列标签单独补拉一次（每种模式只补拉一次，失败可下次重试）
+  const tagTopUps = {}
+  if (!headError && scanExhausted && needsMore()) {
+    for (const mode of selectedModes) {
+      if (modeCount(mode) >= limit) continue
+      const { store } = loadedStores[mode]
+      if (store.meta && store.meta.tagExhausted === true) continue
+      const queues = MODE_QUEUES[mode] || []
+      if (!queues.length) continue
+      const existingIds = new Set(Object.keys(store.games || {}))
+      if (newItems[mode]) for (const id of newItems[mode].keys()) existingIds.add(id)
+      emit({ stage: 'scan', phase: 'tags', mode, modeCounts: modeCounts(), selectedModes })
+      try {
+        const collected = await collectStreams({
+          streams: queues.map((queueId) => ({ key: String(queueId), tag: queueTag(queueId), cursor: 0, pages: 0, exhausted: false })),
+          mode,
+          puuid,
+          existingIds,
+          limit,
+          pageSize: Math.min(activePageSize, 200),
+          maxPages: 60,
+          fetchPage,
+          http,
+          serverId,
+          incremental: false,
+          adaptivePageSize: true
+        })
+        requests += collected.requests || 0
+        let added = 0
+        for (const [id, item] of collected.collected) {
+          if (existingIds.has(id)) continue
+          if (!newItems[mode]) newItems[mode] = new Map()
+          if (!newItems[mode].has(id)) {
+            newItems[mode].set(id, item)
+            added += 1
+          }
+        }
+        tagTopUps[mode] = {
+          added,
+          exhausted: collected.exhausted === true || collected.capped === true,
+          capped: collected.capped === true,
+          rejected: false
+        }
+      } catch (error) {
+        const status = Number(error && (error.status || (error.response && error.response.status)))
+        const rejected = [400, 404, 405, 409, 422].includes(status) || (error && error.code === 'BAD_TAG')
+        tagTopUps[mode] = { added: 0, exhausted: rejected, capped: false, rejected }
+        if (!rejected) warnings.push(friendlyError(error))
+      }
+    }
   }
 
   const syncedAt = nowFn()
   const modesSummary = {}
   for (const mode of selectedModes) {
     const { store, file } = loadedStores[mode]
-    const incoming = newItems[mode] ? [...newItems[mode].values()] : []
+    const incoming = headError ? [] : (newItems[mode] ? [...newItems[mode].values()] : [])
     const upsert = storeMod.upsertModeGames(store, incoming, { limit })
     const stored = Object.keys(store.games || {}).length
     const full = stored >= limit
-    const modeExhausted = scanExhausted
-    storeMod.updateModeMeta(store, {
-      source: 'sgp-scan',
-      capped: full,
-      exhausted: modeExhausted,
-      partial: !full && !modeExhausted,
-      tagSupported: null,
-      lastFetched: seenValid[mode] ? seenValid[mode].size : 0,
-      lastAdded: upsert.added,
-      lastUpdated: upsert.updated,
-      lastRequests: requests,
-      syncedAt
-    })
-    store.syncedAt = syncedAt
-    storeMod.saveModeStore(store, { file, now: syncedAt })
+    const modeExhausted = headError ? !!(store.meta && store.meta.exhausted) : scanExhausted
+    const tagTop = tagTopUps[mode]
+    const tagExhausted = !!(store.meta && store.meta.tagExhausted) || !!(tagTop && tagTop.exhausted)
+    const modePartial = headError || (!full && !modeExhausted) || !!(tagTop && !tagTop.exhausted && modeCount(mode) < limit)
+    if (!headError) {
+      storeMod.updateModeMeta(store, {
+        source: 'sgp-scan',
+        capped: full,
+        exhausted: modeExhausted,
+        partial: !full && !modeExhausted,
+        tagSupported: tagTop ? !tagTop.rejected : null,
+        tagExhausted,
+        lastFetched: seenValid[mode] ? seenValid[mode].size : 0,
+        lastAdded: upsert.added,
+        lastUpdated: upsert.updated,
+        lastRequests: requests,
+        syncedAt
+      })
+      store.syncedAt = syncedAt
+      storeMod.saveModeStore(store, { file, now: syncedAt })
+    }
     const summary = {
       mode,
       file,
-      fetched: seenValid[mode] ? seenValid[mode].size : 0,
+      fetched: headError ? 0 : (seenValid[mode] ? seenValid[mode].size : 0),
       raw: rawTotal,
       pages: requests,
       added: upsert.added,
@@ -451,20 +627,22 @@ async function syncAllModes(options = {}, dependencies = {}) {
       trimmed: upsert.trimmed,
       capped: full,
       exhausted: modeExhausted,
-      partial: !full && !modeExhausted,
+      partial: modePartial,
       source: 'sgp-scan',
-      tagSupported: false,
+      tagSupported: tagTop ? !tagTop.rejected : null,
       syncedAt: new Date(syncedAt).toISOString()
     }
     modesSummary[mode] = summary
     emit({ stage: 'mode-done', ...summary })
   }
 
-  scanState.puuid = puuid
-  scanState.scanNextIndex = scanIndex
-  scanState.scanExhausted = scanExhausted
-  scanState.headGameId = firstRawGameId || oldHeadGameId || null
-  scanStateMod.saveScanState(scanState, { file: scanFile, now: syncedAt })
+  if (!headError) {
+    scanState.puuid = puuid
+    scanState.scanNextIndex = scanIndex
+    scanState.scanExhausted = scanExhausted
+    scanState.headGameId = firstRawGameId || oldHeadGameId || null
+    scanStateMod.saveScanState(scanState, { file: scanFile, now: syncedAt })
+  }
 
   const values = Object.values(modesSummary)
   const sum = (key) => values.reduce((total, item) => total + (Number(item[key]) || 0), 0)
@@ -479,7 +657,8 @@ async function syncAllModes(options = {}, dependencies = {}) {
     pages: pagesFetched,
     scanExhausted,
     scanNextIndex: scanIndex,
-    partial,
+    partial: headError ? true : partial,
+    warning: warnings.length ? [...new Set(warnings)].join('；') : null,
     syncedAt: new Date(syncedAt).toISOString()
   }
 }

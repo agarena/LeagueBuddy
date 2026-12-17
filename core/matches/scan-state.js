@@ -7,7 +7,8 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 
-const STORE_VERSION = 1
+const STORE_VERSION = 2
+const LEGACY_VERSIONS = new Set([1, 2])
 let dataDir = path.join(os.homedir(), '.leaguebuddy')
 const memory = new Map()
 
@@ -50,13 +51,16 @@ function loadScanState({ puuid, dataDir: dir } = {}) {
   let state = null
   try {
     const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (raw && raw.version === STORE_VERSION && typeof raw === 'object') {
+    if (raw && LEGACY_VERSIONS.has(raw.version) && typeof raw === 'object') {
+      const legacyExhausted = raw.version === 1 && raw.scanExhausted === true
       state = {
         ...createEmptyScanState({ puuid }),
         ...raw,
+        version: STORE_VERSION,
         puuid: raw.puuid || puuid || null,
         scanNextIndex: Number.isFinite(Number(raw.scanNextIndex)) ? Math.max(0, Number(raw.scanNextIndex)) : 0,
-        scanExhausted: raw.scanExhausted === true,
+        // v1 的 exhausted 可能是单次空页/503 误判；升级到 v2 后先解除标记，下一次同步从原游标重新探测
+        scanExhausted: legacyExhausted ? false : raw.scanExhausted === true,
         headGameId: raw.headGameId != null ? String(raw.headGameId) : null
       }
     }

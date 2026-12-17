@@ -133,6 +133,7 @@ async function syncMatchStore(options = {}, dependencies = {}) {
       requests: allResult.requests,
       raw: allResult.raw,
       partial: allResult.partial,
+      warning: allResult.warning || null,
       scanExhausted: allResult.scanExhausted,
       scanNextIndex: allResult.scanNextIndex,
       syncedAt: new Date(now()).toISOString()

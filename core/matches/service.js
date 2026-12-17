@@ -192,17 +192,81 @@ function buildTimeRecords(games, puuid) {
   })
 }
 
-async function fetchMatchSummaryPage({ puuid, serverId, startIndex = 0, count = 100, tag = null, tagsQueryType = null, http }) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const RETRYABLE_SUMMARY_STATUS = new Set([408, 425, 429, 500, 502, 503, 504])
+const RETRYABLE_SUMMARY_CODES = new Set([
+  'ECONNABORTED',
+  'ECONNRESET',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ETIMEDOUT',
+  'ERR_NETWORK',
+  'ERR_BAD_RESPONSE',
+  'SGP_BAD_RESPONSE'
+])
+
+function isRetryableSummaryError(error) {
+  if (!error) return false
+  const status = Number(error.status || (error.response && error.response.status))
+  if (RETRYABLE_SUMMARY_STATUS.has(status)) return true
+  if (error.code && RETRYABLE_SUMMARY_CODES.has(String(error.code))) return true
+  // 网络层错误（无响应）通常是瞬时失败
+  if (error.isAxiosError && !error.response && error.code !== 'ERR_CANCELED') return true
+  return false
+}
+
+// 同一进程内所有 SGP SUMMARY 请求串行排队并保持最小间隔，避免面板同步与队友同步并发触发 503 限流
+let summaryQueue = Promise.resolve()
+let summaryLastStartedAt = 0
+function scheduleSummaryCall(task, minIntervalMs = 120) {
+  const run = summaryQueue.then(async () => {
+    if (minIntervalMs > 0) {
+      const wait = minIntervalMs - (Date.now() - summaryLastStartedAt)
+      if (wait > 0) await sleep(wait)
+    }
+    summaryLastStartedAt = Date.now()
+    return task()
+  })
+  summaryQueue = run.then(() => undefined, () => undefined)
+  return run
+}
+
+async function fetchMatchSummaryPage(params, retryOptions = {}) {
+  const { puuid, serverId, startIndex = 0, count = 100, tag = null, tagsQueryType = null, http } = params || {}
+  const opts = { ...((params && params.__retryOptions) || {}), ...(retryOptions || {}) }
+  const maxRetries = Number.isInteger(opts.maxRetries) && opts.maxRetries >= 0 ? opts.maxRetries : 3
+  const baseDelayMs = Number.isFinite(opts.baseDelayMs) ? opts.baseDelayMs : 400
+  const maxDelayMs = Number.isFinite(opts.maxDelayMs) ? opts.maxDelayMs : 3000
+  const minIntervalMs = Number.isFinite(opts.minIntervalMs) ? opts.minIntervalMs : 120
   const api = new MatchHistoryQueryHttpApi(http)
   const options = { startIndex, count, __sgpServerId: serverId }
   if (tag) {
     options.tag = tag
     if (tagsQueryType) options.tagsQueryType = tagsQueryType
   }
-  const response = await api.getMatchHistorySummaryByPlayerPuuid(puuid, options)
-  const page = response && response.data && Array.isArray(response.data.games) ? response.data.games : null
-  if (!page) fail('SGP_BAD_RESPONSE', 'SGP SUMMARY 响应缺少 games 数组')
-  return { page, wrapped: page.map(toWrappedGame).filter(Boolean), rawCount: page.length }
+  const doFetch = async () => {
+    const response = await api.getMatchHistorySummaryByPlayerPuuid(puuid, options)
+    const page = response && response.data && Array.isArray(response.data.games) ? response.data.games : null
+    if (!page) fail('SGP_BAD_RESPONSE', 'SGP SUMMARY 响应缺少 games 数组')
+    return { page, wrapped: page.map(toWrappedGame).filter(Boolean), rawCount: page.length }
+  }
+  let lastError = null
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      return await scheduleSummaryCall(doFetch, minIntervalMs)
+    } catch (error) {
+      lastError = error
+      if (attempt >= maxRetries || !isRetryableSummaryError(error)) throw error
+      const retryAfterHeader = error && error.response && error.response.headers
+        ? Number(error.response.headers['retry-after'])
+        : NaN
+      const delay = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
+        ? Math.min(maxDelayMs * 2, retryAfterHeader * 1000)
+        : Math.min(maxDelayMs, baseDelayMs * (2 ** attempt)) + Math.floor(Math.random() * 120)
+      await sleep(delay)
+    }
+  }
+  throw lastError
 }
 
 async function fetchMatchSummaries({ puuid, serverId, count, http, tag = null, tagsQueryType = null, maxPages = 20 }) {
@@ -336,6 +400,7 @@ module.exports = {
   summarizeGames,
   buildModeBreakdown,
   fetchMatchSummaryPage,
+  isRetryableSummaryError,
   fetchMatchSummaries,
   createMatchContext,
   loadMatchStats

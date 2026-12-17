@@ -134,16 +134,26 @@ export default function ScopeBar({
 
       {switchBusy ? <div className="rd-sample-mask" role="status"><span>重新采样 {MODE_META[mode]?.label} 窗口…</span></div> : null}
 
-      {syncBusy || syncError || syncDone ? (
-        <div className={'rd-sync-banner' + (syncError ? ' is-error' : '')} role={syncError ? 'alert' : 'status'}>
-          <div className="rd-sync-line">
-            <b>{syncError ? '同步失败' : syncBusy ? '正在同步四模式独立窗口' : '同步完成'}</b>
-            <span>{syncError || (syncBusy ? describeSyncStage(syncProgress) : (syncDone?.scanExhausted ? '四模式独立窗口已更新' : '四模式独立窗口已更新，历史窗口继续补足中'))}</span>
-          </div>
-          {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone).replace(/^同步完成：/, '')}</div> : null}
-          {syncBusy ? <div className="rd-sync-bar"><i /></div> : null}
-        </div>
-      ) : null}
+          {syncBusy || syncError || syncDone ? (
+            <div
+              className={'rd-sync-banner' + (syncError ? ' is-error' : (!syncBusy && syncDone && syncDone.warning ? ' is-warn' : ''))}
+              role={syncError ? 'alert' : 'status'}
+            >
+              <div className="rd-sync-line">
+                <b>{syncError ? '同步失败' : syncBusy ? '正在同步四模式独立窗口' : (syncDone && syncDone.warning ? '同步部分完成' : '同步完成')}</b>
+                <span>
+                  {syncError ||
+                    (syncBusy
+                      ? describeSyncStage(syncProgress)
+                      : (syncDone && syncDone.warning
+                        ? syncDone.warning
+                        : (syncDone?.scanExhausted ? '四模式独立窗口已更新' : '四模式独立窗口已更新，历史窗口继续补足中')))}
+                </span>
+              </div>
+              {!syncBusy && syncDone ? <div className="rd-sync-sub">{describeSyncResult(syncDone).replace(/^同步完成：/, '')}</div> : null}
+              {syncBusy ? <div className="rd-sync-bar"><i /></div> : null}
+            </div>
+          ) : null}
 
       {notice ? <div className="rd-notice" role="status">{notice}</div> : null}
 

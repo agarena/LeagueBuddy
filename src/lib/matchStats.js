@@ -445,6 +445,11 @@ export function describeSyncStage(progress) {
         ? `正在增量同步最新对局（已扫描 ${progress.scanned ?? 0} 条记录，确认已追上缓存）…`
         : '正在增量同步最新对局…'
     }
+    if (progress.phase === 'tags') {
+      const label = SYNC_MODE_LABELS[progress.mode] || progress.mode || ''
+      const count = progress.modeCounts && progress.modeCounts[progress.mode]
+      return `正在按模式补拉${label}历史对局${count != null ? `（当前 ${count} 场）` : ''}…`
+    }
     const counts = progress.modeCounts
       ? Object.entries(progress.modeCounts)
           .map(([key, value]) => `${SYNC_MODE_LABELS[key] || key} ${value}`)

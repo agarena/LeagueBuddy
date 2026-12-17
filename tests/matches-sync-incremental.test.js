@@ -132,9 +132,10 @@ test('四模式各自补足到本模式上限，不共用总窗口，并兼容 S
   assert.equal(result.modes.flex.capped, false)
   assert.equal(result.modes.flex.exhausted, true)
   assert.equal(result.modes.normal.exhausted, true)
-  assert.equal(requests.every((request) => request.tag === null), true)
-  assert.equal(requests.every((request) => request.count === 200), true, '按 200 条/页扫描并兼容 SGP 单页上限')
-  assert.ok(requests.length >= 5)
+  const untagged = requests.filter((request) => request.tag === null)
+  assert.ok(untagged.length >= 5)
+  assert.ok(untagged.every((request) => request.count <= 200), '扫描页长不超过 SGP 单页上限')
+  assert.ok(untagged.some((request) => request.startIndex === 0 && request.count === 200))
 
   const solo = modeStore.loadModeStore({ puuid: SELF, mode: 'solo', dataDir }).store
   const aram = modeStore.loadModeStore({ puuid: SELF, mode: 'aram', dataDir }).store
@@ -176,7 +177,7 @@ test('初始化后的增量刷新只抓最新页并在追上缓存时立即停�
   assert.equal(second.modes.aram.stored, 61)
   assert.equal(second.requests, 2)
   assert.equal(second.scanExhausted, true)
-  assert.equal(requests.every((request) => request.tag === null), true)
+  assert.ok(requests.some((request) => request.tag === null))
 
   const solo = modeStore.loadModeStore({ puuid: SELF, mode: 'solo', dataDir }).store
   const aram = modeStore.loadModeStore({ puuid: SELF, mode: 'aram', dataDir }).store

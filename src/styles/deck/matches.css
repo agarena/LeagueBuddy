@@ -179,9 +179,11 @@
   color: var(--cd-muted);
 }
 .rd-sync-banner.is-error { border-color: var(--cd-red-line); background: var(--cd-red-soft); color: #ffc0bd; }
+.rd-sync-banner.is-warn { border-color: var(--cd-amber-line); background: var(--cd-amber-soft); color: #f2d6a4; }
 .rd-sync-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .rd-sync-line b { color: var(--cd-teal); font-size: 12.5px; }
 .rd-sync-banner.is-error .rd-sync-line b { color: var(--cd-red); }
+.rd-sync-banner.is-warn .rd-sync-line b { color: var(--cd-amber); }
 .rd-sync-sub { font-size: 11px; color: var(--cd-dim); }
 .rd-sync-bar { position: relative; height: 3px; overflow: hidden; border-radius: 2px; background: rgba(79, 227, 193, 0.14); }
 .rd-sync-bar i { position: absolute; inset: 0; width: 38%; background: var(--cd-teal); animation: rd-slide 1.2s linear infinite; }
