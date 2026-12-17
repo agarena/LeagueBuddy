@@ -8,7 +8,7 @@ const { lcuRequest } = require('../lcu/api')
 const { createMatchContext } = require('./service')
 const storeMod = require('./store')
 const modeStore = require('./mode-store')
-const { syncModeStore } = require('./mode-sync')
+const { syncAllModes } = require('./mode-sync')
 const { PRIMARY_MODES } = require('./mode-sync')
 const { fetchRankedSeeds, applyLpSeeds } = require('./lp')
 
@@ -85,36 +85,21 @@ async function syncMatchStore(options = {}, dependencies = {}) {
 
     const perMode = {}
     const errors = []
-    const syncMode = dependencies.syncModeStore || syncModeStore
-    for (const mode of requestedModes) {
-      try {
-        perMode[mode] = await syncMode({
-          puuid: ctx.puuid,
-          serverId: ctx.serverId,
-          mode,
-          limit: count,
-          dataDir,
-          http: ctx.http,
-          now
-        }, {
-          fetchPage: dependencies.fetchPage,
-          onProgress: (progress) => {
-            emit(progress)
-            if (progress.stage === 'mode-done') {
-              emit({ stage: 'fetch', mode, fetched: progress.fetched, stored: progress.stored, added: progress.added })
-            }
-          }
-        })
-      } catch (error) {
-        errors.push({ mode, message: (error && error.message) || String(error), code: (error && error.code) || 'SYNC_FAILED' })
-        emit({ stage: 'mode-error', mode, error: (error && error.message) || String(error) })
-      }
-    }
-
-    if (errors.length && errors.length === requestedModes.length) {
-      const first = errors[0]
-      throw Object.assign(new Error(first.message || '同步失败'), { code: first.code || 'SYNC_FAILED', errors })
-    }
+    const runAllModes = dependencies.syncAllModes || syncAllModes
+    const allResult = await runAllModes({
+      puuid: ctx.puuid,
+      serverId: ctx.serverId,
+      modes: requestedModes,
+      limit: count,
+      dataDir,
+      http: ctx.http,
+      now,
+      backfillPages: dependencies.backfillPages
+    }, {
+      fetchPage: dependencies.fetchPage,
+      onProgress: (progress) => emit(progress)
+    })
+    Object.assign(perMode, allResult.modes || {})
 
     // 重建旧全局库（最近 1000 场有效对局）并保留 LP 种子逻辑
     const legacyView = buildLegacyFromModes({ puuid: ctx.puuid, dataDir, serverId: ctx.serverId })
@@ -145,6 +130,11 @@ async function syncMatchStore(options = {}, dependencies = {}) {
       errors,
       lpSamplesAdded: seedCount,
       lpAssigned,
+      requests: allResult.requests,
+      raw: allResult.raw,
+      partial: allResult.partial,
+      scanExhausted: allResult.scanExhausted,
+      scanNextIndex: allResult.scanNextIndex,
       syncedAt: new Date(now()).toISOString()
     }
     emit({ stage: 'done', ...result })

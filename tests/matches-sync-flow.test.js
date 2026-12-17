@@ -72,7 +72,7 @@ function raw({ gameId, creation, queueId = 420, gameMode = 'CLASSIC', win = true
   }
 }
 
-test('syncMatchStore 串行同步四模式并重建旧全局库，进度广播完整', async () => {
+test('syncMatchStore 全局扫描同步四模式并重建旧全局库，进度广播完整', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-sync-flow-'))
   const base = 1_700_000_000_000
   const pool = [
@@ -86,13 +86,12 @@ test('syncMatchStore 串行同步四模式并重建旧全局库，进度广播�
     raw({ gameId: 4001, creation: base + 8000, queueId: 450, gameMode: 'ARAM' }),
     raw({ gameId: 4002, creation: base + 9000, queueId: 2400, gameMode: 'KIWI' })
   ]
+  const ordered = [...pool].sort((a, b) => b.data.json.gameCreation - a.data.json.gameCreation)
   const requests = []
   const progress = []
   const fetchPage = async ({ startIndex, count, tag }) => {
     requests.push({ startIndex, count, tag })
-    const queueId = Number(String(tag || '').replace('q_', ''))
-    const list = pool.filter((item) => item.data.json.queueId === queueId).sort((a, b) => b.data.json.gameCreation - a.data.json.gameCreation)
-    const page = list.slice(startIndex, startIndex + count)
+    const page = ordered.slice(startIndex, startIndex + count)
     return { page, wrapped: page, rawCount: page.length }
   }
   const result = await syncMatchStore({
@@ -122,13 +121,11 @@ test('syncMatchStore 串行同步四模式并重建旧全局库，进度广播�
   assert.equal(result.added, 9)
   assert.equal(progress[0].stage, 'connect')
   assert.equal(progress.at(-1).stage, 'done')
+  assert.ok(progress.some((event) => event.stage === 'scan'))
   assert.ok(progress.some((event) => event.stage === 'mode-start' && event.mode === 'aram'))
   assert.ok(progress.some((event) => event.stage === 'mode-done' && event.mode === 'solo'))
-  assert.ok(requests.some((request) => request.tag === 'q_420'))
-  assert.ok(requests.some((request) => request.tag === 'q_440'))
-  assert.ok(requests.some((request) => request.tag === 'q_430'))
-  assert.ok(requests.some((request) => request.tag === 'q_480'))
-  assert.ok(requests.some((request) => request.tag === 'q_2400'))
+  assert.equal(requests.every((request) => request.tag === null), true, '全局增量扫描使用未过滤分页，一次性分发四模式')
+  assert.ok(requests.length <= 3, '小样本一次头部扫描后即结束')
 
   for (const mode of ['solo', 'flex', 'normal', 'aram']) {
     const { store, existed } = modeStore.loadModeStore({ puuid: SELF, mode, dataDir })

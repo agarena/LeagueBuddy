@@ -182,7 +182,8 @@ async function fetchPlayerModeRecords({
       maxPages,
       fetchPage,
       http,
-      serverId
+      serverId,
+      incremental: existingRecords.length > 0
     })
   } catch (tagError) {
     collected = null
@@ -201,7 +202,8 @@ async function fetchPlayerModeRecords({
       maxPages,
       fetchPage,
       http,
-      serverId
+      serverId,
+      incremental: existingRecords.length > 0
     })
   }
 
