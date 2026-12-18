@@ -36,6 +36,8 @@ test('site release facts stay in sync with latest.json, package and local artifa
   assert.ok(html.includes(latest.publishedAt.slice(0, 10)), 'publish date')
   assert.ok(html.includes(`${mb(latest.size)} MB`), 'main package size label')
   assert.ok(html.includes(`${mb(latest.models.size)} MB`), 'models package size label')
+  assert.ok(js.includes("'开始下载 · LeagueBuddy'"), 'download toast label hook')
+  assert.doesNotMatch(js, /LeagueBuddy v\d+\.\d+\.\d+/, 'download toast must read version from the page, not a hardcoded release')
 
   const modelsName = latest.models.downloadUrl.split('/').pop().split('?')[0]
   assert.ok(html.includes(`assets/downloads/${modelsName}`), 'models download filename')

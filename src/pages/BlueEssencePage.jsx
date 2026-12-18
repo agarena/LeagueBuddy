@@ -141,7 +141,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
       const nextItems = response.data.items || []
       setItems(nextItems)
       setBalance(response.data.balance || 0)
-      setSelected((current) => new Set([...current].filter((key) => nextItems.some((item) => item.key === key))))
+      setSelected((current) => new Set([...current].filter((key) => nextItems.some((item) => item.key === key && (item.category !== 'chroma' || item.owned || item.baseSkinOwned !== false)))))
     } catch (event) {
       if (mounted.current) setError(event.message || String(event))
     } finally {
@@ -249,7 +249,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   function toggleAll() {
     const keys = []
     for (const entry of view.skins) if (!entry.owned) keys.push(entry.key)
-    for (const card of view.chromas) for (const chroma of card.chromas) if (!chroma.owned) keys.push(chroma.key)
+    for (const card of view.chromas) for (const chroma of card.chromas) if (!chroma.owned && chroma.baseSkinOwned !== false) keys.push(chroma.key)
     for (const entry of view.others) if (!entry.owned) keys.push(entry.key)
     const allSelected = keys.length > 0 && keys.every((key) => selected.has(key))
     setSelected((current) => {
@@ -453,7 +453,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
             </div>
           ) : null}
 
-          <p className="small dim" style={{ margin: '14px 0 0' }}>批量购买每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；单件失败自动跳过并继续，不影响其余商品。</p>
+          <p className="small dim" style={{ margin: '14px 0 0' }}>批量购买每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；缺少原皮肤的炫彩需先补齐原皮肤，其余商品会继续购买。</p>
         </div>
 
         {selection.count ? (
@@ -518,7 +518,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
                 <br />
                 当前余额 {formatBlueEssence(confirm.balance)}，购买后剩余 {formatBlueEssence(confirm.afterBalance)}。
                 <br />
-                将逐笔自动购买，每笔间隔随机 0.5～1.5 秒，原皮肤先于其炫彩；单件失败自动跳过并继续，不影响其余商品。
+                将逐笔自动购买，每笔间隔随机 0.5～1.5 秒；需先拥有原皮肤的炫彩会跳过，其余商品继续。
               </div>
               <div className="cf-actions">
                 <button className="btn" disabled={purchasing} onClick={() => setConfirm(null)}>取消</button>

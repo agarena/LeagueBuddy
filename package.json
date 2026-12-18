@@ -1,7 +1,7 @@
 {
   "name": "leaguebuddy",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "英雄联盟藏品分析与一键代办工具",
   "author": "YG",
   "main": "electron/main.js",
@@ -68,10 +68,6 @@
       "!**/node_modules/**/{test,__tests__,tests,powered-test,example,examples}/**"
     ],
     "extraResources": [
-      {
-        "from": "resources/models/asr-zh",
-        "to": "models/asr-zh"
-      },
       {
         "from": "resources/report",
         "to": "report"

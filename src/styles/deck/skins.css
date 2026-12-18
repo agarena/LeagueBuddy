@@ -723,6 +723,9 @@
 .skin-card.cd-skin-card .be-drawer-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .skin-card.cd-skin-card .be-chroma-row { border-bottom: 1px solid var(--cd-line-soft); padding: 5px 6px; gap: 6px; }
 .skin-card.cd-skin-card .be-chroma-row:hover { background: rgba(79, 227, 193, 0.06); }
+.skin-card.cd-skin-card .be-chroma-row.locked { cursor: not-allowed; opacity: 0.66; }
+.skin-card.cd-skin-card .be-chroma-row.locked:hover { background: transparent; }
+.skin-card.cd-skin-card .be-chroma-locked { font-size: 11px; color: var(--cd-amber); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .skin-card.cd-skin-card .be-chroma-row.selected { background: var(--cd-teal-soft); box-shadow: inset 2px 0 0 var(--cd-teal); }
 .skin-card.cd-skin-card .be-chroma-thumb { width: 34px; height: 34px; border-radius: 2px; }
 .skin-card.cd-skin-card .be-chroma-name { font-size: 11px; color: var(--cd-text); }

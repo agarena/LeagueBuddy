@@ -69,13 +69,16 @@ test('asarUnpack includes native addons, sherpa runtime, and utilityProcess work
   assert.ok(pkg.build.asarUnpack.includes('node_modules/sherpa-onnx-win-x64/**'))
 })
 
-test('ASR models are copied to resources/models/asr-zh beside app.asar', () => {
+test('optional ASR models stay out of the main portable package', () => {
   assert.ok(Array.isArray(pkg.build.extraResources), 'extraResources must be configured')
+  assert.equal(
+    pkg.build.extraResources.some((entry) => entry.from === 'resources/models/asr-zh'),
+    false,
+    'local speech models are distributed as the optional model pack, keeping the main zip at ~120 MB'
+  )
   assert.ok(
-    pkg.build.extraResources.some((entry) =>
-      entry.from === 'resources/models/asr-zh' && entry.to === 'models/asr-zh'
-    ),
-    'extraResources.to is relative to the Electron resources directory'
+    pkg.build.extraResources.some((entry) => entry.from === 'resources/report' && entry.to === 'report'),
+    'report resources remain beside app.asar'
   )
 })
 

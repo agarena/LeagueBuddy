@@ -97,18 +97,39 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
     return null
   }
 
+  // 只接受“只包含目标商品本身”的独立报价。原皮肤未拥有时，客户端会把原皮肤（RP）
+  // 和炫彩（IP）放进同一个购买选项；组合里的 IP 价格不能当作炫彩可单独用蓝色精粹购买。
   function ipPrice(info, item) {
-    let fallback = null
     for (const option of info?.purchaseOptions || []) {
-      for (const detail of option.priceDetails || []) {
-        const key = detail.itemKey || {}
-        if (Number(key.itemId) !== Number(item.itemId) || key.inventoryType !== item.inventoryType) continue
+      const details = Array.isArray(option.priceDetails) ? option.priceDetails : []
+      if (!details.length) continue
+      const onlyTarget = details.every((detail) => {
+        const key = detail?.itemKey || {}
+        return key.inventoryType === item.inventoryType && Number(key.itemId) === Number(item.itemId)
+      })
+      if (!onlyTarget) continue
+      for (const detail of details) {
         if (detail.price?.currencyType !== 'IP') continue
-        if (String(key.subInventoryType || '') === String(item.subInventoryType || '')) return detail.price
-        if (!fallback) fallback = detail.price
+        const keySub = String(detail.itemKey?.subInventoryType || '')
+        const itemSub = String(item.subInventoryType || '')
+        if (keySub && itemSub && keySub !== itemSub) continue
+        return detail.price
       }
     }
-    return fallback
+    return null
+  }
+
+  // 原皮肤 / 英雄等前置商品未拥有时，客户端的 storefrontserver 会直接拒绝交易。
+  // 预检先把缺失依赖点名返回，避免提交后只得到 HTTP 500 “购买请求失败”。
+  function unownedDependencies(info) {
+    return (Array.isArray(info?.dependencies) ? info.dependencies : []).filter((dep) => dep && dep.owned === false)
+  }
+
+  function dependencyLabel(dep) {
+    const name = String(dep?.name || '').trim()
+    if (name) return name
+    const kind = dep?.inventoryType === 'CHAMPION' ? '英雄' : '原皮肤'
+    return `${kind} ${dep?.itemId != null ? dep.itemId : ''}`.trim()
   }
 
   async function preview(items) {
@@ -191,11 +212,17 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
           skip(item, index, 'ALREADY_OWNED', '已拥有，已跳过')
           return
         }
+        const missingDeps = unownedDependencies(info)
+        if (missingDeps.length) {
+          const names = missingDeps.map(dependencyLabel).join('、')
+          skip(item, index, 'MISSING_REQUIRED_ITEM', `需要先拥有「${names}」，已跳过`)
+          return
+        }
         // 不以 purchasable 标志作为拦截条件：该标志对炫彩常因点券余额/礼包销售方式返回 false，
         // 但客户端仍接受蓝色精粹购买。真正的结果以 purchaseItems 的交易返回为准。
         const price = ipPrice(info, item)
         if (!price) {
-          skip(item, index, 'NO_BLUE_ESSENCE_PRICE', '该商品不支持蓝色精粹购买，已跳过')
+          skip(item, index, 'NO_BLUE_ESSENCE_PRICE', '该商品不支持只用蓝色精粹单独购买，已跳过')
           return
         }
         if (Number(price.price) !== Number(item.price)) {
@@ -231,13 +258,16 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
         if (!response) {
           throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败`)
         }
-        if (response.status >= 400 && response.status < 500) {
-          const detail = response.json && (response.json.message || response.json.errorCode)
-          skip(item, index, 'PURCHASE_REJECTED', `客户端拒绝购买（HTTP ${response.status}${detail ? '：' + detail : ''}），已跳过`)
-          return
-        }
         if (response.status !== 200 || !response.json) {
-          throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败`)
+          if (response.status >= 400) {
+            const detail = response.json && (response.json.message || response.json.errorCode)
+            const label = response.status >= 500 && /storefrontserver|RPC_ERROR/i.test(String(detail || ''))
+              ? '客户端商城拒绝该笔交易'
+              : '客户端拒绝购买'
+            skip(item, index, 'PURCHASE_REJECTED', `${label}（HTTP ${response.status}${detail ? '：' + String(detail).slice(0, 120) : ''}），已跳过`)
+            return
+          }
+          throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败（无有效响应）`)
         }
         if (response.json.useRMSConfirmation) {
           throw cancellation('CLIENT_CONFIRMATION_REQUIRED', `${item.name} 需要在客户端内确认`)

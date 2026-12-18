@@ -206,10 +206,14 @@
   }
 
   /* download feedback: keep the native download behavior */
+  var releaseVersionEl = document.querySelector('.meta-line b');
+  var releaseSizeEl = document.querySelector('.dl-actions small');
+  var releaseVersion = releaseVersionEl ? releaseVersionEl.textContent.trim() : '';
+  var releaseSize = releaseSizeEl ? releaseSizeEl.textContent.trim() : '';
   each(document.querySelectorAll('[data-download]'), function (el) {
     el.addEventListener('click', function () {
       playSound('launch');
-      showToast('开始下载 · LeagueBuddy v0.3.1 · 119.8 MB');
+      showToast('开始下载 · LeagueBuddy' + (releaseVersion ? ' ' + releaseVersion : '') + (releaseSize ? ' · ' + releaseSize : ''));
     });
   });
 

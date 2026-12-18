@@ -53,17 +53,33 @@ function fixture(options = {}) {
       }
       const current = options.items?.find((entry) => entry.itemId === itemId) || item({ itemId })
       const queryType = url.searchParams.get('inventoryType') || current.inventoryType
+      const targetDetail = {
+        itemKey: { inventoryType: queryType, itemId, subInventoryType: current.subInventoryType },
+        price: { currencyType: options.noIpPrice ? 'RP' : 'IP', originalPrice: current.price, price: current.price, purchasable: !options.unpurchasable },
+      }
+      const bundleBase = Array.isArray(options.bundleItemIds) ? options.bundleItemIds.includes(itemId) : !!options.bundleWithBase
+      const priceDetails = bundleBase
+        ? [
+            {
+              itemKey: { inventoryType: 'CHAMPION_SKIN', itemId: 240018, subInventoryType: '' },
+              price: { currencyType: 'RP', originalPrice: 8900, price: 8900, purchasable: false },
+            },
+            targetDetail,
+          ]
+        : [targetDetail]
       return {
         status: 200,
         json: {
           item: { owned: owned.has(itemId), inventoryType: queryType, itemId, subInventoryType: current.subInventoryType },
-          purchaseOptions: [{ priceDetails: [{ itemKey: { inventoryType: queryType, itemId, subInventoryType: current.subInventoryType }, price: { currencyType: options.noIpPrice ? 'RP' : 'IP', originalPrice: current.price, price: current.price, purchasable: !options.unpurchasable } }] }],
+          dependencies: (options.dependenciesById && options.dependenciesById[itemId]) || options.dependencies || [],
+          purchaseOptions: [{ priceDetails }],
           validationErrors: options.validationErrors || [],
         },
       }
     }
     if (apiPath === '/lol-purchase-widget/v2/purchaseItems') {
       submissions += 1
+      if (options.purchaseError) return { status: options.purchaseError.status, json: options.purchaseError.json || null, text: options.purchaseError.text || '' }
       if (options.purchaseStatus) return { status: options.purchaseStatus, json: null }
       const purchased = config.body.items[0].itemKey.itemId
       if (options.rejectIds && options.rejectIds.includes(purchased)) {
@@ -181,6 +197,73 @@ test('purchase skips items without a blue essence price', async () => {
   assert.equal(result.sent, 0)
   assert.equal(result.results[0].code, 'NO_BLUE_ESSENCE_PRICE')
   assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 0)
+})
+
+test('purchase skips a chroma when its base skin is unowned instead of submitting a doomed request', async () => {
+  const chroma = item({
+    key: 'CHAMPION_SKIN:RECOLOR:240022',
+    itemId: 240022,
+    name: '狗粮克烈 吃了更健康！',
+    category: 'chroma',
+    baseSkinOwned: false,
+  })
+  const other = item({ itemId: 10012, name: '另一件炫彩', category: 'chroma', baseSkinOwned: true })
+  const f = fixture({
+    balance: 10000,
+    items: [chroma, other],
+    bundleItemIds: [240022],
+    dependenciesById: {
+      240022: [
+        { inventoryType: 'CHAMPION', itemId: 240, name: '暴怒骑士 克烈', owned: true },
+        { inventoryType: 'CHAMPION_SKIN', itemId: 240018, name: '狗粮克烈', owned: false },
+      ],
+    },
+  })
+  const result = await f.service.purchase([chroma, other])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 1)
+  assert.equal(result.skipped, 1)
+  assert.equal(result.failed, 0)
+  assert.equal(result.results[0].status, 'skipped')
+  assert.equal(result.results[0].code, 'MISSING_REQUIRED_ITEM')
+  assert.match(result.results[0].reason, /需要先拥有「狗粮克烈」/)
+  assert.equal(result.results[1].status, 'sent')
+  const submissions = f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems')
+  assert.equal(submissions.length, 1)
+  assert.equal(submissions[0].config.body.items[0].itemKey.itemId, 10012)
+})
+
+test('purchase never treats a bundled base-skin option IP price as a standalone chroma price', async () => {
+  const chroma = item({ itemId: 240022, name: '狗粮克烈 吃了更健康！', category: 'chroma', baseSkinOwned: false })
+  const f = fixture({ balance: 10000, items: [chroma], bundleWithBase: true })
+  const result = await f.service.purchase([chroma])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 0)
+  assert.equal(result.failed, 0)
+  assert.equal(result.results[0].status, 'skipped')
+  assert.equal(result.results[0].code, 'NO_BLUE_ESSENCE_PRICE')
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 0)
+})
+
+test('purchase treats a storefront server rejection as a per-item skip and continues the batch', async () => {
+  const f = fixture({
+    balance: 10000,
+    items: [item(), item({ itemId: 10012 })],
+    purchaseError: {
+      status: 500,
+      json: { errorCode: 'RPC_ERROR', message: 'Unsuccessful purchase request via store.storefrontserver' },
+    },
+  })
+  const result = await f.service.purchase([item(), item({ itemId: 10012 })])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 0)
+  assert.equal(result.skipped, 2)
+  assert.equal(result.failed, 0)
+  assert.equal(result.results[0].status, 'skipped')
+  assert.equal(result.results[0].code, 'PURCHASE_REJECTED')
+  assert.match(result.results[0].reason, /客户端商城拒绝该笔交易/)
+  assert.match(result.results[0].reason, /storefrontserver/)
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 2)
 })
 
 test('purchase submits chroma without owned base skin and lets the store decide', async () => {

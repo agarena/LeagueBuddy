@@ -325,7 +325,7 @@ const mockBlueEssenceItems = [
 ]
 
 export const mockApi = {
-  info: async () => ({ ok: true, data: { version: '0.3.1', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '0.3.2', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {

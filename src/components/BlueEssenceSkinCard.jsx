@@ -20,14 +20,17 @@ function ChromaRow({ chroma, baseName, baseArt, selected, onToggle }) {
   const sources = [chroma.imagePath, remote, chroma.chromaFallbackPath, baseArt].filter(Boolean)
   const src = sources[stage] || ''
   const label = shortName(chroma, baseName)
+  const locked = !chroma.owned && chroma.baseSkinOwned === false
+  const lockTitle = `需先拥有原皮肤${baseName ? `「${baseName}」` : ''}`
 
   return (
     <div
-      className={'be-chroma-row' + (chroma.owned ? ' owned' : '') + (selected ? ' selected' : '')}
+      className={'be-chroma-row' + (chroma.owned ? ' owned' : '') + (locked ? ' locked' : '') + (selected && !locked ? ' selected' : '')}
       onClick={() => {
-        if (!chroma.owned) onToggle?.(chroma.key)
+        if (!chroma.owned && !locked) onToggle?.(chroma.key)
       }}
-      title={chroma.owned ? '已拥有' : `勾选「${chroma.name || label}」`}
+      title={chroma.owned ? '已拥有' : locked ? `${lockTitle}，购买后无法使用` : `勾选「${chroma.name || label}」`}
+      aria-disabled={locked ? 'true' : undefined}
     >
       {src ? (
         <img
@@ -46,6 +49,8 @@ function ChromaRow({ chroma, baseName, baseArt, selected, onToggle }) {
         <div className="be-chroma-action">
           {chroma.owned ? (
             <span className="be-chroma-owned">已拥有</span>
+          ) : locked ? (
+            <span className="be-chroma-locked">{lockTitle}</span>
           ) : (
             <>
               <span className="be-chroma-price">{formatBlueEssence(chroma.price)}</span>
@@ -68,20 +73,32 @@ export default function BlueEssenceSkinCard({
   onHoverLeave,
 }) {
   const hasChromas = card.chromaTotal > 0
-  const sorted = [...(card.chromas || [])].sort((a, b) =>
+  const chromas = Array.isArray(card.chromas) ? card.chromas : []
+  const sorted = [...chromas].sort((a, b) =>
     a.owned === b.owned ? String(a.name || '').localeCompare(String(b.name || ''), 'zh-Hans-CN') : a.owned ? 1 : -1
   )
+  const unowned = chromas.filter((chroma) => !chroma.owned)
+  const buyable = unowned.filter((chroma) => chroma.baseSkinOwned !== false)
+  const lockedCount = unowned.length - buyable.length
+  const allLocked = lockedCount > 0 && buyable.length === 0
   const tagLabel = !card.hasBaseInStore
     ? '原皮肤不在蓝色精粹商城'
     : card.baseOwned
       ? '原皮肤已拥有'
-      : `${card.unownedCount} 件炫彩可购`
+      : allLocked
+        ? '需先拥有原皮肤'
+        : `${buyable.length} 件炫彩可购`
   const hint = !card.hasBaseInStore
     ? '原皮肤不在蓝色精粹商城，悬停或点击打开炫彩'
     : card.baseOwned
       ? '原皮肤已拥有，悬停或点击打开炫彩'
-      : '悬停或点击打开炫彩'
-  const priceText = card.unownedCount > 0 ? '点开选择炫彩' : '炫彩已集齐'
+      : allLocked
+        ? '需先拥有原皮肤，点击打开炫彩查看'
+        : '悬停或点击打开炫彩'
+  const priceText = buyable.length > 0 ? '点开选择炫彩' : unowned.length > 0 ? '需先拥有原皮肤' : '炫彩已集齐'
+  const drawerFoot = lockedCount > 0
+    ? (allLocked ? '需先拥有原皮肤才可购买' : `另有 ${lockedCount} 件需先拥有原皮肤`)
+    : '未拥有优先 · 已拥有垫底'
 
   return (
     <div className="be-chroma-carrier" onMouseEnter={onHoverOpen} onMouseLeave={onHoverLeave}>
@@ -149,7 +166,7 @@ export default function BlueEssenceSkinCard({
                   />
                 ))}
               </div>
-              <div className="be-drawer-foot">未拥有优先 · 已拥有垫底</div>
+              <div className="be-drawer-foot">{drawerFoot}</div>
             </div>
           </>
         ) : null}
