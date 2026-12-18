@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import '../src/styles.css'
+import '../src/styles/deck/index.css'
 import data from './demo-data.json'
 
 const ok = (value) => Promise.resolve({ ok: true, data: value })
