@@ -489,7 +489,7 @@ test('chroma carrier card renders one standard card with a multi-line name drawe
     carrier: skin({ key: 'skin-base', owned: false }),
     chromas: [
       item({ key: 'chroma-owned', itemId: 2, name: '永恒之森 孙悟空 冬雪', owned: true }),
-      item({ key: 'chroma-unowned', itemId: 1, name: '永恒之森 孙悟空 秋临', owned: false, baseSkinOwned: true, price: 1800 }),
+      item({ key: 'chroma-unowned', itemId: 1, name: '永恒之森 孙悟空 秋临', owned: false, price: 1800 }),
     ],
     name: '永恒之森 孙悟空',
     championId: 62,
@@ -539,59 +539,6 @@ test('chroma carrier card renders one standard card with a multi-line name drawe
   assert.match(source, /onHoverOpen/)
   assert.match(source, /onOpenChamp/)
   assert.match(source, /raw\.communitydragon\.org/)
-})
-
-test('chroma carrier locks unowned-base rows and keeps them out of selection', () => {
-  const React = require('react')
-  const { renderToStaticMarkup } = require('react-dom/server')
-  const BlueEssenceSkinCard = loadWithMocks('src/components/BlueEssenceSkinCard.jsx', {
-    ...skinCardMocks,
-    '../lib/blueEssence.js': { formatBlueEssence },
-    './SkinCard.jsx': {
-      __esModule: true,
-      default: ({ children, priceText, skin }) => React.createElement('div', { className: 'skin-card', 'data-price': priceText }, skin.categoryLabel, children),
-    },
-  }).default
-  const lockedChroma = item({ key: 'chroma-locked', itemId: 240022, name: '狗粮克烈 吃了更健康！', owned: false, baseSkinOwned: false, price: 2000 })
-  const ownedChroma = item({ key: 'chroma-owned', itemId: 240019, name: '狗粮克烈 吃了更热血！', owned: true, baseSkinOwned: false, price: 2000 })
-  const card = {
-    key: 'chroma:240018',
-    skinId: 240018,
-    carrier: skin({ key: 'skin-base', itemId: 240018, name: '狗粮克烈', owned: false }),
-    chromas: [lockedChroma, ownedChroma],
-    name: '狗粮克烈',
-    championId: 240,
-    championName: '暴怒骑士',
-    artPath: '/splash.jpg',
-    hasBaseInStore: true,
-    baseOwned: false,
-    limited: false,
-    saleEnd: null,
-    chromaOwned: 0,
-    chromaTotal: 2,
-    unownedCount: 2,
-  }
-  const html = renderToStaticMarkup(React.createElement(BlueEssenceSkinCard, {
-    card,
-    selectedKeys: new Set(['chroma-locked']),
-    onToggle: () => {},
-    open: true,
-  }))
-  assert.match(html, /be-chroma-row locked/)
-  assert.match(html, /be-chroma-locked/)
-  assert.match(html, /需先拥有原皮肤/)
-  assert.doesNotMatch(html, /be-chroma-row locked selected/)
-  assert.doesNotMatch(html, /data-price="点开选择炫彩"/)
-  assert.match(html, /data-price="需先拥有原皮肤"/)
-  assert.match(html, /需先拥有原皮肤才可购买/)
-  assert.doesNotMatch(html, /2 件炫彩可购/)
-
-  const componentSource = fs.readFileSync(path.join(ROOT, 'src/components/BlueEssenceSkinCard.jsx'), 'utf8')
-  assert.match(componentSource, /chroma\.baseSkinOwned === false/)
-  assert.match(componentSource, /if \(!chroma\.owned && !locked\) onToggle\?\.\(chroma\.key\)/)
-  const pageSource = fs.readFileSync(path.join(ROOT, 'src/pages/BlueEssencePage.jsx'), 'utf8')
-  assert.match(pageSource, /!chroma\.owned && chroma\.baseSkinOwned !== false/)
-  assert.match(pageSource, /item\.category !== 'chroma' \|\| item\.owned \|\| item\.baseSkinOwned !== false/)
 })
 
 test('blue essence filter panel uses the store filter structure and purchase-specific groups', () => {

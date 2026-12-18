@@ -97,30 +97,53 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
     return null
   }
 
-  // 只接受“只包含目标商品本身”的独立报价。原皮肤未拥有时，客户端会把原皮肤（RP）
-  // 和炫彩（IP）放进同一个购买选项；组合里的 IP 价格不能当作炫彩可单独用蓝色精粹购买。
-  function ipPrice(info, item) {
-    for (const option of info?.purchaseOptions || []) {
-      const details = Array.isArray(option.priceDetails) ? option.priceDetails : []
-      if (!details.length) continue
-      const onlyTarget = details.every((detail) => {
-        const key = detail?.itemKey || {}
-        return key.inventoryType === item.inventoryType && Number(key.itemId) === Number(item.itemId)
-      })
-      if (!onlyTarget) continue
-      for (const detail of details) {
-        if (detail.price?.currencyType !== 'IP') continue
-        const keySub = String(detail.itemKey?.subInventoryType || '')
-        const itemSub = String(item.subInventoryType || '')
-        if (keySub && itemSub && keySub !== itemSub) continue
-        return detail.price
-      }
+  // 只接受“只包含目标商品本身”的独立报价，用于常规 purchaseItems 提交。
+  // 缺少原皮肤时，单商品查询会把原皮肤（RP）和炫彩（IP）放进同一个选项；
+  // 这种组合价格不能当作常规独立报价，改走 CAP 订单入口（见 submitViaCap）。
+  function matchesTarget(detail, item) {
+    const key = detail?.itemKey || {}
+    return key.inventoryType === item.inventoryType && Number(key.itemId) === Number(item.itemId)
+  }
+
+  function targetIpPrice(details, item) {
+    for (const detail of details) {
+      if (!matchesTarget(detail, item)) continue
+      if (detail.price?.currencyType !== 'IP') continue
+      const keySub = String(detail.itemKey?.subInventoryType || '')
+      const itemSub = String(item.subInventoryType || '')
+      if (keySub && itemSub && keySub !== itemSub) continue
+      return detail.price
     }
     return null
   }
 
-  // 原皮肤 / 英雄等前置商品未拥有时，客户端的 storefrontserver 会直接拒绝交易。
-  // 预检先把缺失依赖点名返回，避免提交后只得到 HTTP 500 “购买请求失败”。
+  function ipPrice(info, item) {
+    for (const option of info?.purchaseOptions || []) {
+      const details = Array.isArray(option.priceDetails) ? option.priceDetails : []
+      if (!details.length) continue
+      const onlyTarget = details.every((detail) => matchesTarget(detail, item))
+      if (!onlyTarget) continue
+      const price = targetIpPrice(details, item)
+      if (price) return price
+    }
+    return null
+  }
+
+  function bundledIpPrice(info, item) {
+    for (const option of info?.purchaseOptions || []) {
+      const details = Array.isArray(option.priceDetails) ? option.priceDetails : []
+      const price = targetIpPrice(details, item)
+      if (price) return price
+    }
+    return null
+  }
+
+  function isChroma(item) {
+    return item.inventoryType === 'CHAMPION_SKIN' && String(item.subInventoryType || '').toUpperCase() === 'RECOLOR'
+  }
+
+  // 原皮肤 / 英雄等前置商品未拥有时，常规 purchaseItems 会被 storefrontserver 拒绝；
+  // 炫彩可改走官方 CAP 订单入口，仍按蓝色精粹扣款并正常入库。
   function unownedDependencies(info) {
     return (Array.isArray(info?.dependencies) ? info.dependencies : []).filter((dep) => dep && dep.owned === false)
   }
@@ -189,6 +212,54 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
       if (!conn) throw cancellation('NO_CLIENT', '未检测到客户端')
       balance = await wallet(conn)
 
+      let offerCatalog = null
+      const offerIdCache = new Map()
+      async function resolveOfferId(target) {
+        if (target.offerId) return String(target.offerId)
+        const cacheKey = `${target.inventoryType}:${target.itemId}`
+        if (offerIdCache.has(cacheKey)) return offerIdCache.get(cacheKey)
+        if (!offerCatalog) {
+          try {
+            const catalogResponse = await request(conn, '/lol-store/v1/catalog', { timeout: 20000 })
+            if (catalogResponse && catalogResponse.status === 200 && Array.isArray(catalogResponse.json)) {
+              offerCatalog = new Map()
+              for (const entry of catalogResponse.json) {
+                if (entry && entry.inventoryType && entry.itemId != null && entry.offerId) {
+                  offerCatalog.set(`${entry.inventoryType}:${entry.itemId}`, String(entry.offerId))
+                }
+              }
+            }
+          } catch {
+            offerCatalog = null
+          }
+        }
+        const offerId = offerCatalog ? (offerCatalog.get(cacheKey) || '') : ''
+        offerIdCache.set(cacheKey, offerId)
+        return offerId
+      }
+
+      async function submitViaCap(target, price) {
+        const offerId = await resolveOfferId(target)
+        if (!offerId) return { ok: false, uncertain: false, message: '缺少商城报价编号，请刷新商城后重试' }
+        const response = await request(conn, '/lol-purchase-widget/v3/purchaseOfferViaCap', {
+          method: 'POST',
+          body: { offerId, currencyType: 'IP', quantity: 1, price: Number(price.price) },
+          timeout: 20000,
+        })
+        if (!response) return { ok: false, uncertain: true, message: '购买请求无响应，请稍后在客户端核对' }
+        if (response.status !== 200 || !response.json) {
+          const detail = response.json && (response.json.message || response.json.errorCode)
+          return {
+            ok: false,
+            uncertain: false,
+            message: `客户端拒绝购买（HTTP ${response.status}${detail ? '：' + String(detail).slice(0, 120) : ''}）`,
+          }
+        }
+        const orderId = response.json.orderDto?.data?.id || response.json.orderDto?.id || ''
+        if (!orderId) return { ok: false, uncertain: true, message: '商城未返回订单编号，请稍后在客户端核对' }
+        return { ok: true, orderId }
+      }
+
       const buyOne = async (item, index) => {
         const queryType = RECEIPT_INVENTORY_QUERY_TYPE.get(item.inventoryType) || item.inventoryType
         // 预检用缓存快照（单次尝试，失败不阻塞购买），到账确认时再拉最新数据。
@@ -213,16 +284,19 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
           return
         }
         const missingDeps = unownedDependencies(info)
-        if (missingDeps.length) {
-          const names = missingDeps.map(dependencyLabel).join('、')
-          skip(item, index, 'MISSING_REQUIRED_ITEM', `需要先拥有「${names}」，已跳过`)
-          return
-        }
+        const ownPrice = ipPrice(info, item)
         // 不以 purchasable 标志作为拦截条件：该标志对炫彩常因点券余额/礼包销售方式返回 false，
-        // 但客户端仍接受蓝色精粹购买。真正的结果以 purchaseItems 的交易返回为准。
-        const price = ipPrice(info, item)
+        // 但客户端仍接受蓝色精粹购买。真正的结果以实际提交后的交易/订单与到账为准。
+        // 缺少原皮肤时，IP 报价会出现在“原皮肤+炫彩”组合选项里，常规 purchaseItems 会被拒；
+        // 对炫彩仍允许使用该 IP 价格走官方 CAP 订单入口。
+        const price = ownPrice || (isChroma(item) ? bundledIpPrice(info, item) : null)
         if (!price) {
-          skip(item, index, 'NO_BLUE_ESSENCE_PRICE', '该商品不支持只用蓝色精粹单独购买，已跳过')
+          if (missingDeps.length) {
+            const names = missingDeps.map(dependencyLabel).join('、')
+            skip(item, index, 'MISSING_REQUIRED_ITEM', `需要先拥有「${names}」，已跳过`)
+          } else {
+            skip(item, index, 'NO_BLUE_ESSENCE_PRICE', '该商品不支持只用蓝色精粹单独购买，已跳过')
+          }
           return
         }
         if (Number(price.price) !== Number(item.price)) {
@@ -233,59 +307,80 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
           throw cancellation('INSUFFICIENT_BALANCE', `${item.name} 蓝色精粹不足，已跳过`)
         }
 
-        const purchaseItem = {
-          itemKey: {
-            inventoryType: item.inventoryType,
-            itemId: Number(item.itemId),
-            subInventoryType: item.subInventoryType || '',
-          },
-          purchaseCurrencyInfo: {
-            currencyType: 'IP',
-            originalPrice: Number(price.originalPrice),
-            price: Number(price.price),
-            purchasable: true,
-          },
-          quantity: 1,
+        const useCapFirst = !ownPrice && isChroma(item)
+        const emitBuying = () => {
+          if (controller.signal.aborted) throw cancellation('ABORTED', '购买已停止')
+          submittedIndex = index
+          emit({ status: 'buying', index, total: items.length, item, balance })
         }
-        if (controller.signal.aborted) throw cancellation('ABORTED', '购买已停止')
-        submittedIndex = index
-        emit({ status: 'buying', index, total: items.length, item, balance })
-        const response = await request(conn, '/lol-purchase-widget/v2/purchaseItems', {
-          method: 'POST',
-          body: { items: [purchaseItem] },
-          timeout: 15000,
-        })
-        if (!response) {
-          throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败`)
-        }
-        if (response.status !== 200 || !response.json) {
-          if (response.status >= 400) {
+        let transactionId = ''
+        let viaCap = useCapFirst
+        if (!useCapFirst) {
+          const purchaseItem = {
+            itemKey: {
+              inventoryType: item.inventoryType,
+              itemId: Number(item.itemId),
+              subInventoryType: item.subInventoryType || '',
+            },
+            purchaseCurrencyInfo: {
+              currencyType: 'IP',
+              originalPrice: Number(price.originalPrice),
+              price: Number(price.price),
+              purchasable: true,
+            },
+            quantity: 1,
+          }
+          emitBuying()
+          const response = await request(conn, '/lol-purchase-widget/v2/purchaseItems', {
+            method: 'POST',
+            body: { items: [purchaseItem] },
+            timeout: 15000,
+          })
+          if (!response) {
+            throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败`)
+          }
+          if (response.status !== 200 || !response.json) {
             const detail = response.json && (response.json.message || response.json.errorCode)
-            const label = response.status >= 500 && /storefrontserver|RPC_ERROR/i.test(String(detail || ''))
-              ? '客户端商城拒绝该笔交易'
-              : '客户端拒绝购买'
-            skip(item, index, 'PURCHASE_REJECTED', `${label}（HTTP ${response.status}${detail ? '：' + String(detail).slice(0, 120) : ''}），已跳过`)
+            const storefrontRejected = response.status >= 500 && /storefrontserver|RPC_ERROR/i.test(String(detail || ''))
+            if (storefrontRejected && isChroma(item)) {
+              // 常规入口被 storefrontserver 拒绝（常见于缺少原皮肤）：改走官方 CAP 订单入口。
+              viaCap = true
+            } else if (response.status >= 400) {
+              const label = storefrontRejected ? '客户端商城拒绝该笔交易' : '客户端拒绝购买'
+              skip(item, index, 'PURCHASE_REJECTED', `${label}（HTTP ${response.status}${detail ? '：' + String(detail).slice(0, 120) : ''}），已跳过`)
+              return
+            } else {
+              throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败（无有效响应）`)
+            }
+          } else {
+            if (response.json.useRMSConfirmation) {
+              throw cancellation('CLIENT_CONFIRMATION_REQUIRED', `${item.name} 需要在客户端内确认`)
+            }
+            if (!Array.isArray(response.json.transactions) || !response.json.transactions.length) {
+              throw cancellation('PURCHASE_UNKNOWN', `${item.name} 未返回明确交易结果，已停止以避免重复购买`)
+            }
+            transactionId = response.json.transactions[0].transactionId || ''
+          }
+        }
+        if (viaCap) {
+          if (!isChroma(item)) {
+            skip(item, index, 'NO_BLUE_ESSENCE_PRICE', '该商品不支持只用蓝色精粹单独购买，已跳过')
             return
           }
-          throw cancellation('PURCHASE_FAILED', `${item.name} 购买请求失败（无有效响应）`)
-        }
-        if (response.json.useRMSConfirmation) {
-          throw cancellation('CLIENT_CONFIRMATION_REQUIRED', `${item.name} 需要在客户端内确认`)
-        }
-        if (!Array.isArray(response.json.transactions) || !response.json.transactions.length) {
-          throw cancellation('PURCHASE_UNKNOWN', `${item.name} 未返回明确交易结果，已停止以避免重复购买`)
-        }
-
-        if (response.json.useRMSConfirmation) {
-          throw cancellation('CLIENT_CONFIRMATION_REQUIRED', `${item.name} 需要在客户端内确认，已记为失败；如需购买请在客户端手动操作`)
-        }
-        if (!Array.isArray(response.json.transactions) || !response.json.transactions.length) {
-          throw cancellation('PURCHASE_UNKNOWN', `${item.name} 未返回明确交易结果，已记为失败；请稍后在客户端核对，未到账可重新购买`)
+          emitBuying()
+          const capResult = await submitViaCap(item, price)
+          if (!capResult.ok) {
+            if (capResult.uncertain) throw cancellation('PURCHASE_UNKNOWN', `${item.name} ${capResult.message}`)
+            skip(item, index, 'PURCHASE_REJECTED', `${capResult.message}，已跳过`)
+            return
+          }
+          transactionId = capResult.orderId
+          // CAP 订单是异步落库的，给到账与扣款一点时间再进入统一核对。
+          await sleep(1200, controller.signal)
         }
 
         const expectedBalance = balance - Number(price.price)
         const balanceBefore = balance
-        const transactionId = response.json.transactions[0].transactionId || ''
 
         // 到账确认：重新拉取库存拿最新事实（预检快照不含刚买的商品）。
         let freshIds = await inventoryOwnedIds(conn, queryType, controller.signal)

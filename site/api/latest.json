@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.2",
-  "publishedAt": "2026-12-18T20:13:12+08:00",
-  "notes": "v0.3.2 更新内容\n- 修复蓝色精粹炫彩购买：缺少原皮肤时在购买前明确提示“需要先拥有原皮肤”并跳过，不再提交后报“购买请求失败”；原皮肤已拥有的炫彩可正常购买到账\n- 本版包含 v0.3.1 全部更新：Command Deck 指挥台界面、战绩 M0–M6、Elo 预测账本、蓝色精粹购买与本地语音等",
-  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.3.2-x64.zip?sharecode=2SLFJLFSPC",
-  "sha256": "575A0066DF34EA972AB07B4BB2D190D38BA18386A75BD14155D8E4C11E46AA8C",
-  "size": 125569725,
+  "version": "0.3.3",
+  "publishedAt": "2026-12-18T21:00:29+08:00",
+  "notes": "v0.3.3 更新内容\n- 修复缺少原皮肤的炫彩无法购买：改走客户端官方 CAP 订单入口（purchaseOfferViaCap），不需要先拥有原皮肤，按蓝色精粹正常扣款到账；常规入口被商城拒绝时也会自动回退\n- 本版包含 v0.3.2 全部更新：Command Deck 指挥台界面、战绩 M0–M6、Elo 预测账本、蓝色精粹购买与本地语音等",
+  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.3.3-x64.zip?sharecode=2SLFJLFSPC",
+  "sha256": "396A522765C6D78287E08660976FB8204C8A37CDBF2472B3A76DA98D787951E7",
+  "size": 125570353,
   "models": {
     "name": "本地语音模型包",
     "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip?sharecode=2SLFJLFSPC",

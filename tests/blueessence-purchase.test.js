@@ -29,6 +29,7 @@ function fixture(options = {}) {
   let inventoryRequests = 0
   const purchasedIds = new Set()
   const checkCalls = new Map()
+  const capCalls = []
   const request = async (conn, apiPath, config = {}) => {
     calls.push({ apiPath, config })
     if (apiPath === '/lol-inventory/v1/wallet/IP') {
@@ -77,6 +78,25 @@ function fixture(options = {}) {
         },
       }
     }
+    if (apiPath === '/lol-store/v1/catalog') {
+      return { status: 200, json: options.catalog || [] }
+    }
+    if (apiPath === '/lol-purchase-widget/v3/purchaseOfferViaCap') {
+      capCalls.push(config.body)
+      if (options.capError) return { status: options.capError.status || 500, json: options.capError.json || null }
+      if (options.capNoOrder) return { status: 200, json: { legacy: false, orderDto: null } }
+      const offer = (options.capOffers || {})[config.body.offerId]
+      if (!offer) return { status: 400, json: { message: 'unknown offer' } }
+      if (offer.price != null && Number(offer.price) !== Number(config.body.price)) {
+        return { status: 400, json: { message: 'price mismatch' } }
+      }
+      const targetId = Number(offer.itemId)
+      owned.add(targetId)
+      inventoryIds.add(targetId)
+      purchasedIds.add(targetId)
+      balance -= Number(config.body.price)
+      return { status: 200, json: { legacy: false, orderDto: { data: { id: `cap-${targetId}` } } } }
+    }
     if (apiPath === '/lol-purchase-widget/v2/purchaseItems') {
       submissions += 1
       if (options.purchaseError) return { status: options.purchaseError.status, json: options.purchaseError.json || null, text: options.purchaseError.text || '' }
@@ -103,7 +123,7 @@ function fixture(options = {}) {
     random: () => options.random ?? 0.5,
     now: () => 0,
   })
-  return { service, calls, sleeps, progress, getBalance: () => balance }
+  return { service, calls, sleeps, progress, capCalls, getBalance: () => balance }
 }
 
 test('preview totals selected blue essence items and checks balance', async () => {
@@ -199,13 +219,14 @@ test('purchase skips items without a blue essence price', async () => {
   assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 0)
 })
 
-test('purchase skips a chroma when its base skin is unowned instead of submitting a doomed request', async () => {
+test('purchase buys a chroma through the CAP order when its base skin is unowned', async () => {
   const chroma = item({
     key: 'CHAMPION_SKIN:RECOLOR:240022',
     itemId: 240022,
     name: '狗粮克烈 吃了更健康！',
     category: 'chroma',
     baseSkinOwned: false,
+    offerId: 'offer-240022',
   })
   const other = item({ itemId: 10012, name: '另一件炫彩', category: 'chroma', baseSkinOwned: true })
   const f = fixture({
@@ -218,43 +239,93 @@ test('purchase skips a chroma when its base skin is unowned instead of submittin
         { inventoryType: 'CHAMPION_SKIN', itemId: 240018, name: '狗粮克烈', owned: false },
       ],
     },
+    capOffers: { 'offer-240022': { itemId: 240022, price: 2000 } },
   })
   const result = await f.service.purchase([chroma, other])
   assert.equal(result.ok, true)
-  assert.equal(result.sent, 1)
-  assert.equal(result.skipped, 1)
+  assert.equal(result.sent, 2)
+  assert.equal(result.skipped, 0)
   assert.equal(result.failed, 0)
-  assert.equal(result.results[0].status, 'skipped')
-  assert.equal(result.results[0].code, 'MISSING_REQUIRED_ITEM')
-  assert.match(result.results[0].reason, /需要先拥有「狗粮克烈」/)
+  assert.equal(result.results[0].status, 'sent')
+  assert.equal(result.results[0].transactionId, 'cap-240022')
   assert.equal(result.results[1].status, 'sent')
+  assert.equal(f.capCalls.length, 1)
+  assert.deepEqual(f.capCalls[0], { offerId: 'offer-240022', currencyType: 'IP', quantity: 1, price: 2000 })
   const submissions = f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems')
   assert.equal(submissions.length, 1)
   assert.equal(submissions[0].config.body.items[0].itemKey.itemId, 10012)
+  assert.equal(f.getBalance(), 6000)
 })
 
-test('purchase never treats a bundled base-skin option IP price as a standalone chroma price', async () => {
-  const chroma = item({ itemId: 240022, name: '狗粮克烈 吃了更健康！', category: 'chroma', baseSkinOwned: false })
-  const f = fixture({ balance: 10000, items: [chroma], bundleWithBase: true })
+test('purchase does not CAP-buy a bundled chroma when the option has no IP price', async () => {
+  const chroma = item({ itemId: 240022, name: '狗粮克烈 吃了更健康！', category: 'chroma', baseSkinOwned: false, offerId: 'offer-240022' })
+  const f = fixture({
+    balance: 10000,
+    items: [chroma],
+    bundleItemIds: [240022],
+    noIpPrice: true,
+    capOffers: { 'offer-240022': { itemId: 240022, price: 2000 } },
+  })
   const result = await f.service.purchase([chroma])
   assert.equal(result.ok, true)
   assert.equal(result.sent, 0)
-  assert.equal(result.failed, 0)
   assert.equal(result.results[0].status, 'skipped')
   assert.equal(result.results[0].code, 'NO_BLUE_ESSENCE_PRICE')
+  assert.equal(f.capCalls.length, 0)
   assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 0)
 })
 
-test('purchase treats a storefront server rejection as a per-item skip and continues the batch', async () => {
+test('purchase resolves offerId from the store catalog when the item lacks one', async () => {
+  const chroma = item({ itemId: 240022, name: '狗粮克烈 吃了更健康！', category: 'chroma', baseSkinOwned: false })
   const f = fixture({
     balance: 10000,
-    items: [item(), item({ itemId: 10012 })],
+    items: [chroma],
+    bundleItemIds: [240022],
+    catalog: [{ inventoryType: 'CHAMPION_SKIN', itemId: 240022, offerId: 'offer-from-catalog' }],
+    capOffers: { 'offer-from-catalog': { itemId: 240022, price: 2000 } },
+  })
+  const result = await f.service.purchase([chroma])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 1)
+  assert.equal(f.capCalls.length, 1)
+  assert.equal(f.capCalls[0].offerId, 'offer-from-catalog')
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-store/v1/catalog').length, 1)
+})
+
+test('purchase falls back to CAP order when V2 purchaseItems is refused by storefrontserver', async () => {
+  const chroma = item({ itemId: 240022, name: '狗粮克烈 吃了更健康！', category: 'chroma', baseSkinOwned: true, offerId: 'offer-240022' })
+  const f = fixture({
+    balance: 10000,
+    items: [chroma],
+    capOffers: { 'offer-240022': { itemId: 240022, price: 2000 } },
     purchaseError: {
       status: 500,
       json: { errorCode: 'RPC_ERROR', message: 'Unsuccessful purchase request via store.storefrontserver' },
     },
   })
-  const result = await f.service.purchase([item(), item({ itemId: 10012 })])
+  const result = await f.service.purchase([chroma])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 1)
+  assert.equal(result.skipped, 0)
+  assert.equal(result.failed, 0)
+  assert.equal(result.results[0].transactionId, 'cap-240022')
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 1)
+  assert.equal(f.capCalls.length, 1)
+  assert.equal(f.getBalance(), 8000)
+})
+
+test('purchase treats a storefront server rejection as a per-item skip for non-chroma items', async () => {
+  const first = item({ subInventoryType: '', name: '测试皮肤' })
+  const second = item({ itemId: 10012, subInventoryType: '', name: '另一件皮肤' })
+  const f = fixture({
+    balance: 10000,
+    items: [first, second],
+    purchaseError: {
+      status: 500,
+      json: { errorCode: 'RPC_ERROR', message: 'Unsuccessful purchase request via store.storefrontserver' },
+    },
+  })
+  const result = await f.service.purchase([first, second])
   assert.equal(result.ok, true)
   assert.equal(result.sent, 0)
   assert.equal(result.skipped, 2)
@@ -263,6 +334,7 @@ test('purchase treats a storefront server rejection as a per-item skip and conti
   assert.equal(result.results[0].code, 'PURCHASE_REJECTED')
   assert.match(result.results[0].reason, /客户端商城拒绝该笔交易/)
   assert.match(result.results[0].reason, /storefrontserver/)
+  assert.equal(f.capCalls.length, 0)
   assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 2)
 })
 

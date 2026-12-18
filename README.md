@@ -6,7 +6,7 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 ## 下载
 
-当前版本 **v0.3.2**，便携包为 `LeagueBuddy-0.3.2-x64.zip`（119.8 MB）。下载页源码在 `site/`，双击 `site/index.html` 即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
+当前版本 **v0.3.3**，便携包为 `LeagueBuddy-0.3.3-x64.zip`（119.8 MB）。下载页源码在 `site/`，双击 `site/index.html` 即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
 
 - Windows 10 / 11 x64
 - 已启动并登录英雄联盟国服客户端
@@ -16,7 +16,7 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 更新时关闭程序，解压新版本覆盖原目录，保留 `程序文件\userdata\`。卸载时删除整个文件夹。
 
-> 构建产物不随仓库提交。源码与历史版本见 [GitHub Releases](https://github.com/agarena/LeagueBuddy/releases)；远端当前只保留早期 v0.1.0，最新 0.3.2 安装包以实际发布页或本地 `release/` 为准。
+> 构建产物不随仓库提交。源码与历史版本见 [GitHub Releases](https://github.com/agarena/LeagueBuddy/releases)；远端当前只保留早期 v0.1.0，最新 0.3.3 安装包以实际发布页或本地 `release/` 为准。
 
 ## 功能
 

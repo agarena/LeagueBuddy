@@ -200,6 +200,7 @@ function normalizeItem(item, ownedIndex, catalog, now, inventoryOwned, bundleOwn
     key: `${item.inventoryType}:${item.subInventoryType || ''}:${itemId}`,
     inventoryType: item.inventoryType,
     itemId,
+    offerId: item.offerId || '',
     subInventoryType: item.subInventoryType || '',
     category,
     categoryLabel: CATEGORY_LABELS[category],
