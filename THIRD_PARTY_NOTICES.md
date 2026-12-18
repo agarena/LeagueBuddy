@@ -1,5 +1,14 @@
 # Third-Party Notices
 
+## Website download page (`site/`)
+
+The static download page bundles the following third-party assets; icons are original inline SVGs authored for this page.
+
+- **Barlow Condensed** (weights 700 and 800, Latin WOFF2 subset), Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1. Source package: `@fontsource/barlow-condensed@5.3.1`. Files: `site/assets/fonts/barlow-condensed-{700,800}.woff2`.
+- **Noto Sans SC** (variable font, subsetted with fontTools `pyftsubset` for the page's own copy), Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source', SIL Open Font License 1.1. Source: Noto Sans SC variable font version 2.04 (https://github.com/notofonts/noto-cjk). File: `site/assets/fonts/noto-sans-sc-subset.woff2`.
+- The full SIL Open Font License text and copyright notices for both fonts are in `site/assets/fonts/OFL.txt`; subsetting notes are in `site/assets/fonts/README.md`.
+- **Kenney Interface Sounds 1.0**, created/distributed by Kenney (https://kenney.nl/assets/interface-sounds), CC0 1.0. Four short cues are converted to mono MP3: `site/assets/audio/{click,select,confirm,launch}.mp3`. License text and source mapping are in `site/assets/audio/LICENSE.txt` and `site/assets/audio/README.md`.
+
 ## League Akari selected modules
 
 - Project: https://github.com/LeagueAkari/LeagueAkari

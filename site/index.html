@@ -1,408 +1,612 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js site">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>皮肤决策助手 — 活动皮肤，先比较，再领取</title>
-  <meta name="description" content="英雄联盟皮肤决策助手：读取本机客户端藏品，把活动二选一、限时折扣、神话商店变成一张可比较的清单。Windows 便携版免费下载，开源 MIT。">
-  <meta name="theme-color" content="#050607">
-  <link rel="icon" href="assets/icon.png">
-  <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css">
-
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="皮肤决策助手 — 活动皮肤，先比较，再领取">
-  <meta property="og:description" content="读取本机客户端藏品，把活动二选一、限时折扣、神话商店变成一张可比较的清单。">
-  <meta property="og:image" content="assets/og-cover.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="皮肤决策助手">
-  <meta name="twitter:description" content="活动皮肤，先比较，再领取。Windows 便携版免费下载。">
-  <meta name="twitter:image" content="assets/og-cover.jpg">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "皮肤决策助手",
-    "operatingSystem": "Windows 10, Windows 11",
-    "applicationCategory": "GameApplication",
-    "softwareVersion": "0.3.1",
-    "license": "https://opensource.org/licenses/MIT",
-    "url": "https://github.com/agarena/lol-skin-planner",
-    "downloadUrl": "assets/downloads/LeagueBuddy-0.3.1-x64.zip",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
-  }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeagueBuddy — 先算清楚，再做决定。｜英雄联盟本地桌面工作台</title>
+<meta name="description" content="LeagueBuddy 把英雄联盟账号里的皮肤、活动、战绩与福利收进一个本地桌面工作台。Windows 10/11 x64 便携版 v0.3.1，119.8 MB，免安装，MIT 开源。">
+<meta name="theme-color" content="#05090d">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LeagueBuddy — 先算清楚，再做决定。">
+<meta property="og:description" content="皮肤、活动、战绩、Elo、魄罗和蓝色精粹：一个本地桌面工作台。Windows 便携版 v0.3.1，免安装。">
+<meta property="og:image" content="assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LeagueBuddy — 先算清楚，再做决定。">
+<meta name="twitter:description" content="英雄联盟本地桌面工作台。Windows 便携版 v0.3.1，119.8 MB，解压即用。">
+<meta name="twitter:image" content="assets/og-cover.jpg">
+<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LeagueBuddy",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "softwareVersion": "0.3.1",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://github.com/agarena/LeagueBuddy",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="top-glow" aria-hidden="true"></div>
+<a class="skip-link" href="#main">跳到主要内容</a>
 
-  <header class="site-header" id="header">
-    <div class="container nav" id="nav">
-      <a class="brand" href="#top" aria-label="皮肤决策助手首页">
-        <img src="assets/icon.png" alt="" width="30" height="30">
-        <span class="brand-text"><b>皮肤决策助手</b><em>LOL SKIN ADVISOR</em></span>
-      </a>
-
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#scenes">场景</a>
-        <a href="#features">功能</a>
-        <a href="#demo">演示</a>
-        <a href="#download">下载</a>
-        <a href="#faq">常见问题</a>
-        <a class="mobile-only" href="https://github.com/agarena/lol-skin-planner" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-      </nav>
-
-      <div class="nav-actions">
-        <span class="nav-version">v0.3.1</span>
-        <a class="ghost-link" href="https://github.com/agarena/lol-skin-planner" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z" fill="currentColor"/></svg>
-          GitHub
-        </a>
-        <a class="btn btn-light btn-small" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip?v=15" download>下载</a>
-        <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+<header class="site-head" id="siteHead">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="LeagueBuddy 首页">
+      <img class="brand-mark" src="assets/icon.png" alt="" width="34" height="34">
+      <span class="brand-text"><b>LeagueBuddy</b><em>COMMAND DECK</em></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#modules">真实界面</a>
+      <a href="#demo">演示</a>
+      <a href="#compare">活动对比</a>
+      <a href="#report">年度报告</a>
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="head-actions">
+      <details class="mobile-menu" id="mobileMenu">
+        <summary aria-label="打开页面导航">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </summary>
+        <nav class="mobile-nav" aria-label="页面导航">
+          <a href="#modules">真实界面</a>
+          <a href="#demo">60 秒演示</a>
+          <a href="#compare">活动对比</a>
+          <a href="#report">年度报告</a>
+          <a href="#download">下载</a>
+          <a href="#faq">常见问题</a>
+          <a href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="开启交互音效" title="开关交互音效">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m16 9 4 6m0-6-4 6"/></svg>
+        <span class="sound-label">声音</span>
+      </button>
+      <a class="gh-link" href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn-primary btn-small" href="#download">下载 v0.3.1</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main id="top">
-    <section class="hero container">
-      <a class="announce reveal" href="#download">
-        <span class="announce-dot"></span>
-        v0.3.1 已发布 · 开源 MIT
-        <span class="announce-arrow">→</span>
-      </a>
-
-      <h1 class="reveal">活动皮肤，先比较，再领取。</h1>
-
-      <p class="hero-sub reveal">读取本机英雄联盟客户端的藏品，把「两个皮肤只能领一个」和「这波折扣值不值」变成一张可比较的清单。</p>
-
-      <div class="hero-cta reveal">
-        <a class="btn btn-light btn-lg" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip?v=15" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3v-6Zm9.5-1.2L21 3v8.5h-8.5v-7.2ZM3 13h7.5v7L3 19v-6Zm9.5 0H21v8l-8.5-1.2V13Z" fill="currentColor"/></svg>
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-decor" aria-hidden="true">
+    <div class="hero-grid-lines"></div>
+    <div class="hero-glow"></div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><i></i>WINDOWS 10 / 11 X64 <span>·</span> v0.3.1 <span>·</span> MIT 开源</p>
+      <h1>先<span class="hl">算清楚</span>，<br>再做决定。</h1>
+      <p class="lead">LeagueBuddy 把账号里的皮肤、活动、对局和福利收进一个本地桌面工作台。两个皮肤只能领一个、这波折扣值不值、这局该不该继续排——先看数据，再点确定。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-xl" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip" download data-download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
           下载 Windows 版
         </a>
-        <a class="link-arrow" href="#demo">查看 60 秒演示 <span>→</span></a>
+        <a class="btn btn-ghost btn-xl" href="#modules">先看真实界面 <span class="arrow">→</span></a>
+      </div>
+      <p class="meta-line"><b>v0.3.1</b><span>Windows 10/11 x64</span><span>119.8 MB</span><span>免安装 · 解压即用</span></p>
+      <ul class="hero-facts">
+        <li><b>9</b><span>个功能页签</span></li>
+        <li><b>1000</b><span>场 / 模式对局窗口</span></li>
+        <li><b>0</b><span>账号注册</span></li>
+        <li><b>本地</b><span>默认处理与存储</span></li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="visual-glow" aria-hidden="true"></div>
+      <figure class="app-frame">
+        <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="frame-title">LeagueBuddy · Command Deck</span><em>v0.3.1</em></div>
+        <div class="frame-img"><img src="assets/media/app-overview.webp" alt="LeagueBuddy 收藏总览界面：皮肤收集率 10/22、英雄覆盖 10/10、零皮肤英雄 3 位，右侧列出常玩英雄与皮肤" width="1600" height="1000"></div>
+        <figcaption>真实界面截图 · 合成演示数据</figcaption>
+      </figure>
+      <div class="float-card fc-1" aria-hidden="true">
+        <em>推荐值 / 示例对比</em>
+        <strong><span class="win">199</span><i>VS</i><span>133</span></strong>
+        <small>山海绘卷 科加斯 · 逆命 塔里克</small>
+      </div>
+      <div class="float-card fc-2" aria-hidden="true">
+        <i class="pulse"></i>
+        <span>本机连接正常</span>
+        <b>已同步 · 演示</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cap-strip" aria-hidden="true">
+  <div class="cap-track">
+    <span>收藏总览</span><i>◆</i><span>皮肤图鉴</span><i>◆</i><span>活动福利</span><i>◆</i><span>战绩指挥台</span><i>◆</i><span>Elo 实验室</span><i>◆</i><span>魄罗福利</span><i>◆</i><span>方案分享</span><i>◆</i><span>聊天助手</span><i>◆</i><span>蓝色精粹购买</span><i>◆</i><span>本地语音</span><i>◆</i>
+    <span>收藏总览</span><i>◆</i><span>皮肤图鉴</span><i>◆</i><span>活动福利</span><i>◆</i><span>战绩指挥台</span><i>◆</i><span>Elo 实验室</span><i>◆</i><span>魄罗福利</span><i>◆</i><span>方案分享</span><i>◆</i><span>聊天助手</span><i>◆</i><span>蓝色精粹购买</span><i>◆</i><span>本地语音</span><i>◆</i>
+  </div>
+</div>
+
+<section class="section modules" id="modules">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="k-no">01</span><span class="k-label">真实界面</span><span class="k-en">PRODUCT TOUR</span></p>
+      <h2>一个工作台，<span class="hl">九件事。</span></h2>
+      <p class="sec-lead">不是概念图：每一屏都来自当前应用的演示构建，数字为合成演示数据。点标题切换模块，再往下亲手筛一次皮肤。</p>
+    </header>
+
+    <div class="module-shell reveal">
+      <div class="module-tabs" role="tablist" aria-label="功能模块">
+        <button class="module-tab is-active" id="tab-overview" type="button" role="tab" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab="overview">
+          <span class="idx">01</span><span class="tab-text"><b>收藏总览</b><em>先看缺口，再补皮肤</em></span>
+        </button>
+        <button class="module-tab" id="tab-skins" type="button" role="tab" aria-controls="panel-skins" aria-selected="false" tabindex="-1" data-tab="skins">
+          <span class="idx">02</span><span class="tab-text"><b>皮肤图鉴</b><em>筛选、推荐值、对比</em></span>
+        </button>
+        <button class="module-tab" id="tab-activities" type="button" role="tab" aria-controls="panel-activities" aria-selected="false" tabindex="-1" data-tab="activities">
+          <span class="idx">03</span><span class="tab-text"><b>活动福利</b><em>免费与低价活动</em></span>
+        </button>
+        <button class="module-tab" id="tab-report" type="button" role="tab" aria-controls="panel-report" aria-selected="false" tabindex="-1" data-tab="report">
+          <span class="idx">04</span><span class="tab-text"><b>年度报告</b><em>把一年对局写成故事</em></span>
+        </button>
       </div>
 
-      <p class="hero-meta reveal">v0.3.1 · Windows 10/11 x64 · 119.8 MB · 免安装</p>
-
-      <div class="hero-visual reveal">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="window demo-window">
-          <div class="demo-scale" id="demoScale">
-            <iframe
-              class="demo-frame"
-              id="demoFrame"
-              src="demo/index.html?tab=skins"
-              title="皮肤决策助手真实界面演示：点击任意皮肤卡片，弹出该英雄的全部皮肤"
-            ></iframe>
+      <div class="module-panels">
+        <article class="module-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+          <figure>
+            <img src="assets/media/app-overview.webp" alt="收藏总览界面：皮肤收集率 45.5%、英雄覆盖 100%、零皮肤英雄 3 位，右侧为常玩英雄与皮肤" width="1600" height="1000" loading="lazy">
+          </figure>
+          <div class="panel-copy">
+            <span class="tag-chip">COLLECTION</span>
+            <h3>先看缺口，再决定补哪一款。</h3>
+            <p>皮肤收集率、英雄覆盖、零皮肤英雄、高阶缺口一屏排开；右侧直接列出常玩英雄和你已有的皮肤。</p>
+            <dl class="panel-data">
+              <div><dt>皮肤收集率</dt><dd>10 / 22</dd></div>
+              <div><dt>英雄覆盖</dt><dd>10 / 10</dd></div>
+              <div><dt>零皮肤英雄</dt><dd>3 位</dd></div>
+            </dl>
           </div>
-        </div>
-        <p class="demo-note">这是软件的真实界面，可直接点击任意皮肤卡片。</p>
-      </div>
-
-      <p class="hero-proof reveal">真实账号数据：173 英雄 · 346 款已拥有皮肤 · 1,967 款皮肤库</p>
-    </section>
-
-    <section id="scenes" class="section container">
-      <div class="section-head row reveal">
-        <div class="section-copy">
-          <span class="kicker">使用场景</span>
-          <h2>活动怎么出，先算一遍。</h2>
-          <p>三个最常见的场景，同一套比较逻辑。</p>
-        </div>
-        <a class="btn btn-outline" href="#features">查看完整功能 <span>→</span></a>
-      </div>
-
-      <div class="scene-grid">
-        <article class="scene-card featured reveal">
-          <div class="scene-top">
-            <span class="tag tag-gold">最常用</span>
-            <span class="scene-no">SCENE 01</span>
-          </div>
-          <h3>活动二选一</h3>
-          <p>两个皮肤只能领一个，先看推荐值，再看拥有状态。</p>
-          <div class="scene-stat">199 <span>vs</span> 133</div>
-          <ul class="scene-list">
-            <li>自动识别已拥有</li>
-            <li>零皮肤英雄优先</li>
-            <li>推荐值拆到每一项</li>
-          </ul>
-          <a class="scene-link" href="#demo">看演示 <span>→</span></a>
         </article>
 
-        <article class="scene-card reveal">
-          <div class="scene-top">
-            <span class="tag">折扣</span>
-            <span class="scene-no">SCENE 02</span>
+        <article class="module-panel" id="panel-skins" role="tabpanel" aria-labelledby="tab-skins" data-panel="skins">
+          <figure>
+            <img src="assets/media/app-skins.webp" alt="皮肤图鉴界面：按英雄、稀有度、拥有状态筛选皮肤卡片，每张卡片显示推荐值、价格与已拥有状态" width="1600" height="1000" loading="lazy">
+          </figure>
+          <div class="panel-copy">
+            <span class="tag-chip">ARMORY</span>
+            <h3>值不值，把推荐值拆到每一项。</h3>
+            <p>按英雄、稀有度、价格和拥有状态筛选；点开任意皮肤，能看到等级、售价、上线时间、炫彩、英雄皮肤数各自加了多少分。</p>
+            <dl class="panel-data">
+              <div><dt>演示皮肤</dt><dd>22 款</dd></div>
+              <div><dt>已拥有</dt><dd>10 款</dd></div>
+              <div><dt>限时折扣</dt><dd>11 款</dd></div>
+            </dl>
           </div>
-          <h3>限时折扣</h3>
-          <p>这波折扣值不值，先看历史价和上线时间。</p>
-          <div class="scene-stat">720 <span>款</span></div>
-          <ul class="scene-list">
-            <li>限定 / 限时 / 神话</li>
-            <li>按英雄和稀有度筛选</li>
-            <li>折扣与原价并排</li>
-          </ul>
-          <a class="scene-link" href="#features">看功能 <span>→</span></a>
         </article>
 
-        <article class="scene-card reveal">
-          <div class="scene-top">
-            <span class="tag">神话</span>
-            <span class="scene-no">SCENE 03</span>
+        <article class="module-panel" id="panel-activities" role="tabpanel" aria-labelledby="tab-activities" data-panel="activities">
+          <figure>
+            <img src="assets/media/app-activities.webp" alt="活动福利界面：8 个国服免费与低价抽奖活动卡片，带有分类、剩余天数、活动时间和参与入口" width="1600" height="1000" loading="lazy">
+          </figure>
+          <div class="panel-copy">
+            <span class="tag-chip">ACTIVITIES</span>
+            <h3>能白拿的、值得看的，别漏掉。</h3>
+            <p>把国服当前可参与的免费与低价活动收在一页：免费 / 低价抽奖分类、结束倒计时、活动说明和参与入口都在卡片上。</p>
+            <dl class="panel-data">
+              <div><dt>免费活动</dt><dd>3 个</dd></div>
+              <div><dt>低价抽奖</dt><dd>5 个</dd></div>
+              <div><dt>演示活动总数</dt><dd>8 个</dd></div>
+            </dl>
           </div>
-          <h3>神话商店</h3>
-          <p>半价兑换之前，先看你还缺哪几款。</p>
-          <div class="scene-stat">108 <span>项</span></div>
-          <ul class="scene-list">
-            <li>36 款神话皮肤</li>
-            <li>35 款未拥有</li>
-            <li>神话精萃够不够</li>
-          </ul>
-          <a class="scene-link" href="#features">看功能 <span>→</span></a>
-        </article>
-      </div>
-    </section>
-
-    <section id="features" class="section container">
-      <div class="section-head row reveal">
-        <div class="section-copy">
-          <span class="kicker">产品能力</span>
-          <h2>把推荐值拆开给你看。</h2>
-          <p>不是一句「这个更好」，而是每一项加减分的依据。</p>
-        </div>
-        <a class="btn btn-outline" href="https://github.com/agarena/lol-skin-planner" target="_blank" rel="noopener noreferrer">GitHub 开源 <span>→</span></a>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card span-7 reveal">
-          <div class="feature-copy">
-            <span class="feature-no">01</span>
-            <h3>粘贴活动弹窗，自动对账</h3>
-            <p>复制「恭喜你：获得皮肤」的整段文案，自动识别皮肤名、拥有状态和当前大区；匹配不到的会单独标出。</p>
-            <ul class="check-list">
-              <li>支持活动弹窗、折扣清单、商城页面文字</li>
-              <li>已拥有自动跳过，零皮肤英雄优先</li>
-            </ul>
-          </div>
-          <img src="assets/typed.webp" alt="把活动弹窗文案粘贴到输入框，自动识别两款皮肤" width="1440" height="810" loading="lazy">
         </article>
 
-        <article class="feature-card span-5 reveal">
-          <span class="feature-no">02</span>
-          <h3>推荐值拆解</h3>
-          <p>皮肤等级、售价、上线时间、炫彩、英雄皮肤数、荣誉等级、英雄强度，每一项都标了加减分。</p>
-          <img src="assets/result.webp" alt="推荐值明细：皮肤等级、售价、上线时间、炫彩、英雄皮肤数" width="1600" height="900" loading="lazy">
+        <article class="module-panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" data-panel="report">
+          <figure class="report-preview-figure">
+            <img src="assets/media/report-top.webp" alt="年度报告样例封面：2026 年，这一年夜航星在峡谷留下 86 场对局，本命英雄暗裔剑魔 49 局、胜率 61.2%、场均 KDA 3.7" width="751" height="1500" loading="lazy">
+          </figure>
+          <div class="panel-copy">
+            <span class="tag-chip">YEAR IN REVIEW</span>
+            <h3>你的一年，用数字讲成故事。</h3>
+            <p>总场次、胜率、星期 × 时段热区、英雄池、常驻队友与搭档：长页报告在本地生成，可导出长图，也能保存离线 HTML。</p>
+            <dl class="panel-data">
+              <div><dt>样例对局</dt><dd>86 场</dd></div>
+              <div><dt>跨越天数</dt><dd>241 天</dd></div>
+              <div><dt>并肩队友</dt><dd>3 位</dd></div>
+            </dl>
+          </div>
         </article>
-
-        <article class="feature-card span-5 reveal">
-          <span class="feature-no">03</span>
-          <h3>限定 / 折扣 / 神话，一屏筛完</h3>
-          <p>378 款限定、720 款限时折扣、108 项神话商店，按英雄、稀有度、价格和拥有状态筛选。</p>
-          <img src="assets/store.webp" alt="限定皮肤视图，可按英雄、稀有度、价格和拥有状态筛选" width="1440" height="810" loading="lazy">
-        </article>
-
-        <article class="feature-card span-7 text-card reveal">
-          <span class="feature-no">04</span>
-          <h3>只读、本地、可分享</h3>
-          <p>不登录、不代付、不上传。方案可以生成分享码，朋友导入就能看到同一份清单。</p>
-          <div class="badge-row">
-            <span>本地 LCU 只读</span>
-            <span>无账号体系</span>
-            <span>分享码可离线导入</span>
-          </div>
-          <div class="code-pill"><span>分享码</span><code>LOL3-••••-••••-••••</code></div>
-        </article>
-      </div>
-    </section>
-
-    <section id="demo" class="section container">
-      <div class="section-head row reveal">
-        <div class="section-copy">
-          <span class="kicker">演示</span>
-          <h2>60 秒，看完整个流程。</h2>
-          <p>活动宝箱 → 复制文案 → 粘贴识别 → 对比结果 → 商城快照。</p>
-        </div>
-        <!-- B 站链接：拿到后修改 app.js 顶部的 BILI 常量，两个 data-bili 入口会一起更新 -->
-        <a class="bili-pill" data-bili href="#" aria-disabled="true" title="B 站链接稍后补充">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.5h13A2.5 2.5 0 0 1 21 9v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V9a2.5 2.5 0 0 1 2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5 6 6.5m10-3 2 3M9 11.5v3.5m6-3.5v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          B 站演示
-          <span class="soon">稍后补充</span>
-        </a>
-      </div>
-
-      <div class="video-shell reveal">
-        <video controls playsinline preload="metadata" poster="assets/demo-poster.webp" aria-label="皮肤决策助手 60 秒演示视频">
-          <source src="assets/demo.mp4" type="video/mp4">
-          你的浏览器不支持 HTML5 视频。
-        </video>
-      </div>
-
-      <div class="chapters reveal">
-        <span><b>00:05</b> 活动宝箱</span>
-        <span><b>00:20</b> 粘贴识别</span>
-        <span><b>00:35</b> 对比结果</span>
-        <span><b>00:43</b> 商城快照</span>
-      </div>
-    </section>
-
-    <section id="download" class="section container">
-      <div class="section-head row reveal">
-        <div class="section-copy">
-          <span class="kicker">下载</span>
-          <h2>全部下载</h2>
-          <p>目前提供 Windows 便携版；macOS / Linux 暂未支持。</p>
-        </div>
-        <a class="btn btn-outline" href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases <span>→</span></a>
-      </div>
-
-      <div class="download-panel reveal">
-        <div class="download-main">
-          <div class="download-title">
-            <span>Windows x64</span>
-            <span class="tag">便携版</span>
-          </div>
-          <p class="download-lead">解压即用，不需要安装 Node.js 或 Python。主程序包不含本地语音模型，需要本机语音识别时请单独下载模型包。本站直连下载，不依赖 GitHub。</p>
-
-          <div class="download-meta">
-            <span>v0.3.1</span>
-            <span>Windows 10 / 11</span>
-            <span>119.8 MB</span>
-          </div>
-
-          <a class="btn btn-light btn-lg download-btn" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip?v=15" download>
-            下载 119.8 MB
-            <span>↓</span>
-          </a>
-
-          <div class="download-alt">
-            <a href="assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip" download>本地语音模型包（123.1 MB）</a>
-            <span>·</span>
-            <a href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-            <span>·</span>
-            <a href="https://github.com/agarena/lol-skin-planner#从源码运行" target="_blank" rel="noopener noreferrer">从源码构建</a>
-          </div>
-
-          <div class="sha-row">
-            <span>SHA256</span>
-            <code id="shaText">1C4E6E0C3C9B68143D1AA19B3E2B26058CB5DF2DC8F25BE6B94CC79CDCBB7A51</code>
-            <button class="copy-btn" id="copySha" type="button">复制</button>
-          </div>
-
-          <p class="download-fine">未签名程序，首次启动如遇 SmartScreen，请点「更多信息」→「仍要运行」。</p>
-        </div>
-
-        <aside class="install-card">
-          <h3>安装四步</h3>
-          <ol class="steps">
-            <li><b>1</b><span>解压到非系统目录，例如 <code>D:\Tools\LeagueBuddy</code>。解压后根目录只有 3 项：启动器、使用说明、<code>程序文件</code></span></li>
-            <li><b>2</b><span>先启动英雄联盟客户端，登录到大厅</span></li>
-            <li><b>3</b><span>双击 <code>LeagueBuddy.exe</code>，UAC 点「是」</span></li>
-            <li><b>4</b><span>顶部出现召唤师名、英雄数和皮肤数即连接成功</span></li>
-            <li><b>5</b><span>如需本地语音识别，下载「本地语音模型包」并解压到 LeagueBuddy 安装目录</span></li>
-          </ol>
-          <div class="install-note">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5.1 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.8 12 2.1 2.1 4.3-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>只读访问客户端，不修改游戏文件、不代付、不上传账号数据。</span>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="faq" class="section container">
-      <div class="section-head reveal">
-        <div class="section-copy">
-          <span class="kicker">FAQ</span>
-          <h2>第一次用之前。</h2>
-          <p>几个最常见的问题，先看这里。</p>
-        </div>
-      </div>
-
-      <div class="faq-list reveal">
-        <details>
-          <summary>会被封号吗？</summary>
-          <p>工具只读本机客户端的 LCU 接口，不修改游戏文件、不注入进程、不代打代付。它属于第三方辅助工具，不是官方产品，使用风险需要自行判断。</p>
-        </details>
-        <details>
-          <summary>为什么需要管理员权限？</summary>
-          <p>部分机器上客户端凭据文件只有管理员可读。程序启动时需要提权读取 lockfile，读取完成后所有分析都在本地完成。</p>
-        </details>
-        <details>
-          <summary>提示「客户端未连接」怎么办？</summary>
-          <p>先确认英雄联盟客户端已经启动并登录到大厅，再点右上角刷新。如果仍然失败，尝试以管理员身份重新启动，或在设置里检查客户端路径。</p>
-        </details>
-        <details>
-          <summary>我的数据会被上传吗？</summary>
-          <p>不会。藏品、价格、方案都只在本机读写；没有账号体系、没有遥测、没有云端同步。分享码只包含皮肤 ID，不包含召唤师名、点券或熟练度。</p>
-        </details>
-        <details>
-          <summary>支持外服吗？</summary>
-          <p>目前按国服客户端的数据结构开发，外服未做完整测试。不同区服的价格、限定标记和活动数据可能不一致。</p>
-        </details>
-        <details>
-          <summary>为什么 Windows 提示「未知发布者」？</summary>
-          <p>便携版没有购买代码签名证书，SmartScreen 会把新程序标为未知发布者。可以点「更多信息」→「仍要运行」，也可以从源码自行构建。</p>
-        </details>
-        <details>
-          <summary>怎么更新和卸载？</summary>
-          <p>更新：下载新版本解压覆盖，<code>程序文件\userdata</code> 目录保留即可。卸载：直接删除整个程序文件夹。</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="closing container reveal">
-      <span class="kicker">下一次</span>
-      <h2>下一次活动，<br>不用再问别人。</h2>
-      <p>把选择依据留在自己手里。</p>
-      <a class="btn btn-light btn-lg" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip?v=15" download>下载 Windows 版 <span>↓</span></a>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="#top">
-          <img src="assets/icon.png" alt="" width="28" height="28">
-          <span class="brand-text"><b>皮肤决策助手</b><em>LOL SKIN ADVISOR</em></span>
-        </a>
-        <p>活动皮肤先比较，再领取。开源、本地只读的 Windows 桌面工具。</p>
-        <span class="license">MIT License · v0.3.1</span>
-      </div>
-
-      <div class="footer-col">
-        <h4>项目</h4>
-        <a href="https://github.com/agarena/lol-skin-planner" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-        <a href="https://github.com/agarena/lol-skin-planner/releases/latest" target="_blank" rel="noopener noreferrer">Release 下载</a>
-        <a href="https://github.com/agarena/lol-skin-planner/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>内容</h4>
-        <a href="#demo">演示视频</a>
-        <a data-bili href="#" aria-disabled="true">B 站演示 <span class="soon">稍后补充</span></a>
-        <a href="#faq">常见问题</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>说明</h4>
-        <span>非官方工具</span>
-        <span>与 Riot Games、腾讯无关</span>
-        <span>不提供游戏内交易</span>
       </div>
     </div>
 
-    <div class="container footer-bottom">
-      <span>© <span id="year">2026</span> 皮肤决策助手</span>
+    <div class="shelf reveal" id="shelf">
+      <div class="shelf-head">
+        <div class="shelf-title">
+          <span class="kicker-sub">动手试一下 / TRY IT</span>
+          <h3>八款演示皮肤，按你的方式筛。</h3>
+          <p>这只是 8 款合成数据：点「限时折扣」「已拥有」「限时销售」看筛选结果；连接客户端后，图鉴会读取你的全部藏品。</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="筛选演示皮肤">
+          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">全部 <span>8</span></button>
+          <button class="filter-chip" type="button" data-filter="sale" aria-pressed="false">限时折扣 <span>4</span></button>
+          <button class="filter-chip" type="button" data-filter="owned" aria-pressed="false">已拥有 <span>3</span></button>
+          <button class="filter-chip" type="button" data-filter="limited" aria-pressed="false">限时销售 <span>2</span></button>
+        </div>
+      </div>
+      <p class="shelf-status" id="shelfStatus" role="status" aria-live="polite">显示全部 8 款演示皮肤</p>
+      <ul class="shelf-grid" id="shelfGrid">
+        <li class="shelf-card" data-tags="owned sale limited">
+          <div class="shelf-art">
+            <img src="assets/skins/ahri_15.webp" alt="K/DA 阿狸 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge">已拥有</span><span class="shelf-badge is-sale">限时销售</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">九尾妖狐 · 史诗</span><h4>K/DA 阿狸</h4>
+            <div class="shelf-price"><b>3,450</b><s>6,900</s><em>-50%</em></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="owned">
+          <div class="shelf-art">
+            <img src="assets/skins/ahri_27.webp" alt="灵魂莲华 阿狸 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge">已拥有</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">九尾妖狐 · 史诗</span><h4>灵魂莲华 阿狸</h4>
+            <div class="shelf-price"><b>3,450</b></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="">
+          <div class="shelf-art">
+            <img src="assets/skins/ahri_14.webp" alt="星之守护者 阿狸 皮肤原画" width="640" height="360" loading="lazy">
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">九尾妖狐 · 传说</span><h4>星之守护者 阿狸</h4>
+            <div class="shelf-price"><b>4,450</b></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="owned">
+          <div class="shelf-art">
+            <img src="assets/skins/yasuo_1.webp" alt="西部魔影 亚索 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge">已拥有</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">疾风剑豪 · 传说</span><h4>西部魔影 亚索</h4>
+            <div class="shelf-price"><b>4,450</b></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="sale">
+          <div class="shelf-art">
+            <img src="assets/skins/ahri_42.webp" alt="魔女 阿狸 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge is-sale">-50%</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">九尾妖狐 · 史诗</span><h4>魔女 阿狸</h4>
+            <div class="shelf-price"><b>3,450</b><s>6,900</s><em>-50%</em></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="sale">
+          <div class="shelf-art">
+            <img src="assets/skins/yasuo_9.webp" alt="黑夜使者 亚索 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge is-sale">-50%</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">疾风剑豪 · 传说</span><h4>黑夜使者 亚索</h4>
+            <div class="shelf-price"><b>4,450</b><s>8,900</s><em>-50%</em></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="limited">
+          <div class="shelf-art">
+            <img src="assets/skins/yasuo_18.webp" alt="真实伤害 亚索 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge is-sale">限时销售</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">疾风剑豪 · 史诗</span><h4>真实伤害 亚索</h4>
+            <div class="shelf-price"><b>4,450</b></div>
+          </div>
+        </li>
+        <li class="shelf-card" data-tags="sale">
+          <div class="shelf-art">
+            <img src="assets/skins/lux_7.webp" alt="大元素使 拉克丝 皮肤原画" width="640" height="360" loading="lazy">
+            <span class="shelf-badge is-sale">-50%</span>
+          </div>
+          <div class="shelf-info"><span class="shelf-champ">光辉女郎 · 终极</span><h4>大元素使 拉克丝</h4>
+            <div class="shelf-price"><b>6,450</b><s>12,900</s><em>-50%</em></div>
+          </div>
+        </li>
+      </ul>
+      <p class="shelf-foot">演示价格与标签取自合成样例，仅用于展示筛选交互，不代表游戏内当前售价。</p>
+    </div>
+
+    <p class="module-foot reveal">此外还有：战绩指挥台 · Elo 实验室 · 魄罗福利 · 方案分享 · 聊天助手 · 蓝色精粹购买 · 本地语音。</p>
+  </div>
+</section>
+
+<section class="section demo" id="demo">
+  <div class="wrap">
+    <header class="sec-head split-head reveal">
+      <div>
+        <p class="kicker"><span class="k-no">02</span><span class="k-label">60 秒演示</span><span class="k-en">60-SECOND WALKTHROUGH</span></p>
+        <h2>60 秒，<br><span class="hl">看它跑完一遍。</span></h2>
+      </div>
+      <p class="sec-lead">从活动宝箱里的两个皮肤，到复制文案、粘贴识别、对比推荐值，再看一眼商城快照。视频是站内本地文件，不嵌入任何外部播放器。</p>
+    </header>
+
+    <figure class="video-shell reveal">
+      <div class="video-frame" id="videoFrame">
+        <video id="demoVideo" controls playsinline preload="none" poster="assets/demo-poster.webp" width="1600" height="900" aria-label="LeagueBuddy 60 秒演示视频：活动宝箱、粘贴识别、对比结果与商城快照">
+          <source src="assets/demo.mp4" type="video/mp4">
+          <p>你的浏览器不支持 HTML5 视频。<a href="assets/demo.mp4">下载演示视频</a></p>
+        </video>
+        <button class="video-play" type="button" data-video-play aria-label="播放 60 秒演示视频">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+          <span data-video-label>播放 60 秒演示</span>
+        </button>
+      </div>
+      <figcaption>LeagueBuddy 操作演示 · 01:00 · 本地 MP4，点击后加载</figcaption>
+    </figure>
+
+    <ol class="chapters reveal" aria-label="视频章节">
+      <li><a href="#demo" data-seek="5"><span>00:05</span><b>活动宝箱</b><p>两个皮肤，只能领一个</p></a></li>
+      <li><a href="#demo" data-seek="20"><span>00:20</span><b>粘贴识别</b><p>复制活动文案，自动匹配皮肤</p></a></li>
+      <li><a href="#demo" data-seek="35"><span>00:35</span><b>对比结果</b><p>推荐值 199 对 133，逐项拆开</p></a></li>
+      <li><a href="#demo" data-seek="43"><span>00:43</span><b>商城快照</b><p>折扣、原价和拥有状态同屏</p></a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section compare" id="compare">
+  <div class="wrap">
+    <header class="sec-head split-head reveal">
+      <div>
+        <p class="kicker"><span class="k-no">03</span><span class="k-label">活动二选一</span><span class="k-en">COMPARE BEFORE CLAIM</span></p>
+        <h2>把「感觉」，<br>换成<span class="hl">依据</span>。</h2>
+      </div>
+      <p class="sec-lead">复制活动弹窗里那段「恭喜你获得皮肤」的文字，粘贴进 LeagueBuddy。它会识别皮肤、拥有状态和推荐值，把加减分逐项摊开——两个只能领一个时，至少知道为什么选它。</p>
+    </header>
+
+    <div class="compare-grid">
+      <figure class="compare-shot reveal">
+        <div class="shot-frame">
+          <img src="assets/media/compare-dialog.webp" alt="LeagueBuddy 对比结果窗口：山海绘卷 科加斯推荐值 199，逆命 塔里克推荐值 133，逐项列出皮肤等级、售价、原价、上线时间、炫彩、英雄皮肤、荣耀等级与英雄强度" width="1600" height="900" loading="lazy">
+        </div>
+        <figcaption><span>演示视频截帧 · 对比结果</span><span>示例数据 · 以你的藏品为准</span></figcaption>
+      </figure>
+
+      <div class="score-card reveal">
+        <div class="score-top"><span>本期对比 · 示例</span><em>演示数据</em></div>
+        <div class="duel">
+          <div class="duel-side win">
+            <span class="duel-name">山海绘卷 科加斯</span>
+            <strong>199<small>分</small></strong>
+            <em>史诗 · 未拥有</em>
+          </div>
+          <div class="duel-vs">VS</div>
+          <div class="duel-side">
+            <span class="duel-name">逆命 塔里克</span>
+            <strong>133<small>分</small></strong>
+            <em>史诗 · 未拥有</em>
+          </div>
+        </div>
+        <div class="reasons-head"><span>关键项</span><b>科加斯</b><em>塔里克</em></div>
+        <ul class="reasons">
+          <li><span>炫彩可得</span><b class="win">0 / 1 <i>+100</i></b><em>0 / 0 <i>+0</i></em></li>
+          <li><span>该英雄皮肤</span><b class="win">2 / 11</b><em>1 / 7</em></li>
+          <li><span>荣耀等级</span><b class="win">LV.5 <i>+5</i></b><em>LV.4 <i>+4</i></em></li>
+          <li><span>售价 · 上线</span><b>3,950 · 2021-01</b><em class="win">4,450 · 2025-04</em></li>
+        </ul>
+        <p class="score-note">推荐值不是唯一答案：塔里克在售价与上线时间上更占优；科加斯赢在炫彩可得、英雄皮肤基础与荣耀等级。</p>
+        <details class="more">
+          <summary>展开完整对比项</summary>
+          <table>
+            <thead><tr><th scope="col">对比项</th><th scope="col">科加斯</th><th scope="col">塔里克</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">皮肤等级</th><td>史诗</td><td>史诗</td></tr>
+              <tr><th scope="row">售价</th><td>3,950 点券（-50%）</td><td>4,450 点券（-50%）</td></tr>
+              <tr><th scope="row">原价</th><td>7,900 点券</td><td>8,900 点券</td></tr>
+              <tr><th scope="row">上线时间</th><td>2021-01</td><td>2025-04</td></tr>
+              <tr><th scope="row">炫彩 / 臻彩</th><td>0 / 1</td><td>0 / 0</td></tr>
+              <tr><th scope="row">该英雄皮肤</th><td>2 / 11</td><td>1 / 7</td></tr>
+              <tr><th scope="row">荣耀等级</th><td>LV.5</td><td>LV.4</td></tr>
+              <tr><th scope="row">英雄强度</th><td>排位 T1 · 乱斗 T2</td><td>排位 T4 · 乱斗 T2</td></tr>
+              <tr><th scope="row">推荐值</th><td><b>199</b></td><td><b>133</b></td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section report" id="report">
+  <div class="wrap">
+    <header class="sec-head split-head reveal">
+      <div>
+        <p class="kicker"><span class="k-no">04</span><span class="k-label">年度报告</span><span class="k-en">YEAR IN REVIEW</span></p>
+        <h2>打了 241 天，<br>别只留下<span class="hl">一个段位</span>。</h2>
+      </div>
+      <p class="sec-lead">年度报告把对局、时段、英雄池、常驻队友串成一份长页。它从本地对局数据生成，可以导出长图发给朋友，也能保存成离线 HTML 慢慢翻。</p>
+    </header>
+
+    <div class="report-grid">
+      <figure class="report-cover reveal">
+        <div class="report-glow" aria-hidden="true"></div>
+        <img src="assets/media/report-top.webp" alt="年度报告样例：2026 年，这一年夜航星在峡谷留下了 86 场对局，跨越 241 天，与 3 位玩家并肩作战，本命英雄暗裔剑魔 49 局、胜率 61.2%、场均 KDA 3.7" width="751" height="1500" loading="lazy">
+        <figcaption>年度报告样例 · 仅展示版式与结构</figcaption>
+      </figure>
+
+      <div class="report-side reveal">
+        <div class="report-stats">
+          <div><strong>86</strong><span>场对局</span></div>
+          <div><strong>65.1<small>%</small></strong><span>胜率</span></div>
+          <div><strong>3.7</strong><span>场均 KDA</span></div>
+          <div><strong>241</strong><span>天跨度</span></div>
+        </div>
+        <ol class="report-chapters">
+          <li><span>01</span><div><b>你的一年，用数字说话</b><em>总场次、胜率、最长连胜与场均 KDA</em></div></li>
+          <li><span>02</span><div><b>什么时候的你，最强？</b><em>星期 × 时段热区，找出你的上分时段</em></div></li>
+          <li><span>03</span><div><b>与你并肩的英雄们</b><em>英雄池、场次、胜率与高光对局</em></div></li>
+          <li><span>04</span><div><b>那些值得收藏的一年</b><em>把值得记住的对局留在长页里</em></div></li>
+          <li><span>05</span><div><b>和你组队的人，靠谱吗？</b><em>组队与单排胜率差，量化谁在 C</em></div></li>
+          <li><span>06</span><div><b>常驻搭档 &amp; 最怕遇到的人</b><em>一起打得最多、胜率变化最大的人</em></div></li>
+        </ol>
+        <blockquote>“数据不是给你贴标签，是让下一年的复盘有据可查。”</blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section local" id="local">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="k-no">05</span><span class="k-label">本地与边界</span><span class="k-en">LOCAL FIRST · CLEAR BOUNDARIES</span></p>
+      <h2>点券怎么花，数据留在哪，<span class="hl">都说清楚。</span></h2>
+    </header>
+    <div class="trust-grid">
+      <article class="trust-card reveal">
+        <div class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+        <span class="t-no">01</span>
+        <h3>读的是本机客户端</h3>
+        <p>藏品、皮肤与对局数据通过本机 LCU 读取，不修改游戏客户端文件，也不需要注册或登录任何第三方账号。</p>
+      </article>
+      <article class="trust-card reveal">
+        <div class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.1 2.1 4.3-4.4"/></svg></div>
+        <span class="t-no">02</span>
+        <h3>会动手的，都先问你</h3>
+        <p>聊天发送、魄罗领取与兑换、蓝色精粹购买都需要你明确确认后才执行；程序不代付，也不修改游戏文件。</p>
+      </article>
+      <article class="trust-card reveal">
+        <div class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 4.1A10.4 10.4 0 0 1 12 4c5.5 0 9 5 9 8a7.7 7.7 0 0 1-1.7 3.6M6.6 6.7C4 8.2 3 10.6 3 12c0 3 3.5 8 9 8 1.3 0 2.5-.3 3.6-.7"/></svg></div>
+        <span class="t-no">03</span>
+        <h3>数据默认不出这台电脑</h3>
+        <p>方案、配置和缓存保存在本机 <code>程序文件\userdata\</code>。本地语音默认识别在本机；在线语音服务只有你启用并完成配置后，才会发送当前录音。</p>
+      </article>
+    </div>
+    <div class="boundary-note reveal">
+      <b>先把话说在前面</b>
+      <span>LeagueBuddy 是非官方第三方工具，与 Riot Games、腾讯无关。需要管理员权限读取客户端连接信息；未做代码签名，Windows 首次运行可能提示「未知发布者」。使用风险请自行判断。</span>
+    </div>
+  </div>
+</section>
+
+<section class="section download" id="download">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="k-no">06</span><span class="k-label">下载</span><span class="k-en">DOWNLOAD · WINDOWS X64</span></p>
+      <h2>一个压缩包，<br class="br-m"><span class="hl">开始算第一笔。</span></h2>
+      <p class="sec-lead">目前只支持 Windows 10 / 11 x64 国服客户端。免安装，不需要 Node.js 或 Python。</p>
+    </header>
+
+    <div class="download-grid">
+      <div class="download-card reveal">
+        <div class="dl-top"><span class="os-pill">WINDOWS X64</span><span class="dl-ver">v0.3.1 · 2026-12-18</span></div>
+        <h3>LeagueBuddy 便携版</h3>
+        <p class="dl-sub">Windows 10 / 11 x64 <span>·</span> 119.8 MB <span>·</span> 解压即用</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary btn-xl btn-download" href="assets/downloads/LeagueBuddy-0.3.1-x64.zip" download data-download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"/></svg>
+            <span>下载 Windows 版</span><small>119.8 MB</small>
+          </a>
+        </div>
+        <p class="dl-note">下载后解压到非系统目录，先启动并登录国服客户端，再运行 <code>LeagueBuddy.exe</code>。</p>
+        <div class="sha-row">
+          <span>SHA256</span>
+          <code id="shaText">1C4E6E0C3C9B68143D1AA19B3E2B26058CB5DF2DC8F25BE6B94CC79CDCBB7A51</code>
+          <button class="copy-btn" id="copySha" type="button">复制</button>
+        </div>
+        <div class="dl-alt">
+          <a href="assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip" download>可选：本地语音模型包（123.1 MB）</a>
+          <span>·</span>
+          <a href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+          <span>·</span>
+          <a href="api/latest.json">版本信息 JSON</a>
+        </div>
+      </div>
+
+      <aside class="install-card reveal">
+        <h3>三步开始</h3>
+        <ol class="steps">
+          <li><span>01</span><div><b>解压到非系统目录</b><p>例如 <code>D:\Tools\LeagueBuddy</code>。解压后根目录有启动器、使用说明和「程序文件」文件夹。</p></div></li>
+          <li><span>02</span><div><b>启动并登录英雄联盟客户端</b><p>确认客户端已进入大厅，再打开 LeagueBuddy。</p></div></li>
+          <li><span>03</span><div><b>运行 LeagueBuddy.exe</b><p>UAC 选择「是」。首次遇到 SmartScreen，点「更多信息」→「仍要运行」。</p></div></li>
+        </ol>
+        <p class="install-foot"><b>更新：</b>关闭程序，解压新版本覆盖原目录，保留 <code>程序文件\userdata\</code>。<br><b>卸载：</b>删除整个文件夹即可。</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section faq" id="faq">
+  <div class="wrap faq-grid">
+    <header class="sec-head reveal">
+      <p class="kicker"><span class="k-no">07</span><span class="k-label">常见问题</span><span class="k-en">BEFORE YOU START</span></p>
+      <h2>第一次用之前，<br><span class="hl">先看这几条。</span></h2>
+      <p class="sec-lead">还有别的问题？到 GitHub 提 Issue，或在仓库里直接看源码。</p>
+    </header>
+    <div class="faq-list reveal">
+      <details open>
+        <summary>需要先打开游戏客户端吗？</summary>
+        <p>需要。先启动英雄联盟国服客户端并登录到大厅，再打开 LeagueBuddy。顶栏出现召唤师名、英雄数和皮肤数，就表示连接成功。</p>
+      </details>
+      <details>
+        <summary>它会修改游戏，或者替我花钱吗？</summary>
+        <p>不会修改客户端文件，也不会代付。藏品读取通过本机 LCU；聊天发送、魄罗领取与兑换、蓝色精粹购买都需要你确认后才执行，并逐项反馈结果。</p>
+      </details>
+      <details>
+        <summary>为什么需要管理员权限？</summary>
+        <p>部分机器上客户端连接信息只有管理员可读，程序需要提权读取 lockfile；读取后的分析都在本机完成。</p>
+      </details>
+      <details>
+        <summary>我的数据会被上传吗？</summary>
+        <p>无需注册账号，藏品、方案、配置和缓存保存在本机 <code>程序文件\userdata\</code>。本地语音默认识别在本机；在线语音服务只有你启用并完成配置后，才会发送当前录音。</p>
+      </details>
+      <details>
+        <summary>为什么 Windows 提示「未知发布者」？</summary>
+        <p>便携版没有购买代码签名证书，SmartScreen 会把新程序标为未知发布者。可以点「更多信息」→「仍要运行」，也可以从 GitHub 源码自行构建。</p>
+      </details>
+      <details>
+        <summary>支持外服或其他系统吗？</summary>
+        <p>目前按国服客户端的数据结构开发，仅支持 Windows 10 / 11 x64；外服与 macOS、Linux 未做完整测试。</p>
+      </details>
+      <details>
+        <summary>怎么更新和卸载？</summary>
+        <p>更新前关闭程序，下载新版本解压覆盖原目录，保留 <code>程序文件\userdata\</code> 即可；卸载时直接删除整个程序文件夹。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-main">
+    <div class="foot-brand">
+      <a class="brand" href="#top">
+        <img class="brand-mark" src="assets/icon.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>LeagueBuddy</b><em>COMMAND DECK</em></span>
+      </a>
+      <p>把皮肤、活动、战绩和福利放进一个本地桌面工作台。先算清楚，再做决定。</p>
+      <span class="foot-license">MIT License · v0.3.1 · 2026-12-18</span>
+    </div>
+    <div class="foot-col">
+      <h4>页面</h4>
+      <a href="#modules">真实界面</a>
+      <a href="#demo">60 秒演示</a>
+      <a href="#compare">活动对比</a>
+      <a href="#download">下载</a>
+    </div>
+    <div class="foot-col">
+      <h4>项目</h4>
+      <a href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      <a href="api/latest.json">版本信息 JSON</a>
+      <a href="https://github.com/agarena/LeagueBuddy/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+      <a href="https://github.com/agarena/LeagueBuddy/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">第三方声明</a>
+    </div>
+    <div class="foot-col foot-note">
+      <h4>说明</h4>
+      <span>非官方工具</span>
+      <span>与 Riot Games、腾讯无关</span>
       <span>英雄联盟及相关素材版权归 Riot Games 所有</span>
     </div>
-  </footer>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 LeagueBuddy</span>
+    <span>Windows 10 / 11 x64 · 本地优先 · 开源 MIT</span>
+  </div>
+</footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script defer src="assets/js/site.js"></script>
 </body>
 </html>

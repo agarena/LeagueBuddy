@@ -40,7 +40,7 @@ if (MOCK) {
 }
 const api = MOCK ? mockApi : (typeof window !== 'undefined' ? window.lol : undefined)
 
-const RELEASES_URL = 'https://github.com/agarena/lol-skin-planner/releases/latest'
+const RELEASES_URL = 'https://github.com/agarena/LeagueBuddy/releases/latest'
 
 export const TABS = [
   { key: 'overview', label: '总览' },

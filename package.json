@@ -17,6 +17,7 @@
     "dev": "concurrently -k -n vite,app -c cyan,magenta \"vite\" \"wait-on tcp:127.0.0.1:5199 && cross-env VITE_DEV_URL=http://127.0.0.1:5199 node tools/start-electron.js .\"",
     "build": "vite build",
     "build:demo": "vite build --config vite.demo.config.mjs",
+    "test:site": "node tools/check-site.mjs",
     "start": "node tools/start-electron.js .",
     "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs"
   },

@@ -6,15 +6,17 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/agarena/lol-skin-planner/releases/latest) 下载 `LeagueBuddy-<版本>-x64.zip`。
+当前版本 **v0.3.1**，便携包为 `LeagueBuddy-0.3.1-x64.zip`（119.8 MB）。下载页源码在 `site/`，双击 `site/index.html` 即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
 
 - Windows 10 / 11 x64
 - 已启动并登录英雄联盟国服客户端
-- 便携版不需要 Node.js 或 Python
+- 便携版不需要 Node.js 或 Python，免安装
 
 解压后运行 `LeagueBuddy.exe`。程序需要管理员权限读取客户端连接信息。未购买代码签名证书，Windows SmartScreen 可能提示未知发布者。
 
 更新时关闭程序，解压新版本覆盖原目录，保留 `程序文件\userdata\`。卸载时删除整个文件夹。
+
+> 构建产物不随仓库提交。源码与历史版本见 [GitHub Releases](https://github.com/agarena/LeagueBuddy/releases)；远端当前只保留早期 v0.1.0，最新 0.3.1 安装包以实际发布页或本地 `release/` 为准。
 
 ## 功能
 
@@ -49,6 +51,8 @@ npm run pack
 
 产物位于 `release/LeagueBuddy-<版本>-x64.zip`。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
 
+下载页校验：`npm run test:site`（开发期使用本机 Chrome 直接打开 `file://.../site/index.html`，检查资源、交互、视口并截图到 `.tmp/site-check/`）。
+
 语音模型首次运行 `setup:models` 时从上游下载，并按 `resources/models/asr-zh/MODEL.json` 校验 SHA256；模型不纳入 Git 仓库。
 
 ## 命令行
@@ -72,7 +76,7 @@ core/        数据访问、分析、聊天、语音和购买逻辑
 cli/         命令行入口
 data/        随产品分发的静态数据
 demo/        官网合成演示数据
-site/        官网源码
+site/        下载页源码（纯静态，可直接打开）
 resources/   本地语音模型与许可证
 vendor/      League Akari 精选源码及原生输入模块
 tools/       构建、模型准备和启动工具

@@ -28,6 +28,7 @@
 
 - 全量测试：`npm test`（编译原生输入模块与 vendor 后运行 `tests/*.test.js`）
 - 前端构建：`npm run build`（产物在 `dist/`）
+- 下载页静态校验：`npm run test:site`（本机 Chrome 直接打开 `file://.../site/index.html`，跑交互与多视口截图，截图存 `.tmp/site-check/`）
 - 打包便携版：`npm run pack`（产出 `release/portable/LeagueBuddy/` 与 `release/LeagueBuddy-<版本>-x64.zip`，随后需覆盖到 `release/current/`）
 - 从源码启动已构建版本：`npm run start`（需管理员权限读取客户端连接信息）
 - 开发模式：`npm run dev`（合成演示数据：`http://127.0.0.1:5199/?mock=1`）
