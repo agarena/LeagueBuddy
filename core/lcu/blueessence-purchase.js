@@ -179,10 +179,6 @@ function createBlueEssencePurchaseService({ discover, request, sleep = defaultSl
           skip(item, index, 'ALREADY_OWNED', '已拥有，已跳过')
           return
         }
-        if (item.category === 'chroma' && item.baseSkinOwned === false) {
-          skip(item, index, 'BASE_SKIN_MISSING', '需先拥有原皮肤，已跳过')
-          return
-        }
         const info = await purchasable(conn, item, { signal: controller.signal })
         if (info.item?.owned) {
           skip(item, index, 'ALREADY_OWNED', '已拥有，已跳过')

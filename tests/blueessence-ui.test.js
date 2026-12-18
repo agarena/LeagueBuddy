@@ -621,6 +621,18 @@ test('blue essence service clears the collection cache after every purchase resu
     discover: async () => ({ port: 1234 }),
     request: async (_conn, apiPath) => {
       if (apiPath === '/lol-inventory/v1/wallet/IP') return { status: 200, json: { lol_blue_essence: 10000 } }
+      if (apiPath === '/lol-inventory/v2/inventory/CHAMPION_SKIN') return { status: 200, json: [] }
+      if (apiPath.startsWith('/lol-purchase-widget/v1/purchasable-item')) {
+        return {
+          status: 200,
+          json: {
+            item: { owned: false },
+            purchaseOptions: [{ priceDetails: [{ itemKey: { inventoryType: 'CHAMPION_SKIN', itemId: 1, subInventoryType: 'RECOLOR' }, price: { currencyType: 'IP', originalPrice: 2000, price: 2000 } }] }],
+            validationErrors: [],
+          },
+        }
+      }
+      if (apiPath === '/lol-purchase-widget/v2/purchaseItems') return { status: 400, json: { message: '需要先拥有原皮肤' } }
       throw new Error(`unexpected ${apiPath}`)
     },
     clearCollectionCache: () => events.push('cache-cleared'),
@@ -629,7 +641,7 @@ test('blue essence service clears the collection cache after every purchase resu
   const result = await original.start([item({ baseSkinOwned: false, category: 'chroma' })])
   assert.equal(result.ok, true)
   assert.equal(result.skipped, 1)
-  assert.deepEqual(events, ['checking', 'skipped', 'done', 'cache-cleared'])
+  assert.deepEqual(events, ['checking', 'buying', 'skipped', 'done', 'cache-cleared'])
 })
 
 test('blue essence IPC and preload expose catalog, preview, purchase, stop and status', async () => {

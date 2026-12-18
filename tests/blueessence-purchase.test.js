@@ -66,6 +66,9 @@ function fixture(options = {}) {
       submissions += 1
       if (options.purchaseStatus) return { status: options.purchaseStatus, json: null }
       const purchased = config.body.items[0].itemKey.itemId
+      if (options.rejectIds && options.rejectIds.includes(purchased)) {
+        return { status: 400, json: { message: '需要先拥有原皮肤' } }
+      }
       purchasedIds.add(purchased)
       if (options.purchaseThrows) throw new Error('purchase failed')
       if (options.ownedAfterPurchase !== false) {
@@ -180,17 +183,29 @@ test('purchase skips items without a blue essence price', async () => {
   assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 0)
 })
 
-test('purchase skips chroma whose base skin is not owned and continues with the rest', async () => {
+test('purchase submits chroma without owned base skin and lets the store decide', async () => {
   const chroma = item({ itemId: 555002, name: '怨之砂 派克 圣金', category: 'chroma', baseSkinOwned: false })
   const other = item({ itemId: 10012, name: '另一件炫彩', category: 'chroma', baseSkinOwned: true })
-  const f = fixture({ balance: 10000, items: [other] })
+  const f = fixture({ balance: 10000, items: [chroma, other] })
+  const result = await f.service.purchase([chroma, other])
+  assert.equal(result.ok, true)
+  assert.equal(result.sent, 2)
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 2)
+})
+
+test('purchase skips a chroma the store rejects and continues with the rest', async () => {
+  const chroma = item({ itemId: 555002, name: '怨之砂 派克 圣金', category: 'chroma', baseSkinOwned: false })
+  const other = item({ itemId: 10012, name: '另一件炫彩', category: 'chroma', baseSkinOwned: true })
+  const f = fixture({ balance: 10000, items: [chroma, other], rejectIds: [555002] })
   const result = await f.service.purchase([chroma, other])
   assert.equal(result.ok, true)
   assert.equal(result.sent, 1)
   assert.equal(result.results[0].status, 'skipped')
-  assert.equal(result.results[0].code, 'BASE_SKIN_MISSING')
-  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 1)
+  assert.equal(result.results[0].code, 'PURCHASE_REJECTED')
+  assert.match(result.results[0].reason, /需要先拥有原皮肤/)
+  assert.equal(f.calls.filter((call) => call.apiPath === '/lol-purchase-widget/v2/purchaseItems').length, 2)
 })
+
 
 test('purchase reports client-confirmation items as failures and continues', async () => {
   const f = fixture({ balance: 10000, rms: true })
