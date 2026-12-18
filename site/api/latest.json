@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "0.3.0",
-  "publishedAt": "2026-12-17T23:30:00+08:00",
-  "notes": "v0.3.0 更新内容\n- 全新 Command Deck 指挥台界面：顶栏、页脚、皮肤卡与筛选控制台统一改版\n- 战绩页重构为 M0–M6 指挥台，补齐时段节奏分布与 INSPECTOR 条件分析\n- 统一四模式战绩数据口径：导出与报告读取完整并集，时段前三与文本分析阈值一致\n- 战绩页进入自动增量同步，串联常驻队友刷新；修复同步 503 与并发刷新竞态\n- 修复扫描游标与模式库文件被误选为旧全局战绩库的问题\n- 对局卡片改为 LeagueAkari 原样移植，英雄榜与详情名称显示修复\n- 新增 Elo 预测账本与实验室看板，贝叶斯逻辑回归模型升级\n- 游戏素材与装备图标改为本地磁盘缓存\n- 导出 JSON 与分享长图改为先弹系统另存为窗口选择保存位置\n- 优化未连接客户端时的引导面板",
-  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.3.0-x64.zip?sharecode=2SLFJLFSPC",
-  "sha256": "76EF3A540CC18069F089B36FCC16183317E322F9AD11D1F4C85A4E2572CF4022",
-  "size": 125573213,
+  "version": "0.3.1",
+  "publishedAt": "2026-12-18T16:16:52+08:00",
+  "notes": "v0.3.1 更新内容\n- 修复蓝色精粹购买时，缺少原皮肤的炫彩被本地预检直接跳过的问题：改为提交客户端后以交易结果为准，客户端拒绝才跳过并展示原因\n- 本版包含 v0.3.0 全部更新：Command Deck 指挥台界面、战绩 M0–M6 指挥台、四模式数据口径统一、Elo 预测账本与实验室看板等",
+  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-0.3.1-x64.zip?sharecode=2SLFJLFSPC",
+  "sha256": "1C4E6E0C3C9B68143D1AA19B3E2B26058CB5DF2DC8F25BE6B94CC79CDCBB7A51",
+  "size": 125573166,
   "models": {
     "name": "本地语音模型包",
     "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip?sharecode=2SLFJLFSPC",
