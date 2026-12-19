@@ -1,39 +1,54 @@
-// 本场伤害数字的红阶：以同队最高伤害为 100%，按比例从灰玫瑰红渐变到鲜亮红。
-// 深色背景上不往黑色压暗，而是提高饱和度与亮度，保证低值仍可读、高值更醒目。
+// 本场伤害数字的热力渐变色：同队内按伤害高低分档（并列同色），
+// 从低到高依次为 钢蓝 → 青 → 金 → 橙 → 亮红，保证最低与最高一眼能分开。
+// 深色背景上全部保持足够亮度，不往黑色压暗。
 
 const STOPS = [
-  { t: 0, rgb: [183, 118, 122] },
-  { t: 0.5, rgb: [233, 112, 107] },
-  { t: 1, rgb: [255, 62, 62] }
+  { t: 0, rgb: [124, 152, 184] },
+  { t: 0.25, rgb: [71, 190, 201] },
+  { t: 0.5, rgb: [240, 201, 92] },
+  { t: 0.75, rgb: [255, 139, 66] },
+  { t: 1, rgb: [255, 70, 70] }
 ]
 
-export function damageRatio(value, max) {
-  const v = Number(value)
-  const m = Number(max)
-  if (!Number.isFinite(v) || !Number.isFinite(m) || v <= 0 || m <= 0) return 0
-  return Math.max(0, Math.min(1, v / m))
-}
-
-export function mixDamageColor(ratio) {
-  const t = Math.max(0, Math.min(1, Number.isFinite(Number(ratio)) ? Number(ratio) : 0))
+export function mixDamageColor(t) {
+  const pos = Math.max(0, Math.min(1, Number.isFinite(Number(t)) ? Number(t) : 0))
   let from = STOPS[0]
   let to = STOPS[STOPS.length - 1]
   for (let i = 0; i < STOPS.length - 1; i += 1) {
-    if (t >= STOPS[i].t && t <= STOPS[i + 1].t) {
+    if (pos >= STOPS[i].t && pos <= STOPS[i + 1].t) {
       from = STOPS[i]
       to = STOPS[i + 1]
       break
     }
   }
   const span = to.t - from.t || 1
-  const k = (t - from.t) / span
+  const k = (pos - from.t) / span
   const channel = (index) => Math.round(from.rgb[index] + (to.rgb[index] - from.rgb[index]) * k)
   return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`
 }
 
-export function damageColor(value, max) {
-  const v = Number(value)
-  const m = Number(max)
-  if (!Number.isFinite(v) || !Number.isFinite(m) || v <= 0 || m <= 0) return null
-  return mixDamageColor(damageRatio(v, m))
+// 输入一队（或一组）伤害值，返回 伤害值 → 颜色 的映射；相同伤害同色，并列最高共用最亮红。
+export function buildDamageColors(values = []) {
+  const unique = [...new Set(
+    (Array.isArray(values) ? values : [])
+      .map((value) => Number(value))
+      .filter((value) => Number.isFinite(value) && value > 0)
+  )].sort((a, b) => a - b)
+  const map = new Map()
+  if (!unique.length) return map
+  if (unique.length === 1) {
+    map.set(unique[0], mixDamageColor(1))
+    return map
+  }
+  const denom = unique.length - 1
+  for (let i = 0; i < unique.length; i += 1) {
+    map.set(unique[i], mixDamageColor(i / denom))
+  }
+  return map
+}
+
+export function damageColor(value, values = []) {
+  const num = Number(value)
+  if (!Number.isFinite(num) || num <= 0) return null
+  return buildDamageColors(values).get(num) || null
 }

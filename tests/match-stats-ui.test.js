@@ -253,8 +253,8 @@ test('match list card renders Akari-style summary rows', () => {
     }
     assert.ok(/天前/.test(html), '应显示相对时间')
     assert.ok(html.includes('47%'), 'KDA 下方应显示参团率')
-    assert.match(html, /style="color:rgb\(255,\s*62,\s*62\)"/, '队内最高伤害使用最浓的红色')
-    assert.match(html, /style="color:rgb\(236,\s*106,\s*101\)"/, '队内中低伤害使用较浅的红色')
+    assert.match(html, /style="color:rgb\(255,\s*70,\s*70\)"/, '队内最高伤害使用最亮的红')
+    assert.match(html, /style="color:rgb\(124,\s*152,\s*184\)"/, '队内最低伤害使用偏冷的钢蓝')
   } finally {
     Module._load = originalLoad
   }
