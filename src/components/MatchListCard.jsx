@@ -157,12 +157,19 @@ export default function MatchListCard({
   row,
   assets,
   selfPuuid,
+  partyMates = null,
   expanded = false,
   onToggle,
   detail,
   detailState,
   onRetryDetail,
 }) {
+  const partyMateOf = (player) => {
+    if (!player || !player.puuid || !partyMates) return null
+    const mate = partyMates[player.puuid]
+    if (!mate || Number(mate.duoGames) < 2) return null
+    return mate
+  }
   const result = row.result || (row.win ? 'win' : 'loss')
   const isNeutral = row.gameMode === 'PRACTICETOOL' || result === 'remake' || result === 'abort'
   const winStyleType = isNeutral ? 'neutral' : result === 'win' ? 'win' : 'loss'
@@ -335,8 +342,9 @@ export default function MatchListCard({
                     const player = team[index]
                     if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
                     const isSelf = player.isSelf || player.puuid === selfPuuid
+                    const mate = !isSelf ? partyMateOf(player) : null
                     return (
-                      <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}` : ''}>
+                      <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${mate ? ` · 当前窗口内与你同队 ${mate.duoGames} 场` : ''}` : ''}>
                         <img
                           className="mc-player-icon"
                           src={championImg(assets, player.championId)}
@@ -346,6 +354,7 @@ export default function MatchListCard({
                           onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
                         />
                         <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
+                        {mate ? <span className="mc-party-tag">常组队</span> : null}
                       </span>
                     )
                   })}
@@ -381,6 +390,7 @@ export default function MatchListCard({
           detail={detail}
           assets={assets}
           selfPuuid={selfPuuid}
+          partyMates={partyMates}
           loading={detailState?.loading}
           error={detailState?.error}
           onRetry={onRetryDetail}

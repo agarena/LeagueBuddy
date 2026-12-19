@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Panel } from '../deck/index.js'
 import { IconSearch } from '../Icon.jsx'
 import { MODE_META, championOf, queueLabel, pct } from '../../lib/matchDeck.js'
+import { pickSignatureArts } from '../../lib/archiveArt.js'
+import ArchiveSplashRail from './ArchiveSplashRail.jsx'
 
 const PAGE_SIZE = 20
 
-export default function MatchLogPanel({ dash, assets = null, renderGameCard, loading = false }) {
+export default function MatchLogPanel({ dash, assets = null, collection = null, renderGameCard, loading = false }) {
   const [result, setResult] = useState('all')
   const [championId, setChampionId] = useState('all')
   const [query, setQuery] = useState('')
@@ -63,19 +65,22 @@ export default function MatchLogPanel({ dash, assets = null, renderGameCard, loa
   }, [result, championId, query])
 
   const winRate = counts.all ? counts.win / counts.all : null
+  const signatureArts = useMemo(() => pickSignatureArts(dash, collection, assets, 2), [dash, collection, assets])
 
   return (
-    <Panel
-      code="M6"
-      title="对局日志"
-      en="MATCH ARCHIVE"
-      className="rd-panel rd-panel-archive"
-      meta={
-        <div className="rd-panel-meta-row">
-          <span className="rd-meta-mono">{modeLabel}窗口 · 共 {counts.all} 场 · 胜率 {pct(winRate)}</span>
-        </div>
-      }
-    >
+    <div className="rd-archive-shell">
+      <ArchiveSplashRail art={signatureArts[0] || null} side="left" />
+      <Panel
+        code="M6"
+        title="对局日志"
+        en="MATCH ARCHIVE"
+        className="rd-panel rd-panel-archive"
+        meta={
+          <div className="rd-panel-meta-row">
+            <span className="rd-meta-mono">{modeLabel}窗口 · 共 {counts.all} 场 · 胜率 {pct(winRate)}</span>
+          </div>
+        }
+      >
       <div className="rd-archive-bar">
         <div className="cd-segmented rd-archive-result" role="tablist" aria-label="胜负筛选">
           {[['all', '全部', counts.all], ['win', '胜', counts.win], ['loss', '负', counts.loss]].map(([key, label, count]) => (
@@ -115,7 +120,10 @@ export default function MatchLogPanel({ dash, assets = null, renderGameCard, loa
         </label>
       </div>
       <div className="rd-archive-meta">
-        筛选结果 <b>{filtered.length}</b> / {games.length} 场 · {mode === 'all' ? '四模式合并最近 1000 场' : `${modeLabel}模式最近 1000 场窗口`} · 每页 {PAGE_SIZE} 场
+        <span>
+          筛选结果 <b>{filtered.length}</b> / {games.length} 场 · {mode === 'all' ? '四模式合并最近 1000 场' : `${modeLabel}模式最近 1000 场窗口`} · 每页 {PAGE_SIZE} 场
+        </span>
+        <span className="rd-archive-legend" title="游戏接口不提供已结束对局的官方组队字段；这里按当前模式窗口内与你同队 ≥5 场的历史推断为「常组队」">常组队 = 历史同队推断</span>
       </div>
       {loading ? (
         <div className="cd-empty-mini"><span className="spin" /> 正在读取对局列表…</div>
@@ -137,9 +145,11 @@ export default function MatchLogPanel({ dash, assets = null, renderGameCard, loa
         </div>
       ) : null}
       <div className="rd-log-foot">
-        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。</span>
+        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。头像旁的「常组队」为按本地历史同队场次推断，游戏接口不提供已结束对局的官方组队字段。</span>
         <span className="rd-log-foot-note">默认按时间从新到旧 · 每页 {PAGE_SIZE} 场</span>
       </div>
-    </Panel>
+      </Panel>
+      <ArchiveSplashRail art={signatureArts[1] || null} side="right" />
+    </div>
   )
 }

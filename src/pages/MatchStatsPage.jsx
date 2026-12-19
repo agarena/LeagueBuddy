@@ -25,7 +25,7 @@ import { MODE_KEYS, MODE_META, buildDashboard } from '../lib/matchDeck.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
 
-export default function MatchStatsPage({ api, visible = true, connected = false }) {
+export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
   const [view, setView] = useState('dashboard')
   const [mode, setMode] = useState('normal')
   const [data, setData] = useState(null)
@@ -317,6 +317,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
     [data, gameList, teammatesDoc, assets]
   )
 
+  const partyMates = useMemo(() => {
+    const map = {}
+    for (const row of (dash && dash.teammates && dash.teammates.all) || []) {
+      if (row && row.puuid) map[row.puuid] = { duoGames: Number(row.duoGames) || 0, duoWinRate: row.duoWinRate ?? null }
+    }
+    return map
+  }, [dash])
+
   const renderGameCard = useCallback((row) => {
     const expanded = expandedGameId === row.gameId
     return (
@@ -325,6 +333,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         row={row}
         assets={assets}
         selfPuuid={data?.puuid}
+        partyMates={partyMates}
         expanded={expanded}
         onToggle={() => toggleGame(row.gameId)}
         detail={detailCache.current.get(row.gameId)}
@@ -332,7 +341,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         onRetryDetail={() => retryDetail(row.gameId)}
       />
     )
-  }, [assets, data?.puuid, detailStates, expandedGameId, retryDetail, toggleGame])
+  }, [assets, data?.puuid, partyMates, detailStates, expandedGameId, retryDetail, toggleGame])
 
   const loadingFirst = status === 'loading' && !data
   const errorFirst = status === 'error' && !data && error
@@ -433,7 +442,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
           {loadStates}
           {data && dash ? (
             canAct ? (
-              <MatchLogPanel dash={dash} assets={assets} renderGameCard={renderGameCard} loading={false} />
+              <MatchLogPanel dash={dash} assets={assets} collection={collection} renderGameCard={renderGameCard} loading={false} />
             ) : (
               <StateView
                 title={`${modeLabel}窗口暂无有效对局`}

@@ -1,0 +1,145 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
+const { buildSync } = require('esbuild')
+
+function loadBundled(relativePath) {
+  const filename = path.join(__dirname, '..', relativePath)
+  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', jsx: 'automatic', write: false, logLevel: 'silent' })
+  const loaded = new Module(filename, module)
+  loaded.filename = filename
+  loaded.paths = Module._nodeModulePaths(path.dirname(filename))
+  loaded._compile(out.outputFiles[0].text, filename)
+  return loaded.exports
+}
+
+const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
+
+const dashFixture = {
+  champions: {
+    all: [
+      { championId: 157, name: '疾风剑豪', games: 24, winRate: 0.58 },
+      { championId: 103, name: '九尾妖狐', games: 18, winRate: 0.61 },
+      { championId: 99, name: '光辉女郎', games: 7, winRate: 0.5 },
+    ],
+  },
+}
+
+const collectionFixture = {
+  stats: { catalogSource: 'store' },
+  champions: [
+    {
+      id: 157,
+      name: '疾风剑豪',
+      alias: 'Yasuo',
+      skins: [
+        { id: 157000, name: '疾风剑豪 默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
+        { id: 157036, name: '灵魂莲华 亚索', isBase: false, owned: true, rarityRank: 4, rarityLabel: '传说', splashPath: '/lol-game-data/assets/v1/champion/splashes/Yasuo_36.jpg' },
+        { id: 157009, name: '黑夜使者 亚索', isBase: false, owned: false, rarityRank: 4, splashPath: '' },
+      ],
+    },
+    {
+      id: 103,
+      name: '九尾妖狐',
+      alias: 'Ahri',
+      skins: [
+        { id: 103000, name: '九尾妖狐 默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
+        { id: 103015, name: 'K/DA 阿狸', isBase: false, owned: true, rarityRank: 3, rarityLabel: '史诗', splashPath: '' },
+      ],
+    },
+  ],
+}
+
+test('详细战绩两侧立绘：取窗口内出场最多的两位招牌英雄，优先已拥有皮肤', () => {
+  const { pickSignatureArts, splashCandidateUrls } = loadBundled('src/lib/archiveArt.js')
+  const arts = pickSignatureArts(dashFixture, collectionFixture, null, 2)
+  assert.equal(arts.length, 2)
+  assert.equal(arts[0].championId, 157)
+  assert.equal(arts[0].championName, '疾风剑豪')
+  assert.equal(arts[0].skinName, '灵魂莲华 亚索')
+  assert.equal(arts[0].skinRarityLabel, '传说')
+  assert.equal(arts[0].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Yasuo_36.jpg')
+  assert.equal(arts[1].championId, 103)
+  assert.equal(arts[1].skinName, 'K/DA 阿狸')
+  assert.equal(arts[1].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Ahri_15.jpg')
+  assert.ok(arts[1].urls.includes('lcu://lol-game-data/assets/v1/champion/splashes/Ahri_0.jpg'))
+
+  const fallback = splashCandidateUrls({ alias: 'Lux', skinId: 99000 })
+  assert.deepEqual(fallback, ['lcu://lol-game-data/assets/v1/champion/splashes/Lux_0.jpg'])
+  const mockUrl = splashCandidateUrls({ alias: 'Yasuo', skinId: 157036, mock: true })
+  assert.equal(mockUrl[0], 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_36.jpg')
+  assert.equal(mockUrl[1], 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg')
+})
+
+test('详细战绩两侧立绘：只有一位招牌英雄时第二张用同一英雄的另一款皮肤，无藏品时回退原画', () => {
+  const { pickSignatureArts } = loadBundled('src/lib/archiveArt.js')
+  const single = {
+    champions: { all: [{ championId: 103, name: '九尾妖狐', games: 9, winRate: 0.6 }] },
+  }
+  const collection = {
+    stats: { catalogSource: 'store' },
+    champions: [{
+      id: 103,
+      name: '九尾妖狐',
+      alias: 'Ahri',
+      skins: [
+        { id: 103000, name: '默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
+        { id: 103015, name: 'K/DA 阿狸', isBase: false, owned: true, rarityRank: 3, splashPath: '' },
+        { id: 103027, name: '灵魂莲华 阿狸', isBase: false, owned: true, rarityRank: 4, splashPath: '' },
+      ],
+    }],
+  }
+  const arts = pickSignatureArts(single, collection, null, 2)
+  assert.equal(arts.length, 2)
+  assert.deepEqual(arts.map((art) => art.skinName), ['灵魂莲华 阿狸', 'K/DA 阿狸'])
+
+  const assets = { champions: { 103: { name: '九尾妖狐', alias: 'Ahri' } } }
+  const noCollection = pickSignatureArts(single, null, assets, 2)
+  assert.equal(noCollection.length, 1)
+  assert.equal(noCollection[0].skinName, '默认原画')
+  assert.equal(noCollection[0].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Ahri_0.jpg')
+  assert.deepEqual(pickSignatureArts({ champions: { all: [] } }, collection, null, 2), [])
+})
+
+test('详细战绩页采用收窄居中三栏布局并挂载两侧立绘，原生小屏隐藏立绘栅格单列', () => {
+  const log = read('src/components/match/MatchLogPanel.jsx')
+  const rail = read('src/components/match/ArchiveSplashRail.jsx')
+  const page = read('src/pages/MatchStatsPage.jsx')
+  const app = read('src/App.jsx')
+  const css = read('src/styles/deck/matches.css')
+  assert.match(log, /rd-archive-shell/)
+  assert.match(log, /pickSignatureArts\(dash, collection, assets, 2\)/)
+  assert.match(log, /<ArchiveSplashRail art=\{signatureArts\[0\] \|\| null\} side="left" \/>/)
+  assert.match(log, /<ArchiveSplashRail art=\{signatureArts\[1\] \|\| null\} side="right" \/>/)
+  assert.match(rail, /rd-archive-art-img/)
+  assert.match(rail, /SIGNATURE 01/)
+  assert.match(rail, /onError=\{\(\) => setIndex/)
+  assert.match(page, /<MatchLogPanel dash=\{dash\} assets=\{assets\} collection=\{collection\}/)
+  assert.match(app, /<MatchStatsPage api=\{api\} connected=\{connected\} collection=\{collection\}/)
+  assert.match(css, /\.rd-archive-shell\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1040px\) minmax\(0, 1fr\)/)
+  assert.match(css, /\.rd-archive-art\s*\{[\s\S]*?position: sticky/)
+  assert.match(css, /@media \(max-width: 1300px\)\s*\{[\s\S]*?\.rd-archive-art \{ display: none; \}/)
+})
+
+test('已结束对局的组队标记：按常驻队友历史同队场次推断，并在卡片与 10 人复盘中显示常组队', () => {
+  const page = read('src/pages/MatchStatsPage.jsx')
+  const card = read('src/components/MatchListCard.jsx')
+  const detail = read('src/components/MatchGameDetail.jsx')
+  const css = read('src/styles/deck/matches.css')
+  assert.match(page, /const partyMates = useMemo/)
+  assert.match(page, /dash && dash\.teammates && dash\.teammates\.all/)
+  assert.match(page, /partyMates=\{partyMates\}/)
+  assert.match(card, /partyMates = null/)
+  assert.match(card, /const partyMateOf = \(player\) =>/)
+  assert.match(card, /<span className="mc-party-tag">常组队<\/span>/)
+  assert.match(card, /<MatchGameDetail[\s\S]*?partyMates=\{partyMates\}/)
+  assert.match(detail, /partyMate = null/)
+  assert.match(detail, /mg-party-tag/)
+  assert.match(detail, /常组队 ×\{partyMate\.duoGames\}/)
+  assert.match(css, /\.mc-party-tag\s*\{/)
+  assert.match(css, /\.mg-party-tag\s*\{/)
+})

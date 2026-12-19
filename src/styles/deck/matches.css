@@ -1985,3 +1985,163 @@
   .rd-viewsw-label { font-size: 11.5px; }
   .rd-live-ally-sum { flex-direction: column; gap: 2px; }
 }
+
+/* ===== 详细战绩：收窄居中 + 两侧招牌英雄立绘 ===== */
+.rd-archive-shell {
+  width: 100%;
+  max-width: 1580px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1040px) minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 22px);
+  align-items: start;
+}
+.rd-archive-shell > .rd-panel {
+  min-width: 0;
+}
+.rd-archive-art {
+  position: sticky;
+  top: 6px;
+  height: clamp(360px, calc(100vh - 250px), 620px);
+  min-width: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--cd-line);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(79, 227, 193, 0.08), transparent 60%),
+    linear-gradient(180deg, rgba(12, 22, 31, 0.94), rgba(5, 10, 16, 0.98));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+}
+.rd-archive-art.is-left { box-shadow: inset 2px 0 0 rgba(79, 227, 193, 0.32), 0 18px 46px rgba(0, 0, 0, 0.32); }
+.rd-archive-art.is-right { box-shadow: inset -2px 0 0 rgba(79, 227, 193, 0.32), 0 18px 46px rgba(0, 0, 0, 0.32); }
+.rd-archive-art-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.rd-archive-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  filter: saturate(0.96) contrast(1.04);
+  transform: scale(1.02);
+  transition: transform 0.7s var(--cd-ease);
+}
+.rd-archive-art:hover .rd-archive-art-img { transform: scale(1.06); }
+.rd-archive-art-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 9, 14, 0.16) 0%, rgba(4, 9, 14, 0.04) 40%, rgba(4, 9, 14, 0.72) 76%, rgba(4, 9, 14, 0.96) 100%),
+    linear-gradient(90deg, rgba(4, 9, 14, 0.18), transparent 36%);
+  pointer-events: none;
+}
+.rd-archive-art.is-right .rd-archive-art-fade {
+  background:
+    linear-gradient(180deg, rgba(4, 9, 14, 0.16) 0%, rgba(4, 9, 14, 0.04) 40%, rgba(4, 9, 14, 0.72) 76%, rgba(4, 9, 14, 0.96) 100%),
+    linear-gradient(270deg, rgba(4, 9, 14, 0.18), transparent 36%);
+}
+.rd-archive-art-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 14px 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.rd-archive-art.is-right .rd-archive-art-cap { text-align: right; align-items: flex-end; }
+.rd-archive-art-code {
+  font-family: var(--cd-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--cd-teal);
+}
+.rd-archive-art-cap b {
+  font-size: 16px;
+  line-height: 1.25;
+  color: #f3f7fb;
+  overflow-wrap: anywhere;
+}
+.rd-archive-art-cap small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(224, 236, 246, 0.82);
+  overflow-wrap: anywhere;
+}
+.rd-archive-art-cap em {
+  font-style: normal;
+  font-family: var(--cd-mono);
+  font-size: 10.5px;
+  color: var(--cd-muted);
+}
+
+/* 常组队（按本地历史同队场次推断） */
+.mc-player .mc-player-name { flex: 1 1 auto; min-width: 0; }
+.mc-party-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 2px;
+  border: 1px solid rgba(79, 227, 193, 0.34);
+  background: rgba(79, 227, 193, 0.1);
+  color: var(--cd-teal);
+  font-family: var(--cd-sans);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.mg-party-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(79, 227, 193, 0.34);
+  background: rgba(79, 227, 193, 0.1);
+  color: var(--cd-teal);
+  font-style: normal;
+  font-size: 9.5px;
+  line-height: 14px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1300px) {
+  .rd-archive-shell {
+    grid-template-columns: minmax(0, 1040px);
+    justify-content: center;
+  }
+  .rd-archive-art { display: none; }
+}
+.rd-archive-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.rd-archive-legend {
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+.rd-archive-legend::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+  border: 1px solid rgba(79, 227, 193, 0.34);
+  background: rgba(79, 227, 193, 0.1);
+  vertical-align: -1px;
+}

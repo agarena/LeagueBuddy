@@ -23,8 +23,14 @@ function skin(id, name, rarity, rarityLabel, rarityRank, owned, extra = {}) {
   }
 }
 
+function ddragonSplash(alias, skinId) {
+  if (!alias) return ''
+  return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${alias}_${Number(skinId) % 1000}.jpg`
+}
+
 function champ(id, name, alias, owned, skins) {
-  const nb = skins.filter((s) => !s.isBase)
+  const withArt = skins.map((s) => ({ ...s, splashPath: s.splashPath || ddragonSplash(alias, s.id) }))
+  const nb = withArt.filter((s) => !s.isBase)
   const own = nb.filter((s) => s.owned)
   const max = own.reduce((m, s) => Math.max(m, s.rarityRank), 0)
   const top = own.filter((s) => s.rarityRank === max)[0]
@@ -32,7 +38,7 @@ function champ(id, name, alias, owned, skins) {
     ...C(id, name, alias),
     owned,
     freeToPlay: false,
-    skins: [{ id: id * 1000, name: `${name} 默认`, isBase: true, owned: true, rarity: '', rarityLabel: '普通', rarityRank: 1, tilePath: '' }, ...skins],
+    skins: [{ id: id * 1000, name: `${name} 默认`, isBase: true, owned: true, rarity: '', rarityLabel: '普通', rarityRank: 1, tilePath: '', splashPath: ddragonSplash(alias, id * 1000) }, ...withArt],
     ownedSkinCount: own.length,
     totalSkinCount: nb.length,
     maxOwnedRarityRank: max,
@@ -1074,6 +1080,12 @@ const MOCK_CHAMPION_NAMES = {
   22: '不屈之枪', 412: '魂锁典狱长', 238: '影流之主', 145: '元素女皇', 498: '虚空之女',
   350: '涤魂圣枪', 110: '狂野女猎手', 236: '刀锋舞者',
 }
+const MOCK_CHAMPION_ALIASES = {
+  103: 'Ahri', 157: 'Yasuo', 99: 'Lux', 64: 'LeeSin', 51: 'MissFortune',
+  86: 'Garen', 67: 'Vayne', 92: 'Riven', 53: 'Blitzcrank', 17: 'Teemo',
+  22: 'Olaf', 412: 'Thresh', 238: 'Zed', 145: 'Qiyana', 498: 'KaiSa',
+  350: 'Senna', 110: 'Nidalee', 236: 'Irelia',
+}
 const MOCK_MAIN_CHAMPS = [103, 157, 99, 64, 51]
 const MOCK_OFF_CHAMPS = [86, 67, 92, 53, 17, 22, 412, 238, 145, 498, 350, 110, 236]
 const MOCK_POSITIONS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
@@ -1104,7 +1116,7 @@ const MOCK_MATCH_ASSETS = {
   fetchedAt: new Date().toISOString(),
   champions: Object.fromEntries(Object.entries(MOCK_CHAMPION_NAMES).map(([id, name]) => [Number(id), {
     name,
-    alias: '',
+    alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
     icon: `https://cdn.communitydragon.org/latest/champion/${id}/square`,
   }])),
   perks: {

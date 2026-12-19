@@ -510,7 +510,7 @@ export default function App() {
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
-          <MatchStatsPage api={api} connected={connected} visible={tab === 'stats'} />
+          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'elo' ? 'flex' : 'none' }}>
           <EloLabPage api={api} visible={tab === 'elo'} />
