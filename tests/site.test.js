@@ -79,6 +79,33 @@ test('local docs, mock data and repository links use the same version and URL', 
   assert.ok(!read('src/App.jsx').includes('agarena/lol-skin-planner'))
 })
 
+test('changelog page renders site and app blocks and matches the current release', () => {
+  const cl = read('site/changelog.html')
+  assert.ok(html.includes('changelog.html'), 'index links to changelog page')
+  assert.ok(cl.includes(`v${latest.version}`), 'changelog shows current version')
+  assert.ok(cl.includes(`Release v${latest.version}`), 'changelog release heading')
+  assert.ok(cl.includes('网站更新'), 'site update label')
+  assert.ok(cl.includes('安装包更新'), 'app update label')
+  const siteBlock = /<section class="cl-block[^"]*" data-update-type="site">[\s\S]*?<\/section>/.exec(cl)
+  const appBlock = /<section class="cl-block[^"]*" data-update-type="app">[\s\S]*?<\/section>/.exec(cl)
+  assert.ok(siteBlock && siteBlock[0].includes('<li>'), 'site update block has items')
+  assert.ok(appBlock && appBlock[0].includes('<li>'), 'app update block has items')
+  assert.match(appBlock[0], /未拥有原皮肤[\s\S]*炫彩[\s\S]*蓝色精粹购买/, 'app block records chroma purchase fix')
+  assert.match(siteBlock[0], /更新日志/, 'site block records changelog page')
+  assert.match(siteBlock[0], /非最新版安装包|最新版安装包/, 'site block records stale download fix')
+
+  const refs = htmlAttrValues(cl, 'src').concat(
+    Array.from(cl.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gi), (m) => m[1])
+  ).filter((ref) => !/^https?:\/\//i.test(ref))
+  for (const ref of refs) assert.ok(relExists(ref, SITE), `changelog missing resource: ${ref}`)
+  assert.doesNotMatch(cl, /<iframe\b|type="module"|\bfetch\s*\(|XMLHttpRequest/i)
+  for (const href of htmlAttrValues(cl, 'href').filter((h) => /^https?:\/\//i.test(h))) {
+    assert.match(href, /^https:\/\/github\.com\/agarena\/LeagueBuddy(?:\/|$)/, `unexpected outbound link: ${href}`)
+  }
+  const cssText = read('site/assets/css/site.css')
+  assert.ok(cssText.includes('.cl-block'), 'changelog styles present')
+})
+
 test('brand and legacy placeholders are gone from the new page', () => {
   for (const banned of ['皮肤决策助手', 'lol-skin-planner', 'B 站', '稍后补充', 'demo/index.html']) {
     assert.ok(!html.includes(banned), `unexpected legacy string: ${banned}`)

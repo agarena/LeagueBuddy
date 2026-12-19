@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js site">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新日志 — LeagueBuddy</title>
+<meta name="description" content="LeagueBuddy 各版本的发布与更新记录：网站更新与安装包更新分别列出，查看最新版本与历史改动。">
+<meta name="theme-color" content="#05090d">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="更新日志 — LeagueBuddy">
+<meta property="og:description" content="LeagueBuddy 各版本的发布与更新记录，网站与安装包更新分别列出。">
+<meta property="og:image" content="assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="更新日志 — LeagueBuddy">
+<meta name="twitter:description" content="LeagueBuddy 各版本的发布与更新记录。">
+<meta name="twitter:image" content="assets/og-cover.jpg">
+<script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-head" id="siteHead">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html#top" aria-label="LeagueBuddy 首页">
+      <img class="brand-mark" src="assets/icon.png" alt="" width="34" height="34">
+      <span class="brand-text"><b>LeagueBuddy</b><em>COMMAND DECK</em></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="index.html#modules">真实界面</a>
+      <a href="index.html#demo">演示</a>
+      <a href="index.html#compare">活动对比</a>
+      <a href="index.html#report">年度报告</a>
+      <a href="index.html#download">下载</a>
+      <a href="index.html#faq">常见问题</a>
+      <a href="changelog.html" aria-current="page">更新日志</a>
+    </nav>
+    <div class="head-actions">
+      <details class="mobile-menu" id="mobileMenu">
+        <summary aria-label="打开页面导航">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </summary>
+        <nav class="mobile-nav" aria-label="页面导航">
+          <a href="index.html#modules">真实界面</a>
+          <a href="index.html#demo">60 秒演示</a>
+          <a href="index.html#compare">活动对比</a>
+          <a href="index.html#report">年度报告</a>
+          <a href="index.html#download">下载</a>
+          <a href="index.html#faq">常见问题</a>
+          <a href="changelog.html" aria-current="page">更新日志</a>
+          <a href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a>
+        </nav>
+      </details>
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="开启交互音效" title="开关交互音效">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m16 9 4 6m0-6-4 6"/></svg>
+        <span class="sound-label">声音</span>
+      </button>
+      <a class="gh-link" href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn-primary btn-small" href="index.html#download">下载 v1.0.0</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="cl-hero">
+  <div class="wrap cl-shell">
+    <p class="eyebrow"><i></i>CHANGELOG <span>·</span> RELEASE NOTES</p>
+    <h1>版本发布与<span class="hl">更新</span></h1>
+    <p class="lead">LeagueBuddy 各版本的更新说明。每次发布分别记录「网站更新」与「安装包更新」，只展示当次有变化的部分。</p>
+  </div>
+</section>
+
+<section class="cl-section" aria-label="更新记录">
+  <div class="wrap cl-shell">
+    <div class="cl-list">
+      <article class="cl-entry reveal" id="v1-0-0" data-version="1.0.0">
+        <header class="cl-entry-head">
+          <div class="cl-meta">
+            <span class="cl-version">v1.0.0</span>
+            <time class="cl-date" datetime="2026-12-19">发布于 2026年12月19日</time>
+            <span class="cl-latest">当前版本</span>
+          </div>
+          <a class="btn btn-ghost btn-small" href="index.html#download">下载 v1.0.0</a>
+        </header>
+        <h2 class="cl-title">Release v1.0.0</h2>
+        <div class="cl-blocks">
+          <section class="cl-block cl-block-site" data-update-type="site">
+            <header class="cl-block-head">
+              <span class="cl-tag cl-tag-site">网站更新</span>
+              <h3>下载页与更新日志</h3>
+            </header>
+            <ul class="cl-items">
+              <li>新增更新日志页面，按版本记录网站与安装包的每一次更新。</li>
+              <li>修复下载页可能提供非最新版安装包的问题：安装包文件名加入北京时间戳，发布后自动核对线上版本、包大小与更新时间。</li>
+              <li>官网版本号统一升级为 1.0.0，下载入口与版本信息 JSON 同步更新。</li>
+            </ul>
+          </section>
+
+          <section class="cl-block cl-block-app" data-update-type="app">
+            <header class="cl-block-head">
+              <span class="cl-tag cl-tag-app">安装包更新</span>
+              <h3>1.0.0 正式版</h3>
+            </header>
+            <h4 class="cl-sub">核心功能</h4>
+            <ul class="cl-items">
+              <li>收藏总览与皮肤图鉴：查看皮肤收集率、英雄覆盖、稀有度分级与推荐值。</li>
+              <li>活动福利与魄罗福利：对比活动奖励、查看限时折扣并领取兑换福利。</li>
+              <li>战绩指挥台与 Elo 实验室：查看对局记录、模式分析与 Elo 预测账本。</li>
+              <li>方案分享、聊天助手与蓝色精粹购买：保存常用方案、快捷发送消息并按清单采购。</li>
+              <li>本地语音：在本机完成语音识别与语音输入，数据默认不出这台电脑。</li>
+            </ul>
+            <h4 class="cl-sub">问题修复</h4>
+            <ul class="cl-items">
+              <li>修复未拥有原皮肤时，炫彩无法使用蓝色精粹购买的问题：改走客户端官方 CAP 订单入口，按蓝色精粹正常扣款到账。</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-main">
+    <div class="foot-brand">
+      <a class="brand" href="index.html#top">
+        <img class="brand-mark" src="assets/icon.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>LeagueBuddy</b><em>COMMAND DECK</em></span>
+      </a>
+      <p>把皮肤、活动、战绩和福利放进一个本地桌面工作台。先算清楚，再做决定。</p>
+      <span class="foot-license">MIT License · v1.0.0 · 2026-12-19</span>
+    </div>
+    <div class="foot-col">
+      <h4>页面</h4>
+      <a href="index.html#modules">真实界面</a>
+      <a href="index.html#demo">60 秒演示</a>
+      <a href="index.html#compare">活动对比</a>
+      <a href="index.html#download">下载</a>
+      <a href="changelog.html" aria-current="page">更新日志</a>
+    </div>
+    <div class="foot-col">
+      <h4>项目</h4>
+      <a href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      <a href="api/latest.json">版本信息 JSON</a>
+      <a href="https://github.com/agarena/LeagueBuddy/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+      <a href="https://github.com/agarena/LeagueBuddy/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">第三方声明</a>
+    </div>
+    <div class="foot-col foot-note">
+      <h4>说明</h4>
+      <span>非官方工具</span>
+      <span>与 Riot Games、腾讯无关</span>
+      <span>英雄联盟及相关素材版权归 Riot Games 所有</span>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 LeagueBuddy</span>
+    <span>Windows 10 / 11 x64 · 本地优先 · 开源 MIT</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script defer src="assets/js/site.js"></script>
+</body>
+</html>

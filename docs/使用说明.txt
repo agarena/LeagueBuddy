@@ -1,4 +1,4 @@
-LeagueBuddy 0.3.3 · 便携版
+LeagueBuddy 1.0.0 · 便携版
 
 【使用】
 1. 将整个压缩包解压到非系统目录，例如 D:\Tools\LeagueBuddy。
