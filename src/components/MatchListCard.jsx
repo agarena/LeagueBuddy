@@ -10,6 +10,7 @@ import {
   queueLabel,
 } from '../lib/matchStats.js'
 import MatchGameDetail from './MatchGameDetail.jsx'
+import { damageColor } from '../lib/damageColor.js'
 
 // 对局卡片：按 LeagueAkari MatchCardOverview 的结构与口径移植，数据源换成本地 store 行。
 
@@ -380,6 +381,7 @@ export default function MatchListCard({
                       const topTaken = maxTaken > 0 && damageTaken > 0 && damageTaken === maxTaken
                       const kdaText = hasStats ? `${kills}/${deaths}/${assists}` : '—'
                       const damageText = player.damageDealt != null ? formatDamageK(damageDealt) : '—'
+                      const damageTextColor = player.damageDealt != null ? damageColor(damageDealt, maxDamage) : null
                       const nameTitle = `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
                       return (
                         <span className={playerClass} key={player.puuid || index} title={nameTitle}>
@@ -405,7 +407,11 @@ export default function MatchListCard({
                             ) : null}
                           </span>
                           <span className="mc-player-kda" title={`KDA ${kdaText}`}>{kdaText}</span>
-                          <span className="mc-player-dmg" title={player.damageDealt != null ? `本场伤害 ${formatDamageK(damageDealt)}` : '本场伤害'}>
+                          <span
+                            className="mc-player-dmg"
+                            style={damageTextColor ? { color: damageTextColor } : undefined}
+                            title={player.damageDealt != null ? `本场伤害 ${formatDamageK(damageDealt)}` : '本场伤害'}
+                          >
                             {damageText}
                           </span>
                         </span>
