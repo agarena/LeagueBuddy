@@ -183,6 +183,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const mountedRef = useRef(true)
   const loadingRef = useRef(false)
   const savedInitRef = useRef(false)
+  const enteredRef = useRef(false)
 
   const load = useCallback(async (force = false) => {
     if (!client || !client.claimOverview || loadingRef.current) return
@@ -228,8 +229,16 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   }, [])
 
   useEffect(() => {
-    // 连接成功后就在后台预取，切到领取页时直接可用；打开页面时若此前失败会自动重试
-    if (connected && !data && !loadingRef.current) load(false)
+    // 连接成功后就在后台预取；每次切到领取页且已有数据时静默刷新一次，不挡着看旧数据
+    if (!visible) {
+      enteredRef.current = false
+      if (connected && !data && !loadingRef.current) load(false)
+      return
+    }
+    if (!connected) return
+    const entering = !enteredRef.current
+    enteredRef.current = true
+    if (!loadingRef.current && (entering || !data)) load(entering && !!data)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, connected])
 

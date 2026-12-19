@@ -173,6 +173,8 @@ test('stats page reloads when connection state changes and clears stale sync fai
 test('claim and stats pages prefetch once connected instead of waiting for tab visibility', () => {
   const claim = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'ClaimPage.jsx'), 'utf8')
   assert.match(claim, /if \(connected && !data && !loadingRef\.current\) load\(false\)/)
+  assert.match(claim, /const entering = !enteredRef\.current/)
+  assert.match(claim, /load\(entering && !!data\)/)
   assert.equal(/if \(visible && connected && !data/.test(claim), false)
 
   const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
