@@ -253,8 +253,14 @@ test('match list card renders Akari-style summary rows', () => {
     }
     assert.ok(/天前/.test(html), '应显示相对时间')
     assert.ok(html.includes('47%'), 'KDA 下方应显示参团率')
-    assert.match(html, /style="color:rgb\(255,\s*70,\s*70\)"/, '队内最高伤害使用最亮的红')
-    assert.match(html, /style="color:rgb\(124,\s*152,\s*184\)"/, '队内最低伤害使用偏冷的钢蓝')
+    assert.ok(html.includes('class="mc-player-dmg-num is-hot"'), '队内最高伤害使用金红渐变发光')
+    assert.ok(html.includes('--dmg-ramp:linear-gradient(180deg,#ffe3a0 0%,#ff8155 52%,#ff3d3d 100%)'), '最高伤害使用金红渐变')
+    assert.ok(html.includes('--dmg-glow:rgba(255, 92, 66, 0.62)'), '最高伤害带光晕')
+    assert.ok(html.includes('font-weight:800'), '最高伤害加粗')
+    assert.match(html, /style="color:rgb\(166,\s*107,\s*104\);font-weight:500"[^>]*>18\.0k</, '队内最低伤害为压暗的灰玫瑰红')
+    assert.ok(html.includes('class="mc-player-dmg-bar"'), '伤害数字下方有热度条')
+    assert.ok(html.includes('width:100%;background:linear-gradient(90deg,#ffd27a,#ff4d4d);box-shadow:0 0 6px rgba(255, 90, 60, 0.6)'), '最高伤害热度条满格并带光')
+    assert.ok(html.includes('width:56%'), '最低伤害热度条按占比显示')
   } finally {
     Module._load = originalLoad
   }

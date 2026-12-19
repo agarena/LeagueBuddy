@@ -10,7 +10,7 @@ import {
   queueLabel,
 } from '../lib/matchStats.js'
 import MatchGameDetail from './MatchGameDetail.jsx'
-import { buildDamageColors } from '../lib/damageColor.js'
+import { buildDamageScale } from '../lib/damageColor.js'
 
 // 对局卡片：按 LeagueAkari MatchCardOverview 的结构与口径移植，数据源换成本地 store 行。
 
@@ -363,7 +363,7 @@ export default function MatchListCard({
               {twoTeams.map((team, teamIndex) => {
                 const maxDamage = Math.max(0, ...team.map((p) => Number(p.damageDealt) || 0))
                 const maxTaken = Math.max(0, ...team.map((p) => Number(p.damageTaken) || 0))
-                const damageColors = buildDamageColors(team.map((p) => p && p.damageDealt))
+                const damageScale = buildDamageScale(team.map((p) => p && p.damageDealt))
                 return (
                   <div className="mc-roster-col" key={teamIndex}>
                     {Array.from({ length: 5 }).map((_, index) => {
@@ -382,7 +382,18 @@ export default function MatchListCard({
                       const topTaken = maxTaken > 0 && damageTaken > 0 && damageTaken === maxTaken
                       const kdaText = hasStats ? `${kills}/${deaths}/${assists}` : '—'
                       const damageText = player.damageDealt != null ? formatDamageK(damageDealt) : '—'
-                      const damageTextColor = player.damageDealt != null ? damageColors.get(damageDealt) || null : null
+                      const damageInfo = player.damageDealt != null ? damageScale.get(damageDealt) || null : null
+                      const dmgNumClass = 'mc-player-dmg-num' + (damageInfo && damageInfo.top ? ' is-hot' : '')
+                      const dmgNumStyle = damageInfo
+                        ? (damageInfo.top
+                          ? { '--dmg-ramp': damageInfo.ramp, '--dmg-glow': damageInfo.glow, fontWeight: damageInfo.weight }
+                          : { color: damageInfo.color, fontWeight: damageInfo.weight })
+                        : undefined
+                      const dmgBarStyle = {
+                        width: `${damageInfo ? Math.round(damageInfo.ratio * 100) : 0}%`,
+                        background: damageInfo ? damageInfo.barFill : 'transparent',
+                        boxShadow: damageInfo && damageInfo.barGlow ? `0 0 6px ${damageInfo.barGlow}` : undefined
+                      }
                       const nameTitle = `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
                       return (
                         <span className={playerClass} key={player.puuid || index} title={nameTitle}>
@@ -410,10 +421,12 @@ export default function MatchListCard({
                           <span className="mc-player-kda" title={`KDA ${kdaText}`}>{kdaText}</span>
                           <span
                             className="mc-player-dmg"
-                            style={damageTextColor ? { color: damageTextColor } : undefined}
                             title={player.damageDealt != null ? `本场伤害 ${formatDamageK(damageDealt)}` : '本场伤害'}
                           >
-                            {damageText}
+                            <span className={dmgNumClass} style={dmgNumStyle}>{damageText}</span>
+                            <span className="mc-player-dmg-bar" aria-hidden="true" style={player.damageDealt != null ? undefined : { visibility: 'hidden' }}>
+                              <i style={dmgBarStyle} />
+                            </span>
                           </span>
                         </span>
                       )
