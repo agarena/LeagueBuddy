@@ -66,7 +66,7 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
     force: !!options?.force,
   }))
   handle('matches:report:export', async (options) => {
-    const data = await core.matchesReportData({ puuid: options?.puuid || undefined })
+    const data = await core.matchesReportData({ puuid: options?.puuid || undefined, hideNames: !!options?.hideNames })
     let outPath = options?.outPath || undefined
     if (!outPath && typeof pickSavePath === 'function') {
       outPath = await pickSavePath({

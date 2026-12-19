@@ -462,7 +462,7 @@ export function describeSyncResult(result) {
   return `同步完成：${delta} · 四模式窗口 ${perMode || `${result.stored} 场`}${historyNote}${failed}`
 }
 
-export function describeSyncStage(progress) {
+export function describeSyncStage(progress, showName = true) {
   if (!progress) return '准备同步…'
   const modeLabel = SYNC_MODE_LABELS[progress.mode] || progress.mode || ''
   if (progress.stage === 'connect') return '正在连接客户端…'
@@ -482,8 +482,9 @@ export function describeSyncStage(progress) {
   }
   if (progress.stage === 'teammates') {
     const p = progress.teammate || {}
-    if (p.stage === 'teammate-start') return `正在刷新常驻队友单排数据：${p.name || '队友'}…`
-    if (p.stage === 'teammate-done') return `${p.name || '常驻队友'} 单排数据已更新`
+    const teammateName = p.name ? (showName ? p.name : '●●●●●●') : ''
+    if (p.stage === 'teammate-start') return `正在刷新常驻队友单排数据：${teammateName || '队友'}…`
+    if (p.stage === 'teammate-done') return `${teammateName || '常驻队友'} 单排数据已更新`
     if (p.stage === 'teammates-start') {
       return p.total ? `准备刷新 ${p.total} 名常驻队友的单排数据（缓存跳过 ${p.skipped ?? 0} 名）…` : '正在核对常驻队友单排缓存…'
     }

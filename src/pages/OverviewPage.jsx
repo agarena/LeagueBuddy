@@ -8,6 +8,7 @@ import LoadingState from '../components/LoadingState.jsx'
 import SkinMiniCard from '../components/SkinMiniCard.jsx'
 import { IconPlus, IconArrowUp, IconImage } from '../components/Icon.jsx'
 import { PageHead } from '../components/deck/index.js'
+import { summonerNameText, useShowSummonerName } from '../lib/nameVisibility.js'
 
 const GEM = {
   kUltimate: { n: 9, label: '终极' },
@@ -104,6 +105,7 @@ const PLACEHOLDER =
   '输入你抽到的皮肤名称，结合皮肤质量与已拥有皮肤等数据，帮你选择更适合你的皮肤，如「山海绘卷 科加斯 ；逆命 塔里克」，也可以直接粘贴方案口令。'
 
 export default function OverviewPage({ status, onRefresh, onElevate, collection, usage, stats, analysis, analysisPlanId, picked, onAnalyze, onTogglePick, onPickAll, analyzeBusy, onOpenSkins }) {
+  const showName = useShowSummonerName()
   const s = (collection && collection.stats) || {}
   const champs = (collection && collection.champions) || []
   const usageMap = (usage && usage.byChampion) || {}
@@ -386,7 +388,7 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
           </>
         }
         strip={[
-          { label: '召唤师', value: sm.gameName ? `${sm.gameName}${sm.tagLine ? `#${sm.tagLine}` : ''}` : '已连接' },
+          { label: '召唤师', value: sm.gameName ? summonerNameText(showName, `${sm.gameName}${sm.tagLine ? `#${sm.tagLine}` : ''}`, '已连接') : '已连接' },
           { label: '藏品目录', value: `${Number(s.skinTotal || 0).toLocaleString('en-US')} 款皮肤` },
           { label: '英雄名册', value: `${s.championTotal || 0} 位英雄` },
           { label: '数据源', value: '本地藏品库' }

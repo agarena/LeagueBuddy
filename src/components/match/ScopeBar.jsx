@@ -1,6 +1,7 @@
 import { IconRefresh, IconDownload, IconShare } from '../Icon.jsx'
 import { MODE_KEYS, MODE_META, fmtDateTime, modeTabSummary } from '../../lib/matchDeck.js'
 import { describeExcluded, describeSyncResult, describeSyncStage, formatPercent } from '../../lib/matchStats.js'
+import { useShowSummonerName } from '../../lib/nameVisibility.js'
 
 function ModeTab({ modeKey, active, overview, onSelect, busy, index }) {
   const meta = MODE_META[modeKey]
@@ -52,6 +53,7 @@ export default function ScopeBar({
   onImmediateSync,
   switchBusy
 }) {
+  const showName = useShowSummonerName()
   const ordered = [...MODE_KEYS].sort((a, b) => {
     const rank = new Map(modeOrder.map((key, index) => [key, index]))
     return (rank.get(a) ?? 99) - (rank.get(b) ?? 99)
@@ -167,7 +169,7 @@ export default function ScopeBar({
             <span>
               {syncError ||
                 (syncBusy
-                  ? describeSyncStage(syncProgress)
+                  ? describeSyncStage(syncProgress, showName)
                   : (syncDone && syncDone.warning
                     ? syncDone.warning
                     : (syncDone?.scanExhausted ? '四模式独立窗口已更新 · 源端全局历史已按模式归档' : '四模式独立窗口已更新，历史窗口继续补足中')))}

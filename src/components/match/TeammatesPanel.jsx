@@ -1,5 +1,6 @@
 import { Panel, StatusChip } from '../deck/index.js'
 import { pct, comparePoints } from '../../lib/matchDeck.js'
+import { summonerNameText, useShowSummonerName } from '../../lib/nameVisibility.js'
 
 function sampleHint(row) {
   if (row.sampleState === 'pending') return '单排数据待同步'
@@ -16,6 +17,7 @@ function LabelTag({ row }) {
 }
 
 export default function TeammatesPanel({ dash, teammateSync, onSyncTeammates }) {
+  const showName = useShowSummonerName()
   const { teammates } = dash
   const rows = teammates.all || []
   const friendsSource = teammates.friendsSource || 'none'
@@ -26,9 +28,9 @@ export default function TeammatesPanel({ dash, teammateSync, onSyncTeammates }) 
   const progressText = busy
     ? progress
       ? progress.stage === 'teammate-start'
-        ? `正在拉取 ${progress.name || '常驻队友'} 的单排数据…`
+        ? `正在拉取 ${progress.name ? summonerNameText(showName, progress.name) : '常驻队友'} 的单排数据…`
         : progress.stage === 'teammate-done'
-          ? `${progress.name || '常驻队友'}：${progress.soloGames} 场单排已更新`
+          ? `${progress.name ? summonerNameText(showName, progress.name) : '常驻队友'}：${progress.soloGames} 场单排已更新`
           : progress.stage === 'teammates-start'
             ? `准备补全 ${progress.total} 名常驻队友的单排数据（已跳过 ${progress.skipped} 名缓存）…`
             : '正在同步常驻队友单排数据…'
@@ -79,7 +81,7 @@ export default function TeammatesPanel({ dash, teammateSync, onSyncTeammates }) 
                   <div className="rd-duo-person" role="cell">
                     <span className="rd-duo-rank">{String(row.rank || 0).padStart(2, '0')}</span>
                     <div>
-                      <b title={row.name}>{row.name || row.gameName || String(row.puuid).slice(0, 8)}</b>
+                      <b title={showName ? row.name : '召唤师名已隐藏'}>{summonerNameText(showName, row.name || row.gameName || String(row.puuid).slice(0, 8))}</b>
                       <small title={hint || `队友单排样本 ${row.soloGames} 场`}>{hint || `单排样本 ${row.soloGames} 场`}</small>
                     </div>
                   </div>

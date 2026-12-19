@@ -215,10 +215,12 @@ test('match list card renders Akari-style summary rows', () => {
   const { renderToStaticMarkup } = require('react-dom/server')
   const matchStats = loadSource('src/lib/matchStats.js')
   const damageColorMod = loadSource('src/lib/damageColor.js')
+  const nameVisibilityMod = loadSource('src/lib/nameVisibility.js')
   const originalLoad = Module._load
   Module._load = function (request, parent, isMain) {
     if (request.endsWith('/lib/matchStats.js')) return matchStats
     if (request.endsWith('/lib/damageColor.js')) return damageColorMod
+    if (request.endsWith('/lib/nameVisibility.js')) return nameVisibilityMod
     if (request.endsWith('MatchGameDetail.jsx')) {
       return { default: () => null }
     }
@@ -261,6 +263,17 @@ test('match list card renders Akari-style summary rows', () => {
     assert.ok(html.includes('class="mc-player-dmg-bar"'), '伤害数字下方有热度条')
     assert.ok(html.includes('width:100%;background:linear-gradient(90deg,#ffd27a,#ff4d4d);box-shadow:0 0 6px rgba(255, 90, 60, 0.6)'), '最高伤害热度条满格并带光')
     assert.ok(html.includes('width:56%'), '最低伤害热度条按占比显示')
+    const hiddenHtml = renderToStaticMarkup(
+      React.createElement(
+        nameVisibilityMod.ShowSummonerNameContext.Provider,
+        { value: false },
+        React.createElement(Card, { row, assets, selfPuuid: 'self', expanded: false, onToggle: () => {} })
+      )
+    )
+    assert.ok(hiddenHtml.includes('●●●●●●'), '关闭显示后名单用圆点遮住召唤师名')
+    assert.ok(!hiddenHtml.includes('队友甲') && !hiddenHtml.includes('对手乙') && !hiddenHtml.includes('>123<'), '关闭显示后名单不含任何召唤师名')
+    assert.ok(!hiddenHtml.includes('队友甲#1') && !hiddenHtml.includes('对手乙#2'), '关闭显示后悬停提示也不泄露召唤师名')
+    assert.ok(hiddenHtml.includes('mc-player-dmg') && hiddenHtml.includes('10/2/8'), '隐藏名字不影响 KDA 与伤害展示')
   } finally {
     Module._load = originalLoad
   }
@@ -701,6 +714,9 @@ test('同步文案区分头部增量、历史补足与常驻队友刷新阶段',
   assert.match(describeSyncStage({ stage: 'scan', phase: 'backfill', scanned: 1200, modeCounts: { solo: 300, aram: 280 } }), /补足各模式独立窗口[\s\S]*单排\/双排 300/)
   assert.match(describeSyncStage({ stage: 'teammates', teammate: { stage: 'teammates-start', total: 3, skipped: 1 } }), /3 名常驻队友/)
   assert.match(describeSyncStage({ stage: 'teammates', teammate: { stage: 'teammate-start', name: '队友甲' } }), /队友甲/)
+  const hiddenStage = describeSyncStage({ stage: 'teammates', teammate: { stage: 'teammate-start', name: '队友甲' } }, false)
+  assert.match(hiddenStage, /●●●●●●/)
+  assert.ok(!hiddenStage.includes('队友甲'), '隐藏召唤师名后同步进度不显示队友名')
   assert.match(describeSyncResult({
     added: 2,
     updated: 1,
@@ -720,4 +736,54 @@ test('同步横幅区分警告态，界面口径说明源端仅提供约 1000 �
   assert.match(scope, /每模式各自保留最近 1000 场/)
   const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'matchStats.js'), 'utf8')
   assert.equal(/按模式补拉/.test(stats), false, '不再展示按模式补拉阶段文案')
+})
+
+test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览、战绩名单/详情、队友、当前对局、Elo、分享图）', () => {
+  const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
+  const nv = loadSource('src/lib/nameVisibility.js')
+  assert.equal(nv.HIDDEN_SUMMONER_NAME, '●●●●●●')
+  assert.equal(nv.summonerNameText(true, '甲#0001'), '甲#0001')
+  assert.equal(nv.summonerNameText(true, '', '未知玩家'), '未知玩家')
+  assert.equal(nv.summonerNameText(false, '甲#0001'), '●●●●●●')
+
+  const app = read('src/App.jsx')
+  assert.match(app, /<ShowSummonerNameContext\.Provider value=\{showName\}>/)
+  assert.match(app, /const \[showName, setShowName\] = useState\(false\)/)
+
+  const overview = read('src/pages/OverviewPage.jsx')
+  assert.match(overview, /const showName = useShowSummonerName\(\)/)
+  assert.match(overview, /summonerNameText\(showName, `\$\{sm\.gameName\}/)
+
+  const card = read('src/components/MatchListCard.jsx')
+  assert.match(card, /const showName = useShowSummonerName\(\)/)
+  assert.match(card, /playerDisplayName\(player, assets, showName\)/)
+  assert.match(card, /const nameTitle = showName/)
+  assert.match(card, /title=\{showName \? \(player\.gameName \|\| ''\) : '召唤师名已隐藏'\}/)
+
+  const detail = read('src/components/MatchGameDetail.jsx')
+  assert.match(detail, /const showName = useShowSummonerName\(\)/)
+  assert.match(detail, /const name = showName \? rawName : HIDDEN_SUMMONER_NAME/)
+  assert.match(detail, /title=\{showName \? player\.puuid : '召唤师名已隐藏'\}/)
+
+  const teammates = read('src/components/match/TeammatesPanel.jsx')
+  assert.match(teammates, /const showName = useShowSummonerName\(\)/)
+  assert.match(teammates, /summonerNameText\(showName, progress\.name\)/)
+  assert.match(teammates, /summonerNameText\(showName, row\.name \|\| row\.gameName/)
+  assert.match(teammates, /title=\{showName \? row\.name : '召唤师名已隐藏'\}/)
+
+  const scope = read('src/components/match/ScopeBar.jsx')
+  assert.match(scope, /describeSyncStage\(syncProgress, showName\)/)
+
+  const live = read('src/components/match/LiveGamePage.jsx')
+  assert.match(live, /const showName = useShowSummonerName\(\)/)
+  assert.match(live, /const name = player\.hidden \? rawName : \(showName \? rawName : HIDDEN_SUMMONER_NAME\)/)
+
+  const elo = read('src/pages/EloLabPage.jsx')
+  assert.match(elo, /summonerNameText\(showName, p\.name, '未知玩家'\)/)
+  assert.match(elo, /title=\{showName \? p\.puuid : '召唤师名已隐藏'\}/)
+
+  const stats = read('src/pages/MatchStatsPage.jsx')
+  assert.match(stats, /client\.matchReportExport\(\{ hideNames: !showName \}\)/)
+  const ipc = read('electron/match-stats-ipc.js')
+  assert.match(ipc, /hideNames: !!options\?\.hideNames/)
 })

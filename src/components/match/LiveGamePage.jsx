@@ -17,6 +17,7 @@ import {
   teamWinRateTone,
 } from '../../lib/liveGame.js'
 import { pct } from '../../lib/matchDeck.js'
+import { HIDDEN_SUMMONER_NAME, useShowSummonerName } from '../../lib/nameVisibility.js'
 
 function ChampImg({ assets, championId, size = 40, className = '', ring = '' }) {
   const candidates = useMemo(() => {
@@ -122,8 +123,10 @@ function RecentMatches({ player, assets }) {
 }
 
 function PlayerCard({ player, assets, index = 0 }) {
+  const showName = useShowSummonerName()
   const isSelf = !!player.isSelf
-  const name = playerDisplayName(player)
+  const rawName = playerDisplayName(player)
+  const name = player.hidden ? rawName : (showName ? rawName : HIDDEN_SUMMONER_NAME)
   const champ = championMeta(assets, player.championId)
   const posText = playerPositionText(player, player.history)
   const history = player.history

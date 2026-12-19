@@ -184,6 +184,34 @@ test('report：夜行者称号规则与空库兜底', () => {
   assert.deepEqual(empty.highlights, [])
 })
 
+test('report：hideNames 隐藏档案主人、好友、搭档与对手的召唤师名', () => {
+  const store = emptyStore()
+  gameEntry(store, DAY, { selfWin: true, selfOverride: { gameName: '夜航星', tagLine: 'CN1' } })
+  for (let i = 0; i < 3; i += 1) {
+    gameEntry(store, DAY - (i + 1) * 86400000, { selfWin: true, mine: [B], foes: [E] })
+  }
+  const shown = buildReportData(store, { friendPuuids: [B] })
+  assert.equal(shown.profile.gameName, '夜航星')
+  assert.ok(shown.partners.length > 0)
+  assert.ok(shown.rivals.length > 0)
+  const hidden = buildReportData(store, { friendPuuids: [B], hideNames: true })
+  assert.equal(hidden.profile.gameName, '●●●●●●')
+  assert.equal(hidden.profile.tagLine, '')
+  assert.ok(hidden.duo.friends.length > 0)
+  for (const f of hidden.duo.friends) {
+    assert.equal(f.name, '●●●●●●')
+    assert.equal(f.gameName, '●●●●●●')
+    assert.equal(f.tagLine, '')
+  }
+  for (const p of [...hidden.partners, ...hidden.rivals]) {
+    assert.equal(p.name, '●●●●●●')
+    assert.equal(p.gameName, '●●●●●●')
+    assert.equal(p.tagLine, '')
+  }
+  assert.ok(hidden.champions.every((c) => typeof c.name !== 'string' || c.name !== '●●●●●●'), '英雄名称不受影响')
+  assert.equal(hidden.duo.self.aloneWinRate, shown.duo.self.aloneWinRate, '非名字统计不受影响')
+})
+
 test('core CommonJS entry exports matchesReportData', () => {
   assert.equal(typeof require('../core').matchesReportData, 'function')
 })

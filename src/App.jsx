@@ -13,6 +13,7 @@ import LootPage from './pages/LootPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
+import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import UpdateModal from './components/UpdateModal.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
@@ -327,6 +328,7 @@ export default function App() {
   const stats = (collection && collection.stats) || {}
 
   return (
+    <ShowSummonerNameContext.Provider value={showName}>
     <div className="app cd-app">
       <header className="cd-topbar">
         <div className="cd-brand">
@@ -602,5 +604,6 @@ export default function App() {
 
       {toast ? <div className="toast">{toast}</div> : null}
     </div>
+    </ShowSummonerNameContext.Provider>
   )
 }

@@ -22,10 +22,12 @@ import {
   syncTeammates
 } from '../lib/matchStats.js'
 import { MODE_KEYS, MODE_META, buildDashboard } from '../lib/matchDeck.js'
+import { useShowSummonerName } from '../lib/nameVisibility.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
 
 export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
+  const showName = useShowSummonerName()
   const [view, setView] = useState('dashboard')
   const [mode, setMode] = useState('normal')
   const [data, setData] = useState(null)
@@ -263,7 +265,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setNotice('')
     setReportBusy(true)
     try {
-      const response = await client.matchReportExport({})
+      const response = await client.matchReportExport({ hideNames: !showName })
       if (response?.ok) {
         if (response.data?.canceled) return
         setNotice(`分享长图已生成：${response.data?.outPath || ''}（${response.data?.width ?? '?'}×${response.data?.height ?? '?'}）`)
@@ -275,7 +277,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     } finally {
       setReportBusy(false)
     }
-  }, [client, reportBusy])
+  }, [client, reportBusy, showName])
 
   const loadDetail = useCallback(async (gameId) => {
     if (detailCache.current.has(gameId)) {

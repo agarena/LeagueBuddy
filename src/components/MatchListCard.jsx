@@ -11,6 +11,7 @@ import {
 } from '../lib/matchStats.js'
 import MatchGameDetail from './MatchGameDetail.jsx'
 import { buildDamageScale } from '../lib/damageColor.js'
+import { summonerNameText, useShowSummonerName } from '../lib/nameVisibility.js'
 
 // 对局卡片：按 LeagueAkari MatchCardOverview 的结构与口径移植，数据源换成本地 store 行。
 
@@ -141,8 +142,8 @@ function ManyTags({ tags }) {
   )
 }
 
-function playerDisplayName(player, assets) {
-  return player.gameName || getChampionName(assets, player.championId) || '未知玩家'
+function playerDisplayName(player, assets, showName = true) {
+  return summonerNameText(showName, player.gameName || getChampionName(assets, player.championId), '未知玩家')
 }
 
 function championImg(assets, championId) {
@@ -190,6 +191,7 @@ export default function MatchListCard({
   detailState,
   onRetryDetail,
 }) {
+  const showName = useShowSummonerName()
   const friendOf = (player) => {
     if (!player || !player.puuid || !friends) return null
     return friends[player.puuid] || null
@@ -394,7 +396,9 @@ export default function MatchListCard({
                         background: damageInfo ? damageInfo.barFill : 'transparent',
                         boxShadow: damageInfo && damageInfo.barGlow ? `0 0 6px ${damageInfo.barGlow}` : undefined
                       }
-                      const nameTitle = `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
+                      const nameTitle = showName
+                        ? `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
+                        : '召唤师名已隐藏'
                       return (
                         <span className={playerClass} key={player.puuid || index} title={nameTitle}>
                           <img
@@ -406,7 +410,7 @@ export default function MatchListCard({
                             onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
                           />
                           <span className="mc-player-id">
-                            <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
+                            <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets, showName)}</span>
                             {topDamage ? (
                               <span className="mc-stat-badge is-damage" title={`全队最高伤害 ${formatDamageK(damageDealt)}`} aria-label="全队最高伤害">
                                 <SwordIcon />
@@ -442,7 +446,7 @@ export default function MatchListCard({
               {cherryTeams.map((team, teamIndex) => (
                 <div className="mc-cherry-team" key={teamIndex}>
                   {team.map((player, index) => (
-                    <span className="mc-player" key={player.puuid || index} title={player.gameName || ''}>
+                    <span className="mc-player" key={player.puuid || index} title={showName ? (player.gameName || '') : '召唤师名已隐藏'}>
                       <img className="mc-player-icon" src={championImg(assets, player.championId)} alt="" draggable={false} loading="lazy" />
                     </span>
                   ))}

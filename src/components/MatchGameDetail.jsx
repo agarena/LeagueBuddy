@@ -8,6 +8,7 @@ import {
   positionLabel,
   queueLabel,
 } from '../lib/matchStats.js'
+import { HIDDEN_SUMMONER_NAME, useShowSummonerName } from '../lib/nameVisibility.js'
 
 // 中性图标占位：几何纹样，不使用文字（避免"汉字头像"式占位）
 export function IconTile({ size = 24, radius = 4 }) {
@@ -55,10 +56,12 @@ function formatDamage(value) {
 }
 
 function PlayerRow({ player, assets, isSelf, isFriend = false }) {
+  const showName = useShowSummonerName()
   const championName = getChampionName(assets, player.championId)
-  const name = player.gameName
+  const rawName = player.gameName
     ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}`
     : championName || `召唤师 ${String(player.puuid || '').slice(0, 6)}`
+  const name = showName ? rawName : HIDDEN_SUMMONER_NAME
   const perkStyles = player.perks?.styles || []
   const primaryStyle = perkStyles[0]
   const subStyle = perkStyles[1]
@@ -79,7 +82,7 @@ function PlayerRow({ player, assets, isSelf, isFriend = false }) {
           title={championName}
         />
         <div className="mg-player-names">
-          <span className="mg-player-name" title={player.puuid}>{name}</span>
+          <span className="mg-player-name" title={showName ? player.puuid : '召唤师名已隐藏'}>{name}</span>
           <span className="mg-player-sub">
             {[championName, positionLabel(player.position)].filter(Boolean).join(' · ') || '—'}
           </span>

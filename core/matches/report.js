@@ -357,7 +357,33 @@ function buildReportData(store, options = {}) {
     })()
   }
   data.title = pickTitle({ numbers, nightShare, duo, profile: data.profile })
+  if (options.hideNames) maskReportNames(data)
   return data
 }
 
-module.exports = { buildReportData }
+const HIDDEN_REPORT_NAME = '●●●●●●'
+
+function maskRows(list) {
+  if (!Array.isArray(list)) return
+  for (const row of list) {
+    if (!row || typeof row !== 'object') continue
+    if ('name' in row) row.name = HIDDEN_REPORT_NAME
+    if ('gameName' in row) row.gameName = HIDDEN_REPORT_NAME
+    if ('tagLine' in row) row.tagLine = ''
+  }
+}
+
+// 分享长图隐藏召唤师名称：档案主人、组队好友、常驻搭档、常遇对手统一打码。
+function maskReportNames(data) {
+  if (!data || typeof data !== 'object') return data
+  if (data.profile) {
+    data.profile.gameName = HIDDEN_REPORT_NAME
+    data.profile.tagLine = ''
+  }
+  if (data.duo) maskRows(data.duo.friends)
+  maskRows(data.partners)
+  maskRows(data.rivals)
+  return data
+}
+
+module.exports = { buildReportData, maskReportNames }
