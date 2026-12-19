@@ -84,7 +84,15 @@ function createClaimCenter(options = {}) {
       const walletForShop = wallet.ok
         ? wallet
         : { silver: 0, gold: 0, summonerLevel: cred.walletLevel || 0 }
-      const shopV = await settled(poro.fetchShop(cred, walletForShop, ownership), (value) => ({
+      const fragmentInfo = new Map()
+      if (fragments.ok) {
+        for (const fragment of fragments.items || []) {
+          if (fragment && fragment.code != null) {
+            fragmentInfo.set(String(fragment.code), { count: Number(fragment.count) || 0, need: Number(fragment.need) || 0 })
+          }
+        }
+      }
+      const shopV = await settled(poro.fetchShop(cred, walletForShop, ownership, fragmentInfo), (value) => ({
         ok: true,
         items: value.items || [],
       }))

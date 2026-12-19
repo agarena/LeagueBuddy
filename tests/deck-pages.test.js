@@ -16,6 +16,8 @@ test('总览页使用 Command Deck KPI 与收藏缺口结构，并保留全部�
   assert.match(source, /ChampIconRow/)
   assert.match(source, /FavCard/)
   assert.match(source, /handleImage/)
+  assert.match(source, /import LoadingState from '\.\.\/components\/LoadingState\.jsx'/)
+  assert.match(source, /if \(status && status\.connected\) \{\s*return <LoadingState/)
   assert.match(source, /setParsing\(true\)\s*\n\s*setImgNote\(''\)/)
 })
 
@@ -40,6 +42,13 @@ test('未连接引导使用 Command Deck 面板并正确渲染强调文案', () 
   for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>不要</b>', '<b>大厅界面</b>', '刷新连接', 'cd-eyebrow']) {
     assert.ok(source.includes(text), `NotConnected missing ${text}`)
   }
+  assert.match(source, /const initialConnecting = !status/)
+  assert.match(source, /const busyNow = initialConnecting \|\| isBusy/)
+  assert.match(source, /disabled=\{busyNow\}/)
+  assert.match(source, /加载中…/)
+  assert.match(source, /正在连接客户端…/)
+  const app = read('src/App.jsx')
+  assert.match(app, /setStatus\(\(prev\) => prev \|\| \{ connected: false, clientRunning: false/)
   const css = read('src/styles/deck/components.css')
   assert.match(css, /\.nc-card\s*\{/)
   assert.match(css, /\.nc-card \.nc-btn\s*\{/)
@@ -55,11 +64,11 @@ test('活动页保留刷新与点击跳转并新增免费/低价筛选状态', (
 
 test('领取页覆盖每日领取、游戏内奖励、赏金魄罗任务与商店批量购买，并使用独立样式表', () => {
   const source = read('src/pages/ClaimPage.jsx')
-  for (const text of ['claimOverview', 'claimRun', '喜庆魄罗的礼物', '商城每日免费宝箱', '赏金魄罗任务', '赏金魄罗商店', '碎片背包', '全选可买', '批量购买选中', 'ShopConfirmDialog', 'ResultDialog', '保存为启动自动兑换', 'claim-saved-pop']) {
+  for (const text of ['claimOverview', 'claimRun', '喜庆魄罗的礼物', '商城每日免费宝箱', '赏金魄罗任务', '赏金魄罗商店', '全选可买', '批量购买选中', 'ShopConfirmDialog', 'AutoExchangeDialog', 'ResultDialog', '保存为启动自动兑换', 'claim-auto-row', 'claim-tasks-strip', 'claim-game-side']) {
     assert.ok(source.includes(text), `ClaimPage missing ${text}`)
   }
   const css = read('src/styles/deck/claim.css')
-  for (const selector of ['.claim-page', '.claim-top-grid', '.claim-shop-layout', '.claim-fragment-grid', '.claim-modal', '.claim-auto-card', '@media (max-width: 620px)']) {
+  for (const selector of ['.claim-page', '.claim-top-grid', '.claim-shop-layout', '.claim-shop-side', '.claim-task-strip-list', '.claim-modal', '.claim-auto-card', '@media (max-width: 620px)']) {
     assert.ok(css.includes(selector), `claim.css missing ${selector}`)
   }
   const auto = read('src/components/claim/AutoClaimPanel.jsx')

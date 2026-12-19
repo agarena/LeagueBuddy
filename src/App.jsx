@@ -120,6 +120,7 @@ export default function App() {
         const st = await api.status(force)
         if (!st.ok) {
           notify(st.error || '连接失败')
+          setStatus((prev) => prev || { connected: false, clientRunning: false, reason: st.error || '连接检查失败，请点刷新重试' })
           return
         }
         setStatus(st.data)
@@ -142,6 +143,9 @@ export default function App() {
         api.championStats({ modes: ['ranked', 'aram'] }).then((r) => {
           if (r.ok) setStatsData(r.data)
         })
+      } catch (event) {
+        notify((event && event.message) || '连接失败')
+        setStatus((prev) => prev || { connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，请点刷新重试' })
       } finally {
         setBusy('')
       }

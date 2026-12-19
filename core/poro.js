@@ -576,7 +576,7 @@ async function fetchFragments(cred, { collection = null } = {}) {
   })
 }
 
-async function fetchShop(cred, wallet, ownership = null) {
+async function fetchShop(cred, wallet, ownership = null, fragmentInfo = null) {
   const j = await daojuGet(cred, [
     '_service=goods.lol.judou.limit',
     `_act_id=${SHOP_ACT_ID}`,
@@ -624,6 +624,7 @@ async function fetchShop(cred, wallet, ownership = null) {
     else if (price > balance) reason = '余额不足'
     const fragment = findFragmentForGoods(g.sGoodsName || g.sGoodsDesc || '')
     const ownedInfo = fragment ? fragmentOwnership(fragment, ownership) : { targetOwned: null, targetOwnedKnown: false }
+    const info = fragment && fragmentInfo && typeof fragmentInfo.get === 'function' ? fragmentInfo.get(String(fragment.code)) : null
     const shopImage = shopImageOf(g.sGoodsPic)
     items.push({
       goodsId: Number(id) || id,
@@ -640,6 +641,8 @@ async function fetchShop(cred, wallet, ownership = null) {
       fragmentCode: fragment ? fragment.code : null,
       fragmentType: fragment ? fragment.type : null,
       fragmentName: fragment ? fragment.name : '',
+      fragmentCount: info && info.count != null ? Number(info.count) || 0 : null,
+      fragmentNeed: fragment ? (info && Number(info.need) > 0 ? Number(info.need) : Number(fragment.need) || 0) : 0,
       image: fragment ? fragment.image : (shopImage.local || shopImage.remote),
       targetName: fragment ? fragment.targetName : '',
       ...ownedInfo,
@@ -898,7 +901,7 @@ async function claimFreeChest(conn, { dry = false } = {}) {
   }
 }
 
-async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false } = {}) {
+async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false, stopOnFailure = true } = {}) {
   const cred = await getCredential(conn)
   const targets =
     Array.isArray(items) && items.length
@@ -913,94 +916,122 @@ async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false } 
   const wallet = await fetchWallet(cred)
   const shop = await fetchShop(cred, wallet)
   const steps = []
-  for (const target of targets) {
+  const skipRemaining = (fromIndex, reason) => {
+    for (let i = fromIndex; i < targets.length; i += 1) {
+      const restTarget = targets[i]
+      const restItem = shop.items.find((x) => Number(x.goodsId) === restTarget.goodsId)
+      steps.push({
+        goodsId: restTarget.goodsId,
+        name: restItem ? restItem.name : String(restTarget.goodsId),
+        ok: true,
+        skipped: true,
+        summary: `未执行：${reason}`,
+      })
+    }
+  }
+  for (let index = 0; index < targets.length; index += 1) {
+    const target = targets[index]
     const gid = target.goodsId
     const want = target.quantity
     const item = shop.items.find((x) => Number(x.goodsId) === gid)
+    let failed = false
+    let failureReason = ''
     if (!item) {
-      steps.push({ goodsId: gid, ok: false, summary: `商品 ${gid} 不在当前商店目录中，已跳过` })
-      continue
-    }
-    if (!item.exchangeable) {
-      steps.push({ goodsId: gid, name: item.name, ok: true, skipped: true, summary: `${item.name}：${item.reason}，跳过` })
-      continue
-    }
-    const buyQty = Math.min(want, item.limitLeft)
-    if (dry) {
+      failed = true
+      failureReason = '商品不在当前商店目录中'
+      steps.push({ goodsId: gid, name: `商品 ${gid}`, ok: false, summary: `商品 ${gid} 不在当前商店目录中` })
+    } else if (!item.exchangeable) {
+      if (dry) {
+        steps.push({ goodsId: gid, name: item.name, ok: true, skipped: true, summary: `${item.name}：${item.reason}，跳过` })
+        continue
+      }
+      failed = true
+      failureReason = `${item.name}：${item.reason}`
+      steps.push({ goodsId: gid, name: item.name, ok: false, summary: `${item.name}：${item.reason}，无法兑换` })
+    } else {
+      const buyQty = Math.min(want, item.limitLeft)
+      if (dry) {
+        steps.push({
+          goodsId: gid,
+          name: item.name,
+          ok: true,
+          dry: true,
+          summary: `[dry] 将兑换 ${item.name} ×${buyQty}（单价 ${item.price}${item.currency === 'gold' ? '赏金' : '赏银'}）`,
+        })
+        continue
+      }
+      let done = 0
+      let stopped = null
+      let prevBalance = item.currency === 'gold' ? wallet.gold : wallet.silver
+      try {
+        const w2 = await fetchWallet(cred)
+        let balance = item.currency === 'gold' ? w2.gold : w2.silver
+        prevBalance = balance
+        while (done < buyQty) {
+          if (balance < item.price) {
+            stopped = `余额不足（剩余 ${balance}，单价 ${item.price}）`
+            break
+          }
+          const res = await daojuGet(cred, [
+            '_service=buy.plug.swoole.loljf',
+            `p_tk=${mallCsrfToken(cred.cookie)}`,
+            `iZone=${cred.area}`,
+            `_plug_id=${item.plug}`,
+            '_app_id=' + (item.app || '1003'),
+            `iGoodsSeqId=${item.goodsId}`,
+            `iActionType=${item.currency === 'gold' ? '42' : '38'}`,
+            '_biz_code=lol',
+          ])
+          const ret = res && Number(res.ret)
+          if (ret !== 0) {
+            const msg = (res && (res.msg || res.sMsg)) || '拒绝'
+            if (/限购|上限|不足|sold|limit/i.test(msg)) stopped = `服务端提示到达上限或不足（${msg}）`
+            else stopped = `服务端返回 ${ret}（${msg}）`
+            break
+          }
+          done += 1
+          const w3 = await fetchWallet(cred)
+          const afterBalance = item.currency === 'gold' ? w3.gold : w3.silver
+          if (afterBalance !== prevBalance - item.price) {
+            stopped = `扣款金额未按预期变化（${prevBalance}→${afterBalance}，预期 ${prevBalance - item.price}）`
+            break
+          }
+          balance = afterBalance
+          prevBalance = afterBalance
+          if (done < buyQty) await sleep(1000)
+        }
+      } catch (e) {
+        stopped = `兑换请求失败：${e.message}`
+      }
+      const ok = done === buyQty && !stopped
+      const limitNote = want > item.limitLeft ? `（本次选择 ${want} 件，当前限购 ${item.limitLeft} 件）` : ''
+      let summary
+      if (ok) {
+        summary = done > 0
+          ? `${item.name}：已兑换 ${done} 件，逐件核对通过${limitNote}`
+          : `${item.name}：当前没有可兑换数量${limitNote}`
+      } else if (done > 0) {
+        summary = `${item.name}：已兑换 ${done} 件后停止——${stopped || '状态未确认'}`
+      } else {
+        summary = `${item.name}：未兑换——${stopped || '状态未确认'}`
+      }
       steps.push({
         goodsId: gid,
         name: item.name,
-        ok: true,
-        dry: true,
-        summary: `[dry] 将兑换 ${item.name} ×${buyQty}（单价 ${item.price}${item.currency === 'gold' ? '赏金' : '赏银'}）`,
+        ok,
+        confirmed: ok,
+        partial: done > 0 && !ok,
+        done,
+        requested: want,
+        summary,
       })
-      continue
+      failed = !ok
+      failureReason = `${item.name}兑换未完成`
     }
-    let done = 0
-    let stopped = null
-    let prevBalance = item.currency === 'gold' ? wallet.gold : wallet.silver
-    try {
-      const w2 = await fetchWallet(cred)
-      let balance = item.currency === 'gold' ? w2.gold : w2.silver
-      prevBalance = balance
-      while (done < buyQty) {
-        if (balance < item.price) {
-          stopped = `余额不足（剩余 ${balance}，单价 ${item.price}）`
-          break
-        }
-        const res = await daojuGet(cred, [
-          '_service=buy.plug.swoole.loljf',
-          `p_tk=${mallCsrfToken(cred.cookie)}`,
-          `iZone=${cred.area}`,
-          `_plug_id=${item.plug}`,
-          '_app_id=' + (item.app || '1003'),
-          `iGoodsSeqId=${item.goodsId}`,
-          `iActionType=${item.currency === 'gold' ? '42' : '38'}`,
-          '_biz_code=lol',
-        ])
-        const ret = res && Number(res.ret)
-        if (ret !== 0) {
-          const msg = (res && (res.msg || res.sMsg)) || '拒绝'
-          if (/限购|上限|不足|sold|limit/i.test(msg)) stopped = `服务端提示到达上限或不足（${msg}）`
-          else stopped = `服务端返回 ${ret}（${msg}）`
-          break
-        }
-        done += 1
-        const w3 = await fetchWallet(cred)
-        const afterBalance = item.currency === 'gold' ? w3.gold : w3.silver
-        if (afterBalance !== prevBalance - item.price) {
-          stopped = `扣款金额未按预期变化（${prevBalance}→${afterBalance}，预期 ${prevBalance - item.price}）`
-          break
-        }
-        balance = afterBalance
-        prevBalance = afterBalance
-        if (done < buyQty) await sleep(1000)
-      }
-    } catch (e) {
-      stopped = `兑换请求失败：${e.message}`
+    if (failed && stopOnFailure && !dry) {
+      skipRemaining(index + 1, `${failureReason}，已停止`)
+      break
     }
-    const ok = done === buyQty && !stopped
-    const limitNote = want > item.limitLeft ? `（本次选择 ${want} 件，当前限购 ${item.limitLeft} 件）` : ''
-    let summary
-    if (ok) {
-      summary = done > 0
-        ? `${item.name}：已兑换 ${done} 件，逐件核对通过${limitNote}`
-        : `${item.name}：当前没有可兑换数量${limitNote}`
-    } else if (done > 0) {
-      summary = `${item.name}：已兑换 ${done} 件后停止——${stopped || '状态未确认'}`
-    } else {
-      summary = `${item.name}：未兑换——${stopped || '状态未确认'}`
-    }
-    steps.push({
-      goodsId: gid,
-      name: item.name,
-      ok,
-      confirmed: ok,
-      partial: done > 0 && !ok,
-      done,
-      requested: want,
-      summary,
-    })
   }
   return { action: 'exchange', ok: steps.every((s) => s.ok || s.skipped), steps }
 }

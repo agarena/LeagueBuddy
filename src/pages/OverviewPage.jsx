@@ -4,6 +4,7 @@ import ChampAvatar from '../components/ChampAvatar.jsx'
 import Thumb from '../components/Thumb.jsx'
 import AnalysisModal from '../components/AnalysisModal.jsx'
 import NotConnected from '../components/NotConnected.jsx'
+import LoadingState from '../components/LoadingState.jsx'
 import SkinMiniCard from '../components/SkinMiniCard.jsx'
 import { IconPlus, IconArrowUp, IconImage } from '../components/Icon.jsx'
 import { PageHead } from '../components/deck/index.js'
@@ -362,6 +363,9 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
   }
 
   if (!collection) {
+    if (status && status.connected) {
+      return <LoadingState title="正在读取收藏数据" hint="连接已建立，正在同步藏品与资产，马上就好" />
+    }
     return <NotConnected status={status} onRefresh={onRefresh} onElevate={onElevate} hint="连接客户端后，这里会显示你的收藏完成度、稀有度分布、常玩英雄和皮肤分析" />
   }
 

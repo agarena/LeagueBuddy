@@ -7,6 +7,34 @@ export function currencyLabel(currency) {
   return currency === 'gold' ? '赏金' : '赏银'
 }
 
+
+export function moveListItem(items = [], from, to) {
+  const list = Array.isArray(items) ? items.slice() : []
+  const a = Number(from)
+  const b = Number(to)
+  if (!Number.isInteger(a) || !Number.isInteger(b)) return list
+  if (a < 0 || a >= list.length || b < 0 || b >= list.length || a === b) return list
+  const [moved] = list.splice(a, 1)
+  list.splice(b, 0, moved)
+  return list
+}
+
+export function buildAutoExchangeCost(rows = [], shopItems = []) {
+  let silver = 0
+  let gold = 0
+  let count = 0
+  for (const row of rows || []) {
+    if (!row) continue
+    const item = (shopItems || []).find((x) => Number(x.goodsId) === Number(row.goodsId))
+    if (!item) continue
+    const quantity = Math.max(1, Math.floor(Number(row.quantity) || 1))
+    count += 1
+    if (item.currency === 'gold') gold += Number(item.price || 0) * quantity
+    else silver += Number(item.price || 0) * quantity
+  }
+  return { silver, gold, count }
+}
+
 export function fragmentProgress(count, need) {
   const target = Number(need) || 1
   const current = Math.max(0, Number(count) || 0)

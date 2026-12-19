@@ -74,6 +74,30 @@ test('signin tier state follows official received semantics and reveals only the
   assert.deepEqual(locked.map((t) => t.claimable), [true, false, false, false])
 })
 
+test('batch exchange stops at first failure and skips remaining items', () => {
+  const source = read('core/poro.js')
+  assert.match(source, /stopOnFailure = true/)
+  assert.match(source, /const skipRemaining = \(fromIndex, reason\)/)
+  assert.match(source, /未执行：\$\{reason\}/)
+  assert.match(source, /if \(failed && stopOnFailure && !dry\)/)
+  assert.match(source, /skipRemaining\(index \+ 1, `\$\{failureReason\}，已停止`\)/)
+})
+
+test('saved exchange config keeps drag order and quantities', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claim-exchange-config-'))
+  try {
+    poro.configure({ dataDir: dir })
+    const saved = poro.saveConfig([
+      { goodsId: 405, name: '改名卡', quantity: 1 },
+      { goodsId: 402, name: '蓝色精粹x100', quantity: 2 },
+    ])
+    assert.deepEqual(saved.items.map((item) => [item.goodsId, item.quantity]), [[405, 1], [402, 2]])
+    assert.deepEqual(poro.getConfig().items.map((item) => [item.goodsId, item.quantity]), [[405, 1], [402, 2]])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('signin parsing uses one Beijing date shift and truthy flags for string zero values', () => {
   const source = read('core/poro.js')
   assert.match(source, /const today = new Date\(Date\.now\(\) \+ 8 \* 3600e3\)\.getUTCDate\(\)/)

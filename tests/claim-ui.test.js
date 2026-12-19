@@ -123,14 +123,21 @@ test('claim page renders the reward center shell and uses real fragment images',
   assert.match(html, /刷新/)
 
   const source = read('src/pages/ClaimPage.jsx')
-  assert.match(source, /<img src=\{fragment\.image\}/)
-  assert.match(source, /sortedFragments\.map/)
-  assert.match(source, /sortFragments/)
+  assert.match(source, /可购买 \{item\.limitLeft\}/)
+  assert.match(source, /item\.fragmentCount\}\/\{item\.fragmentNeed\}/)
   assert.match(source, /<GoodsThumb src=\{item\.image\}/)
+  assert.match(source, /claim-tasks-strip/)
+  assert.match(source, /claim-game-side/)
+  assert.equal(source.includes('碎片背包'), false, '碎片背包已并入商店商品行')
   assert.match(source, /const icons = gameItemIcons\(item\)/)
   assert.match(source, /<GameIcon key=/)
   assert.match(source, /onError=\{\(\) => setFailed\(true\)\}/)
   assert.equal(/fragment\.name\s*\.slice\(/.test(source), false)
+  assert.match(source, /function AutoExchangeDialog/)
+  assert.match(source, /draggable=\{!saving\}/)
+  assert.match(source, /moveListItem/)
+  assert.match(source, /保存为启动自动兑换/)
+  assert.match(source, /claim-auto-row/)
   assert.match(source, /const FREE_ACTIONS = \['signin', 'tiers', 'chest'\]/)
   assert.match(source, /claimGameList/)
   assert.match(source, /ClaimCheck/)
@@ -195,9 +202,13 @@ test('claim styles keep responsive layouts that avoid horizontal overflow', () =
   assert.match(css, /@media \(max-width: 620px\)/)
   assert.match(css, /\.claim-goods-list\s*\{[^}]*display:\s*grid/s)
   assert.match(css, /\.claim-goods-row\s*\{[^}]*min-width:\s*0/s)
-  assert.match(css, /\.claim-fragment-img\s*\{[^}]*object-fit:\s*cover/s)
   assert.match(css, /\.claim-goods-thumb\s*\{[^}]*overflow:\s*hidden/s)
+  assert.match(css, /\.claim-shop-side\s*\{[^}]*border-left/s)
+  assert.match(css, /\.claim-game-grid\s*\{[^}]*flex-direction:\s*column/s)
+  assert.match(css, /\.claim-task-strip-list\s*\{[^}]*display:\s*grid/s)
+  assert.match(css, /\.claim-auto-row\s*\{[^}]*min-width:\s*0/s)
   assert.match(css, /\.claim-game-icon\s*\{[^}]*object-fit:\s*cover/s)
+  assert.equal(css.includes('claim-fragment'), false, '独立碎片背包样式已移除')
   const index = read('src/styles/deck/index.css')
   assert.match(index, /@import '\.\/claim\.css';/)
 })
@@ -253,4 +264,21 @@ test('fragment order puts unowned high counts first and icon helpers resolve gam
     ],
   })
   assert.deepEqual(icons, ['lcu://lol-game-data/assets/v1/item.png', './poro-fragments/x.png'])
+
+  const rows = [{ id: 1 }, { id: 2 }, { id: 3 }]
+  assert.deepEqual(lib.moveListItem(rows, 0, 2).map((row) => row.id), [2, 3, 1])
+  assert.deepEqual(lib.moveListItem(rows, 2, 0).map((row) => row.id), [3, 1, 2])
+  assert.deepEqual(lib.moveListItem(rows, 1, 1).map((row) => row.id), [1, 2, 3])
+  assert.deepEqual(lib.moveListItem(rows, -1, 2).map((row) => row.id), [1, 2, 3])
+  assert.deepEqual(lib.moveListItem(rows, 0, 9).map((row) => row.id), [1, 2, 3])
+
+  const autoCost = lib.buildAutoExchangeCost([
+    { goodsId: 402, quantity: 2 },
+    { goodsId: 405, quantity: 1 },
+    { goodsId: 999, quantity: 5 },
+  ], [
+    { goodsId: 402, price: 100, currency: 'silver' },
+    { goodsId: 405, price: 115, currency: 'gold' },
+  ])
+  assert.deepEqual(autoCost, { silver: 200, gold: 115, count: 2 })
 })

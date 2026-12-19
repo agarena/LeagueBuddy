@@ -73,6 +73,24 @@ test('overview keeps each section independent when a source fails', async () => 
   assert.equal(data.gameClaims.grants.available, true)
 })
 
+test('overview passes fragment counts into shop items', async () => {
+  let captured = null
+  const center = createClaimCenter({
+    poro: basePoro({
+      fetchFragments: async () => [{ code: '306', count: 40, need: 300, targetOwned: false, targetOwnedKnown: true }],
+      fetchShop: async (cred, wallet, ownership, fragmentInfo) => {
+        captured = fragmentInfo
+        return { items: [{ goodsId: 402, name: '蓝色精粹x100', exchangeable: true, price: 100, limitLeft: 3 }] }
+      },
+    }),
+    lolClaims: baseClaims(),
+  })
+  const data = await center.overview({ port: 1 })
+  assert.equal(data.shop.ok, true)
+  assert.ok(captured instanceof Map)
+  assert.deepEqual(captured.get('306'), { count: 40, need: 300 })
+})
+
 test('overview reports unavailable login on poro sections while keeping game claims', async () => {
   const center = createClaimCenter({
     poro: basePoro({ getCredential: async () => { throw new Error('未取得腾讯登录态') } }),
