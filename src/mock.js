@@ -249,7 +249,176 @@ export const mockUsage = (() => {
   }
 })()
 
-let mockPoroConfig = { items: [{ goodsId: 402, name: '蓝色精粹x100' }], updatedAt: null }
+let mockPoroConfig = { items: [{ goodsId: 402, name: '蓝色精粹x100', quantity: 1 }], updatedAt: null }
+
+const mockClaimClone = (value) => JSON.parse(JSON.stringify(value))
+let mockClaimState = {
+  credential: { kind: 'wx', verified: true },
+  areaName: '无畏先锋',
+  ambiguous: false,
+  wallet: { silver: 6875, gold: 115, summonerLevel: 648 },
+  signin: {
+    month: 202612,
+    signedToday: false,
+    days: 12,
+    initialReward: '猎人赏银×10',
+    initialFinished: false,
+    tiers: [
+      { stage: 1, rewards: '猎人赏银×30', unlocked: true, remain: 0, used: 1, expired: false, claimable: false },
+      { stage: 3, rewards: '猎人赏银×10', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
+      { stage: 7, rewards: '猎人赏银×10', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
+      { stage: 12, rewards: '猎人赏银×20', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
+      { stage: 15, rewards: '猎人赏银×30', unlocked: false, remain: 1, used: 0, expired: false, claimable: false },
+    ],
+  },
+  chest: { userLeft: 1, claimable: true },
+  tasks: [
+    { id: 'task-1', title: '完成 1 场匹配或排位对局', remarks: '每日 0 点刷新', progress: 1, target: 1, completed: true, rewards: ['魄罗赏银×10'], icon: '' },
+    { id: 'task-2', title: '完成 2 场大乱斗或轮换模式对局', remarks: '每日 0 点刷新', progress: 1, target: 2, completed: false, rewards: ['魄罗赏银×10'], icon: '' },
+    { id: 'task-3', title: '累计获得 1 场胜利', remarks: '每日 0 点刷新', progress: 0, target: 1, completed: false, rewards: ['魄罗赏银×20'], icon: '' },
+    { id: 'task-4', title: '使用辅助英雄完成 1 场对局', remarks: '每日 0 点刷新', progress: 2, target: 2, completed: true, rewards: ['魄罗赏银×15'], icon: '' },
+  ],
+  fragments: [
+    { code: '306', type: 'champion', need: 100, name: '天启者卡尔玛碎片', targetName: '天启者 卡尔玛', championId: 43, skinId: null, image: './poro-fragments/a20170527tian.png', count: 100, targetOwned: false, targetOwnedKnown: true },
+    { code: '305', type: 'champion', need: 100, name: '刀锋之影泰隆碎片', targetName: '刀锋之影 泰隆', championId: 91, skinId: null, image: './poro-fragments/a20170527tailong.png', count: 40, targetOwned: true, targetOwnedKnown: true },
+    { code: '304', type: 'champion', need: 100, name: '荣耀行刑官德莱文碎片', targetName: '荣耀行刑官 德莱文', championId: 119, skinId: null, image: './poro-fragments/a20170527delaiwen.png', count: 100, targetOwned: true, targetOwnedKnown: true },
+    { code: '303', type: 'champion', need: 100, name: '诺克萨斯之手德莱厄斯碎片', targetName: '诺克萨斯之手 德莱厄斯', championId: 122, skinId: null, image: './poro-fragments/a20170527delaiesi.png', count: 20, targetOwned: false, targetOwnedKnown: true },
+    { code: '296', type: 'skin', need: 300, name: '雪装奈德丽碎片', targetName: '雪装 奈德丽', championId: 76, skinId: 76001, image: './poro-fragments/a20170527xuzhuang.png', count: 0, targetOwned: false, targetOwnedKnown: true },
+    { code: '295', type: 'skin', need: 300, name: '圣诞开心鬼提莫碎片', targetName: '圣诞开心鬼 提莫', championId: 17, skinId: 17001, image: './poro-fragments/a20170527timo1.png', count: 300, targetOwned: false, targetOwnedKnown: true },
+    { code: '301', type: 'skin', need: 100, name: '地狱送葬约里克碎片', targetName: '地狱送葬 约里克', championId: 83, skinId: 83001, image: './poro-fragments/a20170527yulike.png', count: 100, targetOwned: true, targetOwnedKnown: true },
+    { code: '300', type: 'skin', need: 100, name: '黄金骑士盖伦碎片', targetName: '黄金骑士 盖伦', championId: 86, skinId: 86002, image: './poro-fragments/a20170527gailun.png', count: 60, targetOwned: true, targetOwnedKnown: true },
+    { code: '299', type: 'skin', need: 100, name: '急速前进库奇碎片', targetName: '急速前进 库奇', championId: 42, skinId: 42004, image: './poro-fragments/a20170527kuqi.png', count: 0, targetOwned: false, targetOwnedKnown: true },
+    { code: '298', type: 'skin', need: 300, name: '阿木木主人不要我了碎片', targetName: '阿木木：“主人不要我了”', championId: 32, skinId: 32004, image: './poro-fragments/a20170527aamumu.png', count: 150, targetOwned: false, targetOwnedKnown: true },
+    { code: '297', type: 'skin', need: 300, name: '圣诞老人古拉加斯碎片', targetName: '圣诞老人 古拉加斯', championId: 79, skinId: 79003, image: './poro-fragments/a20170527gulasi.png', count: 300, targetOwned: true, targetOwnedKnown: true },
+    { code: '302', type: 'skin', need: 100, name: '特工狂花厄运小姐碎片', targetName: '特工狂花 厄运小姐', championId: 21, skinId: 21003, image: './poro-fragments/a20170527xiaojie.png', count: 100, targetOwned: false, targetOwnedKnown: true },
+  ],
+  shopItems: [
+    { goodsId: 427, name: '皮肤碎片-圣诞开心鬼 提莫', desc: '收集 300 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '295', fragmentType: 'skin', fragmentName: '圣诞开心鬼提莫碎片', targetName: '圣诞开心鬼 提莫', targetOwned: false, targetOwnedKnown: true },
+    { goodsId: 431, name: '英雄碎片-天启者卡尔玛', desc: '收集 100 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '306', fragmentType: 'champion', fragmentName: '天启者卡尔玛碎片', targetName: '天启者 卡尔玛', targetOwned: false, targetOwnedKnown: true },
+    { goodsId: 402, name: '蓝色精粹x100', desc: '', price: 100, currency: 'silver', limitLeft: 3, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
+    { goodsId: 404, name: '海克斯科技钥匙x1', desc: '', price: 360, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
+    { goodsId: 405, name: '改名卡', desc: '每月限购', price: 115, currency: 'gold', limitLeft: 1, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
+    { goodsId: 428, name: '召唤师图标-魄罗国王', desc: '', price: 1350, currency: 'silver', limitLeft: 1, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
+    { goodsId: 406, name: '紫色宝箱x1', desc: '', price: 300, currency: 'silver', limitLeft: 0, withinTime: true, plug: '9805', app: '1003', exchangeable: false, reason: '已达兑换上限', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
+  ],
+  gameClaims: {
+    missions: {
+      available: true,
+      items: [
+        { id: 'm1', title: '每日首胜', rewards: [{ rewardGroup: 'mg1', title: '蓝色精粹×100', icon: '' }], maxSelect: 1, rewardGroups: ['mg1'] },
+        { id: 'm2', title: '进行 3 场对局', rewards: [{ rewardGroup: 'mg2', title: '活动经验×200', icon: '' }], maxSelect: 1, rewardGroups: ['mg2'] },
+      ],
+    },
+    grants: {
+      available: true,
+      items: [
+        { id: 'r1', title: '欢迎奖励待选择', rewardGroupId: 'rg1', rewards: [{ id: 'a', title: '随机图标', icon: '' }, { id: 'b', title: '蓝色精粹×200', icon: '' }], maxSelect: 1, selections: ['a'] },
+      ],
+    },
+    events: {
+      available: true,
+      items: [
+        { id: 'e1', title: '魔女之约', unclaimedCount: 3, rewards: [{ name: '随机图标', icon: '' }, { name: '蓝色精粹×100', icon: '' }] },
+      ],
+    },
+  },
+}
+
+let mockClaimAuto = { version: 1, enabled: false, actions: { signin: true, chest: true, missions: true, grants: true, events: true, shop: false }, updatedAt: null }
+let mockClaimLast = null
+
+function mockClaimOverview() {
+  const s = mockClaimState
+  return mockClaimClone({
+    fetchedAt: Date.now(),
+    credential: s.credential,
+    areaName: s.areaName,
+    ambiguous: s.ambiguous,
+    wallet: { ok: true, ...s.wallet },
+    signin: { ok: true, ...s.signin },
+    chest: { ok: true, ...s.chest },
+    tasks: { ok: true, items: s.tasks },
+    fragments: { ok: true, items: s.fragments },
+    shop: { ok: true, items: s.shopItems },
+    gameClaims: s.gameClaims,
+    exchangeConfig: mockPoroConfig.items,
+  })
+}
+
+function mockClaimActionsFromConfig(config) {
+  const actions = config && config.actions ? config.actions : {}
+  const list = []
+  if (actions.signin) list.push('signin', 'tiers')
+  if (actions.chest) list.push('chest')
+  if (actions.missions) list.push('missions')
+  if (actions.grants) list.push('grants')
+  if (actions.events) list.push('events')
+  if (actions.shop) list.push('shop')
+  return list
+}
+
+async function mockClaimRun(payload = {}) {
+  const s = mockClaimState
+  const requested = Array.isArray(payload.actions) ? payload.actions : []
+  const order = ['signin', 'tiers', 'chest', 'missions', 'grants', 'events', 'shop']
+  const actions = order.filter((a) => requested.includes(a))
+  const dry = !!payload.dry
+  const tasks = []
+  const push = (task) => tasks.push({ skipped: false, ...task })
+  for (const action of actions) {
+    if (action === 'signin') {
+      if (!dry) s.signin.signedToday = true
+      push({ key: 'signin', label: '喜庆魄罗签到', category: 'signin', ok: true, summary: dry ? '[dry] 将签到' : '签到成功（本月第 13 天）' })
+    } else if (action === 'tiers') {
+      const tiers = s.signin.tiers.filter((t) => t.claimable)
+      if (!tiers.length) push({ key: 'tiers', label: '喜庆魄罗礼物档位', category: 'tiers', ok: true, skipped: true, summary: '没有可领取的档位' })
+      for (const tier of tiers) {
+        if (!dry) { tier.claimable = false; tier.remain = 0; tier.used = 1 }
+        push({ key: `tier-${tier.stage}`, label: `喜庆魄罗礼物第 ${tier.stage} 天档`, category: 'tiers', ok: true, summary: dry ? '[dry] 将领取档位' : `第 ${tier.stage} 天档已领取并核对` })
+      }
+    } else if (action === 'chest') {
+      if (!s.chest.claimable) push({ key: 'chest', label: '商城每日宝箱', category: 'chest', ok: true, skipped: true, summary: '今日已领完' })
+      else {
+        if (!dry) { s.chest.claimable = false; s.chest.userLeft = 0 }
+        push({ key: 'chest', label: '商城每日宝箱', category: 'chest', ok: true, summary: dry ? '[dry] 将领取每日宝箱' : '免费宝箱领取成功（剩余 1→0，已核对）' })
+      }
+    } else if (action === 'missions' || action === 'grants' || action === 'events') {
+      const labelMap = { missions: '任务奖励', grants: '待选奖励', events: '活动奖励' }
+      const section = s.gameClaims[action]
+      if (!section.items.length) push({ key: action, label: labelMap[action], category: action, ok: true, skipped: true, summary: '没有可领取的项目' })
+      for (const item of [...section.items]) {
+        if (!dry) section.items = section.items.filter((x) => x.id !== item.id)
+        push({ key: `${action}-${item.id}`, label: `${labelMap[action]}·${item.title}`, category: action, ok: true, summary: dry ? '[dry] 将领取' : '已领取并核对' })
+      }
+    } else if (action === 'shop') {
+      const wanted = Array.isArray(payload.shopItems) && payload.shopItems.length ? payload.shopItems : mockPoroConfig.items
+      if (!wanted.length) push({ key: 'shop', label: '赏金魄罗商店兑换', category: 'shop', ok: true, skipped: true, summary: '没有选择要兑换的商品' })
+      for (const target of wanted) {
+        const goods = s.shopItems.find((g) => Number(g.goodsId) === Number(target.goodsId))
+        const qty = Math.max(1, Number(target.quantity) || 1)
+        if (!goods) {
+          push({ key: `shop-${target.goodsId}`, label: `赏金魄罗商店·商品 ${target.goodsId}`, category: 'shop', ok: false, summary: '商品不在当前商店目录中' })
+          continue
+        }
+        if (!goods.exchangeable) {
+          push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, skipped: true, summary: `${goods.reason}，跳过` })
+          continue
+        }
+        const buy = Math.min(qty, goods.limitLeft)
+        if (!dry) {
+          goods.limitLeft -= buy
+          if (goods.limitLeft <= 0) { goods.exchangeable = false; goods.reason = '已达兑换上限' }
+          if (goods.currency === 'gold') s.wallet.gold -= goods.price * buy
+          else s.wallet.silver -= goods.price * buy
+        }
+        push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, summary: dry ? `[dry] 将兑换 ×${buy}` : `已兑换 ${buy} 件，逐件核对通过` })
+      }
+    }
+  }
+  const succeeded = tasks.filter((t) => t.ok)
+  const failed = tasks.filter((t) => !t.ok)
+  return { ok: failed.length === 0, dry, actions, tasks, succeeded, failed, counts: { total: tasks.length, succeeded: succeeded.length, failed: failed.length }, finishedAt: Date.now() }
+}
 
 const mockBlueEssenceItems = [
   {
@@ -663,6 +832,25 @@ export const mockApi = {
   openExternal: async () => ({ ok: true, data: true }),
   relaunchElevated: async () => ({ ok: true, data: true }),
 
+  claimOverview: async () => ({ ok: true, data: mockClaimOverview() }),
+  claimRun: async (payload = {}) => ({ ok: true, data: await mockClaimRun(payload) }),
+  claimAutoGet: async () => ({ ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }),
+  claimAutoSave: async (config = {}) => {
+    const prev = mockClaimAuto.actions || {}
+    const nextActions = {}
+    for (const key of ['signin', 'chest', 'missions', 'grants', 'events', 'shop']) {
+      nextActions[key] = config.actions && config.actions[key] != null ? !!config.actions[key] : !!prev[key]
+    }
+    mockClaimAuto = { version: 1, enabled: !!config.enabled, actions: nextActions, updatedAt: new Date().toISOString() }
+    return { ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }
+  },
+  claimAutoRun: async () => {
+    const result = await mockClaimRun({ actions: mockClaimActionsFromConfig({ enabled: true, actions: mockClaimAuto.actions }) })
+    mockClaimLast = { at: new Date().toISOString(), dry: false, ok: result.ok, counts: result.counts, tasks: result.tasks }
+    return { ok: true, data: { ...result, last: mockClaimClone(mockClaimLast) } }
+  },
+  onClaimAutoResult: () => () => {},
+  onNavigate: () => () => {},
   poroStatus: async () => ({    ok: true,
     data: {
       fetchedAt: new Date().toISOString(),
@@ -729,9 +917,9 @@ export const mockApi = {
   },
   poroConfig: async (payload) => {
     const op = (payload && payload.op) || 'get'
-    if (op === 'save') mockPoroConfig = { items: (payload.items || []).slice(), updatedAt: new Date().toISOString() }
+    if (op === 'save') mockPoroConfig = { items: (payload.items || []).map((item) => ({ ...item, quantity: Math.max(1, Number(item.quantity) || 1) })), updatedAt: new Date().toISOString() }
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
-    return mockPoroConfig
+    return { ok: true, data: mockPoroConfig }
   },
   checkUpdate: async () => ({ ok: true, data: { available: false, currentVersion: 'mock', checkedAt: Date.now() } }),
   activities: async () => ({

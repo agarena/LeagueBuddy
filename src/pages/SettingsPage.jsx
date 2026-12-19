@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { fmtRp } from '../lib.js'
+import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
 
 export default function SettingsPage({
+  api,
   info,
   catalogInfo,
   probe,
@@ -37,6 +39,8 @@ export default function SettingsPage({
             启动顺序：先开客户端登录到大厅，再开本工具。
           </div>
         </div>
+
+        <AutoClaimPanel api={api} />
 
         {/* 商城价格（可选模块） */}
         <div className="card">

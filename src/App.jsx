@@ -4,7 +4,7 @@ import SettingsPage from './pages/SettingsPage.jsx'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import ActivityPage from './pages/ActivityPage.jsx'
-import PoroPage from './pages/PoroPage.jsx'
+import ClaimPage from './pages/ClaimPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
 import EloLabPage from './pages/EloLabPage.jsx'
@@ -50,7 +50,7 @@ export const TABS = [
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
   { key: 'elo', label: 'Elo实验室' },
-  { key: 'poro', label: '魄罗' },
+  { key: 'poro', label: '领取' },
   { key: 'plans', label: '方案' },
   { key: 'chat', label: '聊天' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
@@ -226,6 +226,14 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [drawer])
+
+  useEffect(() => {
+    if (!api || !api.onNavigate) return undefined
+    const off = api.onNavigate((target) => {
+      if (TABS.some((t) => t.key === target)) setTab(target)
+    })
+    return typeof off === 'function' ? off : undefined
+  }, [])
 
   const scrollNav = useCallback(() => {
     const el = navRef.current
@@ -504,7 +512,7 @@ export default function App() {
           <EloLabPage api={api} visible={tab === 'elo'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
-          <PoroPage visible={tab === 'poro'} notify={notify} />
+          <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'plans' ? 'flex' : 'none' }}>
           <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
@@ -530,6 +538,7 @@ export default function App() {
             </div>
             <div className="drawer-body cd-overlay-body">
               <SettingsPage
+                api={api}
                 info={info}
                 catalogInfo={catalogInfo}
                 probe={probe}

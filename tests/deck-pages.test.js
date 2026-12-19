@@ -53,14 +53,25 @@ test('活动页保留刷新与点击跳转并新增免费/低价筛选状态', (
   assert.match(source, /filter === 'all' \? items : items\.filter/)
 })
 
-test('魄罗页保留全部动作与配置流程，只通过统一 CSS 换肤', () => {
-  const source = read('src/pages/PoroPage.jsx')
-  for (const text of ["runAction('signin'", "runAction('claimTiers'", "runAction('chest'", "runAction('runAll'", 'previewRun', 'saveConfig', 'clearConfig', 'confirmRun', 'runLog']) {
-    assert.ok(source.includes(text), `PoroPage missing ${text}`)
+test('领取页覆盖每日领取、游戏内奖励、赏金魄罗任务与商店批量购买，并使用独立样式表', () => {
+  const source = read('src/pages/ClaimPage.jsx')
+  for (const text of ['claimOverview', 'claimRun', '喜庆魄罗的礼物', '商城每日免费宝箱', '赏金魄罗任务', '赏金魄罗商店', '碎片背包', '全选可买', '批量购买选中', 'ShopConfirmDialog', 'ResultDialog', '保存为启动自动兑换', 'claim-saved-pop']) {
+    assert.ok(source.includes(text), `ClaimPage missing ${text}`)
   }
-  const css = read('src/styles/deck/pages.css')
-  assert.match(css, /\.poro-page\s*\{/)
-  assert.match(css, /\.poro-card\s*\{/)
+  const css = read('src/styles/deck/claim.css')
+  for (const selector of ['.claim-page', '.claim-top-grid', '.claim-shop-layout', '.claim-fragment-grid', '.claim-modal', '.claim-auto-card', '@media (max-width: 620px)']) {
+    assert.ok(css.includes(selector), `claim.css missing ${selector}`)
+  }
+  const auto = read('src/components/claim/AutoClaimPanel.jsx')
+  for (const text of ['启动时自动领取', 'claimAutoGet', 'claimAutoSave', 'claimAutoRun', 'onClaimAutoResult', '立即执行一次']) {
+    assert.ok(auto.includes(text), `AutoClaimPanel missing ${text}`)
+  }
+  const app = read('src/App.jsx')
+  assert.match(app, /key: 'poro', label: '领取'/)
+  assert.match(app, /<ClaimPage api=\{api\}/)
+  assert.match(app, /onNavigate/)
+  const settings = read('src/pages/SettingsPage.jsx')
+  assert.match(settings, /<AutoClaimPanel api=\{api\} \/>/)
 })
 
 test('方案 / 聊天 / 蓝色精粹页面保留原业务入口并统一页面壳样式', () => {
