@@ -325,13 +325,13 @@ async function fetchSignin(cred) {
         total: Number(v.total) || 0,
         remain: Number(v.remain) || 0,
         used: Number(v.used) || 0,
-        expired: !!v.expire,
+        expired: truthyFlag(v.expire),
       }
     }
   }
-  const initialFinished = !!statusMsg.initial_finished
+  const initialFinished = truthyFlag(statusMsg.initial_finished)
   const { month, cfg } = await fetchSigninConfig()
-  const today = new Date(Date.now() + 8 * 3600e3).getDate()
+  const today = new Date(Date.now() + 8 * 3600e3).getUTCDate()
   const stageRewards = (cfg && cfg['stage-reward']) || []
   const tiers = stageRewards.map((g) => {
     const stage = Number(g.stage) || 0
@@ -456,6 +456,10 @@ function findFragmentForGoods(name) {
   return null
 }
 
+function truthyFlag(value) {
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
+}
+
 function parseJsonp(text) {
   const raw = String(text || '').trim()
   if (!raw) return null
@@ -473,42 +477,61 @@ function parseJsonp(text) {
 }
 
 async function fetchTasks(cred) {
-  const r = await req(`${TASK_URL}?sArea=${encodeURIComponent(cred.area)}`, {
-    headers: { Cookie: cred.cookie, Referer: REF_TASK },
-  })
-  if (r.status !== 200) throw err('TASK_HTTP', `任务状态接口暂不可用（${r.status}）`)
-  const j = parseJsonp(r.text)
-  if (!(j && Number(j.code) === 0 && Array.isArray(j.data))) {
-    throw err('TASK_FAIL', (j && (j.msg || j.message)) || '任务状态读取失败')
-  }
-  return j.data.map((task, index) => {
-    const info = (task && task.taskinfo) || {}
-    const data = (task && task.taskdata) || {}
-    const giftItems = (task && task.taskgift && task.taskgift.content && task.taskgift.content.Item) || []
-    return {
-      id: String(info.id || task.id || `task-${index + 1}`),
-      title: String(info.desc || info.name || '赏金魄罗任务'),
-      remarks: String(info.remarks || ''),
-      progress: Number(data.progress) || 0,
-      target: Number(data.target) || 1,
-      completed: !!data.isfinished,
-      rewards: (Array.isArray(giftItems) ? giftItems : []).map((item) => {
-        const name = item.name || item.sGoodsName || item.desc || '奖励'
-        const num = item.num || item.amount || item.count || ''
-        return num ? `${name}×${num}` : name
-      }),
-      icon: String(info.iconurl || ''),
+  const headers = { Cookie: cred.cookie, Referer: REF_TASK }
+  let lastError = ''
+  for (const suffix of ['&callback=lolTaskCallback', '']) {
+    const r = await req(`${TASK_URL}?sArea=${encodeURIComponent(cred.area)}${suffix}`, { headers })
+    if (r.status !== 200) {
+      lastError = `HTTP ${r.status}`
+      continue
     }
-  })
+    const j = parseJsonp(r.text)
+    if (!j) {
+      lastError = '返回内容无法解析'
+      continue
+    }
+    if (Number(j.code) !== 0) {
+      lastError = `code ${j.code}${j.msg ? `：${j.msg}` : ''}`
+      continue
+    }
+    const data = Array.isArray(j.data)
+      ? j.data
+      : (j.data && (j.data.taskList || j.data.tasks || j.data.list)) || null
+    if (!Array.isArray(data)) {
+      lastError = j.msg || '返回数据格式不符'
+      continue
+    }
+    return data.map((task, index) => {
+      const info = (task && task.taskinfo) || {}
+      const taskData = (task && task.taskdata) || {}
+      const giftItems = (task && task.taskgift && task.taskgift.content && task.taskgift.content.Item) || []
+      return {
+        id: String(info.id || task.id || `task-${index + 1}`),
+        title: String(info.desc || info.name || '赏金魄罗任务'),
+        remarks: String(info.remarks || ''),
+        progress: Number(taskData.progress) || 0,
+        target: Number(taskData.target) || 1,
+        completed: !!taskData.isfinished,
+        rewards: (Array.isArray(giftItems) ? giftItems : []).map((item) => {
+          const name = item.name || item.sGoodsName || item.desc || '奖励'
+          const num = item.num || item.amount || item.count || ''
+          return num ? `${name}×${num}` : name
+        }),
+        icon: String(info.iconurl || ''),
+      }
+    })
+  }
+  throw err('TASK_FAIL', `任务状态读取失败（${lastError || '无响应'}）`)
 }
 
 async function fetchFragments(cred, { collection = null } = {}) {
   const codes = FRAGMENTS.items.map((item) => item.code)
+  const areas = codes.map(() => cred.area).join(',')
   const j = await daojuGet(cred, [
     '_service=welink.usertask.QueryLolCloudTicket',
     'acctid=A100003',
     `id=${codes.join(',')}`,
-    `area=${cred.area},${cred.area}`,
+    `area=${areas}`,
     '_biz_code=lol',
     '_need_trans_gopenid=1',
   ], { referer: REF_SHOP })
@@ -604,13 +627,10 @@ async function getPoroStatus(conn, { force = false, collection = null } = {}) {
   const warnings = []
   const signin = await fetchSignin(cred)
   const wallet = await fetchWallet(cred)
-  const chest = await fetchChestFresh(cred)
+  const chest = withChestLog(await fetchChestFresh(cred))
 
-  const chestLog = readChestLog()
-  if (chestLog && chest.claimable) {
-    chest.claimable = false
-    chest.claimedLocal = true
-    warnings.push('免费宝箱：本地记录今天已提交领取，但商城读接口数据延迟仍显示可领（以本地记录为准）')
+  if (chest.claimedLocal) {
+    warnings.push('免费宝箱：本地记录今天已提交领取，按今日已领取显示（以本地记录为准）')
   }
   const ownership = buildOwnershipIndex(collection)
   const shop = await fetchShop(cred, wallet, ownership)
@@ -747,11 +767,34 @@ function writeChestLog(entry) {
   } catch { /* 记录失败不影响主流程 */ }
 }
 
+function withChestLog(chest) {
+  if (!chest) return chest
+  const log = readChestLog()
+  if (!log) return chest
+  if (!chest.claimable) return { ...chest, claimedLocal: true }
+  return {
+    ...chest,
+    userLeft: Math.max(0, (Number(chest.userLeft) || 0) - 1),
+    claimable: false,
+    claimedLocal: true,
+  }
+}
+
 async function claimFreeChest(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
   const before = await fetchChestFresh(cred)
+  if (readChestLog() && before.claimable) {
+    return {
+      action: 'chest',
+      ok: true,
+      skipped: true,
+      summary: '今日免费宝箱已领取过（本地今日已有提交记录）',
+      before: withChestLog(before),
+      after: null,
+    }
+  }
   if (!before.claimable) {
-    return { action: 'chest', ok: true, summary: '今日免费宝箱已无可领取次数', before, after: null }
+    return { action: 'chest', ok: true, skipped: true, summary: '今日免费宝箱已无可领取次数', before, after: null }
   }
   if (dry) {
     return dryPlan('免费宝箱', `将先取 sfileMD5，再提交 buy.plug.svr.sysc_ext（paytype=8, buyNum=1, propid=${CHEST_PROP_ID}）`)
@@ -1011,6 +1054,7 @@ module.exports = {
   fetchWallet,
   fetchShop,
   fetchChestFresh,
+  withChestLog,
   fetchTasks,
   fetchFragments,
   buildOwnershipIndex,

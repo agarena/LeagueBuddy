@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 const ACTIONS = [
   { key: 'signin', label: '喜庆魄罗的礼物', hint: '签到并领取当前可领的累计档位' },
   { key: 'chest', label: '商城每日免费宝箱', hint: '每天一次，必得 10~1000 蓝色精粹' },
-  { key: 'missions', label: '任务奖励待选', hint: '客户端任务里等待选择奖励的项目' },
-  { key: 'grants', label: '奖励待选', hint: '奖励中心里等待选择的奖励' },
-  { key: 'events', label: '活动奖励', hint: '活动通行证里尚未领取的奖励' },
+  { key: 'grants', label: '奖励', hint: '待选奖励：奖励中心里等待选择的奖励' },
+  { key: 'missions', label: '任务', hint: '任务奖励：客户端任务里等待选择奖励的项目' },
+  { key: 'events', label: '事件中心', hint: '活动奖励：活动通行证或活动里尚未领取的奖励' },
   { key: 'shop', label: '魄罗商店自动兑换', hint: '使用已保存的兑换配置，会自动消耗魄罗赏银或赏金', danger: true },
 ]
 

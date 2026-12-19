@@ -129,10 +129,10 @@ test('batch run continues after individual failures across every category', asyn
     '喜庆魄罗礼物第 3 天档|false',
     '喜庆魄罗礼物第 7 天档|true',
     '商城每日宝箱|true',
-    '任务奖励·任务一|false',
-    '任务奖励·任务二|true',
-    '待选奖励|true',
-    '活动奖励|false',
+    '奖励|true',
+    '任务·任务一|false',
+    '任务·任务二|true',
+    '事件中心|false',
     '赏金魄罗商店·商品A|false',
     '赏金魄罗商店·商品B|true',
   ])
@@ -140,8 +140,8 @@ test('batch run continues after individual failures across every category', asyn
   assert.equal(result.counts.failed, 5)
   assert.equal(result.counts.succeeded, 6)
   assert.equal(result.ok, false)
-  assert.equal(result.tasks.find((t) => t.label === '待选奖励').skipped, true)
-  assert.match(result.tasks.find((t) => t.label === '活动奖励').summary, /未执行/)
+  assert.equal(result.tasks.find((t) => t.label === '奖励').skipped, true)
+  assert.match(result.tasks.find((t) => t.label === '事件中心').summary, /未执行/)
 })
 
 test('credential failure blocks only poro actions and still runs game reward claims', async () => {
@@ -159,8 +159,43 @@ test('credential failure blocks only poro actions and still runs game reward cla
   assert.equal(signin.ok, false)
   assert.match(signin.summary, /未执行：未取得登录态/)
   assert.match(chest.summary, /未执行/)
-  assert.equal(result.tasks.find((t) => t.label === '任务奖励·任务一').ok, true)
+  assert.equal(result.tasks.find((t) => t.label === '任务·任务一').ok, true)
   assert.equal(missionsClaimed, 1)
+})
+
+test('selected game rewards only claim checked items and keep the rest pending', async () => {
+  const claimed = { missions: [], grants: [], events: [] }
+  const center = createClaimCenter({
+    poro: basePoro(),
+    lolClaims: baseClaims({
+      listMissions: async () => ({ available: true, items: [{ id: 'm1', title: '任务一' }, { id: 'm2', title: '任务二' }] }),
+      claimMission: async ({ mission }) => { claimed.missions.push(mission.id); return { ok: true, summary: '已领取' } },
+      listGrants: async () => ({ available: true, items: [{ id: 'g1', title: '奖励一' }, { id: 'g2', title: '奖励二' }] }),
+      claimGrant: async ({ grant }) => { claimed.grants.push(grant.id); return { ok: true, summary: '已选择' } },
+      listEventRewards: async () => ({ available: true, items: [{ id: 'e1', title: '活动一' }] }),
+      claimEventReward: async ({ event }) => { claimed.events.push(event.id); return { ok: true, summary: '已领取' } },
+    }),
+  })
+  const result = await center.run({ port: 1 }, {
+    actions: ['grants', 'missions', 'events'],
+    selection: { missions: ['m2'], grants: ['g2'], events: [] },
+  })
+  assert.deepEqual(claimed, { missions: ['m2'], grants: ['g2'], events: [] })
+  assert.deepEqual(result.tasks.map((t) => `${t.label}|${t.ok}|${!!t.skipped}`), [
+    '奖励·奖励二|true|false',
+    '任务·任务二|true|false',
+    '事件中心|true|true',
+  ])
+  assert.equal(result.ok, true)
+})
+
+test('game claims can be refreshed independently of poro credentials', async () => {
+  const claims = { missions: { available: true, items: [] }, grants: { available: true, items: [] }, events: { available: true, items: [] } }
+  const center = createClaimCenter({
+    poro: basePoro({ getCredential: async () => { throw new Error('不应读取魄罗凭证') } }),
+    lolClaims: baseClaims({ getGameClaims: async () => claims }),
+  })
+  assert.deepEqual(await center.gameClaims({ port: 1 }), claims)
 })
 
 test('qq credential works for overview and batch run like wechat', async () => {

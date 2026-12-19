@@ -4,7 +4,7 @@ const { lcuRequest } = require('./lcu/api')
 const defaultPoro = require('./poro')
 const defaultClaims = require('./lol-claims')
 
-const ACTION_ORDER = ['signin', 'tiers', 'chest', 'missions', 'grants', 'events', 'shop']
+const ACTION_ORDER = ['signin', 'tiers', 'chest', 'grants', 'missions', 'events', 'shop']
 const PORO_ACTIONS = new Set(['signin', 'tiers', 'chest', 'shop'])
 
 function messageOf(error, fallback = '未知错误') {
@@ -71,7 +71,7 @@ function createClaimCenter(options = {}) {
     } else {
       const [signinV, chestV, walletV, tasksV, fragmentsV] = await Promise.all([
         settled(poro.fetchSignin(cred), (value) => ({ ok: true, ...value })),
-        settled(poro.fetchChestFresh(cred), (value) => ({ ok: true, ...value })),
+        settled(poro.fetchChestFresh(cred), (value) => ({ ok: true, ...(poro.withChestLog ? poro.withChestLog(value) : value) })),
         settled(poro.fetchWallet(cred), (value) => ({ ok: true, ...value })),
         settled(poro.fetchTasks(cred), (value) => ({ ok: true, items: value })),
         settled(poro.fetchFragments(cred, { collection }), (value) => ({ ok: true, items: value })),
@@ -260,22 +260,22 @@ function createClaimCenter(options = {}) {
       if (action === 'missions' || action === 'grants' || action === 'events') {
         const config = {
           missions: {
-            label: '任务奖励',
+            label: '任务',
             list: () => claims.listMissions({ conn, request }),
             claim: (item) => claims.claimMission({ conn, mission: item, request }),
-            itemLabel: (item) => `任务奖励·${item.title || item.id}`,
+            itemLabel: (item) => `任务·${item.title || item.id}`,
           },
           grants: {
-            label: '待选奖励',
+            label: '奖励',
             list: () => claims.listGrants({ conn, request }),
             claim: (item) => claims.claimGrant({ conn, grant: item, request }),
-            itemLabel: (item) => `待选奖励·${item.title || item.id}`,
+            itemLabel: (item) => `奖励·${item.title || item.id}`,
           },
           events: {
-            label: '活动奖励',
+            label: '事件中心',
             list: () => claims.listEventRewards({ conn, request }),
             claim: (item) => claims.claimEventReward({ conn, event: item, request, delay }),
-            itemLabel: (item) => `活动奖励·${item.title || item.id}`,
+            itemLabel: (item) => `事件中心·${item.title || item.id}`,
           },
         }[action]
         try {
@@ -290,9 +290,17 @@ function createClaimCenter(options = {}) {
             })
             continue
           }
-          const items = Array.isArray(listed.items) ? listed.items : []
-          if (!items.length) {
+          const listedItems = Array.isArray(listed.items) ? listed.items : []
+          const picked = payload.selection && Array.isArray(payload.selection[action])
+            ? payload.selection[action].map((id) => String(id))
+            : null
+          const items = picked ? listedItems.filter((item) => picked.includes(String(item.id))) : listedItems
+          if (!listedItems.length) {
             pushTask(tasks, { key: action, label: config.label, category: action, ok: true, skipped: true, summary: '没有可领取的项目' })
+            continue
+          }
+          if (!items.length) {
+            pushTask(tasks, { key: action, label: config.label, category: action, ok: true, skipped: true, summary: '没有勾选可领取的项目' })
             continue
           }
           for (const item of items) {
@@ -346,7 +354,11 @@ function createClaimCenter(options = {}) {
     }
   }
 
-  return { overview, run }
+  async function gameClaims(conn) {
+    return claims.getGameClaims({ conn, request })
+  }
+
+  return { overview, run, gameClaims }
 }
 
 module.exports = { createClaimCenter, ACTION_ORDER }

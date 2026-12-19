@@ -56,6 +56,13 @@ function createClaimService(options = {}) {
     return { config: store.saveConfig(input), last: store.getLast() }
   }
 
+  async function gameClaims() {
+    const conn = await connect()
+    if (typeof center.gameClaims === 'function') return center.gameClaims(conn)
+    const data = await center.overview(conn, { force: true })
+    return data.gameClaims
+  }
+
   async function runAuto({ manual = false } = {}) {
     if (running) return { ok: false, busy: true, error: '已有领取任务正在进行，请稍候', tasks: [], succeeded: [], failed: [], counts: { total: 0, succeeded: 0, failed: 0 } }
     const config = store.getConfig()
@@ -128,6 +135,7 @@ function createClaimService(options = {}) {
   return {
     status,
     run,
+    gameClaims,
     autoConfigGet,
     autoConfigSave,
     runAuto,
@@ -139,6 +147,7 @@ function createClaimService(options = {}) {
 function registerClaimIpc(handle, service) {
   handle('claim:overview', (payload) => service.status(payload || {}))
   handle('claim:run', (payload) => service.run(payload || {}))
+  handle('claim:game:list', () => service.gameClaims())
   handle('claim:auto:get', () => service.autoConfigGet())
   handle('claim:auto:save', (payload) => service.autoConfigSave(payload || {}))
   handle('claim:auto:run', (payload) => service.runAuto({ manual: true, ...(payload || {}) }))

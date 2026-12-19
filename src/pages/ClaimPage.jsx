@@ -17,12 +17,47 @@ import {
   splitTasksByCategory,
 } from '../lib/claim.js'
 
-const FREE_ACTIONS = ['signin', 'tiers', 'chest', 'missions', 'grants', 'events']
+const FREE_ACTIONS = ['signin', 'tiers', 'chest']
 const GAME_SECTIONS = [
-  { key: 'missions', label: '任务奖励', empty: '没有待领取的任务奖励', badge: '任务' },
-  { key: 'grants', label: '待选奖励', empty: '没有待选择的奖励', badge: '待选' },
-  { key: 'events', label: '活动奖励', empty: '没有未领的活动奖励', badge: '活动' },
+  { key: 'grants', label: '奖励', hint: '待选奖励', empty: '没有待选择的奖励' },
+  { key: 'missions', label: '任务', hint: '任务奖励', empty: '没有待领取的任务奖励' },
+  { key: 'events', label: '事件中心', hint: '活动奖励', empty: '没有未领的活动奖励' },
 ]
+const GAME_KEYS = ['missions', 'grants', 'events']
+
+function emptyGameSelection() {
+  return { missions: new Set(), grants: new Set(), events: new Set() }
+}
+
+function pruneGameSelection(prev, gameClaims) {
+  const next = emptyGameSelection()
+  for (const key of GAME_KEYS) {
+    const valid = new Set(((gameClaims && gameClaims[key] && gameClaims[key].items) || []).map((item) => String(item.id)))
+    next[key] = new Set([...(prev[key] || [])].filter((id) => valid.has(String(id))))
+  }
+  return next
+}
+
+function ClaimCheck({ checked, indeterminate = false, onChange, disabled = false, label, children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = !!indeterminate
+  }, [indeterminate])
+  return (
+    <label className="claim-check">
+      <input
+        ref={ref}
+        type="checkbox"
+        checked={!!checked}
+        onChange={onChange}
+        disabled={disabled}
+        aria-label={label}
+      />
+      <span aria-hidden="true">{checked && !indeterminate ? <IconCheck size={11} /> : null}</span>
+      {children}
+    </label>
+  )
+}
 
 function TaskMark({ task }) {
   if (!task.ok) return <span className="claim-mark is-fail">×</span>
@@ -105,6 +140,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const [result, setResult] = useState(null)
   const [confirmShop, setConfirmShop] = useState(null)
   const [selectedGoods, setSelectedGoods] = useState(() => new Map())
+  const [gameSelected, setGameSelected] = useState(emptyGameSelection)
+  const [gameRefreshing, setGameRefreshing] = useState('')
   const [savedGoods, setSavedGoods] = useState([])
   const [savedOpen, setSavedOpen] = useState(false)
 
@@ -126,6 +163,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       }
       const next = response.data
       setData(next)
+      setGameSelected((prev) => pruneGameSelection(prev, next.gameClaims || {}))
       if (!savedInitRef.current) {
         savedInitRef.current = true
         setSavedGoods(Array.isArray(next.exchangeConfig) ? next.exchangeConfig.map((item) => ({ ...item, quantity: Math.max(1, Number(item.quantity) || 1) })) : [])
@@ -189,6 +227,52 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
     if (onRefresh) onRefresh()
     load(true)
   }, [onRefresh, load])
+
+  const refreshGame = useCallback(async (section = '') => {
+    if (!client || !client.claimGameList || gameRefreshing || busy) return
+    setGameRefreshing(section || 'all')
+    try {
+      const response = await client.claimGameList()
+      if (!mountedRef.current) return
+      if (!response || !response.ok) {
+        setNotice((response && response.error) || '刷新游戏内奖励失败')
+        return
+      }
+      const nextClaims = response.data || {}
+      setData((prev) => (prev ? { ...prev, gameClaims: nextClaims } : prev))
+      setGameSelected((prev) => pruneGameSelection(prev, nextClaims))
+      if (section) {
+        const meta = GAME_SECTIONS.find((item) => item.key === section)
+        setNotice(`${meta ? meta.label : '游戏内奖励'}已刷新`)
+      }
+    } catch (event) {
+      if (mountedRef.current) setNotice((event && event.message) || '刷新游戏内奖励失败')
+    } finally {
+      if (mountedRef.current) setGameRefreshing('')
+    }
+  }, [client, gameRefreshing, busy])
+
+  const toggleGameItem = useCallback((section, id, checked) => {
+    setGameSelected((prev) => {
+      const next = new Set(prev[section] || [])
+      if (checked) next.add(String(id))
+      else next.delete(String(id))
+      return { ...prev, [section]: next }
+    })
+  }, [])
+
+  const toggleGameAll = useCallback((section, items, checked) => {
+    setGameSelected((prev) => ({
+      ...prev,
+      [section]: checked ? new Set(items.map((item) => String(item.id))) : new Set(),
+    }))
+  }, [])
+
+  const claimGameSection = useCallback((section) => {
+    const ids = [...(gameSelected[section] || [])]
+    if (!ids.length) return
+    run([section], { selection: { [section]: ids } }, section)
+  }, [gameSelected, run])
 
   const signin = data && data.signin && data.signin.ok ? data.signin : null
   const chest = data && data.chest && data.chest.ok ? data.chest : null
@@ -358,15 +442,19 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                     <span className={signin.signedToday ? 'is-done' : 'is-ready'}>{signin.signedToday ? '今日已签到' : '今日还未签到'}</span>
                   </div>
                   <div className="claim-tier-list">
-                    {(signin.tiers || []).map((tier) => (
-                      <span
-                        key={tier.stage}
-                        className={`claim-tier ${tier.claimable ? 'is-ready' : tier.expired ? 'is-expired' : tier.unlocked ? (tier.used > 0 ? 'is-done' : 'is-open') : 'is-locked'}`}
-                        title={`第 ${tier.stage} 天：${tier.rewards}`}
-                      >
-                        {tier.stage}天 · {tier.claimable ? '可领' : tier.expired ? '已过期' : tier.used > 0 ? '已领' : tier.unlocked ? '未领' : '未解锁'}
-                      </span>
-                    ))}
+                    {(signin.tiers || []).map((tier) => {
+                      const state = tier.claimable || (tier.unlocked && tier.remain > 0 && tier.used <= 0)
+                        ? 'ready'
+                        : tier.used > 0 || (tier.unlocked && tier.remain <= 0)
+                          ? 'done'
+                          : !tier.unlocked ? 'locked' : 'open'
+                      const label = state === 'ready' ? '可领' : state === 'done' ? '已领' : state === 'locked' ? '未解锁' : '未领'
+                      return (
+                        <span key={tier.stage} className={`claim-tier is-${state}`} title={`第 ${tier.stage} 天：${tier.rewards}`}>
+                          {tier.stage}天 · {label}
+                        </span>
+                      )
+                    })}
                   </div>
                   <div className="claim-card-foot">
                     <span className="claim-hint">
@@ -432,8 +520,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
           <Panel
             code="GAME"
             title="游戏内奖励"
-            en="MISSIONS · REWARDS · EVENTS"
-            meta="任务奖励、待选奖励、活动未领奖励，逐项独立领取"
+            en="REWARDS · MISSIONS · EVENTS"
+            meta="奖励、任务、事件中心，勾选后逐项领取，可单独刷新"
             className="claim-panel claim-panel-game"
             bodyClassName="claim-panel-body"
           >
@@ -441,32 +529,62 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
               {GAME_SECTIONS.map((section) => {
                 const info = gameClaims[section.key] || { available: false, items: [], reason: '尚未读取' }
                 const items = info.items || []
+                const selectedSet = gameSelected[section.key] || new Set()
+                const selectedCount = items.filter((item) => selectedSet.has(String(item.id))).length
+                const allSelected = items.length > 0 && selectedCount === items.length
+                const partial = selectedCount > 0 && !allSelected
+                const refreshing = gameRefreshing === section.key
                 return (
                   <div key={section.key} className="claim-game-col">
                     <div className="claim-game-head">
                       <div>
-                        <span className="claim-game-badge">{section.badge}</span>
                         <b>{section.label}</b>
                         <em>{info.available ? `${items.length} 项` : '不可用'}</em>
+                        <span className="claim-game-hint">{section.hint}</span>
                       </div>
-                      {info.available && items.length ? (
-                        <button type="button" className="claim-small-btn" onClick={() => run([section.key], {}, section.key)} disabled={!!busy}>
-                          {busy === section.key ? <span className="spin" /> : null} 全部领取
-                        </button>
-                      ) : null}
+                    </div>
+                    <div className="claim-game-tools">
+                      <ClaimCheck
+                        checked={allSelected}
+                        indeterminate={partial}
+                        onChange={(event) => toggleGameAll(section.key, items, event.target.checked)}
+                        disabled={!info.available || !items.length || !!busy || !!gameRefreshing}
+                        label={`全选${section.label}`}
+                      >
+                        <span className="claim-game-selectall-text">{allSelected ? '取消全选' : '全选'}</span>
+                      </ClaimCheck>
+                      <div className="spacer" />
+                      <button type="button" className="claim-small-btn" onClick={() => refreshGame(section.key)} disabled={!!gameRefreshing || !!busy}>
+                        {refreshing ? <span className="spin" /> : null} 刷新
+                      </button>
+                      <button type="button" className="claim-primary claim-small-primary" onClick={() => claimGameSection(section.key)} disabled={!selectedCount || !!busy || !!gameRefreshing}>
+                        {busy === section.key ? <span className="spin" /> : null} 领取{selectedCount ? ` (${selectedCount})` : ''}
+                      </button>
                     </div>
                     {!info.available ? (
                       <div className="claim-unavailable">{info.reason || '当前客户端没有这个领取入口'}</div>
                     ) : items.length ? (
                       <div className="claim-game-list">
-                        {items.map((item) => (
-                          <div key={item.id} className="claim-game-item">
-                            <b title={item.title}>{item.title}</b>
-                            <span>
-                              {(item.rewards || []).map((reward) => reward.title || reward.name).filter(Boolean).join('、') || (item.unclaimedCount ? `${item.unclaimedCount} 项未领` : '可领取')}
-                            </span>
-                          </div>
-                        ))}
+                        {items.map((item) => {
+                          const id = String(item.id)
+                          const checked = selectedSet.has(id)
+                          return (
+                            <div key={id} className={`claim-game-item ${checked ? 'is-selected' : ''}`}>
+                              <ClaimCheck
+                                checked={checked}
+                                onChange={(event) => toggleGameItem(section.key, id, event.target.checked)}
+                                disabled={!!busy || !!gameRefreshing}
+                                label={`选择 ${item.title}`}
+                              />
+                              <div className="claim-game-item-body">
+                                <b title={item.title}>{item.title}</b>
+                                <span>
+                                  {(item.rewards || []).map((reward) => reward.title || reward.name).filter(Boolean).join('、') || (item.unclaimedCount ? `${item.unclaimedCount} 项未领` : '可领取')}
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
                       </div>
                     ) : (
                       <div className="claim-unavailable">{section.empty}</div>

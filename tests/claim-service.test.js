@@ -58,6 +58,19 @@ test('claim service exposes overview, manual batch and persisted auto settings',
   }
 })
 
+test('claim service refreshes game claims through center.gameClaims', async () => {
+  const dir = tempDir()
+  try {
+    const game = { missions: { available: true, items: [] }, grants: { available: true, items: [] }, events: { available: true, items: [] } }
+    const center = fakeCenter({ gameClaims: async (conn) => game })
+    const service = createClaimService({ dataDir: dir, discover: async () => ({ port: 1234 }), center })
+    assert.deepEqual(await service.gameClaims(), game)
+    service.stop()
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('startup auto run waits for the client, runs once and reports the result', async () => {
   const dir = tempDir()
   try {
@@ -125,20 +138,23 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
   registerClaimIpc((channel, fn) => handlers.set(channel, fn), {
     status: async (p) => calls.push(['status', p]),
     run: async (p) => calls.push(['run', p]),
+    gameClaims: async () => calls.push(['gameList']),
     autoConfigGet: async () => calls.push(['autoGet']),
     autoConfigSave: async (p) => calls.push(['autoSave', p]),
     runAuto: async (p) => calls.push(['autoRun', p]),
   })
   await handlers.get('claim:overview')({ force: true })
   await handlers.get('claim:run')({ actions: ['signin'] })
+  await handlers.get('claim:game:list')()
   await handlers.get('claim:auto:get')()
   await handlers.get('claim:auto:save')({ enabled: true })
   await handlers.get('claim:auto:run')({})
-  assert.deepEqual(calls.map(([name]) => name), ['status', 'run', 'autoGet', 'autoSave', 'autoRun'])
+  assert.deepEqual(calls.map(([name]) => name), ['status', 'run', 'gameList', 'autoGet', 'autoSave', 'autoRun'])
 
   const preload = fs.readFileSync(path.join(ROOT, 'electron/preload.js'), 'utf8')
   assert.match(preload, /claimOverview:/)
   assert.match(preload, /claimRun:/)
+  assert.match(preload, /claimGameList: \(\) => ipcRenderer\.invoke\('claim:game:list'\)/)
   assert.match(preload, /claimAutoGet:/)
   assert.match(preload, /claimAutoSave:/)
   assert.match(preload, /claimAutoRun:/)

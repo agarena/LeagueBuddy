@@ -77,6 +77,7 @@ contextBridge.exposeInMainWorld('lol', {
   },
   claimOverview: (options) => ipcRenderer.invoke('claim:overview', options),
   claimRun: (payload) => ipcRenderer.invoke('claim:run', payload),
+  claimGameList: () => ipcRenderer.invoke('claim:game:list'),
   claimAutoGet: () => ipcRenderer.invoke('claim:auto:get'),
   claimAutoSave: (config) => ipcRenderer.invoke('claim:auto:save', config),
   claimAutoRun: (payload) => ipcRenderer.invoke('claim:auto:run', payload),

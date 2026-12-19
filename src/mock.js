@@ -383,10 +383,18 @@ async function mockClaimRun(payload = {}) {
         push({ key: 'chest', label: '商城每日宝箱', category: 'chest', ok: true, summary: dry ? '[dry] 将领取每日宝箱' : '免费宝箱领取成功（剩余 1→0，已核对）' })
       }
     } else if (action === 'missions' || action === 'grants' || action === 'events') {
-      const labelMap = { missions: '任务奖励', grants: '待选奖励', events: '活动奖励' }
+      const labelMap = { missions: '任务', grants: '奖励', events: '事件中心' }
       const section = s.gameClaims[action]
-      if (!section.items.length) push({ key: action, label: labelMap[action], category: action, ok: true, skipped: true, summary: '没有可领取的项目' })
-      for (const item of [...section.items]) {
+      const picked = payload.selection && Array.isArray(payload.selection[action])
+        ? payload.selection[action].map((id) => String(id))
+        : null
+      const targets = picked
+        ? section.items.filter((item) => picked.includes(String(item.id)))
+        : [...section.items]
+      if (!targets.length) {
+        push({ key: action, label: labelMap[action], category: action, ok: true, skipped: true, summary: picked ? '没有勾选可领取的项目' : '没有可领取的项目' })
+      }
+      for (const item of targets) {
         if (!dry) section.items = section.items.filter((x) => x.id !== item.id)
         push({ key: `${action}-${item.id}`, label: `${labelMap[action]}·${item.title}`, category: action, ok: true, summary: dry ? '[dry] 将领取' : '已领取并核对' })
       }
@@ -834,6 +842,7 @@ export const mockApi = {
 
   claimOverview: async () => ({ ok: true, data: mockClaimOverview() }),
   claimRun: async (payload = {}) => ({ ok: true, data: await mockClaimRun(payload) }),
+  claimGameList: async () => ({ ok: true, data: mockClaimClone(mockClaimState.gameClaims) }),
   claimAutoGet: async () => ({ ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }),
   claimAutoSave: async (config = {}) => {
     const prev = mockClaimAuto.actions || {}
