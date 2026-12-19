@@ -124,6 +124,12 @@ test('claim page renders the reward center shell and uses real fragment images',
 
   const source = read('src/pages/ClaimPage.jsx')
   assert.match(source, /<img src=\{fragment\.image\}/)
+  assert.match(source, /sortedFragments\.map/)
+  assert.match(source, /sortFragments/)
+  assert.match(source, /<GoodsThumb src=\{item\.image\}/)
+  assert.match(source, /const icons = gameItemIcons\(item\)/)
+  assert.match(source, /<GameIcon key=/)
+  assert.match(source, /onError=\{\(\) => setFailed\(true\)\}/)
   assert.equal(/fragment\.name\s*\.slice\(/.test(source), false)
   assert.match(source, /const FREE_ACTIONS = \['signin', 'tiers', 'chest'\]/)
   assert.match(source, /claimGameList/)
@@ -187,8 +193,35 @@ test('claim styles keep responsive layouts that avoid horizontal overflow', () =
   assert.match(css, /\.claim-scroll\s*\{[^}]*overflow-y:\s*auto/s)
   assert.match(css, /@media \(max-width: 820px\)/)
   assert.match(css, /@media \(max-width: 620px\)/)
-  assert.match(css, /\.claim-goods-row\s*\{[^}]*flex-wrap:\s*wrap/s)
+  assert.match(css, /\.claim-goods-list\s*\{[^}]*display:\s*grid/s)
+  assert.match(css, /\.claim-goods-row\s*\{[^}]*min-width:\s*0/s)
   assert.match(css, /\.claim-fragment-img\s*\{[^}]*object-fit:\s*cover/s)
+  assert.match(css, /\.claim-goods-thumb\s*\{[^}]*overflow:\s*hidden/s)
+  assert.match(css, /\.claim-game-icon\s*\{[^}]*object-fit:\s*cover/s)
   const index = read('src/styles/deck/index.css')
   assert.match(index, /@import '\.\/claim\.css';/)
+})
+
+test('fragment order puts unowned high counts first and icon helpers resolve game assets', () => {
+  const items = [
+    { code: '1', count: 300, targetOwned: true, targetOwnedKnown: true, need: 300 },
+    { code: '2', count: 6, targetOwned: false, targetOwnedKnown: true, need: 300 },
+    { code: '3', count: 150, targetOwned: false, targetOwnedKnown: true, need: 300 },
+    { code: '4', count: 40, targetOwned: null, targetOwnedKnown: false, need: 100 },
+    { code: '5', count: 100, targetOwned: true, targetOwnedKnown: true, need: 100 },
+  ]
+  assert.deepEqual(lib.sortFragments(items).map((item) => item.code), ['3', '4', '2', '1', '5'])
+
+  assert.equal(lib.resolveGameIconSrc('/lol-game-data/assets/v1/x.png'), 'lcu://lol-game-data/assets/v1/x.png')
+  assert.equal(lib.resolveGameIconSrc('https://cdn.example/a.png'), 'https://cdn.example/a.png')
+  assert.equal(lib.resolveGameIconSrc(''), '')
+  const icons = lib.gameItemIcons({
+    icon: '/lol-game-data/assets/v1/item.png',
+    rewards: [
+      { title: 'a', icon: '/lol-game-data/assets/v1/item.png' },
+      { title: 'b', icon: './poro-fragments/x.png' },
+      { title: 'c' },
+    ],
+  })
+  assert.deepEqual(icons, ['lcu://lol-game-data/assets/v1/item.png', './poro-fragments/x.png'])
 })

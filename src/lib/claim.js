@@ -13,6 +13,42 @@ export function fragmentProgress(count, need) {
   return { current, target, percent: Math.min(100, Math.round((current / target) * 100)), ready: current >= target }
 }
 
+export function sortFragments(items = []) {
+  return [...items].sort((a, b) => {
+    const aOwned = a && a.targetOwnedKnown && a.targetOwned ? 1 : 0
+    const bOwned = b && b.targetOwnedKnown && b.targetOwned ? 1 : 0
+    if (aOwned !== bOwned) return aOwned - bOwned
+    const countDiff = (Number(b && b.count) || 0) - (Number(a && a.count) || 0)
+    if (countDiff) return countDiff
+    const needDiff = (Number(a && a.need) || 0) - (Number(b && b.need) || 0)
+    if (needDiff) return needDiff
+    return String((a && a.code) || '').localeCompare(String((b && b.code) || ''))
+  })
+}
+
+export function resolveGameIconSrc(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  if (/^(https?:|data:|blob:|lcu:|\.{1,2}\/)/i.test(raw)) return raw
+  return 'lcu://' + encodeURI(raw.replace(/^\/+/, ''))
+}
+
+export function gameItemIcons(item) {
+  const out = []
+  const seen = new Set()
+  const push = (value) => {
+    const src = resolveGameIconSrc(value)
+    if (!src || seen.has(src)) return
+    seen.add(src)
+    out.push(src)
+  }
+  if (item && item.icon) push(item.icon)
+  for (const reward of (item && item.rewards) || []) {
+    if (reward && typeof reward === 'object') push(reward.icon)
+  }
+  return out
+}
+
 export function goodsQuantityLimit(item) {
   if (!item || !item.exchangeable) return 0
   return Math.max(0, Number(item.limitLeft) || 0)

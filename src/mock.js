@@ -293,8 +293,8 @@ let mockClaimState = {
     { code: '302', type: 'skin', need: 100, name: '特工狂花厄运小姐碎片', targetName: '特工狂花 厄运小姐', championId: 21, skinId: 21003, image: './poro-fragments/a20170527xiaojie.png', count: 100, targetOwned: false, targetOwnedKnown: true },
   ],
   shopItems: [
-    { goodsId: 427, name: '皮肤碎片-圣诞开心鬼 提莫', desc: '收集 300 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '295', fragmentType: 'skin', fragmentName: '圣诞开心鬼提莫碎片', targetName: '圣诞开心鬼 提莫', targetOwned: false, targetOwnedKnown: true },
-    { goodsId: 431, name: '英雄碎片-天启者卡尔玛', desc: '收集 100 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '306', fragmentType: 'champion', fragmentName: '天启者卡尔玛碎片', targetName: '天启者 卡尔玛', targetOwned: false, targetOwnedKnown: true },
+    { goodsId: 427, name: '皮肤碎片-圣诞开心鬼 提莫', desc: '收集 300 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '295', fragmentType: 'skin', fragmentName: '圣诞开心鬼提莫碎片', image: './poro-fragments/a20170527timo1.png', targetName: '圣诞开心鬼 提莫', targetOwned: false, targetOwnedKnown: true },
+    { goodsId: 431, name: '英雄碎片-天启者卡尔玛', desc: '收集 100 个碎片可兑换', price: 10, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: '306', fragmentType: 'champion', fragmentName: '天启者卡尔玛碎片', image: './poro-fragments/a20170527tian.png', targetName: '天启者 卡尔玛', targetOwned: false, targetOwnedKnown: true },
     { goodsId: 402, name: '蓝色精粹x100', desc: '', price: 100, currency: 'silver', limitLeft: 3, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
     { goodsId: 404, name: '海克斯科技钥匙x1', desc: '', price: 360, currency: 'silver', limitLeft: 2, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
     { goodsId: 405, name: '改名卡', desc: '每月限购', price: 115, currency: 'gold', limitLeft: 1, withinTime: true, plug: '9805', app: '1003', exchangeable: true, reason: '可兑换', fragmentCode: null, fragmentType: null, fragmentName: '', targetName: '', targetOwned: null, targetOwnedKnown: false },
@@ -305,20 +305,20 @@ let mockClaimState = {
     missions: {
       available: true,
       items: [
-        { id: 'm1', title: '每日首胜', rewards: [{ rewardGroup: 'mg1', title: '蓝色精粹×100', icon: '' }], maxSelect: 1, rewardGroups: ['mg1'] },
-        { id: 'm2', title: '进行 3 场对局', rewards: [{ rewardGroup: 'mg2', title: '活动经验×200', icon: '' }], maxSelect: 1, rewardGroups: ['mg2'] },
+        { id: 'm1', title: '每日首胜', rewards: [{ rewardGroup: 'mg1', title: '蓝色精粹×100', icon: './poro-fragments/a20170527tian.png' }], maxSelect: 1, rewardGroups: ['mg1'] },
+        { id: 'm2', title: '进行 3 场对局', rewards: [{ rewardGroup: 'mg2', title: '活动经验×200', icon: './poro-fragments/a20170527tailong.png' }], maxSelect: 1, rewardGroups: ['mg2'] },
       ],
     },
     grants: {
       available: true,
       items: [
-        { id: 'r1', title: '欢迎奖励待选择', rewardGroupId: 'rg1', rewards: [{ id: 'a', title: '随机图标', icon: '' }, { id: 'b', title: '蓝色精粹×200', icon: '' }], maxSelect: 1, selections: ['a'] },
+        { id: 'r1', title: '欢迎奖励待选择', rewardGroupId: 'rg1', rewards: [{ id: 'a', title: '随机图标', icon: './poro-fragments/a20170527gailun.png' }, { id: 'b', title: '蓝色精粹×200', icon: './poro-fragments/a20170527kuqi.png' }], maxSelect: 1, selections: ['a'] },
       ],
     },
     events: {
       available: true,
       items: [
-        { id: 'e1', title: '魔女之约', unclaimedCount: 3, rewards: [{ name: '随机图标', icon: '' }, { name: '蓝色精粹×100', icon: '' }] },
+        { id: 'e1', title: '魔女之约', unclaimedCount: 3, rewards: [{ name: '随机图标', icon: './poro-fragments/a20170527yulike.png' }, { name: '蓝色精粹×100', icon: './poro-fragments/a20170527xiaojie.png' }] },
       ],
     },
   },

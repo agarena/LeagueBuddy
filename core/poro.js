@@ -624,6 +624,7 @@ async function fetchShop(cred, wallet, ownership = null) {
       fragmentCode: fragment ? fragment.code : null,
       fragmentType: fragment ? fragment.type : null,
       fragmentName: fragment ? fragment.name : '',
+      image: fragment ? fragment.image : '',
       targetName: fragment ? fragment.targetName : '',
       ...ownedInfo,
     })

@@ -13,7 +13,9 @@ import {
   currencyLabel,
   formatNumber,
   fragmentProgress,
+  gameItemIcons,
   goodsQuantityLimit,
+  sortFragments,
   splitTasksByCategory,
 } from '../lib/claim.js'
 
@@ -63,6 +65,39 @@ function TaskMark({ task }) {
   if (!task.ok) return <span className="claim-mark is-fail">×</span>
   if (task.skipped) return <span className="claim-mark is-skip">－</span>
   return <span className="claim-mark is-ok">✓</span>
+}
+
+function GameIcon({ src }) {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) return null
+  return (
+    <img
+      className="claim-game-icon"
+      src={src}
+      alt=""
+      loading="lazy"
+      draggable={false}
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
+function GoodsThumb({ src, type }) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => { setFailed(false) }, [src])
+  if (src && !failed) {
+    return (
+      <span className="claim-goods-thumb" aria-hidden="true">
+        <img src={src} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} />
+      </span>
+    )
+  }
+  const kind = type === 'skin' ? 'is-skin' : type === 'champion' ? 'is-champion' : 'is-other'
+  return (
+    <span className={`claim-goods-thumb is-glyph ${kind}`} aria-hidden="true">
+      <i />
+    </span>
+  )
 }
 
 function ResultDialog({ result, onClose }) {
@@ -284,6 +319,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const claimableCount = countClaimable(data)
 
   const cost = useMemo(() => buildShopCost(shopItems, selectedGoods), [shopItems, selectedGoods])
+  const sortedFragments = useMemo(() => sortFragments(fragments), [fragments])
   const buyable = shopItems.filter((item) => item.exchangeable && goodsQuantityLimit(item) > 0)
   const allBuyableSelected = buyable.length > 0 && buyable.every((item) => selectedGoods.has(Number(item.goodsId)))
 
@@ -565,6 +601,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                         {items.map((item) => {
                           const id = String(item.id)
                           const checked = selectedSet.has(id)
+                          const icons = gameItemIcons(item)
                           return (
                             <div key={id} className={`claim-game-item ${checked ? 'is-selected' : ''}`}>
                               <ClaimCheck
@@ -573,6 +610,12 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                                 disabled={!!busy || !!gameRefreshing}
                                 label={`选择 ${item.title}`}
                               />
+                              {icons.length ? (
+                                <div className="claim-game-icons" aria-hidden="true">
+                                  {icons.slice(0, 3).map((src, index) => <GameIcon key={`${src}-${index}`} src={src} />)}
+                                  {icons.length > 3 ? <span className="claim-game-more">+{icons.length - 3}</span> : null}
+                                </div>
+                              ) : null}
                               <div className="claim-game-item-body">
                                 <b title={item.title}>{item.title}</b>
                                 <span>
@@ -674,22 +717,25 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                               />
                               <span aria-hidden="true">{selected ? <IconCheck size={11} /> : null}</span>
                             </label>
+                            <GoodsThumb src={item.image} type={item.fragmentType} />
                             <div className="claim-goods-main">
                               <b title={item.name}>{item.name}</b>
                               <span>
                                 {item.targetName ? `对应：${item.targetName}` : (item.desc || (item.fragmentType ? '可兑换碎片' : '商城道具'))}
                               </span>
+                              <div className="claim-goods-meta">
+                                <span className="claim-goods-price">
+                                  <b>{formatNumber(item.price)}</b>
+                                  <small>{currencyLabel(item.currency)}</small>
+                                </span>
+                                <span className="claim-goods-limit">剩 {item.limitLeft}</span>
+                                {item.targetName ? (
+                                  <span className={`claim-owned ${item.targetOwnedKnown ? (item.targetOwned ? 'is-owned' : 'is-unowned') : 'is-unknown'}`}>
+                                    {item.targetOwnedKnown ? (item.targetOwned ? '已拥有' : '未拥有') : '归属未知'}
+                                  </span>
+                                ) : null}
+                              </div>
                             </div>
-                            {item.targetName ? (
-                              <span className={`claim-owned ${item.targetOwnedKnown ? (item.targetOwned ? 'is-owned' : 'is-unowned') : 'is-unknown'}`}>
-                                {item.targetOwnedKnown ? (item.targetOwned ? '已拥有' : '未拥有') : '归属未知'}
-                              </span>
-                            ) : null}
-                            <div className="claim-goods-price">
-                              <b>{formatNumber(item.price)}</b>
-                              <small>{currencyLabel(item.currency)}</small>
-                            </div>
-                            <div className="claim-goods-limit">剩 {item.limitLeft}</div>
                             <div className="claim-goods-state">
                               {item.exchangeable ? (
                                 selected ? (
@@ -702,7 +748,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                                   <span className="claim-goods-ok">可兑换</span>
                                 )
                               ) : (
-                                <span className="claim-goods-off">{item.reason}</span>
+                                <span className="claim-goods-off" title={item.reason}>{item.reason}</span>
                               )}
                             </div>
                           </div>
@@ -720,12 +766,12 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
               <aside className="claim-fragments">
                 <div className="claim-fragments-title">
                   <b>碎片背包</b>
-                  <span>数量 / 需要 · 对应英雄或皮肤是否已拥有</span>
+                  <span>未拥有在前 · 数量从多到少 · 对应英雄或皮肤是否已拥有</span>
                 </div>
                 {data.fragments && data.fragments.ok ? (
                   fragments.length ? (
                     <div className="claim-fragment-grid">
-                      {fragments.map((fragment) => {
+                      {sortedFragments.map((fragment) => {
                         const progress = fragmentProgress(fragment.count, fragment.need)
                         return (
                           <div key={fragment.code} className={`claim-fragment ${progress.ready ? 'is-ready' : ''}`}>
