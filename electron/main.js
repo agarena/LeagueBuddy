@@ -25,6 +25,7 @@ let win = null
 let chatService = null
 let voiceService = null
 let blueEssenceService = null
+let lootService = null
 let nativeInputService = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
@@ -127,6 +128,7 @@ function registerIpc() {
   const { createNativeInputService } = require('./native-input-service')
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')
   const { createBlueEssenceService, registerBlueEssenceIpc } = require('./blueessence-service')
+  const { createLootService, registerLootIpc } = require('./loot-service')
   nativeInputService = createNativeInputService()
   chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
   voiceService = createVoiceService({
@@ -142,6 +144,12 @@ function registerIpc() {
     },
   })
   registerBlueEssenceIpc(handle, blueEssenceService)
+  lootService = createLootService({
+    onProgress: (progress) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('loot:progress', progress)
+    },
+  })
+  registerLootIpc(handle, lootService)
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
   })

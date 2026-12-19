@@ -75,6 +75,14 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('be:purchase:progress', handler)
     return () => ipcRenderer.removeListener('be:purchase:progress', handler)
   },
+  lootList: (options) => ipcRenderer.invoke('loot:list', options),
+  lootPreview: (payload) => ipcRenderer.invoke('loot:preview', payload),
+  lootStart: (payload) => ipcRenderer.invoke('loot:start', payload),
+  onLootProgress: (listener) => {
+    const handler = (_event, progress) => listener(progress)
+    ipcRenderer.on('loot:progress', handler)
+    return () => ipcRenderer.removeListener('loot:progress', handler)
+  },
   onVoiceStatus: (listener) => {
     const handler = (_event, status) => listener(status)
     ipcRenderer.on('voice:status', handler)
