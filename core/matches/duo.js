@@ -1,14 +1,15 @@
 'use strict'
 
-// 内鬼分析口径引擎。
+// 内鬼分析口径引擎（统一以客户端好友列表为准）。
 // 口径（与用户确认）：
-//   组队 = 我与朋友 X 同队的场次；
+//   好友 = 客户端好友列表（options.friendPuuids）中的玩家；非好友的同队路人不参与组队/单排/内鬼统计；
+//   组队 = 我与好友 X 同队的场次；
 //   我的单排（相对 X）= 我在场、X 完全不在场的场次（我与 C 组队也算我的单排）；
 //   X 的单排 = X 在场、我完全不在场的场次（X 与 C 组队也算 X 的单排）；
 //   同场但敌对相遇的局不计入两者。
 // 范围：窗口 = [我最近 N 场(count)中最早一场, 库内最新对局]；下界随我的对局走，上界延伸到
 // 数据最新处（朋友在我最后一场之后自己打的局也算最新证据），朋友统计均落在同一窗口内。
-// 朋友榜：与我组队 ≥ minDuosToList 场的玩家才进榜（路人队友不进榜）；self.alone = 榜内成员都不在场的局。
+// 朋友榜：好友中与我组队 ≥ minDuosToList 场的才进榜（非好友不进榜）；self.alone = 好友都不在场的局。
 
 const { RANKED_QUEUES } = require('./normalize')
 
@@ -61,9 +62,24 @@ function pct(wins, games) {
   return games ? wins / games : null
 }
 
+function toFriendSet(input) {
+  if (!input) return new Set()
+  if (input instanceof Set) return new Set([...input].map(String).filter(Boolean))
+  if (Array.isArray(input)) {
+    return new Set(
+      input
+        .map((item) => (typeof item === 'string' ? item : item && item.puuid))
+        .filter(Boolean)
+        .map(String)
+    )
+  }
+  return new Set()
+}
+
 function computeDuoStats(store, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
   if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  const friendSet = toFriendSet(options.friendPuuids || options.friends)
   const mode = options.mode == null || options.mode === '' ? 'all' : String(options.mode).toLowerCase()
   const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 50
   const since = options.since != null ? Number(options.since) : null
@@ -140,12 +156,13 @@ function computeDuoStats(store, options = {}) {
   }
   const selfOverall = selfStat(null)
 
-  // 4. 逐朋友组队统计（所有同队过的玩家都算候选；friend 不在场的局即"我相对 X 的单排"）
+  // 4. 逐好友组队统计（只有客户端好友列表内、且同队过的好友才是候选；非好友路人不参与）
   const friendPuuids = new Set()
   for (const { game, self } of base) {
     const myTeam = effectiveTeam(game, self)
     for (const p of rowsOf(game)) {
       if (p.puuid === selfPuuid) continue
+      if (!friendSet.has(String(p.puuid))) continue
       if (effectiveTeam(game, p) === myTeam) friendPuuids.add(p.puuid)
     }
   }
@@ -179,7 +196,7 @@ function computeDuoStats(store, options = {}) {
     [...duoOf.entries()].filter(([, st]) => st.duoGames >= minDuosToList).map(([puuid]) => puuid)
   )
   const selfAlone = selfStat((game) => {
-    return !rowsOf(game).some((p) => p.puuid !== selfPuuid && listedPuuids.has(p.puuid))
+    return !rowsOf(game).some((p) => p.puuid !== selfPuuid && friendSet.has(String(p.puuid)))
   })
 
   // 5. 榜内朋友的单排统计与判定

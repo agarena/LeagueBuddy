@@ -113,6 +113,32 @@ test('getFriends 连接失败时回退上次缓存，无缓存返回空列表', 
   assert.equal(fail.error, 'boom')
 })
 
+test('getFriendSnapshot 优先内存再磁盘缓存，账号不一致或没缓存返回空集合', async () => {
+  friendsMod.clearFriendsCache()
+  const dir = tmpDir()
+  await friendsMod.getFriends({ force: true, dataDir: dir }, {
+    getConnection: async () => ({ port: 1234, summoner: { puuid: 'self-puuid' } }),
+    request: async () => ({ status: 200, json: [{ puuid: 'friend-1', gameName: '午夜狐狸', gameTag: '5211' }, { puuid: 'friend-2', gameName: '路人甲' }] })
+  })
+  const mem = friendsMod.getFriendSnapshot({ dataDir: dir, selfPuuid: 'self-puuid' })
+  assert.equal(mem.source, 'lcu')
+  assert.equal(mem.stale, false)
+  assert.equal(mem.friendPuuids.size, 2)
+  assert.equal(mem.friendPuuids.has('friend-1'), true)
+  assert.equal(mem.friends.find((f) => f.puuid === 'friend-1').name, '午夜狐狸#5211')
+
+  friendsMod.clearFriendsCache()
+  const disk = friendsMod.getFriendSnapshot({ dataDir: dir, selfPuuid: 'self-puuid' })
+  assert.equal(disk.source, 'cache')
+  assert.equal(disk.stale, true)
+  assert.equal(disk.friendPuuids.has('friend-2'), true)
+
+  const other = friendsMod.getFriendSnapshot({ dataDir: dir, selfPuuid: 'another-account' })
+  assert.equal(other.source, 'none')
+  assert.equal(other.friendPuuids.size, 0)
+  assert.equal(friendsMod.toFriendPuuids(['a', { puuid: 'b' }, { puuid: 'b' }, null]).size, 2)
+})
+
 test('好友 IPC / preload / 核心导出 / 演示接口接线完整', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
   const ipc = read('electron/match-stats-ipc.js')

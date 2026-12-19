@@ -1,8 +1,8 @@
 'use strict'
 
-// 常驻队友口径（不依赖真实好友关系）：
-//   - 入列：当前模式窗口内与我同队 ≥5 场（全部展示，不截断）
-//   - 队友单排：该队友当前模式最近 1000 场有效对局中，我不在场的对局
+// 常驻队友口径（统一以客户端好友列表为准）：
+//   - 入列：客户端好友列表中，当前模式窗口内与我同队 ≥5 场的好友（全部展示，不截断；非好友不参与）
+//   - 好友单排：该好友当前模式最近 1000 场有效对局中，我不在场的对局
 //   - 标签：精确分数比较，差值严格 >1 个百分点才标「内鬼」/「混子」，其余不标
 
 const { primaryModeOf } = require('./duo')
@@ -30,11 +30,47 @@ function validSelfGame(store, game, selfPuuid, mode) {
   return { self, rows }
 }
 
+function toFriendSet(input) {
+  if (!input) return new Set()
+  if (input instanceof Set) return new Set([...input].map(String).filter(Boolean))
+  if (Array.isArray(input)) {
+    return new Set(
+      input
+        .map((item) => (typeof item === 'string' ? item : item && item.puuid))
+        .filter(Boolean)
+        .map(String)
+    )
+  }
+  return new Set()
+}
+
+function friendDirectoryOf(list) {
+  const map = new Map()
+  for (const friend of Array.isArray(list) ? list : []) {
+    if (friend && friend.puuid) map.set(String(friend.puuid), friend)
+  }
+  return map
+}
+
+function fmtFriend(friend) {
+  if (!friend) return ''
+  if (friend.name) return friend.name
+  const gameName = friend.gameName || ''
+  const tagLine = friend.tagLine || ''
+  if (gameName && tagLine) return `${gameName}#${tagLine}`
+  return gameName || ''
+}
+
 function listQualifiedTeammates(store, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
   const mode = options.mode ? String(options.mode).toLowerCase() : null
   const minDuoGames = Number.isInteger(options.minDuoGames) && options.minDuoGames > 0 ? options.minDuoGames : MIN_DUO_GAMES
   if (!selfPuuid) throw Object.assign(new Error('缺少 selfPuuid'), { code: 'NO_SELF' })
+  // 统一好友口径：只统计客户端好友列表中的人；未提供/好友列表不可用时为空集合
+  const friendSet = options.friendPuuids instanceof Set
+    ? new Set([...options.friendPuuids].map(String).filter(Boolean))
+    : toFriendSet(options.friendPuuids || options.friends)
+  const directory = friendDirectoryOf(options.friends)
   const byPuuid = new Map()
   const games = Object.values(store.games || {}).sort((a, b) => b.creation - a.creation || Number(b.gameId) - Number(a.gameId))
   for (const game of games) {
@@ -43,17 +79,22 @@ function listQualifiedTeammates(store, options = {}) {
     const myTeam = effectiveTeam(game, ctx.self)
     for (const p of ctx.rows) {
       if (p.puuid === selfPuuid) continue
+      if (!friendSet.has(String(p.puuid))) continue
       if (effectiveTeam(game, p) !== myTeam) continue
+      const info = directory.get(String(p.puuid)) || null
+      const baseName = (info && (fmtFriend(info) || fmtName(info))) || fmtName(p)
       const row = byPuuid.get(p.puuid) || {
         puuid: p.puuid,
-        name: fmtName(p),
-        gameName: p.gameName || '',
-        tagLine: p.tagLine || '',
+        name: baseName,
+        gameName: (info && info.gameName) || p.gameName || '',
+        tagLine: (info && info.tagLine) || p.tagLine || '',
         duoGames: 0,
         duoWins: 0,
         lastPlayedAt: 0
       }
-      if (!row.gameName && p.gameName) row.name = fmtName(p)
+      if (!row.gameName && (info?.gameName || p.gameName)) row.gameName = info?.gameName || p.gameName
+      if (info && fmtFriend(info)) row.name = fmtFriend(info)
+      else if (!row.gameName && p.gameName) row.name = fmtName(p)
       row.duoGames += 1
       if (ctx.self.win === true) row.duoWins += 1
       if (Number(game.creation) > row.lastPlayedAt) row.lastPlayedAt = Number(game.creation)
@@ -73,7 +114,9 @@ function listQualifiedTeammates(store, options = {}) {
   return {
     qualified,
     excludedCount: all.length - qualified.length,
-    minDuoGames
+    minDuoGames,
+    friendCount: friendSet.size,
+    friendsPlayedCount: all.length
   }
 }
 
@@ -127,7 +170,13 @@ function getSoloEntryForMode(soloStore, mode, puuid) {
 function computeTeammateRows(store, soloStore, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
   const mode = String(options.mode || store.mode || '').toLowerCase()
-  const list = listQualifiedTeammates(store, { selfPuuid, mode, minDuoGames: options.minDuoGames })
+  const list = listQualifiedTeammates(store, {
+    selfPuuid,
+    mode,
+    minDuoGames: options.minDuoGames,
+    friendPuuids: options.friendPuuids,
+    friends: options.friends
+  })
   const now = Number.isFinite(options.now) ? options.now : Date.now()
   const ttlMs = Number.isFinite(options.ttlMs) ? options.ttlMs : soloStoreMod.SOLO_TTL_MS
   const teammates = list.qualified.map((row) => {
@@ -180,6 +229,8 @@ function computeTeammateRows(store, soloStore, options = {}) {
     threshold: LABEL_THRESHOLD,
     qualifiedCount: teammates.length,
     excludedCount: list.excludedCount,
+    friendCount: list.friendCount,
+    friendsPlayedCount: list.friendsPlayedCount,
     teammates
   }
 }

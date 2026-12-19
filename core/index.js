@@ -290,9 +290,24 @@ async function matchesLocalStats(options = {}) {
   return matchAnalysis.computeStatsFromStore(store, options)
 }
 
+async function loadFriendSnapshot({ dataDir, selfPuuid = null, force = false } = {}) {
+  const dir = dataDir || modeStore.getDataDir()
+  try {
+    await matchFriends.getFriends({ dataDir: dir, selfPuuid: selfPuuid || null, force })
+  } catch {
+    /* 好友列表不可用时回退缓存/空集合 */
+  }
+  return matchFriends.getFriendSnapshot({ dataDir: dir, selfPuuid: selfPuuid || null })
+}
+
 async function matchesDuo(options = {}) {
   const { store } = resolveMatchStore(options)
-  return matchDuo.computeDuoStats(store, options)
+  let input = options
+  if (!options.friendPuuids) {
+    const snapshot = await loadFriendSnapshot({ dataDir: options.dataDir, selfPuuid: options.selfPuuid || store.puuid, force: false })
+    input = { ...options, friendPuuids: [...snapshot.friendPuuids], friends: snapshot.friends }
+  }
+  return matchDuo.computeDuoStats(store, input)
 }
 
 async function matchesGames(options = {}) {
@@ -307,18 +322,22 @@ async function matchesGameDetail(options = {}) {
 }
 
 async function matchesTeammates(options = {}) {
+  await loadFriendSnapshot({ dataDir: options.dataDir, selfPuuid: options.puuid || null, force: false })
   return teammateSync.teammatesView(options)
 }
 
 async function matchesTeammatesSync(options = {}, deps = {}) {
   const conn = await requireConn()
   const ctx = await matchStats.createMatchContext({ conn, serverId: options.serverId })
+  const dataDir = options.dataDir || modeStore.getDataDir()
+  const snapshot = await loadFriendSnapshot({ dataDir, selfPuuid: ctx.puuid, force: true })
   return teammateSync.syncModeTeammates({
     ...options,
     puuid: ctx.puuid,
     serverId: ctx.serverId,
     http: ctx.http,
-    dataDir: options.dataDir || modeStore.getDataDir()
+    dataDir,
+    friendSnapshot: snapshot
   }, {
     onProgress: deps.onProgress,
     fetchPage: deps.fetchPage,
@@ -333,7 +352,12 @@ async function matchesAssets(options = {}) {
 // 生涯报告数据（分享长图源数据）：四模式并集本地档案聚合，不依赖客户端在线
 async function matchesReportData(options = {}) {
   const union = modeAnalysis.loadFullUnionStore({ puuid: options.puuid, dataDir: options.dataDir })
-  return matchReport.buildReportData(union.store, options)
+  const selfPuuid = union.store.puuid || options.puuid || null
+  const snapshot = await loadFriendSnapshot({ dataDir: options.dataDir, selfPuuid, force: false })
+  return matchReport.buildReportData(union.store, {
+    ...options,
+    friendPuuids: options.friendPuuids || [...snapshot.friendPuuids]
+  })
 }
 
 // ===== Elo 实验室：数学建模分析 / 预测账本 / 双方近期战绩 =====

@@ -93,9 +93,63 @@ function clearFriendsCache() {
   memory = { at: 0, data: null }
 }
 
-async function getFriends({ force = false, dataDir } = {}, deps = {}) {
+function toFriendPuuids(input) {
+  if (!input) return new Set()
+  if (input instanceof Set) return new Set([...input].map(String).filter(Boolean))
+  if (Array.isArray(input)) {
+    return new Set(
+      input
+        .map((item) => (typeof item === 'string' ? item : item && item.puuid))
+        .filter(Boolean)
+        .map(String)
+    )
+  }
+  if (Array.isArray(input.friendPuuids)) return toFriendPuuids(input.friendPuuids)
+  if (Array.isArray(input.friends)) return toFriendPuuids(input.friends)
+  return new Set()
+}
+
+// 同步读取当前账号可用的好友快照：内存（本次刚拉取）优先，其次磁盘缓存；账号不一致视为不可用。
+function getFriendSnapshot({ dataDir, selfPuuid } = {}) {
+  const matchesSelf = (doc) => !doc || !selfPuuid || !doc.puuid || doc.puuid === selfPuuid
+  if (memory.data && matchesSelf(memory.data)) {
+    const friends = normalizeFriends(memory.data.friends)
+    const friendPuuids = toFriendPuuids(friends)
+    return {
+      puuid: memory.data.puuid || null,
+      friends,
+      friendPuuids,
+      fetchedAt: Number(memory.data.fetchedAt) || 0,
+      source: 'lcu',
+      stale: false
+    }
+  }
+  const disk = readDisk(dataDir)
+  if (disk && matchesSelf(disk)) {
+    const friends = disk.friends
+    return {
+      puuid: disk.puuid || null,
+      friends,
+      friendPuuids: toFriendPuuids(friends),
+      fetchedAt: disk.fetchedAt || 0,
+      source: 'cache',
+      stale: true
+    }
+  }
+  return {
+    puuid: null,
+    friends: [],
+    friendPuuids: new Set(),
+    fetchedAt: 0,
+    source: 'none',
+    stale: true
+  }
+}
+
+async function getFriends({ force = false, dataDir, selfPuuid } = {}, deps = {}) {
   const now = Date.now()
-  if (!force && memory.data && now - memory.at < MEM_TTL_MS) return memory.data
+  const selfKey = selfPuuid ? String(selfPuuid) : null
+  if (!force && memory.data && now - memory.at < MEM_TTL_MS && (!selfKey || !memory.data.puuid || memory.data.puuid === selfKey)) return memory.data
   const request = deps.request || lcuRequest
   const getConnection = deps.getConnection || connection.discover
   let error = null
@@ -107,7 +161,7 @@ async function getFriends({ force = false, dataDir } = {}, deps = {}) {
       const r = await request(conn, '/lol-chat/v1/friends', { timeout: 8000 })
       if (r && r.status === 200 && Array.isArray(r.json)) {
         const data = {
-          puuid: (conn.summoner && conn.summoner.puuid) || deps.selfPuuid || null,
+          puuid: (conn.summoner && conn.summoner.puuid) || deps.selfPuuid || selfPuuid || null,
           friends: normalizeFriends(r.json),
           fetchedAt: now,
           source: 'lcu',
@@ -123,7 +177,7 @@ async function getFriends({ force = false, dataDir } = {}, deps = {}) {
     error = (e && e.message) || '好友列表读取失败'
   }
   const cached = readDisk(dataDir)
-  if (cached) return { ...cached, error }
+  if (cached && (!selfKey || !cached.puuid || cached.puuid === selfKey)) return { ...cached, error }
   return {
     puuid: null,
     friends: [],
@@ -139,6 +193,8 @@ module.exports = {
   normalizeFriend,
   normalizeFriends,
   getFriends,
+  getFriendSnapshot,
+  toFriendPuuids,
   clearFriendsCache,
   cacheFile
 }

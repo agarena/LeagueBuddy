@@ -1,9 +1,10 @@
 'use strict'
 
-// 常驻队友单排数据同步与视图：只抓当前模式同队 ≥5 场的队友，按 TTL 增量刷新，失败逐人记录。
+// 常驻队友单排数据同步与视图：只抓当前模式同队 ≥5 场的客户端好友，按 TTL 增量刷新，失败逐人记录。
 
 const modeStore = require('./mode-store')
 const soloStoreMod = require('./teammate-solo-store')
+const friendsMod = require('./friends')
 const { loadModeStoreReady, getModeWindow, loadUnionModeStore, getAllModeWindow } = require('./mode-analysis')
 const { listQualifiedTeammates, computeTeammateRows, fetchPlayerModeRecords } = require('./teammates')
 const { fetchMatchSummaryPage } = require('./service')
@@ -30,6 +31,31 @@ async function mapLimit(items, limit, worker) {
   return results
 }
 
+function resolveFriendSnapshot(options = {}, selfPuuid = null) {
+  if (options.friendSnapshot && options.friendSnapshot.friendPuuids) {
+    return {
+      puuid: options.friendSnapshot.puuid || null,
+      friends: Array.isArray(options.friendSnapshot.friends) ? options.friendSnapshot.friends : [],
+      friendPuuids: friendsMod.toFriendPuuids(options.friendSnapshot.friendPuuids),
+      fetchedAt: Number(options.friendSnapshot.fetchedAt) || 0,
+      source: options.friendSnapshot.source || 'lcu',
+      stale: !!options.friendSnapshot.stale
+    }
+  }
+  if (options.friendPuuids) {
+    const friends = Array.isArray(options.friends) ? options.friends : []
+    return {
+      puuid: selfPuuid || null,
+      friends,
+      friendPuuids: friendsMod.toFriendPuuids(options.friendPuuids || friends),
+      fetchedAt: Number(options.friendsFetchedAt) || 0,
+      source: options.friendSource || 'lcu',
+      stale: options.friendStale === true
+    }
+  }
+  return friendsMod.getFriendSnapshot({ dataDir: options.dataDir, selfPuuid })
+}
+
 function teammatesView(options = {}) {
   const mode = normalizeMode(options.mode)
   const loaded = mode === 'all'
@@ -39,6 +65,13 @@ function teammatesView(options = {}) {
     ? getAllModeWindow(loaded.store, { count: modeStore.MODE_LIMIT })
     : getModeWindow(loaded.store)
   const selfPuuid = loaded.puuid
+  const snapshot = resolveFriendSnapshot(options, selfPuuid || options.puuid || null)
+  const friendMeta = {
+    friendsSource: snapshot.source,
+    friendsStale: !!snapshot.stale,
+    friendsFetchedAt: snapshot.fetchedAt || 0,
+    friendsCount: snapshot.friendPuuids.size
+  }
   if (!selfPuuid) {
     return {
       mode,
@@ -46,8 +79,11 @@ function teammatesView(options = {}) {
       window,
       qualifiedCount: 0,
       excludedCount: 0,
+      friendCount: snapshot.friendPuuids.size,
+      friendsPlayedCount: 0,
       minDuoGames: 5,
       threshold: 0.01,
+      ...friendMeta,
       teammates: []
     }
   }
@@ -57,10 +93,13 @@ function teammatesView(options = {}) {
     mode,
     minDuoGames: options.minDuoGames,
     now: options.now,
-    ttlMs: options.ttlMs
+    ttlMs: options.ttlMs,
+    friendPuuids: snapshot.friendPuuids,
+    friends: snapshot.friends
   })
   return {
     ...rows,
+    ...friendMeta,
     window
   }
 }
@@ -72,7 +111,14 @@ async function syncSingleModeTeammates(options = {}, dependencies = {}) {
   if (!selfPuuid) throw Object.assign(new Error('缺少本地战绩档案'), { code: 'NO_STORE' })
   const { store: modeData } = loaded
   const minDuoGames = options.minDuoGames
-  const list = listQualifiedTeammates(modeData, { selfPuuid, mode, minDuoGames })
+  const snapshot = resolveFriendSnapshot(options, selfPuuid)
+  const list = listQualifiedTeammates(modeData, {
+    selfPuuid,
+    mode,
+    minDuoGames,
+    friendPuuids: snapshot.friendPuuids,
+    friends: snapshot.friends
+  })
   const soloLoaded = soloStoreMod.loadSoloStore({ selfPuuid, dataDir: options.dataDir })
   const soloStore = soloLoaded.store
   const now = dependencies.now || options.now || Date.now

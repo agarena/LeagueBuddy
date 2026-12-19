@@ -277,7 +277,7 @@ function buildReportData(store, options = {}) {
     ? { games: lateGames, share: lateGames / games, winRate: lateWins / lateGames }
     : null
 
-  const duo = computeDuoStats(store, { count: ALL_GAMES, selfPuuid })
+  const duo = computeDuoStats(store, { count: ALL_GAMES, selfPuuid, friendPuuids: options.friendPuuids || [] })
   const aloneGames = duo.self.aloneGames
   const numbers = {
     games,

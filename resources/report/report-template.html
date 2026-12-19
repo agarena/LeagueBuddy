@@ -262,7 +262,7 @@ function renderCover(d) {
     '<span class="season"><i></i>LOL 生涯报告 · ' + (d.season.first ? dateOf(d.season.first) + ' — ' + dateOf(d.season.last) : '') + '</span>' +
     '<div class="year">' + (d.season.first ? new Date(d.season.first).getFullYear() : '') + '</div>' +
     '<div class="hello">这一年，<span class="player">' + (d.profile.gameName || '召唤师') + '</span> 在峡谷<br>留下了 ' + d.numbers.games + ' 场对局</div>' +
-    '<div class="meta">跨越 ' + d.season.spanDays + ' 天 · ' + (d.serverId || '') + ' · 与 ' + (d.duo.friends ? d.duo.friends.length : 0) + ' 位玩家并肩作战</div>' +
+    '<div class="meta">跨越 ' + d.season.spanDays + ' 天 · ' + (d.serverId || '') + ' · 与 ' + (d.duo.friends ? d.duo.friends.length : 0) + ' 位好友并肩作战</div>' +
     (sig ? '<div class="hero-card">' + icon('big', ICON.champion(sig)) +
       '<div class="info"><div class="cap">本命英雄</div><div class="name">' + (champName(sig) || '本命英雄') + '</div>' +
       '<div class="stats"><span>同游 <b>' + d.profile.signatureGames + '</b> 局</span><span>胜率 <b>' + pctText(d.profile.signatureWinRate) + '</b></span><span>场均 KDA <b>' + (d.profile.signatureKda ? d.profile.signatureKda.toFixed(1) : '—') + '</b></span></div></div></div>' : '') +
@@ -363,14 +363,14 @@ function renderDuo(d) {
         deltaLine + '</div>'
     }).join('') + '</div>'
   } else {
-    cards = '<div class="duo-empty">这一年你大多是独自战斗——<br>还没有出现组队 ≥ 2 场的固定伙伴。</div>'
+    cards = '<div class="duo-empty">好友里还没有出现组队 ≥ 2 场的伙伴——<br>这一年你大多是独自战斗。</div>'
   }
   const duoRate = self.winRate
   const aloneRate = self.aloneWinRate
   return sectionHead('CHAPTER 05', '和你组队的人，靠谱吗？') +
     '<div class="duo-self">' +
     '<div class="half"><div class="cap">组队时胜率</div><div class="val">' + pctText(duoRate) + '</div><div class="note">朋友在场的对局</div></div>' +
-    '<div class="half"><div class="cap">独自作战胜率</div><div class="val' + (aloneRate != null && duoRate != null && aloneRate > duoRate ? ' good' : '') + '">' + pctText(aloneRate) + '</div><div class="note">固定伙伴都不在场的对局</div></div>' +
+    '<div class="half"><div class="cap">独自作战胜率</div><div class="val' + (aloneRate != null && duoRate != null && aloneRate > duoRate ? ' good' : '') + '">' + pctText(aloneRate) + '</div><div class="note">好友都不在场的对局</div></div>' +
     '</div>' + cards
 }
 

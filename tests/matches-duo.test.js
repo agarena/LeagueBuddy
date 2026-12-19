@@ -113,7 +113,7 @@ test('口径：A 的组队/单排、B 的单排、敌对相遇不计入', () => 
     { players: [makeParticipant({ puuid: A, name: 'A', win: true, teamId: 100 }), makeParticipant({ puuid: B, name: 'B', win: false, teamId: 200 }), filler('f12', 100, true), filler('f13', 200, false)] }
   ]
   const store = buildStore(games, { selfPuuid: A })
-  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 1, minSoloGames: 2 })
+  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 1, minSoloGames: 2, friendPuuids: [B, C] })
 
   const friendB = result.friends.find((f) => f.puuid === B)
   assert.ok(friendB, 'B 应出现在朋友榜')
@@ -125,7 +125,7 @@ test('口径：A 的组队/单排、B 的单排、敌对相遇不计入', () => 
   assert.equal(friendB.soloWins, 1)
 
   // B 视角对称性验证
-  const bView = computeDuoStats(store, { selfPuuid: B, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 1, minSoloGames: 2 })
+  const bView = computeDuoStats(store, { selfPuuid: B, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 1, minSoloGames: 2, friendPuuids: [A, C] })
   const bFriendA = bView.friends.find((f) => f.puuid === A)
   assert.ok(bFriendA)
   assert.equal(bFriendA.duoGames, 3, 'B 视角 A 组队同为 3 场（口径对称）')
@@ -165,7 +165,7 @@ test('判定：单排强、组队弱 → 内鬼；反向 → 黄金搭档', () =
     { players: [makeParticipant({ puuid: 'puuid-E', name: 'E', win: false }), filler('g11', 100, false), filler('g12', 200, true)] }
   ]
   const store = buildStore(games, { selfPuuid: A })
-  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 2, minSoloGames: 2 })
+  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, threshold: 0.08, minDuoGames: 2, minSoloGames: 2, friendPuuids: [D, 'puuid-E'] })
 
   const traitor = result.friends.find((f) => f.puuid === D)
   assert.equal(traitor.verdict, 'traitor', 'D 组队 0% vs 单排 100% 应判定内鬼')
@@ -185,7 +185,7 @@ test('样本不足：默认阈值 8%、组队 20 场时小样本不判定', () =
     { players: [makeParticipant({ puuid: D, name: 'D', win: true }), filler('h5', 100, true), filler('h6', 200, false)] }
   ]
   const store = buildStore(games, { selfPuuid: A })
-  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50 })
+  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, friendPuuids: [D] })
   const traitor = result.friends.find((f) => f.puuid === D)
   assert.equal(traitor.verdict, 'insufficient', '默认 minDuoGames=20 时不应判定')
 })
@@ -203,7 +203,7 @@ test('窗口：count 截断取最近 N 场，朋友统计落在同窗口', () =>
     { creation: 1_700_015_000_000, players: [makeParticipant({ puuid: D, name: 'D', win: true }), filler('w5', 100, true), filler('w6', 200, false)] }
   ]
   const store = buildStore(games, { selfPuuid: A })
-  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 2, minDuoGames: 1, minSoloGames: 1, minDuosToList: 1, threshold: 0.08 })
+  const result = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 2, minDuoGames: 1, minSoloGames: 1, minDuosToList: 1, threshold: 0.08, friendPuuids: [D] })
   assert.equal(result.self.games, 2, 'base 应截断为最近 2 场')
   assert.equal(result.self.wins, 1, '窗口内 1 胜 1 负')
   const friendD = result.friends.find((f) => f.puuid === D)
@@ -212,4 +212,23 @@ test('窗口：count 截断取最近 N 场，朋友统计落在同窗口', () =>
   assert.equal(friendD.duoWins, 1)
   assert.equal(friendD.soloGames, 1, 'D 的单排只统计窗口内的对局')
   assert.equal(friendD.soloWins, 1)
+})
+
+test('统一好友口径：非好友同队路人（含固定队友 X）不进入朋友榜，也不影响好友组队统计', () => {
+  participantSeq = 1
+  const X = 'puuid-X'
+  const games = [
+    { players: [makeParticipant({ puuid: A, name: 'A', win: true }), makeParticipant({ puuid: X, name: 'X', win: true }), filler('n1', 200, false)] },
+    { players: [makeParticipant({ puuid: A, name: 'A', win: true }), makeParticipant({ puuid: X, name: 'X', win: true }), filler('n2', 200, false)] },
+    { players: [makeParticipant({ puuid: A, name: 'A', win: false }), makeParticipant({ puuid: X, name: 'X', win: false }), filler('n3', 200, true)] },
+    { players: [makeParticipant({ puuid: A, name: 'A', win: true }), makeParticipant({ puuid: D, name: 'D', win: true }), filler('n4', 200, false)] },
+    { players: [makeParticipant({ puuid: A, name: 'A', win: true }), makeParticipant({ puuid: D, name: 'D', win: true }), filler('n5', 200, false)] }
+  ]
+  const store = buildStore(games, { selfPuuid: A })
+  const none = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, minDuoGames: 1, minSoloGames: 1, friendPuuids: [] })
+  assert.equal(none.friends.length, 0, '好友列表为空时不把同队路人当好友')
+  const onlyD = computeDuoStats(store, { selfPuuid: A, mode: 'all', count: 50, minDuoGames: 1, minSoloGames: 1, friendPuuids: [D] })
+  assert.deepEqual(onlyD.friends.map((f) => f.puuid), [D], '只统计好友列表里的同队玩家')
+  assert.equal(onlyD.friends[0].duoGames, 2)
+  assert.equal(onlyD.friends[0].name, 'D#CN1')
 })

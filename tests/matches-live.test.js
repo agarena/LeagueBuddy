@@ -81,7 +81,7 @@ test('模式“全部”合并四个模式库：统计、窗口、对局列表�
   assert.equal(limited.window.count, 2)
   assert.equal(limited.window.capped, true)
 
-  const view = teammatesView({ dataDir, puuid: SELF, mode: 'all' })
+  const view = teammatesView({ dataDir, puuid: SELF, mode: 'all', friendPuuids: ['mate-0001'] })
   assert.equal(view.mode, 'all')
   assert.equal(view.window.mode, 'all')
   assert.ok(view.teammates.some((row) => row.puuid === 'mate-0001' && row.duoGames === 7), '全部模式合并各模式同队场次')

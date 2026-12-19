@@ -1747,6 +1747,11 @@ function mockTeammateData(mode) {
     threshold: 0.01,
     qualifiedCount: teammates.length,
     excludedCount: Math.max(0, byFriend.size - qualified.length),
+    friendCount: MOCK_FRIENDS.length,
+    friendsCount: MOCK_FRIENDS.length,
+    friendsSource: 'lcu',
+    friendsStale: false,
+    friendsFetchedAt: Date.now(),
     teammates,
     window: mockWindow(rows, key)
   }

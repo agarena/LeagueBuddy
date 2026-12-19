@@ -11,6 +11,7 @@ const modeStore = require('../core/matches/mode-store')
 const soloStore = require('../core/matches/teammate-solo-store')
 const { listQualifiedTeammates, computeTeammateRows, compareRates } = require('../core/matches/teammates')
 const { teammatesView, syncModeTeammates } = require('../core/matches/teammate-sync')
+const friendsMod = require('../core/matches/friends')
 
 const SELF = 'self-teammate-puuid'
 let seq = 1
@@ -128,30 +129,41 @@ function seedSolo(store, mode, puuid, { wins, games, selfPresent = 0, base = 1_8
   })
 }
 
-test('常驻队友只收同队 ≥5 场的全部玩家，不截断且按同队场次排序', () => {
+test('常驻队友只收客户端好友中同队 ≥5 场的人，非好友不参与，不截断且按同队场次排序', () => {
   const store = makeStore('solo')
-  const A = { puuid: 'puuid-aa', name: '四场' }
-  const B = { puuid: 'puuid-bb', name: '五场' }
-  const C = { puuid: 'puuid-cc', name: '六场' }
-  const D = { puuid: 'puuid-dd', name: '对手' }
+  const A = { puuid: 'puuid-aa', name: '四场好友' }
+  const B = { puuid: 'puuid-bb', name: '五场好友' }
+  const C = { puuid: 'puuid-cc', name: '六场好友' }
+  const D = { puuid: 'puuid-dd', name: '好友对手' }
+  const E = { puuid: 'puuid-ee', name: '非好友七场' }
   addDuoGames(store, A, 4, 2)
   addDuoGames(store, B, 5, 3)
   addDuoGames(store, C, 6, 4)
+  addDuoGames(store, E, 7, 5)
   addGame(store, { opponents: [D], win: true })
   // 与 D 敌对多打几局也不计入同队
   for (let i = 0; i < 6; i += 1) addGame(store, { opponents: [D], win: false })
 
-  const result = listQualifiedTeammates(store, { selfPuuid: SELF, mode: 'solo' })
+  const friendPuuids = [A.puuid, B.puuid, C.puuid]
+  const friends = [A, B, C, D].map((row) => ({ puuid: row.puuid, gameName: row.name, tagLine: '', name: row.name }))
+  const result = listQualifiedTeammates(store, { selfPuuid: SELF, mode: 'solo', friendPuuids, friends })
   assert.equal(result.minDuoGames, 5)
   assert.deepEqual(result.qualified.map((row) => row.puuid), [C.puuid, B.puuid])
-  assert.equal(result.excludedCount, 1, '同队 4 场的候选不进榜（对手从未进入候选池）')
+  assert.equal(result.excludedCount, 1, '同队 4 场的好友不进榜（非好友与对手从未进入候选池）')
+  assert.equal(result.friendCount, 3)
+  assert.equal(result.friendsPlayedCount, 3)
   assert.equal(result.qualified[0].duoGames, 6)
   assert.equal(result.qualified[1].duoGames, 5)
+  assert.equal(result.qualified[0].name, '六场好友', '名字优先取好友列表最新昵称')
 
-  const view = computeTeammateRows(store, soloStore.createEmptySoloStore({ selfPuuid: SELF }), { selfPuuid: SELF, mode: 'solo' })
+  const view = computeTeammateRows(store, soloStore.createEmptySoloStore({ selfPuuid: SELF }), { selfPuuid: SELF, mode: 'solo', friendPuuids, friends })
   assert.equal(view.qualifiedCount, 2)
+  assert.equal(view.friendCount, 3)
   assert.equal(view.teammates.length, 2, '不截断为前 4，全部合格者都返回')
   assert.equal(view.teammates.every((row) => row.sampleState === 'pending' && row.label === null), true)
+
+  const noFriends = computeTeammateRows(store, soloStore.createEmptySoloStore({ selfPuuid: SELF }), { selfPuuid: SELF, mode: 'solo', friendPuuids: [] })
+  assert.equal(noFriends.qualifiedCount, 0, '好友列表为空/不可用时不再用同队路人口径兜底')
 })
 
 test('标签严格按精确分数比较：差 1 个百分点不标，超过 1 个百分点才标内鬼/混子', () => {
@@ -171,6 +183,7 @@ test('标签严格按精确分数比较：差 1 个百分点不标，超过 1 �
     ['puuid-05', '无单排场次', 5, 0, 'insufficient', null],
     ['puuid-06', '单排全是与我同场', 5, 0, 'insufficient', null]
   ]
+  const friendPuuids = [...cases.map(([puuid]) => puuid), 'puuid-07', 'puuid-08']
   for (const [puuid, name, duoWins, soloWins, expectedState, expectedLabel] of cases) {
     const mate = { puuid, name }
     addDuoGames(store, mate, 10, duoWins)
@@ -189,7 +202,7 @@ test('标签严格按精确分数比较：差 1 个百分点不标，超过 1 �
   addDuoGames(store, { puuid: 'puuid-08', name: '抓取失败' }, 5, 2)
   soloStore.setSoloEntry(solo, 'solo', 'puuid-08', { status: 'error', fetchedAt: 0, error: 'TIMEOUT', records: [] })
 
-  const view = computeTeammateRows(store, solo, { selfPuuid: SELF, mode: 'solo', now: 1_800_000_000_000 })
+  const view = computeTeammateRows(store, solo, { selfPuuid: SELF, mode: 'solo', now: 1_800_000_000_000, friendPuuids })
   for (const [puuid, name, , , expectedState, expectedLabel] of cases) {
     const row = view.teammates.find((item) => item.puuid === puuid)
     assert.ok(row, `${name} 应在列`)
@@ -222,8 +235,8 @@ test('同一常驻队友在不同模式分别用各自窗口判定', () => {
   seedSolo(soloData, 'solo', mate.puuid, { wins: 5, games: 5 })
   seedSolo(soloData, 'aram', mate.puuid, { wins: 0, games: 5 })
 
-  const soloView = computeTeammateRows(solo, soloData, { selfPuuid: SELF, mode: 'solo' })
-  const aramView = computeTeammateRows(aram, soloData, { selfPuuid: SELF, mode: 'aram' })
+  const soloView = computeTeammateRows(solo, soloData, { selfPuuid: SELF, mode: 'solo', friendPuuids: [mate.puuid] })
+  const aramView = computeTeammateRows(aram, soloData, { selfPuuid: SELF, mode: 'aram', friendPuuids: [mate.puuid] })
   assert.equal(soloView.teammates[0].label, '内鬼')
   assert.equal(aramView.teammates[0].label, '混子')
 })
@@ -272,8 +285,9 @@ test('同步队友单排数据：排除我在场对局、TTL 跳过刷新、抓�
     return { page: slice, wrapped: slice, rawCount: slice.length }
   }
 
+  const friendPuuids = [T.puuid, U.puuid]
   const first = await syncModeTeammates({
-    mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, pageSize: 100, maxPages: 5, now: () => 1_760_000_000_000
+    mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, pageSize: 100, maxPages: 5, now: () => 1_760_000_000_000, friendPuuids
   }, { onProgress: (event) => progress.push(event) })
   assert.equal(first.qualified, 2)
   assert.equal(first.fetched, 1)
@@ -281,7 +295,7 @@ test('同步队友单排数据：排除我在场对局、TTL 跳过刷新、抓�
   assert.ok(progress.some((event) => event.stage === 'teammate-done' && event.puuid === T.puuid))
   assert.ok(progress.some((event) => event.stage === 'teammate-error' && event.puuid === U.puuid))
 
-  const view = teammatesView({ mode: 'solo', dataDir, puuid: SELF, now: 1_760_000_000_000 })
+  const view = teammatesView({ mode: 'solo', dataDir, puuid: SELF, now: 1_760_000_000_000, friendPuuids })
   const tRow = view.teammates.find((row) => row.puuid === T.puuid)
   assert.equal(tRow.soloGames, 10, '包含我在场的 3 场应被排除')
   assert.equal(tRow.soloWins, 4)
@@ -297,14 +311,38 @@ test('同步队友单排数据：排除我在场对局、TTL 跳过刷新、抓�
   assert.match(uRow.soloError, /隐私/)
 
   const callsBefore = fetchCalls
-  const second = await syncModeTeammates({ mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, now: () => 1_760_000_000_000 })
+  const second = await syncModeTeammates({ mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, now: () => 1_760_000_000_000, friendPuuids })
   assert.equal(second.skipped, 1, '新鲜缓存跳过')
   assert.equal(second.total, 1, '上次失败的队友会重试')
   assert.equal(second.failed, 1)
   assert.equal(fetchCalls, callsBefore + 2, 'TTL 内只重试失败项：标签请求失败后回退到未过滤分页，不重复请求已有缓存')
 
-  const forced = await syncModeTeammates({ mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, force: true, now: () => 1_760_000_000_000 })
+  const forced = await syncModeTeammates({ mode: 'solo', dataDir, puuid: SELF, http: {}, fetchPage, force: true, now: () => 1_760_000_000_000, friendPuuids })
   assert.equal(forced.total, 2)
   assert.equal(forced.fetched, 1)
   assert.equal(forced.failed, 1)
+})
+
+test('teammatesView 自动读取好友缓存：只列缓存里的好友并带来源标记', () => {
+  friendsMod.clearFriendsCache()
+  const dataDir = tmpDir()
+  const store = makeStore('solo')
+  const F = { puuid: 'puuid-cache-friend', name: '缓存里的旧名' }
+  const N = { puuid: 'puuid-cache-stranger', name: '非好友' }
+  addDuoGames(store, F, 5, 3)
+  addDuoGames(store, N, 6, 4)
+  modeStore.saveModeStore(store, { dataDir })
+  fs.writeFileSync(friendsMod.cacheFile(dataDir), JSON.stringify({
+    version: 1,
+    puuid: SELF,
+    fetchedAt: 123456,
+    friends: [{ puuid: F.puuid, gameName: '缓存好友', tagLine: '0001', name: '缓存好友#0001' }]
+  }), 'utf8')
+  const view = teammatesView({ mode: 'solo', dataDir, puuid: SELF })
+  assert.equal(view.friendsSource, 'cache')
+  assert.equal(view.friendsCount, 1)
+  assert.deepEqual(view.teammates.map((row) => row.puuid), [F.puuid])
+  assert.equal(view.teammates[0].name, '缓存好友#0001')
+  assert.equal(view.qualifiedCount, 1)
+  friendsMod.clearFriendsCache()
 })

@@ -139,7 +139,7 @@ test('report：内鬼判定与称号联动（duo 口径）', () => {
     store.games[String(gameId)] = { gameId, queueId: 420, gameMode: 'CLASSIC', gameType: 'MATCHED_GAME', mapId: 11, gameVersion: '16.1.1', creation: DAY - 20 * 86400000 - i * 3600000, durationSec: 1800, endOfGameResult: 'GameComplete', mutators: null, isCherrySubteam: false, isRanked: true, kind: 'matched', selfLp: null }
     store.participants[String(gameId)] = [row(B, { win, teamId: 100, gameName: '峡谷摆渡人', tagLine: 'CN1' }), ...Array.from({ length: 9 }, (_, k) => row('solo-' + i + '-' + k, { win, teamId: k < 4 ? 100 : 200 }))]
   }
-  const data = buildReportData(store)
+  const data = buildReportData(store, { friendPuuids: [B] })
   const friendB = data.duo.friends.find((f) => f.puuid === B)
   assert.equal(friendB.duoGames, 25)
   assert.equal(friendB.soloGames, 10)

@@ -483,6 +483,10 @@ export function buildTeammates(teammatesView, baseline) {
     all: rows,
     qualifiedCount: rows.length,
     excludedCount: teammatesView?.excludedCount || 0,
+    friendCount: teammatesView?.friendsCount ?? teammatesView?.friendCount ?? 0,
+    friendsSource: teammatesView?.friendsSource || 'none',
+    friendsStale: !!teammatesView?.friendsStale,
+    friendsFetchedAt: teammatesView?.friendsFetchedAt || 0,
     minDuoGames: teammatesView?.minDuoGames || 5,
     totalPlayers: rows.length + (teammatesView?.excludedCount || 0)
   }
