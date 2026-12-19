@@ -60,9 +60,6 @@ test('formatting and short names handle missing values and full champion titles'
   assert.equal(selection.formatEssence(null), '—')
   assert.equal(selection.formatSignedEssence(2790), '+2,790')
   assert.equal(selection.formatSignedEssence(undefined), '—')
-  assert.equal(selection.championShortName('九尾妖狐 阿狸'), '阿狸')
-  assert.equal(selection.championShortName('盲僧 李青'), '李青')
-  assert.equal(selection.championShortName(''), '英')
   assert.equal(selection.ownedLabel(true), '已拥有')
   assert.equal(selection.ownedLabel(false), '未拥有英雄')
   assert.equal(selection.ownedLabel(null), '状态未知')
@@ -194,11 +191,29 @@ test('loot styles define tone tokens, mobile rules and no horizontal overflow fa
   assert.match(css, /@media \(max-width: 900px\)/)
   assert.match(css, /@media \(max-width: 560px\)/)
   assert.match(css, /overflow-x: hidden/)
+  assert.doesNotMatch(css, /loot-portrait-art/)
   assert.doesNotMatch(css, /url\(https?:/)
   const tokens = fs.readFileSync(path.join(ROOT, 'src/styles/deck/tokens.css'), 'utf8')
   assert.match(tokens, /prefers-reduced-motion/)
   const index = fs.readFileSync(path.join(ROOT, 'src/styles/deck/index.css'), 'utf8')
   assert.match(index, /@import '\.\/loot\.css'/)
+})
+
+test('avatar sources use real images and never render text placeholders', () => {
+  const avatar = load('src/lib/loot/avatar.js')
+  assert.equal(avatar.resolveAvatarSrc('/lol-game-data/assets/v1/champion-icons/103.png'), 'lcu://lol-game-data/assets/v1/champion-icons/103.png')
+  assert.equal(avatar.resolveAvatarSrc('./loot-avatars/103.png'), './loot-avatars/103.png')
+  assert.equal(avatar.resolveAvatarSrc('https://example.test/a.png'), 'https://example.test/a.png')
+  assert.equal(avatar.resolveAvatarSrc(''), '')
+  assert.deepEqual(avatar.avatarCandidates({ iconPath: './loot-avatars/103.png', fallbackIconPath: './loot-avatars/103.png' }), ['./loot-avatars/103.png'])
+  assert.deepEqual(avatar.avatarCandidates({ iconPath: 'a.png', fallbackIconPath: 'b.png' }), ['lcu://a.png', 'lcu://b.png'])
+  assert.match(avatar.AVATAR_FALLBACK, /^data:image\/svg\+xml,/)
+  assert.doesNotMatch(decodeURIComponent(avatar.AVATAR_FALLBACK), /<text/i)
+
+  const portrait = fs.readFileSync(path.join(ROOT, 'src/components/loot/LootPortrait.jsx'), 'utf8')
+  assert.match(portrait, /<img/)
+  assert.match(portrait, /data-fallback=/)
+  assert.doesNotMatch(portrait, /championShortName|loot-portrait-art|<span/)
 })
 
 test('sound effects are synthesized locally and can be muted', () => {
@@ -218,6 +233,18 @@ test('mock loot data mirrors the 11-to-9 scenario for offline preview', async ()
   assert.equal(listed.data.summary.shardTotal, 21)
   assert.equal(listed.data.summary.championCount, 15)
   assert.equal(listed.data.wallet.ip, 25680)
+  for (const row of listed.data.items) {
+    assert.match(row.iconPath, /^\.\/loot-avatars\/\d+\.png$/)
+    const file = path.join(ROOT, 'public', row.iconPath.replace(/^\.\//, ''))
+    assert.equal(fs.existsSync(file), true, `missing avatar for ${row.name}: ${row.iconPath}`)
+    const buffer = fs.readFileSync(file)
+    assert.equal(buffer.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `not a PNG: ${file}`)
+    assert.ok(buffer.length > 1000, `avatar too small: ${file}`)
+  }
+  for (const id of [103, 777, 67]) {
+    const file = path.join(ROOT, 'public/loot-avatars', `${id}.png`)
+    assert.equal(fs.existsSync(file), true, `missing outcome avatar ${id}`)
+  }
 
   const picks = []
   for (const row of listed.data.items) {

@@ -356,16 +356,17 @@ const mockLootItems = mockLootSeed.map(([championId, name, count, disenchantValu
   upgradeRecipeName: 'CHAMPION_RENTAL_upgrade',
   owned,
   canDisenchant: true,
-  iconPath: '',
+  iconPath: `./loot-avatars/${championId}.png`,
+  fallbackIconPath: '',
   type: 'CHAMPION_RENTAL',
 }))
 
 let mockLootWallet = 25680
 const mockLootProgressListeners = new Set()
 const mockRerollOutcomes = [
-  { lootId: 'CHAMPION_103', type: 'CHAMPION', championId: 103, name: '九尾妖狐 阿狸', owned: true, iconPath: '' },
-  { lootId: 'CHAMPION_777', type: 'CHAMPION', championId: 777, name: '封魔剑魂 永恩', owned: false, iconPath: '' },
-  { lootId: 'CHAMPION_67', type: 'CHAMPION', championId: 67, name: '暗夜猎手 薇恩', owned: true, iconPath: '' },
+  { lootId: 'CHAMPION_103', type: 'CHAMPION', championId: 103, name: '九尾妖狐 阿狸', owned: true, iconPath: './loot-avatars/103.png' },
+  { lootId: 'CHAMPION_777', type: 'CHAMPION', championId: 777, name: '封魔剑魂 永恩', owned: false, iconPath: './loot-avatars/777.png' },
+  { lootId: 'CHAMPION_67', type: 'CHAMPION', championId: 67, name: '暗夜猎手 薇恩', owned: true, iconPath: './loot-avatars/67.png' },
 ]
 
 const mockSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -506,6 +507,7 @@ export const mockApi = {
           disenchantValue: item.disenchantValue,
           value: item.disenchantValue,
           iconPath: item.iconPath,
+          fallbackIconPath: item.fallbackIconPath || '',
           championId: item.championId,
         })
       }

@@ -383,8 +383,9 @@
 .loot-metric.is-right { align-items: flex-end; text-align: right; }
 .loot-metric.is-right b { color: var(--cd-muted); }
 
-/* 头像与占位 */
+/* 真实英雄头像 */
 .loot-portrait {
+  display: block;
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
@@ -395,48 +396,6 @@
 }
 .loot-portrait.is-sm { width: 28px; height: 28px; border-radius: 2px; }
 .loot-portrait.is-xs { width: 22px; height: 22px; border-radius: 2px; }
-
-.loot-portrait-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-color: rgba(var(--tone-rgb), 0.45);
-  background:
-    radial-gradient(circle at 28% 20%, rgba(var(--tone-rgb), 0.32), transparent 56%),
-    linear-gradient(145deg, #162633, #081019 76%);
-}
-.loot-portrait-art::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1px solid rgba(var(--tone-rgb), 0.24);
-  clip-path: polygon(0 0, 72% 0, 100% 28%, 100% 100%, 28% 100%, 0 72%);
-  pointer-events: none;
-}
-.loot-portrait-art::after {
-  content: '';
-  position: absolute;
-  width: 70%;
-  height: 1px;
-  left: 15%;
-  bottom: 22%;
-  background: linear-gradient(90deg, transparent, rgba(var(--tone-rgb), 0.55), transparent);
-  transform: rotate(-36deg);
-  pointer-events: none;
-}
-.loot-portrait-art span {
-  position: relative;
-  z-index: 1;
-  font-family: var(--cd-sans);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: rgba(240, 250, 252, 0.94);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
-}
-.loot-portrait-art.is-sm span { font-size: 10px; }
-.loot-portrait-art.is-xs span { font-size: 8px; }
 
 /* 底部批量操作条 */
 .loot-batch {

@@ -173,6 +173,7 @@ function createLootService(options = {}) {
             disenchantValue: value,
             value,
             iconPath: source ? source.iconPath : '',
+            fallbackIconPath: source ? source.fallbackIconPath || '' : '',
             championId: source ? source.championId : null,
           }
         })

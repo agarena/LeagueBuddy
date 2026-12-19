@@ -45,6 +45,8 @@ function normalizeShard(loot) {
   const disenchantRecipeName = text(loot.disenchantRecipeName).trim()
   const status = text(loot.redeemableStatus).trim().toUpperCase()
   const name = text(loot.localizedName || loot.itemDesc || loot.lootName) || (championId ? `英雄 ${championId}` : lootId)
+  const primaryIcon = championIconPath(championId)
+  const tileImage = text(loot.tilePath) || text(loot.splashPath)
   return {
     lootId,
     name,
@@ -57,7 +59,8 @@ function normalizeShard(loot) {
     upgradeRecipeName: text(loot.upgradeRecipeName).trim(),
     owned: status ? status === OWNED_STATUS : null,
     canDisenchant: !!(disenchantValue && disenchantRecipeName),
-    iconPath: championIconPath(championId) || text(loot.tilePath) || text(loot.splashPath),
+    iconPath: primaryIcon || tileImage,
+    fallbackIconPath: primaryIcon && tileImage && tileImage !== primaryIcon ? tileImage : '',
     type: CHAMPION_SHARD_TYPE,
   }
 }
@@ -247,6 +250,7 @@ function outcomeFromLoot(loot) {
     name,
     owned: status ? status === OWNED_STATUS : null,
     iconPath: championIconPath(championId) || text(loot.tilePath) || text(loot.splashPath),
+    fallbackIconPath: '',
   }
 }
 

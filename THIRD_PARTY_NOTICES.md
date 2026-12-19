@@ -9,6 +9,12 @@ The static download page bundles the following third-party assets; icons are ori
 - The full SIL Open Font License text and copyright notices for both fonts are in `site/assets/fonts/OFL.txt`; subsetting notes are in `site/assets/fonts/README.md`.
 - **Kenney Interface Sounds 1.0**, created/distributed by Kenney (https://kenney.nl/assets/interface-sounds), CC0 1.0. Four short cues are converted to mono MP3: `site/assets/audio/{click,select,confirm,launch}.mp3`. License text and source mapping are in `site/assets/audio/LICENSE.txt` and `site/assets/audio/README.md`.
 
+## Demo champion portraits (`public/loot-avatars/`)
+
+- Only used by the offline demo (`?mock=1`) and UI checks; the real application loads champion portraits from the user's local League client.
+- Portrait images were fetched from CommunityDragon (https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/), Riot's community asset mirror.
+- League of Legends and all related assets are trademarks or registered trademarks of Riot Games, Inc. This project is not endorsed by Riot Games.
+
 ## League Akari selected modules
 
 - Project: https://github.com/LeagueAkari/LeagueAkari

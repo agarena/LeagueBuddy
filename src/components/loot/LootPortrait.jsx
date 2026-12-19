@@ -1,30 +1,26 @@
 import { useEffect, useState } from 'react'
-import { tileUrl } from '../../lib.js'
-import { championShortName } from '../../lib/loot/selection.js'
+import { AVATAR_FALLBACK, avatarCandidates } from '../../lib/loot/avatar.js'
 
-export default function LootPortrait({ item, tone = 'muted', size = 'md' }) {
-  const path = (item && item.iconPath) || ''
-  const [failed, setFailed] = useState(!path)
+export default function LootPortrait({ item, size = 'md' }) {
+  const candidates = avatarCandidates(item)
+  const signature = candidates.join('|')
+  const [index, setIndex] = useState(0)
 
   useEffect(() => {
-    setFailed(!path)
-  }, [path])
+    setIndex(0)
+  }, [signature])
 
-  if (path && !failed) {
-    return (
-      <img
-        className={`loot-portrait is-${size}`}
-        src={tileUrl(path)}
-        alt=""
-        draggable={false}
-        onError={() => setFailed(true)}
-      />
-    )
-  }
+  const exhausted = index >= candidates.length
+  const src = exhausted ? AVATAR_FALLBACK : candidates[index]
 
   return (
-    <span className={`loot-portrait loot-portrait-art is-${size}`} data-tone={tone} aria-hidden="true">
-      <span>{championShortName(item && item.name)}</span>
-    </span>
+    <img
+      className={`loot-portrait is-${size}`}
+      src={src}
+      alt=""
+      draggable={false}
+      data-fallback={exhausted ? 'true' : undefined}
+      onError={exhausted ? undefined : () => setIndex((current) => current + 1)}
+    />
   )
 }

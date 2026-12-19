@@ -9,14 +9,6 @@ export function formatSignedEssence(value) {
   return formatted === '—' ? formatted : `+${formatted}`
 }
 
-export function championShortName(name) {
-  const text = String(name || '').trim()
-  if (!text) return '英'
-  const parts = text.split(/\s+/)
-  const tail = parts[parts.length - 1]
-  return (tail || text).slice(0, 2)
-}
-
 export function ownedLabel(owned) {
   if (owned === true) return '已拥有'
   if (owned === false) return '未拥有英雄'
