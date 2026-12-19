@@ -443,12 +443,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                   </div>
                   <div className="claim-tier-list">
                     {(signin.tiers || []).map((tier) => {
-                      const state = tier.claimable || (tier.unlocked && tier.remain > 0 && tier.used <= 0)
-                        ? 'ready'
-                        : tier.used > 0 || (tier.unlocked && tier.remain <= 0)
-                          ? 'done'
-                          : !tier.unlocked ? 'locked' : 'open'
-                      const label = state === 'ready' ? '可领' : state === 'done' ? '已领' : state === 'locked' ? '未解锁' : '未领'
+                      const state = tier.received ? 'done' : tier.claimable ? 'ready' : !tier.unlocked ? 'locked' : 'open'
+                      const label = state === 'done' ? '已领' : state === 'locked' ? '未解锁' : '未领'
                       return (
                         <span key={tier.stage} className={`claim-tier is-${state}`} title={`第 ${tier.stage} 天：${tier.rewards}`}>
                           {tier.stage}天 · {label}
@@ -459,6 +455,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                   <div className="claim-card-foot">
                     <span className="claim-hint">
                       {signin.initialReward ? `掌盟档：${signin.initialReward}${signin.initialFinished ? '（已领）' : ''}` : '累计登录解锁档位'}
+                      {(signin.tiers || []).find((tier) => tier.claimable) ? ` · 当前档位：第 ${(signin.tiers || []).find((tier) => tier.claimable).stage} 天` : ''}
                     </span>
                     <div className="claim-card-actions">
                       {!signin.signedToday ? (

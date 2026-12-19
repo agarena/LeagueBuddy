@@ -264,11 +264,11 @@ let mockClaimState = {
     initialReward: '猎人赏银×10',
     initialFinished: false,
     tiers: [
-      { stage: 1, rewards: '猎人赏银×30', unlocked: true, remain: 0, used: 1, expired: false, claimable: false },
-      { stage: 3, rewards: '猎人赏银×10', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
-      { stage: 7, rewards: '猎人赏银×10', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
-      { stage: 12, rewards: '猎人赏银×20', unlocked: true, remain: 1, used: 0, expired: false, claimable: true },
-      { stage: 15, rewards: '猎人赏银×30', unlocked: false, remain: 1, used: 0, expired: false, claimable: false },
+      { stage: 1, rewards: '猎人赏银×30', unlocked: true, remain: 0, used: 1, expired: false, received: true, claimable: false },
+      { stage: 3, rewards: '猎人赏银×10', unlocked: true, remain: 0, used: 1, expired: true, received: false, claimable: true },
+      { stage: 7, rewards: '猎人赏银×10', unlocked: true, remain: 0, used: 1, expired: true, received: false, claimable: false },
+      { stage: 12, rewards: '猎人赏银×20', unlocked: true, remain: 0, used: 1, expired: true, received: false, claimable: false },
+      { stage: 15, rewards: '猎人赏银×30', unlocked: false, remain: 0, used: 1, expired: true, received: false, claimable: false },
     ],
   },
   chest: { userLeft: 1, claimable: true },
@@ -370,12 +370,24 @@ async function mockClaimRun(payload = {}) {
       if (!dry) s.signin.signedToday = true
       push({ key: 'signin', label: '喜庆魄罗签到', category: 'signin', ok: true, summary: dry ? '[dry] 将签到' : '签到成功（本月第 13 天）' })
     } else if (action === 'tiers') {
-      const tiers = s.signin.tiers.filter((t) => t.claimable)
-      if (!tiers.length) push({ key: 'tiers', label: '喜庆魄罗礼物档位', category: 'tiers', ok: true, skipped: true, summary: '没有可领取的档位' })
-      for (const tier of tiers) {
-        if (!dry) { tier.claimable = false; tier.remain = 0; tier.used = 1 }
+      let claimedAny = false
+      for (let i = 0; i < 10; i += 1) {
+        const tier = s.signin.tiers.find((t) => t.claimable && !t.received)
+        if (!tier) break
+        if (!dry) {
+          tier.claimable = false
+          tier.received = true
+          tier.remain = 0
+          tier.used = 1
+          tier.expired = false
+          const next = s.signin.tiers.find((t) => t.unlocked && !t.received)
+          if (next) next.claimable = true
+        }
+        claimedAny = true
         push({ key: `tier-${tier.stage}`, label: `喜庆魄罗礼物第 ${tier.stage} 天档`, category: 'tiers', ok: true, summary: dry ? '[dry] 将领取档位' : `第 ${tier.stage} 天档已领取并核对` })
+        if (dry) break
       }
+      if (!claimedAny) push({ key: 'tiers', label: '喜庆魄罗礼物档位', category: 'tiers', ok: true, skipped: true, summary: '没有可领取的档位' })
     } else if (action === 'chest') {
       if (!s.chest.claimable) push({ key: 'chest', label: '商城每日宝箱', category: 'chest', ok: true, skipped: true, summary: '今日已领完' })
       else {

@@ -303,6 +303,30 @@ async function fetchSigninConfig() {
   return { month: Number(ym), cfg }
 }
 
+function buildSigninTiers(stageRewards, perTier, signedDayCount) {
+  const tiers = (stageRewards || []).map((g) => {
+    const stage = Number(g.stage) || 0
+    const st = perTier[stage] || { total: 1, remain: 0, used: 0, expired: true }
+    const total = st.total > 0 ? st.total : 1
+    const unlocked = signedDayCount >= stage
+    const received = st.used === total && st.remain === 0 && !st.expired
+    return {
+      stage,
+      rewards: (g.rewards || []).map((x) => `${x.name}×${x.amount}`).join('、') || g.name || '',
+      unlocked,
+      total,
+      remain: st.remain,
+      used: st.used,
+      expired: st.expired,
+      received,
+      claimable: false,
+    }
+  })
+  const firstUnreceived = tiers.find((tier) => !tier.received)
+  if (firstUnreceived && firstUnreceived.unlocked) firstUnreceived.claimable = true
+  return tiers
+}
+
 async function fetchSignin(cred) {
   const desc = await amsDesc(AMS_SIGN_ACT)
 
@@ -333,20 +357,7 @@ async function fetchSignin(cred) {
   const { month, cfg } = await fetchSigninConfig()
   const today = new Date(Date.now() + 8 * 3600e3).getUTCDate()
   const stageRewards = (cfg && cfg['stage-reward']) || []
-  const tiers = stageRewards.map((g) => {
-    const stage = Number(g.stage) || 0
-    const st = perTier[stage] || { total: 1, remain: 0, used: 0, expired: false }
-    const unlocked = signedDates.length >= stage
-    return {
-      stage,
-      rewards: (g.rewards || []).map((x) => `${x.name}×${x.amount}`).join('、') || g.name || '',
-      unlocked,
-      remain: st.remain,
-      used: st.used,
-      expired: st.expired,
-      claimable: !st.expired && st.remain > 0 && unlocked,
-    }
-  })
+  const tiers = buildSigninTiers(stageRewards, perTier, signedDates.length)
   return {
     month,
     signedDates,
@@ -676,10 +687,9 @@ async function signInDaily(conn, { dry = false } = {}) {
 
 async function claimSigninTiers(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
-  const before = await fetchSignin(cred)
-  const steps = []
-  const targets = before.tiers.filter((t) => t.claimable)
-  if (!targets.length) {
+  let state = await fetchSignin(cred)
+  const initialTargets = state.tiers.filter((t) => t.claimable)
+  if (!initialTargets.length) {
     return {
       action: 'claimTiers',
       ok: true,
@@ -697,16 +707,24 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
       steps: [{ stage: null, ok: false, summary: `读取领档配置失败：${e.message}` }],
     }
   }
-  for (const t of targets) {
+  if (dry) {
+    const t = initialTargets[0]
+    return {
+      action: 'claimTiers',
+      ok: true,
+      dry: true,
+      steps: [{ stage: t.stage, ok: true, dry: true, summary: `[dry] 将提交领档 ${AMS_CLAIM_ACT}/${AMS_CLAIM_FLOW_STAGE}，第 ${t.stage} 天档` }],
+    }
+  }
+  const steps = []
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const t = state.tiers.find((tier) => tier.claimable && !tier.received)
+    if (!t) break
     const sData = {
       sArea: cred.area,
       iStage: t.stage,
       ams_appname: 'LOL',
       ams_targetappid: WX_TARGET_APPID,
-    }
-    if (dry) {
-      steps.push({ stage: t.stage, ok: true, dry: true, summary: `[dry] 将提交领档 ${AMS_CLAIM_ACT}/${AMS_CLAIM_FLOW_STAGE}，第 ${t.stage} 天档` })
-      continue
     }
     try {
       const res = await amsPost(desc, cred, {
@@ -723,26 +741,27 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
       }
       const after = await fetchSignin(cred)
       const afterTier = after.tiers.find((x) => x.stage === t.stage)
-      const confirmed = !!(afterTier && (afterTier.remain < t.remain || afterTier.used > t.used))
-      if (!confirmed) {
+      if (!(afterTier && afterTier.received)) {
         steps.push({
           stage: t.stage,
           ok: false,
           confirmed: false,
-          summary: `第 ${t.stage} 天档领取未确认：客户端已接受请求，但状态没有变化`,
+          summary: `第 ${t.stage} 天档领取未确认：客户端已接受请求，但状态没有变成已领取`,
           reward: giftRet.sMsg || '',
         })
-        continue
+        break
       }
       steps.push({
         stage: t.stage,
         ok: true,
         confirmed: true,
-        summary: `第 ${t.stage} 天档已领取并核对（${t.remain}→${afterTier.remain}）`,
+        summary: `第 ${t.stage} 天档已领取并核对`,
         reward: giftRet.sMsg || '',
       })
+      state = after
     } catch (e) {
       steps.push({ stage: t.stage, ok: false, summary: `第 ${t.stage} 天档领取失败：${e.message}` })
+      break
     }
   }
   return { action: 'claimTiers', ok: steps.every((s) => s.ok), steps }
@@ -1051,6 +1070,7 @@ module.exports = {
   getPoroStatus,
   getCredential,
   fetchSignin,
+  buildSigninTiers,
   fetchWallet,
   fetchShop,
   fetchChestFresh,

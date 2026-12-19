@@ -38,6 +38,42 @@ test('today local chest submission overrides the stale server remaining count', 
   }
 })
 
+test('signin tier state follows official received semantics and reveals only the next tier', () => {
+  const { buildSigninTiers } = poro
+  const stages = [
+    { stage: 1, rewards: [{ name: '猎人赏银', amount: 30 }] },
+    { stage: 2, rewards: [{ name: '猎人赏银', amount: 10 }] },
+    { stage: 3, rewards: [{ name: '猎人赏银', amount: 10 }] },
+    { stage: 7, rewards: [{ name: '猎人赏银', amount: 10 }] },
+  ]
+  const before = {
+    1: { total: 1, remain: 0, used: 1, expired: true },
+    2: { total: 1, remain: 0, used: 1, expired: true },
+    3: { total: 1, remain: 0, used: 1, expired: true },
+    7: { total: 1, remain: 0, used: 1, expired: true },
+  }
+  let tiers = buildSigninTiers(stages, before, 17)
+  assert.deepEqual(tiers.map((t) => t.received), [false, false, false, false])
+  assert.deepEqual(tiers.map((t) => t.claimable), [true, false, false, false])
+
+  const afterTwo = {
+    ...before,
+    1: { ...before[1], expired: false },
+    2: { ...before[2], expired: false },
+  }
+  tiers = buildSigninTiers(stages, afterTwo, 17)
+  assert.deepEqual(tiers.map((t) => t.received), [true, true, false, false])
+  assert.deepEqual(tiers.map((t) => t.claimable), [false, false, true, false])
+
+  const afterThree = { ...afterTwo, 3: { ...afterTwo[3], expired: false } }
+  tiers = buildSigninTiers(stages, afterThree, 17)
+  assert.deepEqual(tiers.map((t) => t.claimable), [false, false, false, true])
+
+  const locked = buildSigninTiers(stages, before, 2)
+  assert.deepEqual(locked.map((t) => t.unlocked), [true, true, false, false])
+  assert.deepEqual(locked.map((t) => t.claimable), [true, false, false, false])
+})
+
 test('signin parsing uses one Beijing date shift and truthy flags for string zero values', () => {
   const source = read('core/poro.js')
   assert.match(source, /const today = new Date\(Date\.now\(\) \+ 8 \* 3600e3\)\.getUTCDate\(\)/)

@@ -178,7 +178,7 @@
   white-space: nowrap;
 }
 .claim-tier.is-ready { border-color: var(--cd-teal-line); background: var(--cd-teal-soft); color: var(--cd-teal); }
-.claim-tier.is-open { border-color: var(--cd-amber-line); color: var(--cd-amber); }
+.claim-tier.is-open { color: var(--cd-muted); }
 .claim-tier.is-done { color: var(--cd-dim); }
 .claim-tier.is-locked { color: var(--cd-dim); border-style: dashed; }
 
