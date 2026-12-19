@@ -75,6 +75,21 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('be:purchase:progress', handler)
     return () => ipcRenderer.removeListener('be:purchase:progress', handler)
   },
+  claimOverview: (options) => ipcRenderer.invoke('claim:overview', options),
+  claimRun: (payload) => ipcRenderer.invoke('claim:run', payload),
+  claimAutoGet: () => ipcRenderer.invoke('claim:auto:get'),
+  claimAutoSave: (config) => ipcRenderer.invoke('claim:auto:save', config),
+  claimAutoRun: (payload) => ipcRenderer.invoke('claim:auto:run', payload),
+  onClaimAutoResult: (listener) => {
+    const handler = (_event, result) => listener(result)
+    ipcRenderer.on('claim:auto:result', handler)
+    return () => ipcRenderer.removeListener('claim:auto:result', handler)
+  },
+  onNavigate: (listener) => {
+    const handler = (_event, tab) => listener(tab)
+    ipcRenderer.on('app:navigate', handler)
+    return () => ipcRenderer.removeListener('app:navigate', handler)
+  },
   lootList: (options) => ipcRenderer.invoke('loot:list', options),
   lootPreview: (payload) => ipcRenderer.invoke('loot:preview', payload),
   lootStart: (payload) => ipcRenderer.invoke('loot:start', payload),

@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, ipcMain, protocol, shell, dialog } = require('electron')
+const { app, BrowserWindow, ipcMain, protocol, shell, dialog, Notification } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const crypto = require('node:crypto')
@@ -9,6 +9,9 @@ const connection = core.connection
 const catalog = core.catalog
 const store = require('../core/lcu/store')
 const { scheduleTestAutoExit } = require('./test-auto-exit')
+const { buildClaimNotification } = require('../core/claim-notify')
+
+app.setAppUserModelId('com.yg.leaguebuddy')
 
 const DEV_URL = process.env.VITE_DEV_URL || ''
 const isDev = !!DEV_URL
@@ -26,6 +29,7 @@ let chatService = null
 let voiceService = null
 let blueEssenceService = null
 let lootService = null
+let claimService = null
 let nativeInputService = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
@@ -106,6 +110,24 @@ function handle(channel, fn) {
   })
 }
 
+function showClaimNotification(result) {
+  try {
+    if (!Notification.isSupported()) return
+    const summary = buildClaimNotification(result)
+    const notification = new Notification({ title: summary.title, body: summary.body })
+    notification.on('click', () => {
+      if (!win) return
+      if (win.isMinimized()) win.restore()
+      win.show()
+      win.focus()
+      win.webContents.send('app:navigate', 'poro')
+    })
+    notification.show()
+  } catch (error) {
+    console.error('[claim] 系统通知发送失败', error)
+  }
+}
+
 // 需要落盘给用户打开的文件（导出 JSON、分享长图等）一律先弹系统另存为窗口
 async function pickSavePath(options) {
   const owner = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null
@@ -129,6 +151,7 @@ function registerIpc() {
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')
   const { createBlueEssenceService, registerBlueEssenceIpc } = require('./blueessence-service')
   const { createLootService, registerLootIpc } = require('./loot-service')
+  const { createClaimService, registerClaimIpc } = require('./claim-service')
   nativeInputService = createNativeInputService()
   chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
   voiceService = createVoiceService({
@@ -150,6 +173,14 @@ function registerIpc() {
     },
   })
   registerLootIpc(handle, lootService)
+  claimService = createClaimService({
+    dataDir: app.getPath('userData'),
+    onAutoResult: (result) => {
+      showClaimNotification(result)
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('claim:auto:result', result)
+    },
+  })
+  registerClaimIpc(handle, claimService)
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
   })
@@ -543,6 +574,7 @@ if (!gotSingleInstanceLock) {
 
     registerIpc()
     createWindow()
+    claimService?.scheduleStartupAutoRun()
     scheduleTestAutoExit(process.argv, () => app.quit())
 
     app.on('activate', () => {
@@ -552,13 +584,14 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
-  if (!chatService && !voiceService && !blueEssenceService) return
+  if (!chatService && !voiceService && !blueEssenceService && !claimService) return
   event.preventDefault()
   let stopFailed = false
   for (const [name, service] of [
     ['voiceService', voiceService],
     ['chatService', chatService],
     ['blueEssenceService', blueEssenceService],
+    ['claimService', claimService],
   ]) {
     try {
       await service?.stop()
@@ -570,6 +603,7 @@ app.on('before-quit', async (event) => {
   voiceService = null
   chatService = null
   blueEssenceService = null
+  claimService = null
   if (!stopFailed) {
     try {
       nativeInputService?.forceStop()

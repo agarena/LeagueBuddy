@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source": "https://lol.qq.com/taskcenter/view/dailytask/lib/scripts/dailytask/luckmall.js",
+  "items": [
+    { "code": "306", "type": "champion", "need": 100, "name": "天启者卡尔玛碎片", "targetName": "天启者 卡尔玛", "championId": 43, "skinId": null, "image": "./poro-fragments/a20170527tian.png" },
+    { "code": "305", "type": "champion", "need": 100, "name": "刀锋之影泰隆碎片", "targetName": "刀锋之影 泰隆", "championId": 91, "skinId": null, "image": "./poro-fragments/a20170527tailong.png" },
+    { "code": "304", "type": "champion", "need": 100, "name": "荣耀行刑官德莱文碎片", "targetName": "荣耀行刑官 德莱文", "championId": 119, "skinId": null, "image": "./poro-fragments/a20170527delaiwen.png" },
+    { "code": "303", "type": "champion", "need": 100, "name": "诺克萨斯之手德莱厄斯碎片", "targetName": "诺克萨斯之手 德莱厄斯", "championId": 122, "skinId": null, "image": "./poro-fragments/a20170527delaiesi.png" },
+    { "code": "296", "type": "skin", "need": 300, "name": "雪装奈德丽碎片", "targetName": "雪装 奈德丽", "championId": 76, "skinId": 76001, "image": "./poro-fragments/a20170527xuzhuang.png" },
+    { "code": "295", "type": "skin", "need": 300, "name": "圣诞开心鬼提莫碎片", "targetName": "圣诞开心鬼 提莫", "championId": 17, "skinId": 17001, "image": "./poro-fragments/a20170527timo1.png" },
+    { "code": "301", "type": "skin", "need": 100, "name": "地狱送葬约里克碎片", "targetName": "地狱送葬 约里克", "championId": 83, "skinId": 83001, "image": "./poro-fragments/a20170527yulike.png" },
+    { "code": "300", "type": "skin", "need": 100, "name": "黄金骑士盖伦碎片", "targetName": "黄金骑士 盖伦", "championId": 86, "skinId": 86002, "image": "./poro-fragments/a20170527gailun.png" },
+    { "code": "299", "type": "skin", "need": 100, "name": "急速前进库奇碎片", "targetName": "急速前进 库奇", "championId": 42, "skinId": 42004, "image": "./poro-fragments/a20170527kuqi.png" },
+    { "code": "298", "type": "skin", "need": 300, "name": "阿木木主人不要我了碎片", "targetName": "阿木木：“主人不要我了”", "championId": 32, "skinId": 32004, "image": "./poro-fragments/a20170527aamumu.png" },
+    { "code": "297", "type": "skin", "need": 300, "name": "圣诞老人古拉加斯碎片", "targetName": "圣诞老人 古拉加斯", "championId": 79, "skinId": 79003, "image": "./poro-fragments/a20170527gulasi.png" },
+    { "code": "302", "type": "skin", "need": 100, "name": "特工狂花厄运小姐碎片", "targetName": "特工狂花 厄运小姐", "championId": 21, "skinId": 21003, "image": "./poro-fragments/a20170527xiaojie.png" }
+  ]
+}

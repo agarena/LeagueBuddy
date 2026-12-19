@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const https = require('node:https')
 const zlib = require('node:zlib')
+const FRAGMENTS = require('../data/poro-fragments.json')
 
 let dataDir = null
 function configure({ dataDir: dir } = {}) {
@@ -23,6 +24,8 @@ const DAOJU_MAIN = 'https://apps.game.qq.com/daoju/igw/main/'
 const REF_SHOP = 'https://lol.qq.com/taskcenter/view/dailytask/luckmall.html'
 const REF_SIGN = 'https://lol.qq.com/taskcenter/view/dailytask/dailysign.html'
 const REF_MALL = 'https://lol.qq.com/act/mall/index-list.html'
+const REF_TASK = 'https://lol.qq.com/taskcenter/view/dailytask/new_index.html'
+const TASK_URL = 'https://lol.sw.game.qq.com/lol/lwdcommact/a20220614spiraTask/a20220614spiraTask/getTasks'
 
 const LEGACY_AREA = {
   HN1: 1, HN2: 3, HN3: 4, HN4: 5, HN5: 7, HN6: 8, HN7: 10, HN8: 11, HN9: 13,
@@ -194,7 +197,7 @@ async function getCredential(conn, { force = false } = {}) {
   }
   if (!area) throw err('NO_AREA', `无法识别当前大区（平台 ${platform}）`)
 
-  const cred = { cookie, kind, roleid, area, areaFrom, verified: kind === 'wx' }
+  const cred = { cookie, kind, roleid, area, areaFrom, verified: true }
 
   const hits = []
   const probe = async (a) => {
@@ -410,7 +413,121 @@ async function fetchWallet(cred) {
   }
 }
 
-async function fetchShop(cred, wallet) {
+function normalizeItemName(value) {
+  return String(value || '')
+    .replace(/[\s\-—_·:："'“”‘’()（）]/g, '')
+    .replace(/碎片/g, '')
+    .toLowerCase()
+}
+
+function buildOwnershipIndex(collection) {
+  const champions = new Map()
+  const skins = new Map()
+  for (const champion of (collection && collection.champions) || []) {
+    if (!champion) continue
+    const id = Number(champion.id)
+    if (id) champions.set(id, !!champion.owned)
+    for (const skin of champion.skins || []) {
+      if (skin && Number(skin.id)) skins.set(Number(skin.id), !!skin.owned)
+    }
+  }
+  return { champions, skins }
+}
+
+function fragmentOwnership(fragment, ownership) {
+  if (!fragment) return { targetOwned: null, targetOwnedKnown: false }
+  if (!ownership) return { targetOwned: null, targetOwnedKnown: false }
+  const map = fragment.type === 'skin' ? ownership.skins : ownership.champions
+  const id = fragment.type === 'skin' ? Number(fragment.skinId) : Number(fragment.championId)
+  if (!id || !map.has(id)) return { targetOwned: null, targetOwnedKnown: false }
+  return { targetOwned: map.get(id), targetOwnedKnown: true }
+}
+
+function findFragmentForGoods(name) {
+  const hay = normalizeItemName(name)
+  if (!hay) return null
+  for (const fragment of FRAGMENTS.items) {
+    for (const target of [fragment.targetName, fragment.name]) {
+      const needle = normalizeItemName(target)
+      if (!needle) continue
+      if (hay.includes(needle) || (hay.length >= 4 && needle.includes(hay))) return fragment
+    }
+  }
+  return null
+}
+
+function parseJsonp(text) {
+  const raw = String(text || '').trim()
+  if (!raw) return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    const m = raw.match(/^[^(]*\(([\s\S]*)\)\s*;?\s*$/)
+    if (!m) return null
+    try {
+      return JSON.parse(m[1])
+    } catch {
+      return null
+    }
+  }
+}
+
+async function fetchTasks(cred) {
+  const r = await req(`${TASK_URL}?sArea=${encodeURIComponent(cred.area)}`, {
+    headers: { Cookie: cred.cookie, Referer: REF_TASK },
+  })
+  if (r.status !== 200) throw err('TASK_HTTP', `任务状态接口暂不可用（${r.status}）`)
+  const j = parseJsonp(r.text)
+  if (!(j && Number(j.code) === 0 && Array.isArray(j.data))) {
+    throw err('TASK_FAIL', (j && (j.msg || j.message)) || '任务状态读取失败')
+  }
+  return j.data.map((task, index) => {
+    const info = (task && task.taskinfo) || {}
+    const data = (task && task.taskdata) || {}
+    const giftItems = (task && task.taskgift && task.taskgift.content && task.taskgift.content.Item) || []
+    return {
+      id: String(info.id || task.id || `task-${index + 1}`),
+      title: String(info.desc || info.name || '赏金魄罗任务'),
+      remarks: String(info.remarks || ''),
+      progress: Number(data.progress) || 0,
+      target: Number(data.target) || 1,
+      completed: !!data.isfinished,
+      rewards: (Array.isArray(giftItems) ? giftItems : []).map((item) => {
+        const name = item.name || item.sGoodsName || item.desc || '奖励'
+        const num = item.num || item.amount || item.count || ''
+        return num ? `${name}×${num}` : name
+      }),
+      icon: String(info.iconurl || ''),
+    }
+  })
+}
+
+async function fetchFragments(cred, { collection = null } = {}) {
+  const codes = FRAGMENTS.items.map((item) => item.code)
+  const j = await daojuGet(cred, [
+    '_service=welink.usertask.QueryLolCloudTicket',
+    'acctid=A100003',
+    `id=${codes.join(',')}`,
+    `area=${cred.area},${cred.area}`,
+    '_biz_code=lol',
+    '_need_trans_gopenid=1',
+  ], { referer: REF_SHOP })
+  if (!(j && String(j.ret_code) === '0' && j.data && typeof j.data === 'object')) {
+    throw err('FRAGMENT_LIST', (j && (j.msg || j.message)) || '碎片背包读取失败')
+  }
+  const ownership = buildOwnershipIndex(collection)
+  return FRAGMENTS.items.map((fragment) => {
+    const raw = j.data[fragment.code]
+    const count = Number(raw)
+    return {
+      ...fragment,
+      count: Number.isFinite(count) ? count : 0,
+      ...fragmentOwnership(fragment, ownership),
+    }
+  })
+}
+
+async function fetchShop(cred, wallet, ownership = null) {
   const j = await daojuGet(cred, [
     '_service=goods.lol.judou.limit',
     `_act_id=${SHOP_ACT_ID}`,
@@ -456,6 +573,8 @@ async function fetchShop(cred, wallet) {
     else if (limitLeft <= 0) reason = '已达兑换上限'
     else if (walletLevel <= 4 && notBuyableIds.includes(id)) reason = '等级条件未满足'
     else if (price > balance) reason = '余额不足'
+    const fragment = findFragmentForGoods(g.sGoodsName || g.sGoodsDesc || '')
+    const ownedInfo = fragment ? fragmentOwnership(fragment, ownership) : { targetOwned: null, targetOwnedKnown: false }
     items.push({
       goodsId: Number(id) || id,
       name: String(g.sGoodsName || id),
@@ -468,13 +587,18 @@ async function fetchShop(cred, wallet) {
       app: String(g.sAppIds || ''),
       exchangeable: reason === '可兑换',
       reason,
+      fragmentCode: fragment ? fragment.code : null,
+      fragmentType: fragment ? fragment.type : null,
+      fragmentName: fragment ? fragment.name : '',
+      targetName: fragment ? fragment.targetName : '',
+      ...ownedInfo,
     })
   }
   return { items }
 }
 
 let statusCache = { at: 0, data: null }
-async function getPoroStatus(conn, { force = false } = {}) {
+async function getPoroStatus(conn, { force = false, collection = null } = {}) {
   if (!force && statusCache.data && Date.now() - statusCache.at < 5 * 60 * 1000) return statusCache.data
   const cred = await getCredential(conn, { force })
   const warnings = []
@@ -488,7 +612,8 @@ async function getPoroStatus(conn, { force = false } = {}) {
     chest.claimedLocal = true
     warnings.push('免费宝箱：本地记录今天已提交领取，但商城读接口数据延迟仍显示可领（以本地记录为准）')
   }
-  const shop = await fetchShop(cred, wallet)
+  const ownership = buildOwnershipIndex(collection)
+  const shop = await fetchShop(cred, wallet, ownership)
   const data = {
     fetchedAt: new Date().toISOString(),
     area: cred.area,
@@ -513,7 +638,6 @@ function dryPlan(title, detail) {
 
 async function signInDaily(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
-  if (!cred.verified) throw err('UNVERIFIED', `QQ 登录态暂未验证自动领取（${cred.kind}），已停止`)
   const before = await fetchSignin(cred)
   if (before.signedToday) {
     return { action: 'signin', ok: true, summary: '今日已签，跳过（签到是幂等的）', before: { signedToday: true }, after: null }
@@ -532,7 +656,6 @@ async function signInDaily(conn, { dry = false } = {}) {
 
 async function claimSigninTiers(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
-  if (!cred.verified) throw err('UNVERIFIED', `QQ 登录态暂未验证自动领取（${cred.kind}），已停止`)
   const before = await fetchSignin(cred)
   const steps = []
   const targets = before.tiers.filter((t) => t.claimable)
@@ -540,10 +663,20 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
     return {
       action: 'claimTiers',
       ok: true,
-      steps: [{ stage: null, ok: true, summary: '没有可领取的档位（已领完或未解锁）' }],
+      skipped: true,
+      steps: [{ stage: null, ok: true, skipped: true, summary: '没有可领取的档位（已领完或未解锁）' }],
     }
   }
-  const desc = await amsDesc(AMS_CLAIM_ACT)
+  let desc = null
+  try {
+    desc = await amsDesc(AMS_CLAIM_ACT)
+  } catch (e) {
+    return {
+      action: 'claimTiers',
+      ok: false,
+      steps: [{ stage: null, ok: false, summary: `读取领档配置失败：${e.message}` }],
+    }
+  }
   for (const t of targets) {
     const sData = {
       sArea: cred.area,
@@ -552,7 +685,7 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
       ams_targetappid: WX_TARGET_APPID,
     }
     if (dry) {
-      steps.push({ stage: t.stage, ok: true, dry: true, summary: `[dry] 将提交领档 ${AMS_CLAIM_ACT}/${AMS_CLAIM_FLOW_STAGE}，body=${JSON.stringify({ action: 'GetGiftMain', ...sData })}` })
+      steps.push({ stage: t.stage, ok: true, dry: true, summary: `[dry] 将提交领档 ${AMS_CLAIM_ACT}/${AMS_CLAIM_FLOW_STAGE}，第 ${t.stage} 天档` })
       continue
     }
     try {
@@ -568,23 +701,28 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
       if (!giftRet) {
         throw err('CLAIM_FAIL', (res && res.flowRet && res.flowRet.sMsg) || `第 ${t.stage} 天档领取未确认`)
       }
-
       const after = await fetchSignin(cred)
       const afterTier = after.tiers.find((x) => x.stage === t.stage)
-      const confirmed = afterTier && (afterTier.remain < t.remain || afterTier.used > t.used)
+      const confirmed = !!(afterTier && (afterTier.remain < t.remain || afterTier.used > t.used))
+      if (!confirmed) {
+        steps.push({
+          stage: t.stage,
+          ok: false,
+          confirmed: false,
+          summary: `第 ${t.stage} 天档领取未确认：客户端已接受请求，但状态没有变化`,
+          reward: giftRet.sMsg || '',
+        })
+        continue
+      }
       steps.push({
         stage: t.stage,
         ok: true,
-        confirmed: !!confirmed,
-        summary: confirmed
-          ? `第 ${t.stage} 天档已领取并核对（${t.remain}→${afterTier.remain}）`
-          : `第 ${t.stage} 天档领取请求已接受，状态未变化，请在客户端核对（不继续领取下一档）`,
+        confirmed: true,
+        summary: `第 ${t.stage} 天档已领取并核对（${t.remain}→${afterTier.remain}）`,
         reward: giftRet.sMsg || '',
       })
-      if (!confirmed) break
     } catch (e) {
       steps.push({ stage: t.stage, ok: false, summary: `第 ${t.stage} 天档领取失败：${e.message}` })
-      break
     }
   }
   return { action: 'claimTiers', ok: steps.every((s) => s.ok), steps }
@@ -611,7 +749,6 @@ function writeChestLog(entry) {
 
 async function claimFreeChest(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
-  if (!cred.verified) throw err('UNVERIFIED', `QQ 登录态暂未验证自动领取（${cred.kind}），已停止`)
   const before = await fetchChestFresh(cred)
   if (!before.claimable) {
     return { action: 'chest', ok: true, summary: '今日免费宝箱已无可领取次数', before, after: null }
@@ -653,7 +790,7 @@ async function claimFreeChest(conn, { dry = false } = {}) {
 
     if (/限购|已领取|已经领取/.test(retMsg)) {
       writeChestLog({ date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'limit-message', at: new Date().toISOString() })
-      return { action: 'chest', ok: true, summary: `今日免费宝箱已领取过（服务端：${retMsg}）`, before, after: null }
+      return { action: 'chest', ok: true, skipped: true, summary: `今日免费宝箱已领取过（服务端：${retMsg}）`, before, after: null }
     }
     throw err('CHEST_FAIL', retMsg || '商城未确认免费宝箱领取成功')
   }
@@ -661,138 +798,161 @@ async function claimFreeChest(conn, { dry = false } = {}) {
   writeChestLog({ date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'submit', at: new Date().toISOString(), ret: String(res.ret) })
   const after = await fetchChestFresh(cred)
   const confirmed = after.userLeft < before.userLeft
+  if (!confirmed) {
+    return {
+      action: 'chest',
+      ok: false,
+      confirmed: false,
+      pending: true,
+      summary: '免费宝箱领取请求已提交，但商城状态暂未确认到账；请稍后刷新核对',
+      before,
+      after,
+    }
+  }
   return {
     action: 'chest',
     ok: true,
-    confirmed,
-    summary: confirmed
-      ? `免费宝箱领取成功（剩余 ${before.userLeft}→${after.userLeft}，已核对）`
-      : '免费宝箱领取请求已被服务端接受；读接口数据延迟暂未反映变化，请在客户端或稍后刷新状态核对',
+    confirmed: true,
+    summary: `免费宝箱领取成功（剩余 ${before.userLeft}→${after.userLeft}，已核对）`,
     before,
     after,
   }
 }
 
-async function exchangeGoods(conn, { goodsIds = [], dry = false } = {}) {
+async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false } = {}) {
   const cred = await getCredential(conn)
-  if (!cred.verified) throw err('UNVERIFIED', `QQ 登录态暂未验证自动领取（${cred.kind}），已停止`)
-  if (!goodsIds.length) {
-    return { action: 'exchange', ok: true, steps: [{ ok: true, summary: '兑换配置为空，跳过' }] }
+  const targets =
+    Array.isArray(items) && items.length
+      ? items.map((item) => ({
+          goodsId: Number(item && item.goodsId != null ? item.goodsId : item),
+          quantity: Math.max(1, Number(item && item.quantity) || 1),
+        }))
+      : (Array.isArray(goodsIds) ? goodsIds : []).map((id) => ({ goodsId: Number(id), quantity: 1 }))
+  if (!targets.length) {
+    return { action: 'exchange', ok: true, skipped: true, steps: [{ ok: true, skipped: true, summary: '没有选择要兑换的商品' }] }
   }
   const wallet = await fetchWallet(cred)
   const shop = await fetchShop(cred, wallet)
   const steps = []
-  for (const gid of goodsIds) {
-    const item = shop.items.find((x) => x.goodsId === Number(gid) || x.goodsId === String(gid))
+  for (const target of targets) {
+    const gid = target.goodsId
+    const want = target.quantity
+    const item = shop.items.find((x) => Number(x.goodsId) === gid)
     if (!item) {
-      steps.push({ goodsId: gid, ok: false, summary: `商品 ${gid} 不在当前商店目录中，已停止` })
-      break
+      steps.push({ goodsId: gid, ok: false, summary: `商品 ${gid} 不在当前商店目录中，已跳过` })
+      continue
     }
     if (!item.exchangeable) {
-      steps.push({ goodsId: gid, name: item.name, ok: true, skip: true, summary: `${item.name}：${item.reason}，跳过` })
+      steps.push({ goodsId: gid, name: item.name, ok: true, skipped: true, summary: `${item.name}：${item.reason}，跳过` })
       continue
     }
+    const buyQty = Math.min(want, item.limitLeft)
     if (dry) {
-      steps.push({ goodsId: gid, name: item.name, ok: true, dry: true, summary: `[dry] 将兑换 ${item.name} ×${item.limitLeft}（单价 ${item.price}${item.currency === 'gold' ? '赏金' : '赏银'}）` })
+      steps.push({
+        goodsId: gid,
+        name: item.name,
+        ok: true,
+        dry: true,
+        summary: `[dry] 将兑换 ${item.name} ×${buyQty}（单价 ${item.price}${item.currency === 'gold' ? '赏金' : '赏银'}）`,
+      })
       continue
     }
-
     let done = 0
     let stopped = null
     let prevBalance = item.currency === 'gold' ? wallet.gold : wallet.silver
-    while (done < item.limitLeft) {
-
+    try {
       const w2 = await fetchWallet(cred)
-      const balance = item.currency === 'gold' ? w2.gold : w2.silver
-      if (balance < item.price) {
-        stopped = `余额不足（剩余 ${balance}，单价 ${item.price}），已兑换 ${done} 件后自然停止`
-        break
-      }
-      const res = await daojuGet(cred, [
-        '_service=buy.plug.swoole.loljf',
-        `p_tk=${mallCsrfToken(cred.cookie)}`,
-        `iZone=${cred.area}`,
-        `_plug_id=${item.plug}`,
-        '_app_id=' + (item.app || '1003'),
-        `iGoodsSeqId=${item.goodsId}`,
-        `iActionType=${item.currency === 'gold' ? '42' : '38'}`,
-        '_biz_code=lol',
-      ])
-      const ret = res && Number(res.ret)
-      if (ret !== 0) {
-        const msg = (res && (res.msg || res.sMsg)) || '拒绝'
-
-        if (/限购|上限|不足|sold|limit/i.test(msg)) {
-          stopped = `已兑换 ${done} 件后到达上限（服务端：${msg}）`
-        } else {
-          stopped = `服务端返回 ${ret}（${msg}），停止本项`
+      let balance = item.currency === 'gold' ? w2.gold : w2.silver
+      prevBalance = balance
+      while (done < buyQty) {
+        if (balance < item.price) {
+          stopped = `余额不足（剩余 ${balance}，单价 ${item.price}）`
+          break
         }
-        break
+        const res = await daojuGet(cred, [
+          '_service=buy.plug.swoole.loljf',
+          `p_tk=${mallCsrfToken(cred.cookie)}`,
+          `iZone=${cred.area}`,
+          `_plug_id=${item.plug}`,
+          '_app_id=' + (item.app || '1003'),
+          `iGoodsSeqId=${item.goodsId}`,
+          `iActionType=${item.currency === 'gold' ? '42' : '38'}`,
+          '_biz_code=lol',
+        ])
+        const ret = res && Number(res.ret)
+        if (ret !== 0) {
+          const msg = (res && (res.msg || res.sMsg)) || '拒绝'
+          if (/限购|上限|不足|sold|limit/i.test(msg)) stopped = `服务端提示到达上限或不足（${msg}）`
+          else stopped = `服务端返回 ${ret}（${msg}）`
+          break
+        }
+        done += 1
+        const w3 = await fetchWallet(cred)
+        const afterBalance = item.currency === 'gold' ? w3.gold : w3.silver
+        if (afterBalance !== prevBalance - item.price) {
+          stopped = `扣款金额未按预期变化（${prevBalance}→${afterBalance}，预期 ${prevBalance - item.price}）`
+          break
+        }
+        balance = afterBalance
+        prevBalance = afterBalance
+        if (done < buyQty) await sleep(1000)
       }
-      done++
-
-      const w3 = await fetchWallet(cred)
-      const afterBalance = item.currency === 'gold' ? w3.gold : w3.silver
-      if (afterBalance !== prevBalance - item.price) {
-        stopped = `第 ${done} 件兑换请求已被服务端接受，但扣款金额未按预期变化（${prevBalance}→${afterBalance}，预期 ${prevBalance - item.price}），停止本项；请在客户端核对到账情况`
-        break
-      }
-      prevBalance = afterBalance
-      await sleep(1000)
+    } catch (e) {
+      stopped = `兑换请求失败：${e.message}`
     }
-    steps.push(
-      done > 0
-        ? { goodsId: gid, name: item.name, ok: !stopped || done > 0, confirmed: !stopped, summary: stopped ? `${item.name}：已兑换 ${done} 件（余额逐件核对通过），停止——${stopped}` : `${item.name}：已兑换 ${done} 件（限购 ${item.limitLeft}），逐件核对通过` }
-        : { goodsId: gid, name: item.name, ok: false, summary: `${item.name}：${stopped || '未兑换'}` }
-    )
-    if (stopped && done === 0) break
+    const ok = done === buyQty && !stopped
+    const limitNote = want > item.limitLeft ? `（本次选择 ${want} 件，当前限购 ${item.limitLeft} 件）` : ''
+    let summary
+    if (ok) {
+      summary = done > 0
+        ? `${item.name}：已兑换 ${done} 件，逐件核对通过${limitNote}`
+        : `${item.name}：当前没有可兑换数量${limitNote}`
+    } else if (done > 0) {
+      summary = `${item.name}：已兑换 ${done} 件后停止——${stopped || '状态未确认'}`
+    } else {
+      summary = `${item.name}：未兑换——${stopped || '状态未确认'}`
+    }
+    steps.push({
+      goodsId: gid,
+      name: item.name,
+      ok,
+      confirmed: ok,
+      partial: done > 0 && !ok,
+      done,
+      requested: want,
+      summary,
+    })
   }
-  return { action: 'exchange', ok: steps.every((s) => s.ok), steps }
+  return { action: 'exchange', ok: steps.every((s) => s.ok || s.skipped), steps }
 }
 
 async function runAll(conn, { dry = false } = {}) {
   const steps = []
-  const run = async (label, fn) => {
-    try {
-      const r = await fn()
-      if (r && r.steps) steps.push(...r.steps)
-      else steps.push(r)
-    } catch (e) {
-      steps.push({ action: label, ok: false, summary: `${label}失败：${e.message}` })
-      throw Object.assign(e, { steps })
+  const pushResult = (label, r) => {
+    if (r && Array.isArray(r.steps)) {
+      for (const step of r.steps) steps.push({ action: label, ...step })
+    } else if (r) {
+      steps.push({ action: label, ...r })
     }
   }
-  let stoppedAt = null
-  const order = [
+  const actions = [
     ['签到', () => signInDaily(conn, { dry })],
     ['领档', () => claimSigninTiers(conn, { dry })],
     ['免费宝箱', () => claimFreeChest(conn, { dry })],
   ]
-  for (const [label, fn] of order) {
+  for (const [label, fn] of actions) {
     try {
-      await run(label, fn)
+      pushResult(label, await fn())
     } catch (e) {
-      stoppedAt = label
-      break
+      steps.push({ action: label, ok: false, summary: `${label}失败：${e.message}` })
     }
   }
-
-  let exchangeSteps = []
-  if (!stoppedAt) {
-    const ids = getConfig().items.map((x) => x.goodsId)
-    try {
-      const r = await exchangeGoods(conn, { goodsIds: ids, dry })
-      exchangeSteps = r.steps || []
-      steps.push(...exchangeSteps)
-    } catch (e) {
-      if (e.steps) steps.push(...e.steps)
-      else steps.push({ action: '兑换', ok: false, summary: `兑换失败：${e.message}` })
-      stoppedAt = '兑换'
-    }
-  } else {
-    steps.push({ action: '兑换', ok: false, skip: true, summary: `因「${stoppedAt}」失败，已停止后续写操作` })
+  try {
+    pushResult('兑换', await exchangeGoods(conn, { dry }))
+  } catch (e) {
+    steps.push({ action: '兑换', ok: false, summary: `兑换失败：${e.message}` })
   }
-  return { steps, stoppedAt, ok: !stoppedAt }
+  return { steps, stoppedAt: null, ok: steps.every((step) => step.ok || step.skipped) }
 }
 
 const CONFIG_FILE = 'poro-exchange.json'
@@ -821,7 +981,8 @@ function saveConfig(items) {
     const id = Number(it.goodsId != null ? it.goodsId : it)
     if (!id || seen.has(id)) continue
     seen.add(id)
-    clean.push({ goodsId: id, name: String(it.name || ''), addedAt: it.addedAt || new Date().toISOString() })
+    const quantity = Math.min(999, Math.max(1, Math.floor(Number(it.quantity) || 1)))
+    clean.push({ goodsId: id, name: String(it.name || ''), quantity, addedAt: it.addedAt || new Date().toISOString() })
   }
   cfgCache = { items: clean, updatedAt: new Date().toISOString() }
   fs.mkdirSync(dataDir, { recursive: true })
@@ -845,6 +1006,18 @@ function invalidate() {
 module.exports = {
   configure,
   getPoroStatus,
+  getCredential,
+  fetchSignin,
+  fetchWallet,
+  fetchShop,
+  fetchChestFresh,
+  fetchTasks,
+  fetchFragments,
+  buildOwnershipIndex,
+  findFragmentForGoods,
+  normalizeItemName,
+  FRAGMENTS,
+  AREA_NAME,
   signInDaily,
   claimSigninTiers,
   claimFreeChest,

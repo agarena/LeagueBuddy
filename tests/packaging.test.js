@@ -221,6 +221,7 @@ function loadMainShutdownHarness() {
   const quits = []
   app.requestSingleInstanceLock = () => false
   app.quit = () => quits.push('quit')
+  app.setAppUserModelId = () => {}
   const processStub = new EventEmitter()
   processStub.env = {}
   processStub.platform = process.platform
@@ -232,12 +233,14 @@ function loadMainShutdownHarness() {
     ipcMain: {},
     protocol: { registerSchemesAsPrivileged() {} },
     shell: {},
+    Notification: { isSupported: () => false },
   }
   const context = {
     require(name) {
       if (name === 'electron') return electron
       if (name === '../core') return { connection: {}, catalog: {} }
       if (name === '../core/lcu/store') return {}
+      if (name === '../core/claim-notify') return { buildClaimNotification: () => ({ title: '', body: '' }) }
       if (name === './test-auto-exit') return require('../electron/test-auto-exit')
       if (name === 'node:path') return path
       if (name === 'node:fs') return fs
