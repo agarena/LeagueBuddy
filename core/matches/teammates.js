@@ -23,7 +23,7 @@ function fmtName(p) {
 
 function validSelfGame(store, game, selfPuuid, mode) {
   if (!game || game.kind !== 'matched') return null
-  if (mode && primaryModeOf(game) !== mode) return null
+  if (mode && mode !== 'all' && primaryModeOf(game) !== mode) return null
   const rows = (store.participants && store.participants[String(game.gameId)]) || []
   const self = rows.find((p) => p.puuid === selfPuuid)
   if (!self || self.remake || self.abort) return null
@@ -93,6 +93,37 @@ function verdictOf({ soloWins, soloGames, duoWins, duoGames }) {
   return { verdict: null, label: null }
 }
 
+const SOLO_MODE_KEYS = ['normal', 'solo', 'flex', 'aram']
+
+// “全部”模式的单排样本由四个模式各自缓存的记录合并，按 gameId 去重。
+function getSoloEntryForMode(soloStore, mode, puuid) {
+  if (mode !== 'all') return soloStoreMod.getSoloEntry(soloStore, mode, puuid)
+  const entries = SOLO_MODE_KEYS.map((key) => soloStoreMod.getSoloEntry(soloStore, key, puuid)).filter(Boolean)
+  if (!entries.length) return null
+  const byId = new Map()
+  const okEntries = entries.filter((entry) => entry.status === 'ok')
+  for (const entry of entries) {
+    for (const record of Array.isArray(entry.records) ? entry.records : []) {
+      if (record && record.gameId != null) byId.set(String(record.gameId), record)
+    }
+  }
+  const fetchedAt = Math.max(...entries.map((entry) => Number(entry.fetchedAt) || 0), 0)
+  if (!okEntries.length) {
+    return {
+      status: 'error',
+      error: entries.map((entry) => entry.error).filter(Boolean)[0] || null,
+      fetchedAt,
+      records: [...byId.values()]
+    }
+  }
+  return {
+    status: 'ok',
+    error: null,
+    fetchedAt: Math.max(...okEntries.map((entry) => Number(entry.fetchedAt) || 0), 0),
+    records: [...byId.values()]
+  }
+}
+
 function computeTeammateRows(store, soloStore, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
   const mode = String(options.mode || store.mode || '').toLowerCase()
@@ -100,7 +131,7 @@ function computeTeammateRows(store, soloStore, options = {}) {
   const now = Number.isFinite(options.now) ? options.now : Date.now()
   const ttlMs = Number.isFinite(options.ttlMs) ? options.ttlMs : soloStoreMod.SOLO_TTL_MS
   const teammates = list.qualified.map((row) => {
-    const entry = soloStore ? soloStoreMod.getSoloEntry(soloStore, mode, row.puuid) : null
+    const entry = soloStore ? getSoloEntryForMode(soloStore, mode, row.puuid) : null
     const records = entry && Array.isArray(entry.records) ? entry.records : []
     const soloRecords = records.filter((record) => record && record.selfPresent !== true)
     const soloGames = soloRecords.length
@@ -241,6 +272,7 @@ module.exports = {
   listQualifiedTeammates,
   compareRates,
   verdictOf,
+  getSoloEntryForMode,
   computeTeammateRows,
   fetchPlayerModeRecords,
   defaultDataDir: soloStoreMod.getDataDir

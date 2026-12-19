@@ -31,6 +31,7 @@ const teammateSync = require('./matches/teammate-sync')
 const eloAnalysis = require('./matches/elo-analysis')
 const eloLedger = require('./matches/elo-ledger')
 const eloLineupMod = require('./matches/elo-lineup')
+const liveGame = require('./matches/live')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
@@ -282,6 +283,7 @@ function resolveMatchStore(options = {}) {
 // 以下三个包装函数负责先从本地库读 store，再交给口径/统计引擎
 // （不能直接别名导出 computeXxx：IPC 第一参数是 options，不是 store）
 async function matchesLocalStats(options = {}) {
+  if (String(options.mode || '').toLowerCase() === 'all') return modeAnalysis.computeAllModeStatsData(options)
   if (modeAnalysis.isPrimaryMode(options.mode)) return modeAnalysis.computeModeStatsData(options)
   const { store } = resolveMatchStore(options)
   return matchAnalysis.computeStatsFromStore(store, options)
@@ -293,6 +295,7 @@ async function matchesDuo(options = {}) {
 }
 
 async function matchesGames(options = {}) {
+  if (String(options.mode || '').toLowerCase() === 'all') return modeAnalysis.listAllModeGamesData(options)
   if (modeAnalysis.isPrimaryMode(options.mode)) return modeAnalysis.listModeGamesData(options)
   const { store } = resolveMatchStore(options)
   return matchAnalysis.listGamesFromStore(store, options)
@@ -491,6 +494,8 @@ module.exports = {
   matchesTeammates,
   matchesTeammatesSync,
   matchesAssets,
+  getLiveGame: liveGame.getLiveGame,
+  clearLiveCaches: liveGame.clearLiveCaches,
   matchesReportData,
   matchesExport: matchExport.exportMatchJson,
   eloAnalysis: eloAnalysisWithLedger,

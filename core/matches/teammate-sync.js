@@ -4,14 +4,14 @@
 
 const modeStore = require('./mode-store')
 const soloStoreMod = require('./teammate-solo-store')
-const { loadModeStoreReady, getModeWindow } = require('./mode-analysis')
+const { loadModeStoreReady, getModeWindow, loadUnionModeStore, getAllModeWindow } = require('./mode-analysis')
 const { listQualifiedTeammates, computeTeammateRows, fetchPlayerModeRecords } = require('./teammates')
 const { fetchMatchSummaryPage } = require('./service')
 const { PRIMARY_MODES } = require('./mode-sync')
 
 function normalizeMode(mode) {
   const value = String(mode || '').toLowerCase()
-  if (!PRIMARY_MODES.includes(value)) throw Object.assign(new Error(`不支持的模式 ${mode}`), { code: 'BAD_MODE' })
+  if (!PRIMARY_MODES.includes(value) && value !== 'all') throw Object.assign(new Error(`不支持的模式 ${mode}`), { code: 'BAD_MODE' })
   return value
 }
 
@@ -32,13 +32,18 @@ async function mapLimit(items, limit, worker) {
 
 function teammatesView(options = {}) {
   const mode = normalizeMode(options.mode)
-  const loaded = loadModeStoreReady({ mode, dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+  const loaded = mode === 'all'
+    ? loadUnionModeStore({ dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+    : loadModeStoreReady({ mode, dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+  const window = mode === 'all'
+    ? getAllModeWindow(loaded.store, { count: modeStore.MODE_LIMIT })
+    : getModeWindow(loaded.store)
   const selfPuuid = loaded.puuid
   if (!selfPuuid) {
     return {
       mode,
       selfPuuid: null,
-      window: getModeWindow(loaded.store),
+      window,
       qualifiedCount: 0,
       excludedCount: 0,
       minDuoGames: 5,
@@ -56,11 +61,11 @@ function teammatesView(options = {}) {
   })
   return {
     ...rows,
-    window: getModeWindow(loaded.store)
+    window
   }
 }
 
-async function syncModeTeammates(options = {}, dependencies = {}) {
+async function syncSingleModeTeammates(options = {}, dependencies = {}) {
   const mode = normalizeMode(options.mode)
   const loaded = loadModeStoreReady({ mode, dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
   const selfPuuid = loaded.puuid
@@ -169,6 +174,45 @@ async function syncModeTeammates(options = {}, dependencies = {}) {
     finishedAt: now()
   }
   emit({ stage: 'teammates-done', ...summary })
+  return summary
+}
+
+// “全部”模式按四个主模式依次补齐各自队友单排缓存；单模式失败只记录在结果里，不中断其他模式。
+async function syncModeTeammates(options = {}, dependencies = {}) {
+  const mode = normalizeMode(options.mode)
+  if (mode !== 'all') return syncSingleModeTeammates({ ...options, mode }, dependencies)
+  const startedAt = Date.now()
+  const modes = []
+  for (const key of PRIMARY_MODES) {
+    try {
+      modes.push(await syncSingleModeTeammates({ ...options, mode: key }, dependencies))
+    } catch (error) {
+      modes.push({
+        mode: key,
+        qualified: 0,
+        total: 0,
+        skipped: 0,
+        fetched: 0,
+        failed: 1,
+        results: [],
+        error: (error && error.message) || String(error),
+        code: (error && error.code) || 'ERROR'
+      })
+    }
+  }
+  const summary = {
+    mode: 'all',
+    qualified: modes.reduce((sum, item) => sum + (item.qualified || 0), 0),
+    total: modes.reduce((sum, item) => sum + (item.total || 0), 0),
+    skipped: modes.reduce((sum, item) => sum + (item.skipped || 0), 0),
+    fetched: modes.reduce((sum, item) => sum + (item.fetched || 0), 0),
+    failed: modes.reduce((sum, item) => sum + (item.failed || 0), 0),
+    results: modes.flatMap((item) => (item.results || []).map((row) => ({ ...row, mode: item.mode }))),
+    modes,
+    startedAt,
+    finishedAt: Date.now()
+  }
+  if (typeof dependencies.onProgress === 'function') dependencies.onProgress({ stage: 'teammates-done', ...summary })
   return summary
 }
 

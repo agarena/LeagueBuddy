@@ -31,6 +31,7 @@ let blueEssenceService = null
 let lootService = null
 let claimService = null
 let nativeInputService = null
+let liveBridge = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
@@ -136,6 +137,25 @@ async function pickSavePath(options) {
     : await dialog.showSaveDialog(options)
   if (!result || result.canceled || !result.filePath) return null
   return result.filePath
+}
+
+function broadcast(channel, payload) {
+  for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, payload)
+}
+
+function startLiveBridge() {
+  try {
+    const { createLiveBridge } = require('../core/matches/live-bridge')
+    liveBridge = createLiveBridge({
+      discover: (opts) => connection.discover(opts),
+      sync: () => core.matchesSync({ count: 1000 }),
+      emit: broadcast,
+      log: (msg) => console.log(msg),
+    })
+    liveBridge.start()
+  } catch (error) {
+    console.error('[live] 启动对局监听失败', error)
+  }
 }
 
 function registerIpc() {
@@ -574,6 +594,7 @@ if (!gotSingleInstanceLock) {
 
     registerIpc()
     createWindow()
+    startLiveBridge()
     claimService?.scheduleStartupAutoRun()
     scheduleTestAutoExit(process.argv, () => app.quit())
 
@@ -584,6 +605,8 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
+  try { liveBridge?.stop() } catch { /* ignore */ }
+  liveBridge = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return
   event.preventDefault()
   let stopFailed = false

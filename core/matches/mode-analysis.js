@@ -9,7 +9,7 @@ const modeStore = require('./mode-store')
 const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore } = require('./analysis')
 const { primaryModeOf, PRIMARY_MODES } = require('./duo')
 
-const MODE_LABELS = { solo: '单排/双排', flex: '灵活组排', normal: '匹配', aram: '大乱斗' }
+const MODE_LABELS = { all: '全部', solo: '单排/双排', flex: '灵活组排', normal: '匹配', aram: '大乱斗' }
 
 function isPrimaryMode(mode) {
   return PRIMARY_MODES.includes(String(mode || '').toLowerCase())
@@ -87,6 +87,65 @@ function getModeWindow(store, { count = store.limit || modeStore.MODE_LIMIT } = 
     exhausted: meta.exhausted === true,
     partial: meta.partial === true,
     tagSupported: meta.tagSupported == null ? null : meta.tagSupported === true
+  }
+}
+
+// 四模式并集：用于“全部”模式视图与跨模式聚合。只读取四个主模式库，已存在旧全局库时先迁移。
+function loadUnionModeStore({ dataDir, puuid, serverId } = {}) {
+  const selfPuuid = resolveSelfPuuid({ puuid, dataDir })
+  if (selfPuuid) migrateLegacyForPuuid({ puuid: selfPuuid, serverId, dataDir })
+  const unionLimit = modeStore.MODE_LIMIT * PRIMARY_MODES.length
+  const store = modeStore.createEmptyModeStore({
+    puuid: selfPuuid,
+    serverId: serverId || null,
+    mode: 'all',
+    limit: unionLimit
+  })
+  if (!selfPuuid) return { store, file: null, existed: false, puuid: null }
+  let existed = false
+  let syncedAt = 0
+  for (const mode of PRIMARY_MODES) {
+    const loaded = modeStore.loadModeStore({ puuid: selfPuuid, serverId, mode, dataDir })
+    if (!loaded.existed) continue
+    existed = true
+    syncedAt = Math.max(syncedAt, Number(loaded.store.syncedAt) || 0)
+    for (const [id, game] of Object.entries(loaded.store.games || {})) {
+      if (store.games[id]) continue
+      const participants = loaded.store.participants && loaded.store.participants[id]
+      if (!participants) continue
+      store.games[id] = game
+      store.participants[id] = participants
+    }
+  }
+  store.syncedAt = syncedAt
+  return { store, file: null, existed, puuid: selfPuuid }
+}
+
+function getAllModeWindow(store, { count } = {}) {
+  const requested = Number.isInteger(count) && count > 0 ? count : modeStore.MODE_LIMIT
+  const all = modeStore.listModeGames(store, { limit: store.limit || modeStore.MODE_LIMIT * PRIMARY_MODES.length })
+  const windowGames = all.slice(0, requested)
+  const modes = {}
+  for (const mode of PRIMARY_MODES) modes[mode] = 0
+  for (const game of all) {
+    const key = primaryModeOf(game)
+    if (key) modes[key] = (modes[key] || 0) + 1
+  }
+  return {
+    mode: 'all',
+    count: windowGames.length,
+    totalStored: all.length,
+    limit: requested,
+    requested,
+    start: windowGames.length ? windowGames[windowGames.length - 1].creation : null,
+    end: windowGames.length ? windowGames[0].creation : null,
+    syncedAt: store.syncedAt || 0,
+    source: 'mode-store-union',
+    capped: windowGames.length >= requested,
+    exhausted: true,
+    partial: false,
+    tagSupported: true,
+    modes
   }
 }
 
@@ -181,6 +240,61 @@ function listModeGamesData(options = {}) {
   }
 }
 
+function computeAllModeStatsData(options = {}) {
+  const count = Number.isInteger(options.count) && options.count > 0 ? options.count : modeStore.MODE_LIMIT
+  const { store, puuid, existed } = loadUnionModeStore({
+    dataDir: options.dataDir,
+    puuid: options.puuid,
+    serverId: options.serverId
+  })
+  const base = computeStatsFromStore(store, {
+    selfPuuid: puuid || store.puuid,
+    mode: 'all',
+    count,
+    minimumSample: options.minimumSample,
+    now: options.now
+  })
+  const ordering = computeModeOrder({
+    dataDir: options.dataDir,
+    puuid: puuid || options.puuid,
+    serverId: options.serverId,
+    now: options.now
+  })
+  return {
+    ...base,
+    source: 'mode-store-all',
+    mode: 'all',
+    modeLabel: MODE_LABELS.all || '全部',
+    existed,
+    window: getAllModeWindow(store, { count }),
+    modeOrder: ordering.modeOrder,
+    modeCounts7d: ordering.modeCounts7d,
+    modeOverview: ordering.overview,
+    minimumSample: base.minimumSample || options.minimumSample || 5
+  }
+}
+
+function listAllModeGamesData(options = {}) {
+  const count = Number.isInteger(options.count) && options.count > 0 ? options.count : modeStore.MODE_LIMIT
+  const { store, puuid, existed } = loadUnionModeStore({
+    dataDir: options.dataDir,
+    puuid: options.puuid,
+    serverId: options.serverId
+  })
+  const base = listGamesFromStore(store, {
+    selfPuuid: puuid || store.puuid,
+    mode: 'all',
+    count
+  })
+  return {
+    ...base,
+    source: 'mode-store-all',
+    mode: 'all',
+    existed,
+    window: getAllModeWindow(store, { count })
+  }
+}
+
 function findModeGameDetail(options = {}) {
   const selfPuuid = resolveSelfPuuid({ puuid: options.puuid, dataDir: options.dataDir })
   const gameId = Number(options.gameId)
@@ -250,6 +364,10 @@ module.exports = {
   buildModeOverview,
   computeModeOrder,
   computeModeStatsData,
+  computeAllModeStatsData,
+  listAllModeGamesData,
+  loadUnionModeStore,
+  getAllModeWindow,
   listModeGamesData,
   findModeGameDetail,
   loadFullUnionStore
