@@ -149,6 +149,31 @@ function championImg(assets, championId) {
   return (entry && entry.icon) || championIconUrl(championId)
 }
 
+export function formatDamageK(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '—'
+  return `${(Math.max(0, num) / 1000).toFixed(1)}k`
+}
+
+function SwordIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+      <path d="M13 19l6-6" />
+      <path d="M16 16l4 4" />
+      <path d="M19 21l2-2" />
+    </svg>
+  )
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  )
+}
+
 function pad2(v) {
   return String(v).padStart(2, '0')
 }
@@ -334,30 +359,61 @@ export default function MatchListCard({
 
           {!row.isCherrySubteam && twoTeams.length ? (
             <div className="mc-roster">
-              {twoTeams.map((team, teamIndex) => (
-                <div className="mc-roster-col" key={teamIndex}>
-                  {Array.from({ length: 5 }).map((_, index) => {
-                    const player = team[index]
-                    if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
-                    const isSelf = player.isSelf || player.puuid === selfPuuid
-                    const isFriend = !isSelf && !!friendOf(player)
-                    const playerClass = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '')
-                    return (
-                      <span className={playerClass} key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}` : ''}>
-                        <img
-                          className="mc-player-icon"
-                          src={championImg(assets, player.championId)}
-                          alt=""
-                          draggable={false}
-                          loading="lazy"
-                          onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
-                        />
-                        <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
-                      </span>
-                    )
-                  })}
-                </div>
-              ))}
+              {twoTeams.map((team, teamIndex) => {
+                const maxDamage = Math.max(0, ...team.map((p) => Number(p.damageDealt) || 0))
+                const maxTaken = Math.max(0, ...team.map((p) => Number(p.damageTaken) || 0))
+                return (
+                  <div className="mc-roster-col" key={teamIndex}>
+                    {Array.from({ length: 5 }).map((_, index) => {
+                      const player = team[index]
+                      if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
+                      const isSelf = player.isSelf || player.puuid === selfPuuid
+                      const isFriend = !isSelf && !!friendOf(player)
+                      const playerClass = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '')
+                      const hasStats = player.kills != null || player.deaths != null || player.assists != null || player.damageDealt != null
+                      const kills = Number(player.kills) || 0
+                      const deaths = Number(player.deaths) || 0
+                      const assists = Number(player.assists) || 0
+                      const damageDealt = Number(player.damageDealt) || 0
+                      const damageTaken = Number(player.damageTaken) || 0
+                      const topDamage = maxDamage > 0 && damageDealt > 0 && damageDealt === maxDamage
+                      const topTaken = maxTaken > 0 && damageTaken > 0 && damageTaken === maxTaken
+                      const kdaText = hasStats ? `${kills}/${deaths}/${assists}` : '—'
+                      const damageText = player.damageDealt != null ? formatDamageK(damageDealt) : '—'
+                      const nameTitle = `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
+                      return (
+                        <span className={playerClass} key={player.puuid || index} title={nameTitle}>
+                          <img
+                            className="mc-player-icon"
+                            src={championImg(assets, player.championId)}
+                            alt=""
+                            draggable={false}
+                            loading="lazy"
+                            onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
+                          />
+                          <span className="mc-player-id">
+                            <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
+                            {topDamage ? (
+                              <span className="mc-stat-badge is-damage" title={`全队最高伤害 ${formatDamageK(damageDealt)}`} aria-label="全队最高伤害">
+                                <SwordIcon />
+                              </span>
+                            ) : null}
+                            {topTaken ? (
+                              <span className="mc-stat-badge is-taken" title={`全队最高承伤 ${formatDamageK(damageTaken)}`} aria-label="全队最高承伤">
+                                <ShieldIcon />
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="mc-player-kda" title={`KDA ${kdaText}`}>{kdaText}</span>
+                          <span className="mc-player-dmg" title={player.damageDealt != null ? `本场伤害 ${formatDamageK(damageDealt)}` : '本场伤害'}>
+                            {damageText}
+                          </span>
+                        </span>
+                      )
+                    })}
+                  </div>
+                )
+              })}
             </div>
           ) : null}
 

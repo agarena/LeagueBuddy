@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { pct } from '../../lib/matchDeck.js'
 
 function SplashImage({ urls }) {
   const [index, setIndex] = useState(0)
@@ -20,24 +19,10 @@ function SplashImage({ urls }) {
   )
 }
 
-export default function ArchiveSplashRail({ art, side = 'left' }) {
+export default function ArchiveSplashRail({ art = null, side = 'left' }) {
   return (
     <aside className={`rd-archive-art is-${side}`} aria-hidden="true">
-      {art ? (
-        <div className="rd-archive-art-frame">
-          <SplashImage urls={art.urls} />
-          <div className="rd-archive-art-fade" />
-          <div className="rd-archive-art-cap">
-            <span className="rd-archive-art-code">{side === 'left' ? 'SIGNATURE 01' : 'SIGNATURE 02'}</span>
-            <b>{art.championName}</b>
-            <small>
-              {art.skinName}
-              {art.skinRarityLabel ? ` · ${art.skinRarityLabel}` : ''}
-            </small>
-            <em>{art.games} 场 · 胜率 {pct(art.winRate)}</em>
-          </div>
-        </div>
-      ) : null}
+      {art ? <SplashImage urls={art.urls} /> : null}
     </aside>
   )
 }

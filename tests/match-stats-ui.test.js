@@ -234,9 +234,9 @@ test('match list card renders Akari-style summary rows', () => {
       augments: [], result: 'loss', isSurrender: true, win: false,
       tags: [{ label: '★ 伤害', color: '#991b1b', content: '全场最高伤害' }],
       players: [
-        { puuid: 'self', gameName: '123', tagLine: '87166', championId: 164, teamId: 100, isSelf: true },
-        { puuid: 'mate', gameName: '队友甲', tagLine: '1', championId: 103, teamId: 100, isSelf: false },
-        { puuid: 'foe', gameName: '对手乙', tagLine: '2', championId: 22, teamId: 200, isSelf: false }
+        { puuid: 'self', gameName: '123', tagLine: '87166', championId: 164, teamId: 100, isSelf: true, kills: 10, deaths: 2, assists: 8, damageDealt: 32000, damageTaken: 15000 },
+        { puuid: 'mate', gameName: '队友甲', tagLine: '1', championId: 103, teamId: 100, isSelf: false, kills: 4, deaths: 5, assists: 6, damageDealt: 18000, damageTaken: 28000 },
+        { puuid: 'foe', gameName: '对手乙', tagLine: '2', championId: 22, teamId: 200, isSelf: false, kills: 2, deaths: 6, assists: 3, damageDealt: 21000, damageTaken: 30000 }
       ]
     }
     const assets = {
@@ -246,7 +246,7 @@ test('match list card renders Akari-style summary rows', () => {
       perkStyles: { 8100: { icon: 'style8100', name: '主宰' } },
     }
     const html = renderToStaticMarkup(React.createElement(Card, { row, assets, selfPuuid: 'self', expanded: false, onToggle: () => {} }))
-    for (const text of ['青钢影', '投降', 'class="mc-kills">3<', 'class="mc-deaths">9<', 'class="mc-assists">6<', '15,044', '17%', '★ 伤害', '排位赛 单排/双排', '召唤师峡谷', '123', '队友甲', '对手乙', 'mc-card', 'mc-bgtint', 'mc-roster', 'mc-expand']) {
+    for (const text of ['青钢影', '投降', 'class="mc-kills">3<', 'class="mc-deaths">9<', 'class="mc-assists">6<', '15,044', '17%', '★ 伤害', '排位赛 单排/双排', '召唤师峡谷', '123', '队友甲', '对手乙', 'mc-card', 'mc-bgtint', 'mc-roster', 'mc-expand', 'mc-player-id', 'mc-player-kda', 'mc-player-dmg', '10/2/8', '4/5/6', '2/6/3', '32.0k', '18.0k', '21.0k', 'mc-stat-badge is-damage', 'mc-stat-badge is-taken', '全队最高伤害 32.0k', '全队最高承伤 28.0k', '全队最高伤害 21.0k', '全队最高承伤 30.0k']) {
       assert.ok(html.includes(text), `missing ${text}`)
     }
     assert.ok(/天前/.test(html), '应显示相对时间')

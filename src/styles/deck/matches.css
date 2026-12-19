@@ -1985,40 +1985,36 @@
   .rd-viewsw-label { font-size: 11.5px; }
   .rd-live-ally-sum { flex-direction: column; gap: 2px; }
 }
-
-/* ===== 详细战绩：收窄居中 + 两侧招牌英雄立绘 ===== */
+/* ===== 详细战绩：收窄居中 + 两侧招牌英雄羽化背景 ===== */
 .rd-archive-shell {
+  position: relative;
   width: 100%;
-  max-width: 1580px;
+  max-width: 1720px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1040px) minmax(0, 1fr);
-  gap: clamp(12px, 1.4vw, 22px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1140px) minmax(0, 1fr);
+  gap: clamp(6px, 1vw, 16px);
   align-items: start;
 }
 .rd-archive-shell > .rd-panel {
+  position: relative;
+  z-index: 1;
   min-width: 0;
 }
+/* 招牌英雄立绘作为两侧渐隐背景：无边框、无卡片，边缘羽化融入底色 */
 .rd-archive-art {
   position: sticky;
-  top: 6px;
-  height: clamp(360px, calc(100vh - 250px), 620px);
+  top: 0;
+  height: clamp(420px, calc(100vh - 190px), 760px);
   min-width: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid var(--cd-line);
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(79, 227, 193, 0.08), transparent 60%),
-    linear-gradient(180deg, rgba(12, 22, 31, 0.94), rgba(5, 10, 16, 0.98));
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
-}
-.rd-archive-art.is-left { box-shadow: inset 2px 0 0 rgba(79, 227, 193, 0.32), 0 18px 46px rgba(0, 0, 0, 0.32); }
-.rd-archive-art.is-right { box-shadow: inset -2px 0 0 rgba(79, 227, 193, 0.32), 0 18px 46px rgba(0, 0, 0, 0.32); }
-.rd-archive-art-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  -webkit-mask-image: radial-gradient(ellipse 96% 64% at 50% 44%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.82) 64%, rgba(0, 0, 0, 0.32) 84%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 64% at 50% 44%, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0.82) 64%, rgba(0, 0, 0, 0.32) 84%, transparent 100%);
 }
 .rd-archive-art-img {
   position: absolute;
@@ -2027,89 +2023,110 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 18%;
-  filter: saturate(0.96) contrast(1.04);
-  transform: scale(1.02);
-  transition: transform 0.7s var(--cd-ease);
-}
-.rd-archive-art:hover .rd-archive-art-img { transform: scale(1.06); }
-.rd-archive-art-fade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(4, 9, 14, 0.16) 0%, rgba(4, 9, 14, 0.04) 40%, rgba(4, 9, 14, 0.72) 76%, rgba(4, 9, 14, 0.96) 100%),
-    linear-gradient(90deg, rgba(4, 9, 14, 0.18), transparent 36%);
-  pointer-events: none;
-}
-.rd-archive-art.is-right .rd-archive-art-fade {
-  background:
-    linear-gradient(180deg, rgba(4, 9, 14, 0.16) 0%, rgba(4, 9, 14, 0.04) 40%, rgba(4, 9, 14, 0.72) 76%, rgba(4, 9, 14, 0.96) 100%),
-    linear-gradient(270deg, rgba(4, 9, 14, 0.18), transparent 36%);
-}
-.rd-archive-art-cap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  padding: 14px 13px 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.rd-archive-art.is-right .rd-archive-art-cap { text-align: right; align-items: flex-end; }
-.rd-archive-art-code {
-  font-family: var(--cd-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: var(--cd-teal);
-}
-.rd-archive-art-cap b {
-  font-size: 16px;
-  line-height: 1.25;
-  color: #f3f7fb;
-  overflow-wrap: anywhere;
-}
-.rd-archive-art-cap small {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: rgba(224, 236, 246, 0.82);
-  overflow-wrap: anywhere;
-}
-.rd-archive-art-cap em {
-  font-style: normal;
-  font-family: var(--cd-mono);
-  font-size: 10.5px;
-  color: var(--cd-muted);
+  opacity: 0.86;
+  filter: saturate(0.86) brightness(0.78) contrast(1.04) blur(0.35px);
+  transform: scale(1.03);
+  transition: transform 0.8s var(--cd-ease), opacity 0.4s ease;
 }
 
-/* 我 / 我的好友：每个名字各自独立绿色描边（我的名字加粗） */
-.mc-player .mc-player-name { flex: 1 1 auto; min-width: 0; }
-.mc-player.is-friend,
-.mc-player.is-self {
+/* 对局名单：每名玩家一行（图标 + 名字/标识 + KDA + 伤害），列宽固定保证跨行跨局对齐 */
+.rd-archive-list .mc-roster {
+  width: 480px;
+  flex: 0 0 480px;
+  gap: 8px;
+  margin: 2px 0;
+}
+.rd-archive-list .mc-roster-col {
+  gap: 2px;
+}
+.mc-player .mc-player-name { flex: 0 1 auto; min-width: 0; }
+.rd-archive-list .mc-player {
   box-sizing: border-box;
   height: 18px;
-  padding: 0 4px;
+  padding: 0 3px;
+  gap: 3px;
+  border: 1px solid transparent;
   border-radius: 3px;
-  border: 1px solid rgba(79, 227, 193, 0.55);
+  min-width: 0;
+}
+.rd-archive-list .mc-player-icon { width: 15px; height: 15px; }
+.rd-archive-list .mc-player-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 14px;
+}
+.rd-archive-list .mc-player.is-friend {
+  border-color: rgba(79, 227, 193, 0.55);
   background: rgba(79, 227, 193, 0.08);
 }
-.mc-player.is-self {
+.rd-archive-list .mc-player.is-self {
   border-color: rgba(79, 227, 193, 0.92);
   background: rgba(79, 227, 193, 0.16);
 }
-.mc-player.is-self .mc-player-name,
-.mc-player-name.self {
+.rd-archive-list .mc-player.is-self .mc-player-name,
+.rd-archive-list .mc-player-name.self {
   font-weight: 800;
   color: #f4fcfa;
 }
+.mc-player-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.mc-stat-badge {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+.mc-stat-badge svg { width: 9px; height: 9px; display: block; }
+.mc-stat-badge.is-damage {
+  color: #ffcf8a;
+  border-color: rgba(232, 184, 106, 0.5);
+  background: rgba(232, 184, 106, 0.14);
+}
+.mc-stat-badge.is-taken {
+  color: #8ec6ff;
+  border-color: rgba(111, 184, 255, 0.5);
+  background: rgba(111, 184, 255, 0.14);
+}
+.rd-archive-list .mc-player-kda,
+.rd-archive-list .mc-player-dmg {
+  flex: 0 0 auto;
+  text-align: right;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.rd-archive-list .mc-player-kda { width: 50px; min-width: 50px; color: var(--cd-muted); }
+.rd-archive-list .mc-player-dmg { width: 40px; min-width: 40px; color: var(--cd-text); }
 
 @media (max-width: 1300px) {
   .rd-archive-shell {
-    grid-template-columns: minmax(0, 1040px);
+    grid-template-columns: minmax(0, 1140px);
     justify-content: center;
   }
   .rd-archive-art { display: none; }
+}
+@media (max-width: 1140px) {
+  .rd-archive-list .mc-roster { width: 400px; flex-basis: 400px; gap: 6px; }
+  .rd-archive-list .mc-player-name { font-size: 10.5px; }
+  .rd-archive-list .mc-player-kda { width: 46px; min-width: 46px; font-size: 10.5px; }
+  .rd-archive-list .mc-player-dmg { width: 36px; min-width: 36px; font-size: 10.5px; }
+}
+@media (max-width: 980px) {
+  .rd-archive-list .mc-roster { width: 340px; flex-basis: 340px; }
+}
+@media (max-width: 820px) {
+  .rd-archive-list .mc-roster { display: none; }
 }
 .rd-archive-meta {
   display: flex;
@@ -2129,10 +2146,11 @@
   height: 8px;
   margin-right: 5px;
   border-radius: 2px;
-  border: 1px solid rgba(79, 227, 193, 0.34);
+  border: 1px solid rgba(79, 227, 193, 0.42);
   background: rgba(79, 227, 193, 0.1);
   vertical-align: -1px;
 }
+/* ===== 10 人复盘：我 / 我的好友各自独立绿色边框 ===== */
 .rd-page .mg-player.self {
   background: transparent;
   box-shadow: none;

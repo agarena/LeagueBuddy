@@ -150,7 +150,7 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
         </div>
       ) : null}
       <div className="rd-log-foot">
-        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。绿色边框为「我」或「我的好友」，每人单独框出，我的名字加粗；好友来自英雄联盟客户端好友列表。</span>
+        <span>点击任意对局右侧箭头展开双方 10 人复盘。右侧名单每人一行：KDA、本场伤害（K，保留一位小数）；剑标 = 全队最高伤害，盾标 = 全队最高承伤；绿色边框为「我」或「我的好友」，每人单独框出，我的名字加粗。</span>
         <span className="rd-log-foot-note">默认按时间从新到旧 · 每页 {PAGE_SIZE} 场</span>
       </div>
       </Panel>

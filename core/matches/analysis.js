@@ -326,6 +326,11 @@ function listGamesFromStore(store, options = {}) {
         championId: p.championId,
         teamId: p.teamId,
         playerSubteamId: p.playerSubteamId ?? 0,
+        kills: Number(p.kills) || 0,
+        deaths: Number(p.deaths) || 0,
+        assists: Number(p.assists) || 0,
+        damageDealt: Number(p.damageDealt) || 0,
+        damageTaken: Number(p.damageTaken) || 0,
         isSelf: p.puuid === selfPuuid
       }))
     })
