@@ -45,6 +45,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
   const dataRef = useRef(null)
+  const lastModeRef = useRef(null)
   const modeRef = useRef(mode)
   const modeAutoPicked = useRef(false)
   const syncBusyRef = useRef(false)
@@ -57,20 +58,20 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const client = api || window.lol
 
   useEffect(() => {
-    if (!visible || assets) return undefined
+    if (assets) return undefined
     let cancelled = false
     loadGameAssets(client).then((result) => {
       if (!cancelled) setAssets(result)
     })
     return () => { cancelled = true }
-  }, [client, visible, assets, connected])
+  }, [client, connected, assets])
 
   useEffect(() => {
-    if (!visible) return undefined
     const requestId = ++requestRef.current
     const firstLoad = !dataRef.current
+    const modeChanged = !!lastModeRef.current && lastModeRef.current !== mode
     if (firstLoad) setStatus('loading')
-    else setSwitching(true)
+    else if (modeChanged) setSwitching(true)
     setError('')
     setNotice('')
 
@@ -99,6 +100,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         setExpandedGameId(null)
         setStatus('success')
         setSwitching(false)
+        lastModeRef.current = mode
         if (!modeAutoPicked.current && Array.isArray(statsResult?.modeOrder) && statsResult.modeOrder.length) {
           modeAutoPicked.current = true
           const top = statsResult.modeOrder[0]
@@ -117,7 +119,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
       })
 
     return () => { cancelled = true; requestRef.current += 1 }
-  }, [client, visible, mode, version, connected])
+  }, [client, mode, version, connected])
 
   useEffect(() => {
     if (connected) setSyncError('')

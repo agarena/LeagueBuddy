@@ -5,6 +5,8 @@ const path = require('node:path')
 const https = require('node:https')
 const zlib = require('node:zlib')
 const FRAGMENTS = require('../data/poro-fragments.json')
+const SHOP_IMAGES = require('../data/poro-shop-images.json')
+const SHOP_IMAGE_FILES = new Set((SHOP_IMAGES && SHOP_IMAGES.files) || [])
 
 let dataDir = null
 function configure({ dataDir: dir } = {}) {
@@ -467,6 +469,19 @@ function findFragmentForGoods(name) {
   return null
 }
 
+function shopImageOf(rawPic) {
+  const value = String(rawPic || '').trim()
+  if (!value) return { name: '', local: '', remote: '' }
+  const clean = value.split('?')[0].split('#')[0]
+  const name = clean.slice(clean.lastIndexOf('/') + 1)
+  const local = name && SHOP_IMAGE_FILES.has(name) ? `./poro-shop/${name}` : ''
+  let remote = ''
+  if (/^https?:\/\//i.test(value)) remote = value
+  else if (value.startsWith('//')) remote = `https:${value}`
+  else if (/^\/?[\w.-]+\/[\w./-]+$/.test(value)) remote = `${SHOP_IMAGES.source}${name}`
+  return { name, local, remote }
+}
+
 function truthyFlag(value) {
   return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true'
 }
@@ -609,6 +624,7 @@ async function fetchShop(cred, wallet, ownership = null) {
     else if (price > balance) reason = '余额不足'
     const fragment = findFragmentForGoods(g.sGoodsName || g.sGoodsDesc || '')
     const ownedInfo = fragment ? fragmentOwnership(fragment, ownership) : { targetOwned: null, targetOwnedKnown: false }
+    const shopImage = shopImageOf(g.sGoodsPic)
     items.push({
       goodsId: Number(id) || id,
       name: String(g.sGoodsName || id),
@@ -624,7 +640,7 @@ async function fetchShop(cred, wallet, ownership = null) {
       fragmentCode: fragment ? fragment.code : null,
       fragmentType: fragment ? fragment.type : null,
       fragmentName: fragment ? fragment.name : '',
-      image: fragment ? fragment.image : '',
+      image: fragment ? fragment.image : (shopImage.local || shopImage.remote),
       targetName: fragment ? fragment.targetName : '',
       ...ownedInfo,
     })
@@ -1080,6 +1096,7 @@ module.exports = {
   fetchFragments,
   buildOwnershipIndex,
   findFragmentForGoods,
+  shopImageOf,
   normalizeItemName,
   FRAGMENTS,
   AREA_NAME,

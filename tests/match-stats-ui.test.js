@@ -164,10 +164,22 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
 test('stats page reloads when connection state changes and clears stale sync failure', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
-  assert.match(source, /\[client, visible, mode, version, connected\]/)
+  assert.match(source, /\[client, mode, version, connected\]/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
   assert.match(source, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
   assert.match(source, /loadTeammates\(client, \{ mode \}\)/)
+})
+
+test('claim and stats pages prefetch once connected instead of waiting for tab visibility', () => {
+  const claim = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'ClaimPage.jsx'), 'utf8')
+  assert.match(claim, /if \(connected && !data && !loadingRef\.current\) load\(false\)/)
+  assert.equal(/if \(visible && connected && !data/.test(claim), false)
+
+  const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(stats, /\[client, connected, assets\]/)
+  assert.match(stats, /\[client, mode, version, connected\]/)
+  assert.match(stats, /const requestId = \+\+requestRef\.current[\s\S]*?const firstLoad = !dataRef\.current/)
+  assert.equal(/useEffect\(\(\) => \{\s*if \(!visible\) return undefined\s*const requestId/.test(stats), false)
 })
 
 test('match card formatting helpers handle relative time, map and queue labels', () => {

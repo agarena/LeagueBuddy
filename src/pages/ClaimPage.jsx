@@ -228,7 +228,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   }, [])
 
   useEffect(() => {
-    if (visible && connected && !data && !loadingRef.current) load(false)
+    // 连接成功后就在后台预取，切到领取页时直接可用；打开页面时若此前失败会自动重试
+    if (connected && !data && !loadingRef.current) load(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, connected])
 

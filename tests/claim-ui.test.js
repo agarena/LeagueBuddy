@@ -202,6 +202,35 @@ test('claim styles keep responsive layouts that avoid horizontal overflow', () =
   assert.match(index, /@import '\.\/claim\.css';/)
 })
 
+test('shop image helper maps Tencent pics to bundled icons and keeps remote fallback', () => {
+  const poro = require('../core/poro')
+  assert.deepEqual(poro.shopImageOf('//ossweb-img.qq.com/images/gameshop/lol/images/thumb/hextech_crafting_default.png'), {
+    name: 'hextech_crafting_default.png',
+    local: './poro-shop/hextech_crafting_default.png',
+    remote: 'https://ossweb-img.qq.com/images/gameshop/lol/images/thumb/hextech_crafting_default.png',
+  })
+  assert.deepEqual(poro.shopImageOf('//ossweb-img.qq.com/images/gameshop/lol/images/thumb/new_item.png'), {
+    name: 'new_item.png',
+    local: '',
+    remote: 'https://ossweb-img.qq.com/images/gameshop/lol/images/thumb/new_item.png',
+  })
+  assert.deepEqual(poro.shopImageOf(''), { name: '', local: '', remote: '' })
+
+  const manifest = JSON.parse(read('data/poro-shop-images.json'))
+  assert.ok(Array.isArray(manifest.files) && manifest.files.length >= 8)
+  for (const file of manifest.files) {
+    const full = path.join(ROOT, 'public', 'poro-shop', file)
+    assert.ok(fs.existsSync(full), `missing shop image ${file}`)
+    const bytes = fs.readFileSync(full)
+    const isPng = bytes.slice(0, 4).toString('hex') === '89504e47'
+    const isJpg = bytes[0] === 0xff && bytes[1] === 0xd8
+    assert.ok(isPng || isJpg, `invalid image header ${file}`)
+    assert.ok(bytes.length > 2000, `shop image too small ${file}`)
+  }
+  const poroSource = read('core/poro.js')
+  assert.match(poroSource, /image: fragment \? fragment\.image : \(shopImage\.local \|\| shopImage\.remote\)/)
+})
+
 test('fragment order puts unowned high counts first and icon helpers resolve game assets', () => {
   const items = [
     { code: '1', count: 300, targetOwned: true, targetOwnedKnown: true, need: 300 },
