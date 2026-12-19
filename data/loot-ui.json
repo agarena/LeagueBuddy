@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "page": {
+    "code": "LOOT MANAGEMENT",
+    "en": "CHAMPION SHARDS",
+    "title": "战利品管理"
+  },
+  "rules": {
+    "rerollSize": 3
+  },
+  "defaultSort": "value-asc",
+  "valueTones": ["muted", "blue", "teal", "amber", "violet"],
+  "sortOptions": [
+    { "value": "value-asc", "label": "分解价值：低 → 高" },
+    { "value": "value-desc", "label": "分解价值：高 → 低" },
+    { "value": "count-desc", "label": "数量：多 → 少" },
+    { "value": "name-asc", "label": "英雄名：A → Z" }
+  ],
+  "copy": {
+    "intro": "只管理英雄碎片；勾选一批、确认一次。数值和结果都来自本机客户端。",
+    "rerollRule": "按分解价值从低到高，每 3 个合成 1 个随机永久英雄。",
+    "leftoverTitle": "这些碎片不够 3 个，留在背包不参与合成",
+    "leftoverHint": "从价值最高的开始留下，其余低价值碎片优先用于合成。",
+    "disenchantWarning": "分解后碎片会消失，无法撤回。",
+    "rerollWarning": "合成结果随机，可能合出已经拥有的英雄；结果会放进战利品，不会自动解锁或分解。",
+    "outcomeNote": "合出的永久英雄已放进你的战利品，可在客户端里解锁或继续分解。",
+    "emptyTitle": "战利品里没有英雄碎片",
+    "emptyHint": "开启英雄魔法引擎或宝箱后再来看看。",
+    "unavailableTitle": "没有读到英雄碎片",
+    "unavailableHint": "请确认客户端已登录，然后点右上角的刷新。"
+  }
+}

@@ -10,12 +10,17 @@ export default defineConfig({
       name: 'chat-voice-cjs-esm',
       apply: 'serve',
       transform(code, id) {
-        if (!/core[\\/]chat[\\/]voice\.js$/.test(id)) return null
-        return { code: code.replace(/module\.exports\s*=/, 'const voiceExports = ') + '\nexport default voiceExports\n', map: null }
+        if (/core[\\/]chat[\\/]voice\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const voiceExports = ') + '\nexport default voiceExports\n', map: null }
+        }
+        if (/core[\\/]lcu[\\/]loot-plan\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const lootPlanExports = ') + '\nexport default lootPlanExports\n', map: null }
+        }
+        return null
       },
     },
   ],
 
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1500, commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/] } },
+  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1500, commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/lcu\/loot-plan\.js/] } },
   server: { port: 5199, strictPort: true, host: '127.0.0.1' },
 })

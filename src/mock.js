@@ -1,3 +1,5 @@
+import lootPlan from '../core/lcu/loot-plan.js'
+
 
 
 const C = (id, name, alias) => ({ id, name, alias })
@@ -324,6 +326,99 @@ const mockBlueEssenceItems = [
   },
 ]
 
+const mockLootSeed = [
+  [1, '黑暗之女 安妮', 2, 90, 270, true],
+  [86, '德玛西亚之力 盖伦', 1, 90, 270, true],
+  [22, '寒冰射手 艾希', 1, 90, 270, true],
+  [13, '符文法师 瑞兹', 1, 90, 270, false],
+  [157, '疾风剑豪 亚索', 2, 270, 810, true],
+  [99, '光辉女郎 拉克丝', 1, 270, 810, true],
+  [11, '无极剑圣 易', 1, 270, 810, true],
+  [103, '九尾妖狐 阿狸', 2, 630, 1890, true],
+  [67, '暗夜猎手 薇恩', 1, 630, 1890, true],
+  [145, '虚空之女 卡莎', 1, 960, 2880, false],
+  [92, '放逐之刃 锐雯', 2, 960, 2880, true],
+  [64, '盲僧 李青', 2, 1260, 3780, true],
+  [238, '影流之主 劫', 1, 1260, 3780, true],
+  [412, '魂锁典狱长 锤石', 1, 1260, 3780, false],
+  [777, '封魔剑魂 永恩', 2, 1260, 3780, false],
+]
+
+const mockLootItems = mockLootSeed.map(([championId, name, count, disenchantValue, upgradeEssenceValue, owned]) => ({
+  lootId: `CHAMPION_RENTAL_${championId}`,
+  name,
+  championId,
+  count,
+  disenchantValue,
+  disenchantRecipeName: 'CHAMPION_RENTAL_disenchant',
+  upgradeEssenceValue,
+  upgradeEssenceName: 'CURRENCY_champion',
+  upgradeRecipeName: 'CHAMPION_RENTAL_upgrade',
+  owned,
+  canDisenchant: true,
+  iconPath: '',
+  type: 'CHAMPION_RENTAL',
+}))
+
+let mockLootWallet = 25680
+const mockLootProgressListeners = new Set()
+const mockRerollOutcomes = [
+  { lootId: 'CHAMPION_103', type: 'CHAMPION', championId: 103, name: '九尾妖狐 阿狸', owned: true, iconPath: '' },
+  { lootId: 'CHAMPION_777', type: 'CHAMPION', championId: 777, name: '封魔剑魂 永恩', owned: false, iconPath: '' },
+  { lootId: 'CHAMPION_67', type: 'CHAMPION', championId: 67, name: '暗夜猎手 薇恩', owned: true, iconPath: '' },
+]
+
+const mockSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function mockLootSnapshot() {
+  const items = mockLootItems.map((item) => ({ ...item }))
+  return {
+    items,
+    summary: lootPlan.summarizeItems(items),
+    wallet: { ip: mockLootWallet },
+    fetchedAt: Date.now(),
+  }
+}
+
+function emitMockLootProgress(payload) {
+  for (const listener of mockLootProgressListeners) {
+    try {
+      listener(payload)
+    } catch {
+      /* 单个监听器异常不影响模拟流程 */
+    }
+  }
+}
+
+function takeMockLoot(lootId, count) {
+  const index = mockLootItems.findIndex((item) => item.lootId === lootId)
+  if (index < 0) return
+  mockLootItems[index].count -= count
+  if (mockLootItems[index].count <= 0) mockLootItems.splice(index, 1)
+}
+
+function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
+  return {
+    ok: false,
+    status: 'failed',
+    mode,
+    stale,
+    failures: [{ step: 0, code, message }],
+    outcomes: [],
+    completedItems: [],
+    completedSteps: 0,
+    completedCount: 0,
+    totalCount: 0,
+    gainedBlueEssence: 0,
+    leftoverItems: (plan && plan.leftoverItems) || [],
+    leftoverCount: (plan && plan.leftoverCount) || 0,
+    totalBlueEssence: (plan && plan.totalBlueEssence) || 0,
+    walletBefore: { ip: beforeWallet },
+    walletAfter: { ip: mockLootWallet },
+    snapshot: mockLootSnapshot(),
+  }
+}
+
 export const mockApi = {
   info: async () => ({ ok: true, data: { version: '1.0.0', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
@@ -357,6 +452,97 @@ export const mockApi = {
   storeItems: async () => ({ ok: true, data: mockStoreItems }),
   beCatalog: async () => ({ ok: true, data: { balance: 25680, totalAvailable: mockBlueEssenceItems.length, items: mockBlueEssenceItems, generatedAt: new Date().toISOString() } }),
   onBePurchaseProgress: () => () => {},
+  lootList: async () => ({ ok: true, data: mockLootSnapshot() }),
+  lootPreview: async ({ mode = 'reroll', picks = [] } = {}) => {
+    const plan = lootPlan.buildPlan(mockLootItems, picks, mode)
+    plan.fingerprint = lootPlan.planFingerprint(plan)
+    plan.wallet = { ip: mockLootWallet }
+    return { ok: true, data: plan }
+  },
+  lootStart: async ({ mode = 'reroll', picks = [], expectedFingerprint = '' } = {}) => {
+    const beforeWallet = mockLootWallet
+    const plan = lootPlan.buildPlan(mockLootItems, picks, mode)
+    plan.fingerprint = lootPlan.planFingerprint(plan)
+    if (!plan.ok) {
+      const first = plan.errors[0] || { message: '没有可执行的操作', code: 'INVALID_PLAN' }
+      return { ok: true, data: mockLootFailure(mode, plan, beforeWallet, false, first.message, first.code) }
+    }
+    if (expectedFingerprint && plan.fingerprint !== expectedFingerprint) {
+      return { ok: true, data: mockLootFailure(mode, plan, beforeWallet, true, '背包数据刚刚发生了变化，已刷新列表，请重新确认本次操作', 'LOOT_CHANGED') }
+    }
+    const outcomes = []
+    const completedItems = []
+    let gained = 0
+    let done = 0
+    let total = 0
+    if (mode === 'reroll') {
+      total = plan.groups.length
+      for (let i = 0; i < plan.groups.length; i += 1) {
+        const group = plan.groups[i]
+        emitMockLootProgress({ mode, done, total, unit: 'group', current: { index: group.index || i + 1, items: group.items } })
+        await mockSleep(520)
+        for (const lootId of group.lootIds) takeMockLoot(lootId, 1)
+        const template = mockRerollOutcomes[i % mockRerollOutcomes.length]
+        outcomes.push({ ...template, lootId: `${template.lootId}_${i + 1}` })
+        done = i + 1
+      }
+      emitMockLootProgress({ mode, done: total, total, unit: 'group', current: null })
+    } else {
+      total = plan.selectedCount
+      for (const group of plan.groups) {
+        const item = group.items[0]
+        emitMockLootProgress({ mode, done, total, unit: 'shard', current: { lootId: item.lootId, name: item.name, count: group.count } })
+        await mockSleep(420)
+        takeMockLoot(item.lootId, group.count)
+        const amount = Number(item.disenchantValue || 0) * group.count
+        gained += amount
+        mockLootWallet += amount
+        done += group.count
+        completedItems.push({
+          lootId: item.lootId,
+          name: item.name,
+          count: group.count,
+          gainedBlueEssence: amount,
+          disenchantValue: item.disenchantValue,
+          value: item.disenchantValue,
+          iconPath: item.iconPath,
+          championId: item.championId,
+        })
+      }
+      emitMockLootProgress({ mode, done: total, total, unit: 'shard', current: null })
+    }
+    const result = {
+      ok: true,
+      status: 'completed',
+      mode,
+      stale: false,
+      fingerprint: plan.fingerprint,
+      selectedCount: plan.selectedCount,
+      useCount: plan.useCount,
+      leftoverCount: plan.leftoverCount,
+      leftoverItems: plan.leftoverItems,
+      leftoverBlueEssence: plan.leftoverBlueEssence,
+      totalBlueEssence: plan.totalBlueEssence,
+      groups: mode === 'reroll' ? plan.groups : [],
+      completedSteps: mode === 'reroll' ? outcomes.length : completedItems.length,
+      completedCount: done,
+      totalCount: total,
+      gainedBlueEssence: gained,
+      outcomes,
+      completedItems,
+      failures: [],
+      recipeName: 'CHAMPION_RENTAL_reroll',
+      walletBefore: { ip: beforeWallet },
+      walletAfter: { ip: mockLootWallet },
+      refreshed: true,
+      snapshot: mockLootSnapshot(),
+    }
+    return { ok: true, data: result }
+  },
+  onLootProgress: (listener) => {
+    mockLootProgressListeners.add(listener)
+    return () => mockLootProgressListeners.delete(listener)
+  },
   bePurchasePreview: async (items = []) => {
     const total = items.reduce((sum, item) => sum + Number(item.price || 0), 0)
     return { ok: true, data: { total, balance: 25680, afterBalance: 25680 - total, affordable: total <= 25680, currency: 'IP' } }

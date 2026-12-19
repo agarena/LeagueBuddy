@@ -9,6 +9,7 @@ import ChatPage from './pages/ChatPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
 import EloLabPage from './pages/EloLabPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
+import LootPage from './pages/LootPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
@@ -46,6 +47,7 @@ export const TABS = [
   { key: 'overview', label: '总览' },
   { key: 'skins', label: '皮肤' },
   { key: 'activities', label: '活动' },
+  { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
   { key: 'elo', label: 'Elo实验室' },
   { key: 'poro', label: '魄罗' },
@@ -150,6 +152,12 @@ export default function App() {
   const handlePurchased = useCallback(() => {
     refreshAll(true)
   }, [refreshAll])
+
+  const handleLootChanged = useCallback((wallet) => {
+    if (!wallet || wallet.ip == null) return
+    setCollection((prev) => (prev ? { ...prev, summoner: { ...prev.summoner, ip: wallet.ip } } : prev))
+    setStatus((prev) => (prev && prev.connected ? { ...prev, summoner: { ...(prev.summoner || {}), ip: wallet.ip } } : prev))
+  }, [])
 
   const checkAppUpdate = useCallback(
     async (force = true) => {
@@ -477,6 +485,17 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'activities' ? 'flex' : 'none' }}>
           <ActivityPage />
+        </div>
+        <div className="tab-pane" style={{ display: tab === 'loot' ? 'flex' : 'none' }}>
+          <LootPage
+            api={api}
+            visible={tab === 'loot'}
+            connected={connected}
+            status={status}
+            onRefresh={() => refreshAll(true)}
+            onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }}
+            onLootChanged={handleLootChanged}
+          />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPage api={api} connected={connected} visible={tab === 'stats'} />

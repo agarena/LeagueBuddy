@@ -326,12 +326,12 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
     const total = plan.selectedCount
     result.total = total
     result.recipeName = ''
-    onProgress({ mode, done: 0, total, unit: 'shard' })
     let done = 0
     for (let i = 0; i < plan.groups.length; i += 1) {
       const group = plan.groups[i]
       const item = group.items[0]
       const current = { lootId: item.lootId, name: item.name, count: group.count }
+      onProgress({ mode, done, total, unit: 'shard', current })
       if (!item.disenchantRecipeName) {
         result.failures.push({ step: i + 1, code: 'NO_RECIPE', message: `${item.name} 没有可用的分解配方`, current })
         break
@@ -359,8 +359,8 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
       })
       done += group.count
       result.done = done
-      onProgress({ mode, done, total, unit: 'shard', current })
     }
+    if (!result.failures.length) onProgress({ mode, done: total, total, unit: 'shard', current: null })
   } else if (mode === 'reroll') {
     const total = plan.groups.length
     result.total = total
@@ -371,10 +371,10 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
       return result
     }
     result.recipeName = recipe.recipeName
-    onProgress({ mode, done: 0, total, unit: 'group' })
     for (let i = 0; i < plan.groups.length; i += 1) {
       const group = plan.groups[i]
       const current = { index: group.index || i + 1, lootIds: group.lootIds, items: group.items }
+      onProgress({ mode, done: i, total, unit: 'group', current })
       const path = `/lol-loot/v1/recipes/${encodeURIComponent(recipe.recipeName)}/craft?repeat=1`
       const response = await request(conn, path, { method: 'POST', body: group.lootIds, timeout: 25000 })
       if (!response || response.status < 200 || response.status >= 300) {
@@ -391,8 +391,8 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
         response,
       })
       result.done = i + 1
-      onProgress({ mode, done: i + 1, total, unit: 'group', current })
     }
+    if (!result.failures.length) onProgress({ mode, done: total, total, unit: 'group', current: null })
   } else {
     result.failures.push({ step: 0, code: 'BAD_MODE', message: '未知的批量操作类型' })
     return result

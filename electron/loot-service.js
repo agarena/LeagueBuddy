@@ -162,12 +162,20 @@ function createLootService(options = {}) {
       const outcomes = mode === 'reroll' ? extractOutcomes(exec.steps, beforeLoot.raw, afterRaw) : []
       const completedItems = exec.steps
         .filter((step) => step.type === 'disenchant')
-        .map((step) => ({
-          lootId: step.lootId,
-          name: step.name,
-          count: step.count,
-          gainedBlueEssence: step.gainedBlueEssence,
-        }))
+        .map((step) => {
+          const source = beforeItems.find((item) => item.lootId === step.lootId)
+          const value = source ? source.disenchantValue : null
+          return {
+            lootId: step.lootId,
+            name: step.name,
+            count: step.count,
+            gainedBlueEssence: step.gainedBlueEssence,
+            disenchantValue: value,
+            value,
+            iconPath: source ? source.iconPath : '',
+            championId: source ? source.championId : null,
+          }
+        })
 
       const afterSnapshot = {
         items: afterItems,
