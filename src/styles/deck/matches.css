@@ -2083,37 +2083,25 @@
   color: var(--cd-muted);
 }
 
-/* 常组队（按本地历史同队场次推断） */
+/* 我 / 我的好友：每个名字各自独立绿色描边（我的名字加粗） */
 .mc-player .mc-player-name { flex: 1 1 auto; min-width: 0; }
-.mc-party-tag {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  height: 14px;
-  padding: 0 3px;
-  border-radius: 2px;
-  border: 1px solid rgba(79, 227, 193, 0.34);
-  background: rgba(79, 227, 193, 0.1);
-  color: var(--cd-teal);
-  font-family: var(--cd-sans);
-  font-size: 9px;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-.mg-party-tag {
-  display: inline-block;
-  margin-left: 6px;
+.mc-player.is-friend,
+.mc-player.is-self {
+  box-sizing: border-box;
+  height: 18px;
   padding: 0 4px;
-  border-radius: 2px;
-  border: 1px solid rgba(79, 227, 193, 0.34);
-  background: rgba(79, 227, 193, 0.1);
-  color: var(--cd-teal);
-  font-style: normal;
-  font-size: 9.5px;
-  line-height: 14px;
-  vertical-align: 1px;
-  white-space: nowrap;
+  border-radius: 3px;
+  border: 1px solid rgba(79, 227, 193, 0.55);
+  background: rgba(79, 227, 193, 0.08);
+}
+.mc-player.is-self {
+  border-color: rgba(79, 227, 193, 0.92);
+  background: rgba(79, 227, 193, 0.16);
+}
+.mc-player.is-self .mc-player-name,
+.mc-player-name.self {
+  font-weight: 800;
+  color: #f4fcfa;
 }
 
 @media (max-width: 1300px) {
@@ -2145,23 +2133,23 @@
   background: rgba(79, 227, 193, 0.1);
   vertical-align: -1px;
 }
-.mc-party-tag.is-friend {
-  border-color: var(--cd-teal-line);
-  background: var(--cd-teal-soft);
-  color: var(--cd-teal);
+.rd-page .mg-player.self {
+  background: transparent;
+  box-shadow: none;
 }
-.mc-party-tag.is-self {
-  border-color: var(--cd-amber-line);
-  background: var(--cd-amber-soft);
-  color: var(--cd-amber);
+.rd-page .mg-player.is-friend .mg-player-champ,
+.rd-page .mg-player.is-self .mg-player-champ {
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(79, 227, 193, 0.55);
+  background: rgba(79, 227, 193, 0.08);
 }
-.mg-party-tag.is-friend {
-  border-color: var(--cd-teal-line);
-  background: var(--cd-teal-soft);
-  color: var(--cd-teal);
+.rd-page .mg-player.is-self .mg-player-champ {
+  border-color: rgba(79, 227, 193, 0.92);
+  background: rgba(79, 227, 193, 0.16);
 }
-.mg-party-tag.is-self {
-  border-color: var(--cd-amber-line);
-  background: var(--cd-amber-soft);
-  color: var(--cd-amber);
+.rd-page .mg-player.is-self .mg-player-name {
+  font-weight: 800;
+  color: #f4fcfa;
 }

@@ -341,8 +341,9 @@ export default function MatchListCard({
                     if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
                     const isSelf = player.isSelf || player.puuid === selfPuuid
                     const isFriend = !isSelf && !!friendOf(player)
+                    const playerClass = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '')
                     return (
-                      <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}` : ''}>
+                      <span className={playerClass} key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}` : ''}>
                         <img
                           className="mc-player-icon"
                           src={championImg(assets, player.championId)}
@@ -352,8 +353,6 @@ export default function MatchListCard({
                           onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
                         />
                         <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
-                        {isSelf ? <span className="mc-party-tag is-self">我</span> : null}
-                        {isFriend ? <span className="mc-party-tag is-friend">好友</span> : null}
                       </span>
                     )
                   })}

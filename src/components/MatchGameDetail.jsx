@@ -70,7 +70,7 @@ function PlayerRow({ player, assets, isSelf, isFriend = false }) {
   const spells = (player.spells || []).slice(0, 2)
 
   return (
-    <div className={'mg-player' + (isSelf ? ' self' : '')} data-result={player.result || (player.win ? 'win' : 'loss')}>
+    <div className={'mg-player' + (isSelf ? ' self is-self' : '') + (isFriend ? ' is-friend' : '')} data-result={player.result || (player.win ? 'win' : 'loss')}>
       <div className="mg-player-champ">
         <MatchIcon
           srcs={[assets?.champions?.[player.championId]?.icon, championIconUrl(player.championId)]}
@@ -79,11 +79,7 @@ function PlayerRow({ player, assets, isSelf, isFriend = false }) {
           title={championName}
         />
         <div className="mg-player-names">
-          <span className="mg-player-name" title={player.puuid}>
-            {name}
-            {isSelf ? <span className="mg-party-tag is-self" title="当前登录账号">我</span> : null}
-            {isFriend ? <span className="mg-party-tag is-friend" title="英雄联盟客户端好友列表中的好友">好友</span> : null}
-          </span>
+          <span className="mg-player-name" title={player.puuid}>{name}</span>
           <span className="mg-player-sub">
             {[championName, positionLabel(player.position)].filter(Boolean).join(' · ') || '—'}
           </span>

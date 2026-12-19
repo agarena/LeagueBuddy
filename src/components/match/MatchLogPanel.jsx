@@ -69,8 +69,8 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
   const friendLegend = !friendsSource || friendsSource === 'none'
     ? '好友列表暂不可用'
     : friendsSource === 'cache'
-      ? '我 = 当前账号 · 好友 = 上次缓存的好友列表'
-      : '我 = 当前账号 · 好友 = 客户端好友列表'
+      ? '绿色框 = 我（加粗）/ 我的好友（上次缓存）'
+      : '绿色框 = 我（加粗）/ 我的好友'
 
   return (
     <div className="rd-archive-shell">
@@ -150,7 +150,7 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
         </div>
       ) : null}
       <div className="rd-log-foot">
-        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。「我」为当前账号，「好友」来自英雄联盟客户端好友列表。</span>
+        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。绿色边框为「我」或「我的好友」，每人单独框出，我的名字加粗；好友来自英雄联盟客户端好友列表。</span>
         <span className="rd-log-foot-note">默认按时间从新到旧 · 每页 {PAGE_SIZE} 场</span>
       </div>
       </Panel>
