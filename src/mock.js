@@ -974,6 +974,9 @@ export const mockApi = {
     }
   },
   matchAssets: async () => ({ ok: true, data: MOCK_MATCH_ASSETS }),
+  matchLive: async () => ({ ok: true, data: mockLiveGame() }),
+  onMatchLiveEvent: () => () => {},
+  onMatchAuto: () => () => {},
   matchDuo: async ({ mode, count } = {}) => ({ ok: true, data: mockDuoStats(mode || 'all', count || 50) }),
   matchTeammates: async ({ mode } = {}) => ({ ok: true, data: mockTeammateData(mode || 'normal') }),
   matchTeammatesSync: async ({ mode } = {}) => {
@@ -1131,6 +1134,10 @@ const MOCK_MATCH_ASSETS = {
     32: { name: '标记', icon: `${D2}/spell/SummonerSnowball.png` },
   },
   augments: Object.fromEntries(MOCK_AUGMENTS.map((a) => [a.id, { name: a.name, icon: null }])),
+  items: Object.fromEntries([3006, 3031, 3072, 3153, 6672, 3142, 3157, 3089, 3065, 3020, 3135, 3340, 3363, 3364].map((id) => [id, {
+    name: `装备 ${id}`,
+    icon: `https://ddragon.leagueoflegends.com/cdn/15.1.1/img/item/${id}.png`,
+  }])),
 }
 
 function mockSpellPair(position, gameMode) {
@@ -1366,7 +1373,7 @@ function mockModeOf(mode) {
 
 function mockModeMatches(mode, game) {
   const value = mockModeOf(mode)
-  if (value === 'all') return game.kind === 'matched'
+  if (value === 'all') return game.kind === 'matched' && ['solo', 'flex', 'normal', 'aram'].some((key) => mockModeMatches(key, game))
   if (value === 'classic') return game.gameMode === 'CLASSIC' && game.kind === 'matched'
   if (value === 'ranked') return game.gameMode === 'CLASSIC' && game.isRanked
   if (value === 'solo') return game.queueId === 420
@@ -1447,7 +1454,7 @@ function mockModeOverview() {
 
 function mockLocalStats(mode, count) {
   const requested = count || 1000
-  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const key = mode === 'all' || ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
   const { rows, excluded, total } = mockValidGames(key, requested)
   const wins = rows.filter(({ self }) => self.win).length
   const games = rows.length
@@ -1573,7 +1580,7 @@ function mockTimeGrid(records) {
 
 function mockGameList(mode, count) {
   const requested = count || 1000
-  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const key = mode === 'all' || ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
   const { rows, excluded, total } = mockValidGames(key, requested)
   const windowInfo = mockWindow(rows, key, requested)
   return {
@@ -1643,7 +1650,7 @@ function mockCompareRates(soloWins, soloGames, duoWins, duoGames) {
 }
 
 function mockTeammateData(mode) {
-  const key = ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
+  const key = mode === 'all' || ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
   const { rows } = mockValidGames(key, 1000)
   const byFriend = new Map()
   for (const { item, self } of rows) {
@@ -1763,5 +1770,167 @@ function mockDuoStats(mode, count) {
     },
     friends,
     config: { threshold: 0.08, minDuoGames: 20, minSoloGames: 5, minDuosToList: 2 },
+  }
+}
+
+// ---------- 当前对局 mock（用于演示页与截图验收） ----------
+function mockLiveRanked(index) {
+  const tiers = [
+    ['GOLD', '黄金', 'II', 46], ['PLATINUM', '铂金', 'IV', 12], ['DIAMOND', '钻石', 'III', 78],
+    ['SILVER', '白银', 'I', 84], ['MASTER', '大师', '', 216], ['EMERALD', '翡翠', 'IV', 30]
+  ]
+  const make = (offset) => {
+    const row = tiers[(index + offset) % tiers.length]
+    const label = `${row[1]}${row[2] ? ` ${row[2]}` : ''}`
+    return { tier: row[0], division: row[2], lp: row[3], label, text: `${label} ${row[3]}` }
+  }
+  return { solo: make(0), flex: make(3) }
+}
+
+function mockLiveHistory(playerIndex, championId) {
+  const champPool = [championId, ...MOCK_OFF_CHAMPS].filter((id) => MOCK_CHAMPION_NAMES[id])
+  const championIds = [...new Set(champPool)].slice(0, 5)
+  const recent = []
+  const now = Date.now()
+  for (let i = 0; i < 10; i += 1) {
+    const seed = playerIndex * 17 + i * 13
+    const win = (seed % 5) !== 0 && (seed % 7) !== 1
+    const kills = 3 + ((seed * 3) % 11)
+    const deaths = 1 + ((seed * 5) % 8)
+    const assists = 4 + ((seed * 7) % 14)
+    recent.push({
+      gameId: 9100000 + playerIndex * 100 + i,
+      creation: now - (i + 1) * 3600 * 1000 - (seed % 6) * 1800 * 1000,
+      queueId: [420, 420, 450, 430][(i + playerIndex) % 4],
+      gameMode: 'CLASSIC',
+      durationSec: 1500 + (seed % 900),
+      championId: championIds[(i + playerIndex) % championIds.length],
+      position: MOCK_POSITIONS[(playerIndex + i) % MOCK_POSITIONS.length],
+      kills,
+      deaths,
+      assists,
+      win,
+      result: win ? 'win' : 'loss',
+    })
+  }
+  const wins = recent.filter((row) => row.win).length
+  const sumKills = recent.reduce((sum, row) => sum + row.kills, 0)
+  const sumDeaths = recent.reduce((sum, row) => sum + row.deaths, 0)
+  const sumAssists = recent.reduce((sum, row) => sum + row.assists, 0)
+  const counts = new Map()
+  for (const row of recent) {
+    const cur = counts.get(row.championId) || { championId: row.championId, games: 0, wins: 0 }
+    cur.games += 1
+    if (row.win) cur.wins += 1
+    counts.set(row.championId, cur)
+  }
+  const champions = [...counts.values()]
+    .map((row) => ({ ...row, winRate: row.games ? row.wins / row.games : 0 }))
+    .sort((a, b) => b.games - a.games)
+  const positions = [...new Set(recent.map((row) => row.position))].slice(0, 2).map((position, idx) => ({ position, games: idx === 0 ? 7 : 3 }))
+  return {
+    count: recent.length,
+    wins,
+    losses: recent.length - wins,
+    winRate: wins / recent.length,
+    avgKda: (sumKills + sumAssists) / Math.max(1, sumDeaths),
+    kills: sumKills / recent.length,
+    deaths: sumDeaths / recent.length,
+    assists: sumAssists / recent.length,
+    recent,
+    champions,
+    currentChampion: champions.find((row) => row.championId === championId) || null,
+    positions,
+    mainPosition: positions[0] ? positions[0].position : '',
+    source: 'mock',
+    stale: false,
+    error: null,
+  }
+}
+
+function mockLiveGame() {
+  const names = [
+    ['测试召唤师', '0823'], ['午夜狐狸', '5211'], ['峡谷钓鱼佬', '6616'], ['中路法王', '0817'], ['打野不背锅', '2233'],
+    ['暗影猎手', '7501'], ['峡谷冲分怪', '9902'], ['辅助只跟ADC', '1188'], ['补刀鬼才', '4040'], ['凌晨五点上分', '0617']
+  ]
+  const champs = [103, 157, 99, 64, 51, 86, 67, 92, 53, 17]
+  const positions = ['MIDDLE', 'JUNGLE', 'BOTTOM', 'TOP', 'UTILITY', 'TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
+  const selfPuuid = MOCK_SELF_PUUID
+  const players = names.map(([gameName, tagLine], index) => {
+    const teamKey = index < 5 ? 'TEAM-100' : 'TEAM-200'
+    const puuid = index === 0 ? selfPuuid : `mock-live-player-${index}`
+    const championId = champs[index]
+    return {
+      puuid,
+      teamKey,
+      hidden: false,
+      cellId: index,
+      championId,
+      position: positions[index],
+      isAutofilled: index === 3,
+      spell1Id: 4,
+      spell2Id: 14,
+      summonerId: 1000 + index,
+      isSelf: index === 0,
+      name: gameName,
+      tagLine,
+      displayName: `${gameName}#${tagLine}`,
+      gameName,
+      tagLine,
+      level: 180 + ((index * 37) % 260),
+      profileIconId: 0,
+      ranked: mockLiveRanked(index),
+      history: mockLiveHistory(index, championId),
+      loading: false,
+    }
+  })
+  const summarize = (list) => {
+    let games = 0
+    let wins = 0
+    for (const player of list) {
+      games += player.history.count
+      wins += player.history.wins
+    }
+    return { games, wins, winRate: games ? wins / games : null, avgKda: list.reduce((sum, p) => sum + p.history.avgKda, 0) / list.length }
+  }
+  const teams = [
+    {
+      key: 'TEAM-100',
+      label: '我方 · 蓝色方',
+      side: 'ally',
+      sideColor: 'blue',
+      order: 0,
+      players: players.slice(0, 5),
+      summary: summarize(players.slice(0, 5)),
+    },
+    {
+      key: 'TEAM-200',
+      label: '敌方 · 红色方',
+      side: 'enemy',
+      sideColor: 'red',
+      order: 1,
+      players: players.slice(5, 10),
+      summary: summarize(players.slice(5, 10)),
+    },
+  ]
+  return {
+    connected: true,
+    fetchedAt: Date.now(),
+    stage: 'in-game',
+    phase: 'InProgress',
+    gameInfo: { gameId: 123456789, queueId: 420, gameMode: 'CLASSIC' },
+    selfPuuid,
+    handoff: false,
+    teams,
+    players,
+    summary: {
+      allyTeam: 'TEAM-100',
+      allyWinRate: teams[0].summary.winRate,
+      allyKda: teams[0].summary.avgKda,
+      playerCount: players.length,
+      expectedPerTeam: 5,
+      hasHiddenPlayers: false,
+    },
+    mock: true,
   }
 }

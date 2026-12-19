@@ -6,6 +6,11 @@ export const MATCH_MODES = [
   ['aram', '大乱斗'],
 ]
 
+export const MATCH_MODE_OPTIONS = [
+  ['all', '全部'],
+  ...MATCH_MODES,
+]
+
 // 面板与同步统一按可抓取的最大样本量 1000 场
 export const MATCH_SAMPLE_COUNT = 1000
 
@@ -405,6 +410,29 @@ export async function syncTeammates(api, { mode = 'solo', force = false } = {}) 
     throw error
   }
   return response.data
+}
+
+export async function loadLiveGame(api) {
+  if (!api || typeof api.matchLive !== 'function') return null
+  const response = await api.matchLive({})
+  if (!response?.ok) throw new Error(response?.error || '当前对局读取失败')
+  return response.data
+}
+
+export function describeAutoSync(progress) {
+  if (!progress) return ''
+  if (progress.stage === 'auto-sync-start') return '检测到对局结束，正在自动刷新战绩…'
+  if (progress.stage === 'auto-sync-done') {
+    const result = progress.result || {}
+    const added = Number(result.added) || 0
+    const updated = Number(result.updated) || 0
+    return `对局已结束，战绩已自动刷新：新增 ${added} 场${updated ? ` · 更新 ${updated} 场` : ''}`
+  }
+  if (progress.stage === 'auto-sync-error') return `自动刷新失败：${progress.error || '未知错误'}`
+  if (progress.stage === 'auto-sync-skip') {
+    return progress.skipReason === 'cooldown' ? '刚刚已刷新过，已跳过重复同步' : '已有同步在进行，完成后会自动显示最新战绩'
+  }
+  return ''
 }
 
 export async function syncMatchStore(api, { count = 1000 } = {}) {

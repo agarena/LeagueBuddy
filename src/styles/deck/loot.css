@@ -865,8 +865,8 @@
   .cd-wallet-pop { display: none; }
   .cd-wallet { padding: 0; }
   .cd-wallet .rp { padding: 0 8px; min-height: 30px; }
-  .cd-nav-wrap { order: 5; flex: 1 0 100%; width: 100%; margin: 0 -12px; padding: 0 12px 4px; border-top: 1px solid var(--cd-line-soft); }
-  .cd-nav { overflow-x: auto; padding: 3px 0 2px; }
+  .cd-nav-wrap { order: 5; flex: 1 0 100%; width: 100%; height: auto; margin: 0 -12px; padding: 0 12px 4px; border-top: 1px solid var(--cd-line-soft); }
+  .cd-nav { height: auto; overflow-x: auto; padding: 3px 0 2px; }
   .cd-nav-item { padding: 7px 8px; min-height: 34px; }
   .nav-scroll-btn { display: none; }
   .cd-footer { flex-wrap: wrap; row-gap: 4px; padding: 6px 12px; }

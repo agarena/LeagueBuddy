@@ -144,6 +144,11 @@ function playerDisplayName(player, assets) {
   return player.gameName || getChampionName(assets, player.championId) || '未知玩家'
 }
 
+function championImg(assets, championId) {
+  const entry = assets && assets.champions && assets.champions[championId]
+  return (entry && entry.icon) || championIconUrl(championId)
+}
+
 function pad2(v) {
   return String(v).padStart(2, '0')
 }
@@ -213,7 +218,7 @@ export default function MatchListCard({
                 <div className="mc-champ">
                   <img
                     className="mc-champ-img"
-                    src={championIconUrl(row.championId)}
+                    src={championImg(assets, row.championId)}
                     alt=""
                     title={championName}
                     draggable={false}
@@ -334,7 +339,7 @@ export default function MatchListCard({
                       <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}` : ''}>
                         <img
                           className="mc-player-icon"
-                          src={championIconUrl(player.championId)}
+                          src={championImg(assets, player.championId)}
                           alt=""
                           draggable={false}
                           loading="lazy"
@@ -355,7 +360,7 @@ export default function MatchListCard({
                 <div className="mc-cherry-team" key={teamIndex}>
                   {team.map((player, index) => (
                     <span className="mc-player" key={player.puuid || index} title={player.gameName || ''}>
-                      <img className="mc-player-icon" src={championIconUrl(player.championId)} alt="" draggable={false} loading="lazy" />
+                      <img className="mc-player-icon" src={championImg(assets, player.championId)} alt="" draggable={false} loading="lazy" />
                     </span>
                   ))}
                 </div>

@@ -256,15 +256,25 @@ test('match list card renders Akari-style summary rows', () => {
   }
 })
 
-test('stats page caps main match list at 5 and opens all matches in an archive drawer', () => {
+test('stats page splits detailed archive into its own view with paginated/filterable match cards', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   const log = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchLogPanel.jsx'), 'utf8')
-  assert.match(log, /const MAIN_LIMIT = 5/)
-  assert.match(log, /games\.slice\(0, MAIN_LIMIT\)/)
-  assert.match(log, /全部对局档案/)
-  assert.match(log, /<Overlay[^>]*variant="right"/)
+  const switcher = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchViewSwitcher.jsx'), 'utf8')
+  assert.match(switcher, /战绩指挥台/)
+  assert.match(switcher, /详细战绩/)
+  assert.match(switcher, /当前对局/)
+  assert.match(switcher, /rd-viewsw-thumb/)
+  assert.match(switcher, /--rd-view-index/)
   assert.match(log, /PAGE_SIZE = 20/)
-  assert.match(page, /<ArchiveDrawer/)
+  assert.match(log, /rd-archive-bar/)
+  assert.match(log, /rd-archive-pager/)
+  assert.match(log, /renderGameCard/)
+  assert.match(page, /<MatchViewSwitcher/)
+  assert.match(page, /<MatchLogPanel/)
+  assert.match(page, /<LiveGamePage/)
+  assert.match(page, /rd-view-dashboard/)
+  assert.match(page, /rd-view-archive/)
+  assert.match(page, /rd-view-live/)
   assert.match(page, /import MatchListCard from '\.\.\/components\/MatchListCard\.jsx'/)
 })
 
@@ -535,7 +545,9 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
     read('src/components/match/TimePanel.jsx'),
     read('src/components/match/ChampionPanel.jsx'),
     read('src/components/match/TeammatesPanel.jsx'),
-    read('src/components/match/MatchLogPanel.jsx')
+    read('src/components/match/MatchLogPanel.jsx'),
+    read('src/components/match/MatchViewSwitcher.jsx'),
+    read('src/components/match/LiveGamePage.jsx')
   ].join('\n')
   for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '胜率前三', '内鬼', '混子', '个百分点']) {
     assert.ok(files.includes(text), `missing ${text}`)
@@ -546,18 +558,23 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
   assert.match(page, /mode: 'solo'|mode, count: MATCH_SAMPLE_COUNT/)
 })
 
-test('four mode tabs are full names and request 1000 games per mode', () => {
-  const { MATCH_MODES, MATCH_SAMPLE_COUNT } = loadSource('src/lib/matchStats.js')
+test('mode slider includes 全部 plus four full-name modes and requests 1000 games per mode', () => {
+  const { MATCH_MODES, MATCH_MODE_OPTIONS, MATCH_SAMPLE_COUNT } = loadSource('src/lib/matchStats.js')
   assert.deepEqual(MATCH_MODES, [['normal', '匹配'], ['solo', '单双'], ['flex', '灵活'], ['aram', '大乱斗']])
+  assert.deepEqual(MATCH_MODE_OPTIONS, [['all', '全部'], ['normal', '匹配'], ['solo', '单双'], ['flex', '灵活'], ['aram', '大乱斗']])
   assert.equal(MATCH_SAMPLE_COUNT, 1000)
   const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(scope, /role="tablist" aria-label="模式"/)
+  assert.match(scope, /role="tablist"/)
+  assert.match(scope, /aria-label="模式"/)
+  assert.match(scope, /const tabs = \['all', \.\.\.ordered\]/)
   assert.match(scope, /rd-mode-tab/)
+  assert.match(scope, /rd-mode-thumb/)
   assert.match(page, /count: MATCH_SAMPLE_COUNT/)
   assert.match(page, /loadGameList\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
   assert.match(css, /\.rd-mode-tab\.is-active/)
+  assert.match(css, /\.rd-mode-thumb/)
 })
 
 test('mode switch keeps previous window under sampling overlay and reloads the selected mode', () => {

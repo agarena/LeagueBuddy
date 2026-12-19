@@ -4,6 +4,7 @@ import { formatExtremeNumber, formatGameClock, formatRelativeTime, mapLabel, pos
 export const MODE_KEYS = ['normal', 'solo', 'flex', 'aram']
 
 export const MODE_META = {
+  all: { label: '全部', code: 'ALL', sub: '四模式合并', queue: '全部模式' },
   normal: { label: '匹配', code: 'NORMAL', sub: '普通 / 快速匹配', queue: '430 / 480' },
   solo: { label: '单排/双排', code: 'SOLO', sub: '排位单双', queue: '420' },
   flex: { label: '灵活组排', code: 'FLEX', sub: '排位灵活', queue: '440' },
@@ -84,6 +85,15 @@ export function sampleLevelOf(games) {
   if (games >= 20) return { key: 'mid', label: '可参考', short: '可参考' }
   if (games > 0) return { key: 'low', label: '极小样本', short: '极小' }
   return { key: 'empty', label: '无样本', short: '无' }
+}
+
+export function modeTabSummary(overview = {}, modeKey = 'all') {
+  if (modeKey === 'all') {
+    const games = Object.values(overview || {}).reduce((sum, row) => sum + (Number(row && row.games) || 0), 0)
+    return { games, level: sampleLevelOf(games) }
+  }
+  const games = Number(overview && overview[modeKey] && overview[modeKey].games) || 0
+  return { games, level: sampleLevelOf(games) }
 }
 
 export function wilson(wins, games, z = 1.96) {

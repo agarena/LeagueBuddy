@@ -6,7 +6,9 @@ import TrendPanel from '../components/match/TrendPanel.jsx'
 import TimePanel from '../components/match/TimePanel.jsx'
 import ChampionPanel from '../components/match/ChampionPanel.jsx'
 import TeammatesPanel from '../components/match/TeammatesPanel.jsx'
-import MatchLogPanel, { ArchiveDrawer } from '../components/match/MatchLogPanel.jsx'
+import MatchLogPanel from '../components/match/MatchLogPanel.jsx'
+import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
+import LiveGamePage from '../components/match/LiveGamePage.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
   MATCH_SAMPLE_COUNT,
@@ -21,7 +23,10 @@ import {
 } from '../lib/matchStats.js'
 import { MODE_KEYS, MODE_META, buildDashboard } from '../lib/matchDeck.js'
 
+const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
+
 export default function MatchStatsPage({ api, visible = true, connected = false }) {
+  const [view, setView] = useState('dashboard')
   const [mode, setMode] = useState('normal')
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
@@ -38,9 +43,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const [reportBusy, setReportBusy] = useState(false)
   const [expandedGameId, setExpandedGameId] = useState(null)
   const [detailStates, setDetailStates] = useState({})
-  const [archiveOpen, setArchiveOpen] = useState(false)
   const [soloState, setSoloState] = useState({ busy: false, progress: null, error: '' })
   const [version, setVersion] = useState(0)
+  const [autoSync, setAutoSync] = useState(null)
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -56,6 +61,15 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   modeRef.current = mode
 
   const client = api || window.lol
+
+  const viewClass = useCallback((key) => {
+    if (key === view) return ' is-active'
+    return VIEW_ORDER[key] < VIEW_ORDER[view] ? ' is-before' : ' is-after'
+  }, [view])
+
+  const selectView = useCallback((next) => {
+    setView((prev) => (next === prev ? prev : next))
+  }, [])
 
   useEffect(() => {
     if (assets) return undefined
@@ -124,6 +138,18 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   useEffect(() => {
     if (connected) setSyncError('')
   }, [connected])
+
+  // 主进程检测到对局结束会自动做一次增量同步；完成后重新读取本地窗口
+  useEffect(() => {
+    if (!client || typeof client.onMatchAuto !== 'function') return undefined
+    const off = client.onMatchAuto((payload) => {
+      setAutoSync(payload)
+      if (payload && payload.stage === 'auto-sync-done') {
+        setVersion((value) => value + 1)
+      }
+    })
+    return typeof off === 'function' ? off : undefined
+  }, [client])
 
   useEffect(() => {
     if (!visible || !client.onMatchSyncProgress) return undefined
@@ -312,9 +338,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
   const errorFirst = status === 'error' && !data && error
   const needsSync = status === 'success' && data && data.window && data.window.count === 0
   const canAct = !!data && Number(data.summary?.games) > 0
+  const modeLabel = MODE_META[mode]?.label || '当前模式'
 
-  return (
-    <section className="stats-page rd-page" aria-busy={status === 'loading'} hidden={!visible}>
+  const loadStates = (
+    <>
       {loadingFirst ? (
         <StateView title="正在读取当前模式的战绩窗口" hint="首次加载会同时准备 1000 场窗口、统计与常驻队友数据。" />
       ) : null}
@@ -327,71 +354,104 @@ export default function MatchStatsPage({ api, visible = true, connected = false 
         />
       ) : null}
       {status === 'error' && data ? <div className="rd-notice is-error">战绩刷新失败：{error}</div> : null}
+    </>
+  )
 
-      {data && dash ? (
-        <>
-          <ScopeBar
-            mode={mode}
-            modeOrder={data.modeOrder || []}
-            overview={dash.meta.modeOverview}
-            dash={dash}
-            onSelectMode={selectMode}
-            onSync={() => runSync({ manual: true })}
-            onExport={runExport}
-            onReport={runReportExport}
-            syncBusy={syncBusy}
-            syncProgress={syncProgress}
-            syncDone={syncDone}
-            syncError={syncError}
-            notice={notice}
-            reportBusy={reportBusy}
-            canAct={canAct}
-            needsSync={needsSync}
-            connected={connected}
-            onImmediateSync={() => runSync({ manual: true })}
-            switchBusy={switching}
-          />
+  const renderScope = (targetView) => (
+    <ScopeBar
+      view={targetView}
+      mode={mode}
+      modeOrder={data.modeOrder || []}
+      overview={dash.meta.modeOverview}
+      dash={dash}
+      onSelectMode={selectMode}
+      onSync={() => runSync({ manual: true })}
+      onExport={runExport}
+      onReport={runReportExport}
+      syncBusy={syncBusy}
+      syncProgress={syncProgress}
+      syncDone={syncDone}
+      syncError={syncError}
+      notice={notice}
+      reportBusy={reportBusy}
+      canAct={canAct}
+      needsSync={needsSync}
+      connected={connected}
+      onImmediateSync={() => runSync({ manual: true })}
+      switchBusy={switching}
+    />
+  )
 
-          <div className={'rd-dashboard' + (switching ? ' is-sampling' : '')}>
-            {!canAct ? (
-              <StateView
-                title={`${MODE_META[mode]?.label || '当前模式'}窗口暂无有效对局`}
-                hint={needsSync ? '同步四个模式窗口后即可查看该模式的指标、走势、时段、英雄、队友与对局日志。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
-              />
+  return (
+    <section className="stats-page rd-page" aria-busy={status === 'loading'} hidden={!visible}>
+      <div className="rd-dock">
+        <MatchViewSwitcher
+          value={view}
+          onChange={selectView}
+          autoSync={autoSync}
+          liveActive={connected}
+        />
+      </div>
+
+      <div className="rd-stage">
+        <div className={'rd-view rd-view-dashboard' + viewClass('dashboard')} aria-hidden={view !== 'dashboard'}>
+          {data && dash ? renderScope('dashboard') : null}
+          {loadStates}
+          {data && dash ? (
+            <div className={'rd-dashboard' + (switching ? ' is-sampling' : '')}>
+              {!canAct ? (
+                <StateView
+                  title={`${modeLabel}窗口暂无有效对局`}
+                  hint={needsSync ? '同步四个模式窗口后即可查看该模式的指标、走势、时段、英雄、队友与对局日志。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
+                />
+              ) : (
+                <>
+                  <div className="rd-row rd-row-overview">
+                    <MetricsPanel dash={dash} />
+                    <TrendPanel dash={dash} />
+                  </div>
+                  <div className="rd-row rd-row-middle">
+                    <TimePanel dash={dash} mode={mode} />
+                    <ChampionPanel dash={dash} />
+                  </div>
+                  <div className="rd-row rd-row-duo">
+                    <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
+                  </div>
+                </>
+              )}
+              {switching ? (
+                <div className="cd-sample-mask rd-sample-full" role="status">
+                  <span>SAMPLING · 正在重新采样 {MODE_META[mode]?.label} 窗口…</span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        <div className={'rd-view rd-view-archive' + viewClass('archive')} aria-hidden={view !== 'archive'}>
+          {data && dash ? renderScope('archive') : null}
+          {loadStates}
+          {data && dash ? (
+            canAct ? (
+              <MatchLogPanel dash={dash} assets={assets} renderGameCard={renderGameCard} loading={false} />
             ) : (
-              <>
-                <div className="rd-row rd-row-overview">
-                  <MetricsPanel dash={dash} />
-                  <TrendPanel dash={dash} />
-                </div>
-                <div className="rd-row rd-row-middle">
-                  <TimePanel dash={dash} mode={mode} />
-                  <ChampionPanel dash={dash} />
-                </div>
-                <div className="rd-row rd-row-duo">
-                  <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
-                </div>
-                <div className="rd-row rd-row-log">
-                  <MatchLogPanel dash={dash} loading={false} onOpenArchive={() => setArchiveOpen(true)} renderGameCard={renderGameCard} />
-                </div>
-              </>
-            )}
-            {switching ? (
-              <div className="cd-sample-mask rd-sample-full" role="status">
-                <span>SAMPLING · 正在重新采样 {MODE_META[mode]?.label} 窗口…</span>
-              </div>
-            ) : null}
-          </div>
+              <StateView
+                title={`${modeLabel}窗口暂无有效对局`}
+                hint={needsSync ? '同步四个模式窗口后即可在此翻阅完整对局档案。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
+              />
+            )
+          ) : null}
+        </div>
 
-          <ArchiveDrawer
-            open={archiveOpen}
-            onClose={() => setArchiveOpen(false)}
-            dash={dash}
+        <div className={'rd-view rd-view-live' + viewClass('live')} aria-hidden={view !== 'live'}>
+          <LiveGamePage
+            client={client}
+            connected={connected}
+            active={visible && view === 'live'}
             assets={assets}
-            renderGameCard={renderGameCard}
           />
-        </>
-      ) : null}
+        </div>
+      </div>
     </section>
   )
 }
