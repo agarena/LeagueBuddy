@@ -2145,3 +2145,23 @@
   background: rgba(79, 227, 193, 0.1);
   vertical-align: -1px;
 }
+.mc-party-tag.is-friend {
+  border-color: var(--cd-teal-line);
+  background: var(--cd-teal-soft);
+  color: var(--cd-teal);
+}
+.mc-party-tag.is-self {
+  border-color: var(--cd-amber-line);
+  background: var(--cd-amber-soft);
+  color: var(--cd-amber);
+}
+.mg-party-tag.is-friend {
+  border-color: var(--cd-teal-line);
+  background: var(--cd-teal-soft);
+  color: var(--cd-teal);
+}
+.mg-party-tag.is-self {
+  border-color: var(--cd-amber-line);
+  background: var(--cd-amber-soft);
+  color: var(--cd-amber);
+}

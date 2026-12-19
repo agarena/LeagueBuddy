@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('lol', {
   matchGames: (opts) => ipcRenderer.invoke('matches:games', opts),
   matchGameDetail: (opts) => ipcRenderer.invoke('matches:game', opts),
   matchAssets: () => ipcRenderer.invoke('matches:assets'),
+  matchFriends: (opts) => ipcRenderer.invoke('matches:friends', opts),
   matchLive: (opts) => ipcRenderer.invoke('matches:live', opts),
   onMatchLiveEvent: (listener) => {
     const handler = (_event, payload) => listener(payload)

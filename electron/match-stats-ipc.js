@@ -45,6 +45,7 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
   handle('matches:games', (options) => core.matchesGames(options || {}))
   handle('matches:game', (options) => core.matchesGameDetail(options || {}))
   handle('matches:assets', () => core.matchesAssets())
+  handle('matches:friends', (options) => core.matchesFriends({ force: !!options?.force }))
   handle('matches:live', (options) => core.getLiveGame(options || {}))
   handle('matches:export', (options) => core.matchesExport({
     outPath: options?.outPath || undefined,

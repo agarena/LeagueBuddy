@@ -980,6 +980,23 @@ export const mockApi = {
     }
   },
   matchAssets: async () => ({ ok: true, data: MOCK_MATCH_ASSETS }),
+  matchFriends: async () => ({
+    ok: true,
+    data: {
+      puuid: MOCK_SELF_PUUID,
+      fetchedAt: Date.now(),
+      source: 'lcu',
+      stale: false,
+      friends: MOCK_FRIENDS.map((friend, index) => ({
+        ...friend,
+        summonerId: 90001 + index,
+        name: `${friend.gameName}#${friend.tagLine}`,
+        availability: index === 0 ? 'online' : 'offline',
+        groupName: '我的好友',
+        icon: 0
+      }))
+    }
+  }),
   matchLive: async () => ({ ok: true, data: mockLiveGame() }),
   onMatchLiveEvent: () => () => {},
   onMatchAuto: () => () => {},

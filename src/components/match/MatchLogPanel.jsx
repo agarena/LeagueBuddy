@@ -7,7 +7,7 @@ import ArchiveSplashRail from './ArchiveSplashRail.jsx'
 
 const PAGE_SIZE = 20
 
-export default function MatchLogPanel({ dash, assets = null, collection = null, renderGameCard, loading = false }) {
+export default function MatchLogPanel({ dash, assets = null, collection = null, friendsSource = 'none', renderGameCard, loading = false }) {
   const [result, setResult] = useState('all')
   const [championId, setChampionId] = useState('all')
   const [query, setQuery] = useState('')
@@ -66,6 +66,11 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
 
   const winRate = counts.all ? counts.win / counts.all : null
   const signatureArts = useMemo(() => pickSignatureArts(dash, collection, assets, 2), [dash, collection, assets])
+  const friendLegend = !friendsSource || friendsSource === 'none'
+    ? '好友列表暂不可用'
+    : friendsSource === 'cache'
+      ? '我 = 当前账号 · 好友 = 上次缓存的好友列表'
+      : '我 = 当前账号 · 好友 = 客户端好友列表'
 
   return (
     <div className="rd-archive-shell">
@@ -123,7 +128,7 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
         <span>
           筛选结果 <b>{filtered.length}</b> / {games.length} 场 · {mode === 'all' ? '四模式合并最近 1000 场' : `${modeLabel}模式最近 1000 场窗口`} · 每页 {PAGE_SIZE} 场
         </span>
-        <span className="rd-archive-legend" title="游戏接口不提供已结束对局的官方组队字段；这里按当前模式窗口内与你同队 ≥5 场的历史推断为「常组队」">常组队 = 历史同队推断</span>
+        <span className="rd-archive-legend" title="直接读取英雄联盟客户端好友列表；客户端未连接时使用上次缓存的好友列表">{friendLegend}</span>
       </div>
       {loading ? (
         <div className="cd-empty-mini"><span className="spin" /> 正在读取对局列表…</div>
@@ -145,7 +150,7 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
         </div>
       ) : null}
       <div className="rd-log-foot">
-        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。头像旁的「常组队」为按本地历史同队场次推断，游戏接口不提供已结束对局的官方组队字段。</span>
+        <span>点击任意对局右侧箭头展开双方 10 人复盘：双招、符文、KDA、伤害占比、补兵、装备与标签。「我」为当前账号，「好友」来自英雄联盟客户端好友列表。</span>
         <span className="rd-log-foot-note">默认按时间从新到旧 · 每页 {PAGE_SIZE} 场</span>
       </div>
       </Panel>

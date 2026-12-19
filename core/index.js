@@ -32,6 +32,7 @@ const eloAnalysis = require('./matches/elo-analysis')
 const eloLedger = require('./matches/elo-ledger')
 const eloLineupMod = require('./matches/elo-lineup')
 const liveGame = require('./matches/live')
+const matchFriends = require('./matches/friends')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
@@ -494,6 +495,7 @@ module.exports = {
   matchesTeammates,
   matchesTeammatesSync,
   matchesAssets,
+  matchesFriends: (options = {}) => matchFriends.getFriends(options),
   getLiveGame: liveGame.getLiveGame,
   clearLiveCaches: liveGame.clearLiveCaches,
   matchesReportData,

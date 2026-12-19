@@ -46,6 +46,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [soloState, setSoloState] = useState({ busy: false, progress: null, error: '' })
   const [version, setVersion] = useState(0)
   const [autoSync, setAutoSync] = useState(null)
+  const [friendsDoc, setFriendsDoc] = useState(null)
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -79,6 +80,20 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     })
     return () => { cancelled = true }
   }, [client, connected, assets])
+
+  // 好友列表：连接时实时读取并缓存，离线回退上次缓存，用于标记「好友 / 我」
+  useEffect(() => {
+    if (!visible) return undefined
+    if (!client || typeof client.matchFriends !== 'function') return undefined
+    let cancelled = false
+    Promise.resolve()
+      .then(() => client.matchFriends({ force: !!connected }))
+      .then((response) => {
+        if (!cancelled && response && response.ok && response.data) setFriendsDoc(response.data)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [client, connected, visible])
 
   useEffect(() => {
     const requestId = ++requestRef.current
@@ -317,13 +332,15 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     [data, gameList, teammatesDoc, assets]
   )
 
-  const partyMates = useMemo(() => {
+  const friendIndex = useMemo(() => {
     const map = {}
-    for (const row of (dash && dash.teammates && dash.teammates.all) || []) {
-      if (row && row.puuid) map[row.puuid] = { duoGames: Number(row.duoGames) || 0, duoWinRate: row.duoWinRate ?? null }
+    if (!friendsDoc || friendsDoc.source === 'none' || !Array.isArray(friendsDoc.friends)) return map
+    if (friendsDoc.puuid && data?.puuid && friendsDoc.puuid !== data.puuid) return map
+    for (const friend of friendsDoc.friends) {
+      if (friend && friend.puuid && friend.puuid !== data?.puuid) map[friend.puuid] = friend
     }
     return map
-  }, [dash])
+  }, [friendsDoc, data?.puuid])
 
   const renderGameCard = useCallback((row) => {
     const expanded = expandedGameId === row.gameId
@@ -333,7 +350,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         row={row}
         assets={assets}
         selfPuuid={data?.puuid}
-        partyMates={partyMates}
+        friends={friendIndex}
         expanded={expanded}
         onToggle={() => toggleGame(row.gameId)}
         detail={detailCache.current.get(row.gameId)}
@@ -341,7 +358,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         onRetryDetail={() => retryDetail(row.gameId)}
       />
     )
-  }, [assets, data?.puuid, partyMates, detailStates, expandedGameId, retryDetail, toggleGame])
+  }, [assets, data?.puuid, friendIndex, detailStates, expandedGameId, retryDetail, toggleGame])
 
   const loadingFirst = status === 'loading' && !data
   const errorFirst = status === 'error' && !data && error
@@ -442,7 +459,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           {loadStates}
           {data && dash ? (
             canAct ? (
-              <MatchLogPanel dash={dash} assets={assets} collection={collection} renderGameCard={renderGameCard} loading={false} />
+              <MatchLogPanel dash={dash} assets={assets} collection={collection} friendsSource={friendsDoc?.source || 'none'} renderGameCard={renderGameCard} loading={false} />
             ) : (
               <StateView
                 title={`${modeLabel}窗口暂无有效对局`}

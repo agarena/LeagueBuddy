@@ -54,7 +54,7 @@ function formatDamage(value) {
   return num >= 10000 ? `${(num / 1000).toFixed(0)}k` : String(num)
 }
 
-function PlayerRow({ player, assets, isSelf, partyMate = null }) {
+function PlayerRow({ player, assets, isSelf, isFriend = false }) {
   const championName = getChampionName(assets, player.championId)
   const name = player.gameName
     ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}`
@@ -81,7 +81,8 @@ function PlayerRow({ player, assets, isSelf, partyMate = null }) {
         <div className="mg-player-names">
           <span className="mg-player-name" title={player.puuid}>
             {name}
-            {partyMate ? <span className="mg-party-tag" title={`按本地历史推断：当前窗口内与你同队 ${partyMate.duoGames} 场`}>常组队 ×{partyMate.duoGames}</span> : null}
+            {isSelf ? <span className="mg-party-tag is-self" title="当前登录账号">我</span> : null}
+            {isFriend ? <span className="mg-party-tag is-friend" title="英雄联盟客户端好友列表中的好友">好友</span> : null}
           </span>
           <span className="mg-player-sub">
             {[championName, positionLabel(player.position)].filter(Boolean).join(' · ') || '—'}
@@ -135,7 +136,7 @@ function PlayerRow({ player, assets, isSelf, partyMate = null }) {
   )
 }
 
-export default function MatchGameDetail({ detail, assets, selfPuuid, partyMates = null, error, loading, onRetry }) {
+export default function MatchGameDetail({ detail, assets, selfPuuid, friends = null, error, loading, onRetry }) {
   const teams = useMemo(() => {
     if (!detail?.participants) return []
     const game = detail.game
@@ -192,14 +193,15 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, partyMates 
             <span>{team.players.length} 人</span>
           </div>
           {team.players.map((player) => {
-            const mate = player.puuid !== selfPuuid && partyMates ? partyMates[player.puuid] : null
+            const isSelf = player.puuid === selfPuuid
+            const isFriend = !isSelf && !!(friends && player.puuid && friends[player.puuid])
             return (
               <PlayerRow
                 key={player.puuid || player.participantId}
                 player={player}
                 assets={assets}
-                isSelf={player.puuid === selfPuuid}
-                partyMate={mate && Number(mate.duoGames) >= 2 ? mate : null}
+                isSelf={isSelf}
+                isFriend={isFriend}
               />
             )
           })}

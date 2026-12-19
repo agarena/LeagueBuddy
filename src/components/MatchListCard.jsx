@@ -157,18 +157,16 @@ export default function MatchListCard({
   row,
   assets,
   selfPuuid,
-  partyMates = null,
+  friends = null,
   expanded = false,
   onToggle,
   detail,
   detailState,
   onRetryDetail,
 }) {
-  const partyMateOf = (player) => {
-    if (!player || !player.puuid || !partyMates) return null
-    const mate = partyMates[player.puuid]
-    if (!mate || Number(mate.duoGames) < 2) return null
-    return mate
+  const friendOf = (player) => {
+    if (!player || !player.puuid || !friends) return null
+    return friends[player.puuid] || null
   }
   const result = row.result || (row.win ? 'win' : 'loss')
   const isNeutral = row.gameMode === 'PRACTICETOOL' || result === 'remake' || result === 'abort'
@@ -342,9 +340,9 @@ export default function MatchListCard({
                     const player = team[index]
                     if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
                     const isSelf = player.isSelf || player.puuid === selfPuuid
-                    const mate = !isSelf ? partyMateOf(player) : null
+                    const isFriend = !isSelf && !!friendOf(player)
                     return (
-                      <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${mate ? ` · 当前窗口内与你同队 ${mate.duoGames} 场` : ''}` : ''}>
+                      <span className="mc-player" key={player.puuid || index} title={player.gameName ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}` : ''}>
                         <img
                           className="mc-player-icon"
                           src={championImg(assets, player.championId)}
@@ -354,7 +352,8 @@ export default function MatchListCard({
                           onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
                         />
                         <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets)}</span>
-                        {mate ? <span className="mc-party-tag">常组队</span> : null}
+                        {isSelf ? <span className="mc-party-tag is-self">我</span> : null}
+                        {isFriend ? <span className="mc-party-tag is-friend">好友</span> : null}
                       </span>
                     )
                   })}
@@ -390,7 +389,7 @@ export default function MatchListCard({
           detail={detail}
           assets={assets}
           selfPuuid={selfPuuid}
-          partyMates={partyMates}
+          friends={friends}
           loading={detailState?.loading}
           error={detailState?.error}
           onRetry={onRetryDetail}
