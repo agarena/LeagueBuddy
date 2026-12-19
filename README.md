@@ -6,7 +6,7 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 ## 下载
 
-当前版本 **v0.3.3**，便携包为 `LeagueBuddy-0.3.3-x64.zip`（119.8 MB）。下载页源码在 `site/`，双击 `site/index.html` 即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
+当前版本 **v0.3.3**，便携包为 `LeagueBuddy-0.3.3-202612182104-x64.zip`（119.8 MB）。下载页源码在 `site/`，双击 `site/index.html` 即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
 
 - Windows 10 / 11 x64
 - 已启动并登录英雄联盟国服客户端
@@ -49,9 +49,11 @@ npm test
 npm run pack
 ```
 
-产物位于 `release/LeagueBuddy-<版本>-x64.zip`。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
+产物位于 `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（时间戳为打包完成时的北京时间）。构建脚本会编译 Windows 原生输入模块、生成前端、组装便携目录并生成 ZIP。
 
 下载页校验：`npm run test:site`（开发期使用本机 Chrome 直接打开 `file://.../site/index.html`，检查资源、交互、视口并截图到 `.tmp/site-check/`）。
+
+线上发布校验：`npm run verify:online`（读取线上首页与 `api/latest.json` 的 HTTP `Last-Modified`，要求与包文件名时间戳相差不超过 2 小时，并核对线上版本、文件名、大小与本地一致）。
 
 语音模型首次运行 `setup:models` 时从上游下载，并按 `resources/models/asr-zh/MODEL.json` 校验 SHA256；模型不纳入 Git 仓库。
 

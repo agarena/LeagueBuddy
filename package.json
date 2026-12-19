@@ -18,6 +18,7 @@
     "build": "vite build",
     "build:demo": "vite build --config vite.demo.config.mjs",
     "test:site": "node tools/check-site.mjs",
+    "verify:online": "node tools/check-online-release.mjs",
     "start": "node tools/start-electron.js .",
     "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs"
   },

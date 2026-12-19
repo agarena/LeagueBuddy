@@ -1,6 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { buildZipName, formatStamp, parseStamp } from './release-stamp.mjs'
 
 const ROOT = process.cwd()
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
@@ -19,7 +20,12 @@ try {
 }
 const stage = path.join(stageRoot, productName)
 const appDir = path.join(stage, '程序文件')
-const zipPath = path.join(ROOT, 'release', `LeagueBuddy-${version}-x64.zip`)
+const stamp = process.env.PACK_STAMP || formatStamp()
+if (parseStamp(stamp) == null) {
+  console.error('[pack] PACK_STAMP 必须是 YYYYMMDDHHMM 格式：' + stamp)
+  process.exit(1)
+}
+const zipPath = path.join(ROOT, 'release', buildZipName(version, stamp))
 
 function fail(message) {
   console.error('[pack] ' + message)

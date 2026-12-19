@@ -28,10 +28,17 @@ function htmlAttrValues(source, attr) {
   return out
 }
 
+function escapeRe(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 test('site release facts stay in sync with latest.json, package and local artifacts', () => {
   assert.equal(latest.version, pkg.version)
+  const zipName = decodeURIComponent(latest.downloadUrl.split('/').pop().split('?')[0])
+  const fileNameMatch = new RegExp(`^LeagueBuddy-${escapeRe(latest.version)}-(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})-x64\\.zip$`).exec(zipName)
+  assert.ok(fileNameMatch, 'main download filename carries YYYYMMDDHHMM build stamp')
   assert.ok(html.includes(`v${latest.version}`), 'hero/nav/footer version')
-  assert.ok(html.includes(`LeagueBuddy-${latest.version}-x64.zip`), 'main download filename')
+  assert.ok(html.includes(zipName), 'main download filename')
   assert.ok(html.includes(latest.sha256), 'SHA256')
   assert.ok(html.includes(latest.publishedAt.slice(0, 10)), 'publish date')
   assert.ok(html.includes(`${mb(latest.size)} MB`), 'main package size label')
@@ -42,11 +49,15 @@ test('site release facts stay in sync with latest.json, package and local artifa
   const modelsName = latest.models.downloadUrl.split('/').pop().split('?')[0]
   assert.ok(html.includes(`assets/downloads/${modelsName}`), 'models download filename')
 
-  const zipPath = path.join(SITE, 'assets/downloads', `LeagueBuddy-${latest.version}-x64.zip`)
+  const downloads = path.join(SITE, 'assets/downloads')
+  const zips = fs.readdirSync(downloads).filter((name) => name.endsWith('.zip'))
+  const mainZips = zips.filter((name) => name !== modelsName)
+  assert.deepEqual(mainZips, [zipName], 'only the latest timestamped main package stays in site downloads')
+  const zipPath = path.join(downloads, zipName)
   if (fs.existsSync(zipPath)) {
     assert.equal(fs.statSync(zipPath).size, latest.size, 'zip byte size matches latest.json')
   }
-  const modelsPath = path.join(SITE, 'assets/downloads', modelsName)
+  const modelsPath = path.join(downloads, modelsName)
   if (fs.existsSync(modelsPath)) {
     assert.equal(fs.statSync(modelsPath).size, latest.models.size, 'models zip byte size matches latest.json')
   }
@@ -61,7 +72,8 @@ test('local docs, mock data and repository links use the same version and URL', 
   }
   assert.equal(JSON.parse(read('demo/demo-data.json')).info.version, latest.version)
   assert.match(read('src/mock.js'), new RegExp(`version: '${latest.version.replace(/\./g, '\\.')}'`))
-  assert.ok(read('README.md').includes(`LeagueBuddy-${latest.version}-x64.zip`))
+  const zipName = decodeURIComponent(latest.downloadUrl.split('/').pop().split('?')[0])
+  assert.ok(read('README.md').includes(zipName))
   assert.ok(read('README.md').includes('github.com/agarena/LeagueBuddy'))
   assert.ok(read('src/App.jsx').includes('https://github.com/agarena/LeagueBuddy/releases/latest'))
   assert.ok(!read('src/App.jsx').includes('agarena/lol-skin-planner'))
