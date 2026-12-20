@@ -16,7 +16,7 @@ export default function MatchLogPanel({
   subjectPuuid = '',
   loadCount = 20,
   loadOptions = null,
-  defaultLoadCount = 20,
+  defaultLoadCount = 50,
   onLoadCountChange = null,
   loadingMore = false,
   onBackToSelf,

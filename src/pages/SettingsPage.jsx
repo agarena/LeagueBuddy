@@ -23,7 +23,7 @@ export default function SettingsPage({
 }) {
   const { settings, updateSettings } = useAppSettings()
   const [loadNotice, setLoadNotice] = useState('')
-  const loadCount = settings.defaultLoadCount || 20
+  const loadCount = settings.defaultLoadCount || 50
   const changeLoadCount = async (value) => {
     setLoadNotice('')
     const result = await updateSettings({ defaultLoadCount: Number(value) })

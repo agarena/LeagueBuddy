@@ -4,8 +4,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const SETTINGS_FILE = 'lol-settings.json'
-const DEFAULT_LOAD_COUNT = 20
-const LOAD_COUNT_OPTIONS = Object.freeze([10, 20, 40, 100])
+const DEFAULT_LOAD_COUNT = 50
+const LOAD_COUNT_OPTIONS = Object.freeze([10, 20, 50, 100])
 const AUTO_PICK_BAN_MODES = Object.freeze(['just-show', 'show-and-lock-in', 'lock-in-immediately'])
 const IN_GAME_CHANNELS = Object.freeze(['team', 'all'])
 const VOICE_MODES = Object.freeze(['hold', 'auto', 'sentence', 'recorder', 'always'])

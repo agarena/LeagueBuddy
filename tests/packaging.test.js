@@ -242,7 +242,7 @@ function loadMainShutdownHarness() {
       if (name === '../core/lcu/store') return {}
       if (name === '../core/claim-notify') return { buildClaimNotification: () => ({ title: '', body: '' }) }
       if (name === '../core/app-settings') return {
-        createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 20 }), save: () => ({}) }),
+        createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 50 }), save: () => ({}) }),
         LOAD_COUNT_OPTIONS: [10, 20, 40, 100],
         DEFAULT_LOAD_COUNT: 20,
       }

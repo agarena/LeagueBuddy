@@ -185,7 +185,7 @@ function createInGameService(options = {}) {
     if (!overlayState || !overlayState.active) return
     const s = settings()
     const mode = modeForQueue(overlayState.queueId)
-    const limit = Math.max(1, Number(s.defaultLoadCount) || 20)
+    const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
     const opggMap = {}
     for (const member of overlayState.theirTeam) {
       if (member.championId && opggByChampion.has(member.championId)) {
@@ -228,10 +228,10 @@ function createInGameService(options = {}) {
 
   function startSampleLoads(conn) {
     const s = settings()
-    const limit = Math.max(1, Number(s.defaultLoadCount) || 20)
+    const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
     const mode = modeForQueue(overlayState.queueId)
     for (const member of overlayState.myTeam) {
-      if (!member.puuid) continue
+      if (!member.puuid || member.isSelf) continue
       getSample(member, mode, limit)
     }
     ensureOpgg(OPGG_MODE_BY_QUEUE(overlayState.queueId))

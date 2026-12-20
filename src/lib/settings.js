@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 
-export const LOAD_COUNT_OPTIONS = [10, 20, 40, 100]
-export const DEFAULT_LOAD_COUNT = 20
+export const LOAD_COUNT_OPTIONS = [10, 20, 50, 100]
+export const DEFAULT_LOAD_COUNT = 50
 export const AUTO_PICK_BAN_MODES = [
   { key: 'just-show', label: '只展示', hint: '只在客户端显示预选/预搬英雄，不替你锁定' },
   { key: 'show-and-lock-in', label: '展示并锁定', hint: '先展示，到你的回合按延迟自动锁定' },

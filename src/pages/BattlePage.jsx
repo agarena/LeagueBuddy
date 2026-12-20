@@ -23,16 +23,15 @@ const ROLES = [
 ]
 
 const PREVIEW_TEAM = [
-  { name: '贾克斯', wr: 55, games: '11胜9负', pos: '上路 75% · 打野 25%', champ: '贾克斯 4场 · 75% · 5.2分', build: [64, 8, 28], common: ['贾克斯', '亚托克斯', '盖伦'] },
-  { name: '亚托克斯', me: true, wr: 50, games: '10胜10负', pos: '上路 60% · 打野 40%', champ: '亚托克斯 5场 · 40% · 3.6分', build: [58, 0, 42], common: ['亚托克斯', '德莱厄斯'] },
-  { name: '伊莉丝', wr: 60, games: '12胜8负', pos: '打野 90% · 中路 10%', champ: '伊莉丝 3场 · 67% · 4.8分', build: [0, 72, 28], common: ['伊莉丝', '雷克塞'] },
-  { name: '伊泽瑞尔', wr: 45, games: '9胜11负', pos: '下路 100%', champ: '伊泽瑞尔 6场 · 50% · 3.3分', build: [78, 12, 10], common: ['伊泽瑞尔', '凯特琳'] },
-  { name: '洛', wr: 65, games: '13胜7负', pos: '辅助 100%', champ: '洛 4场 · 75% · 5.9分', build: [0, 20, 80], common: ['洛', '诺提勒斯'] },
+  { name: '潮汐海灵', wins: 28, losses: 22, pos: '中路 90% · 打野 10%', played: true, cw: 4, cl: 2, score: 5.2, build: [0, 72, 28], common: ['阿狸 9场', '亚索 7场', '易 5场'] },
+  { name: '战争之影', wins: 22, losses: 28, pos: '打野 100%', played: true, cw: 3, cl: 2, score: 4.8, build: [64, 0, 36], common: ['盲僧 8场', '盖伦 6场', '劫 4场'] },
+  { name: '魔蛇之拥', wins: 0, losses: 0, pos: '', played: false, empty: true, build: null, common: [] },
+  { name: '腕豪', wins: 20, losses: 30, pos: '上路 96% · 打野 4%', played: false, build: null, common: ['盖伦 9场', '锐雯 7场', '永恩 5场'] },
 ]
 
 const PREVIEW_ENEMIES = [
   { name: '德莱文', tier: 'T5', roles: '下路 93%', counters: '吉格斯、卡莉丝塔、希维尔' },
-  { name: '永恩', tier: 'T3', roles: '上路 50% · T3 / 中路 48% · T2', counters: '提莫、卡蜜尔、孙悟空' },
+  { name: '永恩', tier: 'T3', roles: '上路 T3 50% · 中路 T2 48%', counters: '提莫、卡蜜尔、孙悟空' },
   { name: null },
   { name: null },
   { name: null },
@@ -168,7 +167,7 @@ export default function BattlePage({ visible = true }) {
               <h3>覆盖层显示</h3>
               <Toggle checked={cs.overlayEnabled !== false} onChange={(v) => patch('champSelect', { ...cs, overlayEnabled: v })} label="选人界面覆盖层" hint="贴在英雄联盟客户端右侧/左侧空白处，只在选人阶段且客户端在前台时显示" />
               <div className="bt-subgrid">
-                <Toggle checked={cs.showTeammates !== false} onChange={(v) => patch('champSelect', { ...cs, showTeammates: v })} label="队友近期卡片" hint="胜率、常用位置、当前英雄评分、出装倾向、常用英雄" />
+                <Toggle checked={cs.showTeammates !== false} onChange={(v) => patch('champSelect', { ...cs, showTeammates: v })} label="队友近期信息" hint="近 N 场胜负、常用位置、当前英雄场次与评分、当前英雄出装倾向、常用英雄" />
                 <Toggle checked={cs.showEnemies !== false} onChange={(v) => patch('champSelect', { ...cs, showEnemies: v })} label="敌方梯度与建议" hint="OP.GG 韩服梯队、常用分路、克制英雄" />
                 <Toggle checked={cs.showSide !== false} onChange={(v) => patch('champSelect', { ...cs, showSide: v })} label="我方蓝红方" hint="蓝色方（左下侧）/ 红色方（右上侧）" />
                 <Toggle checked={cs.showItems !== false} onChange={(v) => patch('champSelect', { ...cs, showItems: v })} label="出装倾向 AD / AP / 肉" />
@@ -189,33 +188,41 @@ export default function BattlePage({ visible = true }) {
             </section>
           </div>
           <section className="bt-card bt-preview-card">
-            <h3>覆盖层效果预览 <small>队友卡 / 敌方卡</small></h3>
+            <h3>覆盖层效果预览 <small>无卡片排版 · 贴在客户端行右侧</small></h3>
             <div className="bt-preview">
               <div className="bt-preview-side">{liveState?.sideLabel ? `我方：${liveState.sideLabel}` : '我方：蓝色方（左下侧）'}</div>
               <div className="bt-preview-col">
                 {PREVIEW_TEAM.map((c) => (
-                  <article key={c.name} className={'bt-pcard' + (c.me ? ' is-self' : '')}>
-                    <div className="bt-pcard-head"><b>{c.name}</b>{c.me ? <i>我</i> : null}<span className={c.wr >= 50 ? 'up' : 'down'}>{c.wr}%</span></div>
-                    <div className="bt-pcard-line"><span>近 {loadCount} 场 · {c.games}</span><em>{c.pos}</em></div>
-                    <div className="bt-pcard-line ov-champ">{c.champ}</div>
-                    <div className="bt-pcard-build"><span>AD {c.build[0]}</span><span>AP {c.build[1]}</span><span>肉 {c.build[2]}</span>
-                      <i><b className="ad" style={{ width: `${c.build[0]}%` }} /><b className="ap" style={{ width: `${c.build[1]}%` }} /><b className="tank" style={{ width: `${c.build[2]}%` }} /></i>
+                  <article key={c.name} className={'bt-pv-mate' + (c.losses > c.wins ? ' is-down' : '') + (c.empty ? ' is-empty' : '')}>
+                    <div className="bt-pv-head">
+                      {c.empty ? <span className="bt-pv-record is-dim">—</span> : <span className="bt-pv-record"><b className="up">{c.wins}胜</b><b className="down">{c.losses}负</b></span>}
+                      <span className="bt-pv-scope">近 <b>{loadCount}</b> 场{c.empty ? <em>暂无记录</em> : null}</span>
                     </div>
-                    <div className="bt-pcard-common">{c.common.map((n) => <span key={n}>{n}</span>)}</div>
+                    <div className="bt-pv-pos">{c.empty ? '位置未知' : c.pos}</div>
+                    <div className="bt-pv-champ">
+                      <b>{c.name}</b>
+                      {c.empty ? <span className="bt-pv-note">暂无近期战绩</span>
+                        : c.played ? <><span>{c.cw + c.cl}场</span><i>·</i><span className={c.cw >= c.cl ? 'up' : 'down'}>{c.cw}胜{c.cl}负</span><i>·</i><span className="bt-pv-score">{c.score.toFixed(1)}分</span></>
+                          : <span className="bt-pv-note">近 {loadCount} 场未玩</span>}
+                    </div>
+                    {c.build ? (
+                      <div className="bt-pv-build"><span className="ad">AD {c.build[0]}</span><span className="ap">AP {c.build[1]}</span><span className="tank">肉 {c.build[2]}</span>
+                        <i className="bt-pv-bbar"><b className="ad" style={{ width: `${c.build[0]}%` }} /><b className="ap" style={{ width: `${c.build[1]}%` }} /><b className="tank" style={{ width: `${c.build[2]}%` }} /></i>
+                      </div>
+                    ) : null}
+                    {c.common.length ? <div className="bt-pv-common">{c.common.map((n) => <span key={n}>{n}</span>)}</div> : null}
                   </article>
                 ))}
               </div>
               <div className="bt-preview-col bt-preview-enemy">
                 {PREVIEW_ENEMIES.map((e, i) => (
-                  <article key={i} className={'bt-pcard bt-ecard' + (!e.name ? ' is-empty' : '')}>
-                    {!e.name ? <div className="bt-empty">对手 {i + 1} · 未选择</div> : (
-                      <>
-                        <div className="bt-pcard-head"><b>{e.name}</b><span className="bt-tier">{e.tier}</span><em>{e.roles}</em></div>
-                        <div className="bt-pcard-line ov-counters">克制：{e.counters}</div>
-                        <div className="bt-ecard-foot"><span>常用 下路93%</span><button type="button" className="bt-send-btn">发送建议</button></div>
-                      </>
-                    )}
-                  </article>
+                  e.name ? (
+                    <article key={i} className="bt-pv-enemy">
+                      <div className="bt-pv-ehead"><b>{e.name}</b><span className="bt-tier">{e.tier}</span><span className="bt-pv-egrow" /><button type="button" className="bt-send-btn">发送建议</button></div>
+                      <div className="bt-pv-pos">{e.roles}</div>
+                      <div className="bt-pv-counters">克制 {e.counters}</div>
+                    </article>
+                  ) : <div key={i} className="bt-pv-enemy is-empty" aria-hidden="true" />
                 ))}
               </div>
             </div>

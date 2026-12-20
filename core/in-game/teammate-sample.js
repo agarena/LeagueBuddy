@@ -72,11 +72,11 @@ function summarizeTeammateSample({
   store,
   puuid,
   mode = 'all',
-  limit = 20,
+  limit = 50,
   currentChampionId = 0,
   buildOptions = {},
 } = {}) {
-  const sampleLimit = Math.max(1, Number(limit) || 20)
+  const sampleLimit = Math.max(1, Number(limit) || 50)
   const valid = collectValidGames(store, puuid, { mode })
   const slice = valid.slice(0, sampleLimit)
   const rows = slice.map(({ game, self, participants }) => gameContribution(game, self, participants))
@@ -121,11 +121,12 @@ function summarizeTeammateSample({
     .sort((a, b) => b.games - a.games || b.winRate - a.winRate || a.championId - b.championId)
     .slice(0, 3)
 
-  const useChampionItems = targetChampionId > 0 && championRows.length > 0
-  const itemGames = useChampionItems
+  // 出装倾向只看当前英雄近 N 场的出装；没玩过这个英雄就不统计，不回退到全部英雄
+  const hasChampionGames = targetChampionId > 0 && championRows.length > 0
+  const championItems = hasChampionGames
     ? slice.filter(({ self }) => Number(self.championId) === targetChampionId).map(({ self }) => self.items || [])
-    : slice.map(({ self }) => self.items || [])
-  const tendency = computeBuildTendency(itemGames, buildOptions)
+    : []
+  const tendency = computeBuildTendency(championItems, buildOptions)
 
   return {
     puuid,
@@ -134,7 +135,7 @@ function summarizeTeammateSample({
     ...overall,
     positions,
     currentChampion,
-    buildTendency: { ...tendency, basis: tendency.empty ? 'none' : (useChampionItems ? 'champion' : 'all') },
+    buildTendency: { ...tendency, basis: tendency.empty ? 'none' : 'champion' },
     commonChampions,
     available: true,
   }
@@ -144,7 +145,7 @@ function emptySample({ puuid, mode, limit, error = null } = {}) {
   return {
     puuid,
     mode,
-    limit: Number(limit) || 20,
+    limit: Number(limit) || 50,
     games: 0,
     wins: 0,
     losses: 0,

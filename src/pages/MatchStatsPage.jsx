@@ -70,15 +70,15 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [otherStatus, setOtherStatus] = useState('idle')
   const [otherError, setOtherError] = useState('')
   const [otherLoadingMore, setOtherLoadingMore] = useState(false)
-  const [loadCount, setLoadCount] = useState(() => Number(settings.defaultLoadCount) || 20)
+  const [loadCount, setLoadCount] = useState(() => Number(settings.defaultLoadCount) || 50)
   const [selfCompare, setSelfCompare] = useState(null)
   const loadOptions = useMemo(
-    () => [...new Set([...LOAD_COUNT_OPTIONS, ...PLAYER_LOAD_OPTIONS, Number(settings.defaultLoadCount) || 20, loadCount])].sort((a, b) => a - b),
+    () => [...new Set([...LOAD_COUNT_OPTIONS, ...PLAYER_LOAD_OPTIONS, Number(settings.defaultLoadCount) || 50, loadCount])].sort((a, b) => a - b),
     [settings.defaultLoadCount, loadCount]
   )
 
   useEffect(() => {
-    const next = Number(settings.defaultLoadCount) || 20
+    const next = Number(settings.defaultLoadCount) || 50
     setLoadCount((prev) => (prev === next ? prev : next))
   }, [settings.defaultLoadCount])
 
@@ -227,7 +227,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     return () => { cancelled = true }
   }, [client, visible, isOther, mode, version, connected, loadCount])
 
-  // 查看他人：按 puuid 拉公开战绩（默认最近 20 场，可在详细战绩里切换 40/100/200/500/1000）
+  // 查看他人：按 puuid 拉公开战绩（默认读「默认加载局数」，可在详细战绩里临时切换 50/100/200/500/1000）
   useEffect(() => {
     otherRequestRef.current += 1
     const requestId = otherRequestRef.current
@@ -635,7 +635,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       {loadingFirst ? (
         <StateView
           title={isOther ? '正在读取他的公开战绩' : '正在读取当前模式的战绩窗口'}
-          hint={isOther ? `先读取最近 ${Number(settings.defaultLoadCount) || 20} 场公开战绩；可在详细战绩里调整拉取场数。` : `首次加载会同时准备模式历史窗口、统计与常驻队友数据；当前按最近 ${loadCount} 场展示。`}
+          hint={isOther ? `先读取最近 ${Number(settings.defaultLoadCount) || 50} 场公开战绩；可在详细战绩里调整拉取场数。` : `首次加载会同时准备模式历史窗口、统计与常驻队友数据；当前按最近 ${loadCount} 场展示。`}
         />
       ) : null}
       {errorFirst ? (
@@ -789,7 +789,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   subjectPuuid={subjectPuuid || ''}
                   loadCount={loadCount}
                   loadOptions={loadOptions}
-                  defaultLoadCount={Number(settings.defaultLoadCount) || 20}
+                  defaultLoadCount={Number(settings.defaultLoadCount) || 50}
                   onLoadCountChange={setLoadCount}
                   loadingMore={otherLoadingMore}
                   onBackToSelf={backToSelf}

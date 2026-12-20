@@ -14,9 +14,9 @@ export const MATCH_MODE_OPTIONS = [
 // 面板与同步统一按可抓取的最大样本量 1000 场
 export const MATCH_SAMPLE_COUNT = 1000
 
-// 查看他人公开战绩：默认先读最近 20 场，再按需加载更多，最多 1000 场
-export const PLAYER_DEFAULT_LOAD = 20
-export const PLAYER_LOAD_OPTIONS = [20, 40, 100, 200, 500, 1000]
+// 查看他人公开战绩：默认先读最近 50 场，再按需加载更多，最多 1000 场
+export const PLAYER_DEFAULT_LOAD = 50
+export const PLAYER_LOAD_OPTIONS = [10, 20, 50, 100, 200, 500, 1000]
 
 // 按最近 7 天对局数给出的顺序重排四档模式；缺失/不全时用默认顺序兜底
 export function orderMatchModes(modeOrder) {

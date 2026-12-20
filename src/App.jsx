@@ -345,7 +345,7 @@ export default function App() {
     return { ok: false, error: (r && r.error) || '保存设置失败' }
   }, [])
   const settingsContextValue = useMemo(
-    () => ({ settings: appSettings, loadCount: appSettings.defaultLoadCount || 20, updateSettings }),
+    () => ({ settings: appSettings, loadCount: appSettings.defaultLoadCount || 50, updateSettings }),
     [appSettings, updateSettings]
   )
 

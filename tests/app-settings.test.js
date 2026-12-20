@@ -16,11 +16,11 @@ const {
 } = require('../core/app-settings')
 const { buildOverviewFromStore } = require('../core/matches/overview')
 
-test('app settings default to 20 recent games and expose the unified options', () => {
-  assert.equal(DEFAULT_LOAD_COUNT, 20)
-  assert.deepEqual(LOAD_COUNT_OPTIONS, [10, 20, 40, 100])
+test('app settings default to 50 recent games and expose the unified options', () => {
+  assert.equal(DEFAULT_LOAD_COUNT, 50)
+  assert.deepEqual(LOAD_COUNT_OPTIONS, [10, 20, 50, 100])
   const cfg = normalizeSettings({})
-  assert.equal(cfg.defaultLoadCount, 20)
+  assert.equal(cfg.defaultLoadCount, 50)
   assert.equal(cfg.champSelect.overlayEnabled, true)
   assert.equal(cfg.champSelect.sendSideHint, false)
   assert.equal(cfg.autoPickBan.enabled, false)
@@ -36,7 +36,7 @@ test('app settings default to 20 recent games and expose the unified options', (
 })
 
 test('app settings normalize invalid and out-of-range values', () => {
-  assert.equal(normalizeLoadCount('abc'), 20)
+  assert.equal(normalizeLoadCount('abc'), 50)
   assert.equal(normalizeLoadCount(0), 1)
   assert.equal(normalizeLoadCount(99999), 1000)
   const cfg = normalizeSettings({
@@ -74,7 +74,7 @@ test('app settings merge keeps untouched sections and persists atomically', () =
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-settings-'))
   try {
     const store = createSettingsStore({ dataDir: dir })
-    assert.equal(store.get().defaultLoadCount, 20)
+    assert.equal(store.get().defaultLoadCount, 50)
     const saved = store.save({ defaultLoadCount: 40, automation: { autoAccept: true } })
     assert.equal(saved.defaultLoadCount, 40)
     assert.equal(saved.automation.autoAccept, true)

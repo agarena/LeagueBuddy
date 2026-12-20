@@ -795,7 +795,7 @@ function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
 
 let mockAppSettings = {
   version: 1,
-  defaultLoadCount: 20,
+  defaultLoadCount: 50,
   champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
   automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false },
@@ -819,7 +819,7 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.2', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.3', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
@@ -1760,7 +1760,7 @@ function mockModeOverview(subjectPuuid = MOCK_SELF_PUUID) {
 
 const MOCK_POSITION_LABELS = { TOP: '上路', JUNGLE: '打野', MIDDLE: '中路', BOTTOM: '下路', UTILITY: '辅助' }
 
-function mockOverview(rows, limit = 20) {
+function mockOverview(rows, limit = 50) {
   const list = rows.slice(0, Math.max(1, Number(limit) || 20))
   const games = list.length
   const wins = list.filter(({ self }) => self.win).length
