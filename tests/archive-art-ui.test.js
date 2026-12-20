@@ -154,7 +154,8 @@ test('已结束对局不再显示文字标签：我和我的好友各自独立�
   assert.match(css, /\.rd-archive-list \.mc-player\.is-friend \{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.55\)/)
   assert.match(css, /\.rd-archive-list \.mc-player\.is-self \{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.92\)/)
   assert.match(css, /\.rd-archive-list \.mc-player\.is-self \.mc-player-name,[\s\S]*?font-weight: 800/)
-  assert.match(css, /\.rd-page \.mg-player\.is-friend \.mg-player-champ,\s*\.rd-page \.mg-player\.is-self \.mg-player-champ\s*\{[\s\S]*?border: 1px solid rgba\(79, 227, 193/)
+  assert.match(css, /\.rd-page \.mg-player-champ\s*\{[\s\S]*?padding: 3px 6px;[\s\S]*?border: 1px solid transparent;/)
+  assert.match(css, /\.rd-page \.mg-player\.is-friend \.mg-player-champ,\s*\.rd-page \.mg-player\.is-self \.mg-player-champ\s*\{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.55\)/)
   assert.match(css, /\.rd-page \.mg-player\.is-self \.mg-player-name\s*\{[\s\S]*?font-weight: 800/)
 })
 
@@ -206,6 +207,19 @@ test('对局名单每名玩家展示 KDA 与 K 为单位伤害，每队独立标
   assert.match(css, /\.rd-archive-list \.mc-player-dmg \{[\s\S]*?width: 48px;\s*min-width: 48px;/)
   assert.match(css, /\.mc-stat-badge\.is-damage \{[\s\S]*?color: #ff8256;/)
   assert.match(css, /\.mc-stat-badge\.is-taken \{[\s\S]*?color: #5fe08e;/)
+})
+
+test('10 人复盘详情所有行共用固定列模板，KDA 固定两行不换行', () => {
+  const css = read('src/styles.css')
+  assert.match(css, /\.mg-player \{\s*display: grid;\s*grid-template-columns: minmax\(160px, 1fr\) 120px 48px 76px 184px 72px 148px 118px;/)
+  assert.equal(/\.mg-player \{[^}]*grid-template-columns:[^}]*auto/.test(css), false, '行内列宽不再由内容 auto 决定')
+  assert.match(css, /\.mg-player-kda \{[\s\S]*?display: flex; flex-direction: column; justify-content: center;[\s\S]*?white-space: nowrap;/)
+  assert.match(css, /\.mg-kda-line \{[\s\S]*?font-family: var\(--cd-mono\);[\s\S]*?white-space: nowrap;/)
+  assert.match(css, /\.mg-player-stats span \{ white-space: nowrap; \}/)
+  assert.match(css, /\.mg-player-badges \{[\s\S]*?justify-content: flex-end;/)
+  const deckCss = read('src/styles/deck/matches.css')
+  assert.match(deckCss, /\.rd-page \.mg-player-champ \{\s*box-sizing: border-box;\s*padding: 3px 6px;\s*border-radius: 3px;\s*border: 1px solid transparent;/)
+  assert.equal(/\.rd-page \.mg-player\.is-(friend|self) \.mg-player-champ \{[^}]*padding:/.test(deckCss), false, '我/好友只换颜色不改变占用尺寸，保证 10 行等高')
 })
 
 test('伤害数字采用热度条读数：队内红色升温、第一名金红渐变发光加粗，并列同色，细条按队内占比', () => {

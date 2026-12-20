@@ -2197,12 +2197,15 @@
   background: transparent;
   box-shadow: none;
 }
-.rd-page .mg-player.is-friend .mg-player-champ,
-.rd-page .mg-player.is-self .mg-player-champ {
+.rd-page .mg-player-champ {
   box-sizing: border-box;
   padding: 3px 6px;
   border-radius: 3px;
-  border: 1px solid rgba(79, 227, 193, 0.55);
+  border: 1px solid transparent;
+}
+.rd-page .mg-player.is-friend .mg-player-champ,
+.rd-page .mg-player.is-self .mg-player-champ {
+  border-color: rgba(79, 227, 193, 0.55);
   background: rgba(79, 227, 193, 0.08);
 }
 .rd-page .mg-player.is-self .mg-player-champ {
