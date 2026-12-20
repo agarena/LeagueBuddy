@@ -30,7 +30,7 @@ import {
   syncMatchStore,
   syncTeammates
 } from '../lib/matchStats.js'
-import { MODE_KEYS, MODE_META, buildDashboard } from '../lib/matchDeck.js'
+import { MODE_META, buildDashboard } from '../lib/matchDeck.js'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
@@ -38,7 +38,7 @@ const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
 export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
   const showName = useShowSummonerName()
   const [view, setView] = useState('dashboard')
-  const [mode, setMode] = useState('normal')
+  const [mode, setMode] = useState('all')
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
   const [teammatesDoc, setTeammatesDoc] = useState(null)
@@ -74,7 +74,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const dataRef = useRef(null)
   const lastModeRef = useRef(null)
   const modeRef = useRef(mode)
-  const modeAutoPicked = useRef(false)
   const syncBusyRef = useRef(false)
   const soloBusyRef = useRef(false)
   const soloAutoRef = useRef(new Set())
@@ -161,15 +160,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         setStatus('success')
         setSwitching(false)
         lastModeRef.current = mode
-        if (!modeAutoPicked.current && Array.isArray(statsResult?.modeOrder) && statsResult.modeOrder.length) {
-          modeAutoPicked.current = true
-          const top = statsResult.modeOrder[0]
-          const current = modeRef.current
-          if (top && top !== current && MODE_KEYS.includes(top) && activeKeyRef.current === 'self') {
-            setSwitching(true)
-            setMode(top)
-          }
-        }
       })
       .catch((err) => {
         if (cancelled || requestId !== requestRef.current) return
@@ -483,7 +473,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   const selectMode = useCallback((next) => {
     if (next === modeRef.current) return
-    modeAutoPicked.current = true
     setSwitching(true)
     setExpandedGameId(null)
     setMode(next)
@@ -493,10 +482,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     if (!key || key === activeKeyRef.current) return
     const wasOther = activeKeyRef.current !== 'self'
     setActiveKey(key)
-    if (key === 'self') {
-      modeAutoPicked.current = true
-      if (wasOther) setVersion((value) => value + 1)
-    }
+    if (key === 'self' && wasOther) setVersion((value) => value + 1)
   }, [])
 
   const openPlayer = useCallback((player) => {
@@ -533,10 +519,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     if (activeKeyRef.current === key) {
       const fallback = next[Math.max(0, index - 1)]?.key || 'self'
       setActiveKey(fallback)
-      if (fallback === 'self') {
-        modeAutoPicked.current = true
-        setVersion((value) => value + 1)
-      }
+      if (fallback === 'self') setVersion((value) => value + 1)
     }
   }, [])
 

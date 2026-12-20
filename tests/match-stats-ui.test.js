@@ -301,15 +301,15 @@ test('stats page splits detailed archive into its own view with paginated/filter
   assert.match(page, /import MatchListCard from '\.\.\/components\/MatchListCard\.jsx'/)
 })
 
-test('mode tabs are ordered by recent activity and default to the most played mode', () => {
+test('mode tabs are ordered by recent activity and default to all modes', () => {
   const { orderMatchModes, MATCH_MODES } = loadSource('src/lib/matchStats.js')
   assert.deepEqual(orderMatchModes(['aram', 'solo', 'normal', 'flex']).map(([value]) => value), ['aram', 'solo', 'normal', 'flex'])
   assert.deepEqual(orderMatchModes(null).map(([value]) => value), ['normal', 'solo', 'flex', 'aram'])
   assert.deepEqual(orderMatchModes(['flex']).map(([value]) => value)[0], 'flex')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   const modeSwitch = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchModeSwitch.jsx'), 'utf8')
-  assert.match(page, /modeAutoPicked/)
-  assert.match(page, /data\.modeOrder/)
+  assert.match(page, /useState\('all'\)/)
+  assert.equal(/modeAutoPicked/.test(page), false, '首次进入不应自动跳到最常玩模式')
   assert.match(page, /modeOrderForTabs/)
   assert.match(modeSwitch, /rank\.get\(a\) \?\? 99\) - \(rank\.get\(b\) \?\? 99\)/)
   assert.match(modeSwitch, /const tabs = buildModeTabs\(modeOrder\)/)
