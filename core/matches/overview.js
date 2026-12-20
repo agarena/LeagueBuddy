@@ -210,6 +210,7 @@ module.exports = {
   PRIMARY_WINDOW_LIMIT,
   effectiveTeam,
   collectValidGames,
+  gameContribution,
   buildOverviewFromStore,
   buildModeOverviewFromStore,
   buildWindowFromGames,

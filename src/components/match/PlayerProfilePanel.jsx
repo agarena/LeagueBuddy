@@ -123,13 +123,15 @@ function SectionTitle({ children, small = '' }) {
   )
 }
 
-function OverviewSection({ overview }) {
+function OverviewSection({ overview, modeLabel = '' }) {
   const data = overview || {}
   const games = Number(data.games) || 0
+  const limit = Math.max(1, Number(data.limit) || games || 20)
+  const scopeSuffix = `近 ${limit} 场${modeLabel ? ` · ${modeLabel}` : ''}`
   if (!games) {
     return (
       <section className="rd-side-sec">
-        <SectionTitle small="OVERVIEW · 近 20 场">总览</SectionTitle>
+        <SectionTitle small={`OVERVIEW · ${scopeSuffix}`}>总览</SectionTitle>
         <div className="rd-side-empty">当前模式暂无有效对局。</div>
       </section>
     )
@@ -150,7 +152,7 @@ function OverviewSection({ overview }) {
   ]
   return (
     <section className="rd-side-sec">
-      <SectionTitle small="OVERVIEW · 近 20 场">总览</SectionTitle>
+      <SectionTitle small={`OVERVIEW · ${scopeSuffix}`}>总览</SectionTitle>
       <div className="rd-winbar">
         <div className="rd-winbar-top">
           <span className="w">胜 <b>{wins}</b></span>
@@ -349,6 +351,7 @@ export default function PlayerProfilePanel({
   profileLoading = false,
   stats = null,
   overview = null,
+  modeLabel = '',
   collection = null,
   assets = null,
   games = [],
@@ -419,7 +422,7 @@ export default function PlayerProfilePanel({
         </div>
       </section>
 
-      <OverviewSection overview={overviewData} />
+      <OverviewSection overview={overviewData} modeLabel={modeLabel} />
 
       <MasterySection profile={profile} assets={assets} />
 

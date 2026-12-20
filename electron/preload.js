@@ -3,6 +3,13 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('lol', {
   info: () => ipcRenderer.invoke('app:info'),
+  settingsGet: () => ipcRenderer.invoke('settings:get'),
+  settingsSave: (patch) => ipcRenderer.invoke('settings:save', patch),
+  onSettingsChanged: (listener) => {
+    const handler = (_event, settings) => listener(settings)
+    ipcRenderer.on('settings:changed', handler)
+    return () => ipcRenderer.removeListener('settings:changed', handler)
+  },
   status: (force) => ipcRenderer.invoke('lcu:status', force),
   collection: (force) => ipcRenderer.invoke('lcu:collection', force),
   catalogLoad: (force) => ipcRenderer.invoke('catalog:load', force),

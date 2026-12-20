@@ -475,9 +475,11 @@ async function loadRanked(conn, member, deps) {
 async function loadHistory(conn, member, deps) {
   const { request, caches, now, fetchPage, getSgp } = deps
   if (!member.puuid) return emptyHistory(null)
-  const hit = readCache(caches.history, member.puuid, now, CACHE_TTL.history)
+  const historyCount = Number.isInteger(deps.historyCount) && deps.historyCount > 0 ? deps.historyCount : HISTORY_COUNT
+  const cacheKey = `${member.puuid}|${historyCount}`
+  const hit = readCache(caches.history, cacheKey, now, CACHE_TTL.history)
   if (hit) return hit.value
-  const stale = staleCache(caches.history, member.puuid)
+  const stale = staleCache(caches.history, cacheKey)
   let compact = null
   let source = 'sgp'
   let lastError = null
@@ -489,7 +491,7 @@ async function loadHistory(conn, member, deps) {
       serverId: ctx.serverId,
       http: ctx.http,
       startIndex: 0,
-      count: HISTORY_COUNT
+      count: historyCount
     }, { maxRetries: 0 })
     const wrapped = (page && page.wrapped) || []
     compact = wrapped.map((item) => compactFromNormalized(normalizeSummary(item, member.puuid), member.puuid)).filter(Boolean)
@@ -498,7 +500,7 @@ async function loadHistory(conn, member, deps) {
   }
   if (!compact) {
     source = 'lcu'
-    const json = await requestJson(request, conn, `/lol-match-history/v1/products/lol/${encodeURIComponent(member.puuid)}/matches?begIndex=0&endIndex=${HISTORY_COUNT - 1}`, 6000)
+    const json = await requestJson(request, conn, `/lol-match-history/v1/products/lol/${encodeURIComponent(member.puuid)}/matches?begIndex=0&endIndex=${historyCount - 1}`, 6000)
     if (json) compact = normalizeLcuMatchHistory(json, member.puuid)
   }
   if (!compact) {
@@ -506,7 +508,7 @@ async function loadHistory(conn, member, deps) {
     return emptyHistory((lastError && lastError.message) || '近期战绩读取失败')
   }
   const summary = { ...summarizeHistory(compact, member.championId), source, stale: false, error: null }
-  caches.history.set(member.puuid, { at: now(), value: summary })
+  caches.history.set(cacheKey, { at: now(), value: summary })
   return summary
 }
 
@@ -678,10 +680,14 @@ async function getLiveGame(options = {}, dependencies = {}) {
     return sgpPromise
   }
 
+  const historyCount = Number.isInteger(options.count) && options.count > 0
+    ? Math.min(1000, options.count)
+    : HISTORY_COUNT
   const deps = {
     request,
     caches,
     now,
+    historyCount,
     fetchPage: fetchHistoryPage,
     getSgp
   }

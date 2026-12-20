@@ -217,7 +217,7 @@ function TeamBlock({ team, assets }) {
   )
 }
 
-export default function LiveGamePage({ client, connected = false, active = false, assets = null }) {
+export default function LiveGamePage({ client, connected = false, active = false, assets = null, loadCount = 20 }) {
   const [data, setData] = useState(null)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -239,7 +239,7 @@ export default function LiveGamePage({ client, connected = false, active = false
     }
     setError('')
     try {
-      const result = await loadLiveGame(client)
+      const result = await loadLiveGame(client, { count: loadCount })
       if (requestId !== requestRef.current) return
       if (result) setData(result)
       setStatus('success')
@@ -250,7 +250,7 @@ export default function LiveGamePage({ client, connected = false, active = false
     } finally {
       if (requestId === requestRef.current) setRefreshing(false)
     }
-  }, [client])
+  }, [client, loadCount])
 
   useEffect(() => {
     if (!connected) {
@@ -260,7 +260,7 @@ export default function LiveGamePage({ client, connected = false, active = false
       return
     }
     if (active) load(!!dataRef.current)
-  }, [connected, active, load])
+  }, [connected, active, load, loadCount])
 
   useEffect(() => {
     if (!client || typeof client.onMatchLiveEvent !== 'function') return undefined

@@ -164,9 +164,9 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
 test('stats page reloads when connection state changes and clears stale sync failure', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
-  assert.match(source, /\[client, mode, version, connected\]/)
+  assert.match(source, /\[client, mode, version, connected, loadCount\]/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
-  assert.match(source, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: loadCount \}\)/)
   assert.match(source, /loadTeammates\(client, \{ mode \}\)/)
 })
 
@@ -179,7 +179,7 @@ test('claim and stats pages prefetch once connected instead of waiting for tab v
 
   const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(stats, /\[client, connected, assets\]/)
-  assert.match(stats, /\[client, mode, version, connected\]/)
+  assert.match(stats, /\[client, mode, version, connected, loadCount\]/)
   assert.match(stats, /const requestId = \+\+requestRef\.current[\s\S]*?const firstLoad = !dataRef\.current/)
   assert.equal(/useEffect\(\(\) => \{\s*if \(!visible\) return undefined\s*const requestId/.test(stats), false)
 })
@@ -580,8 +580,8 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
   }
   assert.equal(/LP 净变化|LpChip|lpSummary/.test(files), false, 'LP 净变化已移除')
   assert.equal(/<select[^>]*aria-label="(样本量|同步场数)"/.test(page), false)
-  assert.match(page, /COUNT|MATCH_SAMPLE_COUNT/)
-  assert.match(page, /mode: 'solo'|mode, count: MATCH_SAMPLE_COUNT/)
+  assert.match(page, /defaultLoadCount|loadCount/)
+  assert.match(page, /mode, count: loadCount/)
 })
 
 test('mode slider includes 全部 plus four full-name modes and requests 1000 games per mode', () => {
@@ -599,7 +599,7 @@ test('mode slider includes 全部 plus four full-name modes and requests 1000 ga
   assert.match(modeSwitch, /rd-mode/)
   assert.match(scope, /rd-scope-strip/)
   assert.match(page, /count: MATCH_SAMPLE_COUNT/)
-  assert.match(page, /loadGameList\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(page, /loadGameList\(client, \{ mode, count: loadCount \}\)/)
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
   assert.match(css, /\.rd-mode\.is-active/)
   assert.match(css, /\.rd-modes/)
@@ -610,7 +610,7 @@ test('mode switch keeps previous window under sampling overlay and reloads the s
   assert.match(source, /setSwitching\(true\)/)
   assert.match(source, /rd-dashboard' \+ \(switching \? ' is-sampling' : ''\)/)
   assert.match(source, /SAMPLING · 正在重新采样/)
-  assert.match(source, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: loadCount \}\)/)
   assert.match(source, /if \(!firstLoad\)|if \(firstLoad\) setStatus\('loading'\)/)
 })
 
@@ -750,7 +750,7 @@ test('同步横幅区分警告态，界面口径说明源端仅提供约 1000 �
   assert.match(scope, /同步部分完成/)
   assert.match(scope, /syncDone && syncDone\.warning/)
   assert.match(scope, /国服接口只提供账号最近约 1000 场全局历史/)
-  assert.match(scope, /每模式各自保留最近 1000 场/)
+  assert.match(scope, /每模式归档最近最多 1000 场历史/)
   const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', 'matchStats.js'), 'utf8')
   assert.equal(/按模式补拉/.test(stats), false, '不再展示按模式补拉阶段文案')
 })

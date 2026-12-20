@@ -35,10 +35,10 @@ export default function ScopeBar({
       : mode === 'all'
         ? `全部模式 ${windowInfo.count}/${windowInfo.limit} 场 · 四模式合并最近 ${windowInfo.limit} 场`
         : windowInfo.capped || windowInfo.count >= windowInfo.limit
-          ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · ${windowInfo.limit} 场窗口已满`
+          ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 当前场次已加载满`
           : windowInfo.exhausted
-            ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 源端约 1000 场全局历史已归档`
-            : `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 历史窗口继续补足中`
+            ? `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 模式历史库已归档`
+            : `本模式 ${windowInfo.count}/${windowInfo.limit} 场 · 正在继续加载`
     : '等待窗口数据'
 
   const compact = view === 'archive'
@@ -57,7 +57,7 @@ export default function ScopeBar({
               <p className="cd-page-sub rd-scope-desc">
                 {isOther
                   ? `正在查看 ${subjectText} 的战绩指挥台：按当前已拉取的公开战绩（可在详细战绩里调整到最多 1000 场）汇总，模块口径与本人一致。`
-                  : '四个模式各自维护最近 1000 场有效对局窗口，也可切到「全部」把四模式合并查看；每局结束后会自动增量刷新，下方所有模块只读当前模式窗口。'}
+                  : '四个模式各自归档最近最多 1000 场历史，当前按所选场数与模式统计；可切到「全部」合并查看，也可在详细战绩里调整拉取场数；每局结束后会自动增量刷新。'}
               </p>
             </div>
             <div className="rd-scope-actions">
@@ -103,8 +103,7 @@ export default function ScopeBar({
             <details className="rd-excluded">
               <summary>口径与排除</summary>
               <span>
-                口径：每模式各自保留最近 1000 场；国服接口只提供账号最近约 1000 场全局历史，按模式归档后随新对局持续累计。
-                「全部」把四个模式窗口合并后取最近 1000 场统计。
+                口径：每模式归档最近最多 1000 场历史，页面统计与「总览」跟随当前选择的场次和模式；国服接口只提供账号最近约 1000 场全局历史，按模式归档后随新对局持续累计。
                 {excluded ? ` · ${excluded}` : ''}
               </span>
             </details>
@@ -143,7 +142,7 @@ export default function ScopeBar({
             <b>本地还没有当前模式的战绩窗口</b>
             <span>
               {connected
-                ? '点击「立即同步」会拉取账号最近约 1000 场全局历史并按模式归档成四个独立窗口（每模式各自保留最近 1000 场，后续新对局持续累计）；每局结束后也会自动增量刷新。'
+                ? '点击「立即同步」会拉取账号最近约 1000 场全局历史并按模式归档成四个独立历史库，用于离线缓存与后续统计；每局结束后也会自动增量刷新。'
                 : '请先启动英雄联盟客户端并登录大厅；连接后本页会自动刷新，随后可同步四个模式的独立窗口。'}
             </span>
           </div>

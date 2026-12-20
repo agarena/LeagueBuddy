@@ -475,9 +475,9 @@ export async function syncTeammates(api, { mode = 'solo', force = false } = {}) 
   return response.data
 }
 
-export async function loadLiveGame(api) {
+export async function loadLiveGame(api, options = {}) {
   if (!api || typeof api.matchLive !== 'function') return null
-  const response = await api.matchLive({})
+  const response = await api.matchLive(options || {})
   if (!response?.ok) throw new Error(response?.error || '当前对局读取失败')
   return response.data
 }

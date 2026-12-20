@@ -241,6 +241,11 @@ function loadMainShutdownHarness() {
       if (name === '../core') return { connection: {}, catalog: {} }
       if (name === '../core/lcu/store') return {}
       if (name === '../core/claim-notify') return { buildClaimNotification: () => ({ title: '', body: '' }) }
+      if (name === '../core/app-settings') return {
+        createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 20 }), save: () => ({}) }),
+        LOAD_COUNT_OPTIONS: [10, 20, 40, 100],
+        DEFAULT_LOAD_COUNT: 20,
+      }
       if (name === './test-auto-exit') return require('../electron/test-auto-exit')
       if (name === 'node:path') return path
       if (name === 'node:fs') return fs

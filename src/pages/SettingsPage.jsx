@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
+import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 
 export default function SettingsPage({
   api,
@@ -20,6 +21,14 @@ export default function SettingsPage({
   onCheckUpdate,
   onShowUpdate,
 }) {
+  const { settings, updateSettings } = useAppSettings()
+  const [loadNotice, setLoadNotice] = useState('')
+  const loadCount = settings.defaultLoadCount || 20
+  const changeLoadCount = async (value) => {
+    setLoadNotice('')
+    const result = await updateSettings({ defaultLoadCount: Number(value) })
+    setLoadNotice(result.ok ? `已改为 ${Number(value)} 场，所有近期统计与默认加载会同步更新` : (result.error || '保存失败'))
+  }
   return (
     <div className="pane">
       <div style={{ maxWidth: 860, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -41,6 +50,29 @@ export default function SettingsPage({
         </div>
 
         <AutoClaimPanel api={api} />
+
+        {/* 战绩与对局 */}
+        <div className="card">
+          <h3>战绩与对局</h3>
+          <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+            <label htmlFor="default-load-count" style={{ minWidth: 96 }}>默认加载局数</label>
+            <select
+              id="default-load-count"
+              className="select"
+              value={loadCount}
+              onChange={(e) => changeLoadCount(e.target.value)}
+              style={{ width: 140 }}
+            >
+              {LOAD_COUNT_OPTIONS.includes(loadCount) ? null : <option value={loadCount}>{loadCount} 场</option>}
+              {LOAD_COUNT_OPTIONS.map((n) => <option key={n} value={n}>{n} 场</option>)}
+            </select>
+            <span className="muted">当前：近 {loadCount} 场</span>
+          </div>
+          <div className="hint" style={{ marginTop: 8 }}>
+            统一控制选人队友卡、当前对局近期战绩、查看他人战绩默认拉取数、详细战绩默认加载数和左侧「总览」的统计场次；详细战绩里的临时「拉取场数」只影响当前查看。
+          </div>
+          {loadNotice ? <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>{loadNotice}</div> : null}
+        </div>
 
         {/* 商城价格（可选模块） */}
         <div className="card">

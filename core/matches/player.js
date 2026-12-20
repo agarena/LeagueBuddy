@@ -392,7 +392,7 @@ async function getPlayerStats(options = {}, dependencies = {}) {
     minimumSample,
     now: dependencies.now ? dependencies.now() : options.now,
   })
-  const overview = buildOverviewFromStore(archive.store, puuid, { mode, limit: 20 })
+  const overview = buildOverviewFromStore(archive.store, puuid, { mode, limit: count })
   const modeOverview = buildModeOverviewFromStore(archive.store, puuid, {
     count,
     syncedAt: archive.fetchedAt,

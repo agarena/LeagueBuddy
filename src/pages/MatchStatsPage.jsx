@@ -14,7 +14,6 @@ import LiveGamePage from '../components/match/LiveGamePage.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
   MATCH_SAMPLE_COUNT,
-  PLAYER_DEFAULT_LOAD,
   PLAYER_LOAD_OPTIONS,
   loadGameAssets,
   loadGameDetail,
@@ -32,11 +31,13 @@ import {
 } from '../lib/matchStats.js'
 import { MODE_META, buildDashboard } from '../lib/matchDeck.js'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
+import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
 
 export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
   const showName = useShowSummonerName()
+  const { settings } = useAppSettings()
   const [view, setView] = useState('dashboard')
   const [mode, setMode] = useState('all')
   const [data, setData] = useState(null)
@@ -66,8 +67,17 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [otherStatus, setOtherStatus] = useState('idle')
   const [otherError, setOtherError] = useState('')
   const [otherLoadingMore, setOtherLoadingMore] = useState(false)
-  const [playerCount, setPlayerCount] = useState(PLAYER_DEFAULT_LOAD)
+  const [loadCount, setLoadCount] = useState(() => Number(settings.defaultLoadCount) || 20)
   const [selfCompare, setSelfCompare] = useState(null)
+  const loadOptions = useMemo(
+    () => [...new Set([...LOAD_COUNT_OPTIONS, ...PLAYER_LOAD_OPTIONS, Number(settings.defaultLoadCount) || 20, loadCount])].sort((a, b) => a - b),
+    [settings.defaultLoadCount, loadCount]
+  )
+
+  useEffect(() => {
+    const next = Number(settings.defaultLoadCount) || 20
+    setLoadCount((prev) => (prev === next ? prev : next))
+  }, [settings.defaultLoadCount])
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -137,8 +147,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     let cancelled = false
     const startedAt = Date.now()
     const loadOnce = () => Promise.all([
-      loadLocalStats(client, { mode, count: MATCH_SAMPLE_COUNT }),
-      loadGameList(client, { mode, count: MATCH_SAMPLE_COUNT }).catch(() => null),
+      loadLocalStats(client, { mode, count: loadCount }),
+      loadGameList(client, { mode, count: loadCount }).catch(() => null),
       loadTeammates(client, { mode }).catch(() => null)
     ]).then(async (results) => {
       const elapsed = Date.now() - startedAt
@@ -169,7 +179,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       })
 
     return () => { cancelled = true; requestRef.current += 1 }
-  }, [client, mode, version, connected])
+  }, [client, mode, version, connected, loadCount])
 
   useEffect(() => {
     if (connected) setSyncError('')
@@ -201,8 +211,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     let cancelled = false
     setSelfCompare(null)
     Promise.all([
-      loadLocalStats(client, { mode, count: MATCH_SAMPLE_COUNT }),
-      loadGameList(client, { mode, count: MATCH_SAMPLE_COUNT }).catch(() => null)
+      loadLocalStats(client, { mode, count: loadCount }),
+      loadGameList(client, { mode, count: loadCount }).catch(() => null)
     ])
       .then(([stats, games]) => {
         if (cancelled) return
@@ -212,7 +222,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         if (!cancelled) setSelfCompare(null)
       })
     return () => { cancelled = true }
-  }, [client, visible, isOther, mode, version, connected])
+  }, [client, visible, isOther, mode, version, connected, loadCount])
 
   // 查看他人：按 puuid 拉公开战绩（默认最近 20 场，可在详细战绩里切换 40/100/200/500/1000）
   useEffect(() => {
@@ -229,7 +239,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     if (!client) return undefined
     const target = activeKey
     const dataKey = `${target}|${mode}`
-    const cacheKey = `${dataKey}|${playerCount}`
+    const cacheKey = `${dataKey}|${loadCount}`
     const cached = otherCacheRef.current.get(cacheKey)
     if (cached) {
       otherDataKeyRef.current = dataKey
@@ -254,11 +264,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     const cachedProfile = profileCacheRef.current.get(target)
     const previousHistory = soft && otherData ? otherData.history : null
     Promise.all([
-      loadPlayerStats(client, { puuid: target, mode, count: playerCount }),
+      loadPlayerStats(client, { puuid: target, mode, count: loadCount }),
       loadPlayerGames(client, {
         puuid: target,
         mode,
-        count: playerCount,
+        count: loadCount,
         viewerPuuid: dataRef.current?.puuid || null
       }),
       cachedProfile ? Promise.resolve(cachedProfile) : loadPlayerProfile(client, { puuid: target }).catch(() => null),
@@ -295,7 +305,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         setSwitching(false)
       })
     return () => { cancelled = true }
-  }, [client, activeKey, isOther, mode, playerCount, version])
+  }, [client, activeKey, isOther, mode, loadCount, version])
 
   useEffect(() => {
     detailCache.current.clear()
@@ -435,14 +445,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setDetailStates((prev) => ({ ...prev, [gameId]: { loading: true, error: '' } }))
     try {
       const detail = isOther
-        ? await loadPlayerGameDetail(client, { puuid: activeKey, gameId, count: playerCount })
+        ? await loadPlayerGameDetail(client, { puuid: activeKey, gameId, count: loadCount })
         : await loadGameDetail(client, gameId)
       detailCache.current.set(gameId, detail)
       if (token > 0) setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
     } catch (err) {
       setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: err.message || '读取失败' } }))
     }
-  }, [client, isOther, activeKey, playerCount])
+  }, [client, isOther, activeKey, loadCount])
 
   const toggleGame = useCallback((gameId) => {
     setExpandedGameId((prev) => {
@@ -608,10 +618,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   const retryActive = useCallback(() => {
     if (isOther) {
-      otherCacheRef.current.delete(`${activeKey}|${mode}|${playerCount}`)
+      otherCacheRef.current.delete(`${activeKey}|${mode}|${loadCount}`)
     }
     setVersion((value) => value + 1)
-  }, [isOther, activeKey, mode, playerCount])
+  }, [isOther, activeKey, mode, loadCount])
 
   const backToSelf = useCallback(() => {
     if (activeKeyRef.current !== 'self') selectTab('self')
@@ -622,7 +632,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       {loadingFirst ? (
         <StateView
           title={isOther ? '正在读取他的公开战绩' : '正在读取当前模式的战绩窗口'}
-          hint={isOther ? '先读取最近 20 场公开战绩；进入详细战绩后可按需切换到 40 / 100 / 200 / 500 / 1000 场。' : '首次加载会同时准备 1000 场窗口、统计与常驻队友数据。'}
+          hint={isOther ? `先读取最近 ${Number(settings.defaultLoadCount) || 20} 场公开战绩；可在详细战绩里调整拉取场数。` : `首次加载会同时准备模式历史窗口、统计与常驻队友数据；当前按最近 ${loadCount} 场展示。`}
         />
       ) : null}
       {errorFirst ? (
@@ -752,6 +762,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   profileLoading={isOther ? otherStatus === 'loading' && !activeProfile : (!!data?.puuid && !selfProfile)}
                   stats={activeStats}
                   overview={activeStats.overview || null}
+                  modeLabel={modeLabel}
                   collection={isOther ? null : collection}
                   assets={assets}
                   games={dash.gamesAll}
@@ -772,9 +783,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   isOther={isOther}
                   subjectName={subjectName}
                   subjectPuuid={subjectPuuid || ''}
-                  loadCount={playerCount}
-                  loadOptions={PLAYER_LOAD_OPTIONS}
-                  onLoadCountChange={setPlayerCount}
+                  loadCount={loadCount}
+                  loadOptions={loadOptions}
+                  defaultLoadCount={Number(settings.defaultLoadCount) || 20}
+                  onLoadCountChange={setLoadCount}
                   loadingMore={otherLoadingMore}
                   onBackToSelf={backToSelf}
                 />
@@ -793,6 +805,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
             client={client}
             connected={connected}
             active={visible && view === 'live'}
+            loadCount={loadCount}
             assets={assets}
           />
         </div>

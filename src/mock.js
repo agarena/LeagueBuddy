@@ -793,7 +793,27 @@ function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
   }
 }
 
+let mockAppSettings = {
+  version: 1,
+  defaultLoadCount: 20,
+  champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
+  autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
+  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false },
+  inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65 },
+  voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
+}
+
 export const mockApi = {
+  settingsGet: async () => ({ ok: true, data: { ...mockAppSettings } }),
+  settingsSave: async (patch) => {
+    for (const [key, value] of Object.entries(patch || {})) {
+      mockAppSettings[key] = value && typeof value === 'object' && !Array.isArray(value)
+        ? { ...(mockAppSettings[key] || {}), ...value }
+        : value
+    }
+    return { ok: true, data: { ...mockAppSettings } }
+  },
+  onSettingsChanged: () => () => {},
   info: async () => ({ ok: true, data: { version: '1.1.1', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
@@ -1733,8 +1753,8 @@ function mockModeOverview(subjectPuuid = MOCK_SELF_PUUID) {
 
 const MOCK_POSITION_LABELS = { TOP: '上路', JUNGLE: '打野', MIDDLE: '中路', BOTTOM: '下路', UTILITY: '辅助' }
 
-function mockOverview(rows) {
-  const list = rows.slice(0, 20)
+function mockOverview(rows, limit = 20) {
+  const list = rows.slice(0, Math.max(1, Number(limit) || 20))
   const games = list.length
   const wins = list.filter(({ self }) => self.win).length
   let kills = 0
@@ -1787,7 +1807,7 @@ function mockOverview(rows) {
     mainPosition,
     mainPositionLabel: MOCK_POSITION_LABELS[mainPosition] || '',
     akariScore,
-    limit: 20,
+    limit: Math.max(1, Number(limit) || 20),
   }
 }
 
@@ -1861,7 +1881,7 @@ function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
     cached: false,
     modeOrder,
     modeOverview,
-    overview: mockOverview(rows),
+    overview: mockOverview(rows, requested),
     window: mockWindow(rows, key, requested, isOther ? 'sgp-player' : 'mock'),
     summary: {
       requestedCount: requested,

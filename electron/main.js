@@ -10,6 +10,7 @@ const catalog = core.catalog
 const store = require('../core/lcu/store')
 const { scheduleTestAutoExit } = require('./test-auto-exit')
 const { buildClaimNotification } = require('../core/claim-notify')
+const { createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings')
 
 app.setAppUserModelId('com.yg.leaguebuddy')
 
@@ -32,6 +33,7 @@ let lootService = null
 let claimService = null
 let nativeInputService = null
 let liveBridge = null
+let settingsStore = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
@@ -173,6 +175,12 @@ function registerIpc() {
   const { createLootService, registerLootIpc } = require('./loot-service')
   const { createClaimService, registerClaimIpc } = require('./claim-service')
   nativeInputService = createNativeInputService()
+  handle('settings:get', async () => settingsStore.get())
+  handle('settings:save', async (patch) => {
+    const next = settingsStore.save(patch || {})
+    broadcast('settings:changed', next)
+    return next
+  })
   chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
   voiceService = createVoiceService({
     userDataDir: app.getPath('userData'), chatService,
@@ -209,6 +217,11 @@ function registerIpc() {
   })
 
   handle('app:info', async () => ({
+    settings: {
+      defaultLoadCount: settingsStore.get().defaultLoadCount,
+      loadCountOptions: LOAD_COUNT_OPTIONS,
+      defaultLoadCountFallback: DEFAULT_LOAD_COUNT,
+    },
     version: app.getVersion(),
     electron: process.versions.electron,
     chrome: process.versions.chrome,
@@ -524,6 +537,7 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       currentVersion: app.getVersion(),
     })
+    settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
 
     setTimeout(() => {
       core.videoMap

@@ -87,8 +87,8 @@ test('viewing others adds self comparison to M1 win rate and M2 trend, plus curr
   const css = read('src/styles/deck/matches.css')
 
   assert.match(page, /const \[selfCompare, setSelfCompare\] = useState\(null\)/)
-  assert.match(page, /loadLocalStats\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
-  assert.match(page, /loadGameList\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
+  assert.match(page, /loadLocalStats\(client, \{ mode, count: loadCount \}\)/ )
+  assert.match(page, /loadGameList\(client, \{ mode, count: loadCount \}\)/)
   assert.match(page, /const selfCompareDash = useMemo/)
   assert.match(page, /<MetricsPanel dash=\{dash\} compare=\{selfCompareDash\} \/>/)
   assert.match(page, /<TrendPanel dash=\{dash\} compare=\{selfCompareDash\} \/>/)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import OverviewPage from './pages/OverviewPage.jsx'
@@ -14,6 +14,7 @@ import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
+import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import UpdateModal from './components/UpdateModal.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
@@ -90,6 +91,7 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [drawer, setDrawer] = useState(null)
   const [showName, setShowName] = useState(false)
+  const [appSettings, setAppSettings] = useState(DEFAULT_APP_SETTINGS)
   const [planFilter, setPlanFilter] = useState(null)
   const [analysisPlanId, setAnalysisPlanId] = useState(null)
   const [updateInfo, setUpdateInfo] = useState(null)
@@ -197,9 +199,19 @@ export default function App() {
     api.info().then((r) => r.ok && setInfo(r.data))
     refreshAll(true)
 
+    if (api && typeof api.settingsGet === 'function') {
+      api.settingsGet().then((r) => {
+        if (r && r.ok && r.data) setAppSettings(mergeAppSettings(DEFAULT_APP_SETTINGS, r.data))
+      }).catch(() => {})
+    }
+    const offSettings = api && typeof api.onSettingsChanged === 'function'
+      ? api.onSettingsChanged((next) => setAppSettings(mergeAppSettings(DEFAULT_APP_SETTINGS, next)))
+      : null
+
     loadVideoMap()
 
     checkAppUpdate(false)
+    return () => { if (typeof offSettings === 'function') offSettings() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -327,8 +339,23 @@ export default function App() {
   const summoner = (collection && collection.summoner) || (status && status.summoner) || {}
   const stats = (collection && collection.stats) || {}
 
+  const updateSettings = useCallback(async (patch) => {
+    if (!api || typeof api.settingsSave !== 'function') return { ok: false, error: '设置接口不可用' }
+    const r = await api.settingsSave(patch)
+    if (r && r.ok && r.data) {
+      setAppSettings(mergeAppSettings(DEFAULT_APP_SETTINGS, r.data))
+      return { ok: true, data: r.data }
+    }
+    return { ok: false, error: (r && r.error) || '保存设置失败' }
+  }, [])
+  const settingsContextValue = useMemo(
+    () => ({ settings: appSettings, loadCount: appSettings.defaultLoadCount || 20, updateSettings }),
+    [appSettings, updateSettings]
+  )
+
   return (
     <ShowSummonerNameContext.Provider value={showName}>
+    <AppSettingsContext.Provider value={settingsContextValue}>
     <div className="app cd-app">
       <header className="cd-topbar">
         <div className="cd-brand">
@@ -604,6 +631,7 @@ export default function App() {
 
       {toast ? <div className="toast">{toast}</div> : null}
     </div>
+    </AppSettingsContext.Provider>
     </ShowSummonerNameContext.Provider>
   )
 }

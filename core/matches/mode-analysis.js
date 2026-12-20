@@ -209,7 +209,7 @@ function computeModeStatsData(options = {}) {
     now: options.now
   })
   const ordering = computeModeOrder({ dataDir: options.dataDir, puuid: puuid || options.puuid, serverId: options.serverId, now: options.now })
-  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: 20 })
+  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: count })
   return {
     ...base,
     source: 'mode-store',
@@ -263,7 +263,7 @@ function computeAllModeStatsData(options = {}) {
     serverId: options.serverId,
     now: options.now
   })
-  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: 20 })
+  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: count })
   return {
     ...base,
     source: 'mode-store-all',
