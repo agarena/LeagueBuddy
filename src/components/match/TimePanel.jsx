@@ -6,7 +6,8 @@ import {
   bucketPartLabel,
   buildTimeTotals,
   buildTopTimeSlots,
-  buildTimeInspectorModel
+  buildTimeInspectorModel,
+  currentTimeSlot
 } from '../../lib/matchDeck.js'
 
 function cellBackground(cell) {
@@ -87,13 +88,26 @@ function InspectorBody({ model }) {
   )
 }
 
-export default function TimePanel({ dash, mode }) {
+export default function TimePanel({ dash, mode, now = null }) {
   const { time, baseline, total } = dash
   const [hoverKey, setHoverKey] = useState(null)
+  const [clock, setClock] = useState(() => (now == null ? new Date() : new Date(now)))
 
   useEffect(() => {
     setHoverKey(null)
   }, [mode])
+
+  useEffect(() => {
+    if (now != null) {
+      setClock(new Date(now))
+      return undefined
+    }
+    const timer = setInterval(() => setClock(new Date()), 60000)
+    return () => clearInterval(timer)
+  }, [now])
+
+  const currentSlot = useMemo(() => currentTimeSlot(clock), [clock])
+  const currentBucketActive = !!currentSlot && time.activeBuckets.some((bucket) => bucket.index === currentSlot.timeBucket)
 
   const hovered = useMemo(() => {
     if (!hoverKey) return null
@@ -178,6 +192,9 @@ export default function TimePanel({ dash, mode }) {
                       const isCandidate = time.candidate &&
                         time.candidate.weekday === row.index &&
                         time.candidate.timeBucket === cell.timeBucket
+                      const isCurrent = !!currentSlot &&
+                        currentSlot.weekday === row.index &&
+                        currentSlot.timeBucket === cell.timeBucket
                       const isHover = hoverKey === key
                       return (
                         <button
@@ -189,6 +206,7 @@ export default function TimePanel({ dash, mode }) {
                             (cell.games ? '' : ' is-empty') +
                             (cell.games > 0 && !cell.sufficient ? ' is-thin' : '') +
                             (isCandidate ? ' is-candidate' : '') +
+                            (isCurrent ? ' is-current' : '') +
                             (isHover ? ' is-hover' : '')
                           }
                           style={{ ...cellBackground(cell), '--rd-i': rowIndex * cols + colIndex }}
@@ -197,10 +215,11 @@ export default function TimePanel({ dash, mode }) {
                           onBlur={() => setHoverKey((current) => (current === key ? null : current))}
                           aria-label={
                             cell.games
-                              ? `${cell.weekdayLabel} ${cell.timeLabel}，${cell.games} 场，胜率 ${pct(cell.winRate)}`
-                              : `${cell.weekdayLabel} ${cell.timeLabel}，暂无对局`
+                              ? `${cell.weekdayLabel} ${cell.timeLabel}，${cell.games} 场，胜率 ${pct(cell.winRate)}${isCurrent ? '（当前时段）' : ''}`
+                              : `${cell.weekdayLabel} ${cell.timeLabel}，暂无对局${isCurrent ? '（当前时段）' : ''}`
                           }
                         >
+                          {isCurrent ? <span className="rd-cell-current" aria-hidden="true">当前</span> : null}
                           {cell.games >= 5 ? (
                             <>
                               <b>{pct(cell.winRate, 1)}</b>
@@ -304,6 +323,12 @@ export default function TimePanel({ dash, mode }) {
           <i className="rd-legend-thin" /> 样本 &lt;5 场
         </span>
         <span className="rd-fn-note">颜色 = 相对个人基线 {pct(baseline)} 的偏差；悬停或聚焦格子查看右下文本分析</span>
+        {currentSlot ? (
+          <span className="rd-fn-current">
+            <i aria-hidden="true" />当前 {currentSlot.weekdayLabel} {currentSlot.timeLabel}
+            {currentBucketActive ? '' : ' 不在矩阵中（该时段暂无对局）'}
+          </span>
+        ) : null}
       </div>
     </Panel>
   )

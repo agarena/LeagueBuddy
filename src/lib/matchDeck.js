@@ -59,6 +59,35 @@ export function compareShort(value, digits = 1) {
   return `${value > 0 ? '高' : '低'} ${Math.abs(value).toFixed(digits)} 个百分点`
 }
 
+const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const SLOT_LABELS = ['00:00-06:00', '06:00-12:00', '12:00-18:00', '18:00-24:00']
+
+export function compareWinRateText(mineRate, theirRate, digits = 1) {
+  if (!Number.isFinite(mineRate) || !Number.isFinite(theirRate)) return ''
+  const diff = (mineRate - theirRate) * 100
+  if (Math.abs(diff) < 0.05) return '与对方持平'
+  return `${diff > 0 ? '高于' : '低于'}对方 ${Math.abs(diff).toFixed(digits)} 个百分点`
+}
+
+export function currentTimeSlot(now = new Date()) {
+  const date = now instanceof Date ? now : new Date(now)
+  if (Number.isNaN(date.getTime())) return null
+  const parts = Object.fromEntries(partsFormatter.formatToParts(date).map((part) => [part.type, part.value]))
+  const year = Number(parts.year)
+  const month = Number(parts.month)
+  const day = Number(parts.day)
+  const hour = Number(parts.hour)
+  const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7
+  const timeBucket = Math.floor(hour / 6)
+  return {
+    weekday,
+    weekdayLabel: WEEKDAY_LABELS[weekday],
+    timeBucket,
+    timeLabel: SLOT_LABELS[timeBucket],
+    hour
+  }
+}
+
 export function comparePoints(diff, digits = 1) {
   return formatSignedPercentPoints(diff, digits)
 }

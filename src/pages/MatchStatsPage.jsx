@@ -67,6 +67,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [otherError, setOtherError] = useState('')
   const [otherLoadingMore, setOtherLoadingMore] = useState(false)
   const [playerCount, setPlayerCount] = useState(PLAYER_DEFAULT_LOAD)
+  const [selfCompare, setSelfCompare] = useState(null)
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -203,6 +204,25 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       .catch(() => {})
     return () => { cancelled = true }
   }, [client, data?.puuid, isOther, connected, visible])
+
+  // 查看他人时，准备同模式的本人数据用于对比（M1 总体胜率 / M2 状态走势）
+  useEffect(() => {
+    if (!visible || !client || !isOther) return undefined
+    let cancelled = false
+    setSelfCompare(null)
+    Promise.all([
+      loadLocalStats(client, { mode, count: MATCH_SAMPLE_COUNT }),
+      loadGameList(client, { mode, count: MATCH_SAMPLE_COUNT }).catch(() => null)
+    ])
+      .then(([stats, games]) => {
+        if (cancelled) return
+        setSelfCompare(stats ? { stats, gamesDoc: games || { games: [] } } : null)
+      })
+      .catch(() => {
+        if (!cancelled) setSelfCompare(null)
+      })
+    return () => { cancelled = true }
+  }, [client, visible, isOther, mode, version, connected])
 
   // 查看他人：按 puuid 拉公开战绩（默认最近 20 场，可在详细战绩里切换 40/100/200/500/1000）
   useEffect(() => {
@@ -541,6 +561,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     [activeStats, activeGamesDoc, teammatesDoc, assets, isOther]
   )
 
+  const selfCompareDash = useMemo(() => {
+    if (!isOther || !selfCompare) return null
+    return buildDashboard({ stats: selfCompare.stats, gamesDoc: selfCompare.gamesDoc, teammatesView: null, assets })
+  }, [isOther, selfCompare, assets])
+
   const subjectName = useMemo(() => {
     if (!isOther) return ''
     const tab = tabs.find((item) => item.key === activeKey)
@@ -697,8 +722,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
               ) : (
                 <>
                   <div className="rd-row rd-row-overview">
-                    <MetricsPanel dash={dash} />
-                    <TrendPanel dash={dash} />
+                    <MetricsPanel dash={dash} compare={selfCompareDash} />
+                    <TrendPanel dash={dash} compare={selfCompareDash} />
                   </div>
                   <div className="rd-row rd-row-middle">
                     <TimePanel dash={dash} mode={mode} />
