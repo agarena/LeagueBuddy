@@ -15,6 +15,7 @@ import {
 } from '../components/loot/LootDialogs.jsx'
 import {
   buildValueTiers,
+  canSelectItem,
   filterItems,
   formatEssence,
   pruneSelection,
@@ -28,11 +29,11 @@ import {
 import { isLootSoundEnabled, playLootSound, setLootSoundEnabled } from '../audio/loot-sound.js'
 
 const REROLL_SIZE = Number(config.rules && config.rules.rerollSize) || 3
-const EMPTY_SUMMARY = { championCount: 0, shardTotal: 0, totalBlueEssence: 0, rerollGroups: 0, ownedShards: 0, unownedShards: 0 }
+const EMPTY_SUMMARY = { championCount: 0, totalItems: 0, shardTotal: 0, totalBlueEssence: 0, totalOrangeEssence: 0, rerollGroups: 0, ownedShards: 0, unownedShards: 0 }
 const OWNERSHIP_OPTIONS = [
   { value: 'all', label: '全部' },
-  { value: 'owned', label: '已拥有英雄' },
-  { value: 'unowned', label: '未拥有英雄' },
+  { value: 'owned', label: '已拥有' },
+  { value: 'unowned', label: '未拥有' },
 ]
 
 function SoundIcon({ on }) {
@@ -86,6 +87,7 @@ export default function LootPage({
   const [notice, setNotice] = useState('')
   const [selected, setSelected] = useState(() => new Set())
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
   const [ownership, setOwnership] = useState('all')
   const [sort, setSort] = useState(config.defaultSort || 'value-asc')
   const [soundOn, setSoundOn] = useState(() => isLootSoundEnabled())
@@ -110,7 +112,7 @@ export default function LootPage({
     const nextItems = snapshot.items || []
     itemsRef.current = nextItems
     setItems(nextItems)
-    setSummary(snapshot.summary || EMPTY_SUMMARY)
+    setSummary({ ...EMPTY_SUMMARY, ...(snapshot.summary || {}) })
     setWallet(snapshot.wallet || { ip: null })
     setFetchedAt(snapshot.fetchedAt || Date.now())
     setLoaded(true)
@@ -168,7 +170,7 @@ export default function LootPage({
         const source = itemsRef.current.find((item) => item.lootId === event.current.lootId)
         const item = source
           ? { ...source, tone: tonesRef.current.get(source.disenchantValue) || 'blue' }
-          : { ...event.current, name: event.current.name || '英雄碎片', tone: 'blue' }
+          : { ...event.current, name: event.current.name || '战利品', tone: 'blue' }
         next = { ...event, current: { ...event.current, item, tone: item.tone } }
       } else if (event.unit === 'group' && event.current && Array.isArray(event.current.items)) {
         next = {
@@ -187,19 +189,52 @@ export default function LootPage({
     return typeof off === 'function' ? off : undefined
   }, [client])
 
-  const filtered = useMemo(() => sortItems(filterItems(items, { search, ownership }), sort), [items, search, ownership, sort])
-  const allTiers = useMemo(() => buildValueTiers(items, config.valueTones), [items])
+  const filtered = useMemo(
+    () => sortItems(filterItems(items, { search, ownership, category }), sort),
+    [items, search, ownership, category, sort]
+  )
+  const categoryOptions = useMemo(() => {
+    const map = new Map()
+    for (const item of items) {
+      const key = item.category || 'other'
+      if (!map.has(key)) map.set(key, { key, label: item.categoryLabel || '其他战利品', count: 0 })
+      map.get(key).count += 1
+    }
+    return [...map.values()]
+  }, [items])
+  const groups = useMemo(() => {
+    const out = []
+    const index = new Map()
+    for (const item of filtered) {
+      const key = item.category || 'other'
+      let group = index.get(key)
+      if (!group) {
+        group = { key, label: item.categoryLabel || '其他战利品', items: [] }
+        index.set(key, group)
+        out.push(group)
+      }
+      group.items.push(item)
+    }
+    return out
+  }, [filtered])
+  const selectableFiltered = useMemo(() => filtered.filter((item) => canSelectItem(item)), [filtered])
+  const allTiers = useMemo(() => buildValueTiers(items.filter((item) => canSelectItem(item)), config.valueTones), [items])
   const tones = useMemo(() => valueToneMap(allTiers), [allTiers])
   tonesRef.current = tones
-  const tiers = useMemo(() => buildValueTiers(filtered, config.valueTones).map((tier) => ({ ...tier, tone: tones.get(tier.value) || tier.tone })), [filtered, tones])
+  const tiers = useMemo(
+    () => buildValueTiers(selectableFiltered, config.valueTones).map((tier) => ({ ...tier, tone: tones.get(tier.value) || tier.tone })),
+    [selectableFiltered, tones]
+  )
   const selectedInfo = useMemo(() => selectedTotals(items, selected, REROLL_SIZE), [items, selected])
-  const allVisibleSelected = filtered.length > 0 && filtered.every((item) => selected.has(item.lootId))
+  const allVisibleSelected = selectableFiltered.length > 0 && selectableFiltered.every((item) => selected.has(item.lootId))
   const visibleSelectedUnits = useMemo(
-    () => filtered.reduce((sum, item) => sum + (selected.has(item.lootId) ? Number(item.count || 0) : 0), 0),
-    [filtered, selected]
+    () => selectableFiltered.reduce((sum, item) => sum + (selected.has(item.lootId) ? Number(item.count || 0) : 0), 0),
+    [selectableFiltered, selected]
   )
 
   const toggleItem = useCallback((lootId) => {
+    const item = itemsRef.current.find((row) => row.lootId === lootId)
+    if (item && !canSelectItem(item)) return
     setSelected((prev) => {
       const next = new Set(prev)
       if (next.has(lootId)) next.delete(lootId)
@@ -215,9 +250,9 @@ export default function LootPage({
   }, [])
 
   const onToggleVisibleAll = useCallback(() => {
-    setSelected((prev) => toggleVisibleAll(prev, filtered))
+    setSelected((prev) => toggleVisibleAll(prev, selectableFiltered))
     playLootSound('select')
-  }, [filtered])
+  }, [selectableFiltered])
 
   const clearSelection = useCallback(() => {
     setSelected(new Set())
@@ -359,9 +394,10 @@ export default function LootPage({
         </>
       }
       strip={[
+        { label: '战利品', value: summary.totalItems || items.length, after: '项' },
         { label: '英雄碎片', value: summary.shardTotal, after: '个' },
-        { label: '覆盖英雄', value: summary.championCount, after: '位' },
-        { label: '全部可分解', value: `+${formatEssence(summary.totalBlueEssence)}`, after: '蓝色精粹', className: 'is-blue' },
+        { label: '可分解蓝色精粹', value: `+${formatEssence(summary.totalBlueEssence)}`, className: 'is-blue' },
+        { label: '可分解橙色精萃', value: `+${formatEssence(summary.totalOrangeEssence || 0)}` },
         { label: '可三合', value: summary.rerollGroups, after: '组' },
         { label: '当前蓝色精粹', value: wallet.ip != null ? formatEssence(wallet.ip) : '—' },
       ]}
@@ -373,7 +409,7 @@ export default function LootPage({
       <div className="loot-page is-offline">
         {pageHead}
         <div className="loot-offline-wrap">
-          <NotConnected status={status} onRefresh={refreshAll} onElevate={onElevate} busy={loading} hint="启动客户端并登录后，这里会列出你的英雄碎片。" />
+          <NotConnected status={status} onRefresh={refreshAll} onElevate={onElevate} busy={loading} hint="启动客户端并登录后，这里会列出你的全部战利品。" />
         </div>
       </div>
     )
@@ -439,10 +475,10 @@ export default function LootPage({
           <div className="loot-layout">
             <LootValueRail tiers={tiers} selected={selected} config={config} onToggle={onToggleTier} />
             <Panel
-              code="SHARDS"
-              title="英雄碎片"
-              en="CHAMPION SHARDS"
-              meta={`筛选后 ${filtered.length} 位 · 已选 ${selectedInfo.selectedCount} 个`}
+              code="LOOT"
+              title="全部战利品"
+              en="ALL LOOT"
+              meta={`筛选后 ${filtered.length} 项 · 已选 ${selectedInfo.selectedCount} 个`}
               className="loot-main"
               bodyClassName="loot-main-body"
             >
@@ -452,12 +488,21 @@ export default function LootPage({
                   <input
                     type="search"
                     value={search}
-                    placeholder="搜索英雄名"
-                    aria-label="搜索英雄名"
+                    placeholder="搜索名称或类型"
+                    aria-label="搜索战利品"
                     onChange={(event) => setSearch(event.target.value)}
                   />
                 </label>
-                <div className="cd-segmented loot-ownership" role="group" aria-label="按英雄拥有状态筛选">
+                <label className="loot-sort">
+                  <span>类型</span>
+                  <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="按战利品类型筛选">
+                    <option value="all">全部类型（{items.length}）</option>
+                    {categoryOptions.map((option) => (
+                      <option key={option.key} value={option.key}>{option.label}（{option.count}）</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="cd-segmented loot-ownership" role="group" aria-label="按拥有状态筛选">
                   {OWNERSHIP_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -482,7 +527,7 @@ export default function LootPage({
                   type="button"
                   className={`loot-select-all${allVisibleSelected ? ' is-active' : ''}`}
                   onClick={onToggleVisibleAll}
-                  disabled={!filtered.length}
+                  disabled={!selectableFiltered.length}
                   aria-pressed={allVisibleSelected}
                 >
                   <span className={`loot-mini-check${allVisibleSelected ? ' is-all' : ''}`} aria-hidden="true">
@@ -494,28 +539,41 @@ export default function LootPage({
               </div>
 
               {filtered.length ? (
-                <div className="loot-grid">
-                  {filtered.map((item, index) => (
-                    <LootShardCard
-                      key={item.lootId}
-                      item={item}
-                      selected={selected.has(item.lootId)}
-                      tone={tones.get(item.disenchantValue) || 'muted'}
-                      index={index}
-                      onToggle={toggleItem}
-                    />
-                  ))}
+                <div className="loot-cat-list">
+                  {groups.map((group) => {
+                    const totalCount = group.items.reduce((sum, item) => sum + Number(item.count || 0), 0)
+                    return (
+                      <section key={group.key} className="loot-cat-group">
+                        <header className="loot-cat-head">
+                          <b>{group.label}</b>
+                          <span>{group.items.length} 项 · 共 {totalCount} 个</span>
+                        </header>
+                        <div className="loot-grid">
+                          {group.items.map((item, index) => (
+                            <LootShardCard
+                              key={item.lootId}
+                              item={item}
+                              selected={selected.has(item.lootId)}
+                              tone={tones.get(item.disenchantValue) || 'muted'}
+                              index={index}
+                              onToggle={toggleItem}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )
+                  })}
                 </div>
               ) : (
                 <StateView
                   className="loot-filter-empty"
-                  title="没有符合条件的英雄碎片"
-                  hint="换个关键词，或者把筛选改回「全部」。"
+                  title="没有符合条件的战利品"
+                  hint="换个关键词，或者把类型和筛选改回「全部」。"
                   action={
                     <button
                       type="button"
                       className="btn"
-                      onClick={() => { setSearch(''); setOwnership('all') }}
+                      onClick={() => { setSearch(''); setCategory('all'); setOwnership('all') }}
                     >
                       清空筛选
                     </button>
@@ -530,6 +588,7 @@ export default function LootPage({
       <LootBatchBar
         selectedCount={selectedInfo.selectedCount}
         disenchantTotal={selectedInfo.disenchantTotal}
+        disenchantOrangeTotal={selectedInfo.disenchantOrangeTotal}
         rerollUseCount={selectedInfo.rerollUseCount}
         rerollLeftoverCount={selectedInfo.rerollLeftoverCount}
         rerollSize={REROLL_SIZE}

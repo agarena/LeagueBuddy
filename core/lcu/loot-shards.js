@@ -11,7 +11,44 @@ const {
 
 const CHAMPION_PERMANENT_TYPE = 'CHAMPION'
 const BLUE_ESSENCE_LOOT_ID = 'CURRENCY_champion'
+const ORANGE_ESSENCE_LOOT_ID = 'CURRENCY_cosmetic'
 const OWNED_STATUS = 'ALREADY_OWNED'
+const CURRENCY_NAMES = {
+  CURRENCY_champion: '蓝色精粹',
+  CURRENCY_cosmetic: '橙色精萃',
+  CURRENCY_mythic: '神话精萃',
+  CURRENCY_event: '事件代币',
+}
+
+const CATEGORY_DEFS = [
+  { key: 'championShard', label: '英雄碎片', types: ['CHAMPION_RENTAL'] },
+  { key: 'championPermanent', label: '永久英雄', types: ['CHAMPION'] },
+  { key: 'skinShard', label: '皮肤碎片', types: ['SKIN_RENTAL'] },
+  { key: 'skinPermanent', label: '永久皮肤', types: ['SKIN'] },
+  { key: 'ward', label: '守卫皮肤', types: ['WARDSKIN_RENTAL', 'WARDSKIN'] },
+  { key: 'emote', label: '表情', types: ['EMOTE'] },
+  { key: 'icon', label: '召唤师图标', types: ['SUMMONERICON'] },
+  { key: 'eternal', label: '永恒星碑', types: ['STATSTONE', 'STATSTONE_SHARD'] },
+  { key: 'chest', label: '宝箱', types: ['CHEST'] },
+  { key: 'key', label: '钥匙', types: ['KEY', 'KEY_FRAGMENT'] },
+  { key: 'currency', label: '货币与材料', types: ['CURRENCY'] },
+]
+const CATEGORY_BY_TYPE = new Map()
+CATEGORY_DEFS.forEach((def, index) => {
+  for (const type of def.types) CATEGORY_BY_TYPE.set(type, { ...def, order: index })
+})
+const OTHER_CATEGORY = { key: 'other', label: '其他战利品', order: CATEGORY_DEFS.length }
+
+function categoryOf(type) {
+  return CATEGORY_BY_TYPE.get(type) || OTHER_CATEGORY
+}
+
+function disenchantCurrencyOf(type) {
+  if (!type) return ''
+  if (type.startsWith('CHAMPION')) return 'blue'
+  if (type.startsWith('SKIN') || ['WARDSKIN_RENTAL', 'WARDSKIN', 'EMOTE', 'SUMMONERICON', 'STATSTONE', 'STATSTONE_SHARD'].includes(type)) return 'orange'
+  return ''
+}
 
 function positiveInt(value) {
   const n = Number(value)
@@ -34,19 +71,26 @@ function championIconPath(championId) {
 }
 
 function normalizeShard(loot) {
-  if (!loot || text(loot.type).toUpperCase() !== CHAMPION_SHARD_TYPE) return null
+  if (!loot) return null
+  const type = text(loot.type).trim().toUpperCase()
+  if (!type) return null
   const count = positiveInt(loot.count)
   if (!count) return null
   const lootId = text(loot.lootId).trim()
   if (!lootId) return null
-  const championId = championIdFrom(loot)
+  const category = categoryOf(type)
+  const isChampion = type === CHAMPION_PERMANENT_TYPE || type === CHAMPION_SHARD_TYPE
+  const championId = isChampion ? championIdFrom(loot) : 0
   const disenchantValue = positiveInt(loot.disenchantValue)
   const upgradeEssenceValue = positiveInt(loot.upgradeEssenceValue)
   const disenchantRecipeName = text(loot.disenchantRecipeName).trim()
+  const upgradeRecipeName = text(loot.upgradeRecipeName).trim()
   const status = text(loot.redeemableStatus).trim().toUpperCase()
-  const name = text(loot.localizedName || loot.itemDesc || loot.lootName) || (championId ? `英雄 ${championId}` : lootId)
+  const rawName = text(loot.localizedName || loot.itemDesc || loot.lootName)
+  const name = CURRENCY_NAMES[lootId] || rawName || (championId ? `英雄 ${championId}` : lootId)
   const primaryIcon = championIconPath(championId)
   const tileImage = text(loot.tilePath) || text(loot.splashPath)
+  const currency = disenchantCurrencyOf(type)
   return {
     lootId,
     name,
@@ -54,15 +98,31 @@ function normalizeShard(loot) {
     count,
     disenchantValue: disenchantValue || null,
     disenchantRecipeName,
+    disenchantCurrency: currency,
     upgradeEssenceValue: upgradeEssenceValue || null,
     upgradeEssenceName: text(loot.upgradeEssenceName).trim(),
-    upgradeRecipeName: text(loot.upgradeRecipeName).trim(),
+    upgradeRecipeName,
     owned: status ? status === OWNED_STATUS : null,
     canDisenchant: !!(disenchantValue && disenchantRecipeName),
+    canReroll: type === CHAMPION_SHARD_TYPE,
+    canUpgrade: !!upgradeRecipeName,
+    category: category.key,
+    categoryLabel: category.label,
+    categoryOrder: category.order,
     iconPath: primaryIcon || tileImage,
     fallbackIconPath: primaryIcon && tileImage && tileImage !== primaryIcon ? tileImage : '',
-    type: CHAMPION_SHARD_TYPE,
+    type,
   }
+}
+
+function compareLootItems(a, b) {
+  return (
+    (a.categoryOrder || 0) - (b.categoryOrder || 0) ||
+    (a.disenchantValue || Number.MAX_SAFE_INTEGER) - (b.disenchantValue || Number.MAX_SAFE_INTEGER) ||
+    (a.upgradeEssenceValue || Number.MAX_SAFE_INTEGER) - (b.upgradeEssenceValue || Number.MAX_SAFE_INTEGER) ||
+    a.name.localeCompare(b.name, 'zh-Hans-CN') ||
+    a.lootId.localeCompare(b.lootId)
+  )
 }
 
 function normalizeShards(raw) {
@@ -71,16 +131,13 @@ function normalizeShards(raw) {
     const item = normalizeShard(loot)
     if (!item) continue
     const exists = byId.get(item.lootId)
-    if (exists) exists.count += item.count
-    else byId.set(item.lootId, item)
+    if (exists) {
+      exists.count += item.count
+    } else {
+      byId.set(item.lootId, item)
+    }
   }
-  return [...byId.values()].sort(
-    (a, b) =>
-      (a.disenchantValue || Number.MAX_SAFE_INTEGER) - (b.disenchantValue || Number.MAX_SAFE_INTEGER) ||
-      (a.upgradeEssenceValue || Number.MAX_SAFE_INTEGER) - (b.upgradeEssenceValue || Number.MAX_SAFE_INTEGER) ||
-      a.name.localeCompare(b.name, 'zh-Hans-CN') ||
-      a.lootId.localeCompare(b.lootId)
-  )
+  return [...byId.values()].sort(compareLootItems)
 }
 
 function describeFailure(response) {
@@ -213,17 +270,22 @@ function addedEntries(response) {
   return Array.isArray(added) ? added : []
 }
 
-function blueEssenceGainedFrom(response) {
-  let sum = 0
-  let found = false
+function essenceGainedFrom(response) {
+  let blue = null
+  let orange = null
   for (const entry of addedEntries(response)) {
     const loot = entry && entry.playerLoot ? entry.playerLoot : entry
     if (!loot) continue
-    if (text(loot.lootId) !== BLUE_ESSENCE_LOOT_ID && text(loot.lootName) !== BLUE_ESSENCE_LOOT_ID) continue
-    found = true
-    sum += positiveInt(entry.deltaCount)
+    const id = text(loot.lootId) || text(loot.lootName)
+    const delta = positiveInt(entry.deltaCount)
+    if (id === BLUE_ESSENCE_LOOT_ID) blue = (blue || 0) + delta
+    else if (id === ORANGE_ESSENCE_LOOT_ID) orange = (orange || 0) + delta
   }
-  return found ? sum : null
+  return { blue, orange }
+}
+
+function blueEssenceGainedFrom(response) {
+  return essenceGainedFrom(response).blue
 }
 
 function isChampionOutcome(loot) {
@@ -315,6 +377,7 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
     total: 0,
     done: 0,
     gainedBlueEssence: 0,
+    gainedOrangeEssence: 0,
     recipeName: '',
   }
   if (!plan || !plan.ok) {
@@ -339,17 +402,20 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
       if (!item.disenchantRecipeName) {
         result.failures.push({ step: i + 1, code: 'NO_RECIPE', message: `${item.name} 没有可用的分解配方`, current })
         break
-      }
-      const path = `/lol-loot/v1/recipes/${encodeURIComponent(item.disenchantRecipeName)}/craft?repeat=${group.count}`
+      }      const path = `/lol-loot/v1/recipes/${encodeURIComponent(item.disenchantRecipeName)}/craft?repeat=${group.count}`
       const response = await request(conn, path, { method: 'POST', body: [item.lootId], timeout: 25000 })
       if (!response || response.status < 200 || response.status >= 300) {
         result.failures.push({ step: i + 1, code: 'CRAFT_FAILED', message: describeFailure(response), current })
         break
       }
-      const gained = blueEssenceGainedFrom(response)
+      const currency = item.disenchantCurrency || 'blue'
+      const gained = essenceGainedFrom(response)
       const expected = positiveInt(item.disenchantValue) * group.count
-      const actual = gained == null ? expected : gained
-      result.gainedBlueEssence += actual
+      const actual = (currency === 'orange' ? gained.orange : gained.blue) ?? expected
+      const blueGain = currency === 'blue' ? actual : 0
+      const orangeGain = currency === 'orange' ? actual : 0
+      result.gainedBlueEssence += blueGain
+      result.gainedOrangeEssence += orangeGain
       result.steps.push({
         type: 'disenchant',
         ok: true,
@@ -358,7 +424,9 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
         name: item.name,
         count: group.count,
         recipeName: item.disenchantRecipeName,
-        gainedBlueEssence: actual,
+        currency,
+        gainedBlueEssence: blueGain,
+        gainedOrangeEssence: orangeGain,
         response,
       })
       done += group.count

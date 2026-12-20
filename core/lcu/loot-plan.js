@@ -71,22 +71,41 @@ function chunk(list, size) {
 function summarizeItems(items = []) {
   let shardTotal = 0
   let totalBlueEssence = 0
+  let totalOrangeEssence = 0
   let ownedShards = 0
   let unownedShards = 0
+  let championCount = 0
+  const categories = {}
   for (const item of items) {
     const count = positiveInt(item.count)
-    shardTotal += count
-    if (item.owned === true) ownedShards += count
-    else if (item.owned === false) unownedShards += count
-    if (item.canDisenchant !== false) totalBlueEssence += positiveInt(item.disenchantValue) * count
+    const legacyChampion = item.type == null
+    const isShard = item.canReroll === true || item.type === CHAMPION_SHARD_TYPE || legacyChampion
+    if (isShard) {
+      shardTotal += count
+      if (item.owned === true) ownedShards += count
+      else if (item.owned === false) unownedShards += count
+    }
+    if (item.type === CHAMPION_SHARD_TYPE || item.type === 'CHAMPION' || (legacyChampion && item.championId != null)) championCount += 1
+    if (item.canDisenchant !== false) {
+      const gain = positiveInt(item.disenchantValue) * count
+      if (item.disenchantCurrency === 'orange') totalOrangeEssence += gain
+      else totalBlueEssence += gain
+    }
+    const cat = item.category || 'other'
+    if (!categories[cat]) categories[cat] = { key: cat, label: item.categoryLabel || cat, items: 0, count: 0 }
+    categories[cat].items += 1
+    categories[cat].count += count
   }
   return {
-    championCount: items.length,
+    championCount,
+    totalItems: items.length,
     shardTotal,
     totalBlueEssence,
+    totalOrangeEssence,
     rerollGroups: Math.floor(shardTotal / DEFAULT_REROLL_SIZE),
     ownedShards,
     unownedShards,
+    categories,
   }
 }
 
@@ -100,14 +119,14 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     errors.push({ code: 'BAD_MODE', message: '未知的批量操作类型' })
   }
   if (!normalizedPicks.length) {
-    errors.push({ code: 'NO_SELECTION', message: '还没有选中任何英雄碎片' })
+    errors.push({ code: 'NO_SELECTION', message: '还没有选中任何战利品' })
   }
 
   const selectedItems = []
   for (const pick of normalizedPicks) {
     const item = itemMap.get(pick.lootId)
     if (!item) {
-      errors.push({ code: 'ITEM_MISSING', lootId: pick.lootId, message: '这个英雄碎片已经不在背包里了' })
+      errors.push({ code: 'ITEM_MISSING', lootId: pick.lootId, message: '这个战利品已经不在背包里了' })
       continue
     }
     if (pick.count > positiveInt(item.count)) {
@@ -124,7 +143,19 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
   selectedItems.sort(compareUnits)
   const selectedCount = selectedItems.reduce((sum, item) => sum + item.count, 0)
   const totalBlueEssence = selectedItems.reduce(
-    (sum, item) => sum + (item.canDisenchant === false ? 0 : positiveInt(item.disenchantValue) * item.count),
+    (sum, item) =>
+      sum +
+      (item.canDisenchant === false || item.disenchantCurrency === 'orange'
+        ? 0
+        : positiveInt(item.disenchantValue) * item.count),
+    0
+  )
+  const totalOrangeEssence = selectedItems.reduce(
+    (sum, item) =>
+      sum +
+      (item.canDisenchant === false || item.disenchantCurrency !== 'orange'
+        ? 0
+        : positiveInt(item.disenchantValue) * item.count),
     0
   )
 
@@ -138,7 +169,9 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     useCount: 0,
     leftoverCount: 0,
     totalBlueEssence,
+    totalOrangeEssence,
     leftoverBlueEssence: 0,
+    leftoverOrangeEssence: 0,
     groups: [],
     leftoverItems: [],
     errors,
@@ -151,7 +184,7 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     if (blocked.length) {
       return {
         ...base,
-        errors: [{ code: 'DISENCHANT_UNAVAILABLE', message: '选中的碎片里有暂时无法分解的条目，请取消勾选后再试' }],
+        errors: [{ code: 'DISENCHANT_UNAVAILABLE', message: '选中的战利品里有暂时无法分解的条目，请取消勾选后再试' }],
       }
     }
     return {
@@ -166,8 +199,9 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     }
   }
 
+  const rerollItems = selectedItems.filter((item) => item.canReroll !== false)
   const units = []
-  for (const item of selectedItems) {
+  for (const item of rerollItems) {
     for (let i = 0; i < item.count; i += 1) units.push(item)
   }
   units.sort(compareUnits)
@@ -178,6 +212,7 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
       leftoverCount: units.length,
       leftoverItems: aggregateUnits(units),
       leftoverBlueEssence: totalBlueEssence,
+      leftoverOrangeEssence: totalOrangeEssence,
       errors: [{ code: 'NOT_ENOUGH', message: `至少选中 ${size} 个英雄碎片才能三合一` }],
     }
   }
@@ -192,7 +227,11 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
   }))
   const leftoverItems = aggregateUnits(leftoverUnits).sort((a, b) => compareUnits(b, a))
   const leftoverBlueEssence = leftoverItems.reduce(
-    (sum, item) => sum + positiveInt(item.disenchantValue) * item.count,
+    (sum, item) => sum + (item.disenchantCurrency === 'orange' ? 0 : positiveInt(item.disenchantValue) * item.count),
+    0
+  )
+  const leftoverOrangeEssence = leftoverItems.reduce(
+    (sum, item) => sum + (item.disenchantCurrency === 'orange' ? positiveInt(item.disenchantValue) * item.count : 0),
     0
   )
 
@@ -203,6 +242,7 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     leftoverCount: leftoverUnits.length,
     leftoverItems,
     leftoverBlueEssence,
+    leftoverOrangeEssence,
     groups,
   }
 }

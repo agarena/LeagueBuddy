@@ -191,8 +191,7 @@ test('loot service stops before crafting when the preview is stale', async () =>
   assert.equal(craftCalls, 0)
 })
 
-test('loot service disenchant returns actual essence and completed items', async () => {
-  const raw = [rawShard(103, '九尾妖狐', 2, 90, 270)]
+test('loot service disenchant returns actual essence and completed items', async () => {  const raw = [rawShard(103, '九尾妖狐', 2, 90, 270)]
   const wal = { ip: 5000 }
   const request = async (conn, apiPath, options = {}) => {
     if (apiPath === '/lol-loot/v1/player-loot') return { status: 200, json: JSON.parse(JSON.stringify(raw)) }
@@ -245,4 +244,69 @@ test('loot IPC and preload expose list, preview, start and progress', async () =
   const main = fs.readFileSync(path.join(ROOT, 'electron/main.js'), 'utf8')
   assert.match(main, /registerLootIpc\(handle, lootService\)/)
   assert.match(main, /'loot:progress'/)
+})
+
+test('loot service disenchants permanent champions with their own recipe and reports orange essence', async () => {
+  const raw = [
+    {
+      type: 'CHAMPION',
+      lootId: 'CHAMPION_103',
+      localizedName: '九尾妖狐 阿狸',
+      count: 1,
+      storeItemId: 103,
+      disenchantValue: 90,
+      disenchantRecipeName: 'CHAMPION_disenchant',
+      redeemableStatus: 'ALREADY_OWNED',
+    },
+    {
+      type: 'SKIN_RENTAL',
+      lootId: 'CHAMPION_SKIN_RENTAL_103001',
+      localizedName: '九尾妖狐 阿狸 皮肤碎片',
+      count: 1,
+      disenchantValue: 270,
+      disenchantRecipeName: 'SKIN_RENTAL_disenchant',
+      redeemableStatus: 'REDEEMABLE',
+    },
+  ]
+  const calls = []
+  const request = async (conn, apiPath, options = {}) => {
+    if (apiPath === '/lol-loot/v1/player-loot') return { status: 200, json: JSON.parse(JSON.stringify(raw)) }
+    if (apiPath === '/lol-inventory/v1/wallet/IP') return { status: 200, json: { lol_blue_essence: 5000 } }
+    if (apiPath === '/lol-loot/v1/refresh?force=true') return { status: 200, json: {} }
+    if (apiPath.includes('/craft')) {
+      calls.push({ path: apiPath, body: options.body })
+      const isChampion = options.body[0] === 'CHAMPION_103'
+      return {
+        status: 200,
+        json: {
+          added: [
+            isChampion
+              ? { deltaCount: 90, playerLoot: { lootId: 'CURRENCY_champion', type: 'CURRENCY' } }
+              : { deltaCount: 270, playerLoot: { lootId: 'CURRENCY_cosmetic', type: 'CURRENCY' } },
+          ],
+        },
+      }
+    }
+    return { status: 404, json: null }
+  }
+  const service = createLootService({ discover: async () => ({ port: 51004 }), request, clearCollectionCache: () => {} })
+  const listed = await service.list({ force: true })
+  assert.equal(listed.items.length, 2)
+  assert.equal(listed.summary.totalBlueEssence, 90)
+  assert.equal(listed.summary.totalOrangeEssence, 270)
+  assert.equal(listed.summary.rerollGroups, 0)
+  const result = await service.start({
+    mode: 'disenchant',
+    picks: raw.map((item) => ({ lootId: item.lootId, count: item.count })),
+  })
+  assert.equal(result.status, 'completed')
+  assert.equal(result.gainedBlueEssence, 90)
+  assert.equal(result.gainedOrangeEssence, 270)
+  assert.deepEqual(calls.map((call) => call.path), [
+    '/lol-loot/v1/recipes/CHAMPION_disenchant/craft?repeat=1',
+    '/lol-loot/v1/recipes/SKIN_RENTAL_disenchant/craft?repeat=1',
+  ])
+  assert.equal(result.completedItems.length, 2)
+  assert.equal(result.completedItems[1].currency, 'orange')
+  assert.equal(result.completedItems[1].gainedOrangeEssence, 270)
 })

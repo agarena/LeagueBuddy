@@ -63,7 +63,7 @@ const REROLL_RECIPE = {
   outputs: [{ lootName: 'CHAMPION_157', quantity: 1 }],
 }
 
-test('normalization keeps only champion shards, merges duplicates and separates owned state', () => {
+test('normalization keeps every loot type, merges duplicates and marks available actions', () => {
   const items = normalizeShards([
     rawShard({ count: 2 }),
     rawShard({ count: 1 }),
@@ -77,20 +77,34 @@ test('normalization keeps only champion shards, merges duplicates and separates 
       upgradeEssenceValue: 0,
     }),
     rawShard({ lootId: 'CHAMPION_RENTAL_0', count: 0 }),
-    rawShard({ type: 'CHAMPION', lootId: 'CHAMPION_103' }),
-    rawShard({ type: 'SKIN_RENTAL', lootId: 'CHAMPION_SKIN_RENTAL_103001' }),
-    rawShard({ type: 'CURRENCY', lootId: 'CURRENCY_champion' }),
+    rawShard({
+      type: 'CHAMPION',
+      lootId: 'CHAMPION_103',
+      localizedName: '九尾妖狐 阿狸',
+      disenchantRecipeName: 'CHAMPION_disenchant',
+      redeemableStatus: 'ALREADY_OWNED',
+    }),
+    rawShard({
+      type: 'SKIN_RENTAL',
+      lootId: 'CHAMPION_SKIN_RENTAL_103001',
+      localizedName: '九尾妖狐 阿狸 皮肤碎片',
+      disenchantRecipeName: 'SKIN_RENTAL_disenchant',
+      redeemableStatus: 'REDEEMABLE',
+    }),
+    rawShard({ type: 'CURRENCY', lootId: 'CURRENCY_champion', localizedName: '', disenchantRecipeName: '', disenchantValue: 0 }),
   ])
 
-  assert.equal(items.length, 2)
+  assert.equal(items.length, 5)
   const ahri = items.find((item) => item.lootId === 'CHAMPION_RENTAL_103')
   assert.equal(ahri.count, 3)
   assert.equal(ahri.owned, true)
   assert.equal(ahri.championId, 103)
   assert.equal(ahri.iconPath, '/lol-game-data/assets/v1/champion-icons/103.png')
   assert.equal(ahri.canDisenchant, true)
+  assert.equal(ahri.canReroll, true)
   assert.equal(ahri.disenchantValue, 90)
   assert.equal(ahri.upgradeEssenceValue, 270)
+  assert.equal(ahri.category, 'championShard')
 
   const yasuo = items.find((item) => item.lootId === 'CHAMPION_RENTAL_157')
   assert.equal(yasuo.championId, 157)
@@ -99,6 +113,25 @@ test('normalization keeps only champion shards, merges duplicates and separates 
   assert.equal(yasuo.canDisenchant, false)
   assert.equal(yasuo.upgradeEssenceValue, null)
   assert.equal(yasuo.iconPath, '/lol-game-data/assets/v1/champion-icons/157.png')
+
+  const permanent = items.find((item) => item.lootId === 'CHAMPION_103')
+  assert.equal(permanent.category, 'championPermanent')
+  assert.equal(permanent.canReroll, false)
+  assert.equal(permanent.canDisenchant, true)
+  assert.equal(permanent.disenchantCurrency, 'blue')
+  assert.equal(permanent.owned, true)
+
+  const skin = items.find((item) => item.lootId === 'CHAMPION_SKIN_RENTAL_103001')
+  assert.equal(skin.category, 'skinShard')
+  assert.equal(skin.canReroll, false)
+  assert.equal(skin.disenchantCurrency, 'orange')
+  assert.equal(skin.canDisenchant, true)
+
+  const currency = items.find((item) => item.lootId === 'CURRENCY_champion')
+  assert.equal(currency.category, 'currency')
+  assert.equal(currency.name, '蓝色精粹')
+  assert.equal(currency.canDisenchant, false)
+  assert.equal(currency.canReroll, false)
 })
 
 test('loadShards reads loot and wallet, summarizes and reports failures', async () => {
@@ -113,9 +146,10 @@ test('loadShards reads loot and wallet, summarizes and reports failures', async 
   }
   const loaded = await loadShards({ port: 1 }, { request })
   assert.equal(loaded.ok, true)
-  assert.equal(loaded.items.length, 1)
+  assert.equal(loaded.items.length, 2)
   assert.equal(loaded.summary.shardTotal, 2)
   assert.equal(loaded.summary.totalBlueEssence, 180)
+  assert.equal(loaded.summary.totalOrangeEssence, 90)
   assert.equal(loaded.wallet.ip, 25680)
   assert.deepEqual(calls.sort(), ['/lol-inventory/v1/wallet/IP', '/lol-loot/v1/player-loot'])
 

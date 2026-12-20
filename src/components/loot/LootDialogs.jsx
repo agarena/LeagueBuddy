@@ -128,7 +128,10 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
             <div className="loot-summary-main">
               <small>预计到账</small>
               <b className="is-blue">+{formatEssence(plan.totalBlueEssence)}<em>蓝色精粹</em></b>
-              <span>{plan.selectedCount} 个英雄碎片</span>
+              {plan.totalOrangeEssence > 0 ? (
+                <b className="is-orange">+{formatEssence(plan.totalOrangeEssence)}<em>橙色精萃</em></b>
+              ) : null}
+              <span>{plan.selectedCount} 个战利品</span>
             </div>
             <div className="loot-summary-side">
               {before != null ? (
@@ -144,7 +147,7 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
           <section className="loot-group-section">
             <div className="loot-section-title">
               <b>本次分解</b>
-              <span>{disenchantGroups.length} 种英雄碎片</span>
+              <span>{disenchantGroups.length} 种战利品</span>
             </div>
             <div className="loot-disenchant-list">
               {disenchantGroups.map((row) => (
@@ -171,7 +174,9 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
         >
           {isReroll
             ? `确认三合一 ${plan.useCount} 个${plan.leftoverCount ? `（余 ${plan.leftoverCount} 个留下）` : ''}`
-            : `确认分解 ${plan.selectedCount} 个（+${formatEssence(plan.totalBlueEssence)}）`}
+            : plan.totalOrangeEssence > 0
+              ? `确认分解 ${plan.selectedCount} 个（+${formatEssence(plan.totalBlueEssence)} 蓝色精粹 / +${formatEssence(plan.totalOrangeEssence)} 橙色精萃）`
+              : `确认分解 ${plan.selectedCount} 个（+${formatEssence(plan.totalBlueEssence)}）`}
         </button>
       </footer>
     </Overlay>
@@ -237,7 +242,7 @@ export function LootProgressDialog({ mode, plan, progress }) {
           </>
         )}
       </div>
-      <p className="loot-modal-note">执行完成后会自动刷新背包和蓝色精粹余额，请不要关闭客户端。</p>
+      <p className="loot-modal-note">执行完成后会自动刷新背包和精粹余额，请不要关闭客户端。</p>
     </Overlay>
   )
 }
@@ -279,8 +284,11 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
       {!isReroll && result.completedSteps > 0 ? (
         <div className="loot-result-hero is-disenchant">
           <div>
-            <small>实际到账蓝色精粹</small>
+            <small>实际到账{result.gainedOrangeEssence > 0 ? '' : '蓝色精粹'}</small>
             <b><span>+</span><AnimatedNumber value={result.gainedBlueEssence} duration={560} format={(value) => formatEssence(Math.round(value))} /><em>蓝色精粹</em></b>
+            {result.gainedOrangeEssence > 0 ? (
+              <b className="is-orange"><span>+</span><AnimatedNumber value={result.gainedOrangeEssence} duration={560} format={(value) => formatEssence(Math.round(value))} /><em>橙色精萃</em></b>
+            ) : null}
           </div>
           {before != null && after != null ? (
             <span className="loot-result-balance">
@@ -288,7 +296,7 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
               {actualDelta != null ? <em>（+{formatEssence(Math.max(0, actualDelta))}）</em> : null}
             </span>
           ) : (
-            <span className="loot-result-balance">已完成 {result.completedSteps} 种碎片分解</span>
+            <span className="loot-result-balance">已完成 {result.completedSteps} 种战利品分解</span>
           )}
         </div>
       ) : null}
@@ -323,19 +331,22 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
         <section className="loot-group-section">
           <div className="loot-section-title">
             <b>分解明细</b>
-            <span>{result.completedItems.length} 种英雄碎片</span>
+            <span>{result.completedItems.length} 种战利品</span>
           </div>
           <div className="loot-disenchant-list">
-            {result.completedItems.map((row) => (
-              <div className="loot-disenchant-row" key={row.lootId}>
-                <ItemChip
-                  item={{ name: row.name, tone: toneByValue.get(row.value) || 'blue', iconPath: row.iconPath || '' }}
-                  count={row.count}
-                  size="sm"
-                />
-                <b className="loot-disenchant-gain">{formatSignedEssence(row.gainedBlueEssence)}</b>
-              </div>
-            ))}
+            {result.completedItems.map((row) => {
+              const gain = row.currency === 'orange' ? row.gainedOrangeEssence || 0 : row.gainedBlueEssence || 0
+              return (
+                <div className="loot-disenchant-row" key={row.lootId}>
+                  <ItemChip
+                    item={{ name: row.name, tone: toneByValue.get(row.value) || 'blue', iconPath: row.iconPath || '' }}
+                    count={row.count}
+                    size="sm"
+                  />
+                  <b className="loot-disenchant-gain">{formatSignedEssence(gain)}</b>
+                </div>
+              )
+            })}
           </div>
         </section>
       ) : null}
@@ -343,7 +354,7 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
       <FailureBox failures={failures} />
 
       {partial ? (
-        <p className="loot-modal-note">已完成的部分已经生效，剩余碎片仍留在背包。刷新后再操作即可继续。</p>
+        <p className="loot-modal-note">已完成的部分已经生效，剩余战利品仍留在背包。刷新后再操作即可继续。</p>
       ) : null}
 
       <footer className="loot-modal-foot">

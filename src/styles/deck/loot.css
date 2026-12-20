@@ -380,10 +380,53 @@
 .loot-metric small { font-size: 11px; line-height: 1.2; color: var(--cd-dim); }
 .loot-metric b { font-family: var(--cd-mono); font-size: 12.5px; font-weight: 600; color: var(--cd-text); white-space: nowrap; }
 .loot-metric b.is-blue { color: var(--cd-blue); }
+.loot-metric b.is-orange { color: var(--cd-amber); }
 .loot-metric.is-right { align-items: flex-end; text-align: right; }
 .loot-metric.is-right b { color: var(--cd-muted); }
 
 /* 真实英雄头像 */
+.loot-card.is-locked { cursor: default; }
+.loot-card.is-locked:hover { transform: none; border-color: var(--cd-line-soft); }
+.loot-card-kind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--cd-line);
+  border-radius: 2px;
+  color: var(--cd-muted);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.loot-card-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.loot-action-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 6px;
+  border: 1px solid rgba(79, 227, 193, 0.25);
+  border-radius: 2px;
+  background: rgba(79, 227, 193, 0.06);
+  color: #9fd9d0;
+  font-size: 10.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.loot-action-chip.is-static { border-color: var(--cd-line); background: rgba(5, 10, 15, 0.35); color: var(--cd-dim); }
+.loot-cat-list { display: flex; flex-direction: column; }
+.loot-cat-group + .loot-cat-group { border-top: 1px solid var(--cd-line-soft); }
+.loot-cat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px 0;
+}
+.loot-cat-head b { font-size: 12.5px; color: var(--cd-text); letter-spacing: 0.02em; }
+.loot-cat-head span { font-size: 11px; color: var(--cd-dim); }
+.loot-cat-group .loot-grid { padding-top: 8px; }
+
 .loot-portrait {
   display: block;
   width: 42px;
@@ -426,6 +469,7 @@
 .loot-batch-count b { margin: 0 2px; font-family: var(--cd-mono); font-size: 16px; color: var(--cd-teal); }
 .loot-batch-sep { width: 1px; height: 16px; background: var(--cd-line-strong); }
 .loot-batch-essence b { font-family: var(--cd-mono); font-size: 13px; color: var(--cd-blue); }
+.loot-batch-essence.is-orange b { color: var(--cd-amber); }
 .loot-batch-leftover { padding: 1px 7px; border: 1px solid var(--cd-amber-line); border-radius: 2px; background: var(--cd-amber-soft); color: var(--cd-amber); font-size: 11.5px; }
 
 .loot-batch-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }

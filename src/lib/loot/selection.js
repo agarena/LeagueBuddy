@@ -15,6 +15,21 @@ export function ownedLabel(owned) {
   return '状态未知'
 }
 
+export function itemOwnedLabel(item) {
+  const label = item && item.owned === false ? '未拥有' : item && item.owned === true ? '已拥有' : '状态未知'
+  return label
+}
+
+export function canSelectItem(item) {
+  if (!item) return false
+  if (item.canDisenchant !== false) return true
+  return item.canReroll === true
+}
+
+export function disenchantCurrencyLabel(item) {
+  return item && item.disenchantCurrency === 'orange' ? '橙色精萃' : '蓝色精粹'
+}
+
 export function ownedTone(owned) {
   if (owned === true) return 'owned'
   if (owned === false) return 'unowned'
@@ -40,13 +55,18 @@ export function compareByValue(a, b) {
   )
 }
 
-export function filterItems(items = [], { search = '', ownership = 'all' } = {}) {
+export function filterItems(items = [], { search = '', ownership = 'all', category = 'all' } = {}) {
   const keyword = String(search || '').trim().toLowerCase()
   return (items || []).filter((item) => {
+    if (category && category !== 'all' && item.category !== category) return false
     if (ownership === 'owned' && item.owned !== true) return false
     if (ownership === 'unowned' && item.owned === true) return false
     if (!keyword) return true
-    return String(item.name || '').toLowerCase().includes(keyword) || String(item.lootId || '').toLowerCase().includes(keyword)
+    return (
+      String(item.name || '').toLowerCase().includes(keyword) ||
+      String(item.categoryLabel || '').toLowerCase().includes(keyword) ||
+      String(item.lootId || '').toLowerCase().includes(keyword)
+    )
   })
 }
 
@@ -116,7 +136,7 @@ export function toggleVisibleAll(selected, visibleItems = []) {
 }
 
 export function pruneSelection(selected, items = []) {
-  const valid = new Set(items.filter((item) => Number(item.count) > 0).map((item) => item.lootId))
+  const valid = new Set(items.filter((item) => Number(item.count) > 0 && canSelectItem(item)).map((item) => item.lootId))
   return new Set([...(selected || [])].filter((id) => valid.has(id)))
 }
 
@@ -129,19 +149,29 @@ export function selectedTotals(items = [], selected, rerollSize = 3) {
   const picks = chosen.map((item) => ({ lootId: item.lootId, count: Number(item.count) }))
   const selectedCount = picks.reduce((sum, pick) => sum + pick.count, 0)
   const disenchantTotal = chosen.reduce((sum, item) => {
-    if (item.canDisenchant === false) return sum
+    if (item.canDisenchant === false || item.disenchantCurrency === 'orange') return sum
     return sum + Number(item.disenchantValue || 0) * Number(item.count || 0)
   }, 0)
+  const disenchantOrangeTotal = chosen.reduce((sum, item) => {
+    if (item.canDisenchant === false || item.disenchantCurrency !== 'orange') return sum
+    return sum + Number(item.disenchantValue || 0) * Number(item.count || 0)
+  }, 0)
+  const rerollSelectedCount = chosen.reduce((sum, item) => {
+    if (item.canReroll === false) return sum
+    return sum + Number(item.count || 0)
+  }, 0)
   const size = Math.max(2, Number(rerollSize) || 3)
-  const rerollUseCount = Math.floor(selectedCount / size) * size
+  const rerollUseCount = Math.floor(rerollSelectedCount / size) * size
   return {
     chosen,
     picks,
     selectedCount,
     disenchantTotal,
+    disenchantOrangeTotal,
+    rerollSelectedCount,
     rerollUseCount,
     rerollGroups: rerollUseCount / size,
-    rerollLeftoverCount: selectedCount - rerollUseCount,
+    rerollLeftoverCount: rerollSelectedCount - rerollUseCount,
   }
 }
 
