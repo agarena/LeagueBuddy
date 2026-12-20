@@ -13,6 +13,15 @@ function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'loot-claim-service-'))
 }
 
+async function waitFor(check, timeout = 1500) {
+  const started = Date.now()
+  while (Date.now() - started < timeout) {
+    if (check()) return true
+    await new Promise((resolve) => setTimeout(resolve, 5))
+  }
+  throw new Error('waitFor timeout')
+}
+
 function fakeCenter(overrides = {}) {
   const calls = []
   return {
@@ -38,9 +47,14 @@ test('claim service exposes overview, manual batch and persisted auto settings',
     })
     const overview = await service.status({ force: true })
     assert.equal(overview.force, true)
-    const run = await service.run({ actions: ['signin', 'chest'] })
+    const run = service.run({ actions: ['signin', 'chest'] })
     assert.equal(run.ok, true)
-    assert.deepEqual(center.calls[0].actions, ['signin', 'chest'])
+    assert.equal(run.queued, true)
+    await waitFor(() => service.queueState().jobs[0] && service.queueState().jobs[0].status === 'completed')
+    assert.deepEqual(center.calls.map((call) => call.actions), [['signin'], ['chest']])
+    const job = service.queueState().jobs[0]
+    assert.equal(job.counts.succeeded, 2)
+    assert.equal(job.counts.failed, 0)
 
     const saved = service.autoConfigSave({ enabled: true, actions: { signin: true, chest: false, missions: true, grants: false, events: false, shop: false } })
     assert.equal(saved.config.enabled, true)
@@ -49,9 +63,11 @@ test('claim service exposes overview, manual batch and persisted auto settings',
     assert.equal(loaded.config.actions.missions, true)
     assert.deepEqual(loaded.config.actions, { signin: true, chest: false, missions: true, grants: false, events: false, shop: false })
 
-    const auto = await service.runAuto({ manual: true })
+    const auto = service.runAuto({ manual: true })
     assert.equal(auto.ok, true)
-    assert.deepEqual(center.calls.at(-1).actions, ['signin', 'tiers', 'missions'])
+    assert.equal(auto.queued, true)
+    await waitFor(() => service.queueState().jobs[0] && service.queueState().jobs[0].status === 'completed')
+    assert.deepEqual(center.calls.at(-1).actions, ['missions'])
     assert.equal(service.autoConfigGet().last.tasks[0].label, '喜庆魄罗签到')
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
@@ -91,9 +107,9 @@ test('startup auto run waits for the client, runs once and reports the result', 
     })
     service.autoConfigSave({ enabled: true, actions: { signin: true, chest: true, missions: false, grants: false, events: false, shop: false } })
     assert.equal(service.scheduleStartupAutoRun(), true)
-    await new Promise((resolve) => setTimeout(resolve, 80))
-    assert.equal(center.calls.length, 1)
-    assert.deepEqual(center.calls[0].actions, ['signin', 'tiers', 'chest'])
+    await waitFor(() => results.length === 1)
+    assert.equal(center.calls.length, 3)
+    assert.deepEqual(center.calls.map((call) => call.actions), [['signin'], ['tiers'], ['chest']])
     assert.equal(results.length, 1)
     assert.equal(results[0].ok, true)
     assert.equal(service.autoConfigGet().last.ok, true)
@@ -142,6 +158,7 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
     autoConfigGet: async () => calls.push(['autoGet']),
     autoConfigSave: async (p) => calls.push(['autoSave', p]),
     runAuto: async (p) => calls.push(['autoRun', p]),
+    queueState: async () => calls.push(['queueGet']),
   })
   await handlers.get('claim:overview')({ force: true })
   await handlers.get('claim:run')({ actions: ['signin'] })
@@ -149,7 +166,8 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
   await handlers.get('claim:auto:get')()
   await handlers.get('claim:auto:save')({ enabled: true })
   await handlers.get('claim:auto:run')({})
-  assert.deepEqual(calls.map(([name]) => name), ['status', 'run', 'gameList', 'autoGet', 'autoSave', 'autoRun'])
+  await handlers.get('claim:queue:get')()
+  assert.deepEqual(calls.map(([name]) => name), ['status', 'run', 'gameList', 'autoGet', 'autoSave', 'autoRun', 'queueGet'])
 
   const preload = fs.readFileSync(path.join(ROOT, 'electron/preload.js'), 'utf8')
   assert.match(preload, /claimOverview:/)
@@ -159,6 +177,8 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
   assert.match(preload, /claimAutoSave:/)
   assert.match(preload, /claimAutoRun:/)
   assert.match(preload, /onClaimAutoResult:/)
+  assert.match(preload, /claimQueueGet:/)
+  assert.match(preload, /onClaimQueueUpdate:/)
   assert.match(preload, /onNavigate:/)
 
   const main = fs.readFileSync(path.join(ROOT, 'electron/main.js'), 'utf8')
@@ -166,6 +186,52 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
   assert.match(main, /new Notification\(/)
   assert.match(main, /scheduleStartupAutoRun\(\)/)
   assert.match(main, /claim:auto:result/)
+  assert.match(main, /claim:queue:update/)
   assert.match(main, /app:navigate/)
   assert.match(main, /registerClaimIpc\(handle, claimService\)/)
+})
+
+test('claim queue isolates failures, expands multi-step results and pushes progress', async () => {
+  const dir = tempDir()
+  try {
+    const updates = []
+    const center = fakeCenter({
+      run: async (conn, payload) => {
+        const action = payload.actions[0]
+        if (action === 'signin') return { ok: true, tasks: [{ key: 'signin', label: '喜庆魄罗签到', ok: true, summary: '已签到' }] }
+        if (action === 'chest') throw new Error('商城接口超时')
+        if (action === 'missions') {
+          return {
+            ok: true,
+            tasks: [
+              { key: 'missions-1', label: '任务·一', ok: true, summary: '已领取' },
+              { key: 'missions-2', label: '任务·二', ok: true, summary: '已领取' },
+              { key: 'missions-3', label: '任务·三', ok: false, summary: '未完成' },
+            ],
+          }
+        }
+        return { ok: true, tasks: [] }
+      },
+    })
+    const service = createClaimService({
+      dataDir: dir,
+      discover: async () => ({ port: 1234 }),
+      center,
+      onQueueUpdate: (state) => updates.push(state),
+    })
+    service.run({ actions: ['signin', 'chest', 'missions'] })
+    await waitFor(() => service.queueState().jobs[0] && service.queueState().jobs[0].status === 'partial')
+    const job = service.queueState().jobs[0]
+    assert.equal(job.counts.failed, 2)
+    assert.equal(job.counts.succeeded, 3)
+    assert.equal(job.tasks.length, 5)
+    assert.equal(job.tasks.find((task) => task.action === 'chest').status, 'failed')
+    assert.match(job.tasks.find((task) => task.action === 'chest').summary, /商城接口超时/)
+    assert.equal(job.tasks.filter((task) => task.action === 'missions').length, 3)
+    assert.equal(job.tasks.find((task) => task.key === 'missions-3').status, 'failed')
+    assert.ok(updates.some((state) => state.active === true))
+    assert.ok(updates.some((state) => state.jobs.some((row) => row.tasks.some((task) => task.status === 'running'))))
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })

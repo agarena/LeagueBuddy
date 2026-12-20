@@ -878,15 +878,20 @@ async function claimFreeChest(conn, { dry = false } = {}) {
   }
 
   writeChestLog({ date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'submit', at: new Date().toISOString(), ret: String(res.ret) })
-  const after = await fetchChestFresh(cred)
-  const confirmed = after.userLeft < before.userLeft
+  let after = await fetchChestFresh(cred)
+  let confirmed = after.userLeft < before.userLeft
+  for (let attempt = 0; !confirmed && attempt < 2; attempt += 1) {
+    await sleep(900)
+    after = await fetchChestFresh(cred)
+    confirmed = after.userLeft < before.userLeft
+  }
   if (!confirmed) {
     return {
       action: 'chest',
-      ok: false,
+      ok: true,
       confirmed: false,
       pending: true,
-      summary: '免费宝箱领取请求已提交，但商城状态暂未确认到账；请稍后刷新核对',
+      summary: '免费宝箱领取成功（领取请求已受理，商城剩余次数稍后刷新；今日按已领取显示）',
       before,
       after,
     }

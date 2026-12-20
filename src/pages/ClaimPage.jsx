@@ -4,6 +4,7 @@ import Panel from '../components/deck/Panel.jsx'
 import StateView from '../components/deck/StateView.jsx'
 import NotConnected from '../components/NotConnected.jsx'
 import Overlay from '../components/deck/Overlay.jsx'
+import ClaimQueueDock from '../components/claim/ClaimQueueDock.jsx'
 import { IconCheck, IconRefresh } from '../components/Icon.jsx'
 import {
   accountLabel,
@@ -309,6 +310,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState('')
   const [result, setResult] = useState(null)
+  const [queue, setQueue] = useState({ active: false, activeJobId: null, jobs: [] })
+  const [queueCollapsed, setQueueCollapsed] = useState(false)
   const [confirmShop, setConfirmShop] = useState(null)
   const [selectedGoods, setSelectedGoods] = useState(() => new Map())
   const [gameSelected, setGameSelected] = useState(emptyGameSelection)
@@ -320,6 +323,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const loadingRef = useRef(false)
   const savedInitRef = useRef(false)
   const enteredRef = useRef(false)
+  const seenFinishedRef = useRef(new Set())
 
   const load = useCallback(async (force = false) => {
     if (!client || !client.claimOverview || loadingRef.current) return
@@ -384,9 +388,36 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
     return () => clearTimeout(timer)
   }, [notice])
 
-  const run = useCallback(async (actions, extra = {}, key = '') => {
-    if (!client || !client.claimRun || busy) return
-    setBusy(key || actions.join('+'))
+  useEffect(() => {
+    if (!client) return undefined
+    let alive = true
+    const applyQueue = (next, initial = false) => {
+      if (!alive || !next || !Array.isArray(next.jobs)) return
+      setQueue(next)
+      let finished = false
+      for (const job of next.jobs) {
+        if (!job || !job.finishedAt) continue
+        if (!seenFinishedRef.current.has(job.id)) {
+          seenFinishedRef.current.add(job.id)
+          if (!initial) finished = true
+        }
+      }
+      if (finished) load(true)
+    }
+    if (client.claimQueueGet) {
+      client.claimQueueGet().then((response) => {
+        if (alive && response && response.ok && response.data) applyQueue(response.data, true)
+      }).catch(() => {})
+    }
+    const off = client.onClaimQueueUpdate ? client.onClaimQueueUpdate((state) => applyQueue(state, false)) : null
+    return () => {
+      alive = false
+      if (typeof off === 'function') off()
+    }
+  }, [client, load, visible])
+
+  const run = useCallback(async (actions, extra = {}) => {
+    if (!client || !client.claimRun) return
     setNotice('')
     try {
       const response = await client.claimRun({ actions, ...extra })
@@ -395,14 +426,14 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
         setNotice((response && response.error) || '领取失败，请稍后重试')
         return
       }
-      setResult(response.data)
-      await load(true)
+      if (client.claimQueueGet) {
+        const state = await client.claimQueueGet().catch(() => null)
+        if (mountedRef.current && state && state.ok && state.data && Array.isArray(state.data.jobs)) setQueue(state.data)
+      }
     } catch (event) {
       if (mountedRef.current) setNotice((event && event.message) || '领取失败，请稍后重试')
-    } finally {
-      if (mountedRef.current) setBusy('')
     }
-  }, [client, busy, load])
+  }, [client])
 
   const refresh = useCallback(() => {
     if (onRefresh) onRefresh()
@@ -464,6 +495,18 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const claimableCount = countClaimable(data)
 
   const cost = useMemo(() => buildShopCost(shopItems, selectedGoods), [shopItems, selectedGoods])
+  const activeJobs = (queue.jobs || []).filter((job) => job.status === 'queued' || job.status === 'running')
+  const actionPending = useCallback(
+    (action) => activeJobs.some((job) => (job.tasks || []).some((task) => task.action === action && (task.status === 'queued' || task.status === 'running'))),
+    [activeJobs]
+  )
+  const freePending = FREE_ACTIONS.some((action) => actionPending(action))
+  const giftPending = actionPending('signin') || actionPending('tiers')
+  const chestPending = actionPending('chest')
+  const openQueueJob = useCallback((job) => {
+    if (!job) return
+    setResult({ ...job, tasks: (job.tasks || []).map((task) => ({ ...task, ok: task.ok !== false })) })
+  }, [])
   const buyable = shopItems.filter((item) => item.exchangeable && goodsQuantityLimit(item) > 0)
   const allBuyableSelected = buyable.length > 0 && buyable.every((item) => selectedGoods.has(Number(item.goodsId)))
 
@@ -580,8 +623,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       meta={<p>喜庆魄罗的礼物、商城免费宝箱、赏金魄罗任务和商店、游戏内可领奖励都集中在这里；每项独立执行，失败不会影响其他项。</p>}
       actions={
         <>
-          <button type="button" className="btn primary" onClick={() => run(FREE_ACTIONS, {}, 'free')} disabled={!!busy || !connected || claimableCount === 0}>
-            {busy === 'free' ? <span className="spin" /> : null} 一键领取免费项
+          <button type="button" className="btn primary" onClick={() => run(FREE_ACTIONS, {}, 'free')} disabled={!!busy || !connected || claimableCount === 0 || freePending}>
+            {busy === 'free' || freePending ? <span className="spin" /> : null} 一键领取免费项
           </button>
           <button type="button" className="btn" onClick={refresh} disabled={loading || !!busy}>
             {loading ? <span className="spin" /> : <IconRefresh size={14} />} 刷新
@@ -601,6 +644,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
     return (
       <div className="claim-page">
         {pageHead}
+        <ClaimQueueDock queue={queue} collapsed={queueCollapsed} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
         <div className="claim-offline">
           <NotConnected status={status} onRefresh={refresh} onElevate={onElevate} busy={loading} hint="启动客户端并登录后，这里会显示今天可以领取的内容。" />
         </div>
@@ -611,6 +655,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   return (
     <div className="claim-page">
       {pageHead}
+      <ClaimQueueDock queue={queue} collapsed={queueCollapsed} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
 
       {error ? (
         <div className="claim-bar is-error" role="alert">
@@ -671,12 +716,12 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                     </span>
                     <div className="claim-card-actions">
                       {!signin.signedToday ? (
-                        <button type="button" className="claim-primary" onClick={() => run(['signin', 'tiers'], {}, 'gift')} disabled={!!busy}>
-                          {busy === 'gift' ? <span className="spin" /> : null} 签到并领档
+                        <button type="button" className="claim-primary" onClick={() => run(['signin', 'tiers'], {}, 'gift')} disabled={!!busy || giftPending}>
+                          {busy === 'gift' || giftPending ? <span className="spin" /> : null} 签到并领档
                         </button>
                       ) : (signin.tiers || []).some((tier) => tier.claimable) ? (
-                        <button type="button" className="claim-primary" onClick={() => run(['tiers'], {}, 'gift')} disabled={!!busy}>
-                          {busy === 'gift' ? <span className="spin" /> : null} 领取可领档位
+                        <button type="button" className="claim-primary" onClick={() => run(['tiers'], {}, 'gift')} disabled={!!busy || giftPending}>
+                          {busy === 'gift' || giftPending ? <span className="spin" /> : null} 领取可领档位
                         </button>
                       ) : (
                         <span className="claim-done-chip">今日已完成</span>
@@ -711,8 +756,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                     <span className="claim-hint">领取后会重新核对商城剩余次数。</span>
                     <div className="claim-card-actions">
                       {chest.claimable ? (
-                        <button type="button" className="claim-primary" onClick={() => run(['chest'], {}, 'chest')} disabled={!!busy}>
-                          {busy === 'chest' ? <span className="spin" /> : null} 立即领取
+                        <button type="button" className="claim-primary" onClick={() => run(['chest'], {}, 'chest')} disabled={!!busy || chestPending}>
+                          {busy === 'chest' || chestPending ? <span className="spin" /> : null} 立即领取
                         </button>
                       ) : (
                         <span className="claim-done-chip">今天已领完</span>
@@ -886,8 +931,8 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                             <button type="button" className="claim-small-btn" onClick={() => refreshGame(section.key)} disabled={!!gameRefreshing || !!busy}>
                               {refreshing ? <span className="spin" /> : null} 刷新
                             </button>
-                            <button type="button" className="claim-primary claim-small-primary" onClick={() => claimGameSection(section.key)} disabled={!selectedCount || !!busy || !!gameRefreshing}>
-                              {busy === section.key ? <span className="spin" /> : null} 领取{selectedCount ? ` (${selectedCount})` : ''}
+                            <button type="button" className="claim-primary claim-small-primary" onClick={() => claimGameSection(section.key)} disabled={!selectedCount || !!busy || !!gameRefreshing || actionPending(section.key)}>
+                              {busy === section.key || actionPending(section.key) ? <span className="spin" /> : null} 领取{selectedCount ? ` (${selectedCount})` : ''}
                             </button>
                           </div>
                           {!info.available ? (
@@ -941,7 +986,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
               </div>
               <div className="claim-shop-actions">
                 <button type="button" className="btn" onClick={openSaveAuto} disabled={!cost.count || !!busy}>保存为启动自动兑换</button>
-                <button type="button" className="claim-primary" onClick={openShopConfirm} disabled={!cost.count || !!busy}>批量购买选中（{cost.count}）</button>
+                <button type="button" className="claim-primary" onClick={openShopConfirm} disabled={!cost.count || !!busy || actionPending('shop')}>批量购买选中（{cost.count}）</button>
               </div>
             </footer>
           </Panel>

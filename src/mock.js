@@ -446,6 +446,178 @@ async function mockClaimRun(payload = {}) {
   return { ok: failed.length === 0, dry, actions, tasks, succeeded, failed, counts: { total: tasks.length, succeeded: succeeded.length, failed: failed.length }, finishedAt: Date.now() }
 }
 
+const MOCK_CLAIM_ACTION_LABELS = {
+  signin: '喜庆魄罗签到',
+  tiers: '喜庆魄罗礼物档位',
+  chest: '商城每日宝箱',
+  shop: '赏金魄罗商店兑换',
+  missions: '任务',
+  grants: '奖励',
+  events: '事件中心',
+}
+let mockClaimJobs = []
+let mockClaimJobSeq = 0
+let mockClaimProcessing = false
+let mockClaimActiveJobId = null
+const mockClaimPending = []
+const mockClaimQueueListeners = new Set()
+const mockClaimAutoListeners = new Set()
+
+function mockClaimQueueState() {
+  return {
+    active: mockClaimProcessing || mockClaimPending.length > 0,
+    activeJobId: mockClaimActiveJobId,
+    jobs: mockClaimJobs.slice(0, 8).map((job) => mockClaimClone(job)),
+  }
+}
+
+function mockClaimEmitQueue() {
+  const state = mockClaimQueueState()
+  for (const listener of mockClaimQueueListeners) {
+    try { listener(state) } catch { /* ignore */ }
+  }
+}
+
+function mockClaimJobCounts(job) {
+  const tasks = job.tasks || []
+  const succeeded = tasks.filter((task) => task.ok !== false)
+  const failed = tasks.filter((task) => task.ok === false)
+  return { total: tasks.length, succeeded: succeeded.length, failed: failed.length }
+}
+
+function mockClaimEnqueue({ actions, payload = {}, source = 'manual', manual = false }) {
+  const order = ['signin', 'tiers', 'chest', 'missions', 'grants', 'events', 'shop']
+  const requested = Array.isArray(actions) ? actions : []
+  const ordered = order.filter((a) => requested.includes(a))
+  if (!ordered.length) return null
+  const id = `mock-job-${Date.now()}-${++mockClaimJobSeq}`
+  const job = {
+    id,
+    source,
+    manual: !!manual,
+    createdAt: Date.now(),
+    startedAt: null,
+    finishedAt: null,
+    status: 'queued',
+    ok: null,
+    actions: ordered,
+    tasks: ordered.map((action, index) => ({
+      id: `${id}-${action}-${index}`,
+      action,
+      key: action,
+      label: MOCK_CLAIM_ACTION_LABELS[action] || action,
+      category: action,
+      status: 'queued',
+      ok: true,
+      skipped: false,
+      summary: '排队中',
+      startedAt: null,
+      finishedAt: null,
+    })),
+    payload,
+    dry: !!payload.dry,
+    counts: { total: ordered.length, succeeded: 0, failed: 0 },
+  }
+  mockClaimJobs.unshift(job)
+  if (mockClaimJobs.length > 16) mockClaimJobs = mockClaimJobs.slice(0, 16)
+  mockClaimPending.push(job)
+  mockClaimEmitQueue()
+  mockClaimProcessQueue()
+  return mockClaimClone(job)
+}
+
+async function mockClaimProcessQueue() {
+  if (mockClaimProcessing) return
+  mockClaimProcessing = true
+  try {
+    while (mockClaimPending.length) {
+      const job = mockClaimPending.shift()
+      mockClaimActiveJobId = job.id
+      job.status = 'running'
+      job.startedAt = Date.now()
+      mockClaimEmitQueue()
+      for (let index = 0; index < job.tasks.length; index += 1) {
+        const task = job.tasks[index]
+        if (!task || task.status !== 'queued') continue
+        task.status = 'running'
+        task.summary = '正在执行…'
+        task.startedAt = Date.now()
+        mockClaimEmitQueue()
+        await mockSleep(520)
+        try {
+          const result = await mockClaimRun({ ...job.payload, actions: [task.action] })
+          const subtasks = result.tasks || []
+          if (!subtasks.length) {
+            task.status = 'ok'
+            task.ok = true
+            task.summary = '已完成'
+          } else if (subtasks.length === 1) {
+            const sub = subtasks[0]
+            task.key = sub.key || task.action
+            task.label = sub.label || task.label
+            task.category = sub.category || task.action
+            task.status = sub.ok === false ? 'failed' : sub.skipped ? 'skipped' : 'ok'
+            task.ok = sub.ok !== false
+            task.skipped = !!sub.skipped
+            task.summary = sub.summary || ''
+          } else {
+            const rows = subtasks.map((sub, subIndex) => ({
+              id: `${job.id}-${task.action}-${index}-${subIndex}`,
+              action: task.action,
+              key: sub.key || task.action,
+              label: sub.label || MOCK_CLAIM_ACTION_LABELS[task.action] || task.action,
+              category: sub.category || task.action,
+              status: sub.ok === false ? 'failed' : sub.skipped ? 'skipped' : 'ok',
+              ok: sub.ok !== false,
+              skipped: !!sub.skipped,
+              summary: sub.summary || '',
+              startedAt: task.startedAt,
+              finishedAt: Date.now(),
+            }))
+            job.tasks.splice(index, 1, ...rows)
+            index += rows.length - 1
+          }
+        } catch (error) {
+          task.status = 'failed'
+          task.ok = false
+          task.summary = (error && error.message) || '领取失败'
+        }
+        task.finishedAt = Date.now()
+        mockClaimEmitQueue()
+      }
+      job.counts = mockClaimJobCounts(job)
+      job.ok = job.counts.failed === 0
+      job.status = job.counts.failed === 0 ? 'completed' : job.counts.succeeded ? 'partial' : 'failed'
+      job.finishedAt = Date.now()
+      mockClaimActiveJobId = null
+      if (job.source === 'auto' || job.source === 'auto-manual') {
+        const last = { at: new Date().toISOString(), dry: false, ok: job.ok, counts: job.counts, tasks: job.tasks }
+        mockClaimLast = last
+        const final = {
+          ok: job.ok,
+          dry: false,
+          manual: !!job.manual,
+          tasks: job.tasks,
+          succeeded: job.tasks.filter((t) => t.ok !== false),
+          failed: job.tasks.filter((t) => t.ok === false),
+          counts: job.counts,
+          last,
+          startedAt: job.startedAt,
+          finishedAt: job.finishedAt,
+        }
+        for (const listener of mockClaimAutoListeners) {
+          try { listener(mockClaimClone(final)) } catch { /* ignore */ }
+        }
+      }
+      mockClaimEmitQueue()
+    }
+  } finally {
+    mockClaimProcessing = false
+    mockClaimActiveJobId = null
+    mockClaimEmitQueue()
+  }
+}
+
 const mockBlueEssenceItems = [
   {
     key: 'CHAMPION_SKIN::103015', inventoryType: 'CHAMPION_SKIN', itemId: 103015, subInventoryType: '', category: 'skin', categoryLabel: '皮肤',
@@ -865,7 +1037,15 @@ export const mockApi = {
   relaunchElevated: async () => ({ ok: true, data: true }),
 
   claimOverview: async () => ({ ok: true, data: mockClaimOverview() }),
-  claimRun: async (payload = {}) => ({ ok: true, data: await mockClaimRun(payload) }),
+  claimRun: async (payload = {}) => {
+    const job = mockClaimEnqueue({ actions: payload.actions, payload, source: 'manual' })
+    return job ? { ok: true, queued: true, job } : { ok: false, error: '没有选择可领取的项目' }
+  },
+  claimQueueGet: async () => ({ ok: true, data: mockClaimQueueState() }),
+  onClaimQueueUpdate: (listener) => {
+    mockClaimQueueListeners.add(listener)
+    return () => mockClaimQueueListeners.delete(listener)
+  },
   claimGameList: async () => ({ ok: true, data: mockClaimClone(mockClaimState.gameClaims) }),
   claimAutoGet: async () => ({ ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }),
   claimAutoSave: async (config = {}) => {
@@ -878,11 +1058,17 @@ export const mockApi = {
     return { ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }
   },
   claimAutoRun: async () => {
-    const result = await mockClaimRun({ actions: mockClaimActionsFromConfig({ enabled: true, actions: mockClaimAuto.actions }) })
-    mockClaimLast = { at: new Date().toISOString(), dry: false, ok: result.ok, counts: result.counts, tasks: result.tasks }
-    return { ok: true, data: { ...result, last: mockClaimClone(mockClaimLast) } }
+    const actions = mockClaimActionsFromConfig({ enabled: true, actions: mockClaimAuto.actions })
+    if (!actions.length) {
+      return { ok: true, data: { ok: true, empty: true, manual: true, tasks: [], succeeded: [], failed: [], counts: { total: 0, succeeded: 0, failed: 0 }, startedAt: Date.now(), finishedAt: Date.now() } }
+    }
+    const job = mockClaimEnqueue({ actions, payload: {}, source: 'auto-manual', manual: true })
+    return { ok: true, data: { ok: true, queued: true, manual: true, job } }
   },
-  onClaimAutoResult: () => () => {},
+  onClaimAutoResult: (listener) => {
+    mockClaimAutoListeners.add(listener)
+    return () => mockClaimAutoListeners.delete(listener)
+  },
   onNavigate: () => () => {},
   poroStatus: async () => ({    ok: true,
     data: {

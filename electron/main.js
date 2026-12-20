@@ -196,8 +196,11 @@ function registerIpc() {
   claimService = createClaimService({
     dataDir: app.getPath('userData'),
     onAutoResult: (result) => {
-      showClaimNotification(result)
+      if (!result || !result.manual) showClaimNotification(result)
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send('claim:auto:result', result)
+    },
+    onQueueUpdate: (state) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('claim:queue:update', state)
     },
   })
   registerClaimIpc(handle, claimService)

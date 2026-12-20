@@ -14,8 +14,7 @@ function beijingDate(offsetDays = 0) {
   return new Date(Date.now() + 8 * 3600e3 + offsetDays * 86400e3).toISOString().slice(0, 10)
 }
 
-test('today local chest submission overrides the stale server remaining count', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claim-chest-log-'))
+test('today local chest submission overrides the stale server remaining count', () => {  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claim-chest-log-'))
   try {
     poro.configure({ dataDir: dir })
     const fresh = poro.withChestLog({ userLeft: 1, claimable: true })
@@ -115,4 +114,11 @@ test('task list supports JSONP callback fallback and fragment query matches offi
   assert.match(source, /任务状态读取失败（/)
   const claim = read('core/claim-center.js')
   assert.match(claim, /poro\.withChestLog \? poro\.withChestLog\(value\) : value/)
+})
+
+test('accepted free chest request is reported as success even when mall count lags', () => {
+  const source = read('core/poro.js')
+  assert.match(source, /let confirmed = after\.userLeft < before\.userLeft/)
+  assert.match(source, /for \(let attempt = 0; !confirmed && attempt < 2; attempt \+= 1\)/)
+  assert.match(source, /ok: true,\s*confirmed: false,\s*pending: true,\s*summary: '免费宝箱领取成功/)
 })

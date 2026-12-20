@@ -104,6 +104,12 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('claim:auto:result', handler)
     return () => ipcRenderer.removeListener('claim:auto:result', handler)
   },
+  claimQueueGet: () => ipcRenderer.invoke('claim:queue:get'),
+  onClaimQueueUpdate: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('claim:queue:update', handler)
+    return () => ipcRenderer.removeListener('claim:queue:update', handler)
+  },
   onNavigate: (listener) => {
     const handler = (_event, tab) => listener(tab)
     ipcRenderer.on('app:navigate', handler)

@@ -33,6 +33,7 @@ export default function AutoClaimPanel({ api }) {
   const [error, setError] = useState('')
   const [runResult, setRunResult] = useState(null)
   const mountedRef = useRef(true)
+  const pendingJobRef = useRef(null)
 
   const load = useCallback(async () => {
     if (!client || !client.claimAutoGet) return
@@ -65,9 +66,28 @@ export default function AutoClaimPanel({ api }) {
     if (!client || !client.onClaimAutoResult) return undefined
     const off = client.onClaimAutoResult((result) => {
       if (!mountedRef.current || !result) return
+      pendingJobRef.current = null
+      setRunning(false)
       setLast(result.last || result)
       setRunResult(result)
-      setNotice('启动自动领取已执行，结果已更新')
+      setNotice(result.counts ? `启动自动领取已执行：${result.counts.succeeded} 项成功，${result.counts.failed} 项失败` : '启动自动领取已执行，结果已更新')
+    })
+    return typeof off === 'function' ? off : undefined
+  }, [client])
+
+  useEffect(() => {
+    if (!client || !client.onClaimQueueUpdate) return undefined
+    const off = client.onClaimQueueUpdate((state) => {
+      const jobId = pendingJobRef.current
+      if (!jobId || !state || !Array.isArray(state.jobs)) return
+      const job = state.jobs.find((row) => row.id === jobId)
+      if (!job) return
+      if (job.status === 'completed' || job.status === 'partial' || job.status === 'failed') {
+        pendingJobRef.current = null
+        setRunning(false)
+        setRunResult({ ...job, counts: job.counts })
+        setNotice(`本次完成：${job.counts.succeeded} 项成功，${job.counts.failed} 项失败`)
+      }
     })
     return typeof off === 'function' ? off : undefined
   }, [client])
@@ -117,15 +137,21 @@ export default function AutoClaimPanel({ api }) {
       if (!mountedRef.current) return
       if (!response || !response.ok) {
         setError((response && response.error) || '立即执行失败')
+        setRunning(false)
         return
       }
       const result = response.data
+      if (result && result.queued) {
+        pendingJobRef.current = result.job ? result.job.id : null
+        setNotice('已加入领取队列，后台正在逐项执行…')
+        return
+      }
       setRunResult(result)
       if (result.last) setLast(result.last)
       setNotice(result.empty ? '没有勾选任何领取项目' : `本次完成：${result.counts.succeeded} 项成功，${result.counts.failed} 项失败`)
+      setRunning(false)
     } catch (event) {
       if (mountedRef.current) setError((event && event.message) || '立即执行失败')
-    } finally {
       if (mountedRef.current) setRunning(false)
     }
   }, [client, running])
