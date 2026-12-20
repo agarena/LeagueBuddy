@@ -307,10 +307,13 @@ test('mode tabs are ordered by recent activity and default to the most played mo
   assert.deepEqual(orderMatchModes(null).map(([value]) => value), ['normal', 'solo', 'flex', 'aram'])
   assert.deepEqual(orderMatchModes(['flex']).map(([value]) => value)[0], 'flex')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
+  const modeSwitch = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchModeSwitch.jsx'), 'utf8')
   assert.match(page, /modeAutoPicked/)
   assert.match(page, /data\.modeOrder/)
-  assert.match(scope, /rank\.get\(a\) \?\? 99\) - \(rank\.get\(b\) \?\? 99\)/)
+  assert.match(page, /modeOrderForTabs/)
+  assert.match(modeSwitch, /rank\.get\(a\) \?\? 99\) - \(rank\.get\(b\) \?\? 99\)/)
+  assert.match(modeSwitch, /const tabs = buildModeTabs\(modeOrder\)/)
+  assert.match(modeSwitch, /return \['all', \.\.\.ordered\]/)
   assert.equal(new Set(MATCH_MODES.map(([value]) => value)).size, 4)
 })
 
@@ -587,17 +590,19 @@ test('mode slider includes 全部 plus four full-name modes and requests 1000 ga
   assert.deepEqual(MATCH_MODE_OPTIONS, [['all', '全部'], ['normal', '匹配'], ['solo', '单双'], ['flex', '灵活'], ['aram', '大乱斗']])
   assert.equal(MATCH_SAMPLE_COUNT, 1000)
   const scope = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ScopeBar.jsx'), 'utf8')
+  const modeSwitch = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchModeSwitch.jsx'), 'utf8')
   const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
-  assert.match(scope, /role="tablist"/)
-  assert.match(scope, /aria-label="模式"/)
-  assert.match(scope, /const tabs = \['all', \.\.\.ordered\]/)
-  assert.match(scope, /rd-mode-tab/)
-  assert.match(scope, /rd-mode-thumb/)
+  assert.match(modeSwitch, /role="tablist"/)
+  assert.match(modeSwitch, /aria-label="模式"/)
+  assert.match(modeSwitch, /const tabs = buildModeTabs\(modeOrder\)/)
+  assert.match(modeSwitch, /return \['all', \.\.\.ordered\]/)
+  assert.match(modeSwitch, /rd-mode/)
+  assert.match(scope, /rd-scope-strip/)
   assert.match(page, /count: MATCH_SAMPLE_COUNT/)
   assert.match(page, /loadGameList\(client, \{ mode, count: MATCH_SAMPLE_COUNT \}\)/)
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
-  assert.match(css, /\.rd-mode-tab\.is-active/)
-  assert.match(css, /\.rd-mode-thumb/)
+  assert.match(css, /\.rd-mode\.is-active/)
+  assert.match(css, /\.rd-modes/)
 })
 
 test('mode switch keeps previous window under sampling overlay and reloads the selected mode', () => {
@@ -628,7 +633,7 @@ test('match IPC registers the full M2 channel set through the main handle wrappe
   const channels = []
   const handle = (channel) => channels.push(channel)
   registerMatchStatsIpc(handle)
-  for (const channel of ['matches:load', 'matches:sync', 'matches:local', 'matches:duo', 'matches:games', 'matches:game', 'matches:assets', 'matches:export', 'matches:report:export']) {
+  for (const channel of ['matches:load', 'matches:sync', 'matches:local', 'matches:duo', 'matches:games', 'matches:game', 'matches:assets', 'matches:export', 'matches:report:export', 'matches:player:stats', 'matches:player:games', 'matches:player:game', 'matches:player:profile', 'matches:player:summoners', 'matches:player:history']) {
     assert.ok(channels.includes(channel), `missing ${channel}`)
   }
   const mainSource = fs.readFileSync(path.join(__dirname, '..', 'electron', 'main.js'), 'utf8')
@@ -694,6 +699,12 @@ test('preload exposes the M2 match channels, payloads and progress subscription'
     exposed.matchAssets(),
     exposed.matchSync({ count: 1000 }),
     exposed.matchReportExport({}),
+    exposed.matchPlayerStats({ puuid: 'p1', mode: 'all' }),
+    exposed.matchPlayerGames({ puuid: 'p1', mode: 'solo', viewerPuuid: 'me' }),
+    exposed.matchPlayerGameDetail({ puuid: 'p1', gameId: 55 }),
+    exposed.matchPlayerProfile({ puuid: 'p1' }),
+    exposed.matchPlayerSummoners({ puuids: ['p1'] }),
+    exposed.matchPlayerHistory({ puuid: 'p1' }),
   ]).then(() => {
     assert.deepEqual(calls, [
       ['matches:games', { mode: 'all', count: 300 }],
@@ -701,6 +712,12 @@ test('preload exposes the M2 match channels, payloads and progress subscription'
       ['matches:assets'],
       ['matches:sync', { count: 1000 }],
       ['matches:report:export', {}],
+      ['matches:player:stats', { puuid: 'p1', mode: 'all' }],
+      ['matches:player:games', { puuid: 'p1', mode: 'solo', viewerPuuid: 'me' }],
+      ['matches:player:game', { puuid: 'p1', gameId: 55 }],
+      ['matches:player:profile', { puuid: 'p1' }],
+      ['matches:player:summoners', { puuids: ['p1'] }],
+      ['matches:player:history', { puuid: 'p1' }],
     ])
     const unsubscribe = exposed.onMatchSyncProgress(() => {})
     assert.equal(typeof unsubscribe, 'function')

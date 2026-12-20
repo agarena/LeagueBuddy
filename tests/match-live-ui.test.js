@@ -106,7 +106,25 @@ test('三视图切换组件渲染三个页签与滑块索引', () => {
   for (const text of ['战绩指挥台', '详细战绩', '当前对局', 'rd-viewsw-thumb', '--rd-view-index:1', 'role="tablist"', '对局已结束，战绩已自动刷新']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
-  assert.equal((html.match(/is-active/g) || []).length, 1)
+  assert.equal((html.match(/rd-viewsw-btn[^"]*is-active/g) || []).length, 1)
+  assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length <= 1, true)
+})
+
+test('顶栏模式切换与三视图合并同一行渲染，模式按活跃度排序', () => {
+  const React = require('react')
+  const { renderToStaticMarkup } = require('react-dom/server')
+  const Switcher = loadBundled('src/components/match/MatchViewSwitcher.jsx').default
+  const html = renderToStaticMarkup(React.createElement(Switcher, {
+    value: 'dashboard',
+    mode: 'solo',
+    modeOrder: ['solo', 'aram', 'normal', 'flex'],
+    overview: { solo: { games: 475 }, aram: { games: 442 }, normal: { games: 13 }, flex: { games: 42 } },
+  }))
+  assert.ok(html.includes('rd-modes'))
+  for (const text of ['全部', '单排/双排', '匹配', '大乱斗', '灵活组排', '475', '442', '13', '42']) {
+    assert.ok(html.includes(text), `missing ${text}`)
+  }
+  assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length, 1)
 })
 
 test('当前对局页面使用真实英雄图标链并在窄屏下不横向溢出', () => {

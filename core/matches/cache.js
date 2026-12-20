@@ -48,6 +48,48 @@ function readCache(options) {
   }
 }
 
+function playerKeyFor({ puuid, count }) {
+  return crypto.createHash('sha256').update(`player|${puuid}|${count}`).digest('hex').slice(0, 20)
+}
+
+function playerFileFor(options) {
+  return path.join(options.cacheDir || cacheDir, `player-archive-${playerKeyFor(options)}.json`)
+}
+
+function readPlayerCache(options) {
+  try {
+    const file = playerFileFor(options)
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const now = options.now == null ? Date.now() : options.now
+    const ttlMs = options.ttlMs == null ? DEFAULT_TTL_MS : options.ttlMs
+    if (!data || data.version !== VERSION) return null
+    if (data.puuid !== options.puuid || data.count !== options.count) return null
+    if (!Array.isArray(data.games)) return null
+    if (now - Number(data.fetchedAt || 0) >= ttlMs) return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+function writePlayerCache({ games, fetchedAt, serverId, ...options }) {
+  try {
+    const file = playerFileFor(options)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    const data = sanitize({
+      version: VERSION,
+      puuid: options.puuid,
+      serverId: serverId || null,
+      count: options.count,
+      fetchedAt: fetchedAt == null ? Date.now() : fetchedAt,
+      games,
+    })
+    fs.writeFileSync(file, JSON.stringify(data), 'utf8')
+  } catch {
+    // 玩家公开战绩缓存：写失败不影响本次返回。
+  }
+}
+
 function writeCache({ games, fetchedAt, ...options }) {
   try {
     const file = fileFor(options)
@@ -72,5 +114,7 @@ module.exports = {
   configure,
   keyFor,
   readCache,
-  writeCache
+  writeCache,
+  readPlayerCache,
+  writePlayerCache,
 }

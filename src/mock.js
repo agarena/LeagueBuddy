@@ -979,6 +979,38 @@ export const mockApi = {
       data: { source: 'store', generatedAt: new Date().toISOString(), puuid: MOCK_SELF_PUUID, gameId: Number(gameId), game: item.game, participants: item.participants, mock: true },
     }
   },
+  matchPlayerStats: async ({ puuid, mode, count } = {}) => ({
+    ok: true,
+    data: mockLocalStats(mode || 'all', count || 1000, puuid || MOCK_SELF_PUUID),
+  }),
+  matchPlayerGames: async ({ puuid, mode, count, viewerPuuid } = {}) => ({
+    ok: true,
+    data: mockGameList(mode || 'all', count || 1000, puuid || MOCK_SELF_PUUID, viewerPuuid || MOCK_SELF_PUUID),
+  }),
+  matchPlayerGameDetail: async ({ puuid, gameId } = {}) => {
+    const item = MOCK_MATCH_GAMES.find((g) => g.game.gameId === Number(gameId))
+    if (!item) return { ok: false, error: '没有找到对局 ' + gameId }
+    const target = puuid || MOCK_SELF_PUUID
+    if (!item.participants.some((p) => p.puuid === target)) {
+      return { ok: false, error: '该玩家的公开战绩中没有这局对局' }
+    }
+    return {
+      ok: true,
+      data: { source: 'sgp-player', generatedAt: new Date().toISOString(), puuid: target, gameId: Number(gameId), game: item.game, participants: item.participants, mock: true },
+    }
+  },
+  matchPlayerProfile: async ({ puuid } = {}) => ({
+    ok: true,
+    data: mockPlayerProfile(puuid || MOCK_SELF_PUUID),
+  }),
+  matchPlayerSummoners: async ({ puuids = [] } = {}) => ({
+    ok: true,
+    data: { available: true, players: mockPlayerSummoners(puuids) },
+  }),
+  matchPlayerHistory: async ({ puuid } = {}) => ({
+    ok: true,
+    data: mockPlayerHistory(puuid),
+  }),
   matchAssets: async () => ({ ok: true, data: MOCK_MATCH_ASSETS }),
   matchFriends: async () => ({
     ok: true,
@@ -1090,6 +1122,27 @@ function mockRnd() {
 }
 function mockInt(min, max) { return min + Math.floor(mockRnd() * (max - min + 1)) }
 function mockPick(list) { return list[Math.floor(mockRnd() * list.length)] }
+function mockHash(str) {
+  let h = 2166136261
+  for (let i = 0; i < String(str).length; i += 1) {
+    h ^= String(str).charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+const MOCK_PROFILE_ICON_IDS = [
+  ...Array.from({ length: 25 }, (_, index) => index + 1),
+  ...Array.from({ length: 10 }, (_, index) => index + 501),
+  588, 3546, 4568,
+]
+function mockIconIdFor(puuid) {
+  if (puuid === MOCK_SELF_PUUID) return 4568
+  return MOCK_PROFILE_ICON_IDS[mockHash(puuid) % MOCK_PROFILE_ICON_IDS.length]
+}
+function mockLevelFor(puuid) {
+  if (puuid === MOCK_SELF_PUUID) return 214
+  return 40 + (mockHash(puuid) % 380)
+}
 
 const MOCK_CHAMPION_NAMES = {
   103: '九尾妖狐', 157: '疾风剑豪', 99: '光辉女郎', 64: '盲僧', 51: '赏金猎人',
@@ -1131,6 +1184,7 @@ const PERK = 'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles'
 
 const MOCK_MATCH_ASSETS = {
   fetchedAt: new Date().toISOString(),
+  profileIcons: Object.fromEntries(MOCK_PROFILE_ICON_IDS.map((id) => [id, `${D2}/profileicon/${id}.png`])),
   champions: Object.fromEntries(Object.entries(MOCK_CHAMPION_NAMES).map(([id, name]) => [Number(id), {
     name,
     alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
@@ -1206,6 +1260,8 @@ function mockParticipant({ puuid, gameName, tagLine, teamId, championId, positio
     participantId: 0,
     gameName,
     tagLine,
+    profileIconId: mockIconIdFor(puuid),
+    summonerLevel: mockLevelFor(puuid),
     teamId,
     side: teamId === 100 ? 'blue' : teamId === 200 ? 'red' : null,
     playerSubteamId: 0,
@@ -1413,12 +1469,12 @@ function mockModeMatches(mode, game) {
   return game.gameMode === byMode[value]
 }
 
-function mockValidGames(mode, count) {
+function mockValidGames(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
   const sorted = [...MOCK_MATCH_GAMES].sort((a, b) => b.game.creation - a.game.creation)
   const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
   const rows = []
   for (const item of sorted) {
-    const self = item.participants.find((p) => p.puuid === MOCK_SELF_PUUID)
+    const self = item.participants.find((p) => p.puuid === subjectPuuid)
     if (!self) { excluded.missingSelf += 1; continue }
     if (item.game.kind === 'pve') { excluded.pve += 1; continue }
     if (item.game.kind !== 'matched') { excluded.nonMatched += 1; continue }
@@ -1446,7 +1502,7 @@ function mockTagsFor(item, self) {
   return tags
 }
 
-function mockWindow(rows, mode, limit = 1000) {
+function mockWindow(rows, mode, limit = 1000, source = 'mock') {
   const creations = rows.map(({ item }) => item.game.creation).filter(Number.isFinite)
   return {
     mode,
@@ -1456,7 +1512,7 @@ function mockWindow(rows, mode, limit = 1000) {
     start: creations.length ? Math.min(...creations) : null,
     end: creations.length ? Math.max(...creations) : null,
     syncedAt: Date.now(),
-    source: 'mock',
+    source,
     capped: rows.length >= limit,
     exhausted: true,
     partial: false,
@@ -1464,10 +1520,10 @@ function mockWindow(rows, mode, limit = 1000) {
   }
 }
 
-function mockModeOverview() {
+function mockModeOverview(subjectPuuid = MOCK_SELF_PUUID) {
   const overview = {}
   for (const key of ['normal', 'solo', 'flex', 'aram']) {
-    const { rows } = mockValidGames(key, 1000)
+    const { rows } = mockValidGames(key, 1000, subjectPuuid)
     const wins = rows.filter(({ self }) => self.win).length
     overview[key] = {
       mode: key,
@@ -1475,16 +1531,77 @@ function mockModeOverview() {
       wins,
       losses: rows.length - wins,
       winRate: rows.length ? wins / rows.length : 0,
-      window: mockWindow(rows, key)
+      window: mockWindow(rows, key, 1000, subjectPuuid === MOCK_SELF_PUUID ? 'mock' : 'sgp-player')
     }
   }
   return overview
 }
 
-function mockLocalStats(mode, count) {
+const MOCK_POSITION_LABELS = { TOP: '上路', JUNGLE: '打野', MIDDLE: '中路', BOTTOM: '下路', UTILITY: '辅助' }
+
+function mockOverview(rows) {
+  const list = rows.slice(0, 20)
+  const games = list.length
+  const wins = list.filter(({ self }) => self.win).length
+  let kills = 0
+  let deaths = 0
+  let assists = 0
+  let kp = 0
+  let dmgShare = 0
+  let takenShare = 0
+  let goldShare = 0
+  let csPerMin = 0
+  const positions = new Map()
+  for (const { item, self } of list) {
+    kills += Number(self.kills) || 0
+    deaths += Number(self.deaths) || 0
+    assists += Number(self.assists) || 0
+    kp += Number(self.killParticipation) || 0
+    const team = item.participants.filter((p) => p.teamId === self.teamId)
+    const sum = (key) => team.reduce((total, p) => total + (Number(p[key]) || 0), 0)
+    const teamDamage = sum('damageDealt')
+    const teamTaken = sum('damageTaken')
+    const teamGold = sum('goldEarned')
+    dmgShare += teamDamage > 0 ? (Number(self.damageDealt) || 0) / teamDamage : 0
+    takenShare += teamTaken > 0 ? (Number(self.damageTaken) || 0) / teamTaken : 0
+    goldShare += teamGold > 0 ? (Number(self.goldEarned) || 0) / teamGold : 0
+    csPerMin += (Number(self.cs) || 0) / Math.max(1, (Number(item.game.durationSec) || 0) / 60)
+    if (self.position) positions.set(self.position, (positions.get(self.position) || 0) + 1)
+  }
+  const winRate = games ? wins / games : 0
+  const avgKda = (kills + assists) / Math.max(1, deaths)
+  const avgKp = games ? kp / games : 0
+  const avgDamageShare = games ? dmgShare / games : 0
+  const avgTakenShare = games ? takenShare / games : 0
+  const avgGoldShare = games ? goldShare / games : 0
+  const avgCsPerMin = games ? csPerMin / games : 0
+  const mainPosition = [...positions.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ''
+  const akariScore = games
+    ? Math.min(9.5, 1.2 + winRate * 3 + Math.min(1.6, avgKda / 4) + avgKp * 1.4 + avgDamageShare * 5 + avgCsPerMin * 0.12)
+    : 0
+  return {
+    games,
+    wins,
+    losses: games - wins,
+    winRate,
+    avgKda,
+    avgKp,
+    avgDamageShare,
+    avgTakenShare,
+    avgGoldShare,
+    avgCsPerMin,
+    mainPosition,
+    mainPositionLabel: MOCK_POSITION_LABELS[mainPosition] || '',
+    akariScore,
+    limit: 20,
+  }
+}
+
+function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
   const requested = count || 1000
   const key = mode === 'all' || ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
-  const { rows, excluded, total } = mockValidGames(key, requested)
+  const { rows, excluded, total } = mockValidGames(key, requested, subjectPuuid)
+  const isOther = subjectPuuid !== MOCK_SELF_PUUID
   const wins = rows.filter(({ self }) => self.win).length
   const games = rows.length
   const byMode = new Map()
@@ -1524,7 +1641,7 @@ function mockLocalStats(mode, count) {
     damageShareSum += mockDamageShare(item, self)
     damageShareKnown += 1
     for (const p of item.participants) {
-      if (p.puuid === MOCK_SELF_PUUID || p.teamId !== self.teamId || item.game.isCherrySubteam) continue
+      if (p.puuid === subjectPuuid || p.teamId !== self.teamId || item.game.isCherrySubteam) continue
       const t = teammates.get(p.puuid) || { puuid: p.puuid, gameName: p.gameName, tagLine: p.tagLine, games: 0, wins: 0, losses: 0 }
       t.games += 1
       if (self.win) t.wins += 1
@@ -1534,20 +1651,24 @@ function mockLocalStats(mode, count) {
   }
   const timeGrid = mockTimeGrid(rows.map(({ item, self }) => ({ creation: item.game.creation, win: self.win })))
   const eligibleCell = timeGrid.cells.filter((cell) => cell.games >= 5).sort((a, b) => b.winRate - a.winRate)[0]
-  const modeOverview = mockModeOverview()
+  const modeOverview = mockModeOverview(subjectPuuid)
   const modeOrder = ['normal', 'solo', 'flex', 'aram'].sort((a, b) => (modeOverview[b].games - modeOverview[a].games) || (['normal', 'solo', 'flex', 'aram'].indexOf(a) - ['normal', 'solo', 'flex', 'aram'].indexOf(b)))
   return {
-    source: 'mock-mode-store',
+    source: isOther ? 'mock-sgp-player' : 'mock-mode-store',
     generatedAt: new Date().toISOString(),
-    puuid: MOCK_SELF_PUUID,
+    puuid: subjectPuuid,
     serverId: 'MOCK',
     mode: key,
+    modeLabel: { all: '全部', normal: '匹配', solo: '单排/双排', flex: '灵活组排', aram: '大乱斗' }[key] || key,
     queue: null,
     minimumSample: 5,
     mock: true,
+    isOther,
+    cached: false,
     modeOrder,
     modeOverview,
-    window: mockWindow(rows, key, requested),
+    overview: mockOverview(rows),
+    window: mockWindow(rows, key, requested, isOther ? 'sgp-player' : 'mock'),
     summary: {
       requestedCount: requested,
       storedCount: total,
@@ -1607,15 +1728,16 @@ function mockTimeGrid(records) {
   }
 }
 
-function mockGameList(mode, count) {
+function mockGameList(mode, count, subjectPuuid = MOCK_SELF_PUUID, viewerPuuid = MOCK_SELF_PUUID) {
   const requested = count || 1000
   const key = mode === 'all' || ['normal', 'solo', 'flex', 'aram'].includes(mode) ? mode : 'normal'
-  const { rows, excluded, total } = mockValidGames(key, requested)
-  const windowInfo = mockWindow(rows, key, requested)
+  const { rows, excluded, total } = mockValidGames(key, requested, subjectPuuid)
+  const isOther = subjectPuuid !== MOCK_SELF_PUUID
+  const windowInfo = mockWindow(rows, key, requested, isOther ? 'sgp-player' : 'mock')
   return {
-    source: 'mock-mode-store',
+    source: isOther ? 'mock-sgp-player' : 'mock-mode-store',
     generatedAt: new Date().toISOString(),
-    puuid: MOCK_SELF_PUUID,
+    puuid: subjectPuuid,
     serverId: 'MOCK',
     mode: key,
     queue: null,
@@ -1644,7 +1766,7 @@ function mockGameList(mode, count) {
       assists: self.assists,
       kda: self.kda,
       killParticipation: self.killParticipation,
-      damageShare: mockDamageShare(item, self),
+      damageShare: Math.round(mockDamageShare(item, self) * 100),
       tags: mockTagsFor(item, self),
       cs: self.cs,
       goldEarned: self.goldEarned,
@@ -1660,6 +1782,7 @@ function mockGameList(mode, count) {
         puuid: p.puuid,
         gameName: p.gameName || '',
         tagLine: p.tagLine || '',
+        profileIconId: p.profileIconId || mockIconIdFor(p.puuid),
         championId: p.championId,
         teamId: p.teamId,
         playerSubteamId: p.playerSubteamId ?? 0,
@@ -1668,9 +1791,185 @@ function mockGameList(mode, count) {
         assists: Number(p.assists) || 0,
         damageDealt: Number(p.damageDealt) || 0,
         damageTaken: Number(p.damageTaken) || 0,
-        isSelf: p.puuid === MOCK_SELF_PUUID
+        isSelf: p.puuid === viewerPuuid,
+        isSubject: p.puuid === subjectPuuid
       }))
     })),
+  }
+}
+
+function mockSummonerInfo(puuid) {
+  if (puuid === MOCK_SELF_PUUID) {
+    return { puuid, gameName: '测试召唤师', tagLine: '0823', level: 214, profileIconId: 4568 }
+  }
+  for (const item of MOCK_MATCH_GAMES) {
+    const hit = item.participants.find((p) => p.puuid === puuid)
+    if (hit) {
+      return {
+        puuid,
+        gameName: hit.gameName || '未知玩家',
+        tagLine: hit.tagLine || '0001',
+        level: mockLevelFor(puuid),
+        profileIconId: hit.profileIconId || mockIconIdFor(puuid),
+      }
+    }
+  }
+  return null
+}
+
+function mockPlayerSummoners(puuids) {
+  const players = {}
+  for (const puuid of puuids || []) {
+    const info = mockSummonerInfo(puuid)
+    if (!info) continue
+    players[puuid] = {
+      puuid,
+      gameName: info.gameName,
+      tagLine: info.tagLine,
+      level: info.level,
+      profileIconId: info.profileIconId,
+    }
+  }
+  return players
+}
+
+const MOCK_TIER_LABELS = {
+  IRON: '黑铁', BRONZE: '青铜', SILVER: '白银', GOLD: '黄金',
+  PLATINUM: '铂金', EMERALD: '翡翠', DIAMOND: '钻石', MASTER: '大师', GRANDMASTER: '宗师', CHALLENGER: '王者',
+}
+
+function mockRankedEntry(tier, division, lp, wins, losses, peakTier, peakDivision) {
+  return {
+    tier,
+    division,
+    lp,
+    label: `${MOCK_TIER_LABELS[tier] || tier}${division ? ` ${division}` : ''}`,
+    text: `${MOCK_TIER_LABELS[tier] || tier}${division ? ` ${division}` : ''} ${lp}`,
+    wins,
+    losses,
+    highestTier: peakTier,
+    highestDivision: peakDivision,
+    peakLabel: `${MOCK_TIER_LABELS[peakTier] || peakTier}${peakDivision ? ` ${peakDivision}` : ''}`,
+  }
+}
+
+function mockPlayerProfile(puuid) {
+  const info = mockSummonerInfo(puuid) || {
+    puuid,
+    gameName: '未知玩家',
+    tagLine: '0001',
+    level: 100,
+    profileIconId: mockIconIdFor(puuid),
+  }
+  const isSelf = puuid === MOCK_SELF_PUUID
+  const h = mockHash(puuid)
+  const ranked = isSelf
+    ? {
+        solo: mockRankedEntry('EMERALD', 'IV', 85, 59, 40, 'DIAMOND', 'IV'),
+        flex: mockRankedEntry('PLATINUM', 'II', 40, 31, 28, 'PLATINUM', 'II'),
+      }
+    : {
+        solo: mockRankedEntry(h % 2 === 0 ? 'DIAMOND' : 'PLATINUM', h % 2 === 0 ? 'IV' : 'II', 20 + (h % 80), 30 + (h % 90), 25 + (h % 80), 'DIAMOND', 'III'),
+        flex: null,
+      }
+  let entries
+  if (isSelf) {
+    entries = [
+      { championId: 103, level: 44, points: 459625 },
+      { championId: 157, level: 39, points: 388120 },
+      { championId: 99, level: 24, points: 93240 },
+      { championId: 64, level: 18, points: 51200 },
+      { championId: 51, level: 12, points: 18400 },
+    ]
+  } else {
+    const byChampion = new Map()
+    for (const item of MOCK_MATCH_GAMES) {
+      const me = item.participants.find((p) => p.puuid === puuid)
+      if (!me) continue
+      byChampion.set(me.championId, (byChampion.get(me.championId) || 0) + 1)
+    }
+    entries = [...byChampion.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([championId, games], index) => ({
+        championId,
+        level: Math.min(30, 5 + Math.floor(games / 4)),
+        points: 6000 + games * 1800 + (5 - index) * 4200,
+      }))
+    if (!entries.length) entries = [{ championId: 157, level: 9, points: 28000 }]
+  }
+  const totalPoints = entries.reduce((sum, row) => sum + row.points, 0)
+  return {
+    available: true,
+    isSelf,
+    puuid,
+    summoner: {
+      puuid,
+      gameName: info.gameName,
+      tagLine: info.tagLine,
+      level: info.level,
+      profileIconId: info.profileIconId,
+    },
+    ranked,
+    mastery: { available: true, entries, totalPoints, score: totalPoints },
+    fetchedAt: Date.now(),
+    mock: true,
+  }
+}
+
+function mockPlayerHistory(puuid) {
+  const empty = {
+    isSelf: true,
+    puuid: puuid || null,
+    count: 0,
+    sameTeam: { games: 0, wins: 0, losses: 0 },
+    versus: { games: 0, wins: 0, losses: 0 },
+    games: [],
+    mock: true,
+  }
+  if (!puuid || puuid === MOCK_SELF_PUUID) return empty
+  const sameTeam = { games: 0, wins: 0, losses: 0 }
+  const versus = { games: 0, wins: 0, losses: 0 }
+  const rows = []
+  const sorted = [...MOCK_MATCH_GAMES].sort((a, b) => b.game.creation - a.game.creation)
+  for (const item of sorted) {
+    const me = item.participants.find((p) => p.puuid === MOCK_SELF_PUUID)
+    const him = item.participants.find((p) => p.puuid === puuid)
+    if (!me || !him) continue
+    const same = item.game.isCherrySubteam ? me.playerSubteamId === him.playerSubteamId : me.teamId === him.teamId
+    const myWin = me.win === true
+    const bucket = same ? sameTeam : versus
+    bucket.games += 1
+    if (myWin) bucket.wins += 1
+    else bucket.losses += 1
+    if (rows.length < 20) {
+      rows.push({
+        gameId: item.game.gameId,
+        creation: item.game.creation,
+        durationSec: item.game.durationSec,
+        queueId: item.game.queueId,
+        gameMode: item.game.gameMode,
+        sameTeam: same,
+        myWin,
+        myChampionId: me.championId,
+        hisChampionId: him.championId,
+        hisKills: Number(him.kills) || 0,
+        hisDeaths: Number(him.deaths) || 0,
+        hisAssists: Number(him.assists) || 0,
+        hisWin: him.win === true,
+      })
+    }
+  }
+  return {
+    isSelf: false,
+    puuid,
+    selfPuuid: MOCK_SELF_PUUID,
+    count: sameTeam.games + versus.games,
+    total: sameTeam.games + versus.games,
+    sameTeam,
+    versus,
+    games: rows,
+    mock: true,
   }
 }
 
@@ -1917,7 +2216,7 @@ function mockLiveGame() {
       gameName,
       tagLine,
       level: 180 + ((index * 37) % 260),
-      profileIconId: 0,
+      profileIconId: mockIconIdFor(puuid),
       ranked: mockLiveRanked(index),
       history: mockLiveHistory(index, championId),
       loading: false,

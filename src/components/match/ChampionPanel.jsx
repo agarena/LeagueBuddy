@@ -5,7 +5,7 @@ import { pct, compareShort, num } from '../../lib/matchDeck.js'
 function ChampAvatar({ champ }) {
   const [broken, setBroken] = useState(false)
   if (!champ.icon || broken) {
-    return <span className="rd-champ-avatar is-fallback" aria-hidden="true">{String(champ.name || '?').slice(0, 1)}</span>
+    return <span className="rd-champ-avatar is-fallback" aria-hidden="true"><i /></span>
   }
   return (
     <img

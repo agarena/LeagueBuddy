@@ -4,126 +4,92 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const Module = require('node:module')
-const { buildSync } = require('esbuild')
-
-function loadBundled(relativePath) {
-  const filename = path.join(__dirname, '..', relativePath)
-  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', jsx: 'automatic', write: false, logLevel: 'silent' })
-  const loaded = new Module(filename, module)
-  loaded.filename = filename
-  loaded.paths = Module._nodeModulePaths(path.dirname(filename))
-  loaded._compile(out.outputFiles[0].text, filename)
-  return loaded.exports
-}
 
 const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
 
-const dashFixture = {
-  champions: {
-    all: [
-      { championId: 157, name: '疾风剑豪', games: 24, winRate: 0.58 },
-      { championId: 103, name: '九尾妖狐', games: 18, winRate: 0.61 },
-      { championId: 99, name: '光辉女郎', games: 7, winRate: 0.5 },
-    ],
-  },
-}
-
-const collectionFixture = {
-  stats: { catalogSource: 'store' },
-  champions: [
-    {
-      id: 157,
-      name: '疾风剑豪',
-      alias: 'Yasuo',
-      skins: [
-        { id: 157000, name: '疾风剑豪 默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
-        { id: 157036, name: '灵魂莲华 亚索', isBase: false, owned: true, rarityRank: 4, rarityLabel: '传说', splashPath: '/lol-game-data/assets/v1/champion/splashes/Yasuo_36.jpg' },
-        { id: 157009, name: '黑夜使者 亚索', isBase: false, owned: false, rarityRank: 4, splashPath: '' },
-      ],
-    },
-    {
-      id: 103,
-      name: '九尾妖狐',
-      alias: 'Ahri',
-      skins: [
-        { id: 103000, name: '九尾妖狐 默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
-        { id: 103015, name: 'K/DA 阿狸', isBase: false, owned: true, rarityRank: 3, rarityLabel: '史诗', splashPath: '' },
-      ],
-    },
-  ],
-}
-
-test('详细战绩两侧立绘：取窗口内出场最多的两位招牌英雄，优先已拥有皮肤', () => {
-  const { pickSignatureArts, splashCandidateUrls } = loadBundled('src/lib/archiveArt.js')
-  const arts = pickSignatureArts(dashFixture, collectionFixture, null, 2)
-  assert.equal(arts.length, 2)
-  assert.equal(arts[0].championId, 157)
-  assert.equal(arts[0].championName, '疾风剑豪')
-  assert.equal(arts[0].skinName, '灵魂莲华 亚索')
-  assert.equal(arts[0].skinRarityLabel, '传说')
-  assert.equal(arts[0].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Yasuo_36.jpg')
-  assert.equal(arts[1].championId, 103)
-  assert.equal(arts[1].skinName, 'K/DA 阿狸')
-  assert.equal(arts[1].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Ahri_15.jpg')
-  assert.ok(arts[1].urls.includes('lcu://lol-game-data/assets/v1/champion/splashes/Ahri_0.jpg'))
-
-  const fallback = splashCandidateUrls({ alias: 'Lux', skinId: 99000 })
-  assert.deepEqual(fallback, ['lcu://lol-game-data/assets/v1/champion/splashes/Lux_0.jpg'])
-  const mockUrl = splashCandidateUrls({ alias: 'Yasuo', skinId: 157036, mock: true })
-  assert.equal(mockUrl[0], 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_36.jpg')
-  assert.equal(mockUrl[1], 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg')
-})
-
-test('详细战绩两侧立绘：只有一位招牌英雄时第二张用同一英雄的另一款皮肤，无藏品时回退原画', () => {
-  const { pickSignatureArts } = loadBundled('src/lib/archiveArt.js')
-  const single = {
-    champions: { all: [{ championId: 103, name: '九尾妖狐', games: 9, winRate: 0.6 }] },
-  }
-  const collection = {
-    stats: { catalogSource: 'store' },
-    champions: [{
-      id: 103,
-      name: '九尾妖狐',
-      alias: 'Ahri',
-      skins: [
-        { id: 103000, name: '默认', isBase: true, owned: true, rarityRank: 1, splashPath: '' },
-        { id: 103015, name: 'K/DA 阿狸', isBase: false, owned: true, rarityRank: 3, splashPath: '' },
-        { id: 103027, name: '灵魂莲华 阿狸', isBase: false, owned: true, rarityRank: 4, splashPath: '' },
-      ],
-    }],
-  }
-  const arts = pickSignatureArts(single, collection, null, 2)
-  assert.equal(arts.length, 2)
-  assert.deepEqual(arts.map((art) => art.skinName), ['灵魂莲华 阿狸', 'K/DA 阿狸'])
-
-  const assets = { champions: { 103: { name: '九尾妖狐', alias: 'Ahri' } } }
-  const noCollection = pickSignatureArts(single, null, assets, 2)
-  assert.equal(noCollection.length, 1)
-  assert.equal(noCollection[0].skinName, '默认原画')
-  assert.equal(noCollection[0].urls[0], 'lcu://lol-game-data/assets/v1/champion/splashes/Ahri_0.jpg')
-  assert.deepEqual(pickSignatureArts({ champions: { all: [] } }, collection, null, 2), [])
-})
-
-test('详细战绩页采用收窄居中三栏布局并挂载两侧立绘，原生小屏隐藏立绘栅格单列', () => {
-  const log = read('src/components/match/MatchLogPanel.jsx')
-  const rail = read('src/components/match/ArchiveSplashRail.jsx')
+test('详细战绩采用资料栏与列表同一外壳，立绘浮窗代码已彻底删除', () => {
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'lib', 'archiveArt.js')), false, 'archiveArt.js 应已删除')
+  assert.equal(fs.existsSync(path.join(__dirname, '..', 'src', 'components', 'match', 'ArchiveSplashRail.jsx')), false, 'ArchiveSplashRail.jsx 应已删除')
   const page = read('src/pages/MatchStatsPage.jsx')
-  const app = read('src/App.jsx')
+  const log = read('src/components/match/MatchLogPanel.jsx')
+  const panel = read('src/components/match/PlayerProfilePanel.jsx')
   const css = read('src/styles/deck/matches.css')
-  assert.match(log, /rd-archive-shell/)
-  assert.match(log, /pickSignatureArts\(dash, collection, assets, 2\)/)
-  assert.match(log, /<ArchiveSplashRail art=\{signatureArts\[0\] \|\| null\} side="left" \/>/)
-  assert.match(log, /<ArchiveSplashRail art=\{signatureArts\[1\] \|\| null\} side="right" \/>/)
-  assert.match(rail, /rd-archive-art-img/)
-  assert.match(rail, /onError=\{\(\) => setIndex/)
-  assert.equal(/SIGNATURE 01|rd-archive-art-cap|rd-archive-art-frame/.test(rail), false, '两侧立绘改为纯背景，不再有卡片和标题文案')
-  assert.match(page, /<MatchLogPanel dash=\{dash\} assets=\{assets\} collection=\{collection\}/)
-  assert.match(app, /<MatchStatsPage api=\{api\} connected=\{connected\} collection=\{collection\}/)
-  assert.match(css, /\.rd-archive-shell\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1140px\) minmax\(0, 1fr\)/)
-  assert.match(css, /\.rd-archive-art\s*\{[\s\S]*?position: sticky[\s\S]*?border: 0[\s\S]*?mask-image: radial-gradient/)
-  assert.match(css, /\.rd-archive-art-img\s*\{[\s\S]*?filter: saturate\(0\.86\) brightness\(0\.78\) contrast\(1\.04\) blur\(0\.35px\)/)
-  assert.match(css, /@media \(max-width: 1300px\)\s*\{[\s\S]*?\.rd-archive-art \{ display: none; \}/)
+  assert.match(page, /<div className="rd-archive-shell">/)
+  assert.match(page, /<PlayerProfilePanel/)
+  assert.match(page, /<MatchLogPanel/)
+  assert.equal(/pickSignatureArts|ArchiveSplashRail|archiveArt/.test(log + page), false)
+  assert.equal(/\.rd-archive-art/.test(css), false, '立绘相关样式应已删除')
+  assert.match(css, /\.rd-archive-shell\s*\{[\s\S]*?grid-template-columns: 288px minmax\(0, 1fr\)/)
+  assert.match(panel, /rd-side/)
+  assert.match(log, /rd-archive-main/)
+})
+
+test('玩家页签只在详细战绩与指挥台出现，当前对局不显示页签也不挂侧栏', () => {
+  const page = read('src/pages/MatchStatsPage.jsx')
+  const switcher = read('src/components/match/MatchViewSwitcher.jsx')
+  const modeSwitch = read('src/components/match/MatchModeSwitch.jsx')
+  const profile = read('src/components/match/PlayerProfilePanel.jsx')
+  assert.match(switcher, /<MatchModeSwitch/)
+  assert.match(switcher, /modeOrder/)
+  assert.match(modeSwitch, /rd-modes/)
+  assert.match(modeSwitch, /role="tablist"/)
+  assert.match(modeSwitch, /aria-label="模式"/)
+  assert.match(modeSwitch, /const tabs = buildModeTabs\(modeOrder\)/)
+  assert.equal((page.match(/<PlayerTabs/g) || []).length, 2, '页签只在指挥台与详细战绩各渲染一次')
+  assert.match(page, /view="dashboard"/)
+  assert.match(page, /view="archive"/)
+  assert.match(page, /<LiveGamePage/)
+  const liveIndex = page.indexOf('<LiveGamePage')
+  assert.equal(page.slice(liveIndex).includes('<PlayerTabs'), false, '当前对局不渲染玩家页签')
+  assert.equal(page.slice(liveIndex).includes('<PlayerProfilePanel'), false, '当前对局不挂资料侧栏')
+  assert.match(profile, /buildRecentPeers/)
+  assert.match(profile, /他和我的历史对局/)
+  assert.match(profile, /客户端只提供本人资产数据，他人页显示为不可见/)
+})
+
+test('左侧资料栏展示总览、英雄点数、资产与最近同场/历史同局，并复用真实图标链', () => {
+  const panel = read('src/components/match/PlayerProfilePanel.jsx')
+  const css = read('src/styles/deck/matches.css')
+  for (const text of ['Akari Score', '平均 KDA', '参团率', '伤害占比', '承伤占比', '经济占比', '补刀 / 分', '常用位置', '英雄点数', '资产', '点券', '蓝色精粹', '橙色精粹', '神话精粹', '最近同场', '同队', '对手', '与我同队', '与我对手']) {
+    assert.ok(panel.includes(text), `PlayerProfilePanel missing ${text}`)
+  }
+  assert.match(panel, /ProfileAvatar/)
+  assert.match(panel, /MatchIcon/)
+  assert.match(panel, /summonerNameText\(showName, rawName/)
+  assert.match(css, /\.rd-archive-shell\s*\{[\s\S]*?overflow: hidden;/)
+  assert.match(css, /\.rd-side\s*\{[\s\S]*?border-right: 1px solid var\(--cd-line\)/)
+})
+
+test('顶栏把三视图与模式切换合并为一行，模式滑块渲染全部加四个模式', () => {
+  const React = require('react')
+  const { renderToStaticMarkup } = require('react-dom/server')
+  const { buildSync } = require('esbuild')
+  const Module = require('node:module')
+  function loadBundled(relativePath) {
+    const filename = path.join(__dirname, '..', relativePath)
+    const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', jsx: 'automatic', write: false, logLevel: 'silent' })
+    const loaded = new Module(filename, module)
+    loaded.filename = filename
+    loaded.paths = Module._nodeModulePaths(path.dirname(filename))
+    loaded._compile(out.outputFiles[0].text, filename)
+    return loaded.exports
+  }
+  const Switcher = loadBundled('src/components/match/MatchViewSwitcher.jsx').default
+  const html = renderToStaticMarkup(React.createElement(Switcher, {
+    value: 'archive',
+    mode: 'solo',
+    modeOrder: ['solo', 'aram', 'normal', 'flex'],
+    overview: { solo: { games: 475 }, aram: { games: 442 }, normal: { games: 13 }, flex: { games: 42 } },
+    autoSync: { stage: 'auto-sync-done', result: { added: 1 } },
+  }))
+  for (const text of ['战绩指挥台', '详细战绩', '当前对局', 'rd-viewsw-thumb', '--rd-view-index:1', 'rd-modes', '全部', '单排/双排', '匹配', '大乱斗', '灵活组排', '475', '对局已结束，战绩已自动刷新']) {
+    assert.ok(html.includes(text), `missing ${text}`)
+  }
+  assert.equal((html.match(/rd-viewsw-btn[^"]*is-active/g) || []).length, 1)
+  assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length, 1)
+  const page = read('src/pages/MatchStatsPage.jsx')
+  assert.match(page, /<MatchViewSwitcher[\s\S]*?mode=\{mode\}[\s\S]*?onSelectMode=\{selectMode\}/)
+  assert.match(page, /<div className="rd-dock">/)
 })
 
 test('已结束对局不再显示文字标签：我和我的好友各自独立绿色边框，我的名字加粗', () => {
@@ -144,9 +110,10 @@ test('已结束对局不再显示文字标签：我和我的好友各自独立�
   assert.match(card, /friends = null/)
   assert.match(card, /const friendOf = \(player\) =>/)
   assert.match(card, /const playerClass = 'mc-player' \+ \(isSelf \? ' is-self' : isFriend \? ' is-friend' : ''\)/)
-  assert.match(card, /<span className=\{playerClass\}/)
+  assert.match(card, /<span\s+className=\{playerClass\}/)
   assert.equal(/mc-party-tag/.test(card), false, '不再显示好友文字标签')
   assert.equal(/好友<\/span>|>我<\/span>/.test(card), false, '不再显示文字标记')
+  assert.match(card, /is-focus/)
   assert.match(detail, /friends = null/)
   assert.match(detail, /isSelf \? ' self is-self' : ''\) \+ \(isFriend \? ' is-friend' : ''\)/)
   assert.equal(/mg-party-tag/.test(detail), false, '10 人复盘不再显示文字标签')
@@ -154,6 +121,7 @@ test('已结束对局不再显示文字标签：我和我的好友各自独立�
   assert.match(css, /\.rd-archive-list \.mc-player\.is-friend \{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.55\)/)
   assert.match(css, /\.rd-archive-list \.mc-player\.is-self \{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.92\)/)
   assert.match(css, /\.rd-archive-list \.mc-player\.is-self \.mc-player-name,[\s\S]*?font-weight: 800/)
+  assert.match(css, /\.rd-archive-list \.mc-player\.is-focus \{[\s\S]*?border-color: rgba\(232, 184, 106, 0\.85\)/)
   assert.match(css, /\.rd-page \.mg-player-champ\s*\{[\s\S]*?padding: 3px 6px;[\s\S]*?border: 1px solid transparent;/)
   assert.match(css, /\.rd-page \.mg-player\.is-friend \.mg-player-champ,\s*\.rd-page \.mg-player\.is-self \.mg-player-champ\s*\{[\s\S]*?border-color: rgba\(79, 227, 193, 0\.55\)/)
   assert.match(css, /\.rd-page \.mg-player\.is-self \.mg-player-name\s*\{[\s\S]*?font-weight: 800/)
@@ -212,7 +180,7 @@ test('对局名单每名玩家展示 KDA 与 K 为单位伤害，每队独立标
 test('10 人复盘详情所有行共用固定列模板，KDA 固定两行不换行', () => {
   const css = read('src/styles.css')
   assert.match(css, /\.mg-player \{\s*display: grid;\s*grid-template-columns: minmax\(160px, 1fr\) 120px 48px 76px 184px 72px 148px 118px;/)
-  assert.equal(/\.mg-player \{[^}]*grid-template-columns:[^}]*auto/.test(css), false, '行内列宽不再由内容 auto 决定')
+  assert.equal(/\.mg-player \{[^}]*grid-template-columns:[^}]*auto/.test(css), false, '行内列宽不再由内容 auto 决定')
   assert.match(css, /\.mg-player-kda \{[\s\S]*?display: flex; flex-direction: column; justify-content: center;[\s\S]*?white-space: nowrap;/)
   assert.match(css, /\.mg-kda-line \{[\s\S]*?font-family: var\(--cd-mono\);[\s\S]*?white-space: nowrap;/)
   assert.match(css, /\.mg-player-stats span \{ white-space: nowrap; \}/)
@@ -223,6 +191,17 @@ test('10 人复盘详情所有行共用固定列模板，KDA 固定两行不换�
 })
 
 test('伤害数字采用热度条读数：队内红色升温、第一名金红渐变发光加粗，并列同色，细条按队内占比', () => {
+  const { buildSync } = require('esbuild')
+  const Module = require('node:module')
+  function loadBundled(relativePath) {
+    const filename = path.join(__dirname, '..', relativePath)
+    const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', jsx: 'automatic', write: false, logLevel: 'silent' })
+    const loaded = new Module(filename, module)
+    loaded.filename = filename
+    loaded.paths = Module._nodeModulePaths(path.dirname(filename))
+    loaded._compile(out.outputFiles[0].text, filename)
+    return loaded.exports
+  }
   const { mixDamageColor, buildDamageScale, damageColor, DAMAGE_TOP_RAMP, DAMAGE_TOP_GLOW, DAMAGE_TOP_BAR } = loadBundled('src/lib/damageColor.js')
   assert.equal(mixDamageColor(0), 'rgb(166, 107, 104)')
   assert.equal(mixDamageColor(0.25), 'rgb(210, 115, 102)')

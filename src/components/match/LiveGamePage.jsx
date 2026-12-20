@@ -21,8 +21,9 @@ import { HIDDEN_SUMMONER_NAME, useShowSummonerName } from '../../lib/nameVisibil
 
 function ChampImg({ assets, championId, size = 40, className = '', ring = '' }) {
   const candidates = useMemo(() => {
+    if (!assets) return []
     const list = [
-      assets && assets.champions && assets.champions[championId] && assets.champions[championId].icon,
+      assets.champions && assets.champions[championId] && assets.champions[championId].icon,
       championIconUrl(championId),
     ].filter(Boolean)
     return [...new Set(list)]

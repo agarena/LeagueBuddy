@@ -33,6 +33,7 @@ const eloLedger = require('./matches/elo-ledger')
 const eloLineupMod = require('./matches/elo-lineup')
 const liveGame = require('./matches/live')
 const matchFriends = require('./matches/friends')
+const playerArchive = require('./matches/player')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
@@ -317,6 +318,34 @@ async function matchesGames(options = {}) {
   return matchAnalysis.listGamesFromStore(store, options)
 }
 
+async function matchesPlayerStats(options = {}) {
+  return playerArchive.getPlayerStats(options)
+}
+
+async function matchesPlayerGames(options = {}) {
+  return playerArchive.getPlayerGames(options)
+}
+
+async function matchesPlayerGameDetail(options = {}) {
+  return playerArchive.getPlayerGameDetail(options)
+}
+
+async function matchesPlayerProfile(options = {}) {
+  return playerArchive.getPlayerProfile(options)
+}
+
+async function matchesPlayerSummoners(options = {}) {
+  return playerArchive.getPlayerSummoners(options)
+}
+
+async function matchesPlayerHistory(options = {}) {
+  return playerArchive.getPlayerHistoryWithMe({
+    puuid: options.puuid,
+    selfPuuid: options.selfPuuid || undefined,
+    dataDir: options.dataDir,
+  })
+}
+
 async function matchesGameDetail(options = {}) {
   return modeAnalysis.findModeGameDetail(options)
 }
@@ -516,6 +545,12 @@ module.exports = {
   matchesDuo,
   matchesGames,
   matchesGameDetail,
+  matchesPlayerStats,
+  matchesPlayerGames,
+  matchesPlayerGameDetail,
+  matchesPlayerProfile,
+  matchesPlayerSummoners,
+  matchesPlayerHistory,
   matchesTeammates,
   matchesTeammatesSync,
   matchesAssets,

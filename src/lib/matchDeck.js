@@ -440,7 +440,7 @@ export function buildChampions(rows, assets, total, baseline) {
     return {
       ...row,
       name: meta?.name || `英雄 ${row.championId}`,
-      icon: meta?.icon || `lcu://lol-game-data/assets/v1/champion-icons/${row.championId}.png`,
+      icon: meta?.icon || (assets ? `lcu://lol-game-data/assets/v1/champion-icons/${row.championId}.png` : ''),
       share: total ? row.games / total : 0,
       winRate,
       delta: winRate == null ? null : (winRate - baseline) * 100,

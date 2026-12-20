@@ -147,7 +147,8 @@ function playerDisplayName(player, assets, showName = true) {
 }
 
 function championImg(assets, championId) {
-  const entry = assets && assets.champions && assets.champions[championId]
+  if (!assets) return ''
+  const entry = assets.champions && assets.champions[championId]
   return (entry && entry.icon) || championIconUrl(championId)
 }
 
@@ -184,9 +185,11 @@ export default function MatchListCard({
   row,
   assets,
   selfPuuid,
+  subjectPuuid = null,
   friends = null,
   expanded = false,
   onToggle,
+  onPlayerClick = null,
   detail,
   detailState,
   onRetryDetail,
@@ -251,7 +254,7 @@ export default function MatchListCard({
                 <div className="mc-champ">
                   <img
                     className="mc-champ-img"
-                    src={championImg(assets, row.championId)}
+                    src={championImg(assets, row.championId) || undefined}
                     alt=""
                     title={championName}
                     draggable={false}
@@ -373,7 +376,8 @@ export default function MatchListCard({
                       if (!player) return <span className="mc-player mc-player-empty" key={`empty-${index}`} />
                       const isSelf = player.isSelf || player.puuid === selfPuuid
                       const isFriend = !isSelf && !!friendOf(player)
-                      const playerClass = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '')
+                      const isSubject = !isSelf && !!subjectPuuid && player.puuid === subjectPuuid
+                      const playerClass = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '') + (isSubject ? ' is-focus' : '')
                       const hasStats = player.kills != null || player.deaths != null || player.assists != null || player.damageDealt != null
                       const kills = Number(player.kills) || 0
                       const deaths = Number(player.deaths) || 0
@@ -397,13 +401,27 @@ export default function MatchListCard({
                         boxShadow: damageInfo && damageInfo.barGlow ? `0 0 6px ${damageInfo.barGlow}` : undefined
                       }
                       const nameTitle = showName
-                        ? `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : ''}`
+                        ? `${player.gameName || ''}${player.tagLine ? '#' + player.tagLine : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 我的好友' : isSubject ? ' · 当前查看的玩家' : ''}${onPlayerClick ? ' · 点击查看资料页' : ''}`
                         : '召唤师名已隐藏'
                       return (
-                        <span className={playerClass} key={player.puuid || index} title={nameTitle}>
+                        <span
+                          className={playerClass}
+                          key={player.puuid || index}
+                          title={nameTitle}
+                          role={onPlayerClick ? 'button' : undefined}
+                          tabIndex={onPlayerClick ? 0 : undefined}
+                          onClick={onPlayerClick ? (event) => { event.stopPropagation(); onPlayerClick(player) } : undefined}
+                          onKeyDown={onPlayerClick ? (event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              event.stopPropagation()
+                              onPlayerClick(player)
+                            }
+                          } : undefined}
+                        >
                           <img
                             className="mc-player-icon"
-                            src={championImg(assets, player.championId)}
+                            src={championImg(assets, player.championId) || undefined}
                             alt=""
                             draggable={false}
                             loading="lazy"
@@ -447,7 +465,7 @@ export default function MatchListCard({
                 <div className="mc-cherry-team" key={teamIndex}>
                   {team.map((player, index) => (
                     <span className="mc-player" key={player.puuid || index} title={showName ? (player.gameName || '') : '召唤师名已隐藏'}>
-                      <img className="mc-player-icon" src={championImg(assets, player.championId)} alt="" draggable={false} loading="lazy" />
+                      <img className="mc-player-icon" src={championImg(assets, player.championId) || undefined} alt="" draggable={false} loading="lazy" />
                     </span>
                   ))}
                 </div>
@@ -468,6 +486,7 @@ export default function MatchListCard({
           detail={detail}
           assets={assets}
           selfPuuid={selfPuuid}
+          subjectPuuid={subjectPuuid}
           friends={friends}
           loading={detailState?.loading}
           error={detailState?.error}

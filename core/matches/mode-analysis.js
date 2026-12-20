@@ -8,6 +8,7 @@ const legacyStore = require('./store')
 const modeStore = require('./mode-store')
 const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore } = require('./analysis')
 const { primaryModeOf, PRIMARY_MODES } = require('./duo')
+const { buildOverviewFromStore } = require('./overview')
 
 const MODE_LABELS = { all: '全部', solo: '单排/双排', flex: '灵活组排', normal: '匹配', aram: '大乱斗' }
 
@@ -208,6 +209,7 @@ function computeModeStatsData(options = {}) {
     now: options.now
   })
   const ordering = computeModeOrder({ dataDir: options.dataDir, puuid: puuid || options.puuid, serverId: options.serverId, now: options.now })
+  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: 20 })
   return {
     ...base,
     source: 'mode-store',
@@ -218,6 +220,7 @@ function computeModeStatsData(options = {}) {
     modeOrder: ordering.modeOrder,
     modeCounts7d: ordering.modeCounts7d,
     modeOverview: ordering.overview,
+    overview,
     minimumSample: base.minimumSample || options.minimumSample || 5
   }
 }
@@ -260,6 +263,7 @@ function computeAllModeStatsData(options = {}) {
     serverId: options.serverId,
     now: options.now
   })
+  const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: 20 })
   return {
     ...base,
     source: 'mode-store-all',
@@ -270,6 +274,7 @@ function computeAllModeStatsData(options = {}) {
     modeOrder: ordering.modeOrder,
     modeCounts7d: ordering.modeCounts7d,
     modeOverview: ordering.overview,
+    overview,
     minimumSample: base.minimumSample || options.minimumSample || 5
   }
 }

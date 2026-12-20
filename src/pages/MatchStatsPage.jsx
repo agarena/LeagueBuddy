@@ -8,6 +8,8 @@ import ChampionPanel from '../components/match/ChampionPanel.jsx'
 import TeammatesPanel from '../components/match/TeammatesPanel.jsx'
 import MatchLogPanel from '../components/match/MatchLogPanel.jsx'
 import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
+import PlayerTabs from '../components/match/PlayerTabs.jsx'
+import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
 import LiveGamePage from '../components/match/LiveGamePage.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
@@ -16,6 +18,11 @@ import {
   loadGameDetail,
   loadGameList,
   loadLocalStats,
+  loadPlayerGameDetail,
+  loadPlayerGames,
+  loadPlayerHistory,
+  loadPlayerProfile,
+  loadPlayerStats,
   loadStatsWithRetry,
   loadTeammates,
   syncMatchStore,
@@ -50,6 +57,13 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [autoSync, setAutoSync] = useState(null)
   const [friendsDoc, setFriendsDoc] = useState(null)
 
+  const [activeKey, setActiveKey] = useState('self')
+  const [tabs, setTabs] = useState([{ key: 'self' }])
+  const [selfProfile, setSelfProfile] = useState(null)
+  const [otherData, setOtherData] = useState(null)
+  const [otherStatus, setOtherStatus] = useState('idle')
+  const [otherError, setOtherError] = useState('')
+
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
   const dataRef = useRef(null)
@@ -60,10 +74,18 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const soloBusyRef = useRef(false)
   const soloAutoRef = useRef(new Set())
   const soloRequestRef = useRef(0)
+  const otherCacheRef = useRef(new Map())
+  const otherRequestRef = useRef(0)
+  const profileCacheRef = useRef(new Map())
+  const activeKeyRef = useRef(activeKey)
+  const tabsRef = useRef(tabs)
   dataRef.current = data
   modeRef.current = mode
+  activeKeyRef.current = activeKey
+  tabsRef.current = tabs
 
   const client = api || window.lol
+  const isOther = activeKey !== 'self'
 
   const viewClass = useCallback((key) => {
     if (key === view) return ' is-active'
@@ -98,6 +120,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   }, [client, connected, visible])
 
   useEffect(() => {
+    if (activeKeyRef.current !== 'self') return undefined
     const requestId = ++requestRef.current
     const firstLoad = !dataRef.current
     const modeChanged = !!lastModeRef.current && lastModeRef.current !== mode
@@ -136,7 +159,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           modeAutoPicked.current = true
           const top = statsResult.modeOrder[0]
           const current = modeRef.current
-          if (top && top !== current && MODE_KEYS.includes(top)) {
+          if (top && top !== current && MODE_KEYS.includes(top) && activeKeyRef.current === 'self') {
             setSwitching(true)
             setMode(top)
           }
@@ -155,6 +178,99 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   useEffect(() => {
     if (connected) setSyncError('')
   }, [connected])
+
+  // 本人资料（段位 / 英雄点数 / 头像）
+  useEffect(() => {
+    if (!visible || isOther || !data?.puuid) return undefined
+    const target = data.puuid
+    const cached = profileCacheRef.current.get(target)
+    if (cached) {
+      setSelfProfile(cached)
+      return undefined
+    }
+    let cancelled = false
+    loadPlayerProfile(client, { puuid: target })
+      .then((profile) => {
+        if (cancelled || !profile) return
+        if (profile.available) profileCacheRef.current.set(target, profile)
+        setSelfProfile(profile)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [client, data?.puuid, isOther, connected, visible])
+
+  // 查看他人：按 puuid 拉公开战绩 + 同区资料 + 本地历史同场
+  useEffect(() => {
+    otherRequestRef.current += 1
+    const requestId = otherRequestRef.current
+    if (!isOther) {
+      setOtherData(null)
+      setOtherStatus('idle')
+      setOtherError('')
+      return undefined
+    }
+    if (!client) return undefined
+    const target = activeKey
+    const cacheKey = `${target}|${mode}`
+    const cached = otherCacheRef.current.get(cacheKey)
+    if (cached) {
+      setOtherData(cached)
+      setOtherStatus('success')
+      setOtherError('')
+      setSwitching(false)
+      return undefined
+    }
+    let cancelled = false
+    setOtherStatus('loading')
+    setOtherError('')
+    setOtherData(null)
+    setSwitching(true)
+    Promise.all([
+      loadPlayerStats(client, { puuid: target, mode, count: MATCH_SAMPLE_COUNT }),
+      loadPlayerGames(client, {
+        puuid: target,
+        mode,
+        count: MATCH_SAMPLE_COUNT,
+        viewerPuuid: dataRef.current?.puuid || null
+      }),
+      loadPlayerProfile(client, { puuid: target }).catch(() => null),
+      loadPlayerHistory(client, { puuid: target }).catch(() => null)
+    ])
+      .then(([stats, games, profile, history]) => {
+        if (cancelled || requestId !== otherRequestRef.current) return
+        const bundle = { stats, games: games || { games: [] }, profile, history }
+        otherCacheRef.current.set(cacheKey, bundle)
+        if (profile && profile.available) profileCacheRef.current.set(target, profile)
+        setOtherData(bundle)
+        setOtherStatus('success')
+        setOtherError('')
+        setSwitching(false)
+        if (profile && profile.summoner) {
+          const sm = profile.summoner
+          setTabs((prev) => prev.map((tab) => (tab.key === target
+            ? {
+                ...tab,
+                gameName: sm.gameName || tab.gameName,
+                tagLine: sm.tagLine || tab.tagLine,
+                profileIconId: sm.profileIconId || tab.profileIconId
+              }
+            : tab)))
+        }
+      })
+      .catch((err) => {
+        if (cancelled || requestId !== otherRequestRef.current) return
+        setOtherError(err.message || '玩家战绩读取失败')
+        setOtherStatus('error')
+        setSwitching(false)
+      })
+    return () => { cancelled = true }
+  }, [client, activeKey, isOther, mode, version])
+
+  useEffect(() => {
+    detailCache.current.clear()
+    setDetailStates({})
+    setExpandedGameId(null)
+  }, [activeKey, mode])
 
   // 主进程检测到对局结束会自动做一次增量同步；完成后重新读取本地窗口
   useEffect(() => {
@@ -287,13 +403,15 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     const token = ++soloRequestRef.current
     setDetailStates((prev) => ({ ...prev, [gameId]: { loading: true, error: '' } }))
     try {
-      const detail = await loadGameDetail(client, gameId)
+      const detail = isOther
+        ? await loadPlayerGameDetail(client, { puuid: activeKey, gameId, count: MATCH_SAMPLE_COUNT })
+        : await loadGameDetail(client, gameId)
       detailCache.current.set(gameId, detail)
       if (token > 0) setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
     } catch (err) {
       setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: err.message || '读取失败' } }))
     }
-  }, [client])
+  }, [client, isOther, activeKey])
 
   const toggleGame = useCallback((gameId) => {
     setExpandedGameId((prev) => {
@@ -310,6 +428,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   useEffect(() => {
     if (!visible || switching || status !== 'success' || !teammatesDoc || !client || typeof client.matchTeammatesSync !== 'function') return
+    if (activeKeyRef.current !== 'self') return
     if (teammatesDoc.mode && teammatesDoc.mode !== mode) return
     if (soloBusyRef.current) return
     const key = `${mode}:${version}`
@@ -329,10 +448,97 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setMode(next)
   }, [])
 
+  const selectTab = useCallback((key) => {
+    if (!key || key === activeKeyRef.current) return
+    const wasOther = activeKeyRef.current !== 'self'
+    setActiveKey(key)
+    if (key === 'self') {
+      modeAutoPicked.current = true
+      if (wasOther) setVersion((value) => value + 1)
+    }
+  }, [])
+
+  const openPlayer = useCallback((player) => {
+    if (!player || !player.puuid) return
+    const selfPuuid = dataRef.current?.puuid
+    if (selfPuuid && player.puuid === selfPuuid) {
+      if (activeKeyRef.current !== 'self') selectTab('self')
+      return
+    }
+    setTabs((prev) => {
+      if (prev.some((tab) => tab.key === player.puuid)) return prev
+      return [...prev, {
+        key: player.puuid,
+        puuid: player.puuid,
+        gameName: player.gameName || '',
+        tagLine: player.tagLine || '',
+        profileIconId: Number(player.profileIconId) || 0
+      }]
+    })
+    setActiveKey(player.puuid)
+  }, [selectTab])
+
+  const closeTab = useCallback((key) => {
+    if (!key || key === 'self') return
+    const prev = tabsRef.current
+    const index = prev.findIndex((tab) => tab.key === key)
+    if (index < 0) return
+    const next = prev.filter((tab) => tab.key !== key)
+    setTabs(next)
+    tabsRef.current = next
+    otherCacheRef.current.forEach((_, cacheKey) => {
+      if (String(cacheKey).startsWith(`${key}|`)) otherCacheRef.current.delete(cacheKey)
+    })
+    if (activeKeyRef.current === key) {
+      const fallback = next[Math.max(0, index - 1)]?.key || 'self'
+      setActiveKey(fallback)
+      if (fallback === 'self') {
+        modeAutoPicked.current = true
+        setVersion((value) => value + 1)
+      }
+    }
+  }, [])
+
+  const activeStats = isOther ? (otherData ? otherData.stats : null) : data
+  const activeGamesDoc = isOther ? (otherData ? otherData.games : { games: [] }) : (gameList || { games: [] })
+  const activeProfile = isOther ? (otherData ? otherData.profile : null) : selfProfile
+  const activeHistory = isOther && otherData ? otherData.history : null
+  const activeStatus = isOther ? otherStatus : status
+  const activeError = isOther ? otherError : error
+  const viewerPuuid = data?.puuid || null
+  const subjectPuuid = isOther ? activeKey : (data?.puuid || null)
+
   const dash = useMemo(
-    () => data ? buildDashboard({ stats: data, gamesDoc: gameList || { games: [] }, teammatesView: teammatesDoc, assets }) : null,
-    [data, gameList, teammatesDoc, assets]
+    () => activeStats
+      ? buildDashboard({
+          stats: activeStats,
+          gamesDoc: activeGamesDoc,
+          teammatesView: isOther ? null : teammatesDoc,
+          assets
+        })
+      : null,
+    [activeStats, activeGamesDoc, teammatesDoc, assets, isOther]
   )
+
+  const subjectName = useMemo(() => {
+    if (!isOther) return ''
+    const tab = tabs.find((item) => item.key === activeKey)
+    const sm = activeProfile && activeProfile.summoner
+    const gn = (sm && sm.gameName) || (tab && tab.gameName) || ''
+    const tl = (sm && sm.tagLine) || (tab && tab.tagLine) || ''
+    return gn ? `${gn}${tl ? `#${tl}` : ''}` : '该玩家'
+  }, [isOther, activeKey, tabs, activeProfile])
+
+  const selfInfo = useMemo(() => {
+    const sm = (selfProfile && selfProfile.summoner) || (collection && collection.summoner) || null
+    if (!sm) return { gameName: '', tagLine: '', profileIconId: 0, level: null }
+    return {
+      gameName: sm.gameName || '',
+      tagLine: sm.tagLine || '',
+      profileIconId: Number(sm.profileIconId) || 0,
+      level: sm.level || sm.summonerLevel || null
+    }
+  }, [selfProfile, collection])
 
   const friendIndex = useMemo(() => {
     const map = {}
@@ -351,37 +557,54 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         key={row.gameId}
         row={row}
         assets={assets}
-        selfPuuid={data?.puuid}
+        selfPuuid={viewerPuuid}
+        subjectPuuid={subjectPuuid}
         friends={friendIndex}
         expanded={expanded}
         onToggle={() => toggleGame(row.gameId)}
+        onPlayerClick={openPlayer}
         detail={detailCache.current.get(row.gameId)}
         detailState={detailStates[row.gameId] || { loading: false, error: '' }}
         onRetryDetail={() => retryDetail(row.gameId)}
       />
     )
-  }, [assets, data?.puuid, friendIndex, detailStates, expandedGameId, retryDetail, toggleGame])
+  }, [assets, viewerPuuid, subjectPuuid, friendIndex, detailStates, expandedGameId, retryDetail, toggleGame, openPlayer])
 
-  const loadingFirst = status === 'loading' && !data
-  const errorFirst = status === 'error' && !data && error
-  const needsSync = status === 'success' && data && data.window && data.window.count === 0
-  const canAct = !!data && Number(data.summary?.games) > 0
+  const loadingFirst = activeStatus === 'loading' && !activeStats
+  const errorFirst = activeStatus === 'error' && !activeStats && activeError
+  const needsSync = !isOther && status === 'success' && data && data.window && data.window.count === 0
+  const canAct = !!activeStats && Number(activeStats.summary?.games) > 0
   const modeLabel = MODE_META[mode]?.label || '当前模式'
+  const showTabs = isOther || !!data
+
+  const retryActive = useCallback(() => {
+    if (isOther) {
+      otherCacheRef.current.delete(`${activeKey}|${mode}`)
+    }
+    setVersion((value) => value + 1)
+  }, [isOther, activeKey, mode])
+
+  const backToSelf = useCallback(() => {
+    if (activeKeyRef.current !== 'self') selectTab('self')
+  }, [selectTab])
 
   const loadStates = (
     <>
       {loadingFirst ? (
-        <StateView title="正在读取当前模式的战绩窗口" hint="首次加载会同时准备 1000 场窗口、统计与常驻队友数据。" />
+        <StateView
+          title={isOther ? '正在读取他的公开战绩' : '正在读取当前模式的战绩窗口'}
+          hint={isOther ? '按玩家分页拉取最多 1000 场公开战绩，首次打开可能需要几秒。' : '首次加载会同时准备 1000 场窗口、统计与常驻队友数据。'}
+        />
       ) : null}
       {errorFirst ? (
         <StateView
           tone="error"
-          title="战绩加载失败"
-          hint={error}
-          action={<button type="button" className="btn" onClick={() => setVersion((value) => value + 1)}>重试</button>}
+          title={isOther ? '玩家公开战绩加载失败' : '战绩加载失败'}
+          hint={activeError}
+          action={<button type="button" className="btn" onClick={retryActive}>重试</button>}
         />
       ) : null}
-      {status === 'error' && data ? <div className="rd-notice is-error">战绩刷新失败：{error}</div> : null}
+      {activeStatus === 'error' && activeStats ? <div className="rd-notice is-error">战绩刷新失败：{activeError}</div> : null}
     </>
   )
 
@@ -389,47 +612,65 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     <ScopeBar
       view={targetView}
       mode={mode}
-      modeOrder={data.modeOrder || []}
-      overview={dash.meta.modeOverview}
       dash={dash}
-      onSelectMode={selectMode}
       onSync={() => runSync({ manual: true })}
       onExport={runExport}
       onReport={runReportExport}
-      syncBusy={syncBusy}
-      syncProgress={syncProgress}
-      syncDone={syncDone}
-      syncError={syncError}
-      notice={notice}
+      syncBusy={isOther ? false : syncBusy}
+      syncProgress={isOther ? null : syncProgress}
+      syncDone={isOther ? null : syncDone}
+      syncError={isOther ? '' : syncError}
+      notice={isOther ? '' : notice}
       reportBusy={reportBusy}
       canAct={canAct}
       needsSync={needsSync}
       connected={connected}
       onImmediateSync={() => runSync({ manual: true })}
-      switchBusy={switching}
+      switchBusy={switching && !isOther}
+      isOther={isOther}
+      subjectName={subjectName}
     />
   )
 
+  const overviewForModes = (dash && dash.meta && dash.meta.modeOverview) || {}
+  const modeOrderForTabs = (activeStats && activeStats.modeOrder) || (data && data.modeOrder) || []
+
   return (
-    <section className="stats-page rd-page" aria-busy={status === 'loading'} hidden={!visible}>
+    <section className="stats-page rd-page" aria-busy={activeStatus === 'loading'} hidden={!visible}>
       <div className="rd-dock">
         <MatchViewSwitcher
           value={view}
           onChange={selectView}
           autoSync={autoSync}
           liveActive={connected}
+          mode={mode}
+          modeOrder={modeOrderForTabs}
+          overview={overviewForModes}
+          onSelectMode={selectMode}
+          switchBusy={switching}
         />
       </div>
 
       <div className="rd-stage">
         <div className={'rd-view rd-view-dashboard' + viewClass('dashboard')} aria-hidden={view !== 'dashboard'}>
-          {data && dash ? renderScope('dashboard') : null}
+          {showTabs ? (
+            <PlayerTabs
+              tabs={tabs}
+              activeKey={activeKey}
+              view="dashboard"
+              selfInfo={selfInfo}
+              assets={assets}
+              onSelect={selectTab}
+              onClose={closeTab}
+            />
+          ) : null}
+          {activeStats && dash ? renderScope('dashboard') : null}
           {loadStates}
-          {data && dash ? (
+          {activeStats && dash ? (
             <div className={'rd-dashboard' + (switching ? ' is-sampling' : '')}>
               {!canAct ? (
                 <StateView
-                  title={`${modeLabel}窗口暂无有效对局`}
+                  title={isOther ? `${modeLabel}窗口暂无他的有效对局` : `${modeLabel}窗口暂无有效对局`}
                   hint={needsSync ? '同步四个模式窗口后即可查看该模式的指标、走势、时段、英雄、队友与对局日志。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
                 />
               ) : (
@@ -442,9 +683,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                     <TimePanel dash={dash} mode={mode} />
                     <ChampionPanel dash={dash} />
                   </div>
-                  <div className="rd-row rd-row-duo">
-                    <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
-                  </div>
+                  {!isOther ? (
+                    <div className="rd-row rd-row-duo">
+                      <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
+                    </div>
+                  ) : null}
                 </>
               )}
               {switching ? (
@@ -457,14 +700,55 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         </div>
 
         <div className={'rd-view rd-view-archive' + viewClass('archive')} aria-hidden={view !== 'archive'}>
-          {data && dash ? renderScope('archive') : null}
+          {showTabs ? (
+            <PlayerTabs
+              tabs={tabs}
+              activeKey={activeKey}
+              view="archive"
+              selfInfo={selfInfo}
+              assets={assets}
+              onSelect={selectTab}
+              onClose={closeTab}
+            />
+          ) : null}
+          {activeStats && dash ? renderScope('archive') : null}
           {loadStates}
-          {data && dash ? (
+          {activeStats && dash ? (
             canAct ? (
-              <MatchLogPanel dash={dash} assets={assets} collection={collection} friendsSource={friendsDoc?.source || 'none'} renderGameCard={renderGameCard} loading={false} />
+              <div className="rd-archive-shell">
+                <PlayerProfilePanel
+                  client={client}
+                  isSelf={!isOther}
+                  profile={activeProfile}
+                  profileLoading={isOther ? otherStatus === 'loading' : (!!data?.puuid && !selfProfile)}
+                  stats={activeStats}
+                  overview={activeStats.overview || null}
+                  collection={isOther ? null : collection}
+                  assets={assets}
+                  games={dash.gamesAll}
+                  history={activeHistory}
+                  historyLoading={isOther && otherStatus === 'loading'}
+                  viewerPuuid={viewerPuuid}
+                  subjectPuuid={subjectPuuid}
+                  connected={connected}
+                  onOpenPlayer={openPlayer}
+                  onBackToSelf={backToSelf}
+                />
+                <MatchLogPanel
+                  dash={dash}
+                  assets={assets}
+                  friendsSource={friendsDoc?.source || 'none'}
+                  renderGameCard={renderGameCard}
+                  loading={false}
+                  isOther={isOther}
+                  subjectName={subjectName}
+                  subjectPuuid={subjectPuuid || ''}
+                  onBackToSelf={backToSelf}
+                />
+              </div>
             ) : (
               <StateView
-                title={`${modeLabel}窗口暂无有效对局`}
+                title={isOther ? `${modeLabel}窗口暂无他的有效对局` : `${modeLabel}窗口暂无有效对局`}
                 hint={needsSync ? '同步四个模式窗口后即可在此翻阅完整对局档案。' : '当前模式已收录的对局中没有有效样本，可同步更多对局或切换模式。'}
               />
             )

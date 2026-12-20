@@ -97,6 +97,8 @@ function normalizeSummary(raw, selfPuuid) {
       participantId: p.participantId,
       gameName: p.gameName || '',
       tagLine: p.tagLine || '',
+      profileIconId: Number(p.profileIconId) || 0,
+      summonerLevel: Number(p.summonerLevel) || 0,
       teamId: p.teamId,
       side: sideOf(basicInfo, p.teamId),
       playerSubteamId: p.playerSubteamId,

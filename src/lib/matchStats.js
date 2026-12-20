@@ -210,6 +210,24 @@ export function championIconUrl(id) {
   return `lcu://lol-game-data/assets/v1/champion-icons/${id}.png`
 }
 
+export function profileIconUrl(id) {
+  const value = Number(id) || 0
+  if (!value) return null
+  return `lcu://lol-game-data/assets/v1/profile-icons/${value}.jpg`
+}
+
+// 头像：素材接口提供了可用的头像地址（演示模式走 CDN）时优先使用，否则走本地 lcu:// 资产协议
+export function profileIconUrls(id, assets) {
+  const value = Number(id) || 0
+  if (!value) return []
+  if (assets && assets.profileIcons) {
+    const mapped = assets.profileIcons[value]
+    return mapped ? [mapped] : []
+  }
+  if (!assets) return []
+  return [profileIconUrl(value)]
+}
+
 export function itemIconUrl(id) {
   if (!id) return null
   return `lcu://lol-game-data/assets/v1/item-icons/${id}.png`
@@ -218,8 +236,10 @@ export function itemIconUrl(id) {
 // 装备图标候选：优先 LCU items.json 里自带的 iconPath，再回退固定路径
 export function itemIconUrls(itemId, itemsMap) {
   if (!itemId) return []
+  // 素材尚未加载时不提前拼本地资产地址，避免首屏无效请求；加载后再按候选链回退
+  if (!itemsMap) return []
   const urls = []
-  const mapped = itemsMap && itemsMap[itemId] && itemsMap[itemId].icon
+  const mapped = itemsMap[itemId] && itemsMap[itemId].icon
   if (mapped) urls.push(mapped)
   urls.push(`lcu://lol-game-data/assets/v1/items/${itemId}.png`)
   urls.push(itemIconUrl(itemId))
@@ -391,6 +411,45 @@ export async function loadStatsWithRetry(loadOnce, { retries = 1, delayMs = 600,
 export async function loadGameDetail(api, gameId) {
   const response = await api.matchGameDetail({ gameId })
   if (!response?.ok) throw new Error(response?.error || '对局详情读取失败')
+  return response.data
+}
+
+export async function loadPlayerStats(api, { puuid, mode = 'all', count = 1000 } = {}) {
+  const response = await api.matchPlayerStats({ puuid, mode, count })
+  if (!response?.ok) throw new Error(response?.error || '玩家公开战绩读取失败')
+  return response.data
+}
+
+export async function loadPlayerGames(api, { puuid, mode = 'all', count = 1000, viewerPuuid = null } = {}) {
+  const response = await api.matchPlayerGames({ puuid, mode, count, viewerPuuid })
+  if (!response?.ok) throw new Error(response?.error || '玩家对局列表读取失败')
+  return response.data
+}
+
+export async function loadPlayerGameDetail(api, { puuid, gameId, count = 1000 } = {}) {
+  const response = await api.matchPlayerGameDetail({ puuid, gameId, count })
+  if (!response?.ok) throw new Error(response?.error || '玩家对局详情读取失败')
+  return response.data
+}
+
+export async function loadPlayerProfile(api, { puuid } = {}) {
+  if (!api || typeof api.matchPlayerProfile !== 'function') return null
+  const response = await api.matchPlayerProfile({ puuid })
+  if (!response?.ok) throw new Error(response?.error || '玩家资料读取失败')
+  return response.data
+}
+
+export async function loadPlayerHistory(api, { puuid } = {}) {
+  if (!api || typeof api.matchPlayerHistory !== 'function') return null
+  const response = await api.matchPlayerHistory({ puuid })
+  if (!response?.ok) throw new Error(response?.error || '历史同场读取失败')
+  return response.data
+}
+
+export async function loadPlayerSummoners(api, { puuids = [] } = {}) {
+  if (!api || typeof api.matchPlayerSummoners !== 'function' || !puuids.length) return null
+  const response = await api.matchPlayerSummoners({ puuids })
+  if (!response?.ok) return null
   return response.data
 }
 

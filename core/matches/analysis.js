@@ -246,6 +246,7 @@ function listGamesFromStore(store, options = {}) {
   const queue = options.queue == null || options.queue === '' ? null : Number(options.queue)
   const count = Number.isInteger(options.count) && options.count > 0 ? options.count : 300
 
+  const viewerPuuid = options.viewerPuuid || selfPuuid
   const excluded = { pve: 0, nonMatched: 0, remake: 0, abort: 0, queue: 0, mode: 0, missingSelf: 0 }
   const games = []
   let filteredTotal = 0
@@ -323,6 +324,7 @@ function listGamesFromStore(store, options = {}) {
         puuid: p.puuid,
         gameName: p.gameName || '',
         tagLine: p.tagLine || '',
+        profileIconId: Number(p.profileIconId) || 0,
         championId: p.championId,
         teamId: p.teamId,
         playerSubteamId: p.playerSubteamId ?? 0,
@@ -331,7 +333,8 @@ function listGamesFromStore(store, options = {}) {
         assists: Number(p.assists) || 0,
         damageDealt: Number(p.damageDealt) || 0,
         damageTaken: Number(p.damageTaken) || 0,
-        isSelf: p.puuid === selfPuuid
+        isSelf: p.puuid === viewerPuuid,
+        isSubject: p.puuid === selfPuuid
       }))
     })
   }

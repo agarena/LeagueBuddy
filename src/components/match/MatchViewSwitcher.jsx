@@ -1,4 +1,5 @@
 import { describeAutoSync } from '../../lib/matchStats.js'
+import MatchModeSwitch from './MatchModeSwitch.jsx'
 
 export const MATCH_VIEWS = [
   { key: 'dashboard', label: '战绩指挥台', en: 'COMMAND DECK' },
@@ -6,7 +7,17 @@ export const MATCH_VIEWS = [
   { key: 'live', label: '当前对局', en: 'LIVE GAME' },
 ]
 
-export default function MatchViewSwitcher({ value = 'dashboard', onChange, autoSync = null, liveActive = false }) {
+export default function MatchViewSwitcher({
+  value = 'dashboard',
+  onChange,
+  autoSync = null,
+  liveActive = false,
+  mode = 'all',
+  modeOrder = [],
+  overview = {},
+  onSelectMode,
+  switchBusy = false,
+}) {
   const index = Math.max(0, MATCH_VIEWS.findIndex((item) => item.key === value))
   const autoText = describeAutoSync(autoSync)
   const autoStage = autoSync ? autoSync.stage : ''
@@ -42,6 +53,13 @@ export default function MatchViewSwitcher({ value = 'dashboard', onChange, autoS
           )
         })}
       </div>
+      <MatchModeSwitch
+        mode={mode}
+        modeOrder={modeOrder}
+        overview={overview}
+        onSelect={onSelectMode}
+        busy={switchBusy}
+      />
       <div className="rd-viewbar-side">
         {autoText ? (
           <span

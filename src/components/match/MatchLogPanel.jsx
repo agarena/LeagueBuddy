@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Panel } from '../deck/index.js'
 import { IconSearch } from '../Icon.jsx'
 import { MODE_META, championOf, queueLabel, pct } from '../../lib/matchDeck.js'
-import { pickSignatureArts } from '../../lib/archiveArt.js'
-import ArchiveSplashRail from './ArchiveSplashRail.jsx'
+import { summonerNameText, useShowSummonerName } from '../../lib/nameVisibility.js'
 
 const PAGE_SIZE = 20
 
-export default function MatchLogPanel({ dash, assets = null, collection = null, friendsSource = 'none', renderGameCard, loading = false }) {
+export default function MatchLogPanel({
+  dash,
+  assets = null,
+  friendsSource = 'none',
+  renderGameCard,
+  loading = false,
+  isOther = false,
+  subjectName = '',
+  subjectPuuid = '',
+  onBackToSelf,
+}) {
+  const showName = useShowSummonerName()
   const [result, setResult] = useState('all')
   const [championId, setChampionId] = useState('all')
   const [query, setQuery] = useState('')
@@ -15,13 +24,14 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
   const games = dash?.gamesAll || []
   const mode = dash?.mode
   const modeLabel = MODE_META[mode]?.label || ''
+  const windowInfo = dash?.meta?.window || dash?.stats?.window || null
 
   useEffect(() => {
     setResult('all')
     setChampionId('all')
     setQuery('')
     setPage(1)
-  }, [mode])
+  }, [mode, subjectPuuid])
 
   const counts = useMemo(() => {
     const wins = games.filter((game) => game.win).length
@@ -65,27 +75,24 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
   }, [result, championId, query])
 
   const winRate = counts.all ? counts.win / counts.all : null
-  const signatureArts = useMemo(() => pickSignatureArts(dash, collection, assets, 2), [dash, collection, assets])
-  const friendLegend = !friendsSource || friendsSource === 'none'
-    ? '好友列表暂不可用'
-    : friendsSource === 'cache'
-      ? '绿色框 = 我（加粗）/ 我的好友（上次缓存）'
-      : '绿色框 = 我（加粗）/ 我的好友'
+  const friendLegend = isOther
+    ? '绿色框 = 我（加粗）/ 金色框 = 当前查看的玩家'
+    : !friendsSource || friendsSource === 'none'
+      ? '好友列表暂不可用'
+      : friendsSource === 'cache'
+        ? '绿色框 = 我（加粗）/ 我的好友（上次缓存）'
+        : '绿色框 = 我（加粗）/ 我的好友'
+  const subjectText = summonerNameText(showName, subjectName, '该玩家')
+  const scopeText = isOther
+    ? '公开战绩 · 最多 1000 场'
+    : windowInfo && windowInfo.source === 'sgp-player'
+      ? `公开战绩最多 ${windowInfo.limit} 场`
+      : mode === 'all'
+        ? '四模式合并最近 1000 场'
+        : `${modeLabel}模式最近 1000 场窗口`
 
   return (
-    <div className="rd-archive-shell">
-      <ArchiveSplashRail art={signatureArts[0] || null} side="left" />
-      <Panel
-        code="M6"
-        title="对局日志"
-        en="MATCH ARCHIVE"
-        className="rd-panel rd-panel-archive"
-        meta={
-          <div className="rd-panel-meta-row">
-            <span className="rd-meta-mono">{modeLabel}窗口 · 共 {counts.all} 场 · 胜率 {pct(winRate)}</span>
-          </div>
-        }
-      >
+    <section className="rd-archive-main" aria-label="对局日志">
       <div className="rd-archive-bar">
         <div className="cd-segmented rd-archive-result" role="tablist" aria-label="胜负筛选">
           {[['all', '全部', counts.all], ['win', '胜', counts.win], ['loss', '负', counts.loss]].map(([key, label, count]) => (
@@ -123,17 +130,29 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
             aria-label="搜索对局"
           />
         </label>
-      </div>
-      <div className="rd-archive-meta">
-        <span>
-          筛选结果 <b>{filtered.length}</b> / {games.length} 场 · {mode === 'all' ? '四模式合并最近 1000 场' : `${modeLabel}模式最近 1000 场窗口`} · 每页 {PAGE_SIZE} 场
+        <span className="rd-archive-meta">
+          筛选结果 <b>{filtered.length}</b> / {games.length} 场 · 模式 <b>{modeLabel || '全部'}</b> · 每页 {PAGE_SIZE} 场
         </span>
-        <span className="rd-archive-legend" title="直接读取英雄联盟客户端好友列表；客户端未连接时使用上次缓存的好友列表">{friendLegend}</span>
       </div>
+
+      {isOther ? (
+        <div className="rd-subject-note">
+          <span>
+            正在查看 <b>{subjectText}</b> 的详细战绩：按他的公开战绩分页拉取（最多 1000 场），结构与「我的详细战绩」一致；左侧「他和我的历史对局」来自本地对局库
+          </span>
+          <button type="button" className="rd-back-btn" onClick={onBackToSelf}>← 返回我的战绩</button>
+        </div>
+      ) : null}
+
+      <div className="rd-archive-meta-line">
+        <span>{scopeText}</span>
+        <span className="rd-archive-legend">{friendLegend}</span>
+      </div>
+
       {loading ? (
         <div className="cd-empty-mini"><span className="spin" /> 正在读取对局列表…</div>
       ) : (
-        <div className="rd-log-list rd-archive-list" key={`${result}-${championId}-${query}-${safePage}-${mode}`}>
+        <div className="rd-log-list rd-archive-list" key={`${result}-${championId}-${query}-${safePage}-${mode}-${subjectPuuid}`}>
           {pageGames.map((row) => renderGameCard(row))}
           {!pageGames.length ? (
             <div className="cd-empty-mini">
@@ -150,11 +169,13 @@ export default function MatchLogPanel({ dash, assets = null, collection = null, 
         </div>
       ) : null}
       <div className="rd-log-foot">
-        <span>点击任意对局右侧箭头展开双方 10 人复盘。右侧名单每人一行：KDA、本场伤害（K，保留一位小数）；剑标 = 全队最高伤害，盾标 = 全队最高承伤；绿色边框为「我」或「我的好友」，每人单独框出，我的名字加粗。</span>
+        <span>
+          {isOther
+            ? '点击任意对局右侧箭头展开双方 10 人复盘。右侧名单每人一行：KDA、本场伤害（K，保留一位小数）；剑标 = 全队最高伤害，盾标 = 全队最高承伤；绿色边框为「我」，金色边框为当前查看的玩家，我的名字加粗。'
+            : '点击任意对局右侧箭头展开双方 10 人复盘。右侧名单每人一行：KDA、本场伤害（K，保留一位小数）；剑标 = 全队最高伤害，盾标 = 全队最高承伤；绿色边框为「我」或「我的好友」，每人单独框出，我的名字加粗。点击名单里的任意玩家可切换到他的战绩页。'}
+        </span>
         <span className="rd-log-foot-note">默认按时间从新到旧 · 每页 {PAGE_SIZE} 场</span>
       </div>
-      </Panel>
-      <ArchiveSplashRail art={signatureArts[1] || null} side="right" />
-    </div>
+    </section>
   )
 }

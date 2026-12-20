@@ -55,7 +55,7 @@ function formatDamage(value) {
   return num >= 10000 ? `${(num / 1000).toFixed(0)}k` : String(num)
 }
 
-function PlayerRow({ player, assets, isSelf, isFriend = false }) {
+function PlayerRow({ player, assets, isSelf, isFriend = false, isSubject = false }) {
   const showName = useShowSummonerName()
   const championName = getChampionName(assets, player.championId)
   const rawName = player.gameName
@@ -73,10 +73,10 @@ function PlayerRow({ player, assets, isSelf, isFriend = false }) {
   const spells = (player.spells || []).slice(0, 2)
 
   return (
-    <div className={'mg-player' + (isSelf ? ' self is-self' : '') + (isFriend ? ' is-friend' : '')} data-result={player.result || (player.win ? 'win' : 'loss')}>
+    <div className={'mg-player' + (isSelf ? ' self is-self' : '') + (isFriend ? ' is-friend' : '') + (isSubject ? ' is-focus' : '')} data-result={player.result || (player.win ? 'win' : 'loss')}>
       <div className="mg-player-champ">
         <MatchIcon
-          srcs={[assets?.champions?.[player.championId]?.icon, championIconUrl(player.championId)]}
+          srcs={assets ? [assets.champions?.[player.championId]?.icon, championIconUrl(player.championId)] : []}
           size={34}
           radius={7}
           title={championName}
@@ -135,7 +135,7 @@ function PlayerRow({ player, assets, isSelf, isFriend = false }) {
   )
 }
 
-export default function MatchGameDetail({ detail, assets, selfPuuid, friends = null, error, loading, onRetry }) {
+export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuuid = null, friends = null, error, loading, onRetry }) {
   const teams = useMemo(() => {
     if (!detail?.participants) return []
     const game = detail.game
@@ -172,7 +172,7 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, friends = n
   }
   if (!detail?.game) return null
   const game = detail.game
-  const self = detail.participants.find((p) => p.puuid === selfPuuid) || null
+  const self = detail.participants.find((p) => p.puuid === (detail.puuid || subjectPuuid || selfPuuid)) || null
 
   return (
     <div className="mg-detail">
@@ -194,6 +194,7 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, friends = n
           {team.players.map((player) => {
             const isSelf = player.puuid === selfPuuid
             const isFriend = !isSelf && !!(friends && player.puuid && friends[player.puuid])
+            const isSubject = !isSelf && !!subjectPuuid && player.puuid === subjectPuuid
             return (
               <PlayerRow
                 key={player.puuid || player.participantId}
@@ -201,6 +202,7 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, friends = n
                 assets={assets}
                 isSelf={isSelf}
                 isFriend={isFriend}
+                isSubject={isSubject}
               />
             )
           })}
