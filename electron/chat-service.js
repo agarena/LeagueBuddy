@@ -8,6 +8,8 @@ const presetsStore = require('../core/chat/presets')
 const { createChatService } = require('../core/chat/service')
 const { createNativeInputGate } = require('./send-gate')
 const { ChatHttpApi } = require('../core/vendor/akari/chat')
+const { createInGameSender } = require('../core/chat/in-game-send')
+const { createNativeSendOps, isGameProcessForeground } = require('./native-send-ops')
 
 const LCU_AGENT = new https.Agent({ rejectUnauthorized: false, keepAlive: true, maxSockets: 4 })
 
@@ -37,6 +39,7 @@ function createElectronChatService(options = {}) {
   const defaultPresetFile = path.join(options.userDataDir || process.env.APPDATA || require('node:os').tmpdir(), 'LeagueBuddy', 'chat-presets.json')
   const presetFile = options.presetFile || defaultPresetFile
   const ApiClass = options.ChatHttpApi || ChatHttpApi
+  const getSettings = typeof options.getSettings === 'function' ? options.getSettings : () => ({})
 
   async function discoverContext() {
     const conn = await discover.discover({ force: true })
@@ -78,6 +81,21 @@ function createElectronChatService(options = {}) {
     },
     getGamePid,
     isGameForeground: options.isGameForeground,
+    sendInGame: options.sendInGame || (async (lines, sendOptions = {}) => {
+      const release = nativeInputService.acquire()
+      try {
+        const ops = createNativeSendOps({ nativeInputService })
+        const settings = (getSettings() || {}).inGameSend || {}
+        const sender = createInGameSender({ ops, settings })
+        const result = await sender.sendLines(lines, {
+          signal: sendOptions.signal || null,
+          isForeground: () => isGameProcessForeground(ops.raw()),
+        })
+        return { ...result, transport: 'kotone' }
+      } finally {
+        release()
+      }
+    }),
     createGate: options.createGate || (async () => {
       const clipboard = options.clipboard || require('electron').clipboard
       return createNativeInputGate({ clipboard, getGamePid, nativeInputService })
@@ -89,6 +107,7 @@ function createElectronChatService(options = {}) {
   return {
     ...service,
     nativeInputService,
+    sendSuggestionLines: (lines) => service.sendLcuMessage(Array.isArray(lines) ? lines.join('\n') : String(lines || '')),
     presets: {
       load: () => presetsStore.loadPresets(presetFile),
       save: (items) => presetsStore.savePresets(presetFile, items),

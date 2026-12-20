@@ -5,6 +5,23 @@ contextBridge.exposeInMainWorld('lol', {
   info: () => ipcRenderer.invoke('app:info'),
   settingsGet: () => ipcRenderer.invoke('settings:get'),
   settingsSave: (patch) => ipcRenderer.invoke('settings:save', patch),
+  ingameGetState: () => ipcRenderer.invoke('ingame:getState'),
+  ingameSuggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
+  onIngameState: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('ingame:state', handler)
+    return () => ipcRenderer.removeListener('ingame:state', handler)
+  },
+  onIngameNotice: (listener) => {
+    const handler = (_event, notice) => listener(notice)
+    ipcRenderer.on('ingame:notice', handler)
+    return () => ipcRenderer.removeListener('ingame:notice', handler)
+  },
+  onIngameSuggestResult: (listener) => {
+    const handler = (_event, result) => listener(result)
+    ipcRenderer.on('ingame:suggest:result', handler)
+    return () => ipcRenderer.removeListener('ingame:suggest:result', handler)
+  },
   onSettingsChanged: (listener) => {
     const handler = (_event, settings) => listener(settings)
     ipcRenderer.on('settings:changed', handler)
@@ -90,6 +107,7 @@ contextBridge.exposeInMainWorld('lol', {
   voiceAudio: (frame) => ipcRenderer.invoke('voice:audio', frame),
   voiceStartRecording: () => ipcRenderer.invoke('voice:recording:start'),
   voiceEndRecording: () => ipcRenderer.invoke('voice:recording:end'),
+  voiceRecords: () => ipcRenderer.invoke('voice:records'),
   beCatalog: (options) => ipcRenderer.invoke('be:catalog', options),
   bePurchasePreview: (items) => ipcRenderer.invoke('be:purchase:preview', items),
   bePurchaseStart: (items) => ipcRenderer.invoke('be:purchase:start', items),
@@ -134,6 +152,11 @@ contextBridge.exposeInMainWorld('lol', {
     const handler = (_event, status) => listener(status)
     ipcRenderer.on('voice:status', handler)
     return () => ipcRenderer.removeListener('voice:status', handler)
+  },
+  onVoicePtt: (listener) => {
+    const handler = (_event, payload) => listener(payload)
+    ipcRenderer.on('voice:ptt', handler)
+    return () => ipcRenderer.removeListener('voice:ptt', handler)
   },
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
   copyText: (text) => ipcRenderer.invoke('app:copyText', text),

@@ -107,6 +107,18 @@ function createChatService(deps = {}) {
       return { transport: 'lcu' }
     }
     if (context.phase !== 'in-game') throw Object.assign(new Error('当前阶段不能发送聊天'), { code: 'UNSUPPORTED_PHASE' })
+    if (typeof deps.sendInGame === 'function') {
+      const result = await deps.sendInGame([text], { signal })
+      if (!result || result.ok === false) {
+        const firstError = result && Array.isArray(result.results)
+          ? result.results.find((row) => row && row.error)
+          : null
+        throw Object.assign(new Error((firstError && firstError.error) || (result && result.error) || '局内发送失败'), {
+          code: (firstError && firstError.code) || (result && result.reason) || 'SEND_FAILED',
+        })
+      }
+      return { transport: result.transport || 'keys' }
+    }
     if (typeof deps.createGate !== 'function') {
       throw Object.assign(new Error('未配置局内发送闸门，已拒绝发送'), { code: 'GATE_REQUIRED' })
     }
@@ -172,7 +184,20 @@ function createChatService(deps = {}) {
     return true
   }
 
-  return { sendLines, stop }
+  async function sendLcuMessage(text, options = {}) {
+    const context = await discoverContext(options.signal ? { signal: options.signal } : undefined)
+    if (context.phase !== 'lobby' && context.phase !== 'champ-select') {
+      throw Object.assign(new Error('当前不在大厅或选人阶段，无法通过客户端发送'), { code: 'UNSUPPORTED_PHASE' })
+    }
+    const conversation = conversationForPhase(context)
+    if (!conversation) {
+      throw Object.assign(new Error(`未找到${context.phase === 'lobby' ? '大厅' : '选人'}聊天会话`), { code: 'NO_CONVERSATION' })
+    }
+    await deps.chatApi.chatSend(conversation.id, text, 'chat', false, context.summonerId, { signal: options.signal })
+    return { transport: 'lcu', conversationId: conversation.id, phase: context.phase }
+  }
+
+  return { sendLines, stop, sendLcuMessage }
 }
 
 module.exports = { sendPresetLines, createChatService, conversationForPhase, wait }

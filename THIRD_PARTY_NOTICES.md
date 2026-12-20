@@ -53,6 +53,29 @@ Integration-only additions/adaptations:
 The generated CommonJS bundles are in `core/vendor/akari/`. Their `UPSTREAM.json`
 records the exact entry points and commit.
 
+## Kotone (琴音) in-game send and voice settings
+
+- Project: https://github.com/l1veIn/kotone
+- License: MIT (full text below).
+- Reference: the in-game chat send sequence (global input lock, send window
+  that swallows stray keys, waiting for modifiers to release, Unicode typing
+  or clipboard paste transaction, foreground check, 65 ms line interval, no
+  retry) and voice input settings (speech modes, hold-to-talk hotkey,
+  hotwords, blocklist, recognition records) are adapted to this project's
+  Electron main-process and native Win32 input module. No Tauri/Rust shell or
+  Kotone source files are bundled.
+- Local data files derived in structure from Kotone's starter lists:
+  `data/voice-hotwords.txt` (League of Legends champion/item names and
+  terms) and `data/voice-blocklist.csv` (friendly mask list).
+
+## Game data sources
+
+- Riot Data Dragon 16.24.1 zh_CN (https://developer.riotgames.com/docs/lol#data-dragon):
+  champion real names and item panel stats/prices in `data/champion-names.json`,
+  `data/item-stats.json`. League of Legends assets are trademarks of Riot Games.
+- OP.GG public champion statistics (KR, `https://lol-api-champion.op.gg/`):
+  cached locally for 12 hours under user data; no bulk redistribution.
+
 ## Local speech recognition
 
 - Runtime: `sherpa-onnx-node` 2.0.4 and its Windows x64 package
@@ -126,6 +149,30 @@ records the exact entry points and commit.
   runtime package is bundled.
 
 ## MIT License texts
+
+### Kotone
+
+MIT License
+
+Copyright (c) l1veIn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ### Coolicons
 

@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   base: './',
@@ -21,6 +25,17 @@ export default defineConfig({
     },
   ],
 
-  build: { outDir: 'dist', emptyOutDir: true, chunkSizeWarningLimit: 1500, commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/lcu\/loot-plan\.js/] } },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1500,
+    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/lcu\/loot-plan\.js/] },
+    rollupOptions: {
+      input: {
+        main: path.resolve(ROOT, 'index.html'),
+        overlay: path.resolve(ROOT, 'overlay.html'),
+      },
+    },
+  },
   server: { port: 5199, strictPort: true, host: '127.0.0.1' },
 })

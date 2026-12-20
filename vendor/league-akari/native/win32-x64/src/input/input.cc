@@ -1,5 +1,6 @@
 #include "input.h"
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <limits>
@@ -9,6 +10,7 @@
 #include <vector>
 
 #include <windows.h>
+#include <tlhelp32.h>
 
 static HHOOK hKeyboardHook = nullptr;
 static HHOOK hMouseHook = nullptr;
@@ -32,6 +34,84 @@ static bool keyStates[256] = {false};
 // Tag every SendInput event from this addon. LLKHF_INJECTED is the primary
 // filter; dwExtraInfo is a second guard for paths that lose the injected flag.
 static constexpr DWORD kInjectedExtraInfo = 0x4c4f4c47;
+
+static std::atomic<long long> g_sendWindowUntilMs{0};
+static std::atomic<bool> g_swallowKeys[256]{};
+
+static long long SteadyNowMs() {
+  using namespace std::chrono;
+  return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+static std::string ProcessNameFromPid(DWORD pid) {
+  HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snapshot == INVALID_HANDLE_VALUE) {
+    return std::string();
+  }
+  PROCESSENTRY32W entry;
+  entry.dwSize = sizeof(PROCESSENTRY32W);
+  std::string name;
+  if (Process32FirstW(snapshot, &entry)) {
+    do {
+      if (entry.th32ProcessID == pid) {
+        int len = WideCharToMultiByte(CP_UTF8, 0, entry.szExeFile, -1, nullptr, 0, nullptr, nullptr);
+        if (len > 1) {
+          name.resize(static_cast<size_t>(len - 1));
+          WideCharToMultiByte(CP_UTF8, 0, entry.szExeFile, -1, &name[0], len, nullptr, nullptr);
+        }
+        break;
+      }
+    } while (Process32NextW(snapshot, &entry));
+  }
+  CloseHandle(snapshot);
+  return name;
+}
+
+static bool EqualsIgnoreCase(const std::string& a, const char* b) {
+  size_t n = strlen(b);
+  if (a.size() != n) return false;
+  for (size_t i = 0; i < n; ++i) {
+    char x = a[i], y = b[i];
+    if (x >= 'A' && x <= 'Z') x = static_cast<char>(x - 'A' + 'a');
+    if (y >= 'A' && y <= 'Z') y = static_cast<char>(y - 'A' + 'a');
+    if (x != y) return false;
+  }
+  return true;
+}
+
+struct LeagueClientWindowMatch {
+  HWND hwnd = nullptr;
+  DWORD pid = 0;
+  std::string process;
+  int rank = 0;
+};
+
+static BOOL CALLBACK EnumLeagueClientWindow(HWND hwnd, LPARAM lParam) {
+  auto* best = reinterpret_cast<LeagueClientWindowMatch*>(lParam);
+  if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return TRUE;
+  RECT rect;
+  if (!GetClientRect(hwnd, &rect)) return TRUE;
+  int width = rect.right - rect.left;
+  int height = rect.bottom - rect.top;
+  if (width < 640 || height < 360) return TRUE;
+  DWORD pid = 0;
+  GetWindowThreadProcessId(hwnd, &pid);
+  if (pid == 0) return TRUE;
+  std::string process = ProcessNameFromPid(pid);
+  if (!EqualsIgnoreCase(process, "LeagueClientUx.exe")) return TRUE;
+  wchar_t title[256] = {0};
+  GetWindowTextW(hwnd, title, 256);
+  int rank = 1;
+  if (wcsstr(title, L"League of Legends") != nullptr) rank = 3;
+  else if (wcslen(title) > 0) rank = 2;
+  if (rank > best->rank) {
+    best->hwnd = hwnd;
+    best->pid = pid;
+    best->process = process;
+    best->rank = rank;
+  }
+  return TRUE;
+}
 
 static bool IsInjectedEvent(DWORD flags, DWORD extraInfo, DWORD injectedFlag) {
   return (flags & (injectedFlag | LLKHF_LOWER_IL_INJECTED)) != 0 ||
@@ -100,6 +180,16 @@ static LRESULT CALLBACK KeyboardEvent(int nCode, WPARAM wParam, LPARAM lParam) {
     if (isDown || isUp) {
       UpdateKeyState(key, isDown);
       DispatchKeyEvent(key, isDown);
+    }
+    if (key < 256 && g_swallowKeys[key].load()) {
+      return 1;
+    }
+    long long sendWindowUntil = g_sendWindowUntilMs.load();
+    if (sendWindowUntil > 0) {
+      if (SteadyNowMs() < sendWindowUntil) {
+        return 1;
+      }
+      g_sendWindowUntilMs.store(0);
     }
   }
   return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
@@ -511,6 +601,96 @@ Napi::Promise SendKeyWorker::GetPromise() {
   return deferred.Promise();
 }
 
+
+static Napi::Value BeginSendWindow(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  long long ms = 600;
+  if (info.Length() > 0 && info[0].IsNumber()) {
+    ms = static_cast<long long>(info[0].As<Napi::Number>().DoubleValue());
+  }
+  if (ms < 1) ms = 1;
+  if (ms > 600) ms = 600;
+  g_sendWindowUntilMs.store(SteadyNowMs() + ms);
+  return env.Undefined();
+}
+
+static Napi::Value EndSendWindow(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  long long until = g_sendWindowUntilMs.load();
+  long long tail = SteadyNowMs() + 30;
+  if (until == 0 || until > tail) {
+    g_sendWindowUntilMs.store(tail);
+  }
+  return env.Undefined();
+}
+
+static Napi::Value SetSwallowedKey(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  if (info.Length() >= 2 && info[0].IsNumber()) {
+    int vk = info[0].As<Napi::Number>().Int32Value();
+    if (vk >= 0 && vk < 256) {
+      g_swallowKeys[vk].store(info[1].ToBoolean().Value());
+    }
+  }
+  return env.Undefined();
+}
+
+static Napi::Value ModifierKeysDown(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  bool down = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 ||
+              (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 ||
+              (GetAsyncKeyState(VK_MENU) & 0x8000) != 0 ||
+              (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0 ||
+              (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0;
+  return Napi::Boolean::New(env, down);
+}
+
+static Napi::Value GetForegroundInfo(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  Napi::Object obj = Napi::Object::New(env);
+  HWND hwnd = GetForegroundWindow();
+  if (hwnd == nullptr) {
+    obj.Set("hwnd", Napi::Number::New(env, 0));
+    obj.Set("process", Napi::String::New(env, ""));
+    obj.Set("ownProcess", Napi::Boolean::New(env, false));
+    return obj;
+  }
+  DWORD pid = 0;
+  GetWindowThreadProcessId(hwnd, &pid);
+  std::string process = ProcessNameFromPid(pid);
+  obj.Set("hwnd", Napi::Number::New(env, static_cast<double>(reinterpret_cast<uintptr_t>(hwnd))));
+  obj.Set("pid", Napi::Number::New(env, static_cast<double>(pid)));
+  obj.Set("process", Napi::String::New(env, process));
+  obj.Set("ownProcess", Napi::Boolean::New(env, pid == GetCurrentProcessId()));
+  return obj;
+}
+
+static Napi::Value GetLeagueClientWindow(const Napi::CallbackInfo& info) {
+  Napi::Env env = info.Env();
+  LeagueClientWindowMatch match;
+  EnumWindows(EnumLeagueClientWindow, reinterpret_cast<LPARAM>(&match));
+  if (match.hwnd == nullptr) {
+    return env.Null();
+  }
+  RECT client;
+  if (!GetClientRect(match.hwnd, &client)) return env.Null();
+  POINT origin = {0, 0};
+  if (!ClientToScreen(match.hwnd, &origin)) return env.Null();
+  int width = client.right - client.left;
+  int height = client.bottom - client.top;
+  Napi::Object obj = Napi::Object::New(env);
+  obj.Set("hwnd", Napi::Number::New(env, static_cast<double>(reinterpret_cast<uintptr_t>(match.hwnd))));
+  obj.Set("pid", Napi::Number::New(env, static_cast<double>(match.pid)));
+  obj.Set("process", Napi::String::New(env, match.process));
+  obj.Set("left", Napi::Number::New(env, origin.x));
+  obj.Set("top", Napi::Number::New(env, origin.y));
+  obj.Set("width", Napi::Number::New(env, width));
+  obj.Set("height", Napi::Number::New(env, height));
+  obj.Set("foreground", Napi::Boolean::New(env, match.hwnd == GetForegroundWindow()));
+  obj.Set("minimized", Napi::Boolean::New(env, IsIconic(match.hwnd) != FALSE));
+  return obj;
+}
+
 Napi::Object Init(Napi::Env env, Napi::Object exports) {
   env.AddCleanupHook(CleanupInputResources);
 
@@ -521,6 +701,12 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("sendKey", Napi::Function::New(env, SendKey));
   exports.Set("getKeyStates", Napi::Function::New(env, GetKeyStates));
   exports.Set("isProcessForeground", Napi::Function::New(env, IsProcessForeground));
+  exports.Set("beginSendWindow", Napi::Function::New(env, BeginSendWindow));
+  exports.Set("endSendWindow", Napi::Function::New(env, EndSendWindow));
+  exports.Set("setSwallowedKey", Napi::Function::New(env, SetSwallowedKey));
+  exports.Set("modifierKeysDown", Napi::Function::New(env, ModifierKeysDown));
+  exports.Set("getForegroundInfo", Napi::Function::New(env, GetForegroundInfo));
+  exports.Set("getLeagueClientWindow", Napi::Function::New(env, GetLeagueClientWindow));
   return exports;
 }
 

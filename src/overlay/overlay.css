@@ -1,0 +1,345 @@
+html, body, #overlay-root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.ov-body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  user-select: none;
+}
+
+.ov-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ov-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  color: #e8eef5;
+}
+
+.ov-team {
+  position: absolute;
+  left: 256px;
+  top: 120px;
+  width: 164px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ov-enemies {
+  left: 1186px;
+  top: 120px;
+  width: 246px;
+}
+
+.ov-card {
+  box-sizing: border-box;
+  height: 93px;
+  border-radius: 5px;
+  border: 1px solid rgba(198, 168, 84, 0.42);
+  background: linear-gradient(155deg, rgba(9, 18, 27, 0.92), rgba(6, 12, 19, 0.88));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  padding: 3px 6px;
+  overflow: hidden;
+  animation: ov-in 160ms ease-out both;
+  pointer-events: none;
+}
+
+.ov-team .ov-card:nth-child(2) { animation-delay: 20ms; }
+.ov-team .ov-card:nth-child(3) { animation-delay: 40ms; }
+.ov-team .ov-card:nth-child(4) { animation-delay: 60ms; }
+.ov-team .ov-card:nth-child(5) { animation-delay: 80ms; }
+
+@keyframes ov-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ov-mate.is-self {
+  border-color: rgba(79, 227, 193, 0.55);
+}
+
+.ov-card-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ov-card-head b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #f2e9d8;
+}
+
+.ov-card-head em {
+  font-style: normal;
+  font-size: 9px;
+  color: #06241f;
+  background: #4fe3c1;
+  border-radius: 3px;
+  padding: 0 3px;
+  line-height: 13px;
+}
+
+.ov-champ-img {
+  border-radius: 3px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border: 1px solid rgba(198, 168, 84, 0.5);
+}
+
+.ov-champ-fallback {
+  display: inline-block;
+  border-radius: 3px;
+  background: rgba(198, 168, 84, 0.2);
+  flex: 0 0 auto;
+}
+
+.ov-wr {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-wr.up { color: #4fe3c1; }
+.ov-wr.down { color: #ff7b72; }
+
+.ov-line {
+  font-size: 10px;
+  line-height: 12px;
+  color: #c3d0dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-scope { color: #8fa1b3; }
+
+.ov-pos { color: #e6c567; }
+
+.ov-champ { color: #d9e2ec; }
+
+.ov-build { margin-top: 1px; }
+
+.ov-build-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  line-height: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-build-text .ad { color: #ff9c6e; }
+.ov-build-text .ap { color: #7fb7ff; }
+.ov-build-text .tank { color: #73d9a8; }
+
+.ov-build-bar {
+  display: flex;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ov-build-bar .ad { background: #ff8a5b; }
+.ov-build-bar .ap { background: #5aa2f5; }
+.ov-build-bar .tank { background: #4bbf8d; }
+
+.ov-common {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  height: 14px;
+}
+
+.ov-common-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ov-common-item em {
+  font-style: normal;
+  font-size: 9px;
+  color: #9fb0c2;
+  line-height: 12px;
+}
+
+.ov-loading {
+  font-size: 10px;
+  line-height: 30px;
+  color: #8799ab;
+}
+
+.ov-side {
+  position: absolute;
+  left: 256px;
+  top: 92px;
+  width: 164px;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #dbe8f5;
+  background: rgba(7, 15, 23, 0.86);
+  border: 1px solid rgba(120, 170, 220, 0.4);
+  white-space: nowrap;
+}
+
+.ov-side i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5aa2f5;
+  box-shadow: 0 0 6px rgba(90, 162, 245, 0.8);
+}
+
+.ov-side.is-red {
+  border-color: rgba(230, 120, 110, 0.45);
+}
+
+.ov-side.is-red i {
+  background: #ff6b5e;
+  box-shadow: 0 0 6px rgba(255, 107, 94, 0.8);
+}
+
+/* Enemy cards */
+.ov-enemy.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  border-color: rgba(120, 140, 160, 0.28);
+  background: rgba(8, 14, 22, 0.55);
+}
+
+.ov-enemy-empty {
+  font-size: 11px;
+  color: #778a9d;
+}
+
+.ov-enemy .ov-card-head {
+  height: 20px;
+}
+
+.ov-tier {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  padding: 0 4px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.ov-tier.is-t1 { background: rgba(79, 227, 193, 0.18); color: #55e6c3; border: 1px solid rgba(79, 227, 193, 0.5); }
+.ov-tier.is-t2 { background: rgba(90, 162, 245, 0.16); color: #7fb7ff; border: 1px solid rgba(90, 162, 245, 0.45); }
+.ov-tier.is-t3 { background: rgba(230, 197, 103, 0.16); color: #e6c567; border: 1px solid rgba(230, 197, 103, 0.45); }
+.ov-tier.is-t4 { background: rgba(255, 156, 110, 0.16); color: #ffab7e; border: 1px solid rgba(255, 156, 110, 0.45); }
+.ov-tier.is-t5 { background: rgba(255, 107, 94, 0.16); color: #ff8478; border: 1px solid rgba(255, 107, 94, 0.45); }
+
+.ov-role-tags {
+  font-size: 9px;
+  color: #9fb2c4;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-counters { color: #f0d9a6; }
+
+.ov-muted { color: #8799ab; }
+
+.ov-assigned { color: #7fd4ff; }
+
+.ov-enemy-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  height: 20px;
+}
+
+.ov-enemy-meta {
+  flex: 1;
+  min-width: 0;
+  font-size: 9px;
+  color: #9fb0c2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-send-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  flex: 0 0 auto;
+  height: 19px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(198, 168, 84, 0.7);
+  background: linear-gradient(180deg, rgba(52, 42, 18, 0.96), rgba(30, 24, 10, 0.96));
+  color: #f0dca6;
+  font-size: 10px;
+  font-family: inherit;
+  line-height: 17px;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.ov-send-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(84, 64, 20, 0.98), rgba(48, 37, 12, 0.98));
+  border-color: #e6c567;
+}
+
+.ov-send-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ov-send-btn:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.ov-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 54px;
+  transform: translateX(-50%);
+  max-width: 720px;
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: #e9f2fa;
+  background: rgba(7, 15, 23, 0.94);
+  border: 1px solid rgba(198, 168, 84, 0.55);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -34,6 +34,9 @@ let claimService = null
 let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
+let inGameService = null
+let inGameOverlay = null
+let voiceHotkey = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
@@ -179,13 +182,47 @@ function registerIpc() {
   handle('settings:save', async (patch) => {
     const next = settingsStore.save(patch || {})
     broadcast('settings:changed', next)
+    try { voiceHotkey?.refresh() } catch { /* ignore */ }
+    try { voiceService?.refreshHotwords?.() } catch { /* ignore */ }
     return next
   })
-  chatService = createElectronChatService({ userDataDir: app.getPath('userData'), nativeInputService })
+  chatService = createElectronChatService({
+    userDataDir: app.getPath('userData'),
+    nativeInputService,
+    getSettings: () => settingsStore.get(),
+  })
+  const { createChampSelectOverlay } = require('./champ-select-overlay')
+  const { createInGameService } = require('./in-game-service')
+  inGameOverlay = createChampSelectOverlay({ devUrl: DEV_URL })
+  inGameService = createInGameService({
+    dataDir: path.join(app.getPath('userData'), 'data'),
+    settingsStore,
+    broadcast,
+    chatService,
+    overlay: inGameOverlay,
+    getLeagueClientWindow: () => {
+      try { return require('../core/vendor/akari/akari-input-win64.node').getLeagueClientWindow() } catch { return null }
+    },
+  })
+  handle('ingame:getState', async () => inGameService.getState())
+  handle('ingame:suggest', async (championId) => inGameService.sendSuggestion(championId))
+  handle('ingame:overlay:setInteractive', async (flag) => {
+    inGameOverlay.setInteractive(!!flag)
+    return true
+  })
+  const { createVoiceHotkey } = require('./voice-hotkey')
   voiceService = createVoiceService({
-    userDataDir: app.getPath('userData'), chatService,
-
+    userDataDir: app.getPath('userData'),
+    dataDir: path.join(app.getPath('userData'), 'data'),
+    chatService,
+    getSettings: () => settingsStore.get(),
     modelDir: path.join(app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath(), 'resources', 'models', 'asr-zh'),
+  })
+  voiceHotkey = createVoiceHotkey({
+    nativeInputService,
+    getSettings: () => settingsStore.get(),
+    onPtt: (action, vk) => broadcast('voice:ptt', { action, vk }),
+    log: (message) => console.error('[voice-hotkey]', message),
   })
   registerChatIpc(handle, { presets: chatService.presets, service: chatService })
   registerVoiceIpc(handle, voiceService)
@@ -214,6 +251,10 @@ function registerIpc() {
   registerClaimIpc(handle, claimService)
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
+    try {
+      if (status && status.state === 'ready') voiceHotkey?.start()
+      else if (status && (status.state === 'idle' || status.state === 'error')) voiceHotkey?.stop()
+    } catch { /* ignore */ }
   })
 
   handle('app:info', async () => ({
@@ -611,6 +652,7 @@ if (!gotSingleInstanceLock) {
 
     registerIpc()
     createWindow()
+    inGameService?.start()
     startLiveBridge()
     claimService?.scheduleStartupAutoRun()
     scheduleTestAutoExit(process.argv, () => app.quit())
@@ -622,6 +664,12 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
+  try { voiceHotkey?.stop() } catch { /* ignore */ }
+  voiceHotkey = null
+  try { inGameService?.stop() } catch { /* ignore */ }
+  try { inGameOverlay?.destroy() } catch { /* ignore */ }
+  inGameService = null
+  inGameOverlay = null
   try { liveBridge?.stop() } catch { /* ignore */ }
   liveBridge = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return

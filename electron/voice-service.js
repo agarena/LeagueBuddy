@@ -6,6 +6,7 @@ const { modelStatus } = require('./voice-worker')
 const { SAMPLE_RATE, FRAME_SAMPLES } = require('./voice-protocol')
 const { createOnlineSession, validateOnlineConfig } = require('./voice-online')
 const { createVoiceSecrets } = require('./voice-secrets')
+const { normalizeVoiceSettings, writeHotwordsFile, loadBlocklist, processTranscript, appendRecord, readRecords, updateLastRecord } = require('../core/chat/voice-settings')
 
 const DEFAULT_CONFIG = Object.freeze({
   silenceMs: 800,
@@ -59,6 +60,14 @@ function createVoiceService(options = {}) {
   const onlineSessionFactory = options.createOnlineSession || createOnlineSession
   const secrets = options.secrets || createVoiceSecrets()
   const chatService = options.chatService || null
+  const getSettings = typeof options.getSettings === 'function' ? options.getSettings : () => (options.settings || {})
+  const dataDir = options.dataDir || null
+  const recordsFile = dataDir ? path.join(dataDir, 'voice-records.jsonl') : null
+  const hotwordsOutFile = dataDir ? path.join(dataDir, 'voice-hotwords-active.txt') : null
+  const builtinHotwordsFile = options.builtinHotwordsFile || path.join(__dirname, '..', 'data', 'voice-hotwords.txt')
+  const blocklistFile = options.blocklistFile || path.join(__dirname, '..', 'data', 'voice-blocklist.csv')
+  let hotwordsFile = null
+  let sessionRecorded = false
   let config = { ...DEFAULT_CONFIG, online: { ...DEFAULT_CONFIG.online }, secrets: {} }
   let worker = null
   let activeOnline = null
@@ -83,6 +92,46 @@ function createVoiceService(options = {}) {
   delete config.hotkey
   if (!['local', 'openai', 'deepseek', 'volcano', 'iflytek'].includes(config.provider)) config.provider = 'local'
 
+  function voiceSettings() {
+    return normalizeVoiceSettings((getSettings() || {}).voiceInput)
+  }
+  function prepareHotwords() {
+    if (!hotwordsOutFile) return null
+    const settings = voiceSettings()
+    try {
+      const result = writeHotwordsFile({
+        builtinFile: builtinHotwordsFile,
+        customText: settings.hotwords,
+        tokensFile: path.join(modelDir, 'tokens.txt'),
+        outFile: hotwordsOutFile,
+      })
+      hotwordsFile = result.file
+    } catch {
+      hotwordsFile = null
+    }
+    return hotwordsFile
+  }
+  function finalizeTranscript(raw) {
+    const settings = voiceSettings()
+    let blocklist = []
+    if (settings.processEnabled && settings.filter) {
+      blocklist = loadBlocklist(blocklistFile)
+    }
+    const result = processTranscript(raw, { settings, blocklist })
+    if (recordsFile && !sessionRecorded && settings.processEnabled) {
+      sessionRecorded = true
+      try {
+        appendRecord(recordsFile, {
+          raw: String(raw == null ? '' : raw).trim(),
+          text: result.text,
+          filtered: result.filtered,
+          provider: config.provider,
+          sent: false,
+        }, settings)
+      } catch { /* 记录失败不影响识别 */ }
+    }
+    return result.text
+  }
   function notify() {
     emit({ ...getStatus(), transcript, error, config: sanitizeConfig(config) })
   }
@@ -103,7 +152,10 @@ function createVoiceService(options = {}) {
   }
   function onWorkerMessage(data, spawned) {
     if (data?.type === 'booted') {
-      if (worker === spawned) worker.postMessage({ type: 'init', modelDir, sessionId })
+      if (worker === spawned) {
+        const prepared = prepareHotwords()
+        worker.postMessage({ type: 'init', modelDir, sessionId, hotwordsFile: prepared || undefined })
+      }
       return
     }
     if (data?.sessionId !== sessionId) return
@@ -119,6 +171,7 @@ function createVoiceService(options = {}) {
         stopping = null
         notify()
       } else if (state === 'finalizing') {
+        if (transcript) transcript = finalizeTranscript(transcript)
         state = transcript ? 'ready' : 'idle'
         notify()
       }
@@ -231,6 +284,8 @@ function createVoiceService(options = {}) {
       state = 'recording'
       transcript = ''
       error = ''
+      sessionRecorded = false
+      prepareHotwords()
       notify()
       return getStatus()
     },
@@ -248,7 +303,7 @@ function createVoiceService(options = {}) {
       if (activeOnline) {
         try {
           const result = await activeOnline.finalize()
-          transcript = cleanTranscript(result.text)
+          transcript = finalizeTranscript(cleanTranscript(result.text))
           state = transcript ? 'ready' : 'idle'
           error = ''
         } catch (e) {
@@ -306,9 +361,11 @@ function createVoiceService(options = {}) {
         const result = await chatService.sendLines([cleaned])
         if (!result?.ok) {
           const message = result?.error || '发送失败，请检查输入闸门与游戏状态'
+          if (recordsFile) { try { updateLastRecord(recordsFile, { sent: false, error: message }) } catch { /* ignore */ } }
           state = 'error'; error = message; notify()
           return { ok: false, error: message }
         }
+        if (recordsFile) { try { updateLastRecord(recordsFile, { sent: true }) } catch { /* ignore */ } }
         transcript = ''
         state = 'ready'
         error = ''
@@ -318,6 +375,13 @@ function createVoiceService(options = {}) {
         state = 'error'; error = e.message || String(e); notify()
         return { ok: false, error }
       }
+    },
+    getRecords() {
+      if (!recordsFile) return []
+      return readRecords(recordsFile, voiceSettings())
+    },
+    refreshHotwords() {
+      return prepareHotwords()
     },
     async setConfig(next) {
       const updated = { ...config, ...(next || {}), online: { ...(config.online || {}), ...((next && next.online) || {}) }, secrets: { ...(config.secrets || {}) } }
@@ -355,6 +419,7 @@ function registerVoiceIpc(handle, service) {
   handle('voice:audio', (frame) => service.acceptAudio(Buffer.isBuffer(frame) ? frame : Buffer.from(frame)))
   handle('voice:recording:start', () => service.startRecording())
   handle('voice:recording:end', () => service.endRecording())
+  handle('voice:records', () => (typeof service.getRecords === 'function' ? service.getRecords() : []))
 }
 
 module.exports = { createVoiceService, registerVoiceIpc, resolveVoiceModelDir, resolveVoiceWorkerPath }

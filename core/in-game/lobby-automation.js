@@ -1,0 +1,63 @@
+'use strict'
+
+const PLAY_AGAIN_DELAYS = Object.freeze({
+  WaitingForStats: 10000,
+  PreEndOfGame: 3250,
+  EndOfGame: 1575,
+})
+
+function playAgainDelayFor(phase) {
+  return Number.isFinite(PLAY_AGAIN_DELAYS[phase]) ? PLAY_AGAIN_DELAYS[phase] : 0
+}
+
+function readyCheckDecision({ readyCheck, settings, acceptedKey = null } = {}) {
+  if (!settings || !settings.automation || !settings.automation.autoAccept) return null
+  if (!readyCheck || typeof readyCheck !== 'object') return null
+  const state = String(readyCheck.state || '')
+  if (state !== 'InProgress') return null
+  const response = readyCheck.playerResponse
+  if (response && response !== 'None' && response !== 'Pending') return null
+  const key = String(readyCheck.id || readyCheck.declinerId || readyCheck.startedAt || `${state}:${response || ''}`)
+  if (acceptedKey === key) return null
+  return { action: 'accept', key }
+}
+
+function isLobbyLeader(lobby) {
+  if (!lobby || typeof lobby !== 'object') return false
+  if (typeof lobby.isLeader === 'boolean') return lobby.isLeader
+  if (lobby.gameConfig && typeof lobby.gameConfig.isLeader === 'boolean') return lobby.gameConfig.isLeader
+  const localMember = Array.isArray(lobby.members)
+    ? lobby.members.find((member) => member && (member.isLeader || member.isLocalPlayer))
+    : null
+  if (localMember && typeof localMember.isLeader === 'boolean') return localMember.isLeader
+  return false
+}
+
+function autoStartDecision({ phase, lobby, settings, searching = false, startedLobbyKey = null } = {}) {
+  if (!settings || !settings.automation || !settings.automation.autoStartMatchmaking) return null
+  if (phase !== 'Lobby') return null
+  if (searching) return null
+  if (!lobby || typeof lobby !== 'object') return null
+  if (!isLobbyLeader(lobby)) return null
+  if (lobby.canStartActivity !== true) return null
+  const key = String(lobby.partyId || lobby.lobbyId || lobby.id || 'lobby')
+  if (startedLobbyKey === key) return null
+  return { action: 'search', key }
+}
+
+function playAgainDecision({ phase, settings, gameKey, handledGameKey = null } = {}) {
+  if (!settings || !settings.automation || !settings.automation.autoReturnToLobby) return null
+  const delayMs = playAgainDelayFor(phase)
+  if (!delayMs) return null
+  if (!gameKey || handledGameKey === gameKey) return null
+  return { action: 'play-again', delayMs, key: gameKey }
+}
+
+module.exports = {
+  PLAY_AGAIN_DELAYS,
+  playAgainDelayFor,
+  readyCheckDecision,
+  isLobbyLeader,
+  autoStartDecision,
+  playAgainDecision,
+}

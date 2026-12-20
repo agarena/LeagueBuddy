@@ -48,7 +48,8 @@ class EnergyVad {
   }
 }
 
-function createVoiceEngine(modelDir, sherpa = require('sherpa-onnx-node')) {  const recognizer = new sherpa.OnlineRecognizer({
+function createVoiceEngine(modelDir, sherpa = require('sherpa-onnx-node'), options = {}) {
+  const baseConfig = {
     featConfig: { sampleRate: SAMPLE_RATE, featureDim: 80 },
     modelConfig: {
       transducer: {
@@ -66,7 +67,18 @@ function createVoiceEngine(modelDir, sherpa = require('sherpa-onnx-node')) {  co
     rule1MinTrailingSilence: 0.8,
     rule2MinTrailingSilence: 0.8,
     rule3MinUtteranceLength: 20,
-  })
+  }
+  const hotwordsFile = options && options.hotwordsFile && fs.existsSync(options.hotwordsFile) ? options.hotwordsFile : ''
+  let recognizer
+  if (hotwordsFile) {
+    try {
+      recognizer = new sherpa.OnlineRecognizer({ ...baseConfig, hotwordsFile, hotwordsScore: 1.5 })
+    } catch {
+      recognizer = new sherpa.OnlineRecognizer(baseConfig)
+    }
+  } else {
+    recognizer = new sherpa.OnlineRecognizer(baseConfig)
+  }
   const vad = new EnergyVad()
   let stream
   let sessionId = null
@@ -115,7 +127,7 @@ if (require.main === module) {
       if (data.type !== 'init' && data.sessionId !== sessionId) return
       if (data.type === 'init') {
         sessionId = data.sessionId
-        engine = createVoiceEngine(data.modelDir)
+        engine = createVoiceEngine(data.modelDir, undefined, { hotwordsFile: data.hotwordsFile })
         engine.setSessionId(sessionId)
         process.parentPort.postMessage({ type: 'ready', sessionId })
       } else if (data.type === 'audio' && engine) {
