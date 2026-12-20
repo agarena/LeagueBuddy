@@ -130,6 +130,52 @@ function parseUxCommandLine(line) {
   }
 }
 
+function fromClientLogs() {
+  const dirs = [...new Set(lockfileCandidates().map((file) => path.dirname(file)))]
+  for (const dir of dirs) {
+    let files = []
+    try {
+      files = fs.readdirSync(dir)
+        .filter((name) => /LeagueClientUx\.log$/i.test(name))
+        .map((name) => {
+          try {
+            return { file: path.join(dir, name), mtime: fs.statSync(path.join(dir, name)).mtimeMs }
+          } catch {
+            return null
+          }
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.mtime - a.mtime)
+    } catch {
+      continue
+    }
+    for (const entry of files.slice(0, 3)) {
+      let raw = ''
+      try {
+        if (fs.statSync(entry.file).size > 30 * 1024 * 1024) continue
+        raw = fs.readFileSync(entry.file, 'utf8')
+      } catch {
+        continue
+      }
+      const ports = [...raw.matchAll(/--app-port=(\d+)/g)]
+      const tokens = [...raw.matchAll(/--remoting-auth-token=([^\s"&]+)/g)]
+      const port = Number(ports.length ? ports[ports.length - 1][1] : 0)
+      const token = tokens.length ? tokens[tokens.length - 1][1] : ''
+      if (port && token) {
+        return {
+          port,
+          token,
+          protocol: 'https',
+          source: 'client-log',
+          region: (raw.match(/--region=([A-Za-z0-9_]+)/) || [])[1] || null,
+          rsoPlatformId: (raw.match(/--rso_platform_id=([A-Za-z0-9_]+)/) || [])[1] || null,
+        }
+      }
+    }
+  }
+  return null
+}
+
 function fromProcess() {
   return new Promise((resolve) => {
     const ps =
@@ -188,6 +234,7 @@ async function doDiscover({ force = false } = {}) {
 
   let conn = fromLockfiles()
   if (!conn) conn = await fromProcess()
+  if (!conn && process.env.LEAGUEBUDDY_LOG_FALLBACK === '1') conn = fromClientLogs()
   if (!conn) {
     cache = { at: Date.now(), conn: null }
     return null

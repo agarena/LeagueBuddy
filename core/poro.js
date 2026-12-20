@@ -249,13 +249,20 @@ async function daojuGet(cred, parts, { referer = REF_SHOP } = {}) {
 }
 
 async function amsDesc(actId) {
-
   const idStr = String(actId)
-  const url = `https://lol.qq.com/comm-htdocs/js/ams/actDesc/${idStr.slice(-3)}/${idStr}/act.desc.js`
-  const r = await req(url)
-  const desc = evalLiteral(r.text, `ams_actdesc_${idStr}`) || evalLiteral(r.text, 'ams_actdesc')
-  if (!desc || !desc.sAmePcUrl) throw err('AMS_DESC', '活动配置获取失败（act.desc）')
-  return desc
+  const num = Number(idStr)
+  const modern = `https://lol.qq.com/comm-htdocs/js/ams/actDesc/${idStr.slice(-3)}/${idStr}/act.desc.js`
+  const legacy = `https://lol.qq.com/comm-htdocs/js/ams/v0.2R02/act/${idStr}/act.desc.js`
+  const urls = num < 125300 ? [legacy, modern] : [modern, legacy]
+  let lastStatus = 0
+  for (const url of urls) {
+    const r = await req(url)
+    lastStatus = r.status
+    if (r.status !== 200) continue
+    const desc = evalLiteral(r.text, `ams_actdesc_${idStr}`) || evalLiteral(r.text, 'ams_actdesc')
+    if (desc && desc.sAmePcUrl) return desc
+  }
+  throw err('AMS_DESC', `活动配置获取失败（act.desc，HTTP ${lastStatus}）`)
 }
 
 async function amsPost(desc, cred, { actId, flowId, action, extra = {}, referer = REF_SIGN }) {
@@ -775,8 +782,8 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
         stage: t.stage,
         ok: true,
         confirmed: true,
-        summary: `第 ${t.stage} 天档已领取并核对`,
-        reward: giftRet.sMsg || '',
+        summary: `第 ${t.stage} 天档已领取并核对${t.rewards ? `（${t.rewards}）` : ''}`,
+        reward: giftRet.sMsg || t.rewards || '',
       })
       state = after
     } catch (e) {

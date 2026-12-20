@@ -494,7 +494,7 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
             <div className="cd-eyebrow"><i className="cd-eyebrow-tick" aria-hidden="true" /> RESULT SET <em>//</em> SKIN ARMORY</div>
             <h2>
               {(VIEWS.find((v) => v.key === view) || {}).label || '全部皮肤'}
-              <b>{loading ? '…' : list.length}</b>
+              <b>{loading ? '…' : view === 'mythic' && mythic ? mythic.mythic.total : list.length}</b>
               <small>款{onlyUnowned ? ' · 仅未拥有' : ''}{planFilter ? ' · 方案筛选' : ''}</small>
             </h2>
           </div>

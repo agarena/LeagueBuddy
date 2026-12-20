@@ -1072,7 +1072,10 @@
 .claim-queue-pill span { color: var(--cd-muted); }
 .claim-queue-pill:hover { border-color: var(--cd-teal); }
 
-@media (max-width: 820px) {
+@media (min-width: 1001px) {
+  .claim-page.has-queue { padding-left: 336px; }
+}
+@media (max-width: 1000px) {
   .claim-queue-dock,
   .claim-queue-pill {
     left: 10px;

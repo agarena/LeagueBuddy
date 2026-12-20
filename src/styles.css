@@ -3668,3 +3668,8 @@ body {
 .mythic-loading b { font-size: 14px; color: var(--text-1, #e6f1f5); letter-spacing: 0.02em; }
 .mythic-loading p { max-width: 520px; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-3, #8ea3b2); }
 .mythic-error { padding: 28px 18px; border: 1px dashed var(--line-2); border-radius: 6px; }
+
+/* 神话商店卡片：标签不挤压竖排 */
+.plan-champ { flex-wrap: wrap; align-items: center; row-gap: 3px; }
+.plan-champ > span { white-space: nowrap; }
+.plan-champ .owned-mark { margin-left: 0; }

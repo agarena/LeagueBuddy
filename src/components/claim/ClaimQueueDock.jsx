@@ -47,7 +47,7 @@ function TaskMark({ status }) {
   return <span className="cq-mark is-queued" aria-hidden="true" />
 }
 
-export default function ClaimQueueDock({ queue, collapsed, onToggle, onOpenJob }) {
+export default function ClaimQueueDock({ queue, collapsed, refreshing = false, onToggle, onOpenJob }) {
   const jobs = (queue && queue.jobs) || []
   if (!jobs.length) return null
   const activeJob = jobs.find((job) => job.status === 'running' || job.status === 'queued')
@@ -71,7 +71,7 @@ export default function ClaimQueueDock({ queue, collapsed, onToggle, onOpenJob }
           <span className={`cq-dot${activeJob ? ' is-active' : ''}`} aria-hidden="true" />
           <div>
             <b>领取队列</b>
-            <small>{activeJob ? `${runningCount} 个任务在后台执行` : '后台没有正在执行的任务'}</small>
+            <small>{refreshing ? '队列已完成，正在刷新页面状态…' : activeJob ? `${runningCount} 个任务在后台执行` : '后台没有正在执行的任务'}</small>
           </div>
         </div>
         <button type="button" className="cq-collapse" onClick={onToggle} aria-label="收起领取队列">收起</button>

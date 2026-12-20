@@ -23,6 +23,8 @@ test('mythic shop fetches fresh data in parallel with gzip and local champion na
   assert.match(source, /gunzipSync/)
   assert.match(source, /Promise\.all\(\[shopPromise, catPromise, ownedPromise\]\)/)
   assert.match(source, /championLabel:/)
+  assert.match(source, /aliasMapOf/)
+  assert.match(source, /catalog\.load\(conn, \{ force: true \}\)/)
   assert.equal(source.includes('lol-mythic-shop.json'), false, '不再读取本地旧缓存')
   assert.equal(source.includes('readCache'), false)
 

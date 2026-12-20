@@ -98,12 +98,28 @@ function championNameOf(cat, meta) {
   return (champ && champ.name) || meta.championName || ''
 }
 
+function normalizeAlias(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+function aliasMapOf(cat) {
+  const map = new Map()
+  if (!cat || !cat.champions) return map
+  for (const champ of Object.values(cat.champions)) {
+    const key = normalizeAlias(champ.alias)
+    if (key && !map.has(key)) map.set(key, champ.name)
+    const nameKey = normalizeAlias(champ.name)
+    if (nameKey && !map.has(nameKey)) map.set(nameKey, champ.name)
+  }
+  return map
+}
+
 async function getMythicShop(conn, { force = false } = {}) {
   const startedAt = Date.now()
   const shopPromise = fetchJson(API_URL)
   const catPromise = conn ? catalog.load(conn).catch(() => catalog.getCached()) : Promise.resolve(catalog.getCached())
   const ownedPromise = loadOwned(conn)
-  const [r, cat, ownedSet] = await Promise.all([shopPromise, catPromise, ownedPromise])
+  const [r, initialCat, ownedSet] = await Promise.all([shopPromise, catPromise, ownedPromise])
 
   if (r.status !== 200 || !r.json || !r.json.data) {
     return {
@@ -116,6 +132,22 @@ async function getMythicShop(conn, { force = false } = {}) {
   }
   const shop = r.json.data
 
+  let cat = initialCat
+  const hasUnmatched = (candidate) => {
+    for (const sec of shop.sections || []) {
+      for (const it of sec.items || []) {
+        const skinId = skinIdOf(it)
+        if (skinId && !(candidate && candidate.skins && candidate.skins[skinId])) return true
+      }
+    }
+    return false
+  }
+  if (conn && hasUnmatched(cat)) {
+    const fresh = await catalog.load(conn, { force: true }).catch(() => null)
+    if (fresh && Object.keys(fresh.skins || {}).length) cat = fresh
+  }
+  const aliasMap = aliasMapOf(cat)
+
   const sections = []
   for (const sec of shop.sections || []) {
     const items = []
@@ -123,7 +155,7 @@ async function getMythicShop(conn, { force = false } = {}) {
       const skinId = skinIdOf(it)
       const meta = skinId && cat && cat.skins ? cat.skins[skinId] : null
       const price = it.price || {}
-      const championName = championNameOf(cat, meta)
+      const championName = championNameOf(cat, meta) || aliasMap.get(normalizeAlias(it.type)) || ''
       items.push({
         skinId,
         name: (meta && meta.name) || it.name,

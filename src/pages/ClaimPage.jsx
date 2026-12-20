@@ -312,6 +312,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const [result, setResult] = useState(null)
   const [queue, setQueue] = useState({ active: false, activeJobId: null, jobs: [] })
   const [queueCollapsed, setQueueCollapsed] = useState(false)
+  const [queueRefreshing, setQueueRefreshing] = useState(false)
   const [confirmShop, setConfirmShop] = useState(null)
   const [selectedGoods, setSelectedGoods] = useState(() => new Map())
   const [gameSelected, setGameSelected] = useState(emptyGameSelection)
@@ -402,7 +403,12 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
           if (!initial) finished = true
         }
       }
-      if (finished) load(true)
+      if (finished) {
+        setQueueRefreshing(true)
+        Promise.resolve(load(true)).finally(() => {
+          if (alive) setQueueRefreshing(false)
+        })
+      }
     }
     if (client.claimQueueGet) {
       client.claimQueueGet().then((response) => {
@@ -503,6 +509,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const freePending = FREE_ACTIONS.some((action) => actionPending(action))
   const giftPending = actionPending('signin') || actionPending('tiers')
   const chestPending = actionPending('chest')
+  const queueOpen = (queue.jobs || []).length > 0 && !queueCollapsed
   const openQueueJob = useCallback((job) => {
     if (!job) return
     setResult({ ...job, tasks: (job.tasks || []).map((task) => ({ ...task, ok: task.ok !== false })) })
@@ -642,9 +649,9 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
 
   if (!connected && !data) {
     return (
-      <div className="claim-page">
+      <div className={`claim-page${queueOpen ? ' has-queue' : ''}`}>
         {pageHead}
-        <ClaimQueueDock queue={queue} collapsed={queueCollapsed} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
+        <ClaimQueueDock queue={queue} collapsed={queueCollapsed} refreshing={queueRefreshing} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
         <div className="claim-offline">
           <NotConnected status={status} onRefresh={refresh} onElevate={onElevate} busy={loading} hint="启动客户端并登录后，这里会显示今天可以领取的内容。" />
         </div>
@@ -653,9 +660,9 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   }
 
   return (
-    <div className="claim-page">
+    <div className={`claim-page${queueOpen ? ' has-queue' : ''}`}>
       {pageHead}
-      <ClaimQueueDock queue={queue} collapsed={queueCollapsed} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
+      <ClaimQueueDock queue={queue} collapsed={queueCollapsed} refreshing={queueRefreshing} onToggle={() => setQueueCollapsed((value) => !value)} onOpenJob={openQueueJob} />
 
       {error ? (
         <div className="claim-bar is-error" role="alert">

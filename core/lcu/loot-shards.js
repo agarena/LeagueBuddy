@@ -19,6 +19,11 @@ const CURRENCY_NAMES = {
   CURRENCY_mythic: '神话精萃',
   CURRENCY_event: '事件代币',
 }
+const LOOT_NAMES = {
+  MATERIAL_key_fragment: '钥匙碎片',
+  MATERIAL_clashtickets: '冠军杯门票',
+  CHEST_champion_mastery: '英雄成就宝箱',
+}
 
 const CATEGORY_DEFS = [
   { key: 'championShard', label: '英雄碎片', types: ['CHAMPION_RENTAL'] },
@@ -31,6 +36,7 @@ const CATEGORY_DEFS = [
   { key: 'eternal', label: '永恒星碑', types: ['STATSTONE', 'STATSTONE_SHARD'] },
   { key: 'chest', label: '宝箱', types: ['CHEST'] },
   { key: 'key', label: '钥匙', types: ['KEY', 'KEY_FRAGMENT'] },
+  { key: 'material', label: '材料', types: ['MATERIAL'] },
   { key: 'currency', label: '货币与材料', types: ['CURRENCY'] },
 ]
 const CATEGORY_BY_TYPE = new Map()
@@ -49,7 +55,6 @@ function disenchantCurrencyOf(type) {
   if (type.startsWith('SKIN') || ['WARDSKIN_RENTAL', 'WARDSKIN', 'EMOTE', 'SUMMONERICON', 'STATSTONE', 'STATSTONE_SHARD'].includes(type)) return 'orange'
   return ''
 }
-
 function positiveInt(value) {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
@@ -87,7 +92,7 @@ function normalizeShard(loot) {
   const upgradeRecipeName = text(loot.upgradeRecipeName).trim()
   const status = text(loot.redeemableStatus).trim().toUpperCase()
   const rawName = text(loot.localizedName || loot.itemDesc || loot.lootName)
-  const name = CURRENCY_NAMES[lootId] || rawName || (championId ? `英雄 ${championId}` : lootId)
+  const name = CURRENCY_NAMES[lootId] || LOOT_NAMES[lootId] || rawName || (championId ? `英雄 ${championId}` : lootId)
   const primaryIcon = championIconPath(championId)
   const tileImage = text(loot.tilePath) || text(loot.splashPath)
   const currency = disenchantCurrencyOf(type)
@@ -105,7 +110,7 @@ function normalizeShard(loot) {
     owned: status ? status === OWNED_STATUS : null,
     canDisenchant: !!(disenchantValue && disenchantRecipeName),
     canReroll: type === CHAMPION_SHARD_TYPE,
-    canUpgrade: !!upgradeRecipeName,
+    canUpgrade: !!upgradeRecipeName || upgradeEssenceValue > 0,
     category: category.key,
     categoryLabel: category.label,
     categoryOrder: category.order,

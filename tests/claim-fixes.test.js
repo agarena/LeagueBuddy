@@ -121,4 +121,6 @@ test('accepted free chest request is reported as success even when mall count la
   assert.match(source, /let confirmed = after\.userLeft < before\.userLeft/)
   assert.match(source, /for \(let attempt = 0; !confirmed && attempt < 2; attempt \+= 1\)/)
   assert.match(source, /ok: true,\s*confirmed: false,\s*pending: true,\s*summary: '免费宝箱领取成功/)
+  assert.match(source, /v0\.2R02\/act\/\$\{idStr\}\/act\.desc\.js/)
+  assert.match(source, /num < 125300 \? \[legacy, modern\] : \[modern, legacy\]/)
 })

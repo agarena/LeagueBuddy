@@ -147,6 +147,10 @@ test('claim page renders the reward center shell and uses real fragment images',
   assert.match(source, /key: 'grants', label: '奖励'/)
   assert.match(source, /key: 'missions', label: '任务'/)
   assert.match(source, /key: 'events', label: '事件中心'/)
+  assert.match(source, /ClaimQueueDock/)
+  assert.match(source, /client\.claimQueueGet/)
+  assert.match(source, /onClaimQueueUpdate/)
+  assert.match(source, /has-queue/)
   assert.equal(source.includes('已过期'), false)
   assert.equal(source.includes('全部领取'), false)
 
