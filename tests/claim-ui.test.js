@@ -110,6 +110,7 @@ test('claim page renders the reward center shell and uses real fragment images',
     if (request === '../components/deck/Overlay.jsx') return { __esModule: true, default: ({ children }) => React.createElement('div', null, children) }
     if (request === '../components/claim/ClaimQueueDock.jsx') return { __esModule: true, default: () => null }
     if (request === '../components/Icon.jsx') return { IconCheck: () => null, IconRefresh: () => null }
+    if (request === './ActivityPage.jsx') return { __esModule: true, default: () => null }
     return originalLoad.call(this, request, parent, isMain)
   }
   let ClaimPage

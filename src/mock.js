@@ -814,7 +814,12 @@ export const mockApi = {
     return { ok: true, data: { ...mockAppSettings } }
   },
   onSettingsChanged: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.1', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  ingameGetState: async () => ({ ok: true, data: { active: false, myTeam: [], theirTeam: [], settings: { overlayEnabled: true } } }),
+  ingameSuggest: async () => ({ ok: false, error: 'mock 模式不发送' }),
+  onIngameState: () => () => {},
+  onIngameNotice: () => () => {},
+  onIngameSuggestResult: () => () => {},
+  info: async () => ({ ok: true, data: { version: '1.1.2', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
@@ -953,6 +958,8 @@ export const mockApi = {
   voiceAudio: async () => ({ ok: true, data: false }),
   voiceStartRecording: async () => ({ ok: true, data: false }),
   voiceEndRecording: async () => ({ ok: true, data: null }),
+  voiceRecords: async () => ({ ok: true, data: [] }),
+  onVoicePtt: () => () => {},
   onVoiceStatus: () => () => {},
   storeMythic: async () => ({
     ok: true,

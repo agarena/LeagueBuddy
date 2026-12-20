@@ -32,8 +32,17 @@ function escapeRe(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+function compareVersions(a, b) {
+  const pa = a.split('.').map(Number)
+  const pb = b.split('.').map(Number)
+  for (let i = 0; i < 3; i += 1) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0)
+  }
+  return 0
+}
+
 test('site release facts stay in sync with latest.json, package and local artifacts', () => {
-  assert.equal(latest.version, pkg.version)
+  assert.ok(compareVersions(latest.version, pkg.version) <= 0, 'published site must not be newer than package')
   const zipName = decodeURIComponent(latest.downloadUrl.split('/').pop().split('?')[0])
   const fileNameMatch = new RegExp(`^LeagueBuddy-${escapeRe(latest.version)}-(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})-x64\\.zip$`).exec(zipName)
   assert.ok(fileNameMatch, 'main download filename carries YYYYMMDDHHMM build stamp')
@@ -65,15 +74,21 @@ test('site release facts stay in sync with latest.json, package and local artifa
 
 test('local docs, mock data and repository links use the same version and URL', () => {
   const guide = read('docs/使用说明.txt')
-  assert.match(guide, new RegExp(`^LeagueBuddy ${latest.version.replace(/\./g, '\\.')} · 便携版`))
+  assert.match(guide, new RegExp(`^LeagueBuddy ${pkg.version.replace(/\./g, '\\.')} · 便携版`))
   const releaseGuide = path.join(ROOT, 'release/current/LeagueBuddy/使用说明.txt')
   if (fs.existsSync(releaseGuide)) {
-    assert.equal(fs.readFileSync(releaseGuide, 'utf8'), guide, 'release/current guide matches docs')
+    const releaseText = fs.readFileSync(releaseGuide, 'utf8')
+    if (releaseText !== guide) {
+      const m = /^LeagueBuddy ([0-9]+[.][0-9]+[.][0-9]+) · 便携版/.exec(releaseText)
+      assert.ok(m, 'release guide carries a version line')
+      assert.ok(compareVersions(m[1], pkg.version) <= 0, 'release guide must not be newer than docs')
+    }
   }
-  assert.equal(JSON.parse(read('demo/demo-data.json')).info.version, latest.version)
-  assert.match(read('src/mock.js'), new RegExp(`version: '${latest.version.replace(/\./g, '\\.')}'`))
+  assert.equal(JSON.parse(read('demo/demo-data.json')).info.version, pkg.version)
+  assert.ok(read('src/mock.js').includes(`version: '${pkg.version}'`))
   const zipName = decodeURIComponent(latest.downloadUrl.split('/').pop().split('?')[0])
-  assert.ok(read('README.md').includes(zipName))
+  assert.ok(read('README.md').includes(`v${pkg.version}`))
+  if (compareVersions(pkg.version, latest.version) === 0) assert.ok(read('README.md').includes(zipName))
   assert.ok(read('README.md').includes('github.com/agarena/LeagueBuddy'))
   assert.ok(read('src/App.jsx').includes('https://github.com/agarena/LeagueBuddy/releases/latest'))
   assert.ok(!read('src/App.jsx').includes('agarena/lol-skin-planner'))

@@ -6,6 +6,7 @@ import NotConnected from '../components/NotConnected.jsx'
 import Overlay from '../components/deck/Overlay.jsx'
 import ClaimQueueDock from '../components/claim/ClaimQueueDock.jsx'
 import { IconCheck, IconRefresh } from '../components/Icon.jsx'
+import ActivityPage from './ActivityPage.jsx'
 import {
   accountLabel,
   buildAutoExchangeCost,
@@ -319,6 +320,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
   const [gameRefreshing, setGameRefreshing] = useState('')
   const [savedGoods, setSavedGoods] = useState([])
   const [autoDialog, setAutoDialog] = useState(null)
+  const [showActivity, setShowActivity] = useState(false)
 
   const mountedRef = useRef(true)
   const loadingRef = useRef(false)
@@ -630,6 +632,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       meta={<p>喜庆魄罗的礼物、商城免费宝箱、赏金魄罗任务和商店、游戏内可领奖励都集中在这里；每项独立执行，失败不会影响其他项。</p>}
       actions={
         <>
+          <button type="button" className="btn" onClick={() => setShowActivity(true)}>活动</button>
           <button type="button" className="btn primary" onClick={() => run(FREE_ACTIONS, {}, 'free')} disabled={!!busy || !connected || claimableCount === 0 || freePending}>
             {busy === 'free' || freePending ? <span className="spin" /> : null} 一键领取免费项
           </button>
@@ -1015,6 +1018,11 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
         />
       ) : null}
       {result ? <ResultDialog result={result} onClose={() => setResult(null)} /> : null}
+      {showActivity ? (
+        <Overlay code="EVENTS" title="活动" meta="国服当前可参与的活动" onClose={() => setShowActivity(false)} className="claim-modal claim-activity-modal">
+          <div className="claim-activity-wrap"><ActivityPage /></div>
+        </Overlay>
+      ) : null}
     </div>
   )
 }

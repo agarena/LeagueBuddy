@@ -3,11 +3,9 @@ import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
-import ActivityPage from './pages/ActivityPage.jsx'
 import ClaimPage from './pages/ClaimPage.jsx'
-import ChatPage from './pages/ChatPage.jsx'
+import BattlePage from './pages/BattlePage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
-import EloLabPage from './pages/EloLabPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import LootPage from './pages/LootPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
@@ -48,13 +46,11 @@ const RELEASES_URL = 'https://github.com/agarena/LeagueBuddy/releases/latest'
 export const TABS = [
   { key: 'overview', label: '总览' },
   { key: 'skins', label: '皮肤' },
-  { key: 'activities', label: '活动' },
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
-  { key: 'elo', label: 'Elo实验室' },
   { key: 'poro', label: '领取' },
   { key: 'plans', label: '方案' },
-  { key: 'chat', label: '聊天' },
+  { key: 'battle', label: '对局' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
 ]
 
@@ -524,9 +520,6 @@ export default function App() {
         <div className="tab-pane" style={{ display: tab === 'skins' ? 'flex' : 'none' }}>
           <SkinsPage collection={collection} usage={usageData} stats={statsData} connected={connected} status={status} planFilter={planFilter} onPlanFilter={setPlanFilter} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
         </div>
-        <div className="tab-pane" style={{ display: tab === 'activities' ? 'flex' : 'none' }}>
-          <ActivityPage />
-        </div>
         <div className="tab-pane" style={{ display: tab === 'loot' ? 'flex' : 'none' }}>
           <LootPage
             api={api}
@@ -541,17 +534,14 @@ export default function App() {
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} />
         </div>
-        <div className="tab-pane" style={{ display: tab === 'elo' ? 'flex' : 'none' }}>
-          <EloLabPage api={api} visible={tab === 'elo'} />
-        </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
           <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'plans' ? 'flex' : 'none' }}>
           <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
         </div>
-        <div className="tab-pane" style={{ display: tab === 'chat' ? 'flex' : 'none' }}>
-          <ChatPage visible={tab === 'chat'} />
+        <div className="tab-pane" style={{ display: tab === 'battle' ? 'flex' : 'none' }}>
+          <BattlePage visible={tab === 'battle'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />

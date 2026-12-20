@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { VoiceCapture, microphoneErrorMessage } from '../audio/voice-capture.js'
 import { PttController, cleanTranscript, sendVoiceText } from '../lib/voice.js'
 
-export default function VoicePanel({ visible, hidden = false }) {
+export default function VoicePanel({ visible, hidden = false, voiceMode = 'hold' }) {
   const [status, setStatus] = useState(null)
   const [text, setText] = useState('')
   const [error, setError] = useState('')
@@ -12,6 +12,17 @@ export default function VoicePanel({ visible, hidden = false }) {
   const [online, setOnline] = useState({ baseUrl: '', apiKey: '', model: 'whisper-1', language: 'zh', appId: '', accessToken: '', apiSecret: '' })
   const captureRef = useRef(null)
   const controllerRef = useRef(null)
+  const modeRef = useRef(voiceMode)
+  const [records, setRecords] = useState([])
+
+  useEffect(() => { modeRef.current = voiceMode }, [voiceMode])
+
+  const refreshRecords = useCallback(async () => {
+    try {
+      const response = await window.lol.voiceRecords?.()
+      if (response?.ok && Array.isArray(response.data)) setRecords(response.data)
+    } catch { /* 记录读取失败不影响语音 */ }
+  }, [])
 
   const refresh = useCallback(async () => {
     const response = await window.lol.voiceStatus()
@@ -28,8 +39,9 @@ export default function VoicePanel({ visible, hidden = false }) {
 
     refresh()
       .then(() => window.lol.voiceStart())
+      .then(() => refreshRecords())
       .catch((e) => setError(e.message))
-  }, [visible, refresh])
+  }, [visible, refresh, refreshRecords])
 
   const begin = useCallback(async () => {
     setBusy(true)
@@ -65,12 +77,13 @@ export default function VoicePanel({ visible, hidden = false }) {
       if (!ending?.ok || ending?.data?.ok === false) throw new Error(ending?.error || ending?.data?.error || '录音结束失败')
       await captureRef.current?.stop()
       if (!cancelled) await refresh()
+      refreshRecords()
     } finally {
       await captureRef.current?.close().catch(() => {})
       captureRef.current = null
       setBusy(false)
     }
-  }, [refresh])
+  }, [refresh, refreshRecords])
 
   useEffect(() => {
     const controller = new PttController({
@@ -81,6 +94,26 @@ export default function VoicePanel({ visible, hidden = false }) {
     controllerRef.current = controller
     return () => { controller.cancel().catch((e) => setError(e.message)); controllerRef.current = null }
   }, [begin, finish])
+
+  useEffect(() => {
+    const offPtt = window.lol.onVoicePtt?.((payload) => {
+      if (!visible || !payload) return
+      const controller = controllerRef.current
+      if (!controller) return
+      const mode = modeRef.current || 'hold'
+      const fail = (e) => setError(e?.message || String(e))
+      if (payload.action === 'down') {
+        if (mode !== 'hold' && controller.state !== 'idle') {
+          controller.release(controller.vkCode)?.catch?.(fail)
+        } else if (controller.press(controller.vkCode)) {
+          controller.operation?.catch?.(fail)
+        }
+      } else if (payload.action === 'up' && mode === 'hold') {
+        controller.release(controller.vkCode)?.catch?.(fail)
+      }
+    })
+    return () => { offPtt?.() }
+  }, [visible])
 
   useEffect(() => {
     const offStatus = window.lol.onVoiceStatus?.((next) => {
@@ -121,7 +154,7 @@ export default function VoicePanel({ visible, hidden = false }) {
       const result = await sendVoiceText(cleaned, (line) => window.lol.voiceSend(line))
       setText(result.text)
       setError(result.error)
-    } finally { setBusy(false); await refresh().catch(() => {}) }
+    } finally { setBusy(false); await refresh().catch(() => {}); refreshRecords() }
   }
 
   function pressPtt() {
@@ -177,7 +210,7 @@ export default function VoicePanel({ visible, hidden = false }) {
         ) : null}
         {provider !== 'local' ? <button className="btn" disabled={mic === 'recording'} onClick={saveProvider}>保存在线配置</button> : null}
         {provider !== 'local' ? <p className="chat-hint">在线识别会把本次录音发送到所选服务；失败不会自动切回本地。API Key 使用系统加密保存。</p> : null}
-        <p className="chat-hint">不会监听系统按键；按住下方按钮（或聚焦后按住空格 / 回车）才会录音。发送仍由现有输入闸门检查。</p>
+        <p className="chat-hint">识别引擎启动后会启用全局说话热键（在「对局 → 语音输入」设置，默认 CapsLock），游戏内也能按住说话；也可以按住下方按钮（或聚焦后按空格 / 回车）。发送走游戏内发送时序与挡键保护。</p>
       </div>
       <div className="card voice-record-card">
         <button
@@ -202,7 +235,21 @@ export default function VoicePanel({ visible, hidden = false }) {
           <button className="btn" disabled={busy || !status?.modelAvailable} onClick={() => { setError(''); pressPtt(); controllerRef.current?.release(controllerRef.current.vkCode)?.catch?.((e) => setError(e.message)) }}>重试识别</button>
         </div>
         {error ? <div className="chat-banner error" role="alert">{error}</div> : null}
-        {text ? <p className="chat-hint">文字仅保存在当前页面；失败时保留原文，不会改为云端识别。</p> : null}
+        {text ? <p className="chat-hint">失败时保留原文，不会改为云端识别；识别记录按上方「识别记录」设置保存在本机。</p> : null}
+        {records.length ? (
+          <div className="voice-records">
+            <b>最近识别记录</b>
+            <ul>
+              {records.slice(-6).reverse().map((row, idx) => (
+                <li key={(row.ts || 0) + '-' + idx}>
+                  <time>{new Date(row.ts || 0).toLocaleTimeString('zh-CN', { hour12: false })}</time>
+                  <span>{row.text || row.raw || '（空）'}</span>
+                  <em className={row.sent ? 'is-sent' : ''}>{row.sent ? '已发送' : (row.error ? '发送失败' : '未发送')}</em>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </section>
   )

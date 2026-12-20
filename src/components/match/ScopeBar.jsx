@@ -22,7 +22,8 @@ export default function ScopeBar({
   onImmediateSync,
   switchBusy,
   isOther = false,
-  subjectName = ''
+  subjectName = '',
+  onOpenElo = null
 }) {
   const showName = useShowSummonerName()
   const windowInfo = dash?.meta?.window || dash?.stats?.window || null
@@ -72,6 +73,7 @@ export default function ScopeBar({
                 {reportBusy ? <span className="spin" aria-label="生成中" /> : <IconShare size={14} />}
                 {reportBusy ? '生成中…' : '生成分享图'}
               </button>
+              {onOpenElo ? <button type="button" className="btn" onClick={onOpenElo}>Elo实验室</button> : null}
             </div>
           </div>
 

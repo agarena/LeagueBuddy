@@ -24,8 +24,9 @@ function statusText(item) {
   return '等待中'
 }
 
-export default function ChatPage({ visible }) {
+export default function ChatPage({ visible, embedded = false }) {
   const [tab, setTab] = useState('presets')
+  const activeTab = embedded ? 'presets' : tab
   const [presets, setPresets] = useState([])
   const [draft, setDraft] = useState(EMPTY)
   const [editingId, setEditingId] = useState(null)
@@ -143,6 +144,7 @@ export default function ChatPage({ visible }) {
 
   return (
     <section className="chat-page">
+      {!embedded ? (<> 
       <header className="chat-head">
         <div>
           <h2>聊天助手</h2>
@@ -160,11 +162,12 @@ export default function ChatPage({ visible }) {
           </button>
         ))}
       </div>
+      </>) : null}
 
       {error ? <div className="chat-banner error" role="alert">{error}</div> : null}
       {notice ? <div className="chat-banner ok" role="status">{notice}</div> : null}
 
-      <div className="chat-layout" hidden={tab !== 'presets'}>
+      <div className="chat-layout" hidden={activeTab !== 'presets'}>
         <div className="card chat-editor">
           <h3>{editingId ? '编辑预设' : '新增预设'}</h3>
           <label className="chat-field">
@@ -217,9 +220,9 @@ export default function ChatPage({ visible }) {
         </div>
       </div>
 
-      <VoicePanel visible={visible && tab === 'voice'} hidden={tab !== 'voice'} />
+      {!embedded ? <VoicePanel visible={visible && activeTab === 'voice'} hidden={activeTab !== 'voice'} /> : null}
 
-      <div className="card chat-status" hidden={tab !== 'presets'}>
+      <div className="card chat-status" hidden={activeTab !== 'presets'}>
         <h3>发送状态 {sending ? <span className="chat-sending">发送中…</span> : null}</h3>
         {!results.length ? <p className="chat-hint">发送后这里会逐条显示结果；任一条失败后，剩余内容不会发送。</p> : null}
         {results.map((item, index) => (

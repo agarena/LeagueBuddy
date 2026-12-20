@@ -11,6 +11,8 @@ import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
 import PlayerTabs from '../components/match/PlayerTabs.jsx'
 import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
 import LiveGamePage from '../components/match/LiveGamePage.jsx'
+import EloLabPage from './EloLabPage.jsx'
+import Overlay from '../components/deck/Overlay.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
   MATCH_SAMPLE_COUNT,
@@ -39,6 +41,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const showName = useShowSummonerName()
   const { settings } = useAppSettings()
   const [view, setView] = useState('dashboard')
+  const [showElo, setShowElo] = useState(false)
   const [mode, setMode] = useState('all')
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
@@ -668,6 +671,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       switchBusy={switching && !isOther}
       isOther={isOther}
       subjectName={subjectName}
+      onOpenElo={() => setShowElo(true)}
     />
   )
 
@@ -810,6 +814,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           />
         </div>
       </div>
+      {showElo ? (
+        <Overlay code="ELO LAB" title="Elo 实验室" meta="基于本地对局的胜率建模与实验" onClose={() => setShowElo(false)} className="rd-elo-modal">
+          <div className="rd-elo-modal-wrap"><EloLabPage api={api} visible={showElo} /></div>
+        </Overlay>
+      ) : null}
     </section>
   )
 }

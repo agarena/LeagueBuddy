@@ -3673,3 +3673,11 @@ body {
 .plan-champ { flex-wrap: wrap; align-items: center; row-gap: 3px; }
 .plan-champ > span { white-space: nowrap; }
 .plan-champ .owned-mark { margin-left: 0; }
+
+.voice-records { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; }
+.voice-records b { display: block; margin-bottom: 6px; color: var(--muted); font-weight: 600; }
+.voice-records ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.voice-records li { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: baseline; color: var(--text, #dbe4ee); }
+.voice-records time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.voice-records em { font-style: normal; color: var(--muted); }
+.voice-records em.is-sent { color: #4fe3c1; }
