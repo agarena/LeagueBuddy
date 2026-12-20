@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { rarityClass, rarityHex, tileUrl, fmtRp, ROLE_LABELS } from '../lib.js'
 import Thumb from '../components/Thumb.jsx'
 import FilterPanel from '../components/FilterPanel.jsx'
@@ -110,6 +110,8 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   const [limit, setLimit] = useState(120)
   const [mythic, setMythic] = useState(null)
   const [mythicErr, setMythicErr] = useState(null)
+  const [mythicLoading, setMythicLoading] = useState(false)
+  const [mythicTick, setMythicTick] = useState(0)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [groupMode, setGroupMode] = useState(() => {
     const v = typeof location !== 'undefined' && new URLSearchParams(location.search).get('group')
@@ -118,12 +120,27 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   const [champPop, setChampPop] = useState(null)
 
   useEffect(() => {
-    if (view !== 'mythic' || mythic || !connected) return
-    window.lol.storeMythic({}).then((r) => {
-      if (r.ok && r.data.available) setMythic(r.data)
-      else setMythicErr((r.data && r.data.reason) || r.error || '拉取失败')
+    if (view !== 'mythic' || mythic || !connected || !window.lol || !window.lol.storeMythic) return undefined
+    let alive = true
+    setMythicLoading(true)
+    setMythicErr(null)
+    window.lol.storeMythic({ fresh: true }).then((r) => {
+      if (!alive) return
+      if (r && r.ok && r.data && r.data.available) setMythic(r.data)
+      else setMythicErr((r && r.data && r.data.reason) || (r && r.error) || '拉取失败')
+    }).catch((event) => {
+      if (alive) setMythicErr((event && event.message) || '拉取失败')
+    }).finally(() => {
+      if (alive) setMythicLoading(false)
     })
-  }, [view, mythic, connected])
+    return () => { alive = false }
+  }, [view, mythic, connected, mythicTick])
+
+  const retryMythic = useCallback(() => {
+    setMythic(null)
+    setMythicErr(null)
+    setMythicTick((value) => value + 1)
+  }, [])
 
   const [plans, setPlans] = useState([])
   const [planTick, setPlanTick] = useState(0)
@@ -498,7 +515,7 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
 
       {err ? <div className="empty small">读取商城失败：{err}</div> : null}
 
-      {view === 'mythic' ? <MythicBoard data={mythic} error={mythicErr} /> : null}
+      {view === 'mythic' ? <MythicBoard data={mythic} error={mythicErr} loading={mythicLoading} onRetry={retryMythic} /> : null}
 
       {view !== 'mythic' ? (
       <>
@@ -594,17 +611,25 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   )
 }
 
-function MythicBoard({ data, error }) {
+function MythicBoard({ data, error, loading, onRetry }) {
   if (error) {
     return (
-      <div className="empty small">
+      <div className="empty small mythic-error">
         <div>神话商店拉取失败：{error}</div>
-        <div className="dim">这个模块依赖联网（itemshop.gg），本地 LCU 没有神话商店数据</div>
+        <div className="dim">这个模块依赖联网（itemshop.gg），每次打开都会实时拉新，不使用旧缓存数据。</div>
+        {onRetry ? <button type="button" className="btn" onClick={onRetry} style={{ marginTop: 10 }}>重新实时拉取</button> : null}
       </div>
     )
   }
   if (!data) {
-    return <div className="empty"><div className="spin" /></div>
+    return (
+      <div className="mythic-loading" role="status" aria-live="polite">
+        <div className="mythic-loading-spin"><span className="spin" /></div>
+        <b>正在从外部数据源实时拉取神话商店</b>
+        <p>商品与轮换信息来自 itemshop.gg，需要联网实时拉新；首次打开通常需要几秒到十几秒，这里不会使用旧缓存数据。</p>
+        {loading ? null : <button type="button" className="btn" onClick={onRetry}>重新拉取</button>}
+      </div>
+    )
   }
   return (
     <div style={{ marginTop: 8 }}>
@@ -614,6 +639,7 @@ function MythicBoard({ data, error }) {
         <span>共 {data.itemCount} 项</span>
         <span>·</span>
         <span>神话商店 {data.mythic.total} 项（未拥有 {data.mythic.unowned}）</span>
+        {data.elapsedMs != null ? <span>· 本次实时拉取 {(data.elapsedMs / 1000).toFixed(1)}s</span> : null}
         <div className="spacer" />
         <a href={data.attribution.url} target="_blank" rel="noreferrer" style={{ color: 'var(--gold)' }}>
           {data.attribution.label}
@@ -621,11 +647,11 @@ function MythicBoard({ data, error }) {
       </div>
 
       {data.mythic.sections.map((sec) => (
-        <div key={sec.title} style={{ marginBottom: 18 }}>
+        <div key={sec.rawTitle || sec.title} style={{ marginBottom: 18 }}>
           <div className="tier-head" style={{ marginBottom: 8 }}>
             <div className="tier-badge tier-A" style={{ fontSize: 12 }}>M</div>
             <div>
-              <div className="tier-title">{sec.title.replace('Mythic Shop: ', '神话商店 · ')}</div>
+              <div className="tier-title">{sec.title}</div>
               <div className="tier-sub">{sec.items.filter((it) => it.skinId).length} 款皮肤 · 用神话精萃兑换</div>
             </div>
           </div>
@@ -636,7 +662,7 @@ function MythicBoard({ data, error }) {
                 <div className="plan-body">
                   <div className="plan-title" title={it.englishName}>{it.name}</div>
                   <div className="plan-champ row" style={{ gap: 6 }}>
-                    <span>{it.type}</span>
+                    <span title={it.type}>{it.championLabel || it.type}</span>
                     {it.rarityLabel ? <span className={'rb ' + rarityClass('')}>{it.rarityLabel}</span> : null}
                     {it.owned ? <span className="owned-mark">已拥有</span> : null}
                     {!it.matched ? <span className="dim" title={it.englishName}>未匹配中文</span> : null}

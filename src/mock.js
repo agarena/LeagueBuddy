@@ -949,14 +949,16 @@ export const mockApi = {
         matched: 4,
         sections: [
           {
-            title: 'Mythic Shop: 本周轮换',
+            title: '神话商店 · 本周轮换',
+            rawTitle: 'Mythic Shop: weekly',
+            elapsedMs: 1200,
             isMythic: true,
             endsAt: '2026-11-27',
             items: [
-              { name: '至臻 阿狸', englishName: 'Prestige K/DA Ahri', type: '皮肤', amount: 100, currency: 'Mythic Essence', owned: false, matched: true, skinId: 103014, rarityLabel: '神话' },
-              { name: '摄魂使者 薇恩', englishName: 'Soulstealer Vayne', type: '皮肤', amount: 100, currency: 'Mythic Essence', owned: false, matched: true, skinId: 67010, rarityLabel: '神话' },
-              { name: '玉剑传说 锐雯', englishName: 'Mythmaker Riven', type: '皮肤', amount: 125, currency: 'Mythic Essence', owned: false, matched: true, skinId: 92020, rarityLabel: '神话' },
-              { name: 'K/DA 阿狸', englishName: 'K/DA Ahri', type: '皮肤', amount: 100, currency: 'Mythic Essence', owned: true, matched: true, skinId: 103015, rarityLabel: '史诗' },
+              { name: '至臻 阿狸', englishName: 'Prestige K/DA Ahri', type: '皮肤', championLabel: '阿狸', amount: 100, currency: 'Mythic Essence', owned: false, matched: true, skinId: 103014, rarityLabel: '神话' },
+              { name: '摄魂使者 薇恩', englishName: 'Soulstealer Vayne', type: '皮肤', championLabel: '阿狸', amount: 100, currency: 'Mythic Essence', owned: false, matched: true, skinId: 67010, rarityLabel: '神话' },
+              { name: '玉剑传说 锐雯', englishName: 'Mythmaker Riven', type: '皮肤', championLabel: '阿狸', amount: 125, currency: 'Mythic Essence', owned: false, matched: true, skinId: 92020, rarityLabel: '神话' },
+              { name: 'K/DA 阿狸', englishName: 'K/DA Ahri', type: '皮肤', championLabel: '阿狸', amount: 100, currency: 'Mythic Essence', owned: true, matched: true, skinId: 103015, rarityLabel: '史诗' },
             ],
           },
         ],

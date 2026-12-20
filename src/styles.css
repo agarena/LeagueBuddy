@@ -3639,3 +3639,32 @@ body {
   .elo-next-side { justify-items: start; text-align: left; max-width: none; }
   .elo-context { text-align: left; }
 }
+
+/* 神话商店：实时拉取提示 */
+.mythic-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 280px;
+  margin-top: 8px;
+  padding: 32px 22px;
+  border: 1px dashed var(--line-2);
+  border-radius: 6px;
+  background: rgba(10, 18, 26, 0.55);
+  text-align: center;
+}
+.mythic-loading-spin {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(79, 227, 193, 0.35);
+  border-radius: 50%;
+  background: rgba(79, 227, 193, 0.06);
+}
+.mythic-loading-spin .spin { width: 20px; height: 20px; }
+.mythic-loading b { font-size: 14px; color: var(--text-1, #e6f1f5); letter-spacing: 0.02em; }
+.mythic-loading p { max-width: 520px; margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--text-3, #8ea3b2); }
+.mythic-error { padding: 28px 18px; border: 1px dashed var(--line-2); border-radius: 6px; }
