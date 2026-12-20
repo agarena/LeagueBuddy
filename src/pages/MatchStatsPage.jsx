@@ -14,6 +14,8 @@ import LiveGamePage from '../components/match/LiveGamePage.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
   MATCH_SAMPLE_COUNT,
+  PLAYER_DEFAULT_LOAD,
+  PLAYER_LOAD_OPTIONS,
   loadGameAssets,
   loadGameDetail,
   loadGameList,
@@ -63,6 +65,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [otherData, setOtherData] = useState(null)
   const [otherStatus, setOtherStatus] = useState('idle')
   const [otherError, setOtherError] = useState('')
+  const [otherLoadingMore, setOtherLoadingMore] = useState(false)
+  const [playerCount, setPlayerCount] = useState(PLAYER_DEFAULT_LOAD)
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -76,6 +80,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const soloRequestRef = useRef(0)
   const otherCacheRef = useRef(new Map())
   const otherRequestRef = useRef(0)
+  const otherDataKeyRef = useRef('')
   const profileCacheRef = useRef(new Map())
   const activeKeyRef = useRef(activeKey)
   const tabsRef = useRef(tabs)
@@ -199,7 +204,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     return () => { cancelled = true }
   }, [client, data?.puuid, isOther, connected, visible])
 
-  // 查看他人：按 puuid 拉公开战绩 + 同区资料 + 本地历史同场
+  // 查看他人：按 puuid 拉公开战绩（默认最近 20 场，可在详细战绩里切换 40/100/200/500/1000）
   useEffect(() => {
     otherRequestRef.current += 1
     const requestId = otherRequestRef.current
@@ -207,43 +212,58 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       setOtherData(null)
       setOtherStatus('idle')
       setOtherError('')
+      setOtherLoadingMore(false)
+      otherDataKeyRef.current = ''
       return undefined
     }
     if (!client) return undefined
     const target = activeKey
-    const cacheKey = `${target}|${mode}`
+    const dataKey = `${target}|${mode}`
+    const cacheKey = `${dataKey}|${playerCount}`
     const cached = otherCacheRef.current.get(cacheKey)
     if (cached) {
+      otherDataKeyRef.current = dataKey
       setOtherData(cached)
       setOtherStatus('success')
       setOtherError('')
+      setOtherLoadingMore(false)
       setSwitching(false)
       return undefined
     }
+    const soft = otherDataKeyRef.current === dataKey
     let cancelled = false
     setOtherStatus('loading')
     setOtherError('')
-    setOtherData(null)
-    setSwitching(true)
+    if (soft) {
+      setOtherLoadingMore(true)
+    } else {
+      setOtherData(null)
+      setOtherLoadingMore(false)
+      setSwitching(true)
+    }
+    const cachedProfile = profileCacheRef.current.get(target)
+    const previousHistory = soft && otherData ? otherData.history : null
     Promise.all([
-      loadPlayerStats(client, { puuid: target, mode, count: MATCH_SAMPLE_COUNT }),
+      loadPlayerStats(client, { puuid: target, mode, count: playerCount }),
       loadPlayerGames(client, {
         puuid: target,
         mode,
-        count: MATCH_SAMPLE_COUNT,
+        count: playerCount,
         viewerPuuid: dataRef.current?.puuid || null
       }),
-      loadPlayerProfile(client, { puuid: target }).catch(() => null),
-      loadPlayerHistory(client, { puuid: target }).catch(() => null)
+      cachedProfile ? Promise.resolve(cachedProfile) : loadPlayerProfile(client, { puuid: target }).catch(() => null),
+      previousHistory ? Promise.resolve(previousHistory) : loadPlayerHistory(client, { puuid: target }).catch(() => null)
     ])
       .then(([stats, games, profile, history]) => {
         if (cancelled || requestId !== otherRequestRef.current) return
         const bundle = { stats, games: games || { games: [] }, profile, history }
         otherCacheRef.current.set(cacheKey, bundle)
+        otherDataKeyRef.current = dataKey
         if (profile && profile.available) profileCacheRef.current.set(target, profile)
         setOtherData(bundle)
         setOtherStatus('success')
         setOtherError('')
+        setOtherLoadingMore(false)
         setSwitching(false)
         if (profile && profile.summoner) {
           const sm = profile.summoner
@@ -261,10 +281,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         if (cancelled || requestId !== otherRequestRef.current) return
         setOtherError(err.message || '玩家战绩读取失败')
         setOtherStatus('error')
+        setOtherLoadingMore(false)
         setSwitching(false)
       })
     return () => { cancelled = true }
-  }, [client, activeKey, isOther, mode, version])
+  }, [client, activeKey, isOther, mode, playerCount, version])
 
   useEffect(() => {
     detailCache.current.clear()
@@ -404,14 +425,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setDetailStates((prev) => ({ ...prev, [gameId]: { loading: true, error: '' } }))
     try {
       const detail = isOther
-        ? await loadPlayerGameDetail(client, { puuid: activeKey, gameId, count: MATCH_SAMPLE_COUNT })
+        ? await loadPlayerGameDetail(client, { puuid: activeKey, gameId, count: playerCount })
         : await loadGameDetail(client, gameId)
       detailCache.current.set(gameId, detail)
       if (token > 0) setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: '' } }))
     } catch (err) {
       setDetailStates((prev) => ({ ...prev, [gameId]: { loading: false, error: err.message || '读取失败' } }))
     }
-  }, [client, isOther, activeKey])
+  }, [client, isOther, activeKey, playerCount])
 
   const toggleGame = useCallback((gameId) => {
     setExpandedGameId((prev) => {
@@ -579,10 +600,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   const retryActive = useCallback(() => {
     if (isOther) {
-      otherCacheRef.current.delete(`${activeKey}|${mode}`)
+      otherCacheRef.current.delete(`${activeKey}|${mode}|${playerCount}`)
     }
     setVersion((value) => value + 1)
-  }, [isOther, activeKey, mode])
+  }, [isOther, activeKey, mode, playerCount])
 
   const backToSelf = useCallback(() => {
     if (activeKeyRef.current !== 'self') selectTab('self')
@@ -593,7 +614,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       {loadingFirst ? (
         <StateView
           title={isOther ? '正在读取他的公开战绩' : '正在读取当前模式的战绩窗口'}
-          hint={isOther ? '按玩家分页拉取最多 1000 场公开战绩，首次打开可能需要几秒。' : '首次加载会同时准备 1000 场窗口、统计与常驻队友数据。'}
+          hint={isOther ? '先读取最近 20 场公开战绩；进入详细战绩后可按需切换到 40 / 100 / 200 / 500 / 1000 场。' : '首次加载会同时准备 1000 场窗口、统计与常驻队友数据。'}
         />
       ) : null}
       {errorFirst ? (
@@ -720,14 +741,14 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   client={client}
                   isSelf={!isOther}
                   profile={activeProfile}
-                  profileLoading={isOther ? otherStatus === 'loading' : (!!data?.puuid && !selfProfile)}
+                  profileLoading={isOther ? otherStatus === 'loading' && !activeProfile : (!!data?.puuid && !selfProfile)}
                   stats={activeStats}
                   overview={activeStats.overview || null}
                   collection={isOther ? null : collection}
                   assets={assets}
                   games={dash.gamesAll}
                   history={activeHistory}
-                  historyLoading={isOther && otherStatus === 'loading'}
+                  historyLoading={isOther && otherStatus === 'loading' && !activeHistory}
                   viewerPuuid={viewerPuuid}
                   subjectPuuid={subjectPuuid}
                   connected={connected}
@@ -743,6 +764,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   isOther={isOther}
                   subjectName={subjectName}
                   subjectPuuid={subjectPuuid || ''}
+                  loadCount={playerCount}
+                  loadOptions={PLAYER_LOAD_OPTIONS}
+                  onLoadCountChange={setPlayerCount}
+                  loadingMore={otherLoadingMore}
                   onBackToSelf={backToSelf}
                 />
               </div>

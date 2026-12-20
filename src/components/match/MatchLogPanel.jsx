@@ -14,6 +14,10 @@ export default function MatchLogPanel({
   isOther = false,
   subjectName = '',
   subjectPuuid = '',
+  loadCount = 20,
+  loadOptions = null,
+  onLoadCountChange = null,
+  loadingMore = false,
   onBackToSelf,
 }) {
   const showName = useShowSummonerName()
@@ -31,7 +35,7 @@ export default function MatchLogPanel({
     setChampionId('all')
     setQuery('')
     setPage(1)
-  }, [mode, subjectPuuid])
+  }, [mode, subjectPuuid, loadCount])
 
   const counts = useMemo(() => {
     const wins = games.filter((game) => game.win).length
@@ -83,8 +87,9 @@ export default function MatchLogPanel({
         ? '绿色框 = 我（加粗）/ 我的好友（上次缓存）'
         : '绿色框 = 我（加粗）/ 我的好友'
   const subjectText = summonerNameText(showName, subjectName, '该玩家')
+  const countOptions = Array.isArray(loadOptions) && loadOptions.length ? loadOptions : [20, 40, 100, 200, 500, 1000]
   const scopeText = isOther
-    ? '公开战绩 · 最多 1000 场'
+    ? `公开战绩 · 拉取最近 ${loadCount} 场（最多 1000 场，可切换）`
     : windowInfo && windowInfo.source === 'sgp-player'
       ? `公开战绩最多 ${windowInfo.limit} 场`
       : mode === 'all'
@@ -130,6 +135,28 @@ export default function MatchLogPanel({
             aria-label="搜索对局"
           />
         </label>
+        {isOther ? (
+          <label className="rd-archive-count">
+            <span>拉取场数</span>
+            <select
+              className="select rd-archive-select rd-archive-count-select"
+              value={loadCount}
+              disabled={loadingMore || !onLoadCountChange}
+              onChange={(event) => {
+                const next = Number(event.target.value)
+                if (next !== loadCount && onLoadCountChange) onLoadCountChange(next)
+              }}
+              aria-label="拉取场数"
+            >
+              {countOptions.map((count) => (
+                <option key={count} value={count}>{count} 场</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {isOther && loadingMore ? (
+          <span className="rd-archive-more" role="status"><span className="spin" /> 正在加载更早的对局…</span>
+        ) : null}
         <span className="rd-archive-meta">
           筛选结果 <b>{filtered.length}</b> / {games.length} 场 · 模式 <b>{modeLabel || '全部'}</b> · 每页 {PAGE_SIZE} 场
         </span>
@@ -138,7 +165,7 @@ export default function MatchLogPanel({
       {isOther ? (
         <div className="rd-subject-note">
           <span>
-            正在查看 <b>{subjectText}</b> 的详细战绩：按他的公开战绩分页拉取（最多 1000 场），结构与「我的详细战绩」一致；左侧「他和我的历史对局」来自本地对局库
+            正在查看 <b>{subjectText}</b> 的详细战绩：默认先读取最近 20 场公开战绩，可在上方把拉取场数切换到 40 / 100 / 200 / 500 / 1000 场；结构与「我的详细战绩」一致，左侧「他和我的历史对局」来自本地对局库
           </span>
           <button type="button" className="rd-back-btn" onClick={onBackToSelf}>← 返回我的战绩</button>
         </div>
@@ -152,7 +179,7 @@ export default function MatchLogPanel({
       {loading ? (
         <div className="cd-empty-mini"><span className="spin" /> 正在读取对局列表…</div>
       ) : (
-        <div className="rd-log-list rd-archive-list" key={`${result}-${championId}-${query}-${safePage}-${mode}-${subjectPuuid}`}>
+        <div className="rd-log-list rd-archive-list" key={`${result}-${championId}-${query}-${safePage}-${mode}-${subjectPuuid}-${loadCount}`}>
           {pageGames.map((row) => renderGameCard(row))}
           {!pageGames.length ? (
             <div className="cd-empty-mini">

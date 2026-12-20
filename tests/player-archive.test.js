@@ -90,9 +90,67 @@ test('fetchPlayerSummaries pages with startIndex and dedupes games', async () =>
       return { page, wrapped: page }
     },
   })
-  assert.deepEqual(calls, [{ startIndex: 0, count: 2 }, { startIndex: 2, count: 2 }])
+  assert.deepEqual(calls, [{ startIndex: 0, count: 2 }, { startIndex: 2, count: 1 }])
   assert.deepEqual(result.wrapped.map((item) => item.gameId), [101, 102, 103])
   assert.equal(result.exhausted, false)
+})
+
+test('fetchPlayerSummaries requests only the games actually needed', async () => {
+  const calls = []
+  const items = Array.from({ length: 20 }, (_, index) => ({ gameId: 400 + index }))
+  const result = await player.fetchPlayerSummaries({
+    puuid: OTHER,
+    serverId: 'TENCENT_HN1',
+    count: 20,
+    fetchPage: async (params) => {
+      calls.push({ startIndex: params.startIndex, count: params.count })
+      return { page: items, wrapped: items }
+    },
+  })
+  assert.deepEqual(calls, [{ startIndex: 0, count: 20 }])
+  assert.equal(result.wrapped.length, 20)
+  assert.equal(result.exhausted, false)
+})
+
+test('player archive loads the first page only and grows later without refetching', async () => {
+  player.clearPlayerCaches()
+  const cacheDir = tempDir()
+  const dataset = [
+    gameFor(301, 9000),
+    gameFor(302, 8000),
+    gameFor(303, 7000),
+    gameFor(304, 6000),
+    gameFor(305, 5000),
+  ]
+  const calls = []
+  const deps = {
+    now: () => 5_000_000,
+    getConnection: async () => ({ sgpServerId: 'TENCENT_HN1', summoner: { puuid: SELF } }),
+    createMatchContext: async () => ({ serverId: 'TENCENT_HN1', http: {} }),
+    fetchPage: async ({ startIndex, count }) => {
+      calls.push({ startIndex, count })
+      const page = dataset.slice(startIndex, startIndex + count)
+      return { page, wrapped: page }
+    },
+  }
+
+  const first = await player.getPlayerGames({ puuid: OTHER, mode: 'all', count: 2, cacheDir }, deps)
+  assert.equal(first.games.length, 2)
+  assert.deepEqual(calls, [{ startIndex: 0, count: 2 }])
+
+  const bigger = await player.getPlayerGames({ puuid: OTHER, mode: 'all', count: 4, cacheDir }, deps)
+  assert.equal(bigger.games.length, 4)
+  assert.deepEqual(calls, [{ startIndex: 0, count: 2 }, { startIndex: 2, count: 2 }])
+
+  const smaller = await player.getPlayerGames({ puuid: OTHER, mode: 'all', count: 2, cacheDir }, deps)
+  assert.equal(smaller.games.length, 2)
+  assert.equal(calls.length, 2)
+
+  player.clearPlayerCaches()
+  const fromDisk = await player.getPlayerGames({ puuid: OTHER, mode: 'all', count: 2, cacheDir }, deps)
+  assert.equal(fromDisk.games.length, 2)
+  assert.equal(fromDisk.cached, true)
+  assert.equal(calls.length, 2)
 })
 
 test('getPlayerStats builds a public archive with overview, mode windows and player flags', async () => {

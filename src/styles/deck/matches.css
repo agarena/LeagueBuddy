@@ -2588,6 +2588,23 @@
 .rd-archive-result .cd-seg-btn.is-active b { color: var(--cd-teal); }
 .rd-archive-bar .rd-archive-meta { margin-left: auto; display: inline; white-space: nowrap; font-size: 11px; color: var(--cd-dim); }
 .rd-archive-bar .rd-archive-meta b { color: var(--cd-muted); font-weight: 500; }
+.rd-archive-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+.rd-archive-count-select { width: 86px; min-height: 28px; padding: 4px 6px; font-size: 12px; }
+.rd-archive-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--cd-amber);
+  white-space: nowrap;
+}
 .rd-archive-meta-line {
   display: flex;
   flex-wrap: wrap;
@@ -2687,6 +2704,9 @@
   .rd-archive-bar { gap: 6px; }
   .rd-archive-select,
   .rd-archive-search { width: 100%; max-width: none; flex: 1 1 100%; }
+  .rd-archive-count { flex: 1 1 100%; }
+  .rd-archive-count .rd-archive-count-select { width: auto; flex: 1 1 auto; }
+  .rd-archive-more { flex: 1 1 100%; }
   .rd-archive-meta-line { font-size: 10.5px; }
   .rd-archive-legend { white-space: normal; }
   .rd-subject-note { font-size: 11px; }

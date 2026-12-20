@@ -42,6 +42,7 @@ const TIER_LABELS = {
 
 const memory = new Map()
 const summonerMemory = new Map()
+const inflight = new Map()
 
 function fail(code, message) {
   throw Object.assign(new Error(message), { code })
@@ -71,6 +72,7 @@ function rememberArchive(key, archive) {
 function clearPlayerCaches() {
   memory.clear()
   summonerMemory.clear()
+  inflight.clear()
 }
 
 function buildStoreFromWrapped(wrapped, puuid) {
@@ -106,6 +108,7 @@ async function fetchPlayerSummaries(options = {}) {
     puuid,
     serverId,
     http,
+    startIndex = 0,
     count = PLAYER_COUNT,
     pageSize = PAGE_SIZE,
     maxPages = MAX_PAGES,
@@ -116,11 +119,12 @@ async function fetchPlayerSummaries(options = {}) {
   const size = Math.min(200, Math.max(1, Number(pageSize) || PAGE_SIZE))
   const wrapped = []
   const seen = new Set()
-  let startIndex = 0
+  let nextIndex = Math.max(0, Number(startIndex) || 0)
   let exhausted = false
   let pages = 0
   for (let pageNumber = 0; pageNumber < maxPages && wrapped.length < target; pageNumber += 1) {
-    const result = await fetchPage({ puuid, serverId, startIndex, count: size, http })
+    const askCount = Math.min(size, target - wrapped.length)
+    const result = await fetchPage({ puuid, serverId, startIndex: nextIndex, count: askCount, http })
     const page = (result && result.page) || []
     const items = (result && result.wrapped) || []
     pages += 1
@@ -134,13 +138,13 @@ async function fetchPlayerSummaries(options = {}) {
       wrapped.push(item)
       if (wrapped.length >= target) break
     }
-    startIndex += page.length
-    if (page.length < size) {
+    nextIndex += page.length
+    if (page.length < askCount) {
       exhausted = true
       break
     }
   }
-  return { wrapped, exhausted, pages, requested: target }
+  return { wrapped, exhausted, pages, requested: target, nextIndex }
 }
 
 function resolveServerId(conn, explicitServerId) {
@@ -152,50 +156,164 @@ function resolveServerId(conn, explicitServerId) {
   return serverId
 }
 
-function makeArchive({ puuid, serverId, count, wrapped, fetchedAt, cached = false, stale = false, exhausted = true, cacheDir }) {
-  const store = buildStoreFromWrapped(wrapped, puuid)
+function mergeGames(base, extra) {
+  const seen = new Set()
+  const merged = []
+  for (const item of [...(base || []), ...(extra || [])]) {
+    if (!item || !item.gameId || seen.has(item.gameId)) continue
+    seen.add(item.gameId)
+    merged.push(item)
+  }
+  return merged
+}
+
+function makeArchive({
+  puuid,
+  serverId,
+  count,
+  wrapped,
+  fetchedAt,
+  cached = false,
+  stale = false,
+  exhausted = true,
+  cacheDir,
+  writeCache = false,
+}) {
+  const games = Array.isArray(wrapped) ? wrapped : []
+  const store = buildStoreFromWrapped(games, puuid)
   store.serverId = serverId || null
   store.syncedAt = fetchedAt || 0
-  const archive = { puuid, serverId: serverId || null, count, wrapped, store, fetchedAt: fetchedAt || 0, cached, stale, exhausted }
-  if (archive.fetchedAt && !stale) {
-    cache.writePlayerCache({ puuid, serverId, count, games: wrapped, fetchedAt: archive.fetchedAt, cacheDir })
+  const archive = {
+    puuid,
+    serverId: serverId || null,
+    count,
+    loaded: games.length,
+    wrapped: games,
+    store,
+    fetchedAt: fetchedAt || 0,
+    cached,
+    stale,
+    exhausted,
   }
-  rememberArchive(`${puuid}|${count}`, archive)
+  if (writeCache && archive.fetchedAt && !stale) {
+    cache.writePlayerCache({
+      puuid,
+      serverId,
+      games,
+      fetchedAt: archive.fetchedAt,
+      exhausted: archive.exhausted,
+      cacheDir,
+    })
+  }
+  rememberArchive(puuid, archive)
   return archive
 }
 
-async function loadPlayerArchive(options = {}, dependencies = {}) {
+function archiveFromCacheData(fresh, { count, cached, stale, cacheDir, writeCache = false, nowValue = Date.now(), serverId = null }) {
+  return makeArchive({
+    puuid: fresh.puuid,
+    serverId: serverId || fresh.serverId || null,
+    count,
+    wrapped: fresh.games,
+    fetchedAt: Number(fresh.fetchedAt) || nowValue,
+    cached,
+    stale,
+    exhausted: fresh.exhausted !== false,
+    cacheDir,
+    writeCache,
+  })
+}
+
+function loadPlayerArchive(options = {}, dependencies = {}) {
+  if (options.force === true) return loadPlayerArchiveInner(options, dependencies)
+  const puuid = String(options.puuid || '').trim()
+  if (!puuid) return Promise.reject(Object.assign(new Error('缺少玩家 puuid'), { code: 'BAD_PUUID' }))
+  const count = normalizePlayerCount(options.count)
+  const key = `${puuid}|${count}`
+  const pending = inflight.get(key)
+  if (pending) return pending
+  const task = loadPlayerArchiveInner(options, dependencies)
+  inflight.set(key, task)
+  task.finally(() => {
+    if (inflight.get(key) === task) inflight.delete(key)
+  }).catch(() => {})
+  return task
+}
+
+async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
   const puuid = String(options.puuid || '').trim()
   if (!puuid) fail('BAD_PUUID', '缺少玩家 puuid')
   const count = normalizePlayerCount(options.count)
   const now = dependencies.now || Date.now
-  const key = `${puuid}|${count}`
+  const currentTime = now()
+  const ttlMs = options.ttlMs == null ? CACHE_TTL_MS : options.ttlMs
   const force = options.force === true
 
-  const mem = memory.get(key)
-  if (!force && mem && now() - mem.fetchedAt < CACHE_TTL_MS) {
-    rememberArchive(key, mem)
-    return { ...mem, cached: true, stale: false, fromMemory: true }
+  // 先找可复用的数据：同进程内存（10 分钟）→ 磁盘缓存（10 分钟）
+  let base = null
+  if (!force) {
+    const mem = memory.get(puuid)
+    if (mem && currentTime - mem.fetchedAt < ttlMs) {
+      if (mem.wrapped.length >= count || mem.exhausted) {
+        rememberArchive(puuid, mem)
+        return { ...mem, count, cached: true, stale: false, fromMemory: true }
+      }
+      base = {
+        wrapped: mem.wrapped,
+        fetchedAt: mem.fetchedAt,
+        serverId: mem.serverId || null,
+        exhausted: false,
+      }
+    } else {
+      const fresh = cache.readPlayerCache({ puuid, cacheDir: options.cacheDir, now: currentTime, ttlMs })
+      if (fresh) {
+        if (fresh.games.length >= count || fresh.exhausted !== false) {
+          return archiveFromCacheData({ ...fresh, puuid }, {
+            count,
+            cached: true,
+            stale: false,
+            cacheDir: options.cacheDir,
+            nowValue: currentTime,
+          })
+        }
+        base = {
+          wrapped: fresh.games,
+          fetchedAt: Number(fresh.fetchedAt) || currentTime,
+          serverId: fresh.serverId || null,
+          exhausted: false,
+        }
+      }
+    }
   }
 
-  const cacheOptions = { puuid, count, cacheDir: options.cacheDir, now: now(), ttlMs: options.ttlMs == null ? CACHE_TTL_MS : options.ttlMs }
-  const fresh = force ? null : cache.readPlayerCache(cacheOptions)
-  if (fresh) {
-    memory.delete(key)
-    return makeArchive({
-      puuid,
-      serverId: fresh.serverId || null,
-      count,
-      wrapped: fresh.games,
-      fetchedAt: Number(fresh.fetchedAt) || now(),
-      cached: true,
-      stale: false,
-      exhausted: true,
-      cacheDir: options.cacheDir,
-    })
+  const staleCache = force ? null : cache.readPlayerCache({ puuid, cacheDir: options.cacheDir, now: currentTime, ttlMs: Number.MAX_SAFE_INTEGER })
+  const fallback = (serverIdHint) => {
+    if (base) {
+      return makeArchive({
+        puuid,
+        serverId: base.serverId || serverIdHint || null,
+        count,
+        wrapped: base.wrapped,
+        fetchedAt: base.fetchedAt,
+        cached: true,
+        stale: false,
+        exhausted: base.exhausted,
+        cacheDir: options.cacheDir,
+      })
+    }
+    if (staleCache) {
+      return archiveFromCacheData({ ...staleCache, puuid }, {
+        count,
+        cached: true,
+        stale: true,
+        cacheDir: options.cacheDir,
+        nowValue: currentTime,
+        serverId: staleCache.serverId || serverIdHint || null,
+      })
+    }
+    return null
   }
 
-  const staleCache = cache.readPlayerCache({ ...cacheOptions, ttlMs: Number.MAX_SAFE_INTEGER })
   const getConnection = dependencies.getConnection || connection.discover
   const createContext = dependencies.createMatchContext || createMatchContext
   const request = dependencies.request || lcuRequest
@@ -213,57 +331,39 @@ async function loadPlayerArchive(options = {}, dependencies = {}) {
     try {
       serverId = resolveServerId(conn, options.serverId)
       const ctx = await createContext({ conn, serverId, request, createHttpClient })
+      const existing = base ? base.wrapped : []
       const fetched = await fetchPlayerSummaries({
         puuid,
         serverId: ctx.serverId || serverId,
         http: ctx.http,
-        count,
+        startIndex: existing.length,
+        count: Math.max(1, count - existing.length),
         pageSize: options.pageSize,
         maxPages: options.maxPages,
         fetchPage: dependencies.fetchPage || fetchMatchSummaryPage,
       })
+      const merged = mergeGames(existing, fetched.wrapped)
       return makeArchive({
         puuid,
         serverId: ctx.serverId || serverId,
         count,
-        wrapped: fetched.wrapped,
+        wrapped: merged,
         fetchedAt: now(),
         cached: false,
         stale: false,
         exhausted: fetched.exhausted,
         cacheDir: options.cacheDir,
+        writeCache: true,
       })
     } catch (error) {
-      if (staleCache) {
-        return makeArchive({
-          puuid,
-          serverId: staleCache.serverId || serverId || null,
-          count,
-          wrapped: staleCache.games,
-          fetchedAt: Number(staleCache.fetchedAt) || now(),
-          cached: true,
-          stale: true,
-          exhausted: true,
-          cacheDir: options.cacheDir,
-        })
-      }
+      const found = fallback(serverId)
+      if (found) return found
       throw error
     }
   }
 
-  if (staleCache) {
-    return makeArchive({
-      puuid,
-      serverId: staleCache.serverId || null,
-      count,
-      wrapped: staleCache.games,
-      fetchedAt: Number(staleCache.fetchedAt) || now(),
-      cached: true,
-      stale: true,
-      exhausted: true,
-      cacheDir: options.cacheDir,
-    })
-  }
+  const found = fallback(null)
+  if (found) return found
   fail('NO_CLIENT', '未检测到客户端，无法拉取玩家公开战绩')
 }
 

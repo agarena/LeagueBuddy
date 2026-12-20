@@ -14,6 +14,10 @@ export const MATCH_MODE_OPTIONS = [
 // 面板与同步统一按可抓取的最大样本量 1000 场
 export const MATCH_SAMPLE_COUNT = 1000
 
+// 查看他人公开战绩：默认先读最近 20 场，再按需加载更多，最多 1000 场
+export const PLAYER_DEFAULT_LOAD = 20
+export const PLAYER_LOAD_OPTIONS = [20, 40, 100, 200, 500, 1000]
+
 // 按最近 7 天对局数给出的顺序重排四档模式；缺失/不全时用默认顺序兜底
 export function orderMatchModes(modeOrder) {
   if (!Array.isArray(modeOrder) || !modeOrder.length) return MATCH_MODES
@@ -414,19 +418,19 @@ export async function loadGameDetail(api, gameId) {
   return response.data
 }
 
-export async function loadPlayerStats(api, { puuid, mode = 'all', count = 1000 } = {}) {
+export async function loadPlayerStats(api, { puuid, mode = 'all', count = PLAYER_DEFAULT_LOAD } = {}) {
   const response = await api.matchPlayerStats({ puuid, mode, count })
   if (!response?.ok) throw new Error(response?.error || '玩家公开战绩读取失败')
   return response.data
 }
 
-export async function loadPlayerGames(api, { puuid, mode = 'all', count = 1000, viewerPuuid = null } = {}) {
+export async function loadPlayerGames(api, { puuid, mode = 'all', count = PLAYER_DEFAULT_LOAD, viewerPuuid = null } = {}) {
   const response = await api.matchPlayerGames({ puuid, mode, count, viewerPuuid })
   if (!response?.ok) throw new Error(response?.error || '玩家对局列表读取失败')
   return response.data
 }
 
-export async function loadPlayerGameDetail(api, { puuid, gameId, count = 1000 } = {}) {
+export async function loadPlayerGameDetail(api, { puuid, gameId, count = PLAYER_DEFAULT_LOAD } = {}) {
   const response = await api.matchPlayerGameDetail({ puuid, gameId, count })
   if (!response?.ok) throw new Error(response?.error || '玩家对局详情读取失败')
   return response.data

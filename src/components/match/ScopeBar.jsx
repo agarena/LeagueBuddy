@@ -31,7 +31,7 @@ export default function ScopeBar({
   const subjectText = summonerNameText(showName, subjectName, '该玩家')
   const windowStatus = windowInfo
     ? windowInfo.source === 'sgp-player'
-      ? `公开战绩 ${windowInfo.count}/${windowInfo.limit} 场 · 按玩家分页拉取`
+      ? `公开战绩 ${windowInfo.count}/${windowInfo.limit} 场 · 可在详细战绩里调整拉取场数`
       : mode === 'all'
         ? `全部模式 ${windowInfo.count}/${windowInfo.limit} 场 · 四模式合并最近 ${windowInfo.limit} 场`
         : windowInfo.capped || windowInfo.count >= windowInfo.limit
@@ -56,7 +56,7 @@ export default function ScopeBar({
               </div>
               <p className="cd-page-sub rd-scope-desc">
                 {isOther
-                  ? `正在查看 ${subjectText} 的战绩指挥台：按他的公开战绩分页拉取（最多 1000 场）汇总，模块口径与本人一致。`
+                  ? `正在查看 ${subjectText} 的战绩指挥台：按当前已拉取的公开战绩（可在详细战绩里调整到最多 1000 场）汇总，模块口径与本人一致。`
                   : '四个模式各自维护最近 1000 场有效对局窗口，也可切到「全部」把四模式合并查看；每局结束后会自动增量刷新，下方所有模块只读当前模式窗口。'}
               </p>
             </div>
