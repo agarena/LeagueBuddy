@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "version": "1.0.0",
-  "publishedAt": "2026-12-19T12:48:00+08:00",
-  "notes": "v1.0.0 更新内容\n- 首个正式版本：Command Deck 指挥台界面，含收藏总览、皮肤图鉴、活动福利、战绩指挥台、Elo 实验室、魄罗福利、方案分享、聊天助手、蓝色精粹购买与本地语音\n- 修复未拥有原皮肤时，炫彩无法使用蓝色精粹购买的问题：改走客户端官方 CAP 订单入口，按蓝色精粹正常扣款到账\n- 网站更新：新增更新日志页面；修复下载页可能提供非最新版安装包的问题（包名带北京时间戳并增加线上时间校验）",
-  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-1.0.0-202612191245-x64.zip?sharecode=2SLFJLFSPC",
-  "sha256": "44FC911363274A321900990F4A54CC121CC0AAC67916AA848B7B4E841F23BE81",
-  "size": 125571156,
+  "publishedAt": "2026-12-20T12:27:00+08:00",
+  "notes": "2026-12-20 安装包更新（v1.0.0 新构建）\n- 战绩页改版：战绩指挥台 / 详细战绩 / 当前对局三视图，可查看他人公开战绩（默认先读最近 20 场，可切换 40 / 100 / 200 / 500 / 1000 场，增量加载并本地缓存）\n- 查看他人时，总体胜率与状态走势会叠加我的同模式数据用于对比；时段节奏矩阵标记当前星期与时段\n- 详细战绩左侧资料栏、对局名单 KDA 与伤害热度条、最高伤害 / 承伤标记、好友口径与召唤师名隐藏开关统一\n- 新增战利品管理页（英雄碎片筛选、批量分解 / 三合一）与领取中心（喜庆魄罗礼物、每日宝箱、赏金魄罗商店 / 任务、游戏内奖励，设置里可勾选启动自动领取）\n- 修复未拥有原皮肤时，炫彩无法使用蓝色精粹购买的问题：改走客户端官方 CAP 订单入口，按蓝色精粹正常扣款到账",
+  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-1.0.0-202612201227-x64.zip?sharecode=2SLFJLFSPC",
+  "sha256": "B1490E39410CD272151DC680861C79132E05298BC24B76CB75A5C3BF412E4488",
+  "size": 126716992,
   "models": {
     "name": "本地语音模型包",
     "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip?sharecode=2SLFJLFSPC",
