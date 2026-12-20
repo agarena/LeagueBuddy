@@ -58,7 +58,7 @@
         <span class="sound-label">声音</span>
       </button>
       <a class="gh-link" href="https://github.com/agarena/LeagueBuddy" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn btn-primary btn-small" href="index.html#download">下载 v1.0.0</a>
+      <a class="btn btn-primary btn-small" href="index.html#download">下载 v1.1.0</a>
     </div>
   </div>
 </header>
@@ -75,12 +75,57 @@
 <section class="cl-section" aria-label="更新记录">
   <div class="wrap cl-shell">
     <div class="cl-list">
+      <article class="cl-entry reveal" id="v1-1-0" data-version="1.1.0">
+        <header class="cl-entry-head">
+          <div class="cl-meta">
+            <span class="cl-version">v1.1.0</span>
+            <time class="cl-date" datetime="2026-12-20">发布于 2026年12月20日</time>
+            <span class="cl-latest">当前版本</span>
+          </div>
+          <a class="btn btn-ghost btn-small" href="index.html#download">下载 v1.1.0</a>
+        </header>
+        <h2 class="cl-title">Release v1.1.0</h2>
+        <div class="cl-blocks">
+          <section class="cl-block cl-block-site" data-update-type="site">
+            <header class="cl-block-head">
+              <span class="cl-tag cl-tag-site">网站更新</span>
+              <h3>下载页同步 1.1.0 安装包</h3>
+            </header>
+            <ul class="cl-items">
+              <li>下载页与版本信息 JSON 同步升级到 1.1.0，安装包文件名、大小与 SHA256 全部更新。</li>
+              <li>更新日志新增 1.1.0 版本记录，继续保留 1.0.0 的历史更新说明。</li>
+            </ul>
+          </section>
+          <section class="cl-block cl-block-app" data-update-type="app">
+            <header class="cl-block-head">
+              <span class="cl-tag cl-tag-app">安装包更新</span>
+              <h3>1.1.0 对外发版</h3>
+            </header>
+            <h4 class="cl-sub">战绩页改版</h4>
+            <ul class="cl-items">
+              <li>战绩页新增「战绩指挥台 / 详细战绩 / 当前对局」三视图；详细战绩左侧新增资料栏，右侧对局名单展示 KDA、伤害热度条与最高伤害 / 承伤标记。</li>
+              <li>支持查看他人公开战绩：默认先读最近 20 场，可切换 40 / 100 / 200 / 500 / 1000 场，按页增量拉取并本地缓存。</li>
+              <li>查看他人时，总体胜率与状态走势会叠加「我」的同模式数据用于对比；时段节奏矩阵标记当前星期与时段。</li>
+              <li>召唤师名隐藏开关统一覆盖顶栏、战绩名单与 10 人复盘、队友、当前对局、Elo 与分享图；好友口径统一使用客户端好友列表。</li>
+            </ul>
+            <h4 class="cl-sub">战利品与领取</h4>
+            <ul class="cl-items">
+              <li>新增战利品管理页：英雄碎片筛选、按分解价值批量勾选，统一二次确认后批量分解或从低到高自动三合一。</li>
+              <li>新增领取中心：喜庆魄罗礼物、每日宝箱、赏金魄罗商店 / 任务与游戏内奖励 / 任务 / 事件中心，支持批量领取与启动自动领取。</li>
+            </ul>
+            <h4 class="cl-sub">其他</h4>
+            <ul class="cl-items">
+              <li>修复未拥有原皮肤时，炫彩无法使用蓝色精粹购买的问题：改走客户端官方 CAP 订单入口，按蓝色精粹正常扣款到账。</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
       <article class="cl-entry reveal" id="v1-0-0" data-version="1.0.0">
         <header class="cl-entry-head">
           <div class="cl-meta">
             <span class="cl-version">v1.0.0</span>
-            <time class="cl-date" datetime="2026-12-20">发布于 2026年12月20日</time>
-            <span class="cl-latest">当前版本</span>
+            <time class="cl-date" datetime="2026-12-19">发布于 2026年12月19日</time>
           </div>
           <a class="btn btn-ghost btn-small" href="index.html#download">下载 v1.0.0</a>
         </header>
@@ -95,22 +140,13 @@
               <li>新增更新日志页面，按版本记录网站与安装包的每一次更新。</li>
               <li>修复下载页可能提供非最新版安装包的问题：安装包文件名加入北京时间戳，发布后自动核对线上版本、包大小与更新时间。</li>
               <li>官网版本号统一升级为 1.0.0，下载入口与版本信息 JSON 同步更新。</li>
-              <li>下载入口与版本信息 JSON 同步到 12 月 20 日新安装包，并更新大小与 SHA256 校验值。</li>
             </ul>
           </section>
-
           <section class="cl-block cl-block-app" data-update-type="app">
             <header class="cl-block-head">
               <span class="cl-tag cl-tag-app">安装包更新</span>
               <h3>1.0.0 正式版</h3>
             </header>
-            <h4 class="cl-sub">12 月 20 日更新</h4>
-            <ul class="cl-items">
-              <li>战绩页改版：新增「战绩指挥台 / 详细战绩 / 当前对局」三视图，支持查看他人公开战绩；默认先读最近 20 场，可切换 40 / 100 / 200 / 500 / 1000 场并增量加载、本地缓存。</li>
-              <li>查看他人战绩时，总体胜率与状态走势会叠加「我」的同模式数据用于对比；时段节奏矩阵会标记当前星期与时段。</li>
-              <li>详细战绩新增左侧资料栏；对局名单展示每人 KDA 与伤害热度条、最高伤害 / 最高承伤标记，统一好友口径与召唤师名隐藏开关。</li>
-              <li>新增战利品管理页（英雄碎片筛选、批量分解 / 三合一）与领取中心（喜庆魄罗礼物、每日宝箱、赏金魄罗商店 / 任务、游戏内奖励，设置里可勾选启动自动领取）。</li>
-            </ul>
             <h4 class="cl-sub">核心功能</h4>
             <ul class="cl-items">
               <li>收藏总览与皮肤图鉴：查看皮肤收集率、英雄覆盖、稀有度分级与推荐值。</li>
@@ -139,7 +175,7 @@
         <span class="brand-text"><b>LeagueBuddy</b><em>COMMAND DECK</em></span>
       </a>
       <p>把皮肤、活动、战绩和福利放进一个本地桌面工作台。先算清楚，再做决定。</p>
-      <span class="foot-license">MIT License · v1.0.0 · 2026-12-20</span>
+      <span class="foot-license">MIT License · v1.1.0 · 2026-12-20</span>
     </div>
     <div class="foot-col">
       <h4>页面</h4>

@@ -616,7 +616,7 @@ function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
 }
 
 export const mockApi = {
-  info: async () => ({ ok: true, data: { version: '1.0.0', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.0', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
