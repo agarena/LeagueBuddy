@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('lol', {
   ingameSuggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
   knowledgeMeta: () => ipcRenderer.invoke('knowledge:meta'),
   knowledgeQuery: (payload) => ipcRenderer.invoke('knowledge:query', payload || {}),
+  knowledgeSearch: (payload) => ipcRenderer.invoke('knowledge:search', payload || {}),
+  knowledgeSearchEntities: (payload) => ipcRenderer.invoke('knowledge:searchEntities', payload || {}),
+  knowledgeRoster: () => ipcRenderer.invoke('knowledge:roster'),
   knowledgeLiveState: () => ipcRenderer.invoke('knowledge:liveState'),
   knowledgeSetAugments: (ids) => ipcRenderer.invoke('knowledge:setAugments', ids || []),
   onKnowledgeLive: (listener) => {

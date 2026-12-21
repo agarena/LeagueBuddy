@@ -264,6 +264,7 @@ const payload = {
 }
 
 writeJson(outPath, payload)
+writeJson(path.join(ROOT, 'data', 'knowledge-aliases.json'), aliasesRaw)
 
 const report = {
   generated_at: payload.generated_at,

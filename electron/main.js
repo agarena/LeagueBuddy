@@ -236,6 +236,31 @@ function registerIpc() {
   })
   handle('knowledge:meta', async () => knowledgeStore.getMeta())
   handle('knowledge:query', async (payload) => knowledgeStore.query(payload || {}))
+  handle('knowledge:roster', async () => {
+    try {
+      const roster = inGameService?.getRoster?.()
+      if (roster && Array.isArray(roster.entries)) return roster
+    } catch { /* ignore */ }
+    return { active: false, at: 0, phase: '', queueId: 0, entries: [] }
+  })
+  function currentRosterEntries() {
+    try {
+      const roster = inGameService?.getRoster?.()
+      if (roster && Array.isArray(roster.entries) && roster.entries.length) return roster.entries
+    } catch { /* ignore */ }
+    try {
+      const live = liveGameService?.getState?.()
+      const id = Number(live && live.self && live.self.championId) || 0
+      if (id) return [{ championId: id, championName: (live.self && live.self.championName) || '', team: 'self' }]
+    } catch { /* ignore */ }
+    return []
+  }
+  handle('knowledge:searchEntities', async (payload) => {
+    const p = payload && typeof payload === 'object' ? payload : {}
+    const roster = Array.isArray(p.roster) ? p.roster : currentRosterEntries()
+    return knowledgeStore.searchEntities({ ...p, roster })
+  })
+  handle('knowledge:search', async (payload) => knowledgeStore.searchFacts(payload && typeof payload === 'object' ? payload : {}))
   handle('knowledge:liveState', async () => liveGameService.getState())
   handle('knowledge:setAugments', async (ids) => liveGameService.setAugments(ids))
   handle('ingame:getPanel', async () => inGameService.getPanel())

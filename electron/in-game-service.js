@@ -76,6 +76,8 @@ function createInGameService(options = {}) {
   let handledGameKey = null
   let lastSuggestion = null
   let lastSelfChampionId = 0
+  let lastRoster = null
+  const ROSTER_TTL_MS = 60 * 60 * 1000
 
   if (settingsStore) {
     const cs = settingsStore.get().champSelect || {}
@@ -94,6 +96,49 @@ function createInGameService(options = {}) {
     } catch {
       return null
     }
+  }
+
+  function captureRoster(state) {
+    if (!state || !state.active) return
+    const toEntry = (member, team) => {
+      const id = Number(member && (member.championId || member.pickIntentId || member.championForStats)) || 0
+      if (!id) return null
+      const official = (names.names && names.names[String(id)]) || ''
+      return { championId: id, championName: official || member.currentChampionName || '', team }
+    }
+    const myTeam = Array.isArray(state.myTeam) ? state.myTeam : []
+    const selfMember = myTeam.find((m) => m && m.isSelf) || null
+    const entries = []
+    if (selfMember) {
+      const row = toEntry(selfMember, 'self')
+      if (row) entries.push(row)
+    }
+    for (const member of myTeam) {
+      if (!member || member === selfMember) continue
+      const row = toEntry(member, 'ally')
+      if (row) entries.push(row)
+    }
+    for (const member of (Array.isArray(state.theirTeam) ? state.theirTeam : []).slice(0, 5)) {
+      const row = toEntry(member, 'enemy')
+      if (row) entries.push(row)
+    }
+    if (!entries.length) return
+    lastRoster = {
+      active: !!state.active,
+      at: now(),
+      phase: state.phase || '',
+      queueId: Number(state.queueId) || 0,
+      entries: entries.slice(0, 10),
+    }
+  }
+
+  function getRoster() {
+    if (!lastRoster) return { active: false, at: 0, phase: '', queueId: 0, entries: [] }
+    if (!overlayState?.active && lastRoster.at && now() - lastRoster.at > ROSTER_TTL_MS) {
+      lastRoster = null
+      return { active: false, at: 0, phase: '', queueId: 0, entries: [] }
+    }
+    return { ...lastRoster, entries: lastRoster.entries.map((row) => ({ ...row })) }
   }
 
   function resetChampSelectState() {
@@ -454,6 +499,7 @@ function createInGameService(options = {}) {
           const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
           const next = parseChampSelectState({ session, gameflow, phase, selfPuuid })
           overlayState = next
+          captureRoster(next)
           const selfMember = next.myTeam.find((m) => m.isSelf)
           if (selfMember && selfMember.championForStats) lastSelfChampionId = Number(selfMember.championForStats) || 0
           try { await handleAutoPickBan(conn, session) } catch { /* ignore */ }
@@ -594,6 +640,7 @@ function createInGameService(options = {}) {
     setExpanded,
     getState,
     getPanel,
+    getRoster,
     sendSuggestion,
     scheduleTick,
     getLastSuggestion: () => lastSuggestion,

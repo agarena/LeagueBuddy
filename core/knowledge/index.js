@@ -2,6 +2,7 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
+const { createKnowledgeSearch } = require('./search')
 
 const DEFAULT_DATA_PATH = path.join(__dirname, '..', '..', 'data', 'knowledge.json')
 const DEFAULT_ROLES = ['subject', 'object']
@@ -125,6 +126,14 @@ function createKnowledgeStore(snapshot, meta = {}) {
   return { query, byEntity, getMeta }
 }
 
+function readDataJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
 function loadKnowledgeStore(filePath = DEFAULT_DATA_PATH, options = {}) {
   const target = filePath || DEFAULT_DATA_PATH
   let snapshot = null
@@ -137,7 +146,14 @@ function loadKnowledgeStore(filePath = DEFAULT_DATA_PATH, options = {}) {
   }
   const store = createKnowledgeStore(snapshot, error ? { available: false, load_error: error, path: target } : { path: target })
   if (typeof options.log === 'function' && error) options.log('[knowledge] 读取快照失败：' + error)
-  return store
+  const dataDir = options.dataDir || path.dirname(target)
+  const search = createKnowledgeSearch(snapshot, {
+    championDoc: readDataJson(path.join(dataDir, 'champion-names.json')),
+    itemDoc: readDataJson(path.join(dataDir, 'item-stats.json')),
+    augmentDoc: readDataJson(path.join(dataDir, 'augments.json')),
+    aliases: readDataJson(path.join(dataDir, 'knowledge-aliases.json')) || {},
+  })
+  return { ...store, ...search }
 }
 
 module.exports = {
