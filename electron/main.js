@@ -35,6 +35,8 @@ let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
 let inGameService = null
+let knowledgeStore = null
+let liveGameService = null
 let floatWindow = null
 let voiceHotkey = null
 let inGameHotkeys = null
@@ -222,6 +224,20 @@ function registerIpc() {
     floatWindow,
   })
   handle('ingame:getState', async () => inGameService.getState())
+  const knowledge = require('../core/knowledge')
+  knowledgeStore = knowledge.loadKnowledgeStore(path.join(__dirname, '..', 'data', 'knowledge.json'), {
+    log: (msg) => console.log(msg),
+  })
+  const { createLiveGameService } = require('./live-game-service')
+  liveGameService = createLiveGameService({
+    knowledge: knowledgeStore,
+    emit: broadcast,
+    log: (msg) => console.log(msg),
+  })
+  handle('knowledge:meta', async () => knowledgeStore.getMeta())
+  handle('knowledge:query', async (payload) => knowledgeStore.query(payload || {}))
+  handle('knowledge:liveState', async () => liveGameService.getState())
+  handle('knowledge:setAugments', async (ids) => liveGameService.setAugments(ids))
   handle('ingame:getPanel', async () => inGameService.getPanel())
   handle('ingame:suggest', async (championId) => inGameService.sendSuggestion(championId))
   handle('ingame:panel', async (expanded) => {
@@ -761,6 +777,7 @@ if (!gotSingleInstanceLock) {
     registerIpc()
     createWindow()
     inGameService?.start()
+    try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
     try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
     startLiveBridge()
     claimService?.scheduleStartupAutoRun()
@@ -779,6 +796,8 @@ app.on('before-quit', async (event) => {
   inGameHotkeys = null
   chatContext = null
   try { inGameService?.stop() } catch { /* ignore */ }
+  try { liveGameService?.stop() } catch { /* ignore */ }
+  liveGameService = null
   try { floatWindow?.destroy?.() } catch { /* ignore */ }
   inGameService = null
   floatWindow = null

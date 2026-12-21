@@ -7,6 +7,15 @@ contextBridge.exposeInMainWorld('lol', {
   settingsSave: (patch) => ipcRenderer.invoke('settings:save', patch),
   ingameGetState: () => ipcRenderer.invoke('ingame:getState'),
   ingameSuggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
+  knowledgeMeta: () => ipcRenderer.invoke('knowledge:meta'),
+  knowledgeQuery: (payload) => ipcRenderer.invoke('knowledge:query', payload || {}),
+  knowledgeLiveState: () => ipcRenderer.invoke('knowledge:liveState'),
+  knowledgeSetAugments: (ids) => ipcRenderer.invoke('knowledge:setAugments', ids || []),
+  onKnowledgeLive: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('knowledge:live', handler)
+    return () => ipcRenderer.removeListener('knowledge:live', handler)
+  },
   onIngameState: (listener) => {
     const handler = (_event, state) => listener(state)
     ipcRenderer.on('ingame:state', handler)
