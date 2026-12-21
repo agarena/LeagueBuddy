@@ -58,12 +58,15 @@ function createElectronChatService(options = {}) {
       timeout: 10000,
       proxy: false,
     })
+    const meJson = me.json && typeof me.json === 'object' ? me.json : {}
     return {
       conn,
       api: new ApiClass(http),
       phase: String(phase.json || '').replace(/"/g, ''),
       conversations: conversations.json || [],
-      summonerId: (me.json && me.json.summonerId) || (conn.summoner && conn.summoner.summonerId),
+      summonerId: meJson.summonerId || (conn.summoner && conn.summoner.summonerId),
+      chatId: meJson.id || meJson.pid || '',
+      chatPid: meJson.pid || meJson.id || '',
     }
   }
 
@@ -74,9 +77,36 @@ function createElectronChatService(options = {}) {
       return currentContext
     },
     chatApi: {
-      chatSend: (id, text, type, historical, summonerId, sendOptions) => {
+      chatSend: async (id, text, type, historical, summonerId, sendOptions = {}) => {
         if (!currentContext) throw Object.assign(new Error('LCU 会话尚未发现'), { code: 'NO_CONTEXT' })
-        return currentContext.api.chatSend(id, text, type, historical, summonerId, sendOptions)
+        const ctx = currentContext
+        const senderId = summonerId || ctx.summonerId
+        const identity = {}
+        if (ctx.chatId) identity.fromId = ctx.chatId
+        if (ctx.chatPid) identity.fromPid = ctx.chatPid
+        const invoke = (extra) => ctx.api.chatSend(id, text, type, historical, senderId, { ...(sendOptions || {}), ...extra })
+        const enrich = (error) => {
+          const status = error && error.response && error.response.status
+          const data = error && error.response && error.response.data
+          const detail = data && typeof data === 'object'
+            ? (data.message || data.errorCode || data.error || '')
+            : (typeof data === 'string' ? data.slice(0, 120) : '')
+          const msg = detail ? `聊天接口返回 ${status || ''}：${detail}` : ((error && error.message) || '发送失败')
+          return Object.assign(new Error(msg), { status, code: 'LCU_CHAT_SEND_FAILED', cause: error })
+        }
+        try {
+          return await invoke(identity)
+        } catch (error) {
+          const status = error && error.response && error.response.status
+          if (status === 400 && identity.fromId) {
+            try {
+              return await invoke({ fromId: undefined, fromPid: undefined })
+            } catch (second) {
+              throw enrich(second)
+            }
+          }
+          throw enrich(error)
+        }
       },
     },
     getGamePid,
@@ -109,7 +139,16 @@ function createElectronChatService(options = {}) {
   return {
     ...service,
     nativeInputService,
-    sendSuggestionLines: (lines) => service.sendLcuMessage(Array.isArray(lines) ? lines.join('\n') : String(lines || '')),
+    sendSuggestionLines: async (lines) => {
+      const list = (Array.isArray(lines) ? lines : [lines])
+        .flatMap((line) => String(line == null ? '' : line).split(/\r?\n/))
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 10)
+      let last = null
+      for (const line of list) last = await service.sendLcuMessage(line)
+      return last || { transport: 'lcu' }
+    },
     presets: {
       load: () => presetsStore.loadPresets(presetFile),
       save: (items) => {

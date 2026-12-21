@@ -64,14 +64,18 @@ export class ChatHttpApi {
     type: string = 'chat',
     isHistorical: boolean = false,
     summonerId?: number,
-    options: HttpApiRequestOptions = {}
+    options: HttpApiRequestOptions & { fromId?: string | number; fromPid?: string } = {}
   ) {
+    const fromId = Object.prototype.hasOwnProperty.call(options, 'fromId')
+      ? options.fromId
+      : summonerId
+    const fromPid = options.fromPid != null ? options.fromPid : ''
     return this._http.post<ChatMessage>(
       `/lol-chat/v1/conversations/${targetId}/messages`,
       {
         body: message,
-        fromId: summonerId,
-        fromPid: '',
+        fromId,
+        fromPid,
         fromSummonerId: summonerId ?? 0,
         id: targetId,
         isHistorical,

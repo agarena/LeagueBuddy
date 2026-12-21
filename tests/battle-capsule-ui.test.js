@@ -115,3 +115,23 @@ test('设置默认值包含对局中胶囊与发送建议开关', () => {
   assert.equal(off.champSelect.inGameCapsule, false)
   assert.equal(off.champSelect.suggestButton, false)
 })
+
+test('匹配中预览：展开显示队伍成员的近期战绩、常用位置与常用英雄', () => {
+  const { buildBattlePreview } = loadBundled('src/lib/battlePreview.js')
+  const draft = previewDraft()
+  const preview = buildBattlePreview({ stage: 'match', limit: 50, draft })
+  assert.equal(preview.panel.stage, 'lobby')
+  const collapsed = renderCapsule({ preview: true, state: preview.state, panel: preview.panel, expanded: false, settings: preview.settings })
+  assert.ok(collapsed.includes('匹配中'))
+  assert.equal(collapsed.includes('fl-panel'), false)
+  const expanded = renderCapsule({ preview: true, state: preview.state, panel: preview.panel, expanded: true, settings: preview.settings })
+  assert.equal((expanded.match(/<article class="fl-lobby-row/g) || []).length, 2)
+  for (const text of ['匹配中 · 单双排位', '队伍 <b>2</b> 人', '其余队友进入选人后显示', '剑吼西风', '玫瑰与海', '翡翠 II', '钻石 IV', '28胜</b><b class="down">22负', '中路 84% · 辅助 16%', '下路 90% · 辅助 10%', '近 <b>50</b> 场', '<b>5.1</b>', '<b>4.3</b>', '场均 KDA', '10场']) {
+    assert.ok(expanded.includes(text), `匹配中面板 missing ${text}`)
+  }
+  const at20 = buildBattlePreview({ stage: 'match', limit: 20, draft })
+  const html20 = renderCapsule({ preview: true, state: at20.state, panel: at20.panel, expanded: true, settings: at20.settings })
+  assert.ok(html20.includes('近 <b>20</b> 场'))
+  assert.ok(html20.includes('>11胜</b>'))
+  assert.equal(html20.includes('近 <b>50</b> 场'), false)
+})

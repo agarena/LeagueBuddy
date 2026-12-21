@@ -261,3 +261,67 @@ test('对局中面板沿用选人阶段的分路并透传敌方梯度数据', as
   assert.equal('opgg' in enemyRow, true)
   service.stop()
 })
+
+test('匹配中展开面板：显示队伍成员的昵称、段位、近期战绩、常用位置与常用英雄', async () => {
+  const lobby = {
+    partyId: 'party-1',
+    gameConfig: { queueId: 420, maxLobbySize: 2 },
+    members: [
+      { puuid: 'my-0', summonerId: 7, gameName: '剑吼西风', assignedPosition: 'MIDDLE' },
+      { puuid: 'mate-1', summonerId: 8, gameName: '玫瑰与海', assignedPosition: 'BOTTOM' },
+    ],
+  }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: '"Matchmaking"' }
+    if (apiPath === '/lol-lobby/v2/lobby') return { status: 200, json: lobby }
+    if (apiPath.startsWith('/lol-summoner/v2/summoners/puuid/')) {
+      const puuid = decodeURIComponent(apiPath.split('/').pop())
+      return { status: 200, json: { gameName: puuid === 'my-0' ? '剑吼西风' : '玫瑰与海', tagLine: '0001', summonerLevel: 200 } }
+    }
+    if (apiPath.startsWith('/lol-ranked/v1/ranked-stats/')) {
+      return { status: 200, json: { queueMap: { RANKED_SOLO_5x5: { tier: 'EMERALD', division: 'II', leaguePoints: 24 } } } }
+    }
+    return { status: 404, json: null }
+  }
+  const { service } = buildService({
+    request,
+    discover: async () => ({ port: 1, token: 't', summoner: { puuid: 'my-0', summonerId: 7 } }),
+  })
+  service.setExpanded(true)
+  service.start()
+  await delay(60)
+  await service.tick()
+  await delay(180)
+  const panel = service.getPanel()
+  assert.ok(panel, '匹配中应返回队伍面板')
+  assert.equal(panel.stage, 'lobby')
+  assert.equal(panel.active, true)
+  assert.equal(panel.queueLabel, '单双排位')
+  assert.equal(panel.searching, true)
+  assert.equal(panel.myTeam.length, 2)
+  assert.equal(panel.theirTeam.length, 0)
+  const selfRow = panel.myTeam.find((row) => row.isSelf)
+  assert.ok(selfRow, '应识别自己')
+  assert.equal(selfRow.playerName, '剑吼西风')
+  assert.equal(selfRow.rankText, '翡翠 II')
+  assert.equal(selfRow.assignedPositionLabel, '中路')
+  assert.equal(selfRow.roleKey, 'mid')
+  assert.equal(selfRow.sample.limit, 50)
+  assert.equal(selfRow.sample.games, 50)
+  assert.equal(selfRow.sample.wins, 30)
+  assert.equal(selfRow.sample.losses, 20)
+  assert.ok(selfRow.sample.avgKda > 0, '应带场均 KDA')
+  assert.ok(Array.isArray(selfRow.commonChampions) && selfRow.commonChampions.length > 0)
+  assert.equal(typeof selfRow.commonChampions[0].name, 'string')
+  assert.ok(selfRow.commonChampions[0].name.length > 0)
+  assert.equal(selfRow.loading, false)
+  const mateRow = panel.myTeam.find((row) => row.puuid === 'mate-1')
+  assert.ok(mateRow)
+  assert.equal(mateRow.isSelf, false)
+  assert.equal(mateRow.playerName, '玫瑰与海')
+  assert.equal(mateRow.assignedPositionLabel, '下路')
+  assert.equal(mateRow.roleKey, 'bottom')
+  assert.equal(mateRow.sample.games, 50)
+  assert.equal(panel.settings.showTeammates, true)
+  service.stop()
+})

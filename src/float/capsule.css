@@ -817,6 +817,131 @@
   height: 16px;
 }
 
+/* ============ 匹配中 / 大厅：队伍成员 ============ */
+.fl-lobby-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.fl-lobby-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 16px;
+  animation: fl-row-in 160ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+.fl-lobby-row + .fl-lobby-row { border-top: 1px solid var(--fl-line); }
+.fl-lobby-row.is-self { background: rgba(255, 255, 255, .03); }
+
+.fl-lobby-bar {
+  position: absolute;
+  left: 7px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--fl-teal);
+}
+
+.fl-lobby-row.is-down .fl-lobby-bar { background: var(--fl-coral); }
+
+.fl-lobby-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fl-lobby-l1 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 21px;
+  min-width: 0;
+}
+
+.fl-lobby-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fl-ivory-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.fl-lobby-l1 .fl-rank {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--fl-muted);
+}
+
+.fl-lobby-kda {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.fl-lobby-kda b {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--fl-ivory-2);
+}
+
+.fl-lobby-kda small {
+  font-size: 9.5px;
+  color: var(--fl-dim);
+}
+
+.fl-lobby-l2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 19px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--fl-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fl-lobby-record {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.fl-lobby-record .up { color: var(--fl-teal); }
+.fl-lobby-record .down { color: var(--fl-coral); }
+.fl-lobby-record .is-dim { color: var(--fl-dim); }
+
+.fl-lobby-pos {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fl-ivory);
+  opacity: .9;
+}
+
+.fl-lobby-common {
+  margin-top: 3px;
+  height: 18px;
+  gap: 7px;
+}
+
+.fl-lobby-common .fl-counter-label {
+  font-size: 10.5px;
+  color: var(--fl-dim);
+}
+
 /* ============ 提示条 ============ */
 .fl-toast {
   position: absolute;

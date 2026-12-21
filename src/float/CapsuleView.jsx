@@ -500,6 +500,90 @@ function LaneBoard({ myTeam, theirTeam, mode, settings, onSend, pendingChampionI
   )
 }
 
+function LobbyMemberRow({ member, index, settings }) {
+  const sample = member.sample
+  const limit = Number((sample && sample.limit) || 50)
+  const games = Number(sample && sample.games) || 0
+  const wins = Number(sample && sample.wins) || 0
+  const losses = Number(sample && sample.losses) || 0
+  const positions = sample && Array.isArray(sample.positions) ? sample.positions : []
+  const common = Array.isArray(member.commonChampions) && member.commonChampions.length
+    ? member.commonChampions
+    : ((sample && sample.commonChampions) || [])
+  const showCommon = settings.showCommonChampions !== false && common.length > 0
+  return (
+    <article className={'fl-lobby-row' + (member.isSelf ? ' is-self' : '') + (games > 0 && losses > wins ? ' is-down' : '')} style={{ '--i': index }}>
+      <i className="fl-lobby-bar" />
+      <div className="fl-lobby-main">
+        <div className="fl-lobby-l1">
+          <b className="fl-lobby-name" title={member.playerName || ''}>{member.playerName || '读取昵称中…'}</b>
+          {member.isSelf ? <i className="fl-me">我</i> : null}
+          {member.rankText ? <span className="fl-rank">{member.rankText}</span> : null}
+          <span className="fl-grow" />
+          {sample && games > 0 ? (
+            <span className="fl-lobby-kda"><b>{Number(sample.avgKda || 0).toFixed(1)}</b><small>场均 KDA</small></span>
+          ) : null}
+        </div>
+        {!sample ? (
+          <div className="fl-lobby-l2"><span className="fl-note">{member.loading === false ? '暂无近期记录' : '读取近期战绩…'}</span></div>
+        ) : games <= 0 ? (
+          <div className="fl-lobby-l2"><span className="fl-scope">近 <b>{limit}</b> 场</span><span className="fl-note">暂无记录</span></div>
+        ) : (
+          <>
+            <div className="fl-lobby-l2">
+              <span className="fl-lobby-record"><b className={wins >= losses ? 'up' : 'down'}>{wins}胜</b><b className={losses > 0 ? 'down' : 'is-dim'}>{losses}负</b></span>
+              <span className="fl-scope">近 <b>{limit}</b> 场</span>
+              <span className="fl-sep">·</span>
+              <span className="fl-lobby-pos">{positions.length ? positions.slice(0, 2).map((pos) => `${pos.label} ${pct(pos.share)}`).join(' · ') : <span className="fl-note">位置未知</span>}</span>
+            </div>
+            {showCommon ? (
+              <div className="fl-common fl-lobby-common">
+                <span className="fl-counter-label">常用</span>
+                {common.slice(0, 3).map((c) => (
+                  <span key={c.championId} className="fl-common-item" title={c.name || ''}>
+                    <ChampImg id={c.championId} size={18} />
+                    <em>{c.games}场</em>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function LobbyPanel({ state, panel, settings }) {
+  const myTeam = panel && Array.isArray(panel.myTeam) ? panel.myTeam : []
+  const limit = Math.max(...myTeam.map((m) => Number(m.sample && m.sample.limit) || 0), 0) || 50
+  const active = !!(panel && panel.active)
+  const phaseLabel = state.phase === 'Matchmaking' ? '匹配中' : (state.phase === 'ReadyCheck' ? '等待接受' : '大厅')
+  const queueLabel = (panel && panel.queueLabel) || ''
+  const showTeammates = settings.showTeammates !== false
+  return (
+    <>
+      <div className="fl-meta">
+        <span>{queueLabel ? `${phaseLabel} · ${queueLabel}` : phaseLabel}</span>
+        <span>队伍 <b>{myTeam.length}</b> 人</span>
+        <span>口径：最近 <b>{limit}</b> 场</span>
+        {!active || myTeam.length < 5 ? <span className="fl-meta-hint">其余队友进入选人后显示</span> : null}
+      </div>
+      {!active ? (
+        <div className="fl-panel-empty">正在读取队伍信息…</div>
+      ) : !showTeammates ? (
+        <div className="fl-panel-empty">已关闭「队友近期战绩」</div>
+      ) : (
+        <div className="fl-lobby-list">
+          {myTeam.map((member, index) => (
+            <LobbyMemberRow key={member.puuid || member.cellId || index} member={member} index={index} settings={settings} />
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 function SelectPanel({ state, panel, settings, onSend, pendingChampionId }) {
   const myTeam = (panel && panel.myTeam) || []
   const theirTeam = (panel && panel.theirTeam) || []
@@ -573,6 +657,9 @@ export default function CapsuleView({
       : (isGame ? 'is-ingame' : (inLobby ? 'is-lobby' : 'is-idle')))
   const gameInfo = (panel && panel.game) || state.inGame || null
   const headerSettings = settings || {}
+  const lobbyishPhase = ['Lobby', 'Matchmaking', 'ReadyCheck'].includes(state.phase)
+  const isLobbyStage = !!(panel && panel.stage === 'lobby')
+  const showLobbyPanel = !isGame && (isLobbyStage || lobbyishPhase)
 
   return (
     <div className={'fl-root' + (expanded ? ' is-expanded' : '') + (isGame ? ' is-ingame' : '') + (preview ? ' is-preview' : '')}>
@@ -610,16 +697,18 @@ export default function CapsuleView({
             </div>
           </>
         ) : null}
-        <button type="button" className="fl-expand" title={expanded ? '收起' : (isGame ? '展开双方 10 人信息' : '展开双方 5 人信息')} aria-label={expanded ? '收起' : '展开'} onClick={() => onToggleExpanded && onToggleExpanded(!expanded)}>
+        <button type="button" className="fl-expand" title={expanded ? '收起' : (isGame ? '展开双方 10 人信息' : (showLobbyPanel ? '展开队伍成员信息' : '展开双方 5 人信息'))} aria-label={expanded ? '收起' : '展开'} onClick={() => onToggleExpanded && onToggleExpanded(!expanded)}>
           {expanded ? '收起' : '展开'}
           <i>{expanded ? '▴' : '▾'}</i>
         </button>
       </header>
       {expanded ? (
-        <div className="fl-panel" role="region" aria-label={isGame ? '双方 10 人信息' : '双方 5 人信息'}>
+        <div className="fl-panel" role="region" aria-label={isGame ? '双方 10 人信息' : (showLobbyPanel ? '队伍成员信息' : '双方 5 人信息')}>
           {isGame
             ? <GamePanel state={state} panel={panel} />
-            : <SelectPanel state={state} panel={panel} settings={headerSettings} onSend={onSend} pendingChampionId={pendingChampionId} />}
+            : showLobbyPanel
+              ? <LobbyPanel state={state} panel={isLobbyStage ? panel : null} settings={headerSettings} />
+              : <SelectPanel state={state} panel={panel} settings={headerSettings} onSend={onSend} pendingChampionId={pendingChampionId} />}
         </div>
       ) : null}
     </div>

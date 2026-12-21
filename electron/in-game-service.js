@@ -95,6 +95,8 @@ function createInGameService(options = {}) {
   let lastReadyCheck = null
   let lastLobby = null
   let lastSearching = false
+  let lastSelfPuuid = ''
+  let lastSelfSummonerId = null
   let playAgainTimer = null
   let playAgainScheduledKey = null
   let handledGameKey = null
@@ -464,7 +466,8 @@ function createInGameService(options = {}) {
     publishCapsule({ phase: currentPhase, readyCheck: lastReadyCheck, lobby: lastLobby, searching: lastSearching })
     const hasSelect = !!(overlayState && overlayState.active)
     const hasGame = isInGamePhase(currentPhase) && !!inGameRoster
-    if (panelExpanded && (hasSelect || hasGame)) publishPanel()
+    const hasLobby = ['Lobby', 'Matchmaking', 'ReadyCheck'].includes(currentPhase) && !!(lastLobby && Array.isArray(lastLobby.members) && lastLobby.members.length)
+    if (panelExpanded && (hasSelect || hasGame || hasLobby)) publishPanel()
   }
 
   function pollLive() {
@@ -494,8 +497,72 @@ function createInGameService(options = {}) {
     }
   }
 
+  function buildLobbyPanelPayload() {
+    const lobby = lastLobby
+    if (!lobby || !Array.isArray(lobby.members) || !lobby.members.length) return null
+    if (!['Lobby', 'Matchmaking', 'ReadyCheck'].includes(currentPhase)) return null
+    const s = settings()
+    const queueId = Number(lobby.gameConfig && lobby.gameConfig.queueId) || 0
+    const mode = modeForQueue(queueId)
+    const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
+    const rows = lobby.members.slice(0, 5).filter(Boolean).map((member, index) => {
+      const puuid = member.puuid || ''
+      const nameEntry = puuid ? nameCache.get(puuid) : null
+      const nameValue = (nameEntry && nameEntry.value) || null
+      const entry = puuid ? storeCache.get(storeKey(puuid, mode, limit)) : null
+      let sample = null
+      if (entry && entry.store && (!entry.at || now() - entry.at <= STORE_TTL_MS)) {
+        sample = summarizeTeammateSample({ store: entry.store, puuid, mode, limit, currentChampionId: 0 })
+      }
+      const rankEntry = puuid ? rankCache.get(puuid) : null
+      const assignedPosition = normalizeSelectPosition(member.assignedPosition || member.position || '')
+      const isSelf = (!!puuid && puuid === lastSelfPuuid) ||
+        (member.summonerId != null && lastSelfSummonerId != null && Number(member.summonerId) === Number(lastSelfSummonerId))
+      const commonChampions = sample && Array.isArray(sample.commonChampions)
+        ? sample.commonChampions.map((row) => ({ ...row, name: championName(row.championId, names) }))
+        : []
+      const displayName = (nameValue && (nameValue.gameName || '')) || member.gameName || member.summonerName || member.displayName || ''
+      return {
+        cellId: member.cellId || index + 1,
+        puuid,
+        isSelf,
+        championId: 0,
+        championName: '',
+        playerName: displayName,
+        rankText: (rankEntry && rankEntry.value) || '',
+        assignedPosition,
+        assignedPositionLabel: selectMemberPositionLabel(assignedPosition),
+        roleKey: selectMemberRoleKey(assignedPosition),
+        sample,
+        commonChampions,
+        loading: !sample && !!puuid,
+      }
+    })
+    const cs = s.champSelect || {}
+    return {
+      active: true,
+      stage: 'lobby',
+      phase: currentPhase,
+      queueId,
+      queueLabel: QUEUE_LABELS[Number(queueId)] || '',
+      searching: currentPhase === 'Matchmaking' || currentPhase === 'ReadyCheck' || lastSearching,
+      side: 'ally',
+      sideLabel: '',
+      myTeam: rows,
+      theirTeam: [],
+      settings: {
+        showTeammates: cs.showTeammates !== false,
+        showItems: cs.showItems !== false,
+        showCommonChampions: cs.showCommonChampions !== false,
+        showEnemies: cs.showEnemies !== false,
+        showSide: cs.showSide !== false,
+      },
+    }
+  }
+
   function buildPanelPayload() {
     if (isInGamePhase(currentPhase)) return buildInGamePanelPayload()
+    if (currentPhase === 'Lobby' || currentPhase === 'Matchmaking' || currentPhase === 'ReadyCheck') return buildLobbyPanelPayload()
     const state = overlayState
     if (!state || !state.active) return null
     const s = settings()
@@ -669,6 +736,8 @@ function createInGameService(options = {}) {
         return
       }
       connected = true
+      lastSelfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
+      lastSelfSummonerId = (conn.summoner && conn.summoner.summonerId != null) ? Number(conn.summoner.summonerId) : null
       const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
       currentPhase = phase
@@ -745,12 +814,28 @@ function createInGameService(options = {}) {
           }
         }
       } else {
+        if (phase === 'Matchmaking' || phase === 'ReadyCheck') lobby = await lcu(conn, '/lol-lobby/v2/lobby')
         lobbyPhaseActive = false
         lobbyEnteredAt = 0
         startedLobbyKey = null
       }
       lastLobby = lobby
       lastSearching = searching
+
+      // 大厅 / 匹配中展开面板：准备队伍成员的昵称、段位与近期战绩
+      if (panelExpanded && lobby && Array.isArray(lobby.members) && (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck')) {
+        const lobbyQueueId = Number(lobby.gameConfig && lobby.gameConfig.queueId) || 0
+        const lobbyMode = modeForQueue(lobbyQueueId)
+        const lobbyLimit = Math.max(1, Number(s.defaultLoadCount) || 50)
+        for (const member of lobby.members.slice(0, 5)) {
+          if (!member) continue
+          ensureTeammateStore(member, lobbyMode, lobbyLimit)
+          if (member.puuid) {
+            ensureName(conn, member.puuid)
+            ensureRank(conn, member.puuid)
+          }
+        }
+      }
 
       // 自动返回房间
       if (PLAY_AGAIN_DELAYS[phase]) {
@@ -845,7 +930,8 @@ function createInGameService(options = {}) {
       }
 
       publishCapsule({ phase, readyCheck, lobby, searching })
-      const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active)
+      const hasLobbyPanel = (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') && !!(lobby && Array.isArray(lobby.members) && lobby.members.length)
+      const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active) || hasLobbyPanel
       if (panelExpanded && hasPanel) publishPanel()
       else if (!panelExpanded) lastPanelJson = ''
     } catch (error) {

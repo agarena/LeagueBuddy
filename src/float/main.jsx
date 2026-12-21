@@ -71,7 +71,7 @@ const DEMO_SELECT_PANEL = {
     {
       cellId: 1, puuid: 'self', isSelf: true, championForStats: 103, currentChampionName: '阿狸', commonChampions: [],
       sample: {
-        limit: 50, games: 50, wins: 28, losses: 22, available: true,
+        limit: 50, games: 50, wins: 28, losses: 22, avgKda: 5.1, available: true,
         positions: [{ position: 'MIDDLE', label: '中路', games: 42, share: 0.84 }, { position: 'UTILITY', label: '辅助', games: 8, share: 0.16 }],
         currentChampion: { championId: 103, games: 10, wins: 6, losses: 4, akariScore: 5.4 },
         buildTendency: { ad: 0, ap: 82, tank: 18, samples: 10, empty: false, basis: 'champion' },
@@ -81,7 +81,7 @@ const DEMO_SELECT_PANEL = {
     {
       cellId: 2, puuid: 'p2', isSelf: false, championForStats: 105, currentChampionName: '潮汐海灵', commonChampions: [],
       sample: {
-        limit: 50, games: 50, wins: 26, losses: 24, available: true,
+        limit: 50, games: 50, wins: 26, losses: 24, avgKda: 4.3, available: true,
         positions: [{ position: 'MIDDLE', label: '中路', games: 45, share: 0.9 }, { position: 'JUNGLE', label: '打野', games: 5, share: 0.1 }],
         currentChampion: { championId: 105, games: 6, wins: 4, losses: 2, akariScore: 5.2 },
         buildTendency: { ad: 0, ap: 72, tank: 28, samples: 6, empty: false, basis: 'champion' },
@@ -178,10 +178,37 @@ const DEMO_GAME_PANEL = {
   }, 'TEAM-200', { kills: [4, 1, 0, 3, 2][index], deaths: [1, 2, 1, 0, 2][index], assists: [2, 3, 5, 4, 1][index], cs: [151, 88, 18, 176, 112][index], level: 10, dead: false })),
 }
 
+const DEMO_LOBBY_PANEL = {
+  active: true,
+  stage: 'lobby',
+  phase: 'Matchmaking',
+  queueId: 420,
+  queueLabel: '单双排位',
+  searching: true,
+  side: 'ally',
+  sideLabel: '',
+  settings: DEMO_SELECT_PANEL.settings,
+  myTeam: DEMO_SELECT_PANEL.myTeam.slice(0, 2).map((member, index) => ({
+    cellId: member.cellId,
+    puuid: member.puuid,
+    isSelf: !!member.isSelf,
+    championId: 0,
+    championName: '',
+    playerName: index === 0 ? '剑吼西风' : '玫瑰与海',
+    rankText: index === 0 ? '翡翠 II' : '钻石 IV',
+    assignedPosition: member.sample && member.sample.positions && member.sample.positions[0] ? member.sample.positions[0].position : '',
+    assignedPositionLabel: member.sample && member.sample.positions && member.sample.positions[0] ? member.sample.positions[0].label : '',
+    sample: member.sample,
+    commonChampions: (member.sample && member.sample.commonChampions) || [],
+    loading: false,
+  })),
+  theirTeam: [],
+}
+
 const DEMO_PANELS = {
   select: DEMO_SELECT_PANEL,
   ingame: DEMO_GAME_PANEL,
-  match: null,
+  match: DEMO_LOBBY_PANEL,
 }
 
 const DEMO_STATES = {

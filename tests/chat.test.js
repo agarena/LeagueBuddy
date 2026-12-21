@@ -279,3 +279,103 @@ test('IPC: forwards presets load/save and chat send/stop arguments', async () =>
   assert.deepEqual(calls[1], ['send', ['x']])
   assert.deepEqual(calls[2], ['stop'])
 })
+
+test('vendored ChatHttpApi: supports explicit sender identity and omits fromId when set to undefined', async () => {
+  const { ChatHttpApi } = require('../core/vendor/akari/chat')
+  const requests = []
+  const api = new ChatHttpApi({
+    post: async (url, body, options) => { requests.push({ url, body, options }); return {} },
+  })
+  await api.chatSend('room', 'hello', 'chat', false, 42, { fromId: 'me@pvp.net', fromPid: 'me@pvp.net' })
+  assert.equal(requests[0].body.fromId, 'me@pvp.net')
+  assert.equal(requests[0].body.fromPid, 'me@pvp.net')
+  assert.equal(requests[0].body.fromSummonerId, 42)
+  await api.chatSend('room', 'plain', 'chat', false, 42, { fromId: undefined, fromPid: undefined })
+  assert.equal('fromId' in requests[1].body, true)
+  assert.equal(requests[1].body.fromId, undefined)
+  assert.equal(requests[1].body.fromPid, '')
+})
+
+test('electron adapter: 选人阶段发送带聊天身份，400 时回退为无 fromId 的旧载荷', async () => {
+  const { createElectronChatService } = require('../electron/chat-service')
+  const makeService = (chatSendImpl) => createElectronChatService({
+    connection: { discover: async () => ({ port: 1234, token: 'secret', summoner: { summonerId: 7 } }) },
+    request: async (conn, url) => {
+      if (url.endsWith('gameflow-phase')) return { status: 200, json: '"ChampSelect"' }
+      if (url.endsWith('conversations')) return { status: 200, json: [conversation('room', 'championSelect', '选人')] }
+      if (url.endsWith('/me')) return { status: 200, json: { summonerId: 7, id: 'me@pvp.net', pid: 'me@pvp.net' } }
+      throw new Error(`unexpected ${url}`)
+    },
+    ChatHttpApi: class {
+      constructor(http) { this.http = http }
+      async chatSend(id, text, type, historical, summonerId, options) {
+        return chatSendImpl({ id, text, type, historical, summonerId, options })
+      }
+    },
+    getGamePid: async () => 9,
+  })
+
+  const seen = []
+  const ok = makeService(async (call) => { seen.push(call); return {} })
+  const result = await ok.sendLines(['x'])
+  assert.equal(result.ok, true)
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].summonerId, 7)
+  assert.equal(seen[0].options.fromId, 'me@pvp.net')
+  assert.equal(seen[0].options.fromPid, 'me@pvp.net')
+
+  const fallbackCalls = []
+  const fallback = makeService(async (call) => {
+    fallbackCalls.push(call)
+    if (fallbackCalls.length === 1) {
+      throw Object.assign(new Error('Request failed with status code 400'), {
+        response: { status: 400, data: { message: 'invalid fromId' } },
+      })
+    }
+    return {}
+  })
+  const fallbackResult = await fallback.sendLines(['y'])
+  assert.equal(fallbackResult.ok, true)
+  assert.equal(fallbackCalls.length, 2)
+  assert.equal(fallbackCalls[0].options.fromId, 'me@pvp.net')
+  assert.equal(fallbackCalls[1].options.fromId, undefined)
+  assert.equal(fallbackCalls[1].options.fromPid, undefined)
+  assert.equal(fallbackCalls[1].summonerId, 7)
+
+  const failedCalls = []
+  const failed = makeService(async (call) => {
+    failedCalls.push(call)
+    throw Object.assign(new Error('Request failed with status code 400'), {
+      response: { status: 400, data: { message: 'invalid fromId' } },
+    })
+  })
+  const failedResult = await failed.sendLines(['z'])
+  assert.equal(failedResult.ok, false)
+  assert.equal(failedCalls.length, 2)
+  assert.match(failedResult.results[0].error, /聊天接口返回 400/)
+  assert.match(failedResult.results[0].error, /invalid fromId/)
+  assert.equal(failedResult.results[0].code, 'LCU_CHAT_SEND_FAILED')
+})
+
+test('electron adapter: 发送建议把多行拆成逐条发送并去掉换行', async () => {
+  const { createElectronChatService } = require('../electron/chat-service')
+  const sent = []
+  const service = createElectronChatService({
+    connection: { discover: async () => ({ port: 1234, token: 'secret', summoner: { summonerId: 7 } }) },
+    request: async (conn, url) => {
+      if (url.endsWith('gameflow-phase')) return { status: 200, json: '"ChampSelect"' }
+      if (url.endsWith('conversations')) return { status: 200, json: [conversation('room', 'championSelect', '选人')] }
+      if (url.endsWith('/me')) return { status: 200, json: { summonerId: 7, id: 'me@pvp.net', pid: 'me@pvp.net' } }
+      throw new Error(`unexpected ${url}`)
+    },
+    ChatHttpApi: class {
+      constructor(http) { this.http = http }
+      async chatSend(id, text) { sent.push({ id, text }); return {} }
+    },
+    getGamePid: async () => 9,
+  })
+  const result = await service.sendSuggestionLines(['德莱文，下路T5，建议选择。\n克制：吉格斯、卡莉丝塔、希维尔', '  ', '第二行'])
+  assert.equal(result.transport, 'lcu')
+  assert.deepEqual(sent.map((row) => row.text), ['德莱文，下路T5，建议选择。', '克制：吉格斯、卡莉丝塔、希维尔', '第二行'])
+  assert.equal(sent.every((row) => row.id === 'room'), true)
+})
