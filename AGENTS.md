@@ -13,7 +13,11 @@
 | 线上安装包 | `LeagueBuddy-1.1.1-202612201758-x64.zip`，126,726,271 B，SHA256 `7BD292D0E2EBE8B1E5E785A94D91AD852617998E5A1FDD480931191BDD6C3A99` |
 | 线上版本信息来源 | `site/api/latest.json`（`version` / `publishedAt` / `downloadUrl` / `sha256` / `size`） |
 
-规则：每次内部更新或对外发版后，先更新 `site/api/latest.json` 与上表，再提交；收到反馈时先确认用户版本号对应上表哪一行。不要只改 `package.json` 而漏掉本表。
+规则：**本地代码/功能修改（内部更新）和对外发布完成后，必须同步更新上表，避免版本记录偏移**：
+- 内部更新：递增第三位版本号，更新本地版本与本地测试版产物行；`对外发布版` 行和 `site/` 保持不动（除非同时上线）。
+- 对外发布：递增第二位版本号，同时更新本地版本行与对外发布版行（版本、包名、大小、SHA256、发布日期）。
+- 纯文档提交（只改说明文件、不改程序行为）不强制递增版本号，但若涉及版本描述必须与上表一致。
+- 收到反馈时先确认用户版本号对应上表哪一行。不要只改 `package.json` 而漏掉本表。
 
 ## 提交纪律（务必遵守）
 
@@ -30,11 +34,22 @@
 ## 版本号口径（务必遵守）
 
 - **对外发版必须递增第二位版本号（次版本号）**，例如 `1.0.0 → 1.1.0`；**内部更新递增第三位版本号（修订号）**，例如 `1.1.0 → 1.1.1`。
-- 发版 / 内部更新时同步更新以下位置的版本号，并重新打包：
-  `package.json`、`package-lock.json` 根版本、`site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`。
+- **内部更新（本地修改，未上线）**：同步更新本地版本号 `package.json`、`package-lock.json` 根版本、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`，并更新本文件顶部「当前版本状态」中的本地版本行（打包后补上测试版产物 zip 名）。**不要改动 `site/api/latest.json`、`site/index.html`、`site/changelog.html`**，它们只描述对外发布版，提前改会导致线上版本号与线上安装包不一致。
+- **对外发版（上线）**：同步更新全部位置：`package.json`、`package-lock.json` 根版本、`site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`；`site/index.html` 还需同步下载文件名、大小、SHA256、发布日期；`site/api/latest.json` 的 `version` / `publishedAt` / `notes` / `downloadUrl` / `sha256` / `size` 必须与最终线上 zip 一致；最后同时更新本文件顶部「当前版本状态」的本地版本行与对外发布版行。
   `tests/release-stamp.test.js` 中的 `1.0.0` 只是包名解析用例，无需跟随。
-- 如果该版本要上线，还需同步 `site/index.html` 的下载文件名、大小、SHA256、发布日期，以及 `site/changelog.html` 对应条目；`site/api/latest.json` 的 `version` / `publishedAt` / `notes` / `downloadUrl` / `sha256` / `size` 必须与最终线上 zip 完全一致。
-- 发版后按「当前版本状态」表同步本地版本与对外发布版本两行，避免二者混用。
+- 每次更新版本记录后自检：本文件顶部表格的本地版本必须等于 `package.json` 的 `version`，对外发布版必须等于 `site/api/latest.json` 的 `version`。
+
+## 连接与启动体验约定（WeGame 方案，参照 League Akari）
+
+- 只面向 **WeGame** 启动链路，不走 TCLS 客户端；程序应像 Akari 一样**自动发现 WeGame 安装位置**（注册表、常见安装目录、运行进程/快捷方式等），不需要用户手工填写路径；找不到时再提供手动选择位置。
+- 未连接时首屏自动给出 WeGame 连接入口：显示「启动 WeGame」按钮，用户点一下直接启动 WeGame；启动后用后台持续探测自动完成连接，不需要用户再点「重新连接」。
+- 必须覆盖三种场景并行为一致：
+  1. 先启动英雄联盟（经 WeGame）再启动工具：工具启动后自动发现并连接，无需手动刷新。
+  2. 先启动工具再启动英雄联盟：工具先显示 WeGame 连接入口，点击一次性启动 WeGame；用户登录/进入客户端后工具自动连上并刷新数据。
+  3. 两者都已启动：自动保持连接；客户端/WeGame 重启、退出或网络异常后自动重试并在恢复后自动重连。
+- 报错提示规范：
+  - **已知问题**（如未启动客户端、未找到 WeGame、lockfile 为空、缺少读取凭据权限、提权被取消、启动失败、更新检查失败等）：给出用户可读的原因 + 明确解决步骤/对应按钮。
+  - **未知问题**：显示错误摘要和可复制的完整错误信息（含错误码、时间、版本、系统/路径等现场信息，或指向 `startup.log`），提供「复制错误信息」按钮，便于用户发给我们排查；不得只弹无内容的失败或静默空白。
 
 ## 下载发布页与线上地址（务必遵守）
 
