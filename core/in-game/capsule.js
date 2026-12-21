@@ -3,6 +3,7 @@
 const { isLobbyLeader } = require('./lobby-automation')
 
 const CAPSULE_PHASES = Object.freeze(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
+const IN_GAME_PHASES = Object.freeze(['GameStart', 'InProgress', 'Reconnect'])
 
 const PHASE_LABELS = Object.freeze({
   None: '未连接',
@@ -37,7 +38,11 @@ function phaseLabel(phase) {
 }
 
 function isCapsulePhase(phase) {
-  return CAPSULE_PHASES.includes(phase)
+  return CAPSULE_PHASES.includes(phase) || IN_GAME_PHASES.includes(phase)
+}
+
+function isInGamePhase(phase) {
+  return IN_GAME_PHASES.includes(phase)
 }
 
 function remainingSeconds(timer, now = Date.now()) {
@@ -82,6 +87,8 @@ function buildCapsuleState({
   settings = {},
   timer = null,
   sideLabel = '',
+  queueSec = 0,
+  inGame = null,
   names = null,
   now = Date.now(),
 } = {}) {
@@ -91,7 +98,9 @@ function buildCapsuleState({
   const pendingAccept = inProgress && (!response || response === 'None' || response === 'Pending')
   const leader = isLobbyLeader(lobby)
   const canStart = !!(lobby && typeof lobby === 'object' && lobby.canStartActivity === true)
-  const visible = !!connected && isCapsulePhase(phase)
+  const inGamePhase = isInGamePhase(phase)
+  const cs = (settings && settings.champSelect) || {}
+  const visible = !!connected && isCapsulePhase(phase) && (!inGamePhase || cs.inGameCapsule !== false)
   return {
     connected: !!connected,
     phase: phase || '',
@@ -99,6 +108,8 @@ function buildCapsuleState({
     visible,
     countdownSec: phase === 'ChampSelect' ? remainingSeconds(timer, now) : 0,
     sideLabel: phase === 'ChampSelect' ? sideLabel || '' : '',
+    queueSec: phase === 'Matchmaking' || phase === 'ReadyCheck' ? Math.max(0, Math.round(Number(queueSec) || 0)) : 0,
+    inGame: inGamePhase ? inGame : null,
     readyCheckPending: pendingAccept,
     autoAccept: {
       enabled: !!automation.autoAccept,
@@ -117,11 +128,13 @@ function buildCapsuleState({
 
 module.exports = {
   CAPSULE_PHASES,
+  IN_GAME_PHASES,
   PHASE_LABELS,
   ROLE_LABELS,
   MODE_LABELS,
   phaseLabel,
   isCapsulePhase,
+  isInGamePhase,
   remainingSeconds,
   championLabel,
   pickBanSummary,

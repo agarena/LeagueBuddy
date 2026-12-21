@@ -20,7 +20,7 @@ test('capsule helpers label phases and count down from timer data', () => {
   assert.equal(phaseLabel('InProgress'), '对局中')
   assert.equal(phaseLabel('WeirdPhase'), 'WeirdPhase')
   assert.equal(isCapsulePhase('ReadyCheck'), true)
-  assert.equal(isCapsulePhase('InProgress'), false)
+  assert.equal(isCapsulePhase('InProgress'), true)
   assert.equal(remainingSeconds(null), 0)
   assert.equal(remainingSeconds({ adjustedTimeLeftInPhase: 12000, internalNowInEpochMs: 1000 }, 4000), 9)
   assert.equal(remainingSeconds({ adjustedTimeLeftInPhase: 1000, internalNowInEpochMs: 1000 }, 9000), 0)
@@ -88,8 +88,10 @@ test('capsule state reflects lobby automation and pick/ban summary', () => {
   assert.equal(selectState.pickBan.picks.length, 2)
 
   const inGame = buildCapsuleState({ phase: 'InProgress', connected: true, settings, now: 1000 })
-  assert.equal(inGame.visible, false)
+  assert.equal(inGame.visible, true)
   assert.equal(inGame.phaseLabel, '对局中')
+  const inGameOff = buildCapsuleState({ phase: 'InProgress', connected: true, settings: { ...settings, champSelect: { ...settings.champSelect, inGameCapsule: false } }, now: 1000 })
+  assert.equal(inGameOff.visible, false)
   assert.equal(buildCapsuleState({ phase: 'Lobby', connected: false, settings }).visible, false)
 })
 
@@ -330,9 +332,9 @@ test('in-game service drives the capsule from LCU events and dedupes pushes', as
 
   phase = 'InProgress'
   await service.tick()
-  assert.equal(floatWindow.hidden >= 1, true)
-  assert.equal(floatWindow.states[floatWindow.states.length - 1].visible, false)
-  assert.equal(floatWindow.states[floatWindow.states.length - 1].phaseLabel, '对局中')
+  const gameState = floatWindow.states[floatWindow.states.length - 1]
+  assert.equal(gameState.visible, true, '进入对局后胶囊继续保留')
+  assert.equal(gameState.phaseLabel, '对局中')
 
   service.stop()
   assert.equal(watchStopped, true)

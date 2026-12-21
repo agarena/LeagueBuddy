@@ -188,7 +188,12 @@ function registerIpc() {
     broadcast('settings:changed', next)
     try { inGameService?.refresh() } catch { /* ignore */ }
     try { floatWindow?.syncFromSettings() } catch { /* ignore */ }
-    try { voiceHotkey?.refresh() } catch { /* ignore */ }
+    try {
+      const savedVoice = settingsStore.get().voiceInput || {}
+      if (savedVoice.hotkeyEnabled === false) voiceHotkey?.stop()
+      else if (voiceService && typeof voiceService.getStatus === 'function' && voiceService.getStatus().state === 'ready' && voiceHotkey && !voiceHotkey.running) voiceHotkey.start()
+      else voiceHotkey?.refresh()
+    } catch { /* ignore */ }
     try { voiceService?.refreshHotwords?.() } catch { /* ignore */ }
     return next
   })
@@ -272,6 +277,10 @@ function registerIpc() {
     floatWindow?.setExpanded?.(next)
     inGameService?.setExpanded?.(next)
     return { ok: true, expanded: next }
+  })
+  handle('ingame:resize', async (height) => {
+    floatWindow?.resizeHeight?.(height)
+    return { ok: true }
   })
   handle('ingame:automation', async (payload) => {
     const key = payload && payload.key

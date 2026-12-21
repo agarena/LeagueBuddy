@@ -9,7 +9,10 @@ const { modeForQueue, loadTeammateStore, summarizeTeammateSample } = require('..
 const opgg = require('../core/in-game/opgg-kr')
 const { buildSuggestionLines, championName } = require('../core/in-game/suggestion')
 const { planAutoPickBan } = require('../core/in-game/auto-pick-ban')
-const { buildCapsuleState, pickBanSummary } = require('../core/in-game/capsule')
+const { buildCapsuleState, pickBanSummary, isInGamePhase } = require('../core/in-game/capsule')
+const { buildInGameRoster, normalizeRankedStats } = require('../core/matches/live')
+const { normalizeLiveGame, matchLivePlayer } = require('../core/in-game/in-game-live')
+const { fetchLiveGameData } = require('../core/in-game/live-client')
 const { createLcuWatch } = require('../core/in-game/lcu-watch')
 const {
   PLAY_AGAIN_DELAYS,
@@ -21,6 +24,9 @@ const {
 const FALLBACK_MS = 4000
 const OPGG_MODE_BY_QUEUE = (queueId) => (modeForQueue(queueId) === 'aram' ? 'aram' : 'ranked')
 const STORE_TTL_MS = 30 * 60 * 1000
+const NAME_TTL_MS = 10 * 60 * 1000
+const RANK_TTL_MS = 5 * 60 * 1000
+const QUEUE_LABELS = { 420: '单双排位', 440: '灵活组排', 430: '匹配模式', 400: '匹配模式', 450: '极地大乱斗', 2400: '海克斯大乱斗', 2410: '海克斯大乱斗', 2450: '海克斯大乱斗' }
 
 function loadNames() {
   try {
@@ -38,6 +44,8 @@ function createInGameService(options = {}) {
   const chatService = options.chatService || null
   let floatWindow = options.floatWindow || null
   const now = typeof options.now === 'function' ? options.now : Date.now
+  const fetchLive = typeof options.fetchLiveGameData === 'function' ? options.fetchLiveGameData : fetchLiveGameData
+  const teammateStoreLoader = typeof options.loadTeammateStore === 'function' ? options.loadTeammateStore : loadTeammateStore
   const names = loadNames()
   if (options.dataDir) opgg.configure({ dataDir: options.dataDir })
 
@@ -76,6 +84,18 @@ function createInGameService(options = {}) {
   let handledGameKey = null
   let lastSuggestion = null
   let lastSelfChampionId = 0
+
+  // 对局中状态：LCU 阵容 + Live Client Data（时间/KDA/补刀）
+  let inGameRoster = null
+  let inGameQueueId = 0
+  let inGamePhaseActive = false
+  let lastSelectRoster = null
+  let liveSnapshot = null
+  let liveTimer = null
+  let liveFetching = false
+  let queueStartedAt = 0
+  const nameCache = new Map()
+  const rankCache = new Map()
   let lastRoster = null
   const ROSTER_TTL_MS = 60 * 60 * 1000
 
@@ -166,7 +186,7 @@ function createInGameService(options = {}) {
       const first = storeCache.keys().next().value
       if (first && first !== key) storeCache.delete(first)
     }
-    loadTeammateStore({ puuid: member.puuid, mode, limit })
+    teammateStoreLoader({ puuid: member.puuid, mode, limit })
       .then((loaded) => {
         entry.store = loaded.store
         entry.loading = false
@@ -228,7 +248,205 @@ function createInGameService(options = {}) {
     return load
   }
 
+  function aliasesFor(puuid) {
+    const entry = puuid ? nameCache.get(puuid) : null
+    const value = entry && entry.value
+    if (!value) return []
+    const names = []
+    if (value.gameName) names.push(value.gameName)
+    if (value.gameName && value.tagLine) names.push(value.gameName + '#' + value.tagLine)
+    return names
+  }
+
+  function ensureName(conn, puuid) {
+    if (!conn || !puuid) return
+    const hit = nameCache.get(puuid)
+    if (hit && (hit.loading || now() - hit.at < NAME_TTL_MS)) return
+    const entry = { loading: true, value: hit ? hit.value : null, at: hit ? hit.at : 0 }
+    nameCache.set(puuid, entry)
+    lcu(conn, '/lol-summoner/v2/summoners/puuid/' + encodeURIComponent(puuid)).then((json) => {
+      entry.loading = false
+      entry.at = now()
+      if (json) entry.value = { gameName: json.gameName || json.displayName || '', tagLine: json.tagLine || '', level: Number(json.summonerLevel) || null }
+      scheduleTick(30)
+    })
+  }
+
+  function ensureRank(conn, puuid) {
+    if (!conn || !puuid) return
+    const hit = rankCache.get(puuid)
+    if (hit && (hit.loading || now() - hit.at < RANK_TTL_MS)) return
+    const entry = { loading: true, value: hit ? hit.value : '', at: hit ? hit.at : 0 }
+    rankCache.set(puuid, entry)
+    lcu(conn, '/lol-ranked/v1/ranked-stats/' + encodeURIComponent(puuid)).then((json) => {
+      entry.loading = false
+      entry.at = now()
+      if (json) {
+        const stats = normalizeRankedStats(json)
+        const best = stats.solo || stats.flex
+        entry.value = best ? best.label : ''
+      }
+      scheduleTick(30)
+    })
+  }
+
+  function buildInGameSummary() {
+    const roster = inGameRoster
+    const live = liveSnapshot
+    const allyKey = (roster && roster.allyKey) || 'TEAM-100'
+    const enemyKey = allyKey === 'TEAM-100' ? 'TEAM-200' : 'TEAM-100'
+    const selfMember = roster && Array.isArray(roster.members) ? roster.members.find((member) => member.isSelf) : null
+    let selfLive = null
+    if (live) {
+      selfLive = matchLivePlayer(selfMember, live, aliasesFor(selfMember && selfMember.puuid)) || live.self || null
+    }
+    return {
+      time: live ? Math.max(0, Math.round(live.time)) : 0,
+      allyKills: live ? (live.teamKills[allyKey] || 0) : 0,
+      enemyKills: live ? (live.teamKills[enemyKey] || 0) : 0,
+      allyIsBlue: allyKey === 'TEAM-100',
+      queueLabel: QUEUE_LABELS[Number(inGameQueueId)] || '',
+      self: selfLive ? {
+        championName: (selfMember && championName(selfMember.championId, names)) || selfLive.championName || '',
+        kills: selfLive.kills,
+        deaths: selfLive.deaths,
+        assists: selfLive.assists,
+      } : null,
+    }
+  }
+
+  function buildInGamePanelPayload() {
+    const roster = inGameRoster
+    if (!roster || !Array.isArray(roster.members) || !roster.members.length) return null
+    const s = settings()
+    const mode = modeForQueue(inGameQueueId)
+    const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
+    const live = liveSnapshot
+    const allyKey = roster.allyKey || 'TEAM-100'
+    const makeRow = (member) => {
+      const puuid = member.puuid || ''
+      const nameEntry = puuid ? nameCache.get(puuid) : null
+      const nameValue = (nameEntry && nameEntry.value) || null
+      const livePlayer = matchLivePlayer(member, live, aliasesFor(puuid))
+      const entry = puuid ? storeCache.get(storeKey(puuid, mode, limit)) : null
+      let sample = null
+      if (entry && entry.store && (!entry.at || now() - entry.at <= STORE_TTL_MS)) {
+        sample = summarizeTeammateSample({
+          store: entry.store,
+          puuid,
+          mode,
+          limit,
+          currentChampionId: member.championId || 0,
+        })
+      }
+      const rankEntry = puuid ? rankCache.get(puuid) : null
+      return {
+        cellId: member.cellId,
+        puuid,
+        isSelf: !!member.isSelf,
+        championId: member.championId || 0,
+        championName: championName(member.championId, names) || (livePlayer && livePlayer.championName) || '',
+        playerName: (nameValue && (nameValue.gameName || '')) || (livePlayer && (livePlayer.riotIdGameName || livePlayer.summonerName)) || '',
+        rankText: (rankEntry && rankEntry.value) || '',
+        sample,
+        live: livePlayer
+          ? { kills: livePlayer.kills, deaths: livePlayer.deaths, assists: livePlayer.assists, cs: livePlayer.cs, level: livePlayer.level, dead: livePlayer.dead }
+          : null,
+        loading: !sample && !!puuid,
+      }
+    }
+    const rows = roster.members.map((member) => ({ row: makeRow(member), teamKey: member.teamKey || '' }))
+    const myTeam = rows.filter((item) => item.teamKey === allyKey).map((item) => item.row)
+    const theirTeam = rows.filter((item) => item.teamKey !== allyKey).map((item) => item.row)
+    const enemyKey = allyKey === 'TEAM-100' ? 'TEAM-200' : 'TEAM-100'
+    const allyKills = live ? (live.teamKills[allyKey] || 0) : 0
+    const enemyKills = live ? (live.teamKills[enemyKey] || 0) : 0
+    const selfRow = myTeam.find((row) => row.isSelf) || null
+    const cs = s.champSelect || {}
+    return {
+      active: true,
+      stage: 'in-game',
+      queueId: inGameQueueId,
+      side: allyKey === 'TEAM-100' ? 'blue' : 'red',
+      sideLabel: allyKey === 'TEAM-100' ? '蓝色方（左下侧）' : '红色方（右上侧）',
+      game: {
+        time: live ? Math.max(0, Math.round(live.time)) : 0,
+        allyKills,
+        enemyKills,
+        allyIsBlue: allyKey === 'TEAM-100',
+        queueLabel: QUEUE_LABELS[Number(inGameQueueId)] || '',
+        self: selfRow && selfRow.live
+          ? { championName: selfRow.championName, kills: selfRow.live.kills, deaths: selfRow.live.deaths, assists: selfRow.live.assists, cs: selfRow.live.cs }
+          : null,
+      },
+      myTeam,
+      theirTeam,
+      settings: {
+        showTeammates: cs.showTeammates !== false,
+        showEnemies: cs.showEnemies !== false,
+        showSide: cs.showSide !== false,
+        showItems: cs.showItems !== false,
+        showCommonChampions: cs.showCommonChampions !== false,
+        suggestButton: cs.suggestButton !== false,
+      },
+    }
+  }
+
+  function rosterFromChampSelect(state) {
+    if (!state || !state.active) return null
+    const allyKey = state.side === 'red' ? 'TEAM-200' : 'TEAM-100'
+    const enemyKey = allyKey === 'TEAM-100' ? 'TEAM-200' : 'TEAM-100'
+    const mapMembers = (list, teamKey, championOf) => (Array.isArray(list) ? list : []).map((member) => ({
+      cellId: member.cellId,
+      puuid: member.puuid,
+      isSelf: !!member.isSelf,
+      teamKey,
+      championId: championOf(member),
+    }))
+    const members = [
+      ...mapMembers(state.myTeam, allyKey, (member) => member.championId || member.pickIntentId || 0),
+      ...mapMembers(state.theirTeam, enemyKey, (member) => member.championId || 0),
+    ].filter((member) => member.puuid)
+    if (!members.length) return null
+    return { stage: 'in-game', allyKey, handoff: true, members, gameInfo: { queueId: state.queueId || 0 } }
+  }
+
+  function publishCurrent() {
+    publishCapsule({ phase: currentPhase, readyCheck: lastReadyCheck, lobby: lastLobby, searching: lastSearching })
+    const hasSelect = !!(overlayState && overlayState.active)
+    const hasGame = isInGamePhase(currentPhase) && !!inGameRoster
+    if (panelExpanded && (hasSelect || hasGame)) publishPanel()
+  }
+
+  function pollLive() {
+    if (stopped || liveFetching || !isInGamePhase(currentPhase)) return
+    liveFetching = true
+    Promise.resolve()
+      .then(() => fetchLive())
+      .then((raw) => {
+        if (stopped) return
+        liveSnapshot = raw ? normalizeLiveGame(raw) : null
+        if (isInGamePhase(currentPhase)) publishCurrent()
+      })
+      .catch(() => {})
+      .finally(() => { liveFetching = false })
+  }
+
+  function setLiveLoop(active) {
+    if (active && !liveTimer) {
+      liveTimer = setInterval(pollLive, 1000)
+      if (typeof liveTimer.unref === 'function') liveTimer.unref()
+      pollLive()
+    } else if (!active && liveTimer) {
+      clearInterval(liveTimer)
+      liveTimer = null
+      liveSnapshot = null
+      liveFetching = false
+    }
+  }
+
   function buildPanelPayload() {
+    if (isInGamePhase(currentPhase)) return buildInGamePanelPayload()
     const state = overlayState
     if (!state || !state.active) return null
     const s = settings()
@@ -283,6 +501,8 @@ function createInGameService(options = {}) {
       settings: s,
       timer: overlayState && overlayState.active ? overlayState.timer : null,
       sideLabel: overlayState && overlayState.active ? overlayState.sideLabel : '',
+      queueSec: queueStartedAt ? Math.max(0, Math.floor((now() - queueStartedAt) / 1000)) : 0,
+      inGame: isInGamePhase(phase) ? buildInGameSummary() : null,
       names,
       now: now(),
     })
@@ -390,6 +610,12 @@ function createInGameService(options = {}) {
         lastReadyCheck = null
         lastLobby = null
         lastSearching = false
+        queueStartedAt = 0
+        if (inGamePhaseActive) {
+          inGamePhaseActive = false
+          inGameRoster = null
+          setLiveLoop(false)
+        }
         publishCapsule({ phase: '', readyCheck: null, lobby: null, searching: false })
         return
       }
@@ -399,6 +625,29 @@ function createInGameService(options = {}) {
       currentPhase = phase
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
+      const inGameNow = isInGamePhase(phase)
+
+      // 对局中：保持胶囊在线，收起播放实时数据；进入对局时自动收起，避免挡住画面
+      if (inGameNow && !inGamePhaseActive) {
+        inGamePhaseActive = true
+        if (panelExpanded) {
+          panelExpanded = false
+          try { settingsStore && settingsStore.save({ champSelect: { floatExpanded: false } }) } catch { /* ignore */ }
+          try { floatWindow && typeof floatWindow.setExpanded === 'function' && floatWindow.setExpanded(false) } catch { /* ignore */ }
+          lastPanelJson = ''
+        }
+        setLiveLoop(true)
+      } else if (!inGameNow && inGamePhaseActive) {
+        inGamePhaseActive = false
+        inGameRoster = null
+        setLiveLoop(false)
+      }
+
+      if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') {
+        if (phase !== 'Lobby' && !queueStartedAt) queueStartedAt = now()
+      } else if (!inGameNow && phase !== 'ChampSelect') {
+        queueStartedAt = 0
+      }
 
       // 自动接受准备（只在大厅/匹配/准备确认阶段查询）
       let readyCheck = null
@@ -432,6 +681,8 @@ function createInGameService(options = {}) {
         lobby = await lcu(conn, '/lol-lobby/v2/lobby')
         const searchState = await lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state')
         searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
+        if (searching && !queueStartedAt) queueStartedAt = now()
+        if (!searching && phase === 'Lobby') queueStartedAt = 0
         if (now() - lobbyEnteredAt >= 1500) {
           const decision = autoStartDecision({ phase, lobby, settings: s, searching, startedLobbyKey })
           if (decision) {
@@ -491,6 +742,7 @@ function createInGameService(options = {}) {
 
       // 选人阶段
       if (phase === 'ChampSelect') {
+        queueStartedAt = 0
         const [session, gameflow] = await Promise.all([
           lcu(conn, '/lol-champ-select/v1/session'),
           lcu(conn, '/lol-gameflow/v1/session'),
@@ -499,6 +751,7 @@ function createInGameService(options = {}) {
           const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
           const next = parseChampSelectState({ session, gameflow, phase, selfPuuid })
           overlayState = next
+          lastSelectRoster = { at: now(), state: next }
           captureRoster(next)
           const selfMember = next.myTeam.find((m) => m.isSelf)
           if (selfMember && selfMember.championForStats) lastSelfChampionId = Number(selfMember.championForStats) || 0
@@ -517,9 +770,35 @@ function createInGameService(options = {}) {
         resetChampSelectState()
       }
 
+      // 对局中阶段：用对局会话拼出双方 10 人；会话还没就绪时沿用刚结束的选人阵容
+      if (inGameNow) {
+        const flow = await lcu(conn, '/lol-gameflow/v1/session')
+        const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
+        let roster = buildInGameRoster(flow, selfPuuid)
+        if (roster) {
+          inGameQueueId = Number(roster.gameInfo && roster.gameInfo.queueId) || inGameQueueId
+        } else if (lastSelectRoster && now() - lastSelectRoster.at < 20 * 60 * 1000) {
+          roster = rosterFromChampSelect(lastSelectRoster.state)
+          if (roster) inGameQueueId = Number(roster.gameInfo && roster.gameInfo.queueId) || inGameQueueId
+        }
+        if (roster) inGameRoster = roster
+        if (panelExpanded && inGameRoster) {
+          const mode = modeForQueue(inGameQueueId || (lastSelectRoster && lastSelectRoster.state && lastSelectRoster.state.queueId) || 0)
+          const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
+          for (const member of inGameRoster.members) {
+            ensureTeammateStore(member, mode, limit)
+            if (member.puuid) {
+              ensureName(conn, member.puuid)
+              ensureRank(conn, member.puuid)
+            }
+          }
+        }
+      }
+
       publishCapsule({ phase, readyCheck, lobby, searching })
-      if (panelExpanded && overlayState && overlayState.active) publishPanel()
-      else lastPanelJson = ''
+      const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active)
+      if (panelExpanded && hasPanel) publishPanel()
+      else if (!panelExpanded) lastPanelJson = ''
     } catch (error) {
       /* 轮询失败不中断监听 */
     } finally {
@@ -567,6 +846,9 @@ function createInGameService(options = {}) {
     if (playAgainTimer) clearTimeout(playAgainTimer)
     pendingPickBanTimer = null
     playAgainTimer = null
+    inGamePhaseActive = false
+    inGameRoster = null
+    setLiveLoop(false)
     try { watch.stop() } catch { /* ignore */ }
     if (floatWindow && typeof floatWindow.hide === 'function') floatWindow.hide()
   }
@@ -594,6 +876,8 @@ function createInGameService(options = {}) {
       settings: s,
       timer: overlayState && overlayState.active ? overlayState.timer : null,
       sideLabel: overlayState && overlayState.active ? overlayState.sideLabel : '',
+      queueSec: queueStartedAt ? Math.max(0, Math.floor((now() - queueStartedAt) / 1000)) : 0,
+      inGame: isInGamePhase(currentPhase) ? buildInGameSummary() : null,
       names,
       now: now(),
     })

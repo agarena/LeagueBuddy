@@ -171,6 +171,19 @@ function createFloatWindow(options = {}) {
     return expanded
   }
 
+  function resizeHeight(height) {
+    if (!win || win.isDestroyed() || !visible || !expanded) return
+    const requested = Number(height)
+    if (!Number.isFinite(requested) || requested <= 0) return
+    const current = win.getBounds()
+    const area = currentWorkArea(current)
+    const maxHeight = Math.max(200, area.height - 40)
+    const nextHeight = clamp(Math.round(requested), 140, maxHeight)
+    if (current.height === nextHeight && current.width === EXPANDED.width) return
+    const bounds = clampIntoWorkArea({ x: current.x, y: current.y, width: EXPANDED.width, height: nextHeight }, area)
+    try { win.setBounds(bounds) } catch { /* ignore */ }
+  }
+
   function syncFromSettings() {
     const prefs = getPrefs() || {}
     const nextExpanded = prefs.floatExpanded === true
@@ -195,6 +208,7 @@ function createFloatWindow(options = {}) {
     sendState,
     sendPanel,
     setExpanded,
+    resizeHeight,
     syncFromSettings,
     destroy,
     isVisible: () => visible,

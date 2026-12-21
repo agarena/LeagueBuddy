@@ -10,7 +10,6 @@ import MatchLogPanel from '../components/match/MatchLogPanel.jsx'
 import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
 import PlayerTabs from '../components/match/PlayerTabs.jsx'
 import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
-import LiveGamePage from '../components/match/LiveGamePage.jsx'
 import EloLabPage from './EloLabPage.jsx'
 import Overlay from '../components/deck/Overlay.jsx'
 import { StateView } from '../components/deck/index.js'
@@ -35,7 +34,7 @@ import { MODE_META, buildDashboard } from '../lib/matchDeck.js'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 
-const VIEW_ORDER = { dashboard: 0, archive: 1, live: 2 }
+const VIEW_ORDER = { dashboard: 0, archive: 1 }
 
 export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
   const showName = useShowSummonerName()
@@ -685,7 +684,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           value={view}
           onChange={selectView}
           autoSync={autoSync}
-          liveActive={connected}
           mode={mode}
           modeOrder={modeOrderForTabs}
           overview={overviewForModes}
@@ -804,15 +802,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           ) : null}
         </div>
 
-        <div className={'rd-view rd-view-live' + viewClass('live')} aria-hidden={view !== 'live'}>
-          <LiveGamePage
-            client={client}
-            connected={connected}
-            active={visible && view === 'live'}
-            loadCount={loadCount}
-            assets={assets}
-          />
-        </div>
       </div>
       {showElo ? (
         <Overlay code="ELO LAB" title="Elo 实验室" meta="基于本地对局的胜率建模与实验" onClose={() => setShowElo(false)} className="rd-elo-modal">

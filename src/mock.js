@@ -796,11 +796,11 @@ function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
 let mockAppSettings = {
   version: 1,
   defaultLoadCount: 50,
-  champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
+  champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
   automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false },
   inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65, tauntEnabled: false },
-  voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
+  voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
 }
 
 export const mockApi = {
@@ -819,7 +819,7 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.5', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.6', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {

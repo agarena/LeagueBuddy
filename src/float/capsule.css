@@ -1,0 +1,780 @@
+/* 对局胶囊：静夜极简（近黑 + 象牙白 + 细描边，无渐变光晕）
+   同时供真实悬浮窗（src/float/main.jsx）和对局助手配置页预览（CapsuleView）使用。 */
+
+.fl-root {
+  --fl-bg: #151920;
+  --fl-pill: #1a1e25;
+  --fl-line: rgba(255, 255, 255, .09);
+  --fl-line-2: rgba(255, 255, 255, .16);
+  --fl-ivory: #ece7db;
+  --fl-ivory-2: #f5f1e8;
+  --fl-muted: #8f97a3;
+  --fl-dim: #666e7a;
+  --fl-blue: #7ab0ff;
+  --fl-teal: #63d8b6;
+  --fl-coral: #ff8d80;
+  --fl-ad: #ffa46f;
+  --fl-ap: #7ab0ff;
+  --fl-tank: #63d8b6;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: #eceff4;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fl-root.is-preview {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+}
+
+.fl-root *,
+.fl-root *::before,
+.fl-root *::after {
+  box-sizing: border-box;
+}
+
+.fl-root:not(.is-expanded) {
+  padding: 1px;
+}
+
+/* ============ 胶囊药丸 ============ */
+.fl-pill {
+  flex: 0 0 auto;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 15px;
+  border-radius: 22px;
+  background: var(--fl-pill);
+  border: 1px solid var(--fl-line-2);
+  white-space: nowrap;
+  overflow: hidden;
+  -webkit-app-region: drag;
+}
+
+.fl-root.is-expanded .fl-pill {
+  height: 40px;
+  border-radius: 12px 12px 0 0;
+  border-bottom-color: var(--fl-line);
+}
+
+.fl-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--fl-ivory);
+}
+
+.fl-dot.is-lobby { background: var(--fl-blue); }
+.fl-dot.is-select { background: var(--fl-ivory); }
+.fl-dot.is-ingame { background: var(--fl-teal); }
+.fl-dot.is-alert { background: var(--fl-coral); animation: fl-pulse 900ms ease-in-out infinite; }
+
+@keyframes fl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+.fl-phase {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fl-ivory-2);
+  flex: 0 0 auto;
+}
+
+.fl-count {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fl-ivory);
+  flex: 0 0 auto;
+  min-width: 26px;
+}
+
+.fl-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--fl-muted);
+}
+
+.fl-combat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--fl-muted);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fl-combat i {
+  font-style: normal;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-ivory);
+}
+
+.fl-combat b {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  font-size: 12.5px;
+}
+
+.fl-combat em {
+  font-style: normal;
+  color: var(--fl-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-grow { flex: 1 1 auto; min-width: 0; }
+
+.fl-toggles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+}
+
+.fl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fl-line-2);
+  background: rgba(255, 255, 255, .05);
+  color: var(--fl-muted);
+  font-size: 11px;
+  font-family: inherit;
+  line-height: 22px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.fl-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fl-dim);
+  flex: 0 0 auto;
+}
+
+.fl-chip.is-on {
+  color: var(--fl-ivory-2);
+  border-color: rgba(99, 216, 182, .55);
+}
+
+.fl-chip.is-on i { background: var(--fl-teal); }
+
+.fl-chip.is-alert {
+  color: #ffe3df;
+  border-color: rgba(255, 141, 128, .75);
+  background: rgba(255, 141, 128, .14);
+}
+
+.fl-chip.is-alert i { background: var(--fl-coral); }
+
+.fl-chip:hover { border-color: rgba(255, 255, 255, .32); }
+
+.fl-expand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .06);
+  color: var(--fl-ivory);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.fl-expand i { font-style: normal; font-size: 10px; line-height: 1; }
+
+.fl-expand:hover { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .38); }
+
+/* ============ 展开面板 ============ */
+.fl-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--fl-bg);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  animation: fl-open 160ms ease-out both;
+}
+
+.fl-root.is-preview .fl-panel { flex: 0 0 auto; }
+
+@keyframes fl-open {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fl-meta {
+  flex: 0 0 auto;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 15px;
+  font-size: 11px;
+  color: var(--fl-dim);
+  border-bottom: 1px solid var(--fl-line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fl-meta span:first-child { color: var(--fl-ivory); }
+.fl-meta .fl-scoreline { color: var(--fl-ivory); }
+.fl-meta .fl-scoreline b {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #fff;
+  font-size: 12.5px;
+  margin: 0 2px;
+}
+
+.fl-panel-empty {
+  flex: 1 1 auto;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  font-size: 12.5px;
+  color: var(--fl-muted);
+  text-align: center;
+}
+
+.fl-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.fl-col {
+  flex: 1 1 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fl-col + .fl-col { border-left: 1px solid var(--fl-line); }
+
+.fl-col h4 {
+  flex: 0 0 auto;
+  margin: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fl-ivory);
+  border-bottom: 1px solid var(--fl-line);
+}
+
+.fl-col h4 small {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--fl-dim);
+}
+
+.fl-side-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fl-blue);
+  flex: 0 0 auto;
+}
+
+.fl-side-dot.is-red { background: var(--fl-coral); }
+
+.fl-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .18) transparent;
+}
+
+.fl-list::-webkit-scrollbar { width: 6px; }
+.fl-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 3px; }
+.fl-list::-webkit-scrollbar-track { background: transparent; }
+
+.fl-col-note {
+  padding: 18px 14px;
+  font-size: 11.5px;
+  color: var(--fl-dim);
+  line-height: 1.6;
+  white-space: normal;
+}
+
+/* ============ 我方行（无卡片排版） ============ */
+.fl-mate {
+  position: relative;
+  padding: 8px 12px 8px 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: fl-row-in 160ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+.fl-mate + .fl-mate,
+.fl-enemy + .fl-enemy,
+.fl-gamerow + .fl-gamerow {
+  border-top: 1px solid var(--fl-line);
+}
+
+.fl-mate::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--fl-teal);
+}
+
+.fl-mate.is-down::before { background: var(--fl-coral); }
+.fl-mate.is-empty::before { background: rgba(255, 255, 255, .18); }
+
+@keyframes fl-row-in {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fl-mate-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  height: 19px;
+}
+
+.fl-me {
+  font-style: normal;
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 4px;
+  height: 14px;
+  line-height: 14px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 2px;
+  font-size: 9.5px;
+  color: var(--fl-ivory);
+}
+
+.fl-record {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fl-muted);
+  flex: 0 0 auto;
+}
+
+.fl-record b { font-weight: 700; }
+.fl-record .up, .fl-champ .up { color: var(--fl-teal); }
+.fl-record .down, .fl-champ .down { color: var(--fl-coral); }
+.fl-record .is-dim, .fl-record.is-dim { color: var(--fl-dim); }
+
+.fl-scope {
+  font-size: 10.5px;
+  color: var(--fl-dim);
+  flex: 0 0 auto;
+}
+
+.fl-scope b {
+  font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--fl-ivory);
+  margin: 0 1px;
+}
+
+.fl-scope-note { margin-left: 4px; color: var(--fl-dim); }
+
+.fl-pos {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--fl-ivory);
+  opacity: .86;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-champ {
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--fl-muted);
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-champ b {
+  color: var(--fl-ivory-2);
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.fl-sep { margin: 0 2px; color: rgba(255, 255, 255, .25); font-style: normal; }
+.fl-score { color: var(--fl-ivory); }
+.fl-note { color: var(--fl-dim); }
+
+/* 出装倾向 */
+.fl-build {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 15px;
+  margin-top: 4px;
+}
+
+.fl-build .ad { color: var(--fl-ad); }
+.fl-build .ap { color: var(--fl-ap); }
+.fl-build .tank { color: var(--fl-tank); }
+
+.fl-bbar {
+  display: inline-flex;
+  flex: 1;
+  min-width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .1);
+}
+
+.fl-bbar i { display: block; height: 100%; }
+.fl-bbar .ad { background: var(--fl-ad); }
+.fl-bbar .ap { background: var(--fl-ap); }
+.fl-bbar .tank { background: var(--fl-tank); }
+
+/* 常用英雄 */
+.fl-common {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  height: 18px;
+}
+
+.fl-common-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.fl-common-item em {
+  font-style: normal;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--fl-dim);
+}
+
+.fl-champ-img {
+  border-radius: 50%;
+  flex: 0 0 auto;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: #232832;
+}
+
+.fl-champ-fallback {
+  display: inline-block;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* ============ 敌方行 ============ */
+.fl-enemy {
+  padding: 9px 12px 9px 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: fl-row-in 160ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+.fl-enemy.is-empty {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  color: var(--fl-dim);
+}
+
+.fl-enemy-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+}
+
+.fl-enemy-head b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fl-ivory-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.fl-tier {
+  font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 14px;
+  padding: 0 4px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.fl-tier.is-t1 { background: rgba(99, 216, 182, .15); color: #63d8b6; }
+.fl-tier.is-t2 { background: rgba(122, 176, 255, .15); color: #7ab0ff; }
+.fl-tier.is-t3 { background: rgba(255, 255, 255, .1); color: #d9d2c2; }
+.fl-tier.is-t4 { background: rgba(255, 164, 111, .15); color: #ffa46f; }
+.fl-tier.is-t5 { background: rgba(255, 141, 128, .15); color: #ff8d80; }
+
+.fl-send-btn {
+  cursor: pointer;
+  flex: 0 0 auto;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: transparent;
+  color: var(--fl-ivory);
+  font-size: 10.5px;
+  font-family: inherit;
+  line-height: 19px;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.fl-send-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .4);
+}
+
+.fl-send-btn:active:not(:disabled) { transform: translateY(1px); }
+.fl-send-btn:disabled { cursor: default; opacity: .42; }
+
+.fl-eline {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--fl-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.fl-eline.fl-pos { color: var(--fl-ivory); font-size: 11.5px; opacity: .85; }
+.fl-eline.fl-loading, .fl-eline.fl-note { color: var(--fl-dim); }
+
+/* 克制英雄：头像而不是文字 */
+.fl-counters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  height: 18px;
+}
+
+.fl-counter-label {
+  font-size: 10.5px;
+  color: var(--fl-dim);
+  margin-right: 2px;
+}
+
+.fl-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.fl-counter .fl-champ-img,
+.fl-counter .fl-champ-fallback {
+  width: 18px;
+  height: 18px;
+}
+
+/* ============ 对局中行 ============ */
+.fl-gamerow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 6px 15px;
+  min-height: 44px;
+  animation: fl-row-in 160ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+.fl-gamerow.is-self { background: rgba(255, 255, 255, .03); }
+
+.fl-gamerow-bar {
+  position: absolute;
+  left: 7px;
+  top: 24%;
+  bottom: 24%;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--fl-teal);
+}
+
+.fl-gamerow.is-red .fl-gamerow-bar { background: var(--fl-coral); }
+.fl-gamerow.is-dead .fl-gamerow-bar { opacity: .35; }
+
+.fl-gamerow .fl-champ-img,
+.fl-gamerow .fl-champ-fallback {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+
+.fl-gamerow-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fl-gamerow-l1 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fl-gamerow-l1 b {
+  color: var(--fl-ivory-2);
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.fl-gamerow-l1 .fl-player {
+  color: var(--fl-dim);
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fl-gamerow-l1 .fl-me {
+  font-size: 9px;
+  height: 13px;
+  line-height: 13px;
+  padding: 0 3px;
+}
+
+.fl-gamerow-l2 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--fl-dim);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fl-gamerow-l2 .fl-rank { color: var(--fl-muted); }
+.fl-gamerow-l2 b {
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-ivory);
+  font-weight: 600;
+}
+.fl-gamerow-l2 .up { color: var(--fl-teal); }
+.fl-gamerow-l2 .down { color: var(--fl-coral); }
+
+.fl-gamerow-kda,
+.fl-gamerow-cs {
+  flex: 0 0 auto;
+  text-align: right;
+  min-width: 40px;
+}
+
+.fl-gamerow-kda b,
+.fl-gamerow-cs b {
+  display: block;
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--fl-ivory-2);
+  font-weight: 700;
+}
+
+.fl-gamerow-kda small,
+.fl-gamerow-cs small {
+  display: block;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--fl-dim);
+}
+
+/* ============ 提示条 ============ */
+.fl-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  max-width: 540px;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: #c8f7ee;
+  background: rgba(10, 30, 28, .97);
+  border: 1px solid rgba(99, 216, 182, .7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fl-open 140ms ease-out both;
+}
+
+.fl-root:not(.is-expanded) .fl-toast { bottom: 50px; }

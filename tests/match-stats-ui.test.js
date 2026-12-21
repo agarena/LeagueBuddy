@@ -285,7 +285,7 @@ test('stats page splits detailed archive into its own view with paginated/filter
   const switcher = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'MatchViewSwitcher.jsx'), 'utf8')
   assert.match(switcher, /战绩指挥台/)
   assert.match(switcher, /详细战绩/)
-  assert.match(switcher, /当前对局/)
+  assert.equal(switcher.includes('当前对局'), false)
   assert.match(switcher, /rd-viewsw-thumb/)
   assert.match(switcher, /--rd-view-index/)
   assert.match(log, /PAGE_SIZE = 20/)
@@ -294,10 +294,10 @@ test('stats page splits detailed archive into its own view with paginated/filter
   assert.match(log, /renderGameCard/)
   assert.match(page, /<MatchViewSwitcher/)
   assert.match(page, /<MatchLogPanel/)
-  assert.match(page, /<LiveGamePage/)
+  assert.equal(page.includes('LiveGamePage'), false)
   assert.match(page, /rd-view-dashboard/)
   assert.match(page, /rd-view-archive/)
-  assert.match(page, /rd-view-live/)
+  assert.equal(page.includes('rd-view-live'), false)
   assert.match(page, /import MatchListCard from '\.\.\/components\/MatchListCard\.jsx'/)
 })
 
@@ -572,8 +572,7 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
     read('src/components/match/ChampionPanel.jsx'),
     read('src/components/match/TeammatesPanel.jsx'),
     read('src/components/match/MatchLogPanel.jsx'),
-    read('src/components/match/MatchViewSwitcher.jsx'),
-    read('src/components/match/LiveGamePage.jsx')
+    read('src/components/match/MatchViewSwitcher.jsx')
   ].join('\n')
   for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '胜率前三', '内鬼', '混子', '个百分点']) {
     assert.ok(files.includes(text), `missing ${text}`)
@@ -755,7 +754,7 @@ test('同步横幅区分警告态，界面口径说明源端仅提供约 1000 �
   assert.equal(/按模式补拉/.test(stats), false, '不再展示按模式补拉阶段文案')
 })
 
-test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览、战绩名单/详情、队友、当前对局、Elo、分享图）', () => {
+test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览、战绩名单/详情、队友、Elo、分享图）', () => {
   const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')
   const nv = loadSource('src/lib/nameVisibility.js')
   assert.equal(nv.HIDDEN_SUMMONER_NAME, '●●●●●●')
@@ -791,9 +790,6 @@ test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览�
   const scope = read('src/components/match/ScopeBar.jsx')
   assert.match(scope, /describeSyncStage\(syncProgress, showName\)/)
 
-  const live = read('src/components/match/LiveGamePage.jsx')
-  assert.match(live, /const showName = useShowSummonerName\(\)/)
-  assert.match(live, /const name = player\.hidden \? rawName : \(showName \? rawName : HIDDEN_SUMMONER_NAME\)/)
 
   const elo = read('src/pages/EloLabPage.jsx')
   assert.match(elo, /summonerNameText\(showName, p\.name, '未知玩家'\)/)

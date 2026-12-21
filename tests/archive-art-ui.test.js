@@ -24,7 +24,7 @@ test('详细战绩采用资料栏与列表同一外壳，立绘浮窗代码已�
   assert.match(log, /rd-archive-main/)
 })
 
-test('玩家页签只在详细战绩与指挥台出现，当前对局不显示页签也不挂侧栏', () => {
+test('玩家页签只在详细战绩与指挥台出现，当前对局已并入对局胶囊', () => {
   const page = read('src/pages/MatchStatsPage.jsx')
   const switcher = read('src/components/match/MatchViewSwitcher.jsx')
   const modeSwitch = read('src/components/match/MatchModeSwitch.jsx')
@@ -38,10 +38,9 @@ test('玩家页签只在详细战绩与指挥台出现，当前对局不显示�
   assert.equal((page.match(/<PlayerTabs/g) || []).length, 2, '页签只在指挥台与详细战绩各渲染一次')
   assert.match(page, /view="dashboard"/)
   assert.match(page, /view="archive"/)
-  assert.match(page, /<LiveGamePage/)
-  const liveIndex = page.indexOf('<LiveGamePage')
-  assert.equal(page.slice(liveIndex).includes('<PlayerTabs'), false, '当前对局不渲染玩家页签')
-  assert.equal(page.slice(liveIndex).includes('<PlayerProfilePanel'), false, '当前对局不挂资料侧栏')
+  assert.equal(page.includes('LiveGamePage'), false, '当前对局页面已移除，并入对局胶囊')
+  assert.equal(/rd-view-live/.test(page), false, '战绩页不再有当前对局页签')
+  assert.equal(switcher.includes('当前对局'), false, '战绩视图切换器只保留指挥台与详细战绩')
   assert.match(profile, /buildRecentPeers/)
   assert.match(profile, /他和我的历史对局/)
   assert.match(profile, /客户端只提供本人资产数据，他人页显示为不可见/)
@@ -60,7 +59,7 @@ test('左侧资料栏展示总览、英雄点数、资产与最近同场/历史�
   assert.match(css, /\.rd-side\s*\{[\s\S]*?border-right: 1px solid var\(--cd-line\)/)
 })
 
-test('顶栏把三视图与模式切换合并为一行，模式滑块渲染全部加四个模式', () => {
+test('顶栏把两视图与模式切换合并为一行，模式滑块渲染全部加四个模式', () => {
   const React = require('react')
   const { renderToStaticMarkup } = require('react-dom/server')
   const { buildSync } = require('esbuild')
@@ -82,9 +81,10 @@ test('顶栏把三视图与模式切换合并为一行，模式滑块渲染全�
     overview: { solo: { games: 475 }, aram: { games: 442 }, normal: { games: 13 }, flex: { games: 42 } },
     autoSync: { stage: 'auto-sync-done', result: { added: 1 } },
   }))
-  for (const text of ['战绩指挥台', '详细战绩', '当前对局', 'rd-viewsw-thumb', '--rd-view-index:1', 'rd-modes', '全部', '单排/双排', '匹配', '大乱斗', '灵活组排', '475', '对局已结束，战绩已自动刷新']) {
+  for (const text of ['战绩指挥台', '详细战绩', 'rd-viewsw-thumb', '--rd-view-index:1', 'rd-modes', '全部', '单排/双排', '匹配', '大乱斗', '灵活组排', '475', '对局已结束，战绩已自动刷新']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
+  assert.equal(html.includes('当前对局'), false, '战绩页不再有当前对局页签')
   assert.equal((html.match(/rd-viewsw-btn[^"]*is-active/g) || []).length, 1)
   assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length, 1)
   const page = read('src/pages/MatchStatsPage.jsx')

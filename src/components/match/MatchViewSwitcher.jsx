@@ -4,14 +4,12 @@ import MatchModeSwitch from './MatchModeSwitch.jsx'
 export const MATCH_VIEWS = [
   { key: 'dashboard', label: '战绩指挥台', en: 'COMMAND DECK' },
   { key: 'archive', label: '详细战绩', en: 'MATCH ARCHIVE' },
-  { key: 'live', label: '当前对局', en: 'LIVE GAME' },
 ]
 
 export default function MatchViewSwitcher({
   value = 'dashboard',
   onChange,
   autoSync = null,
-  liveActive = false,
   mode = 'all',
   modeOrder = [],
   overview = {},
@@ -46,9 +44,6 @@ export default function MatchViewSwitcher({
             >
               <span className="rd-viewsw-label">{item.label}</span>
               <em className="rd-viewsw-en">{item.en}</em>
-              {item.key === 'live' ? (
-                <i className={'rd-viewsw-dot' + (liveActive ? ' is-on' : '')} aria-hidden="true" />
-              ) : null}
             </button>
           )
         })}

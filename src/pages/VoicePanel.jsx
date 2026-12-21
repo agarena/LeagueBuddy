@@ -56,7 +56,7 @@ export default function VoicePanel({ hidden = false }) {
         ) : null}
         {provider !== 'local' ? <button className="btn" disabled={mic === 'recording'} onClick={saveProvider}>保存在线配置</button> : null}
         {provider !== 'local' ? <p className="chat-hint">在线识别会把本次录音发送到所选服务；失败不会自动切回本地。API Key 使用系统加密保存。</p> : null}
-        <p className="chat-hint">识别引擎启动后全局说话热键随处可用（在「对局 → 语音输入」设置，默认 CapsLock），应用在后台或游戏里也能说话；也可以按住下方按钮（或聚焦后按空格 / 回车）。发送走游戏内发送时序与挡键保护。</p>
+        <p className="chat-hint">识别引擎启动后全局说话热键随处可用（在「对局 → 对局助手配置 → 喊话与语音」设置，默认 CapsLock），应用在后台或游戏里也能说话；也可以按住下方按钮（或聚焦后按空格 / 回车）。发送走游戏内发送时序与挡键保护。</p>
       </div>
       <div className="card voice-record-card">
         <button

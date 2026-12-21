@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('float', {
   getState: () => ipcRenderer.invoke('ingame:getState'),
   getPanel: () => ipcRenderer.invoke('ingame:getPanel'),
   setExpanded: (flag) => ipcRenderer.invoke('ingame:panel', !!flag),
+  resize: (height) => ipcRenderer.invoke('ingame:resize', Number(height) || 0),
   toggleAutomation: (key, value) => ipcRenderer.invoke('ingame:automation', { key, value: !!value }),
   suggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
   onState: (listener) => {

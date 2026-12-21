@@ -1,13 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './float.css'
+import CapsuleView from './CapsuleView.jsx'
 
-const DEMO_CAPSULE = {
+const DEMO_SELECT_STATE = {
   visible: true,
   expanded: false,
   phase: 'ChampSelect',
   phaseLabel: '英雄选择',
-  countdownSec: 61,
+  countdownSec: 46,
   sideLabel: '蓝色方（左下侧）',
   readyCheckPending: false,
   autoAccept: { enabled: true, pending: false },
@@ -24,12 +25,48 @@ const DEMO_CAPSULE = {
   },
 }
 
-const DEMO_PANEL = {
+const DEMO_MATCH_STATE = {
+  visible: true,
+  expanded: false,
+  phase: 'Matchmaking',
+  phaseLabel: '匹配中',
+  countdownSec: 0,
+  queueSec: 88,
+  sideLabel: '',
+  readyCheckPending: false,
+  autoAccept: { enabled: true, pending: false },
+  autoStart: { enabled: true, leader: true, canStart: false, searching: true },
+  pickBan: { enabled: true, modeLabel: '展示并锁定', picks: [], bans: [] },
+}
+
+const DEMO_GAME_STATE = {
+  visible: true,
+  expanded: false,
+  phase: 'InProgress',
+  phaseLabel: '对局中',
+  countdownSec: 0,
+  queueSec: 0,
+  sideLabel: '蓝色方（左下侧）',
+  autoAccept: { enabled: true, pending: false },
+  autoStart: { enabled: true },
+  pickBan: { enabled: true, modeLabel: '展示并锁定', picks: [], bans: [] },
+  inGame: {
+    time: 755,
+    allyKills: 3,
+    enemyKills: 5,
+    allyIsBlue: true,
+    queueLabel: '单双排位',
+    self: { championName: '阿狸', kills: 3, deaths: 1, assists: 6 },
+  },
+}
+
+const DEMO_SELECT_PANEL = {
   active: true,
+  stage: 'champ-select',
   queueId: 420,
   side: 'blue',
   sideLabel: '蓝色方（左下侧）',
-  settings: { showItems: true, showCommonChampions: true },
+  settings: { showItems: true, showCommonChampions: true, showEnemies: true, showTeammates: true, showSide: true, suggestButton: true },
   myTeam: [
     {
       cellId: 1, puuid: 'self', isSelf: true, championForStats: 103, currentChampionName: '阿狸', commonChampions: [],
@@ -84,193 +121,76 @@ const DEMO_PANEL = {
   theirTeam: [
     { cellId: 6, championId: 119, championName: '德莱文', assignedPositionLabel: '', suggestionReady: true, opgg: { roles: [{ role: 'ADC', roleLabel: '下路', tier: 'T5', roleRate: 0.93, play: 3305, counters: [{ championId: 115, name: '吉格斯' }, { championId: 429, name: '卡莉丝塔' }, { championId: 15, name: '希维尔' }] }] } },
     { cellId: 7, championId: 777, championName: '永恩', assignedPositionLabel: '', suggestionReady: true, opgg: { roles: [{ role: 'TOP', roleLabel: '上路', tier: 'T3', roleRate: 0.5, play: 17565, counters: [{ championId: 17, name: '提莫' }, { championId: 164, name: '卡蜜尔' }, { championId: 62, name: '孙悟空' }] }, { role: 'MID', roleLabel: '中路', tier: 'T2', roleRate: 0.48, play: 16555, counters: [{ championId: 161, name: '维克兹' }, { championId: 234, name: '佛耶戈' }, { championId: 711, name: '薇古丝' }] }] } },
-    { cellId: 8, championId: 0, championName: '', suggestionReady: false, opgg: null },
-    { cellId: 9, championId: 0, championName: '', suggestionReady: false, opgg: null },
-    { cellId: 10, championId: 0, championName: '', suggestionReady: false, opgg: null },
+    { cellId: 8, championId: 412, championName: '魂锁典狱长', assignedPositionLabel: '', suggestionReady: true, opgg: { roles: [{ role: 'SUPPORT', roleLabel: '辅助', tier: 'T2', roleRate: 0.91, play: 8000, counters: [{ championId: 89, name: '蕾欧娜' }, { championId: 53, name: '布里茨' }, { championId: 497, name: '洛' }] }] } },
+    { cellId: 9, championId: 61, championName: '发条魔灵', assignedPositionLabel: '', suggestionReady: true, opgg: { roles: [{ role: 'MID', roleLabel: '中路', tier: 'T1', roleRate: 0.87, play: 15000, counters: [{ championId: 238, name: '劫' }, { championId: 157, name: '亚索' }, { championId: 38, name: '卡萨丁' }] }] } },
+    { cellId: 10, championId: 86, championName: '德玛西亚之力', assignedPositionLabel: '', suggestionReady: true, opgg: { roles: [{ role: 'TOP', roleLabel: '上路', tier: 'T4', roleRate: 0.79, play: 9000, counters: [{ championId: 17, name: '提莫' }, { championId: 150, name: '纳尔' }, { championId: 85, name: '凯南' }] }] } },
   ],
 }
 
+function demoGameRow(member, teamKey, live) {
+  return {
+    cellId: member.cellId,
+    puuid: member.puuid,
+    isSelf: !!member.isSelf,
+    teamKey,
+    championId: member.championId || member.championForStats,
+    championName: member.championName || member.currentChampionName,
+    playerName: member.playerName || '',
+    rankText: member.rankText || '',
+    sample: member.sample,
+    live,
+    loading: false,
+  }
+}
+
+const DEMO_GAME_PANEL = {
+  active: true,
+  stage: 'in-game',
+  queueId: 420,
+  side: 'blue',
+  sideLabel: '蓝色方（左下侧）',
+  game: {
+    time: 755,
+    allyKills: 3,
+    enemyKills: 5,
+    allyIsBlue: true,
+    queueLabel: '单双排位',
+    self: { championName: '阿狸', kills: 3, deaths: 1, assists: 6, cs: 142 },
+  },
+  myTeam: [
+    demoGameRow({ ...DEMO_SELECT_PANEL.myTeam[0], championName: '阿狸', playerName: '剑吼西风', rankText: '翡翠 II' }, 'TEAM-100', { kills: 3, deaths: 1, assists: 6, cs: 142, level: 11, dead: false }),
+    demoGameRow({ ...DEMO_SELECT_PANEL.myTeam[1], championName: '潮汐海灵', playerName: '玫瑰与海', rankText: '钻石 IV' }, 'TEAM-100', { kills: 2, deaths: 3, assists: 8, cs: 36, level: 9, dead: false }),
+    demoGameRow({ ...DEMO_SELECT_PANEL.myTeam[2], championName: '战争之影', playerName: '夜航船', rankText: '翡翠 I' }, 'TEAM-100', { kills: 5, deaths: 2, assists: 9, cs: 128, level: 11, dead: false }),
+    demoGameRow({ ...DEMO_SELECT_PANEL.myTeam[3], championName: '魔蛇之拥', playerName: '十四行诗', rankText: '铂金 II' }, 'TEAM-100', { kills: 0, deaths: 2, assists: 1, cs: 12, level: 5, dead: true }),
+    demoGameRow({ ...DEMO_SELECT_PANEL.myTeam[4], championName: '腕豪', playerName: '一拳开天门', rankText: '铂金 I' }, 'TEAM-100', { kills: 1, deaths: 4, assists: 2, cs: 48, level: 8, dead: false }),
+  ],
+  theirTeam: DEMO_SELECT_PANEL.theirTeam.map((member, index) => demoGameRow({
+    ...member,
+    puuid: `enemy-${member.cellId}`,
+    championName: member.championName,
+    playerName: ['DistanceR1', '这个德莱文不太奶', '我只玩辅助', 'midlane', '提莫队长'][index] || `敌方玩家 ${index + 1}`,
+    rankText: ['大师 312', '钻石 I', '翡翠 III', '钻石 II', '铂金 III'][index] || '',
+    sample: {
+      limit: 50, games: 50, wins: [30, 24, 27, 29, 25][index], losses: [20, 26, 23, 21, 25][index], available: true,
+      positions: [], currentChampion: null,
+      buildTendency: { ad: 0, ap: 0, tank: 0, samples: 0, empty: true, basis: 'none' }, commonChampions: [],
+    },
+  }, 'TEAM-200', { kills: [4, 1, 0, 3, 2][index], deaths: [1, 2, 1, 0, 2][index], assists: [2, 3, 5, 4, 1][index], cs: [151, 88, 18, 176, 112][index], level: 10, dead: false })),
+}
+
+const DEMO_PANELS = {
+  select: DEMO_SELECT_PANEL,
+  ingame: DEMO_GAME_PANEL,
+  match: null,
+}
+
+const DEMO_STATES = {
+  select: DEMO_SELECT_STATE,
+  ingame: DEMO_GAME_STATE,
+  match: DEMO_MATCH_STATE,
+}
+
 const LOBBY_PHASES = ['Lobby', 'Matchmaking', 'ReadyCheck']
-
-function pct(value) {
-  return `${Math.round((Number(value) || 0) * 100)}%`
-}
-
-function champIcon(id) {
-  return id ? `lcu://lol-game-data/assets/v1/champion-icons/${id}.png` : ''
-}
-
-function tierClass(tier) {
-  const n = Number(String(tier || '').replace(/[^0-9]/g, ''))
-  if (n === 1) return 'is-t1'
-  if (n === 2) return 'is-t2'
-  if (n === 3) return 'is-t3'
-  if (n === 4) return 'is-t4'
-  return 'is-t5'
-}
-
-function ChampImg({ id, size = 18 }) {
-  const [failed, setFailed] = useState(false)
-  if (!id || failed) return <span className="fl-champ-fallback" style={{ width: size, height: size }} />
-  return <img className="fl-champ-img" src={champIcon(id)} width={size} height={size} alt="" draggable={false} onError={() => setFailed(true)} />
-}
-
-function TeammatePanelRow({ member, settings }) {
-  const sample = member.sample
-  const selfTag = member.isSelf ? <i className="fl-me">我</i> : null
-  if (!sample) {
-    return (
-      <article className="fl-mate is-loading">
-        <div className="fl-mate-head">{selfTag}<span className="fl-record is-dim">…</span><span className="fl-scope">{member.puuid ? '读取近期战绩…' : '无玩家信息'}</span></div>
-      </article>
-    )
-  }
-  const limit = Number(sample.limit) || 50
-  const games = Number(sample.games) || 0
-  const wins = Number(sample.wins) || 0
-  const losses = Number(sample.losses) || 0
-  const positions = Array.isArray(sample.positions) ? sample.positions : []
-  const common = Array.isArray(member.commonChampions) && member.commonChampions.length
-    ? member.commonChampions
-    : (Array.isArray(sample.commonChampions) ? sample.commonChampions : [])
-  const tendency = sample.buildTendency
-  const current = sample.currentChampion
-  if (games <= 0) {
-    return (
-      <article className="fl-mate is-empty">
-        <div className="fl-mate-head">
-          {selfTag}
-          <span className="fl-record is-dim">—</span>
-          <span className="fl-scope">近 <b>{limit}</b> 场<span className="fl-scope-note">暂无记录</span></span>
-        </div>
-        <div className="fl-pos"><span className="fl-note">位置未知</span></div>
-        <div className="fl-champ">
-          {member.currentChampionName
-            ? <><b>{member.currentChampionName}</b><span className="fl-note">暂无近期战绩</span></>
-            : <span className="fl-note">等待选择英雄</span>}
-        </div>
-      </article>
-    )
-  }
-  let champContent
-  if (!member.currentChampionName) {
-    champContent = <span className="fl-note">等待选择英雄</span>
-  } else if (!current || Number(current.games) <= 0) {
-    champContent = <><b>{member.currentChampionName}</b><span className="fl-note">近 {limit} 场未玩</span></>
-  } else {
-    const cw = Number(current.wins) || 0
-    const cl = Number(current.losses) || 0
-    champContent = (
-      <>
-        <b>{member.currentChampionName}</b>
-        <span>{Number(current.games)}场</span>
-        <span className="fl-sep">·</span>
-        <span className={cw >= cl ? 'up' : 'down'}>{cw}胜{cl}负</span>
-        <span className="fl-sep">·</span>
-        <span className="fl-score">{Number(current.akariScore || 0).toFixed(1)}分</span>
-      </>
-    )
-  }
-  const shownPositions = positions.slice(0, 2)
-  const showBuild = settings.showItems !== false && tendency && !tendency.empty
-  const showCommon = settings.showCommonChampions !== false && common.length > 0
-  return (
-    <article className={'fl-mate' + (losses > wins ? ' is-down' : '')}>
-      <div className="fl-mate-head">
-        {selfTag}
-        <span className="fl-record"><b className={wins > 0 ? 'up' : 'is-dim'}>{wins}胜</b><b className={losses > 0 ? 'down' : 'is-dim'}>{losses}负</b></span>
-        <span className="fl-scope">近 <b>{limit}</b> 场</span>
-      </div>
-      <div className="fl-pos">
-        {shownPositions.length
-          ? shownPositions.map((pos, index) => (
-              <React.Fragment key={pos.position || index}>
-                {index ? ' · ' : ''}{pos.label} {pct(pos.share)}
-              </React.Fragment>
-            ))
-          : <span className="fl-note">位置未知</span>}
-      </div>
-      <div className="fl-champ">{champContent}</div>
-      {showBuild ? (
-        <div className="fl-build" title={`出装倾向：AD ${tendency.ad}% · AP ${tendency.ap}% · 肉 ${tendency.tank}%（仅当前英雄）`}>
-          <span className="ad">AD {tendency.ad}</span>
-          <span className="ap">AP {tendency.ap}</span>
-          <span className="tank">肉 {tendency.tank}</span>
-          <span className="fl-bbar"><i className="ad" style={{ width: `${tendency.ad}%` }} /><i className="ap" style={{ width: `${tendency.ap}%` }} /><i className="tank" style={{ width: `${tendency.tank}%` }} /></span>
-        </div>
-      ) : null}
-      {showCommon ? (
-        <div className="fl-common">
-          {common.slice(0, 3).map((c) => (
-            <span key={c.championId} className="fl-common-item" title={c.name}>
-              <ChampImg id={c.championId} size={18} />
-              <em>{c.games}场</em>
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </article>
-  )
-}
-
-function EnemyPanelRow({ member, pending, onSend }) {
-  if (!member.championId) {
-    return (
-      <article className="fl-enemy is-empty">
-        <span className="fl-note">尚未选择英雄</span>
-      </article>
-    )
-  }
-  const roles = member.opgg && Array.isArray(member.opgg.roles) ? member.opgg.roles : []
-  const primary = roles[0] || null
-  const counters = primary ? primary.counters || [] : []
-  const ready = !!(member.suggestionReady && primary)
-  const roleText = roles.length
-    ? (roles.length > 1
-      ? roles.slice(0, 2).map((r) => `${r.roleLabel}${r.tier ? ` ${r.tier}` : ''} ${pct(r.roleRate)}`).join(' · ')
-      : `常用 ${primary.roleLabel} ${pct(primary.roleRate)}`)
-    : ''
-  return (
-    <article className="fl-enemy">
-      <div className="fl-enemy-head">
-        <ChampImg id={member.championId} size={20} />
-        <b title={member.championName}>{member.championName}</b>
-        {primary && primary.tier ? <span className={'fl-tier ' + tierClass(primary.tier)}>{primary.tier}</span> : null}
-        <span className="fl-grow" />
-        <button
-          type="button"
-          className="fl-send-btn"
-          disabled={!ready || pending}
-          title={ready ? `发送：${member.championName}，${primary.roleLabel}${primary.tier || ''}，建议选择：${counters.map((c) => c.name).join('、') || '暂无克制数据'}` : '暂无可用数据'}
-          onClick={() => onSend(member)}
-        >
-          {pending ? '发送中…' : '发送建议'}
-        </button>
-      </div>
-      {!member.opgg ? (
-        <div className="fl-eline fl-loading">读取韩服数据…</div>
-      ) : roles.length ? (
-        <>
-          <div className="fl-eline fl-pos">{roleText}</div>
-          <div className="fl-eline fl-counters">克制 {counters.map((c) => c.name).join('、') || '暂无'}</div>
-        </>
-      ) : (
-        <div className="fl-eline fl-note">暂无韩服数据</div>
-      )}
-    </article>
-  )
-}
-
-function capsuleSummary(state) {
-  const pb = state.pickBan || {}
-  if (state.phase === 'ChampSelect') {
-    const picks = (pb.picks || []).slice(0, 2).map((row) => `${row.roleLabel} ${row.champions.slice(0, 2).join('/')}`).join(' · ')
-    const bans = (pb.bans || []).slice(0, 2).join('、')
-    return `预选 ${picks || '未配置'}${bans ? ` · 预搬 ${bans}` : ''}`
-  }
-  if (LOBBY_PHASES.includes(state.phase)) return ''
-  return ''
-}
 
 function FloatApp() {
   const [state, setState] = useState(null)
@@ -278,8 +198,14 @@ function FloatApp() {
   const [expandedLocal, setExpandedLocal] = useState(null)
   const [toast, setToast] = useState(null)
   const [pendingId, setPendingId] = useState(null)
+  const [layoutTick, setLayoutTick] = useState(0)
   const toastTimer = useRef(null)
+  const rootRef = useRef(null)
   const demo = typeof window !== 'undefined' && !window.float
+  const demoStage = typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('stage') || 'select')
+    : 'select'
+  const demoExpanded = typeof window !== 'undefined' && /[?&]expanded=1(?:&|$)/.test(window.location.search)
 
   const showToast = useCallback((text) => {
     setToast(text)
@@ -289,8 +215,9 @@ function FloatApp() {
 
   useEffect(() => {
     if (demo) {
-      setState(DEMO_CAPSULE)
-      setPanel(DEMO_PANEL)
+      const key = DEMO_STATES[demoStage] ? demoStage : 'select'
+      setState({ ...DEMO_STATES[key], expanded: demoExpanded })
+      setPanel(DEMO_PANELS[key] ? { ...DEMO_PANELS[key], settings: (DEMO_PANELS[key] && DEMO_PANELS[key].settings) || {} } : null)
       return undefined
     }
     if (!window.float) return undefined
@@ -311,7 +238,7 @@ function FloatApp() {
       if (typeof offPanel === 'function') offPanel()
       if (typeof offResult === 'function') offResult()
     }
-  }, [demo, showToast])
+  }, [demo, demoExpanded, demoStage, showToast])
 
   useEffect(() => {
     if (state && state.expanded != null && expandedLocal != null && state.expanded === expandedLocal) setExpandedLocal(null)
@@ -329,6 +256,46 @@ function FloatApp() {
     }
   }, [effectiveExpanded, panel, demo])
 
+  // 展开时按真实内容高度调整悬浮窗，避免对局中面板下方留下透明却挡点击的空白
+  useEffect(() => {
+    if (demo || !effectiveExpanded || !window.float || typeof window.float.resize !== 'function') return undefined
+    const root = rootRef.current
+    if (!root) return undefined
+    let timer = null
+    const measure = () => {
+      const pill = root.querySelector('.fl-pill')
+      const panelEl = root.querySelector('.fl-panel')
+      if (!pill || !panelEl) return
+      let desired = pill.offsetHeight + 2
+      const meta = panelEl.querySelector('.fl-meta')
+      const head = panelEl.querySelector('.fl-col h4')
+      const empty = panelEl.querySelector('.fl-panel-empty')
+      const note = panelEl.querySelector('.fl-col-note')
+      const lists = [...panelEl.querySelectorAll('.fl-list')]
+      let listHeight = 0
+      for (const list of lists) {
+        let sum = 0
+        for (const child of list.children) sum += child.offsetHeight
+        if (sum > listHeight) listHeight = sum
+      }
+      desired += meta ? meta.offsetHeight : 0
+      if (empty) desired += empty.offsetHeight + 12
+      else desired += (head ? head.offsetHeight : 0) + Math.max(listHeight, note ? note.offsetHeight + 16 : 0) + 6
+      window.float.resize(Math.ceil(desired))
+    }
+    const schedule = () => {
+      clearTimeout(timer)
+      timer = setTimeout(measure, 50)
+    }
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    if (observer) observer.observe(root)
+    schedule()
+    return () => {
+      clearTimeout(timer)
+      if (observer) observer.disconnect()
+    }
+  }, [demo, effectiveExpanded, panel, state, layoutTick])
+
   const toggleExpanded = useCallback(() => {
     const next = !effectiveExpanded
     setExpandedLocal(next)
@@ -337,12 +304,16 @@ function FloatApp() {
       setExpandedLocal(null)
       return
     }
-    window.float?.setExpanded?.(next)?.catch?.(() => {})
+    Promise.resolve(window.float?.setExpanded?.(next)).then(() => setLayoutTick((tick) => tick + 1)).catch(() => {})
   }, [effectiveExpanded, demo])
 
   const toggleAutomation = useCallback(async (key, next) => {
     if (demo) {
-      setState((prev) => (prev ? { ...prev, [key === 'autoAccept' ? 'autoAccept' : 'autoStart']: { ...prev[key === 'autoAccept' ? 'autoAccept' : 'autoStart'], enabled: next } } : prev))
+      setState((prev) => {
+        if (!prev) return prev
+        if (key === 'autoAccept') return { ...prev, autoAccept: { ...prev.autoAccept, enabled: next } }
+        return { ...prev, autoStart: { ...prev.autoStart, enabled: next } }
+      })
       return
     }
     try {
@@ -373,65 +344,19 @@ function FloatApp() {
 
   if (!state) return null
 
-  const inLobby = LOBBY_PHASES.includes(state.phase)
-  const summary = capsuleSummary(state)
-  const dotClass = state.phase === 'ReadyCheck' || state.readyCheckPending ? 'is-alert' : (state.phase === 'ChampSelect' ? 'is-select' : (inLobby ? 'is-lobby' : 'is-idle'))
   const settings = (panel && panel.settings) || {}
-
   return (
-    <div className={'fl-root' + (effectiveExpanded ? ' is-expanded' : '')}>
-      <header className="fl-pill">
-        <span className={'fl-dot ' + dotClass} />
-        <b className="fl-phase">{state.phaseLabel || '未连接'}</b>
-        {state.countdownSec > 0 ? <span className="fl-count">{state.countdownSec}s</span> : null}
-        {inLobby ? (
-          <div className="fl-toggles">
-            <button type="button" className={'fl-chip' + (state.autoAccept && state.autoAccept.enabled ? ' is-on' : '') + (state.readyCheckPending ? ' is-alert' : '')} title="自动接受对局" onClick={() => toggleAutomation('autoAccept', !(state.autoAccept && state.autoAccept.enabled))}>
-              <i />自动接受
-            </button>
-            <button type="button" className={'fl-chip' + (state.autoStart && state.autoStart.enabled ? ' is-on' : '')} title={state.autoStart && state.autoStart.leader ? '自动开始匹配（房主时生效）' : '自动开始匹配（仅房主生效）'} onClick={() => toggleAutomation('autoStartMatchmaking', !(state.autoStart && state.autoStart.enabled))}>
-              <i />自动匹配
-            </button>
-          </div>
-        ) : null}
-        {state.phase === 'ChampSelect' ? <span className="fl-summary" title={summary}>{summary}</span> : null}
-        <span className="fl-grow" />
-        <button type="button" className="fl-expand" title={effectiveExpanded ? '收起' : '展开双方 5 人信息'} onClick={toggleExpanded}>
-          {effectiveExpanded ? '收起' : '展开'}
-          <i>{effectiveExpanded ? '▴' : '▾'}</i>
-        </button>
-      </header>
-      {effectiveExpanded ? (
-        <div className="fl-panel">
-          <div className="fl-meta">
-            <span>我方：{state.sideLabel || '阵营未知'}</span>
-            <span>预选预搬：{state.pickBan && state.pickBan.enabled ? state.pickBan.modeLabel : '未开启'}</span>
-            <span>口径：最近 {Math.max(...((panel && panel.myTeam || []).map((m) => Number(m.sample && m.sample.limit) || 0)), 0) || 50} 场</span>
-          </div>
-          {!panel || !panel.active ? (
-            <div className="fl-panel-empty">{state.phase === 'ChampSelect' ? '正在读取双方信息…' : '进入选人后显示双方 5 人信息'}</div>
-          ) : (
-            <div className="fl-columns">
-              <section className="fl-col">
-                <h4>我方 <small>{(panel.myTeam || []).length} 人</small></h4>
-                <div className="fl-list">
-                  {(panel.myTeam || []).map((member) => (
-                    <TeammatePanelRow key={member.cellId || member.puuid} member={member} settings={settings} />
-                  ))}
-                </div>
-              </section>
-              <section className="fl-col">
-                <h4>敌方 <small>{(panel.theirTeam || []).length} 人</small></h4>
-                <div className="fl-list">
-                  {(panel.theirTeam || []).map((member, index) => (
-                    <EnemyPanelRow key={member.cellId || index} member={member} pending={pendingId === member.championId} onSend={onSend} />
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
-        </div>
-      ) : null}
+    <div ref={rootRef} style={{ width: '100%', height: '100%' }}>
+      <CapsuleView
+        state={state}
+        panel={panel}
+        expanded={effectiveExpanded}
+        settings={settings}
+        onToggleExpanded={toggleExpanded}
+        onToggleAutomation={toggleAutomation}
+        onSend={onSend}
+        pendingChampionId={pendingId}
+      />
       {toast ? <div className="fl-toast">{toast}</div> : null}
     </div>
   )

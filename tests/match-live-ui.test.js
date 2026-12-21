@@ -18,65 +18,6 @@ function loadBundled(relativePath) {
   return loaded.exports
 }
 
-test('当前对局文案：阶段标题、空态、玩家名与时间格式', () => {
-  const live = loadBundled('src/lib/liveGame.js')
-  assert.equal(live.liveStageLabel({ stage: 'champ-select', phase: 'ChampSelect' }), '英雄选择中')
-  assert.equal(live.liveStageLabel({ stage: 'in-game', phase: 'GameStart' }), '对局即将开始')
-  assert.equal(live.liveStageLabel({ stage: 'in-game', phase: 'WaitingForStats' }), '对局结算中')
-  assert.equal(live.liveStageLabel({ stage: 'in-game', phase: 'InProgress' }), '对局进行中')
-  assert.equal(live.liveStageLabel({ stage: 'lobby', phase: 'Matchmaking' }), '正在匹配中')
-  assert.equal(live.liveStageTone({ stage: 'in-game' }), 'live')
-  assert.equal(live.liveEmptyCopy({ stage: 'disconnected' }).title, '客户端未连接')
-  assert.match(live.liveEmptyCopy({ stage: 'idle' }).title, /当前没有进行中的对局/)
-  assert.equal(live.playerDisplayName({ hidden: true }), '隐藏玩家')
-  assert.equal(live.playerDisplayName({ gameName: '甲', tagLine: '0001' }), '甲#0001')
-  assert.match(live.formatClockTime(new Date(2026, 11, 19, 9, 5, 7).getTime()), /^09:05:07$/)
-  assert.match(live.historyCountLabel({ count: 0, error: 'x' }), /无法加载/)
-  assert.match(live.historyCountLabel({ count: 10, wins: 6, losses: 4 }), /10 场[\s\S]*6 胜 4 负/)
-})
-
-test('当前对局数据映射：段位行、常用英雄、近期对局与分路文本', () => {
-  const live = loadBundled('src/lib/liveGame.js')
-  const assets = {
-    champions: {
-      103: { name: '九尾妖狐', icon: 'icon-103' },
-      12: { name: '牛头酋长', icon: 'icon-12' },
-    },
-  }
-  const rows = live.playerRankRows({ ranked: { solo: { text: '黄金 II 46', tier: 'GOLD' }, flex: null } })
-  assert.deepEqual(rows.map((row) => [row.key, row.text, row.empty]), [['solo', '黄金 II 46', false], ['flex', '未定级', true]])
-
-  const history = {
-    count: 3,
-    wins: 2,
-    losses: 1,
-    winRate: 2 / 3,
-    avgKda: 3.2,
-    champions: [
-      { championId: 103, games: 2, wins: 2, winRate: 1 },
-      { championId: 12, games: 1, wins: 0, winRate: 0 },
-    ],
-    recent: [
-      { gameId: 1, creation: Date.now() - 1000, championId: 103, queueId: 420, kills: 4, deaths: 2, assists: 6, win: true, result: 'win', position: 'MIDDLE' },
-      { gameId: 2, creation: Date.now() - 2000, championId: 12, queueId: 450, kills: 1, deaths: 5, assists: 8, win: false, result: 'loss', position: 'UTILITY' },
-    ],
-    mainPosition: 'MIDDLE',
-  }
-  const champs = live.historyChampions(history, assets, 5)
-  assert.equal(champs[0].name, '九尾妖狐')
-  assert.equal(champs[0].icon, 'icon-103')
-  assert.equal(champs[0].tone, 'up')
-  assert.equal(champs[1].tone, 'down')
-  const recent = live.recentMatchRows(history, assets, 6)
-  assert.equal(recent.length, 2)
-  assert.equal(recent[0].resultLabel, '胜')
-  assert.equal(recent[0].name, '九尾妖狐')
-  assert.equal(recent[0].kdaShort, '4/2/6')
-  assert.match(recent[0].queue, /单排/)
-  assert.equal(recent[1].resultLabel, '负')
-  assert.match(live.playerPositionText({ position: 'MIDDLE' }, history), /本局 中路[\s\S]*常玩 中路/)
-})
-
 test('模式标签“全部”汇总四模式场次，模式 meta 含全部', () => {
   const deck = loadBundled('src/lib/matchDeck.js')
   assert.equal(deck.MODE_META.all.label, '全部')
@@ -98,14 +39,15 @@ test('自动刷新文案区分开始、完成、跳过与失败', () => {
   assert.match(describeAutoSync({ stage: 'auto-sync-error', error: '网络失败' }), /自动刷新失败：网络失败/)
 })
 
-test('三视图切换组件渲染三个页签与滑块索引', () => {
+test('两视图切换组件渲染两个页签与滑块索引', () => {
   const React = require('react')
   const { renderToStaticMarkup } = require('react-dom/server')
   const Switcher = loadBundled('src/components/match/MatchViewSwitcher.jsx').default
   const html = renderToStaticMarkup(React.createElement(Switcher, { value: 'archive', autoSync: { stage: 'auto-sync-done', result: { added: 1 } } }))
-  for (const text of ['战绩指挥台', '详细战绩', '当前对局', 'rd-viewsw-thumb', '--rd-view-index:1', 'role="tablist"', '对局已结束，战绩已自动刷新']) {
+  for (const text of ['战绩指挥台', '详细战绩', 'rd-viewsw-thumb', '--rd-view-index:1', 'role="tablist"', '对局已结束，战绩已自动刷新']) {
     assert.ok(html.includes(text), `missing ${text}`)
   }
+  assert.equal(html.includes('当前对局'), false, '当前对局已并入对局胶囊')
   assert.equal((html.match(/rd-viewsw-btn[^"]*is-active/g) || []).length, 1)
   assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length <= 1, true)
 })
@@ -125,19 +67,6 @@ test('顶栏模式切换与三视图合并同一行渲染，模式按活跃度�
     assert.ok(html.includes(text), `missing ${text}`)
   }
   assert.equal((html.match(/rd-mode[^"]*is-active/g) || []).length, 1)
-})
-
-test('当前对局页面使用真实英雄图标链并在窄屏下不横向溢出', () => {
-  const live = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'match', 'LiveGamePage.jsx'), 'utf8')
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
-  for (const text of ['loadLiveGame', 'onMatchLiveEvent', 'championIconUrl', 'assets', 'rd-live-team-grid', 'rd-live-card', 'rd-live-recent', 'rd-live-art-fallback']) {
-    assert.ok(live.includes(text), `LiveGamePage missing ${text}`)
-  }
-  assert.match(live, /const candidates = useMemo\(\(\) => \{[\s\S]*assets\.champions[\s\S]*championIconUrl\(championId\)/)
-  assert.match(live, /aria-hidden="true"[\s\S]*<i \/>/)
-  for (const selector of ['.rd-viewsw-thumb', '.rd-mode-thumb', '.rd-live-card', '.rd-live-team-grid', '@media (max-width: 620px)', 'grid-template-columns: minmax(0, 1fr)']) {
-    assert.ok(css.includes(selector), `matches.css missing ${selector}`)
-  }
 })
 
 test('mock 演示接口覆盖全部模式、当前对局实时数据与事件订阅', async () => {

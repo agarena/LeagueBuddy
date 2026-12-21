@@ -13,6 +13,7 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
 
   function configuredVk() {
     const settings = getSettings() || {}
+    if (settings.voiceInput && settings.voiceInput.hotkeyEnabled === false) return 0
     const hotkey = (settings.voiceInput && settings.voiceInput.hotkey) || 'CapsLock'
     return vkForName(hotkey) || vkForName('CapsLock')
   }
@@ -40,6 +41,7 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
   }
 
   function start() {
+    if (!configuredVk()) return false
     if (running) {
       refresh()
       return true
@@ -85,6 +87,10 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
 
   function refresh() {
     const next = configuredVk()
+    if (!next) {
+      if (running) stop()
+      return 0
+    }
     if (running && next !== swallowedVk) {
       keyDown = false
       swallow(next)
