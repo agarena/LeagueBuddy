@@ -395,6 +395,8 @@ test('便携版打包包含安全更新程序且主进程接入更新下载与�
   assert.match(pack, /LeagueBuddyUpdater\.exe/)
   assert.match(pack, /tools', 'updater', 'Updater\.cs'/)
   assert.match(pack, /System\.IO\.Compression\.dll/)
+  assert.match(pack, /reorder-zip\.py/)
+  assert.match(pack, /\[pack\] SHA256=/)
   assert.ok(fs.existsSync(path.join(ROOT, 'tools', 'updater', 'Updater.cs')))
   const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(main, /createUpdateDownloader/)

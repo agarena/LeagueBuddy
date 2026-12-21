@@ -118,5 +118,13 @@ const zipResult = spawnSync(
 )
 if (zipResult.status !== 0) fail('zip 生成失败')
 
+console.log('[pack] 重排 zip 条目（非 PE 在前，PE 按路径深度垫底，UTF-8 标记）')
+const reorderScript = path.join(ROOT, 'tools', 'reorder-zip.py')
+const reorder = spawnSync('python', [reorderScript, zipPath], { stdio: 'inherit' })
+if (reorder.error) fail('无法执行 Python 重排 zip：' + reorder.error.message)
+if (reorder.status !== 0) fail('zip 条目重排失败')
+
 const size = fs.statSync(zipPath).size
+const zipSha = (await import('node:crypto')).createHash('sha256').update(fs.readFileSync(zipPath)).digest('hex').toUpperCase()
 console.log(`[pack] 完成：${path.relative(ROOT, stage)} → ${path.relative(ROOT, zipPath)} (${(size / 1048576).toFixed(1)} MB)`)
+console.log(`[pack] SHA256=${zipSha}`)

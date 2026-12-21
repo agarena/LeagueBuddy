@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.19**（内部更新，尚未发布到下载页） |
-| 本地最新提交 | `ba4f1d4`（分支 `echo/t20`） |
-| 本地测试版产物 | `release/current/LeagueBuddy/`（待重新打包为 `LeagueBuddy-1.1.19-<YYYYMMDDHHMM>-x64.zip`） |
+| 本地最新版本（源码 / 测试版） | **1.1.20**（内部更新，尚未发布到下载页） |
+| 本地最新提交 | `3bd5648`（分支 `echo/t20`） |
+| 本地测试版产物 | `release/current/LeagueBuddy/`（待重新打包为 `LeagueBuddy-1.1.20-<YYYYMMDDHHMM>-x64.zip`） |
 | 对外发布版（下载页当前版本） | **1.1.1**（2026-12-20 17:58 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.1-202612201758-x64.zip`，126,726,271 B，SHA256 `7BD292D0E2EBE8B1E5E785A94D91AD852617998E5A1FDD480931191BDD6C3A99` |
 | 线上版本信息来源 | `site/api/latest.json`（`version` / `publishedAt` / `downloadUrl` / `sha256` / `size`） |
@@ -80,18 +80,18 @@
 
 ### 1. 打包便携版
 
-- 打包命令：`npm run pack`（会先 `vite build`、`electron-builder --win --dir`，再由 `tools/package-portable.mjs` 组装便携目录并打包 zip）。
+- 打包命令：`npm run pack`（会先 `vite build`、`electron-builder --win --dir`，再由 `tools/package-portable.mjs` 组装便携目录、编译启动器与 `LeagueBuddyUpdater.exe`、打包 zip 并用 `tools/reorder-zip.py` 重排条目）。
 - 产出：
-  - `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（时间戳为打包完成时的北京时间，可用 `PACK_STAMP=YYYYMMDDHHMM` 覆盖）
-  - 便携目录 `release/portable/LeagueBuddy/`（外层启动器 `LeagueBuddy.exe` + `程序文件/`）
-- 随后必须覆盖到 `release/current/LeagueBuddy/`，并在覆盖时保留 `程序文件\userdata\` 里的用户数据（先备份/排除或覆盖后恢复）。
+  - `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（时间戳为打包完成时的北京时间，可用 `PACK_STAMP=YYYYMMDDHHMM` 覆盖；已按发布规则重排，输出末尾会打印最终 SHA256）
+  - 便携目录 `release/portable/LeagueBuddy/`（外层启动器 `LeagueBuddy.exe` + `程序文件/`，含 `LeagueBuddyUpdater.exe`）
+- 随后运行 `npm run release:current`（`tools/update-current.mjs`）：把产物覆盖到 `release/current/LeagueBuddy/` 并**保留 `程序文件\userdata\`**，把唯一 zip 放到 `release/current/` 并清理 `release/` 下其余目录/旧 zip。也可手动覆盖，但必须保留 `程序文件\userdata\`。
 - 最终 `release/` 下只保留 **`release/current/`** 一份最新文件夹（`release/current/LeagueBuddy/`）和 **唯一一份**最新 zip（放在 `release/current/` 内）；清理 `release/win-unpacked`、`release/portable`、旧 zip、`.icon-ico` 等残留，不保留历史构建副本。
 - 主包不包含本地语音模型（`resources/models/asr-zh` 的模型二进制）；打包前确认不会误打入主包，`tests/packaging.test.js` 有守护。
 
 ### 2. 对外发布的站点同步（需用户明确同意上线后执行）
 
-1. 把最终 zip 放进 `site/assets/downloads/`；`site/assets/downloads/` 中只保留最新时间戳主包和模型包，删除旧主包（本地删除后线上旧文件仍可能残留，属已知平台限制）。
-2. 更新 `site/api/latest.json`、`site/index.html`、`site/changelog.html` 中的版本、包名、SHA256、大小、发布日期与更新说明；同步更新 README、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js` 等版本号。
+1. 用 `npm run site:sync -- --zip release/current/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip --notes "<更新说明>" [--releases-file <releases.json>]`（`tools/sync-release-site.mjs`）同步站点：复制最终 zip 到 `site/assets/downloads/`（只保留最新主包与模型包，删除旧主包）、重算大小/SHA256、稳妥更新 `site/api/latest.json`（保留 `schemaVersion:1` 与 `models`，可选写入 `releases`）、更新 `site/index.html` 与 `site/changelog.html` 当前版本条目，并把首页/版本 JSON/更新日志 mtime 对齐到包文件名时间戳。该工具不会上传或部署。更新说明可先写到文件再用 `--notes-file`，避免命令行转义问题。
+2. 同步更新 README、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js` 等版本号（对外发版时这些位置必须与最终版本一致）。
 3. **上传/发布前必须按已验证规则重排 zip 条目**（规避平台 WAF 对 PE 内容的拦截）：
    - 非 PE 文件在前；
    - `.exe` / `.dll` / `.node` 等 PE 条目按路径深度（斜杠数量）排序排在末尾，深路径 PE（如 sherpa-onnx / akari 原生模块）在最后；
@@ -123,7 +123,8 @@
 - 前端构建：`npm run build`（产物在 `dist/`）
 - 下载页静态校验：`npm run test:site`（本机 Chrome 直接打开 `file://.../site/index.html`，跑交互与多视口截图，截图存 `.tmp/site-check/`）
 - 线上发布校验：`npm run verify:online`（核对线上版本/文件名/大小/SHA256 一致，且 `Last-Modified` 与包文件名时间戳差 ≤ 2 小时）
-- 打包便携版：`npm run pack`（产出 `release/portable/LeagueBuddy/` 与 `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`，随后需覆盖到 `release/current/` 并清理其余产物）
+- 打包便携版：`npm run pack`（产出 `release/portable/LeagueBuddy/` 与已重排的 `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`），随后运行 `npm run release:current` 覆盖 `release/current/` 并清理其余产物
+- 站点发布同步（不部署）：`npm run site:sync -- --zip <zip路径> --notes "<说明>"`；单独重排 zip：`npm run zip:reorder -- <zip路径>`
 - 从源码启动已构建版本：`npm run start`（需要时再引导提权，不强制一开始就要管理员）
 - 开发模式：`npm run dev`（合成演示数据：`http://127.0.0.1:5199/?mock=1`）
 

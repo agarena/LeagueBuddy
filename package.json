@@ -1,7 +1,7 @@
 {
   "name": "leaguebuddy",
   "private": true,
-  "version": "1.1.19",
+  "version": "1.1.20",
   "description": "英雄联盟藏品分析与一键代办工具",
   "author": "YG",
   "main": "electron/main.js",
@@ -18,6 +18,9 @@
     "build": "vite build",
     "build:demo": "vite build --config vite.demo.config.mjs",
     "test:site": "node tools/check-site.mjs",
+    "release:current": "node tools/update-current.mjs",
+    "zip:reorder": "python tools/reorder-zip.py",
+    "site:sync": "node tools/sync-release-site.mjs",
     "verify:online": "node tools/check-online-release.mjs",
     "start": "node tools/start-electron.js .",
     "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs"
