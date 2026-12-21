@@ -223,6 +223,7 @@ function registerIpc() {
   })
   inGameService = createInGameService({
     dataDir: path.join(app.getPath('userData'), 'data'),
+    probeLogPath: path.join(app.getPath('userData'), 'surrender-probe.log'),
     settingsStore,
     broadcast,
     chatService,
