@@ -1,0 +1,69 @@
+{
+  "bvid": "BV1d3pB6ZEho",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 7.2,
+      "t_end": 22.2,
+      "seg_from": 2,
+      "seg_to": 6,
+      "question": "琛哥，石头人拿快步 W 千万不要 W、R 一起按，大招会被快步打断，巨抽象",
+      "claim": "石头人拿海克斯「快步 W」后，先用 W 再使用大招时，石头人的大招会直接被快步打断，千万不要 W、R 一起按",
+      "verdict": "bug",
+      "entities": [
+        {"name": "石头人", "type": "champion", "role": "subject"},
+        {"name": "快步W", "type": "hextech", "role": "object", "name_raw": "快步 w / 快步"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "大招（R）", "type": "ability", "role": "object"}
+      ],
+      "detail": "石头人大招本来是势不可挡的，也会被打断；UP 主称太抽象了",
+      "quote": "这里石头人有快步 w 海克斯，大家注意鼠标的位置。当我们先用 w 再使用大招时。石头人的大招直接被快步给打断了。石头人大招不是势不可挡吗？真的太抽象了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 22.6,
+      "t_end": 26.6,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "琛哥，石头人拿快步 W 千万不要 W、R 一起按，大招会被快步打断",
+      "claim": "腕豪的大招也会被快步打断",
+      "verdict": "bug",
+      "entities": [
+        {"name": "腕豪", "type": "champion", "role": "subject", "name_raw": "万豪"},
+        {"name": "快步W", "type": "hextech", "role": "object", "name_raw": "快步"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主提醒大家注意避雷",
+      "quote": "另外还有万豪大招也会被快步打断，大家注意避雷。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "口头补充，未说明是不是同样先按 W 再放大招的情况；「万豪」按通行译名记为腕豪"
+    },
+    {
+      "t_start": 27.9,
+      "t_end": 50.8,
+      "seg_from": 9,
+      "seg_to": 11,
+      "question": "终极九头蛇和虚幻武器有联动，技能可以直接触发终极九头蛇，玩起来巨爽",
+      "claim": "杰斯同时有「终极九头蛇」和「虚幻武器」时，使用技能就可以直接触发终极九头蛇的特效清完小兵，终极九头蛇的主动技能也可以通过虚幻武器触发，相当于技能永久多出一个大范围的 AOE 伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "杰斯", "type": "champion", "role": "subject", "name_raw": "杰"},
+        {"name": "终极九头蛇", "type": "hextech", "role": "object"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"}
+      ],
+      "detail": "技能可以直接触发终极九头蛇的特效和主动技能",
+      "quote": "终极九头蛇和虚幻武器有联动，技能可以直接触发终极九头蛇，玩起来巨爽。这里杰使用技能后，直接触发了终极九头蛇的特效，把小兵清完了。并且终极九头蛇的主动技能亦通过虚幻武器触发，相当于技能永久多一个大范围的 AOE 伤害，真的爽死了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「终极九头蛇」是海克斯还是装备转写未说明，暂记为海克斯；转写「杰使用技能后」应为「杰斯使用技能后」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 8, "seg_to": 8, "kind": "转场"},
+    {"seg_from": 12, "seg_to": 12, "kind": "求互动"}
+  ]
+}

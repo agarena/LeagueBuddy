@@ -1,0 +1,68 @@
+{
+  "bvid": "BV1mLZeBpEbz",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.8,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "派克千万不要拿飞身踢海克斯，飞身踢会让派克大招的斩杀线直接消失",
+      "claim": "派克选飞身踢后，大招的斩杀线提示会直接消失：选之前赛恩身上有斩杀线提示，选了飞身踢之后提示消失；派克大招依然可以斩杀赛恩，只是看不到斩杀线了",
+      "verdict": "bug",
+      "entities": [
+        {"name": "派克", "type": "champion", "role": "subject"},
+        {"name": "飞身踢", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "斩杀线", "type": "other", "role": "object"},
+        {"name": "赛恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "斩杀线提示消失后大招仍能斩杀，但 UP 主认为没有提示太影响判断，建议派克千万不要拿飞身踢。",
+      "quote": "派克千万不要拿飞身踢海克斯，飞身踢会让派克看不到自己大招的斩杀线。现在赛恩身上是有斩杀线提示的。但是当派克选了飞身踢海克斯之后，赛恩身上的斩杀线直接消失了。虽然派克大招依旧可以斩杀赛恩，但是没有斩杀线提示也太影响判断了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "UP 主没有说「bug」，斩杀线提示凭空消失属于非预期的显示问题，按规范归为 bug。"
+    },
+    {
+      "t_start": 23.2,
+      "t_end": 42.5,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "稻草人拿魄罗爆破手有特殊彩蛋，魄罗会被恐惧，因为稻草人太可怕了",
+      "claim": "稻草人拿魄罗爆破手时身上的魄罗会被恐惧，但这并不是稻草人独享的彩蛋",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "稻草人", "type": "champion", "role": "subject"},
+        {"name": "魄罗爆破手", "type": "hextech", "role": "object", "name_raw": "破罗爆破手"},
+        {"name": "饼干", "type": "other", "role": "context"}
+      ],
+      "detail": "观众以为是稻草人专属彩蛋，UP 主实测后指出任何英雄带魄罗爆破手、把饼干喂给地上的魄罗都会出现同样的恐惧效果。",
+      "quote": "冷知识，稻草人拿破罗爆破手有特殊彩蛋，破罗会被恐惧，因为稻草人太可怕了，破罗会被吓到。其实这并不是稻草人独享彩蛋哦",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名标题未出现，转写为「破罗爆破手」，按通行写法记为「魄罗爆破手」。"
+    },
+    {
+      "t_start": 23.2,
+      "t_end": 45.9,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "稻草人拿魄罗爆破手魄罗会被恐惧，是专属彩蛋吗？",
+      "claim": "任何英雄带着魄罗爆破手时，把饼干喂给地上的魄罗，自己身上的魄罗就会被恐惧",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "魄罗爆破手", "type": "hextech", "role": "subject", "name_raw": "破罗爆破手"},
+        {"name": "饼干", "type": "other", "role": "object"},
+        {"name": "稻草人", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主没有解释为什么被喂了饼干的魄罗会被恐惧，只说这不是稻草人独享的彩蛋。",
+      "quote": "其实这并不是稻草人独享彩蛋哦，当你有破罗爆破手，并且把饼干喂给第地上的破锣时，你身上的破锣就会被恐惧。话说为什么被饼干破锣会被恐惧呢？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「第地上的」应为「地上的」的转写误听；触发细节（是否必须先喂饼干）只凭转写一句话，没有更多实测描述。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1nRtR6wEu6",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 1.0,
+      "t_end": 34.6,
+      "seg_from": 1,
+      "seg_to": 8,
+      "question": "乌迪尔必选回归基本功，因为他封印的只是小技能，觉醒 Q 还能正常使用",
+      "claim": "乌迪尔带回归基本功时，封印的只是普通 R，觉醒 Q 仍可正常使用，而且觉醒 Q 的伤害从 926 点增加到 1250 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "觉醒Q", "type": "ability", "role": "object", "name_raw": "觉醒 Q"},
+        {"name": "R", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主认为玩乌迪尔时回归基本功是好选择",
+      "quote": "没选回归基本功时，Q 造成的伤害是926点。接下来我们选了回归基本功以后，发现真的只是封印了 R 技能。我们的觉醒 Q 还是可以使用的，我们来测试一下伤害会不会增加。觉醒 Q 的伤害增加到1250点。",
+      "numbers": "没选时 Q 伤害 926 点；选了后觉醒 Q 伤害 1250 点",
+      "confidence": "high",
+      "note": "句 8「艾恩」听写不清，未采用"
+    },
+    {
+      "t_start": 35.1,
+      "t_end": 86.4,
+      "seg_from": 9,
+      "seg_to": 18,
+      "question": "朋友说物理转魔法加的攻击力实际上比大力多，可是大力加成不是更高吗",
+      "claim": "大力的攻击力加成没有 bug：实际加了 38 攻击力，差不多就是 110 的 35%，显示多少就加多少",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "大力", "type": "hextech", "role": "subject"},
+        {"name": "物理转魔法", "type": "hextech", "role": "context", "name_raw": "魔法转物理 / 物理转魔法"}
+      ],
+      "detail": "提问与实测之间（句 10–15）是广告",
+      "quote": "其实不是的，这里实际上只加了38的攻击力，38也差不多就是110的35%，加成是没有问题的。",
+      "numbers": "大力实际 +38 攻击力，约为 110 的 35%；另一次对比中物理转魔法和大力都显示 +22 攻击力",
+      "confidence": "high",
+      "note": "转写中「物理转魔法」「魔法转物理」混用，这里按提问统一记为物理转魔法"
+    },
+    {
+      "t_start": 67.8,
+      "t_end": 106.7,
+      "seg_from": 16,
+      "seg_to": 21,
+      "question": "",
+      "claim": "物理转魔法显示的攻击力加成不准：实际只加了 16 攻击力却显示加 18，它的显示值不能用来和大力对比",
+      "verdict": "bug",
+      "entities": [
+        {"name": "物理转魔法", "type": "hextech", "role": "subject", "name_raw": "魔法转物理 / 物理转魔法"},
+        {"name": "大力", "type": "hextech", "role": "context"}
+      ],
+      "detail": "大力显示多少就加多少，所以两者的显示值没有可比性",
+      "quote": "问题是物理转魔法显示的加成根本就是假的。比如这里实际上只加了16攻击力，魔法转物理却显示加18攻击力，它显示根本就不准。",
+      "numbers": "实际 +16 攻击力，显示 +18",
+      "confidence": "medium",
+      "note": "转写中「物理转魔法」「魔法转物理」混用，这里按句 19 统一记为物理转魔法"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 15, "kind": "广告"}
+  ]
+}

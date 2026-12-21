@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1F4qwBPEmd",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 23.1,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，听说出冰心就可以克制一板一眼泽丽，让她的攻速锁在 0.63，是真的吗？",
+      "claim": "出冰心对一板一眼泽丽只有一点克制，克制得不多：泽丽有一板一眼时攻速 1.16、攻击力 170 点，有冰心的敌人过来时泽丽的攻击力和攻速都只降低了一些",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "一板一眼", "type": "hextech", "role": "object"},
+        {"name": "冰心", "type": "item", "role": "object"}
+      ],
+      "detail": "冰心只能让泽丽的攻击力和攻速各降一些，UP 主的评价是有点克制但克制得不多",
+      "quote": "泽丽现在有一板一眼，还可我们现在的攻速是1.16，攻击力是170点。当一个有冰心的敌人过来时，泽丽的攻击力和攻速都降低了一些，只能说有点克制，但是克制的不多。",
+      "numbers": "泽丽攻速 1.16、攻击力 170 点",
+      "confidence": "medium",
+      "note": "UP 主没有给出面对冰心时的具体攻速数值，无法判断是否「锁到 0.63」；句 [2]「还可」是转写杂音"
+    },
+    {
+      "t_start": 23.6,
+      "t_end": 43.3,
+      "seg_from": 4,
+      "seg_to": 8,
+      "question": "琛哥，我石头人，对面有塞拉斯。我拿回归基本功后，他是不是就没法偷我大招了？因为我感觉他用我大招比我厉害",
+      "claim": "英雄拿了回归基本功后，塞拉斯依然可以偷取并正常使用该英雄的大招，回归基本功并不能防止塞拉斯偷大（实测用塞拉斯偷有回归基本功的泽丽的大招，依旧可以正常使用）",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "回归基本功", "type": "hextech", "role": "subject"},
+        {"name": "塞拉斯", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "泽丽", "type": "champion", "role": "context"},
+        {"name": "石头人", "type": "champion", "role": "context"}
+      ],
+      "detail": "观众问的是石头人，UP 主用泽丽的大招做的实测",
+      "quote": "泽丽现在有回归基本功。这里我们用塞拉斯偷泽丽大招，发现依旧可以正常使用，所以并不行。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "提问里的英雄是石头人，实测用的是泽丽；句 [4] 的「塞拉斯」是提问里观众自己的英雄，句 [8] 的塞拉斯是偷大招的一方"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 10, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "bvid": "BV1cpDTBEE5y",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 20.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "冷知识：海克斯大乱斗开局送的派对礼品，如果五个队友同时使用，全队会获得两秒无敌效果",
+      "claim": "海斗开局送的派对礼品，五名队友同时使用时全队会获得无敌效果，实测无敌只有约 1 秒（不是标题说的 2 秒）；利用这个无敌可以规避死歌大招的伤害",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "派对礼品", "type": "hextech", "role": "subject", "name_raw": "派对礼物"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯大乱斗"},
+        {"name": "死歌", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "条件：五名队友同时使用派对礼品。标题和开场说无敌 2 秒，实测只有 1 秒左右。",
+      "quote": "冷知识，海克斯大乱斗开局送的派对礼品，如果五个人一起使用，全队会获得2秒无敌效果。……当所有人都使用派对礼物后，真的会有无敌的效果，不过只有一秒钟。……利用好可以规避死歌大招的伤害。",
+      "numbers": "标题/开场：2 秒无敌；实测：只有 1 秒钟",
+      "confidence": "medium",
+      "note": "无敌时长标题说 2 秒、实测说 1 秒，两者不一致；派对礼品是装备还是海克斯片中未说明，暂按海克斯归类。"
+    },
+    {
+      "t_start": 20.5,
+      "t_end": 35.2,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "",
+      "claim": "五名队友都使用派对礼品后，会强迫周围的所有敌人一起跳舞，五排时可以借此操控敌人",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "派对礼品", "type": "hextech", "role": "subject", "name_raw": "派对礼物"}
+      ],
+      "detail": "UP 主称这是彩蛋，建议五排的时候尝试，非常有趣。",
+      "quote": "另外琛哥发现一个更有意思的彩蛋。……当五个人都用派对礼物后，会强迫周围的所有敌人也一起跳舞。……这个节就被我们操控了，大家五排的时候可以尝试一下操控敌人，非常的有趣。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「这个节就被我们操控了」疑似听写有误（应为「这些人就被我们操控了」之类）。"
+    },
+    {
+      "t_start": 35.5,
+      "t_end": 45.1,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "（传言）在草里使用派对礼品会暴露视野",
+      "claim": "单纯在草丛里使用派对礼品并不会暴露视野",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "派对礼品", "type": "hextech", "role": "subject", "name_raw": "派对礼物"}
+      ],
+      "detail": "UP 主提醒：应该是其他变量导致的，大家不要传谣。",
+      "quote": "还有琛哥测试了，单纯在草里使用派对礼物不会暴露视野，破锣也不会，应该是有其他变量导致的，大家不要传谣。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 35.5,
+      "t_end": 45.1,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "（传言）魄罗会暴露草丛里的视野",
+      "claim": "魄罗同样不会暴露草丛里的视野",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "魄罗", "type": "map_mechanic", "role": "subject", "name_raw": "破锣"}
+      ],
+      "detail": "原话只说「破锣也不会」，应是指魄罗同样不会暴露视野。",
+      "quote": "单纯在草里使用派对礼物不会暴露视野，破锣也不会，应该是有其他变量导致的，大家不要传谣。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「破锣也不会」省略了内容，按上下文理解为魄罗也不会暴露视野。"
+    }
+  ],
+  "non_fact": []
+}

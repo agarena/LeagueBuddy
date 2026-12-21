@@ -1,0 +1,64 @@
+{
+  "bvid": "BV14MyazAEeT",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 29.6,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "为啥敌人扔出来的雪球是一个红色的超级大雪球？特别吓人，是有什么 bug 吗？",
+      "claim": "敌人扔出的弹球在我方视角显示为一个红色超级大雪球，这只是弹球的显示 bug：在敌人自己的视角里弹球仍然是普通弹球，外表和伤害范围都没有任何变化",
+      "verdict": "bug",
+      "entities": [
+        {"name": "弹球", "type": "map_mechanic", "role": "subject"},
+        {"name": "雪球", "type": "summoner_spell", "role": "context"}
+      ],
+      "detail": "只影响我方看到的特效，实际伤害范围不变，不用担心",
+      "quote": "不过大家不用慌张，这个其实是弹球的显示 bug 在我们的视角看，弹球是一个红色的大雪球。但是在敌人视角里，弹球还是普通弹球，无论是外表还是伤害范围都没有任何变化。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "观众说的「红色大雪球」UP 主确认是弹球"
+    },
+    {
+      "t_start": 31.6,
+      "t_end": 63.0,
+      "seg_from": 8,
+      "seg_to": 13,
+      "question": "快告诉所有人，更新后滑板选全屏身法不给攻速了，白浪费一个海克斯，坑死了",
+      "claim": "更新后滑板鞋选全屏身法不再获得攻速，Q 的 CD 也没有变化，等于白白浪费一个彩色海克斯；更新前滑板鞋选全屏身法会获得大量攻速",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "滑板鞋", "type": "champion", "role": "subject", "name_raw": "滑板 / 滑板鞋"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "是更新后的变化：更新前选全屏身法会获得大量攻速，海克斯小助手上甚至还写着「完美适配」；更新后攻速不加、Q 的 CD 也不减",
+      "quote": "快告诉所有人，更新后滑板选全屏身法不给攻速了，白浪费一个海克斯，坑死了。这里滑板鞋现在的攻速是1.11。之前滑板鞋选全屏身法会获得大量攻速，甚至这里海克斯的小助手上还写着完美适配。先给大家记一下技能 CD 看看技能 CD 会不会变。选了全屏身法以后，不仅攻速没有增加，Q 的 CD 也没有变化，直接浪费一个彩色海克斯。",
+      "numbers": "滑板鞋选全屏身法前的攻速为 1.11",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 63.5,
+      "t_end": 83.6,
+      "seg_from": 14,
+      "seg_to": 15,
+      "claim": "小鱼人选全屏身法后 E 技能显示 CD 是 3 秒，只使用一段 E 时是正常的 3 秒 CD，但连续使用二段 E 赶路时 E 的 CD 会直接变成 8 秒，吃不到全屏身法的 CD 缩减",
+      "verdict": "bug",
+      "entities": [
+        {"name": "小鱼人", "type": "champion", "role": "subject", "name_raw": "鱼人 / 愚人"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主称这样玩起来会非常难受",
+      "quote": "还有鱼人选全屏身法也有 bug 这里鱼人 e 技能显示 CD 是3秒，我们只使用一段 e 技能时，e技能是正常3秒 CD。但是如果愚人连续使用二段 E 技能赶路时，愚人的 E 技能会直接变成8秒 CD 吃不到全屏身法，玩起来就会非常难受。",
+      "numbers": "E 显示 CD 3 秒；一段 E 正常 3 秒 CD；连用二段 E 后 CD 变成 8 秒",
+      "confidence": "high",
+      "note": "转写后半段把「鱼人」写作「愚人」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"}
+  ]
+}

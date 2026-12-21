@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1mSeu68EJB",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 63.8,
+      "seg_from": 1,
+      "seg_to": 14,
+      "question": "侵蚀的减抗性能和黑切叠加吗？我朋友说不行",
+      "claim": "侵蚀的减抗可以和黑切、放血者的诅咒叠加，但不是直接减 60%，而是先减 30% 后再减 30%，一共减 51% 的抗性（护甲 89 降到约 44，魔抗 49 降到约 24）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "侵蚀", "type": "hextech", "role": "subject"},
+        {"name": "黑切", "type": "item", "role": "object", "name_raw": "裴邪"},
+        {"name": "放血者的诅咒", "type": "item", "role": "object"},
+        {"name": "吸血鬼", "type": "champion", "role": "context"},
+        {"name": "护甲", "type": "other", "role": "context"},
+        {"name": "魔抗", "type": "other", "role": "context"}
+      ],
+      "detail": "实测护甲最后到 44 不动，一共减了 45 点护甲",
+      "quote": "结论，可以叠加，但是不是直接减60%，而是先减30%后再减30%，一共可以减51%的抗性。",
+      "numbers": "每项各减 30% 抗性；护甲 89×70%×70%≈44，魔抗 49×70%×70%≈24，共减 51%",
+      "confidence": "high",
+      "note": "转写「裴邪」按标题记为黑切；转写列了侵蚀、黑切、放血者的诅咒三个减抗来源，但算式只按两次 30% 计算"
+    },
+    {
+      "t_start": 64.3,
+      "t_end": 97.2,
+      "seg_from": 15,
+      "seg_to": 20,
+      "question": "",
+      "claim": "同时有易损、暴击飞弹和升级贪欲九头蛇时，命中一个敌人后只要他旁边有其他敌人，暴击飞弹就会触发顺劈，顺劈再触发暴击飞弹，形成无限循环（无限暴击飞弹流）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "暴击飞弹", "type": "hextech", "role": "subject"},
+        {"name": "易损", "type": "hextech", "role": "object", "name_raw": "一损"},
+        {"name": "升级贪欲九头蛇", "type": "hextech", "role": "object"}
+      ],
+      "detail": "这是版本更新前最后一天测试到的；更新后 UP 主没有再测到，有粉丝反馈还可以",
+      "quote": "当我们同时有一损暴击飞弹加升级贪欲九头蛇时，我们命中一个敌人，只要他旁边有其他敌人。就可以暴击飞弹，触发顺劈，然后顺劈，再触发暴击飞弹，左脚踩右脚螺旋上天。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "更新后是否仍然成立未经 UP 主实测；UP 主没有明说是 bug，按无限循环的非预期联动记为 bug"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1MQQBBXESU",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 29.1,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "大虫子大招的斩杀线能不能和飞身踢的斩杀线叠加？",
+      "claim": "大虫子带飞身踢时，大招的斩杀可以和飞身踢的斩杀线叠加：大招把敌人血量吃到飞身踢斩杀线以内会直接触发飞身踢斩杀，同时大招层数照常增加",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大虫子", "type": "champion", "role": "subject"},
+        {"name": "飞身踢", "type": "hextech", "role": "object", "name_raw": "飞身体"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "龙女", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称这样斩杀线特别高。",
+      "quote": "大虫子大招的斩杀线能不能和飞身体的斩杀线叠加？……这里大虫子有飞身体，斩杀线是20%，大虫子大招能吃1100滴血。……这里大虫子大招把龙女血量吃到飞身踢的斩杀线以内，直接触发了飞身踢，并且大虫子大招层数也加了。……所以大招是可以和飞身踢叠加的，斩杀线特别高。",
+      "numbers": "飞身踢斩杀线 20%；大虫子大招能吃 1100 滴血；龙女当时血量约 2000 点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 29.4,
+      "t_end": 54.7,
+      "seg_from": 6,
+      "seg_to": 11,
+      "question": "为啥敌人可以连续扔两个雪球给我砸蒙了？他也不是佐伊呀。",
+      "claim": "利用雪球 bug 可以连续扔两个雪球：有雪球类海克斯时先把雪球扔出去，命中敌人后立刻选雪球海克斯，这时可以把闪现也换成雪球，等雪球 CD 好了就能连续扔两个雪球",
+      "verdict": "bug",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "雪球类海克斯", "type": "hextech", "role": "object", "name_raw": "雪球海克斯"},
+        {"name": "闪现", "type": "summoner_spell", "role": "context"},
+        {"name": "佐伊", "type": "champion", "role": "context"}
+      ],
+      "detail": "操作顺序：先把雪球扔出去，命中敌人后立刻选雪球类海克斯，把闪现也换成雪球；等雪球 CD 好了就能连扔两个。",
+      "quote": "为啥敌人可以连续扔两个雪球给我砸蒙了？……他们是利用了一个雪球的 bug 当我们有雪球类海克斯的时候，我们先把雪球扔出去，再命中敌人后，立刻选雪球海克斯。……这个时候我们就可以把闪现也换成雪球了。……等雪球 CD 好了，我们就可以连续扔两个雪球了。",
+      "numbers": "可以连续扔 2 个雪球",
+      "confidence": "medium",
+      "note": "转写没有点名具体是哪个雪球类海克斯；「雪球类海克斯」是对原话「雪球类海克斯 / 雪球海克斯」的概括。"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,426 @@
+{
+  "bvid": "BV1CVnp6sEwn",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 22.5,
+      "t_end": 42.1,
+      "seg_from": 6,
+      "seg_to": 10,
+      "claim": "海斗 4.0 新海克斯「罪恶快感」是召唤师技能海克斯，效果可以理解成英雄坐上了金克丝的大招：英雄坐上炮弹后会变成无法选中状态，可以控制方向，撞到人或墙体才会停下来，范围是全图",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "罪恶快感", "type": "hextech", "role": "subject"},
+        {"name": "金克丝", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "金克丝大招"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "飞行途中无法选中，由玩家控制方向",
+      "quote": "召唤师技能海克斯，效果可以理解成英雄坐上了金克丝大招。英雄坐上炮弹后会变成无法选中。状态，可以控制方向，撞到人或者墙体才会停下来。范围是全图，这个海克斯挺有意思的。",
+      "numbers": "范围全图",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 42.4,
+      "t_end": 58.9,
+      "seg_from": 11,
+      "seg_to": 13,
+      "claim": "海斗 4.0 新海克斯「翻倍时间」：4 秒内用两种不同的技能对英雄造成伤害时，会造成额外魔法伤害，并且获得 25 最大法力值；每个目标有 4 秒的 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "翻倍时间", "type": "hextech", "role": "subject"},
+        {"name": "流浪", "type": "champion", "role": "context", "name_raw": "瑞兹"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主推测这个海克斯最适合流浪（瑞兹），没有实测",
+      "quote": "效果是4秒内用两种不同的技能对英雄造成伤害时。会造成额外魔法伤害，并且获得25最大法力值。每个目标有4秒的 CD 这海克斯最适合的是瑞兹吗？",
+      "numbers": "4 秒；获得 25 最大法力值；每个目标 4 秒 CD",
+      "confidence": "medium",
+      "note": "「翻倍时间」只是转写听写，标题中没有出现，写法不确定；本条是 UP 主的效果介绍，片中没有实测数据"
+    },
+    {
+      "t_start": 59.6,
+      "t_end": 70.4,
+      "seg_from": 14,
+      "seg_to": 15,
+      "claim": "海斗 4.0 新海克斯「反冲」是技能强化海克斯：使用被强化的技能会往反方向位移一段距离，有点像反向的快步",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "反冲", "type": "hextech", "role": "subject"},
+        {"name": "快步", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "本条是 UP 主的效果介绍，片中没有实测数据",
+      "quote": "这是一个技能强化海克斯，效果就是使用这个技能会往反方向位移一段距离，有点像反向的快步。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「反冲」只是转写听写，具体强化哪个技能（如反冲 E）转写没有说明"
+    },
+    {
+      "t_start": 71.1,
+      "t_end": 91.5,
+      "seg_from": 16,
+      "seg_to": 18,
+      "claim": "海斗 4.0 新海克斯「珠光手镯」是强化技能类海克斯：可以让一个技能暴击、造成 45% 额外伤害，相当于弱化版的珠光护手（珠光护手能让更多技能暴击）",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "珠光手镯", "type": "hextech", "role": "subject"},
+        {"name": "珠光护手", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "只能让一个技能暴击",
+      "quote": "强化技能类海克斯，效果是可以让一个技能暴击造成45%额外伤害，相当于弱化版珠光护手，只能让一个技能暴击。",
+      "numbers": "暴击造成 45% 额外伤害",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 71.1,
+      "t_end": 91.5,
+      "seg_from": 16,
+      "seg_to": 18,
+      "claim": "卢锡安刷到大招的珠光手镯时，对卢锡安来说比珠光护手还厉害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卢锡安", "type": "champion", "role": "subject"},
+        {"name": "珠光手镯", "type": "hextech", "role": "object"},
+        {"name": "珠光护手", "type": "hextech", "role": "context"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "卢锡安大招"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主的说法来自自己刷到过一次的经历",
+      "quote": "但是琛哥刷到过卢锡安大招的珠光手。对卢锡安来说，比珠光护手还厉害。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这是 UP 主的判断，片中没有给出伤害数值对比；句 [17]「珠光手」是珠光手镯的转写缺字"
+    },
+    {
+      "t_start": 91.9,
+      "t_end": 107.4,
+      "seg_from": 19,
+      "seg_to": 21,
+      "claim": "海斗 4.0 新海克斯「装甲冲击」：释放技能后，下次普攻会对附近的敌人造成额外物理伤害；这个伤害是范围伤害、吃护甲加成，特别适合技能穿插普攻的英雄",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "装甲冲击", "type": "hextech", "role": "subject"},
+        {"name": "普攻", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "伤害特点：范围伤害、护甲加成",
+      "quote": "效果是释放技能后，下次普攻会对附近的敌人造成额外物理伤害。这个伤害有两个特点，是范围伤害，是护甲加成。这个海克斯特别适合技能穿插普通的英雄。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "本条是 UP 主的效果介绍，片中没有实测数据"
+    },
+    {
+      "t_start": 107.9,
+      "t_end": 129.7,
+      "seg_from": 22,
+      "seg_to": 23,
+      "claim": "海斗 4.0 新海克斯「深红钴蓝闪光」是强化技能类海克斯：技能命中英雄会挂上标记，普攻攻击带标记的目标就会减少 65% 的该技能 CD；技能打中两个人，两个都会有标记，并且都可以减 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "深红钴蓝闪光", "type": "hextech", "role": "subject", "name_raw": "深红古兰闪光"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "标记可以同时挂在多个英雄身上，逐个普攻都能减 CD",
+      "quote": "强化技能类海克斯，效果是技能命中英雄会挂上标记，普攻攻击这个标记就会减65%的此技能 CD 像视频中这样，技能打中两个人，两个都会有标记，并且都可以减 CD。",
+      "numbers": "普攻标记减 65% 技能 CD",
+      "confidence": "high",
+      "note": "转写「深红古兰闪光」按其他视频标题的写法纠正为深红钴蓝闪光"
+    },
+    {
+      "t_start": 130.0,
+      "t_end": 151.7,
+      "seg_from": 24,
+      "seg_to": 29,
+      "claim": "海斗 4.0 新海克斯「死之舞」是彩色海克斯：使用后 5 秒内你是无敌的，但必须在这 5 秒内杀死一个敌方英雄——杀了之后立刻回到原地并且回血，5 秒内没杀人就会被直接斩杀",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "死之舞", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "成功：回到原地并回血；失败：被直接斩杀",
+      "quote": "就是使用这个海克斯后5秒内你是无敌的，但是你必须在这5秒内杀一个敌方英雄。杀了之后你会立刻回到原地，并且回血。如果你5秒内没杀人。你就会被直接斩杀。",
+      "numbers": "5 秒无敌",
+      "confidence": "high",
+      "note": "本条是 UP 主对文字介绍的概括，片中没有实战演示数据"
+    },
+    {
+      "t_start": 152.0,
+      "t_end": 158.9,
+      "seg_from": 30,
+      "seg_to": 30,
+      "claim": "死之舞有一个特别好的使用方法：不想把大人头送给敌人时，利用「5 秒内没杀人就会被直接斩杀」的机制自杀，然后回家买装备",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "死之舞", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主的想法：用死之舞的斩杀代替被敌人击杀，避免送出大人头",
+      "quote": "利用这个机制，琛哥觉得有个特别好的使用方法，不想送大人头自杀，回家买装备。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写语序不清，按语意理解为「不想送大人头（就）自杀，（再）回家买装备」；UP 主只是提出想法，片中没有演示"
+    },
+    {
+      "t_start": 160.3,
+      "t_end": 180.6,
+      "seg_from": 32,
+      "seg_to": 34,
+      "claim": "海斗 4.0 新海克斯「鼓声暴起（低音轰鸣）」：释放技能后，下一次普攻会获得额外攻速并造成额外伤害，造成伤害后还会获得很高的移速；满级后移速加成是 150%，目前测下来感觉没有 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "鼓声暴起", "type": "hextech", "role": "subject"},
+        {"name": "攻速", "type": "other", "role": "object"},
+        {"name": "移速", "type": "other", "role": "object"},
+        {"name": "亚索", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主觉得亚索拿到很厉害",
+      "quote": "效果是释放技能后，下一次普攻会获得额外攻速和造成额外伤害，并且造成伤害后会获得很高的移速。满级后移速能加成是150%，真的很高，目前测下来感觉也没 CD 亚索拿到，感觉很厉害啊。",
+      "numbers": "满级移速加成 150%",
+      "confidence": "high",
+      "note": "句 [32]「鼓声暴起，低音轰鸣」是该海克斯的名字加副标题；「感觉也没 CD」是 UP 主的感受，没有实测数据"
+    },
+    {
+      "t_start": 181.0,
+      "t_end": 207.2,
+      "seg_from": 35,
+      "seg_to": 39,
+      "claim": "海斗 4.0 新海克斯「迷人蝴蝶」：给队友提供技能和护盾就可以叠一个蝴蝶，叠满 7 个后的下次普攻可以发射出去一个；UP 主实测每个蝴蝶可以造成 158 伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "迷人蝴蝶", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "叠满 7 个蝴蝶后用普攻发射",
+      "quote": "这个海克斯厉害了，给队友提供技能和护盾就可以叠一个蝴蝶，叠满7个后的下次普攻可以发射出去一个。琛哥实测是每一个蝴蝶都可以造成158伤害。",
+      "numbers": "叠满 7 个；每个蝴蝶 158 伤害",
+      "confidence": "medium",
+      "note": "「迷人蝴蝶」只是转写听写，标题中没有出现，写法不确定；「提供技能和护盾」是转写原话，疑为提供治疗和护盾"
+    },
+    {
+      "t_start": 200.4,
+      "t_end": 210.7,
+      "seg_from": 39,
+      "seg_to": 40,
+      "claim": "花晓之剑也可以叠迷人蝴蝶的层数，几下就可以叠满蝴蝶；UP 主觉得如果厄加特能刷到迷人蝴蝶就无敌了",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "迷人蝴蝶", "type": "hextech", "role": "subject"},
+        {"name": "花晓之剑", "type": "hextech", "role": "object", "name_raw": "花小枝剑"},
+        {"name": "厄加特", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "厄加特的部分只是 UP 主的设想",
+      "quote": "厉害的是花小枝剑也可以叠蝴蝶层数，就像视频中这样，哎，几下就叠满蝴蝶了。厄加特能刷到这个海克斯不就无敌了？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「花小枝剑」按其他视频标题的写法纠正为花晓之剑；「迷人蝴蝶」写法仅凭转写"
+    },
+    {
+      "t_start": 211.0,
+      "t_end": 224.4,
+      "seg_from": 41,
+      "seg_to": 43,
+      "claim": "海斗 4.0 新海克斯「灵魂月流」是技能强化类海克斯，纯数值型：可以提供 60%~120% 的攻击速度，作为灰色海克斯强度真不错",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "灵魂月流", "type": "hextech", "role": "subject"},
+        {"name": "攻速", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "灰色海克斯，UP 主认为强度真不错",
+      "quote": "这个海克斯是纯数值怪，可以提供60%~120%的攻击速度。灰色海克斯，这个强度真不错。",
+      "numbers": "攻击速度 60%~120%",
+      "confidence": "medium",
+      "note": "「灵魂月流」只是转写听写，标题中没有出现，写法不确定"
+    },
+    {
+      "t_start": 224.9,
+      "t_end": 240.3,
+      "seg_from": 44,
+      "seg_to": 46,
+      "claim": "海斗 4.0 新海克斯「蓝色屏障」：放技能就可以获得相当于所消耗蓝量 450% 的护盾值；UP 主测试起来感觉没有内置 CD，护盾可以一直触发，CD 快的英雄很吃香",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "蓝色屏障", "type": "hextech", "role": "subject"},
+        {"name": "护盾", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "护盾随技能不断触发，适合 CD 短的英雄",
+      "quote": "效果是放技能就可以获得你消耗蓝量450%的护盾值。这个海克斯琛哥测试起来感觉是没有内置 CD。护盾可以一直触发，CD 快的英雄很吃香。",
+      "numbers": "护盾值 = 消耗蓝量的 450%",
+      "confidence": "high",
+      "note": "「没有内置 CD」是 UP 主测试的感受，用词是「感觉」"
+    },
+    {
+      "t_start": 240.6,
+      "t_end": 253.5,
+      "seg_from": 47,
+      "seg_to": 48,
+      "claim": "海斗 4.0 新海克斯「黄铜爆音」：可以化身大喇叭，用声波击退敌人并造成伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "黄铜爆音", "type": "hextech", "role": "subject"},
+        {"name": "大喇叭", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主听说有一个叫神雕侠侣的组合很会用这招",
+      "quote": "这个海克斯很有意思，可以化身大喇叭，用声波击退敌人，并且造成伤害。陈哥听说有一个叫做神雕侠侣的组合很会用这招。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「黄铜爆音」只是转写听写，标题中没有出现，写法不确定；「大喇叭」是 UP 主的比喻还是指同名海克斯不能确定"
+    },
+    {
+      "t_start": 254.0,
+      "t_end": 264.2,
+      "seg_from": 49,
+      "seg_to": 50,
+      "claim": "海斗 4.0 新海克斯「终极循环往复」：获得 50 终极技能极速，只能减大招的 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "终极循环往复", "type": "hextech", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "终极技能极速只作用于大招",
+      "quote": "这个没啥说的，就是获得50终极技能极速，只能减大招的 cd",
+      "numbers": "50 终极技能极速",
+      "confidence": "medium",
+      "note": "「终极循环往复」只是转写听写，标题中没有出现，写法不确定"
+    },
+    {
+      "t_start": 256.3,
+      "t_end": 278.6,
+      "seg_from": 50,
+      "seg_to": 51,
+      "claim": "海斗 4.0 新海克斯「一起抱抱」是技能强化类海克斯：使用被强化的技能时，也会对身边的两个队友使用，并且获得 100% 的护盾治疗效果，有点像治疗版本的三重射击",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "一起抱抱", "type": "hextech", "role": "subject"},
+        {"name": "三重射击", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "对身边两个队友生效",
+      "quote": "技能强化类，还艾克斯，效果就是你使用这个技能的同时，也会对身边的两个队友使用，并且获得100%的护盾治疗效果，有点像治疗版本的三重射击。",
+      "numbers": "对 2 个队友生效；100% 护盾治疗效果",
+      "confidence": "medium",
+      "note": "海克斯名转写为「一起抱抱」，标题中没有出现，写法不确定（其他视频出现过「我们一起抱抱」）；句 [51]「还艾克斯」应为「海克斯」"
+    },
+    {
+      "t_start": 279.1,
+      "t_end": 296.2,
+      "seg_from": 52,
+      "seg_to": 52,
+      "claim": "海斗 4.0 新海克斯「王冠之重」：获得 10 攻击、25 法强，并且提升 10% 额外攻击力、法强和总攻速加成，但会降低自己的移速；每次参与击杀都会增强 5% 并多降低 2.5% 的移速",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "王冠之重", "type": "hextech", "role": "subject"},
+        {"name": "移速", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "参与击杀会继续叠层：增强 5%，移速多降 2.5%",
+      "quote": "效果是获得10攻击，25法强，并且提升10%额外攻击力、法强和总攻速加成，但是会降低自己的移速，每次参与击杀都会增强5%和降低2.5%的移速。",
+      "numbers": "10 攻击、25 法强；提升 10%；每次参与击杀增强 5%、移速降低 2.5%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 296.4,
+      "t_end": 314.1,
+      "seg_from": 53,
+      "seg_to": 57,
+      "claim": "王冠之重的图标说明里显示还有技能极速加成，但实测并没有：1 层时技能极速是 10，叠到 8 层后技能极速还是 10，没有加成",
+      "verdict": "bug",
+      "entities": [
+        {"name": "王冠之重", "type": "hextech", "role": "subject"},
+        {"name": "技能极速", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "图标文字写了技能极速加成，实际没有生效；UP 主吐槽设计师又在骗人",
+      "quote": "鼠标放图标上显示还有技能极速加成，咱们测试一下，看看是不是真的有。现在是一层，技能极速是10。接下来琛哥叠到8层后，技能极速还是10，没有加成。设计师居然又在骗我们。",
+      "numbers": "技能极速：1 层 10；8 层仍是 10",
+      "confidence": "high",
+      "note": "UP 主没有说 bug，图标说明与实际效果不符按非预期的异常归类"
+    },
+    {
+      "t_start": 314.7,
+      "t_end": 336.5,
+      "seg_from": 58,
+      "seg_to": 61,
+      "claim": "海斗 4.0 新海克斯「将它们放倒」：普攻和技能都可以叠层并造成额外魔法伤害；叠满 5 层后可以造成敌人已损失生命值的魔法伤害，并且获得治疗效果，伤害越高回血越猛",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "将它们放倒", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "叠满 5 层触发已损失生命值伤害和治疗",
+      "quote": "海克斯效果是普攻和技能都可以叠层，并且造成额外魔法伤害。叠满5层后，可以造成敌人已损失生命值的魔法伤害，并且获得治疗效果，伤害越高回血越猛。",
+      "numbers": "叠满 5 层",
+      "confidence": "medium",
+      "note": "海克斯名转写为「将它们放倒，倒倒」，标题中没有出现，写法不确定"
+    },
+    {
+      "t_start": 336.8,
+      "t_end": 352.1,
+      "seg_from": 62,
+      "seg_to": 63,
+      "claim": "海斗 4.0 新海克斯「小蜜蜂」：每隔几秒技能都可以释放一个小蜜蜂，造成范围伤害并减速敌人，并且可以触发 40% 的攻击特效",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "小蜜蜂", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主认为能触发攻击特效，有值得开发的地方",
+      "quote": "就是每隔几秒技能都可以释放一个小蜜蜂，造成范围伤害并且减速敌人，并且可以触发40%的攻击特效。这个能触发攻击特效，感觉有值得开发的地方。",
+      "numbers": "触发 40% 攻击特效",
+      "confidence": "medium",
+      "note": "这里的小蜜蜂是海斗 4.0 的海克斯，与地图机制小蜜蜂同名但不是一回事；「每隔几秒技能都可以释放」是转写原话，含义不够清楚"
+    },
+    {
+      "t_start": 357.6,
+      "t_end": 376.1,
+      "seg_from": 65,
+      "seg_to": 66,
+      "claim": "海斗 4.0 新海克斯「大腕」：获得 35% 暴击伤害和 25% 额外攻击力，被动是有 75% 的攻速会转成暴击伤害，UP 主感觉烬和盖伦很适合；听说这个海克斯有 bug，UP 主准备后面测试",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "大腕", "type": "hextech", "role": "subject", "name_raw": "大万"},
+        {"name": "烬", "type": "champion", "role": "context"},
+        {"name": "盖伦", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "攻速转暴击伤害，所以吃攻速转爆伤的英雄适合；bug 的具体内容片中没有说",
+      "quote": "获得35%暴击伤害和25%额外攻击力，然后有个被动，有75%的攻速会转成暴击伤害，一下就感觉烬和盖伦很适合。但是听说这个海克斯有 bug 后面测试一下。",
+      "numbers": "35% 暴击伤害、25% 额外攻击力；75% 攻速转暴击伤害",
+      "confidence": "high",
+      "note": "转写「大万」按其他视频标题的写法纠正为大腕"
+    },
+    {
+      "t_start": 376.4,
+      "t_end": 381.3,
+      "seg_from": 67,
+      "seg_to": 67,
+      "claim": "海斗 4.0 还有一些新海克斯在测试时死活刷不到，可能是因为没有解锁通行证",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "通行证", "type": "other", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "所以本视频没有覆盖全部新海克斯",
+      "quote": "还有一些海克斯死活刷不到，可能是因为没有解锁通行证。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "UP 主只是猜测（「可能是因为」），没有验证"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 5, "kind": "开场"},
+    {"seg_from": 31, "seg_to": 31, "kind": "闲聊"},
+    {"seg_from": 64, "seg_to": 64, "kind": "闲聊"},
+    {"seg_from": 68, "seg_to": 68, "kind": "转场"}
+  ]
+}

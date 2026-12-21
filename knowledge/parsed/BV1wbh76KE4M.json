@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1wbh76KE4M",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 26.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "芸阿娜一定要拿大招工具人，开大后的 W E 也能吃到 CD 加成，爽死了",
+      "claim": "芸阿娜一定要拿大招工具人：开大后的 W、E 也能吃到 CD 加成——没选大招工具人之前开大后大招 CD 是 80 秒、W 是 10 秒左右，选了大招工具人以后大招 CD 变成 30 秒，W 变成 4 秒左右",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "芸阿娜", "type": "champion", "role": "subject", "name_raw": "云阿娜"},
+        {"name": "大招工具人", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "UP 主称芸阿娜真的很适合这个海克斯",
+      "quote": "琛哥，云阿娜一定要拿大招工具人，开大后的 W E 也能吃到 CD 加成，爽死了。这里没选大招工具人之前，开大招后大招 CD 八十秒。W 都是10秒左右。接下来选了大招工具人以后，云阿娜大招变成30秒，W 已变成4秒左右。居然真的可以吃到减 CD 云阿娜真的很适合这个海克斯啊。",
+      "numbers": "未选：大招 CD 80 秒、W 约 10 秒；选后：大招 CD 30 秒、W 约 4 秒",
+      "confidence": "medium",
+      "note": "英雄名按标题写「芸阿娜」，转写写「云阿娜」；转写只给了 W 的冷却变化，E 的冷却没有单独给数"
+    },
+    {
+      "t_start": 27.1,
+      "t_end": 83.5,
+      "seg_from": 6,
+      "seg_to": 15,
+      "question": "",
+      "claim": "贝尔维斯（大杯）必拿暴击飞弹：贝尔维斯放 Q 后能不断触发暴击飞弹，直接形成暴击飞弹雨，敌人快 5000 的血一下就掉了一多半；贝尔维斯有攻速加成，攻速越高攻击次数越多，越往后越厉害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "贝尔维斯", "type": "champion", "role": "subject", "name_raw": "大杯"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主问大家暴击飞弹贝尔维斯该怎么出装",
+      "quote": "琛哥大杯必拿暴击飞弹，异能无限触发暴击飞弹，直接就是暴击飞弹雨，伤害巨高。这里贝尔维斯有暴击飞弹，贝尔维斯放一技能后，直接触发了暴击飞弹雨，敌人快5000的血一下就掉了一多半。而且贝尔维斯有攻速加成，攻速越高，攻击次数越高。越往后就越厉害，而且大杯 Q 技能能触发暴击飞弹。",
+      "numbers": "敌人快 5000 的血一下掉了一多半",
+      "confidence": "medium",
+      "note": "句 6「异能无限触发暴击飞弹」听写不确定；句 7 到 12 是广告，句 16 是求互动，都不属于本条"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 12, "kind": "广告"},
+    {"seg_from": 16, "seg_to": 16, "kind": "求互动"}
+  ]
+}

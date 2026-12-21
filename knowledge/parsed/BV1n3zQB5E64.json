@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1n3zQB5E64",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 19.8,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "盖伦千万别选万用瞄准镜，Q会强制盖伦慢慢滑到敌人身边，自己控制自己一秒钟",
+      "claim": "盖伦不要选万用瞄准镜：使用 Q 后盖伦会被强制慢慢滑到敌人身边，期间鼠标也无法控制盖伦，等于自己控制自己约一秒钟",
+      "verdict": "bug",
+      "entities": [
+        {"name": "盖伦", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "小法", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测盖伦使用 Q 后慢慢滑到小法身边，期间无法用鼠标控制；UP 主称非常抽象。",
+      "quote": "陈哥，盖伦千万别选万用瞄准镜，Q会强制盖伦慢慢滑到敌人身边，自己控制自己一秒钟。这里盖伦选了万用瞄准镜，我们使用 Q 技能后，盖伦会慢慢的滑到小法身边。期间鼠标也无法控制盖伦，非常的抽象。",
+      "numbers": "约 1 秒",
+      "confidence": "high",
+      "note": "UP 主没有说 bug，Q 期间无法操控属于非预期表现，按规范归为 bug。"
+    },
+    {
+      "t_start": 23.4,
+      "t_end": 43.5,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "如果你的英雄有持续性伤害技能，一定要选炽热黎明，队友可以无限触发海克斯",
+      "claim": "英雄有持续性伤害技能时适合选炽热黎明：炽热黎明可以被队友造成的伤害不断触发（实测小鱼人带炽热黎明，给敌人挂上 W 后，队友造成伤害就能不断触发），队友造成伤害的频率越快，炽热黎明触发得也越快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炽热黎明", "type": "hextech", "role": "subject", "name_raw": "炽热黎明 / 炽烈黎明"},
+        {"name": "小鱼人", "type": "champion", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "结论针对有持续性伤害技能的一类英雄，小鱼人是实测例子；UP 主称伤害太猛了，一定要选。",
+      "quote": "如果你的英雄有持续性伤害技能，一定要选炽热黎明，队友可以无限触发海克斯，伤害太猛了。小鱼人有炽烈黎明海克斯，给敌人挂上 W 以后，队友造成伤害就可以不断触发炽烈黎明，造成伤害的频率越快，伤害触发的也就越快。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名标题未出现，转写为「炽热黎明」「炽烈黎明」两种写法，按首次出现的「炽热黎明」记录。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"},
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"}
+  ]
+}

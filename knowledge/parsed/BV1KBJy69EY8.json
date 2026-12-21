@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1KBJy69EY8",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 27.2,
+      "seg_from": 1,
+      "seg_to": 6,
+      "claim": "海克斯「三重射击」有特殊的超远攻击范围：安妮站在很远处用 Q 也能打到大发明家，三重射击的攻击范围相当于两个安妮 Q 技能的范围，其他英雄的三重射击也有同样的机制，可以利用它超远距离打击敌人",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "三重射击", "type": "hextech", "role": "subject"},
+        {"name": "安妮", "type": "champion", "role": "context"},
+        {"name": "大发明家", "type": "champion", "role": "context", "name_raw": "大头"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主称其他英雄的三重射击也有同样的机制",
+      "quote": "兄弟们，三重射击有一个巨牛的特殊机制。大家注意大发明家所在的位置，安妮在这个位置，Q 技能居然可以打到大头。甚至安妮在离远点都可以 Q 的到大头。三重射击的攻击范围相当于两个安妮 Q 技能的范围。其他英雄的三重射击也都有同样的机制。利用好这个机制，就可以做到超远距离的打击敌人。",
+      "numbers": "攻击范围约等于两个安妮 Q 的范围",
+      "confidence": "medium",
+      "note": "「三重射击的攻击范围」指的是三重射击触发的那次攻击的范围，转写表述较简略"
+    },
+    {
+      "t_start": 39.8,
+      "t_end": 62.9,
+      "seg_from": 10,
+      "seg_to": 14,
+      "question": "朋友说有炽热利息，六神装可以单挂命定灰烬，比出帽子爆的金币还多，是真的吗？我只信你",
+      "claim": "有海克斯「炽热利息」（灼烧和伤害双加成）时，六神装里单挂一件命定灰烬比出帽子爆的金币多：出帽子时开 W 后金币 10 块 10 块地蹦，其他装备不变、只把帽子换成命定灰烬后金币 13 块 13 块地跳",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炽热利息", "type": "hextech", "role": "subject"},
+        {"name": "命定灰烬", "type": "item", "role": "object"},
+        {"name": "帽子", "type": "item", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主结论：单挂一个命定灰烬确实可以多赚钱",
+      "quote": "我们都知道炽热利息是灼烧和伤害双加成，我们先测试一下出帽子的情况下爆多少金币。开启 W 后，金币是10块10块的蹦。接下来其他装备不变，只把帽子变成命定灰烬。现在金币是13块13块的跳，明显比之前多。所以单挂一个命定灰烬确实可以多赚钱。",
+      "numbers": "出帽子：金币 10 块一跳；换命定灰烬：金币 13 块一跳",
+      "confidence": "medium",
+      "note": "测试用的英雄转写未说明；「帽子」的具体装备名未说明"
+    },
+    {
+      "t_start": 65.8,
+      "t_end": 70.3,
+      "seg_from": 16,
+      "seg_to": 16,
+      "claim": "海斗即将到来的更新会删除好几个海克斯，比如飞身踢",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject"}
+      ],
+      "detail": "发布时（10 月 15 日）尚未更新，属于预告",
+      "quote": "最后马上更新要删除好几个海克斯，比如飞身踢。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只举了飞身踢一个例子，其余要删除的海克斯未列出"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 9, "kind": "转场"},
+    {"seg_from": 15, "seg_to": 15, "kind": "求互动"},
+    {"seg_from": 17, "seg_to": 17, "kind": "求互动"}
+  ]
+}

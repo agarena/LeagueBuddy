@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1XG6BBFENt",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 28.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "蒙多千万别选蛋白粉奶昔，大招完全吃不到回血加成",
+      "claim": "蒙多的大招完全吃不到蛋白粉奶昔的回血加成：没有蛋白粉奶昔时在 400 血开大招，回血速度是每次 149；选了蛋白粉奶昔后同样在 400 血左右开大招，回血速度依然是每次 149，没有明显提升",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "蒙多", "type": "champion", "role": "subject"},
+        {"name": "蛋白粉奶昔", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "两次对比都在 400 血左右开启大招，回血数字完全相同；UP 主建议蒙多千万不要选蛋白粉奶昔。",
+      "quote": "陈哥告诉所有人，蒙多千万别选蛋白粉奶昔，大招完全吃不到回血加成。这里蒙多没蛋白粉奶昔时，我们在400血时开启大招，回血速度是149149的回。接下来我们选了蛋白粉奶昔后，同样是在400血左右开启大招，回血速度同样是149 149的回。并没有明显提升，真的吃不到效果。",
+      "numbers": "开大招时血量约 400；回血速度 149（选蛋白粉奶昔前后相同）",
+      "confidence": "high",
+      "note": "「149149的回」是「149、149 地回」的转写粘连。"
+    },
+    {
+      "t_start": 33.5,
+      "t_end": 51.5,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "老鼠拿精怪魔法巨厉害，开大招后平A就可以把人变成小动物",
+      "claim": "老鼠拿精怪魔法时，开启大招后平 A 就能触发精怪魔法：不仅可以把敌方英雄变成小动物，连防御塔也会被变成小动物",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "老鼠", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "普攻", "type": "other", "role": "context", "name_raw": "平 a"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "object"}
+      ],
+      "detail": "实测的是对面老鼠：开大招后靠平 A 触发精怪魔法。",
+      "quote": "老鼠拿精怪魔法巨厉害，开大招后平 a 就可以把人变成小动物。这里对面老鼠开大招后，真的通过平 a 触发精怪魔法，不仅可以把英雄变成小动物，连带把塔也变成了小动物。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"},
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

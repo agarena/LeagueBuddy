@@ -1,0 +1,112 @@
+{
+  "bvid": "BV1Hwud6QEYs",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 3.3,
+      "t_end": 8.0,
+      "seg_from": 2,
+      "seg_to": 2,
+      "question": "",
+      "claim": "新版本修复后，老鼠的被动现在也能触发炽热利息",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "老鼠",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "炽热利息",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "更新后的表现（UP 称新版本把炽热利息修复了）",
+      "quote": "新版本炽热利息修复了，老鼠被动现在也能触发。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「修复」意味着修复前老鼠被动不能触发炽热利息，但转写没有展开说明具体改了什么"
+    },
+    {
+      "t_start": 0.4,
+      "t_end": 34.2,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "无限印钞流老鼠你们玩过吗",
+      "claim": "老鼠同时拥有炽热利息和虚幻武器时，可以靠虚幻武器（范围大、CD 短）不断给敌人重新挂上被动，无限续上被动，从而持续触发炽热利息获得金币（无限印钞流）",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "老鼠",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "炽热利息",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "老鼠被动持续 6 秒，被动快结束时用虚幻武器重新挂上被动即可无限续，之后进入「印钞模式」",
+      "quote": "如果老鼠同时有炽热利息加虚幻武器我们就可以给敌人挂上被动，被动可以持续6秒。被动快结束时，虚幻武器就可以重新挂上被动。以范围大、 CD 又短就可以无限续上被动。然后就开启印钞模式，钱钱钱钱钱钱钱钱钱钱钱钱钱钱钱，花不完花不完的钱，哈哈哈哈哈嘿嘿。",
+      "numbers": "被动持续 6 秒",
+      "confidence": "high",
+      "note": "「以范围大、CD 又短」按语境理解为 E 技能，转写未明说；标题的「引潮流」即印钞流"
+    },
+    {
+      "t_start": 34.9,
+      "t_end": 61.6,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "EZ 拿 Q（咒语裂变），分裂的 Q 也能减 CD，相当于多了一个秘术射击，基本上无限 Q，其他技能也刷新得巨快",
+      "claim": "EZ 拿到咒语裂变后，在敌方单位多的时候放 Q 基本相当于无限 Q：分裂出去的 Q 也能触发 Q 的减 CD 效果，其他技能和大招也刷新得很快",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "EZ",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "SB / 艾丝"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 实测后认为真挺有说法的，并提醒大家注意大招 CD，感觉再 Q 几下大招就要好了",
+      "quote": "琛哥， SB 拿 Q 咒语裂变分裂的 Q 也能减 CD 相当于多了一个秘术冲拳，基本上无限 K 其他技能也刷新的巨快。这里艾丝有咒语裂变。艾丝在敌方多的时候使用 Q 技能，基本上相当于无限 Q 因为分裂的 Q 也能触发 Q 的减 CD 效果。并且大家注意大招 CD，感觉再 Q 几下大招就要好了，真挺有说法的。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "英雄名转写为「SB」「艾丝」，无法确定是哪位英雄；由观众所说「相当于多了一个秘术冲拳」（疑为 EZ 的 Q 秘术射击）推测是 EZ，未经确认"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 11,
+      "seg_to": 11,
+      "kind": "求互动"
+    }
+  ]
+}

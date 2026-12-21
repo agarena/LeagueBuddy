@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1Tz8y6JEv5",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 19.8,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "",
+      "claim": "海斗的隐藏彩蛋：哎呦我的硬币海克斯击杀敌人后有概率中头奖，直接爆出上千金币（标题称几千）",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "哎呦我的硬币", "type": "hextech", "role": "subject"},
+        {"name": "机器人", "type": "champion", "role": "context", "name_raw": "机器"},
+        {"name": "乌鸦", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海豆"}
+      ],
+      "detail": "机器人击杀乌鸦后显示中了头奖，一下子给了满满一屏幕的金币",
+      "quote": "这个海克斯击杀敌人后，有概率直接爆上千的金币。显示中了头奖，一下子给了满满一屏幕的金币。",
+      "numbers": "标题称几千金币，转写称上千金币",
+      "confidence": "high",
+      "note": "标题写「几千」，转写写「上千」"
+    },
+    {
+      "t_start": 21.5,
+      "t_end": 44.5,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "潘森拿台风无敌，普攻一下就可以叠两次被动，红怒 W 落地就又是满层被动了",
+      "claim": "潘森带台风时，每次普攻可以叠两层被动，W 落地后很快又能回到满层被动，更容易使用出强化技能",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "潘森", "type": "champion", "role": "subject"},
+        {"name": "台风", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "w 技能 / 红怒 w"}
+      ],
+      "detail": "",
+      "quote": "这里潘森有台风，我们使用 w 技能后被动了，并且每次平 a 都有叠两层被动。这样的话潘森相当使用强化技能就更容易了",
+      "numbers": "每次普攻叠两层被动",
+      "confidence": "medium",
+      "note": "句 8「我们使用 w 技能后被动了」听写缺字，含义不清"
+    }
+  ],
+  "non_fact": []
+}

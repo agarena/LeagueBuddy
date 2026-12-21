@@ -1,0 +1,15 @@
+media/**/audio.*
+media/**/failed.json
+media/**/transcript_failed.json
+media/_state/
+cloud_batches/
+parse_packets/
+out/
+export/
+data/parse_groups/
+data/*.log
+data/*.err
+data/*.raw.jsonl
+data/*.before_*.jsonl
+scripts/__pycache__/
+*.pyc

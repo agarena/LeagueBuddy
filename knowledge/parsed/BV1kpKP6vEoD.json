@@ -1,0 +1,121 @@
+{
+  "bvid": "BV1kpKP6vEoD",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.5,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "豹女必拿咒语裂变，Q 中大概率判定命中两标，脆皮直接就死了",
+      "claim": "豹女带咒语裂变时，用 Q 命中移动的目标，除了原本 Q 造成的伤害，分裂出来的 Q 也会打中同一个敌人，相当于一下打中两镖",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "豹女",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "赏金",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "条件是 Q 命中移动中的目标；观众称脆皮直接就死了",
+      "quote": "恩哥，豹女必拿咒语裂变。Q 中大概率判定命中两标，脆皮直接死了。这里豹女有咒语裂变，当使用 Q 命中移动的目标时。不仅原本的 Q 造成的伤害，分裂的 Q 也打中了赏金，相当于一下打中敌人两镖。",
+      "numbers": "一次 Q 相当于命中 2 镖",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 18.9,
+      "t_end": 25.5,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "咒语裂变有个 bug：豹女在「后形态」（转写原词）下选取咒语裂变，会导致咒语裂变失效",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "豹女",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "需要注意选取时的形态",
+      "quote": "不过需要注意，这个海克斯有个 bug。后形态选这个海克斯会导致海克斯失效。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「后形态」听写不清，无法确定指豹女的哪种形态（人形态或豹形态）；选取后如何失效转写也未说明"
+    },
+    {
+      "t_start": 25.9,
+      "t_end": 48.3,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "先选了瞄准镜，后面千万不要选亮剑，选了后还是远程加成，亏死",
+      "claim": "先拿彩色万用瞄准镜再选亮剑，万用瞄准镜的加成仍然是远程加成 150 攻击距离，没有像正常拿亮剑后那样变成 250 攻击距离，少了 100 攻击距离",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "万用瞄准镜",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "瞄准镜 / 万用瞄准镜"
+        },
+        {
+          "name": "亮剑",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "选取顺序：先万用瞄准镜、后亮剑时加成不会更新为近战加成；UP 主称感觉好亏，千万不要这样选",
+      "quote": "陈哥先选了瞄准镜，后面千万不要选亮剑，选了后还是远程加成，亏死。啊，这里琛哥已经有彩色万用瞄准镜。正常拿了亮剑以后，瞄准镜的加成应该变成250攻击距离。但是我们选了亮剑以后，加成还是150点，少了100攻击距离，感觉好亏。",
+      "numbers": "应为 250 攻击距离；实际仍是 150 攻击距离；少了 100 攻击距离",
+      "confidence": "medium",
+      "note": "测试英雄和亮剑的具体效果转写未说明；UP 主没有用 bug 一词，按加成未按预期更新的非预期表现记为 bug"
+    },
+    {
+      "t_start": 48.6,
+      "t_end": 53.3,
+      "seg_from": 11,
+      "seg_to": 11,
+      "claim": "先有亮剑再选万用瞄准镜，万用瞄准镜给的是近战加成，可以放心选",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "万用瞄准镜",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "万苗"
+        },
+        {
+          "name": "亮剑",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "选取顺序：先亮剑、后万用瞄准镜",
+      "quote": "不过先有亮剑，再选万苗是近战加成，大家可以放心。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "本条只有一句话，没有演示数值；「万苗」为「万用瞄准镜」的听写错误"
+    }
+  ],
+  "non_fact": []
+}

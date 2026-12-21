@@ -1,0 +1,86 @@
+{
+  "bvid": "BV1g7d5BYEy3",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.2,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "玩稻草人必选小丑学院，隐身进去放 W 直接恐惧所有人",
+      "claim": "稻草人带小丑学院时，用小丑学院隐身进去放 W 可以直接恐惧敌人；还可以原地放大招，再用小丑学院进场恐惧敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "稻草人",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "UP 主：遇到一定要选",
+      "quote": "陈哥告诉所有人玩稻草人必选小丑学院，隐身进去放 W 直接恐惧所有人巨猛！这里稻草人使用小丑学院以后放 W 就可以直接眩晕敌人。而且不仅仅是这么简单，稻草人甚至可以原地放大招，然后小丑学院进场恐惧敌人，真的太猛了，大家遇到一定要选！",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[2] 转写作「眩晕」，以标题的「恐惧」为准"
+    },
+    {
+      "t_start": 23.7,
+      "t_end": 44.9,
+      "seg_from": 4,
+      "seg_to": 6,
+      "claim": "更新后船长千万别选虚幻武器：技能不能触发被动（火刀）了，之前 Q 技能和大招都可以直接附带被动火刀伤害，现在都不能触发",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "船长",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "Kimi"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "更新前：Q 和大招都能附带被动火刀伤害；UP 主称火刀拉完了",
+      "quote": "琛哥。快告诉所有人，更新后船长千万别选虚幻武器，技能居然不能触发被动，火刀拉完了。这里船长虚幻武器之前船长 Kimi 和大招都是可以直接附带被动火刀伤害的，现在无论是 Kimi 还是大招都不能触发被动了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「Kimi」按「Q 技能」理解"
+    }
+  ],
+  "non_fact": []
+}

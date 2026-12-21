@@ -1,0 +1,45 @@
+{
+  "bvid": "BV1YJ6gBDEpi",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "塔姆体型变大舌头会变长，那塔姆变小舌头会变短吗？",
+      "claim": "塔姆被缩小射线变小后舌头不会变短：Q 的距离仍然和正常体型下的最远攻击距离一样长",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "缩小射线", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "先展示塔姆正常体型下 Q 的最远攻击距离，再用缩小射线把塔姆变小，Q 的距离不变。",
+      "quote": "琛哥，塔姆体型变大，舌头会变长，那塔姆变小舌头会变短吗？这是塔姆正常体型下，Q 的最远攻击距离。接下来我们用缩小射线把塔姆变变小以后，塔姆 Q 的距离仍然是这么长，所以塔姆的舌头并不会随着体型变小而变短哦。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 21.9,
+      "t_end": 43.9,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "升级金身可以让英雄在金身状态下移动，那巴德大招也是金身，是不是也能移动？",
+      "claim": "升级金身只能让英雄在装备金身的状态下移动，巴德用大招给自己套上的金身不能移动：巴德带升级金身时给自己大招进入金身状态，依然没有办法移动，巴德的金身和装备金身不完全相同",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "巴德", "type": "champion", "role": "subject"},
+        {"name": "升级金身", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "UP 主的结论是巴德的金身和装备金身并不完全相等。",
+      "quote": "琛哥，升级金身可以让英雄在金身状态下移动。那巴德大招也是金身，是不是也能移动？现在巴德有升级金身海克斯，当巴德给自己大招进去金身状态时。巴德却没有办法移动，所以巴德的金身和装备金身并不完全相等哦。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「进去金身状态」应为「进入金身状态」的转写误听。"
+    }
+  ],
+  "non_fact": []
+}

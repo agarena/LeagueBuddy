@@ -1,0 +1,222 @@
+{
+  "bvid": "BV1shnc6YEpH",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 3.5, "t_end": 41.0, "seg_from": 2, "seg_to": 8,
+      "question": "烬的普攻能不能被法爆增伤",
+      "claim": "烬的普攻（包括第四枪）不会被法爆增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "烬", "type": "champion", "role": "subject", "name_raw": "进"},
+        {"name": "法爆", "type": "hextech", "role": "object"}
+      ],
+      "detail": "有法爆时普攻暴击伤害略高（200→206，第四下 247→253）是因为敌人护甲变低了（143→136），不是法爆的效果",
+      "quote": "一、烬和男枪的普攻不会被法爆增伤。……普攻暴击伤害变成206，第四枪伤害253。……伤害高是是因为护甲低了点，实测法爆并不能让进。",
+      "numbers": "攻击力342；无法爆时护甲143，普攻暴击伤害200，第四下247；有法爆时护甲136，普攻暴击伤害206，第四枪253",
+      "confidence": "high",
+      "note": "法爆即珠光护手（按标题写法记作法爆）；转写末句「并不能让进」句子不完整，应为「并不能让烬的普攻增伤」"
+    },
+    {
+      "t_start": 42.6, "t_end": 64.7, "seg_from": 9, "seg_to": 12,
+      "question": "烬和男枪的普攻能不能被法爆增伤",
+      "claim": "男枪的普攻不会被法爆增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "男枪", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "接下来是男枪，现在男枪攻击力是124，敌人护甲是123，没法爆时普攻暴击伤害是212。……但是有法爆海克斯，普攻暴击伤害还是212。……法爆并不能增伤男枪普攻。",
+      "numbers": "男枪攻击力124，敌人护甲123，没法爆时普攻暴击伤害212；有法爆后攻击力和护甲基本不变，普攻暴击伤害还是212",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 65.3, "t_end": 77.4, "seg_from": 13, "seg_to": 14,
+      "question": "三环类技能能不能被法爆暴击",
+      "claim": "薇恩有法爆并且满暴击几率时，被动三环的伤害也不会暴击",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动三环"}
+      ],
+      "detail": "UP 主据此推测叠环类技能大概率都不能被法爆暴击",
+      "quote": "二，三环类的技能也不能被法爆暴击。……比如薇恩这里有法爆，并且是满暴击几率，被动三环的伤害并没有暴击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 78.0, "t_end": 85.7, "seg_from": 15, "seg_to": 16,
+      "question": "三环类技能能不能被法爆暴击",
+      "claim": "维鲁斯有法爆并且满暴击几率时，W 的三环伤害也不能暴击",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "维鲁斯", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "W 的三环"}
+      ],
+      "detail": "UP 主据此推测叠环类技能大概率都不能被法爆暴击",
+      "quote": "维鲁斯维鲁斯同样有法爆，并且满暴击几率。……但是维鲁斯 W 的三环伤害也不能暴击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 86.3, "t_end": 101.2, "seg_from": 17, "seg_to": 19,
+      "question": "三环类技能能不能被法爆暴击",
+      "claim": "兔子有法爆并且 100% 暴击时，三环伤害依旧不能暴击",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "兔子", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"}
+      ],
+      "detail": "薇恩、维鲁斯、兔子这三个有代表性的三环英雄都不能暴击，UP 主推测叠环类技能大概率都不能被法爆暴击",
+      "quote": "兔子兔子同样有法爆，并且是100%暴击。……兔子的三环伤害依旧不能暴击。……这几个有代表性的三环英雄都不能暴击，所以大概率这种叠环类的都不能。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「兔子」沿用转写原词（其他视频同样写作兔子），具体是哪位英雄未在片中说明；「叠环类都不能」是推测，未逐一实测"
+    },
+    {
+      "t_start": 101.5, "t_end": 127.4, "seg_from": 20, "seg_to": 24,
+      "question": "德莱文这种强化普攻的部分有法爆能不能暴击",
+      "claim": "德莱文开 Q 后，Q 技能带来的额外增伤部分有法爆也不能暴击",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object", "name_raw": "Q 技能增伤"}
+      ],
+      "detail": "",
+      "quote": "三，德莱文狗头这种强化普攻的部分有法爆也不能暴击。……这里德莱文没开 Q 普攻的伤害是744，Q 技能增伤是308。……实际伤害却只有1008。……很明显，Q 额外伤害不能暴击。",
+      "numbers": "没开 Q 普攻伤害744，Q 技能增伤308；若增伤部分能暴击应约1200点，实际伤害只有1008",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 187.8, "t_end": 206.2, "seg_from": 38, "seg_to": 40,
+      "question": "狗头这种强化普攻的部分有法爆能不能暴击",
+      "claim": "狗头 Q 的叠层带来的额外伤害有法爆也不能暴击",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "狗头", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "狗头狗头，这里有法爆，Q 此时的伤害是847点，并且叠了6层 Q 再次使用 Q 伤害增加到853。……所以狗头 Q 的叠层伤害有法爆也不能暴击。",
+      "numbers": "有法爆时 Q 伤害847，叠6层后再次使用 Q 伤害853，只增加6点，正好对应6层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 206.8, "t_end": 226.5, "seg_from": 41, "seg_to": 44,
+      "question": "本来就能暴击的技能能不能被法爆增伤",
+      "claim": "亚索的 Q 本来就能暴击，有法爆也不会被额外增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object", "name_raw": "法暴"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "4，本来就能暴击的技能不能增幅被法爆，比如说亚索。……Q 此时显示伤害是952点，这里亚索 Q 实际造成的伤害是953点。……所以亚索 Q 不能被法暴增伤。",
+      "numbers": "亚索 Q 显示伤害952点，实际造成伤害953点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 226.9, "t_end": 230.7, "seg_from": 45, "seg_to": 45,
+      "question": "本来就能暴击的技能能不能被法爆增伤",
+      "claim": "盖伦的大招（R）不会被法爆增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "盖伦", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object", "name_raw": "法暴"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "这是按亚索 Q 的实测结果类推（本来就能暴击的技能不能被法爆增伤），没有单独实测",
+      "quote": "同理，盖伦、伊莎、弥拉大招也不会被法暴增伤。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "未单独实测，只是同理类推"
+    },
+    {
+      "t_start": 226.9, "t_end": 230.7, "seg_from": 45, "seg_to": 45,
+      "question": "本来就能暴击的技能能不能被法爆增伤",
+      "claim": "「伊莎」（转写原词）的大招不会被法爆增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "伊莎", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object", "name_raw": "法暴"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "这是按亚索 Q 的实测结果类推（本来就能暴击的技能不能被法爆增伤），没有单独实测",
+      "quote": "同理，盖伦、伊莎、弥拉大招也不会被法暴增伤。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「伊莎」为转写原词，对应哪位英雄不确定；未单独实测，只是同理类推"
+    },
+    {
+      "t_start": 226.9, "t_end": 230.7, "seg_from": 45, "seg_to": 45,
+      "question": "本来就能暴击的技能能不能被法爆增伤",
+      "claim": "「弥拉」（转写原词）的大招不会被法爆增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "弥拉", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object", "name_raw": "法暴"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "这是按亚索 Q 的实测结果类推（本来就能暴击的技能不能被法爆增伤），没有单独实测",
+      "quote": "同理，盖伦、伊莎、弥拉大招也不会被法暴增伤。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「弥拉」为转写原词，对应哪位英雄不确定；未单独实测，只是同理类推"
+    },
+    {
+      "t_start": 231.3, "t_end": 238.9, "seg_from": 46, "seg_to": 46,
+      "question": "说明里写着不能暴击的技能有法爆后能不能暴击",
+      "claim": "卡特大招（R）虽然说明里写着不能暴击，但有了法爆之后可以暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "hextech", "role": "object", "name_raw": "法暴"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "反而像是卡特大招这种貌似写着不能暴击的技能，它有法暴之后其实是可以暴击的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 239.3, "t_end": 256.6, "seg_from": 47, "seg_to": 50,
+      "question": "蓝盾能不能减免法爆的暴击伤害",
+      "claim": "法爆带来的暴击伤害不会被蓝盾减免，对面 AP 有法爆时出蓝盾没有用",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "法爆", "type": "hextech", "role": "subject"},
+        {"name": "蓝盾", "type": "item", "role": "object"},
+        {"name": "兔子", "type": "champion", "role": "context"},
+        {"name": "腕豪", "type": "champion", "role": "context", "name_raw": "万豪"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "一技能"}
+      ],
+      "detail": "用兔子的 Q 打敌方腕豪验证：腕豪没出蓝盾前 Q 伤害 215，出了蓝盾后 Q 的暴击伤害还是 215",
+      "quote": "6蓝盾不能减法爆的暴击伤害。……这里敌方万豪没出蓝盾前，兔子一技能的伤害是215。……接下来敌人出了蓝盾以后，一技能暴击伤害还是215。……所以对面 AP 有法爆出蓝盾根本没用。",
+      "numbers": "敌方万豪没出蓝盾前兔子 Q 伤害215；出蓝盾后 Q 暴击伤害还是215",
+      "confidence": "high",
+      "note": "「万豪」按通行写法记作腕豪"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 25, "seg_to": 26, "kind": "闲聊"},
+    {"seg_from": 27, "seg_to": 37, "kind": "广告"},
+    {"seg_from": 51, "seg_to": 51, "kind": "求互动"}
+  ]
+}

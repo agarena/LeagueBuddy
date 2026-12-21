@@ -1,0 +1,68 @@
+{
+  "bvid": "BV14YGJ6vEjt",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 27.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "冷知识：缩小射线用的其实就是琴女的W代码，每次触发时都会召唤一个琴女在旁边攻击敌人",
+      "claim": "缩小射线的效果和琴女用 W 之后的普攻一模一样（降低目标的伤害，并把敌人变小），UP 主据此推测缩小射线用的就是琴女 W 的代码",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "缩小射线", "type": "hextech", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "琴女的 W / 琴女 W"},
+        {"name": "琴女", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主的说法是推测（「难道缩小射线每次攻击时同时会召唤一个琴女」），并调侃琴女是联盟的底层代码",
+      "quote": "冷知识，缩小射线其实就是琴女的 W 每次攻击都会召唤一个琴女攻击敌人。琴女释放 W 后的普攻。可以让目标的伤害降低，并且攻击敌人后也会让敌人变得更小，和缩小射线的效果一模一样。难道缩小射线每次攻击时同时会召唤一个真的是联盟的底层代码了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[4] 转写缺字（「召唤一个」后面缺「琴女」）；「用的是琴女 W 代码」是 UP 主的推测，没有实证"
+    },
+    {
+      "t_start": 27.5,
+      "t_end": 48.0,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "斗魂螳螂拿易损，Q 孤立无援的时候可以暴击，海斗是不是也行？",
+      "claim": "海斗中螳螂带易损时，Q 孤立无援的小兵并不会暴击，即使螳螂有 100% 暴击几率；斗魂里能用的技巧在海斗不一定能用",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "螳螂", "type": "champion", "role": "subject"},
+        {"name": "易损", "type": "hextech", "role": "object", "name_raw": "一损 / 易损"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"},
+        {"name": "斗魂", "type": "mode", "role": "context"}
+      ],
+      "detail": "实测对象是孤立无援的小兵",
+      "quote": "琛哥，斗魂螳螂拿一损 q 孤立无援的时候可以暴击，海斗是不是也行？这里螳螂有一损海克斯，现在的螳螂是100%的暴击几率。螳螂 q 孤立无援的小兵时并不会暴击。斗魂能用的技巧，海斗不一定可以用。",
+      "numbers": "螳螂暴击几率100%",
+      "confidence": "high",
+      "note": "转写写作「一损」，按同系列视频标题的写法记为「易损」"
+    },
+    {
+      "t_start": 48.2,
+      "t_end": 51.2,
+      "seg_from": 10,
+      "seg_to": 10,
+      "claim": "诺手的利刃华尔兹在斗魂里可以挂出血怒，在海斗里不行",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "诺手", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"},
+        {"name": "斗魂", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主用它举例说明斗魂里能用的技巧在海斗不一定能用",
+      "quote": "比如利刃华尔兹诺手斗魂可以挂血怒，海斗就不行。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "片中一句带过，没有实测"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

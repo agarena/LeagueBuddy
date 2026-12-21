@@ -1,0 +1,328 @@
+{
+  "bvid": "BV1z5QEBjEas",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 3.4,
+      "t_end": 13.2,
+      "seg_from": 1,
+      "seg_to": 1,
+      "claim": "塞拉斯偷到敌方英雄的大招后，在使用大招的一瞬间按下回城键，塞拉斯就会永久变成这个英雄，放技能也没有前摇",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "塞拉斯",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "回城",
+          "type": "other",
+          "role": "object",
+          "name_raw": "回城键"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context",
+          "name_raw": "海克斯大乱斗"
+        }
+      ],
+      "quote": "一，塞拉斯偷敌人英雄大招后，在使用大招的一瞬间按下回城键，塞拉斯就会永久变成这个英雄，放技能也没有前摇。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主把它作为有用知识分享，没有明说是 bug，此处按非预期的漏洞归类"
+    },
+    {
+      "t_start": 14.3,
+      "t_end": 20.5,
+      "seg_from": 2,
+      "seg_to": 2,
+      "claim": "妮蔻有踢踏舞或者物法兼修时，变成小兵攻击果实就可以无限叠层数",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "妮蔻",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "妮可"
+        },
+        {
+          "name": "踢踏舞",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "物法兼修",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "果实",
+          "type": "map_mechanic",
+          "role": "object"
+        }
+      ],
+      "quote": "妮可有踢踏舞或者物法兼修时，变成小兵攻击果实就可以无限叠层数。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写作「妮可」，按英雄妮蔻纠正；UP 主没有明说是 bug，此处按非预期的漏洞归类"
+    },
+    {
+      "t_start": 20.9,
+      "t_end": 27.8,
+      "seg_from": 3,
+      "seg_to": 3,
+      "claim": "沙皇有魔法飞弹时，沙兵每戳一下敌人就会触发一次魔法飞弹",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "魔法飞弹",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "3，沙皇有魔法飞弹海克斯时，沙兵每戳一下敌人，就会触发一次魔法飞弹。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 28.4,
+      "t_end": 36.4,
+      "seg_from": 4,
+      "seg_to": 4,
+      "claim": "机器人开 Q 技能对敌人使用利刃华尔兹，虽然不会击飞敌人 8 次，但是可以电击敌人 8 次",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "机器人",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "一技能"
+        },
+        {
+          "name": "利刃华尔兹",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "四，机器人开一技能对敌人使用利刃华尔兹，虽然不会击飞敌人8次，但是可以电击敌人8次。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「电击」指哪一段伤害转写没有说明"
+    },
+    {
+      "t_start": 36.7,
+      "t_end": 53.8,
+      "seg_from": 5,
+      "seg_to": 7,
+      "claim": "金铲铲有非常明显的负收益：亚索有金铲铲并且魔抗变高的情况下，艾克 Q 造成的伤害反而从 600 点增加到 674 点",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "金铲铲",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "亚索",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "艾克",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主称这也是很多人不喜欢金铲铲的原因",
+      "quote": "五，金铲铲这个装备有非常明显的负收益。这里亚索没金铲铲时，艾克 Q 伤害是600点，有了金铲铲并且魔抗变高的情况下。伤害反而增加到674点，这也是很多人不喜欢金铲铲的原因。",
+      "numbers": "艾克 Q 伤害 600 → 674",
+      "confidence": "medium"
+    },
+    {
+      "t_start": 54.0,
+      "t_end": 69.6,
+      "seg_from": 8,
+      "seg_to": 9,
+      "claim": "羊刀的第三次附带攻击特效和接二连三可以叠加：有物法兼修时一共 A 了敌人六下，层数叠到九层，相当于触发了两次接二连三和一次羊刀",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "羊刀",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "接二连三",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "物法兼修",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "六，羊刀的第三次附带攻击特效和接二连三是可以叠加的。比如这里我有物法兼修，我一共喂了六下敌人，但是层数叠到了九层，相当于触发了两次接二连三和一次羊刀。",
+      "numbers": "A 六下 → 九层（两次接二连三 + 一次羊刀）",
+      "confidence": "high"
+    },
+    {
+      "t_start": 70.8,
+      "t_end": 84.6,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "对面有巨人杀手海克斯时，用缩小射线缩小他依旧可以降低他的伤害：没缩小前伤害 334 点，被缩小后降到 284 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "缩小射线",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "巨人杀手",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "对面有巨人杀手海克斯时，我们拿缩小射线依旧会让敌人降低伤害。比如这样，没缩小前伤害是334点，被敌人缩小后伤害直接降低到284点。",
+      "numbers": "334 → 284",
+      "confidence": "medium",
+      "note": "[10] 说「我们拿缩小射线」，[11] 说「被敌人缩小后」，施放与被缩小的视角前后不一致，按「缩小射线依然能降低敌方伤害」理解"
+    },
+    {
+      "t_start": 85.1,
+      "t_end": 100.1,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "量子计算虽然介绍上说外圈伤害高，但实际操作中内圈伤害比外圈高：外圈伤害 549，内圈 700 多，因为内圈容易打出多次伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "量子计算",
+          "type": "hextech",
+          "role": "subject"
+        }
+      ],
+      "quote": "8量子计算虽然介绍上说外圈伤害高，但是实际操作中内圈伤害比外圈高。比如这里外圈伤害549，内圈700多。这是因为内圈容易打出多次伤害。",
+      "numbers": "外圈 549；内圈 700 多",
+      "confidence": "high"
+    },
+    {
+      "t_start": 100.6,
+      "t_end": 121.3,
+      "seg_from": 15,
+      "seg_to": 17,
+      "claim": "艾克有连波击锤时，打血量多的敌人伤害不高，但攻击低血量的敌人时伤害会变得非常高：艾克 W 被动让普攻对 30% 血量的敌人造成额外伤害，连波击锤每下都可以触发这个伤害",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "艾克",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "连波击锤",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "W 被动"
+        }
+      ],
+      "quote": "9，艾克有连波击锤海克斯时，打血量多的敌人伤害虽然不是很高，但但是攻击一半血量的敌人时，伤害就会无敌爆炸。这是因为艾克 W 被动会让普攻对30%血量的敌人造成额外伤害。连波击锤每下都可以触发这个伤害。",
+      "numbers": "敌人血量 30%",
+      "confidence": "high",
+      "note": "[15] 说「攻击一半血量的敌人」，[16] 说 W 被动对「30% 血量的敌人」生效，两处说法不一致"
+    },
+    {
+      "t_start": 121.9,
+      "t_end": 134.9,
+      "seg_from": 18,
+      "seg_to": 20,
+      "claim": "泽丽有神射法师时，Q 技能会对防御塔造成好几倍伤害：没有神射法师时攻击防御塔伤害很低，有了以后一下就把塔给秒杀了",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "泽丽",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "神射法师",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "防御塔",
+          "type": "map_mechanic",
+          "role": "context"
+        }
+      ],
+      "quote": "十，泽丽有神射法师时，Q技能会对防御塔造成好几倍伤害。这里没神射法师前，攻击防御塔伤害很低。有了神射法师后，一下就把塔给秒杀了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有明说是 bug，此处按非预期的异常表现归类"
+    },
+    {
+      "t_start": 135.2,
+      "t_end": 144.4,
+      "seg_from": 21,
+      "seg_to": 21,
+      "claim": "有死亡之环时，如果对面有隐身英雄，只要隐身英雄到了附近，死亡之环就会直接锁定敌人并且攻击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "死亡之环",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "隐身",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "quote": "11，当我们有死亡之环时，如果对面有隐身英雄，只要到我们附近，死亡之环就会直接锁定敌人，并且攻击。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": []
+}

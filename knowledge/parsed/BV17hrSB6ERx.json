@@ -1,0 +1,85 @@
+{
+  "bvid": "BV17hrSB6ERx",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 24.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，尊我为王升级的国王装备和奥恩升级的装备有什么不一样吗？哪个更厉害？",
+      "claim": "尊我为王升级出的国王装备和奥恩升级的杰作装备提供的属性一模一样，只是名字不同：国王的无界提供 103 攻击力、25 暴击和 30 暴击伤害，和奥恩的杰作无尽完全相同，提供的属性大约值 1000 金币",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "国王装备", "type": "other", "role": "subject"},
+        {"name": "杰作装备", "type": "other", "role": "object"},
+        {"name": "无尽", "type": "item", "role": "context", "name_raw": "国王的无界 / 杰作无尽"},
+        {"name": "尊我为王", "type": "hextech", "role": "context"},
+        {"name": "奥恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主估计国王装备都是奥恩打造的装备，两者只是名字不一样，所以不存在哪个更厉害",
+      "quote": "这是国王的无界，提供103攻击力、25暴击和和30暴击伤害，和奥恩的杰作无尽提供的属性一模一样。所以只是名字不一样，估计都是奥恩打的装备。提提供的属性大约值1000块。",
+      "numbers": "103 攻击力、25 暴击、30 暴击伤害；属性价值约 1000 金币",
+      "confidence": "medium",
+      "note": "「国王的无界」是转写原词，应为无尽这件武器的国王装备写法，准确名称不确定"
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 51.1,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "琛哥，玩武器、赵信、卡莎，要是升级耀光，必出黄昏与黎明，黄昏与黎明可以触发两次回血和伤害，死不了",
+      "claim": "卡莎有升级耀光时必出黄昏与黎明：出装后释放技能，一下普攻就直接触发了两次攻击效果（黄昏与黎明可以触发两次回血和伤害）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡莎", "type": "champion", "role": "subject"},
+        {"name": "升级耀光", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "item", "role": "object"}
+      ],
+      "detail": "UP 主实测卡莎，并称回血巨猛、确实很厉害",
+      "quote": "这里卡莎有升级耀光后出了新装备黄昏与黎明，释放技能后，一下平 a 直接触发了两次攻击效果。回血巨蟒确实很厉害",
+      "numbers": "触发 2 次攻击效果",
+      "confidence": "high",
+      "note": "转写「回血巨蟒」应为回血巨猛；「升级耀光」片中语境分不清是海克斯还是装备，按升级类海克斯的命名归为 hextech；黄昏与黎明片中明确说是新装备"
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 51.1,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "琛哥，玩武器、赵信、卡莎，要是升级耀光，必出黄昏与黎明，黄昏与黎明可以触发两次回血和伤害，死不了",
+      "claim": "武器大师有升级耀光时必出黄昏与黎明，黄昏与黎明可以触发两次回血和伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "武器大师", "type": "champion", "role": "subject", "name_raw": "武器"},
+        {"name": "升级耀光", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "item", "role": "object"}
+      ],
+      "detail": "UP 主实测的是卡莎，并认可这套出装回血很厉害",
+      "quote": "这里卡莎有升级耀光后出了新装备黄昏与黎明，释放技能后，一下平 a 直接触发了两次攻击效果。回血巨蟒确实很厉害",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "视频只实测了卡莎，武器大师来自观众提问，UP 主没有单独实测；转写「武器」按通行简称写为武器大师"
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 51.1,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "琛哥，玩武器、赵信、卡莎，要是升级耀光，必出黄昏与黎明，黄昏与黎明可以触发两次回血和伤害，死不了",
+      "claim": "赵信有升级耀光时必出黄昏与黎明，黄昏与黎明可以触发两次回血和伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赵信", "type": "champion", "role": "subject"},
+        {"name": "升级耀光", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "item", "role": "object"}
+      ],
+      "detail": "UP 主实测的是卡莎，并认可这套出装回血很厉害",
+      "quote": "这里卡莎有升级耀光后出了新装备黄昏与黎明，释放技能后，一下平 a 直接触发了两次攻击效果。回血巨蟒确实很厉害",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "视频只实测了卡莎，赵信来自观众提问，UP 主没有单独实测"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,177 @@
+{
+  "bvid": "BV1UDJC6dE9h",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 27.6, "seg_from": 1, "seg_to": 6,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔拿终极刷新时只有使用觉醒技能才会触发，触发后会刷新被动觉醒的 CD；终极刷新把乌迪尔的终极技能判定为被动觉醒",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "终极刷新", "type": "hextech", "role": "object"},
+        {"name": "觉醒", "type": "ability", "role": "object", "name_raw": "被动觉醒 / 觉醒技能"}
+      ],
+      "detail": "触发条件是使用觉醒技能",
+      "quote": "首先是终极刷新，乌迪尔拿终极刷新觉醒技能才会触发，触发会刷新被动觉醒的 CD。……所以终极刷新判定乌迪尔的终极技能是被动觉醒。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 28.2, "t_end": 40.2, "seg_from": 7, "seg_to": 9,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔拿回归基本功时被封印的只是普通 R，觉醒技能还能使用；回归基本功把乌迪尔的终极技能判定为普通 R",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "啊 / 射"},
+        {"name": "觉醒", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "二、回归基本功。……这里乌迪尔拿了回归基本功，发现只是啊被封了，觉醒还能使用。……所以回归基本功，判定乌迪尔射才是终极技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写把「R」听成了「啊」「射」，按上下文记作 R"
+    },
+    {
+      "t_start": 40.7, "t_end": 57.8, "seg_from": 10, "seg_to": 12,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔拿终极唤醒时，无论使用普通 R 还是觉醒，小技能都吃不到终极唤醒的减 CD；终极唤醒判定乌迪尔没有终极技能",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "终极唤醒", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "普通啊"},
+        {"name": "觉醒", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "3终极唤醒，这个最抽象了。……乌迪尔小技能 CD 现在是4秒、5秒，这里乌迪尔无论使用普通啊，还是觉醒，小技能都并没有吃到终极唤醒的减 CD。……终极唤醒判断乌迪尔没有终极技能。",
+      "numbers": "乌迪尔小技能 CD 为 4 秒、5 秒",
+      "confidence": "high",
+      "note": "转写把「R」听成了「啊」，按上下文记作 R"
+    },
+    {
+      "t_start": 58.2, "t_end": 67.2, "seg_from": 13, "seg_to": 14,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔用普通 R 就能直接触发电涌立场；电涌立场把乌迪尔的终极技能判定为普通 R",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "电涌立场", "type": "hextech", "role": "object", "name_raw": "电泳立场"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通啊"}
+      ],
+      "detail": "",
+      "quote": "四，电泳立场。……视频中乌迪尔普通啊就能直接触发电泳立场，判定乌迪尔终极技能是普通啊技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写为「电泳立场」，按通行写法记作电涌立场；「普通啊」即普通 R"
+    },
+    {
+      "t_start": 67.6, "t_end": 77.8, "seg_from": 15, "seg_to": 16,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔使用觉醒 W 后会触发和我一起困在这里；和我一起困在这里把乌迪尔的终极技能判定为被动觉醒",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "和我一起困在这里", "type": "hextech", "role": "object"},
+        {"name": "觉醒W", "type": "ability", "role": "object"},
+        {"name": "觉醒", "type": "ability", "role": "context", "name_raw": "被动觉醒"}
+      ],
+      "detail": "",
+      "quote": "五，和我一起困在这里。……这里乌迪尔使用觉醒 W 后触发，和我一起困在这里，判定乌迪尔终极技能是被动觉醒。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 78.1, "t_end": 87.3, "seg_from": 17, "seg_to": 19,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔用普通 R 就可以直接触发精怪魔法；精怪魔法把乌迪尔的终极技能判定为普通 R",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通 R / 普通术"}
+      ],
+      "detail": "",
+      "quote": "6，精怪魔法。……乌迪尔普通 R 就可以直接触发精怪魔法。……所以精怪魔法判定乌迪尔终极技能是普通术。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「普通术」应为「普通 R」"
+    },
+    {
+      "t_start": 129.9, "t_end": 151.1, "seg_from": 30, "seg_to": 34,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔拿大招工具人后，普通 R 的 CD 从 6 秒变成 2.4 秒，觉醒 CD 保持 50 秒不变；大招工具人把乌迪尔的终极技能判定为普通 R",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "大招工具人", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通 RCD / R 啊"},
+        {"name": "觉醒", "type": "ability", "role": "context", "name_raw": "觉醒 CD"}
+      ],
+      "detail": "",
+      "quote": "七，大招工具人。……这里乌迪尔普通 RCD 是6秒，觉醒 CD 是50秒。……这里拿了大招工具人以后。……啊，变成了2.4秒，觉醒还是50秒。……所以大招工具人判定乌迪尔终极技能是 R 啊",
+      "numbers": "拿大招工具人前普通 R 的 CD 6秒、觉醒 CD 50秒；拿了后普通 R 的 CD 2.4秒、觉醒 CD 还是50秒",
+      "confidence": "high",
+      "note": "「啊，变成了2.4秒」中的「啊」指 R"
+    },
+    {
+      "t_start": 142.8, "t_end": 162.0, "seg_from": 34, "seg_to": 36,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔拿杀戮时间到了时，觉醒技能可以触发它（按下觉醒 W 后触发）；杀戮时间到了把乌迪尔的终极技能判定为被动觉醒",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "杀戮时间到了", "type": "hextech", "role": "object", "name_raw": "杀戮时间到了 / 杀戮时间到"},
+        {"name": "觉醒W", "type": "ability", "role": "object"},
+        {"name": "觉醒", "type": "ability", "role": "context", "name_raw": "被动觉醒"}
+      ],
+      "detail": "",
+      "quote": "杀戮时间到了，乌迪尔拿杀戮时间到了。……觉醒技能可以触发。……视频中按下觉醒 W 后触发了，杀戮时间到了，杀戮时间到判定乌迪尔终极技能是被动觉醒。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 162.6, "t_end": 171.6, "seg_from": 37, "seg_to": 38,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔使用觉醒 E 后会触发终极势不可挡；终极势不可挡把乌迪尔的终极技能判定为被动觉醒",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "终极势不可挡", "type": "hextech", "role": "object"},
+        {"name": "觉醒E", "type": "ability", "role": "object"},
+        {"name": "觉醒", "type": "ability", "role": "context", "name_raw": "被动觉醒"}
+      ],
+      "detail": "",
+      "quote": "9终极势不可挡。……视频中使用觉醒 E 后触发终极势不可挡，判定乌迪尔终极技能是被动觉醒。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 171.9, "t_end": 181.3, "seg_from": 39, "seg_to": 41,
+      "question": "乌迪尔拿回归基本功封印的只是 R，但终极刷新刷新的又是被动觉醒 CD，能全部测试一下吗？",
+      "claim": "乌迪尔使用觉醒 W 后会触发你摸不到；你摸不到把乌迪尔的终极技能判定为觉醒技能",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "你摸不到", "type": "hextech", "role": "object", "name_raw": "你摸不到 / 你摸不得"},
+        {"name": "觉醒W", "type": "ability", "role": "object"},
+        {"name": "觉醒", "type": "ability", "role": "context", "name_raw": "觉醒技能"}
+      ],
+      "detail": "",
+      "quote": "10你摸不到。……乌迪尔使用觉醒 W 后触发你摸不到。……你摸不得判定乌迪尔终极技能是觉醒技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写结论句为「你摸不得」，按海克斯名记作你摸不到"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 20, "seg_to": 29, "kind": "广告"},
+    {"seg_from": 42, "seg_to": 42, "kind": "转场"}
+  ]
+}

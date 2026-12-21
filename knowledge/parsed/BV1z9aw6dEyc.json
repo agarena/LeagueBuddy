@@ -1,0 +1,41 @@
+{
+  "bvid": "BV1z9aw6dEyc",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 22.4, "seg_from": 1, "seg_to": 2,
+      "question": "卢锡安开大招的时候使用利刃华尔兹，大招不会被打断，直接化身雷霆战机",
+      "claim": "卢锡安开大招期间使用利刃华尔兹，大招不会被打断，可以一边华尔兹一边持续射击",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "卢锡安", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "UP 主推荐遇到可以试一试，觉得挺好玩的",
+      "quote": "这里卢锡安有利刃华尔兹，卢锡安开启大招以后对敌人使用利刃华尔兹，卢锡安的大招居然真的没有被打断，还在不停乱射，大家遇到可以试一试，还真挺好玩的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 22.7, "t_end": 45.0, "seg_from": 3, "seg_to": 7,
+      "question": "辛德拉千万别选老练狙神，Q 和 E 都不能触发",
+      "claim": "辛德拉不要选老练狙神：Q 和 E 命中敌人都不能触发老练狙神，只有 W 才能触发",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "辛德拉", "type": "champion", "role": "subject"},
+        {"name": "老练狙神", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "Q 在老练狙神的范围外命中敌人不能触发；E 同样不能触发",
+      "quote": "陈哥，快告诉大家辛德拉千万别选老练狙神，Q 和 E 都不能触发，简直拉完了。……Q 技能在老练狙神的范围外命中敌人，我们发现真的不能触发老练狙神。……E 技能也是一样不能触发，只有 W 才能触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

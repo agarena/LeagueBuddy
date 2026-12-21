@@ -1,0 +1,366 @@
+{
+  "bvid": "BV19PDFB7EuV",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 2.8,
+      "t_end": 8.3,
+      "seg_from": 2,
+      "seg_to": 2,
+      "question": "",
+      "claim": "塔姆用大招吞下敌人后会进入缚地状态，不能使用 W 位移",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "塔姆大招吃敌人会变成负地状态，是不能用 W 位移的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「负地状态」疑为「缚地」的听写错误。"
+    },
+    {
+      "t_start": 8.4,
+      "t_end": 14.9,
+      "seg_from": 3,
+      "seg_to": 4,
+      "question": "",
+      "claim": "塔姆有终极势不可挡时，大招吞下敌人后仍然可以用 W 位移",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "终极势不可挡", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "没有终极势不可挡时，塔姆吞下敌人后不能用 W 位移；有了之后就可以吞下敌人再用 W 位移。",
+      "quote": "但是当塔姆有终极势不可挡时。……此时塔姆就可以吞下敌人用 W 位移了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「终极势不可挡」仅凭转写听写，写法未在标题中出现。"
+    },
+    {
+      "t_start": 15.2,
+      "t_end": 27.7,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "",
+      "claim": "烬的普攻伤害可以被回归基本功增幅（没选回归基本功时普攻伤害 89 点，选了之后增加到 120 点）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "烬", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "烬的普攻是可以被回归基本功增幅伤害的。……这里没选之前普攻伤害是89点，选了回归基本功以后普普攻伤害增加到120点。",
+      "numbers": "没选回归基本功：普攻伤害 89 点；选了回归基本功：普攻伤害 120 点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 27.9,
+      "t_end": 31.5,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "",
+      "claim": "男枪的普攻同样可以被回归基本功增幅伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "男枪", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "合集里只点名说男枪、赛娜、千珏等英雄同样被增幅，没有给出具体数值。",
+      "quote": "另外还有男枪、塞纳、千珏等英雄亦被增幅。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只有一句带过，没有单独实测数值。"
+    },
+    {
+      "t_start": 27.9,
+      "t_end": 31.5,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "",
+      "claim": "赛娜的普攻同样可以被回归基本功增幅伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛娜", "type": "champion", "role": "subject", "name_raw": "塞纳"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "合集里只点名说男枪、赛娜、千珏等英雄同样被增幅，没有给出具体数值。",
+      "quote": "另外还有男枪、塞纳、千珏等英雄亦被增幅。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只有一句带过，没有单独实测数值。"
+    },
+    {
+      "t_start": 27.9,
+      "t_end": 31.5,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "",
+      "claim": "千珏的普攻同样可以被回归基本功增幅伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "千珏", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "合集里只点名说男枪、赛娜、千珏等英雄同样被增幅，没有给出具体数值。",
+      "quote": "另外还有男枪、塞纳、千珏等英雄亦被增幅。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只有一句带过，没有单独实测数值。"
+    },
+    {
+      "t_start": 32.0,
+      "t_end": 45.4,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "",
+      "claim": "薇恩有虚幻武器时，常规的三环并不会赠送一环，但用 Q 之后的下次普攻会额外附赠一环",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "额外附赠一环的条件是「用 Q 之后的下次普攻」，平时叠三环不会多给一环。",
+      "quote": "薇恩有虚幻武器后，虽然三环不会赠送一环。……但是当薇恩用 Q 后的下次普攻可以额外附赠一环",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「三环不会赠送一环」的具体含义（三环指 W 的第三下还是虚幻武器的计数）没有展开说明，按原话保留。"
+    },
+    {
+      "t_start": 36.8,
+      "t_end": 45.4,
+      "seg_from": 9,
+      "seg_to": 9,
+      "question": "",
+      "claim": "薇恩同时有虚幻武器和黄昏与黎明时，Q 一下接普攻就可以直接对敌人打出三环",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "配合上黄昏与黎明后，Q 一下接普攻就能直接三环敌人。",
+      "quote": "配合上黄昏与黎明，Q 一下普攻就可以直接三环敌人。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「黄昏与黎明」仅凭转写听写，写法未在标题中出现。"
+    },
+    {
+      "t_start": 45.8,
+      "t_end": 57.9,
+      "seg_from": 10,
+      "seg_to": 11,
+      "question": "",
+      "claim": "溢流只增幅技能伤害，并不能增幅普攻（选溢流前后造成的伤害都是 126 点）",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "溢流", "type": "hextech", "role": "subject", "name_raw": "一流"},
+        {"name": "普攻", "type": "other", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "同样是增幅技能伤害的溢流并不能增幅普攻。……这里选一流前造成的伤害是126点，选一流后伤害还是126点，并没有变化。",
+      "numbers": "选溢流前：伤害 126 点；选溢流后：伤害仍是 126 点",
+      "confidence": "medium",
+      "note": "「溢流」按语境由转写「一流」纠正而来，标题中没有出现；测试的英雄没有点名。"
+    },
+    {
+      "t_start": 58.4,
+      "t_end": 70.0,
+      "seg_from": 12,
+      "seg_to": 13,
+      "question": "",
+      "claim": "阿卡丽拿万用瞄准镜时，触发被动后万用瞄准镜提供的攻击距离也会跟着翻倍，一个万用瞄准镜就能轻松达到 800 点攻击距离",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "阿卡丽", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "阿卡丽拿万用瞄准镜。……触发被动时连带万用瞄准镜的攻击距离都可以翻倍，一个瞄准镜就可以轻松达到800点攻击距离。",
+      "numbers": "一个万用瞄准镜约 800 点攻击距离",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 70.4,
+      "t_end": 80.3,
+      "seg_from": 14,
+      "seg_to": 15,
+      "question": "",
+      "claim": "妮蔻有亮剑时，可以变成手长的队友，从而同时拥有队友的攻击距离和亮剑的属性",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "妮蔻", "type": "champion", "role": "subject"},
+        {"name": "亮剑", "type": "hextech", "role": "object"}
+      ],
+      "detail": "操作：用被动变成手长（射程远）的队友，就能同时拥有长手的攻击距离和亮剑的属性。",
+      "quote": "妮蔻有亮剑海克斯时。……可以选择变成手长的队友，这样就可以同时拥有长手的攻击距离和亮剑的属性。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 80.8,
+      "t_end": 88.4,
+      "seg_from": 16,
+      "seg_to": 17,
+      "question": "",
+      "claim": "蝎子有终极刷新时可以连续使用两次大招，第二次大招可以带着敌人随便掉头",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蝎子", "type": "champion", "role": "subject"},
+        {"name": "终极刷新", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "蝎子有终极刷新时，连续使用两次大招。……第二次大招就可以带着敌人随便掉头。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「终极刷新」仅凭转写听写，写法未在标题中出现。"
+    },
+    {
+      "t_start": 88.9,
+      "t_end": 100.1,
+      "seg_from": 18,
+      "seg_to": 20,
+      "question": "",
+      "claim": "沙皇拿万用瞄准镜没有任何作用，攻击距离不会变远",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "沙皇拿万用瞄准镜没有任何作用。……这是沙皇现在的攻击距离。……选了瞄准镜后，攻击距离也并不会变远，还是这么远，没有变化。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 100.6,
+      "t_end": 110.9,
+      "seg_from": 21,
+      "seg_to": 21,
+      "question": "",
+      "claim": "挖掘机有万用瞄准镜时可以远程击飞敌人，并且这个击飞是指定的、百分百命中的击飞",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "挖掘机", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "当挖掘机有万用瞄准镜时，挖掘机就可以远程击飞敌人，并且这个击飞还是指定的，百分百命中的击飞。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 111.5,
+      "t_end": 122.8,
+      "seg_from": 22,
+      "seg_to": 22,
+      "question": "",
+      "claim": "蛋白粉奶昔的治疗量与双抗挂钩：出黑切等削减双抗的装备，在削减对方双抗的同时也会降低蛋白粉奶昔的治疗量",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "蛋白粉奶昔", "type": "hextech", "role": "subject"},
+        {"name": "黑切", "type": "item", "role": "object"},
+        {"name": "双抗", "type": "other", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "蛋白粉奶昔会根据双抗来提供治疗量，我们出黑切等减双抗的装备，减对方双抗的同时也会降低蛋白粉奶昔的治疗量。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写只说「根据双抗来提供治疗量」，减的是对方双抗却会降低自己的治疗量，具体按谁的双抗计算没有讲清；蛋白粉奶昔是海克斯还是装备片中未说明，按海克斯大乱斗语境记为海克斯。"
+    },
+    {
+      "t_start": 123.2,
+      "t_end": 127.2,
+      "seg_from": 23,
+      "seg_to": 23,
+      "question": "",
+      "claim": "史上最大雪球并不会打断卡特的大招",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "史上最大雪球", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "史上最大雪球并不会打断卡特的大招。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 127.6,
+      "t_end": 130.8,
+      "seg_from": 24,
+      "seg_to": 24,
+      "question": "",
+      "claim": "残血击退也不会打断卡特的大招",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "残血击退", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "残血击退也不会打断卡特大招。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「残血击退」仅凭转写听写，写法未在标题中出现。"
+    },
+    {
+      "t_start": 131.3,
+      "t_end": 147.9,
+      "seg_from": 25,
+      "seg_to": 26,
+      "question": "",
+      "claim": "妖姬拿全屏身法时，要先用 W 再选择全屏身法，这样大招也能吃到全屏身法的减 CD",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "妖姬", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "顺序条件：先用 W，之后再选全屏身法，大招才可以吃到全屏身法的减 CD。",
+      "quote": "妖姬遇到全屏身法时或者质变冷踩时。……一定要先用 W 后再选择全屏身法，大招的也可以吃到全屏身法的减 CD",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写「妖姬遇到全屏身法时或者质变冷踩时」语义不清：「质变冷踩」不确定是一个海克斯名、还是「质变后的冷踩」，而且后半句只讲了全屏身法；「大招的也可以吃到」原话含糊。"
+    },
+    {
+      "t_start": 135.7,
+      "t_end": 153.8,
+      "seg_from": 26,
+      "seg_to": 27,
+      "question": "",
+      "claim": "远程英雄即使拿了亮剑变成近战英雄，普攻本质仍然是远程攻击，依然会被亚索的风墙格挡伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "亮剑", "type": "hextech", "role": "subject"},
+        {"name": "亚索", "type": "champion", "role": "context"},
+        {"name": "风墙", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "长手英雄即使拿了亮剑变成近战英雄。……他的普攻本质还是远程攻击，依然会被亚索的风墙格挡伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 28, "seg_to": 28, "kind": "转场"}
+  ]
+}

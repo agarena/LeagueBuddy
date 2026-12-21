@@ -1,0 +1,81 @@
+{
+  "bvid": "BV1oiFvzyEWw",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.1,
+      "t_end": 24.2,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "我发现龙王的Q和攻击距离是一样的，有瞄准镜一定要拿",
+      "claim": "龙王的 Q 距离和攻击距离没有任何关系，拿万用瞄准镜也不会提升 Q 的距离：站在刚好能 Q 到敌人的位置后退一点就喷不到，选了万用瞄准镜后依然喷不到",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "龙王",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "万用瞄准镜",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "瞄准镜"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "攻击距离",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主提醒请不要传谣。",
+      "quote": "我发现龙王的 Q 和攻击距离是一样的。有瞄准镜一定要拿，评论区的不相信。这个距离龙王刚好能 Q 到敌人，后退一点点就喷不到了。接下来我们选了万用瞄准镜海克斯后，还是喷不到敌人。Q 的距离根本就没有获得提升，龙王 Q 和攻击距离没有任何关系。请不要传谣。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 24.7,
+      "t_end": 49.7,
+      "seg_from": 7,
+      "seg_to": 12,
+      "question": "小丑拿小丑学院，Q技能和小丑学院同时使用，伤害可以叠加吗？",
+      "claim": "小丑先用 Q 再使用小丑学院时，两者的背刺伤害可以叠加：单独 Q 背刺 386 点，单独小丑学院背刺 305 点，先用 Q 再用小丑学院时背刺 483 点",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "小丑",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "背刺",
+          "type": "other",
+          "role": "context",
+          "name_raw": "被刺"
+        }
+      ],
+      "detail": "测试顺序是先用 Q 再使用小丑学院。",
+      "quote": "琛哥，小丑拿小丑学院，Q技能和小丑学院同时使用吗？它们的伤害可以叠加吗？小丑 Q 技能被刺的伤害是386点。小丑学院被刺造成的伤害是305点。接下来我们先用 Q 再使用小丑学院，此时被刺造成的伤害是483点。所以伤害是可以叠加的哦。",
+      "numbers": "Q 背刺 386；小丑学院背刺 305；先用 Q 再用小丑学院背刺 483",
+      "confidence": "high",
+      "note": "「被刺」是「背刺」的转写同音字。"
+    }
+  ],
+  "non_fact": []
+}

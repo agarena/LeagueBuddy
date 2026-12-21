@@ -1,0 +1,51 @@
+{
+  "bvid": "BV1CA62BMEzo",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "玩AD乌迪尔也得出黄昏与黎明，一下普攻就可以把觉醒Q闪电伤害全部打出来",
+      "claim": "AD 乌迪尔出黄昏与黎明后，一下普攻就可以把觉醒 Q 的闪电伤害全部打出来，而原本需要两次普攻才能把伤害打完",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject", "name_raw": "艾乌迪尔"},
+        {"name": "黄昏与黎明", "type": "hextech", "role": "object"},
+        {"name": "觉醒Q", "type": "ability", "role": "object", "name_raw": "强化 Q 技能 / 闪电"},
+        {"name": "普攻", "type": "other", "role": "context"},
+        {"name": "一板一眼", "type": "hextech", "role": "context"}
+      ],
+      "detail": "乌迪尔强化 Q 本来需要两次普攻才能打出全部伤害；UP 主称真的太猛了，推荐大家去试，并提醒有一板一眼时要选。",
+      "quote": "琛哥玩艾乌迪尔，也得出黄昏与黎明，一下就可以把闪电打出来，巨猛。乌迪尔强化 Q 技能需要两次普攻。才可以把伤害打出来。当乌迪尔出了黄昏与黎明以后，一个普攻就把所有伤害打出来了，真的太猛了，大家快去试试吧！记得有一板一眼要选哦。",
+      "numbers": "普攻次数 2 → 1",
+      "confidence": "medium",
+      "note": "「强化 Q」按标题记为「觉醒Q」；「黄昏与黎明」转写说「出了」，按海克斯归类；「记得有一板一眼要选哦」语义有歧义，按「有一板一眼时要选它」理解。"
+    },
+    {
+      "t_start": 23.1,
+      "t_end": 40.0,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "杀戮时间到了爆的伤害是真实伤害吗？影焰能给这个伤害暴击吗？",
+      "claim": "影焰可以让「杀戮时间到了」最后爆炸的那一下伤害暴击：出了影焰后开启大招触发杀戮时间到了，最后爆的一下是暴击伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "杀戮时间到了", "type": "hextech", "role": "subject"},
+        {"name": "影焰", "type": "item", "role": "object"},
+        {"name": "暴击", "type": "other", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "乌迪尔", "type": "champion", "role": "context"}
+      ],
+      "detail": "测试英雄沿用乌迪尔：出影焰 → 开大招触发杀戮时间到了 → 最后一下爆炸为暴击伤害。",
+      "quote": "琛哥，杀戮时间到了，爆的伤害是真实伤害吗？影焰能给这个伤害暴击吗？这里我们出了影焰，开启大招，触发杀戮时间到了，我们发现最后爆的一下是暴击的伤害，所以是可以的哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "观众还问了爆炸伤害是不是真实伤害，转写里 UP 主没有正面回答。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 10, "kind": "求互动"}
+  ]
+}

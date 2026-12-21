@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1b5XZBCEWs",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.3,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "新版本赏金不要再选老练狙神了，更新后 E 不能触发老练狙神了",
+      "claim": "新版本更新后，赏金的 E 不能触发老练狙神了，Q 仍然可以正常触发老练狙神（被设计师暗改）",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "赏金", "type": "champion", "role": "subject"},
+        {"name": "老练狙神", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主感叹 AP 女枪因此可能要退出江湖。",
+      "quote": "新版本赏金不要再选老练狙神了，更新后已不能触发老练狙神了……Q 技能可以正常触发老练狙神，但是换成 E 技能就不能触发了，被设计师暗改了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 24.0,
+      "t_end": 45.3,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "飞身踢完克自爆流：飞身踢把敌人身体给踢出去了，所以自爆流炸不到，真的吗？",
+      "claim": "飞身踢把敌方英雄的身体踢出去后，敌方的自爆流依然能炸到人，飞身踢并不能克制自爆流",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject", "name_raw": "飞升踢 / 飞身踢"},
+        {"name": "小丑学院", "type": "hextech", "role": "object", "name_raw": "自爆流"},
+        {"name": "章鱼妈", "type": "champion", "role": "context"},
+        {"name": "寡妇", "type": "champion", "role": "context"}
+      ],
+      "detail": "测试场景：敌方有小丑学院（自爆流），我方章鱼妈有飞身踢；击杀寡妇时虽然把身体踢了出去，但还是被炸到了。",
+      "quote": "飞升踢完克自爆流，飞身踢把敌人身体给踢出去了，所以自爆流炸不到，真的吗？……这里敌人有小丑学院章鱼妈有飞身踢。……我们击杀寡妇的时候，虽然把身体给踢了出去，但是还是被炸到了。……这个是谣言哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「敌人有小丑学院章鱼妈有飞身踢」断句不清，按「敌人有小丑学院、章鱼妈有飞身踢」理解；「自爆流」对应哪个海克斯片中未明说，按小丑学院（自爆海克斯）理解。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"},
+    {"seg_from": 10, "seg_to": 10, "kind": "求互动"}
+  ]
+}

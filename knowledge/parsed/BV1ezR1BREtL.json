@@ -1,0 +1,51 @@
+{
+  "bvid": "BV1ezR1BREtL",
+  "parser": "b3-g14b",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 22.8, "seg_from": 1, "seg_to": 5,
+      "question": "假如拿了韧性碎片，韧性达到100%会怎么样？是不是就完全免疫控制了？",
+      "claim": "叠加韧性碎片使韧性达到100%并不能完全免疫控制，纳尔被刀妹Q命中后仍会被短暂眩晕一下",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "韧性", "type": "other", "role": "subject", "name_raw": "韧性"},
+        {"name": "韧性碎片", "type": "other", "role": "object", "name_raw": "韧性碎片"},
+        {"name": "纳尔", "type": "champion", "role": "context", "name_raw": "纳尔"},
+        {"name": "刀妹", "type": "champion", "role": "context", "name_raw": "刀妹"}
+      ],
+      "detail": "实测纳尔的韧性达到100%后，被刀妹Q（一技能）命中仍然会被短暂眩晕一下；韧性堆到100%也无法完全消除控制效果",
+      "quote": "我们现在纳尔的韧性已经到了100，我们打开自动攻击，让纳尔一直攻击。……击刀妹，纳尔被刀妹一技能命中后，仍然会被短暂的眩晕一下。所以有了100%的韧性，也并不能完全免疫控制的影响哦。",
+      "numbers": "韧性达到100%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 23.2, "t_end": 43.4, "seg_from": 6, "seg_to": 9,
+      "question": "一定不要选那个女妖面纱海克斯！复活盾都会被强制破掉。",
+      "claim": "防护面纱在没有被破坏的情况下阵亡时也会直接进入冷却，并不是被强制破掉",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "防护面纱", "type": "hextech", "role": "subject", "name_raw": "防护面纱"}
+      ],
+      "detail": "观众主张该海克斯的复活盾会被强制破掉；实测显示面纱未被破坏时阵亡，防护面纱直接进入CD",
+      "quote": "我们现在有防护面纱，在防护面纱没有被破坏的情况下，阵亡后防护面纱会直接进入 CD",
+      "numbers": "",
+      "confidence": "high",
+      "note": "观众称该海克斯为「女妖面纱」，UP主片中实测时称「防护面纱」，海克斯名以片中UP主写法为准"
+    },
+    {
+      "t_start": 31.2, "t_end": 50.5, "seg_from": 9, "seg_to": 10,
+      "claim": "防护面纱在复活读秒期间冷却会自行走秒（已走掉一半CD），但复活后其冷却沙漏又会重新读秒",
+      "verdict": "bug",
+      "entities": [
+        {"name": "防护面纱", "type": "hextech", "role": "subject", "name_raw": "防护面纱"}
+      ],
+      "detail": "防护面纱在复活读秒时已自行走掉一半CD，但复活后沙漏居然又开始重新读秒，UP主称「真的太离谱了」，属于非预期的程序异常",
+      "quote": "并且这里防护面纱在复活读秒的时候。……自己走了一半的 CD 但是复活后沙漏居然又开始重新读秒，真的太离谱了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

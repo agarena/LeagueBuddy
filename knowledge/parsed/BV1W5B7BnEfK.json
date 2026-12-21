@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1W5B7BnEfK",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.0,
+      "t_end": 21.0,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "琛哥，利刃华尔兹可以触发 8 次攻击特效，机器人开 E 后使用华尔兹是不是就可以击飞 8 次敌人？",
+      "claim": "机器人开 E 后使用利刃华尔兹并不能击飞敌人 8 次：只击飞了一次敌人后，E 技能就进入了冷却",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "以技能"}
+      ],
+      "detail": "这是 UP 主所说的坏消息",
+      "quote": "坏消息是只击飞了一次敌人后,以技能就进入了冷却。",
+      "numbers": "击飞 1 次",
+      "confidence": "high",
+      "note": "转写「以技能」应为 E 技能；提问里「机器人开以后」缺了 E 字"
+    },
+    {
+      "t_start": 0.0,
+      "t_end": 21.0,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "琛哥，利刃华尔兹可以触发 8 次攻击特效，机器人开 E 后使用华尔兹是不是就可以击飞 8 次敌人？",
+      "claim": "机器人开 E 后使用利刃华尔兹，可以给敌人附加 8 次电击效果",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "context"}
+      ],
+      "detail": "这是 UP 主所说的好消息",
+      "quote": "好消息是可以给敌人附加8次电击效果。",
+      "numbers": "附加 8 次电击效果",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 24.3,
+      "t_end": 48.2,
+      "seg_from": 6,
+      "seg_to": 10,
+      "claim": "长手英雄拿亮剑以后虽然变成了近战，但普攻还是会被亚索的风墙格挡：男枪有亮剑海克斯已经变成近战，隔着风墙攻击亚索时攻击还是会被风墙格挡，亮剑那个像刀砍一下的普攻特效只是摆设",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "亮剑", "type": "hextech", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "风墙"},
+        {"name": "亚索", "type": "champion", "role": "context"},
+        {"name": "男枪", "type": "champion", "role": "context", "name_raw": "南枪"}
+      ],
+      "detail": "亮剑带来的近战形态不能让普攻穿过风墙",
+      "quote": "长手英雄拿亮剑以后虽然变成了进展,但是普攻还是会被亚索的封墙格挡。这里南枪有亮剑,海克斯已经变成了进展。但是当南枪隔着封墙攻击亚索的时候,南枪的攻击还是会被封墙格挡。合着亮剑那个向刀砍一下的普攻特效只是一个摆设。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「进展」应为近战，「封墙」应为风墙，「南枪」应为男枪"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"}
+  ]
+}

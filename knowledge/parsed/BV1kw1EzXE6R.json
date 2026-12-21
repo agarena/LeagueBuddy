@@ -1,0 +1,79 @@
+{
+  "bvid": "BV1kw1EzXE6R",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 9.8,
+      "t_end": 17.9,
+      "seg_from": 2,
+      "seg_to": 2,
+      "question": "琛哥，提莫拿单曲红人，出 CD 可以增加大招蘑菇的伤害，一个蘑菇炸死对面三个人",
+      "claim": "提莫拿单曲红人 Q 并出 CD 装，并不能增加大招蘑菇的伤害",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "提莫", "type": "champion", "role": "subject"},
+        {"name": "单曲红人", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "观众的说法被实测否定；但单曲红人可以增加装备的伤害（见下一条）",
+      "quote": "经过琛哥实测，单曲红人并不能增加提莫蘑菇的伤害，但是单曲红人却可以增加所有装备的伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "视频里的实测画面都是装备增伤的测试，提莫蘑菇这一条只有口头结论"
+    },
+    {
+      "t_start": 18.4,
+      "t_end": 100.8,
+      "seg_from": 3,
+      "seg_to": 23,
+      "question": "琛哥，提莫拿单曲红人，出 CD 可以增加大招蘑菇的伤害",
+      "claim": "单曲红人绑定 Q 的英雄出了 CD 装后，单曲红人可以给装备的伤害增伤：面具灼烧 33.34 点增加到 45 点，火炬 8 点跳增加到 10 点，电刀 47 点增加到 61 点，卢登 54 点增加到 73 点，破败平 A 触发 190 左右增加到 230 多；三项、纳什之牙、巫妖等常用装备也可以被增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "EZ", "type": "champion", "role": "subject", "name_raw": "as"},
+        {"name": "单曲红人", "type": "hextech", "role": "object"},
+        {"name": "面具", "type": "item", "role": "object"},
+        {"name": "火炬", "type": "item", "role": "object"},
+        {"name": "电刀", "type": "item", "role": "object"},
+        {"name": "卢登", "type": "item", "role": "object", "name_raw": "路灯"},
+        {"name": "破败", "type": "item", "role": "object"},
+        {"name": "三项", "type": "item", "role": "context"},
+        {"name": "纳什之牙", "type": "item", "role": "context", "name_raw": "那时之崖 / 那时之雅"},
+        {"name": "巫妖", "type": "item", "role": "context", "name_raw": "无妖"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "对比的是不出 CD 装和出了 CD 装两种情况；三项、纳什之牙、巫妖可以增伤是 UP 主口头补充，没有一一展示",
+      "quote": "面具、火炬、破败、路灯、那时之崖等等，这些装备的伤害都可以被单曲红人增伤。接下来给大家上实测视频，这里 as 有单曲红人，q 技能，咱们先测试一下面具。在不出 cd 装的情况下，面具的灼烧伤害是33.34点。接下来出了 CD 装以后，伤害直接增加到45点。面具可以被单曲红人增伤。此时伤害是8点8点跳。接下来出了 CD 装后，伤害增加到10点。火炬可以被单曲红人增伤。电刀没出 CD 时，电刀伤害是47点。出了 CD 装以后，电刀伤害增加到61。单曲红人可以给电刀增伤。没出 CD 装前伤害是54点，出了 CD 装后伤害增加到73点。所以卢登可以被单曲红人增伤、破败。没出 CD 前，平 a 触发破败伤害是190左右。接下来出了 CD 装后，平 a 触发破败的伤害直接增加到230多。破败也可以被增伤。剩下常用的三项，那时之雅无妖都可以被增伤。",
+      "numbers": "面具灼烧 33.34 → 45；火炬 8 → 10；电刀 47 → 61；卢登 54 → 73；破败 190 左右 → 230 多",
+      "confidence": "medium",
+      "note": "测试英雄转写为「as」，推测是 EZ；「路灯」推测是「卢登」、「那时之崖/那时之雅」推测是「纳什之牙」、「无妖」推测是「巫妖」，均按同音纠正"
+    },
+    {
+      "t_start": 103.2,
+      "t_end": 138.9,
+      "seg_from": 25,
+      "seg_to": 30,
+      "claim": "想要靠单曲红人给出 CD 装后的装备增伤，必须是绑定 Q 的单曲红人才行，绑定 W 的不行：单曲红人 W 的卡莎出灼烧装后灼烧伤害仍是 24 点，单曲红人 W 的娜美出 CD 装后面具伤害仍是 28 点",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "单曲红人", "type": "hextech", "role": "subject"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "卡莎", "type": "champion", "role": "context"},
+        {"name": "娜美", "type": "champion", "role": "context"},
+        {"name": "面具", "type": "item", "role": "context"}
+      ],
+      "detail": "条件：单曲红人绑定在 Q 上。UP 主表示完全搞不懂为什么 Q 可以增伤而 W 不行",
+      "quote": "想要增伤装备，你必须是单曲红人 q 才行。比如这里卡莎是单曲红人 W 和前面单曲红人 S 是同一局游戏，没出 CD 装前，灼烧伤害是24点。接下来出了灼烧装以后，伤害还是24点。为了保持严谨，陈哥又测试了另外一个英雄，单曲红人 W 的的娜美。没出 CD 前面具伤害是28点，出了 CD 装以后面具伤害还是28点。完全搞不懂为啥单曲 Q 可以增伤，W 就不行。",
+      "numbers": "卡莎（单曲红人 W）灼烧 24 → 24；娜美（单曲红人 W）面具 28 → 28",
+      "confidence": "medium",
+      "note": "卡莎那句「出了灼烧装以后」按上下文应指出 CD 装；转写「单曲红人 S」即绑定 Q 的那位英雄"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 4, "seg_to": 4, "kind": "转场"},
+    {"seg_from": 24, "seg_to": 24, "kind": "转场"}
+  ]
+}

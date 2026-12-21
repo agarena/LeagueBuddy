@@ -1,0 +1,394 @@
+{
+  "bvid": "BV1vN4B6qEkr",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 17.8,
+      "t_end": 43.3,
+      "seg_from": 4,
+      "seg_to": 7,
+      "claim": "小丑拿鼓声暴起后，大招分身会永久获得超高的攻速：本体攻速只有 1.0 时，大招分身的攻速是 2.44，而且是永久的没有时限；如果再出一个海克斯助力钢臂，之后再放大招攻速会直接飙升到 2.92，分身打得比本体还疼",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小丑", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古神暴起"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招分身"},
+        {"name": "助力钢臂", "type": "hextech", "role": "context", "name_raw": "海克斯助力钢臂"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 1 个）",
+      "quote": "小丑小丑拿到古神暴起后，大招会永久获得超级高的攻速。比如这里小丑本体攻速只有1.0，大招分身的攻速却是2.44。并且这个攻速还是永久的，没有时限。如果出了一个海克斯助力钢臂，这个时候再放大招，攻速甚至会直接飙升到2.92，分身打的比本体还疼。",
+      "numbers": "本体攻速 1.0；大招分身攻速 2.44；再加助力钢臂后 2.92",
+      "confidence": "high",
+      "note": "「助力钢臂」只出现在这一句，是海克斯还是装备转写未说明，按海克斯记录"
+    },
+    {
+      "t_start": 43.7,
+      "t_end": 56.9,
+      "seg_from": 8,
+      "seg_to": 9,
+      "claim": "刀妹的 Q 技能可以直接触发鼓声暴起，前期就能直接 Q 死满血后排兵，伤害高、很难断 Q，拉扯能力大大提升",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "刀妹", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古生暴起"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 2 个）",
+      "quote": "二，刀妹。刀妹的 Q 技能可以直接触发古生暴起，前期的时候就可以直接 Q 死满血后排兵，伤害高，很难断 Q 拉扯能力也是大大提升。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 57.5,
+      "t_end": 69.4,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "烬放技能触发鼓声暴起后攻击力直接变成 900 多，接下来平 A 还能增加移速，和鼓声暴起超级适配",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "烬", "type": "champion", "role": "subject", "name_raw": "进"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "鼓声 / 古生暴起"},
+        {"name": "攻击力", "type": "other", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 3 个）",
+      "quote": "三，进。大家注意进的攻击力，放技能触发鼓声后攻击直接变成900多，接下来平 a 还能加移速，真的是超级无敌适配进。",
+      "numbers": "触发后攻击力 900 多",
+      "confidence": "medium",
+      "note": "英雄名转写为「进」，按同音和攻击力大幅提升的特点推测为烬，无法完全确定"
+    },
+    {
+      "t_start": 70.0,
+      "t_end": 78.9,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "沙皇的沙兵每次戳人都可以触发鼓声暴起的额外伤害和移速",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古神暴击"},
+        {"name": "沙兵", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 4 个）",
+      "quote": "4，沙皇。大家注意沙皇的移速。沙皇沙兵每次戳人都可以触发古神暴击的额外伤害和移速。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 79.2,
+      "t_end": 97.7,
+      "seg_from": 15,
+      "seg_to": 19,
+      "claim": "人马和鼓声暴起非常适配：人马 Q 的 CD 短，可以频繁触发鼓声暴起；鼓声暴起加攻速让人马的 Q 接平 A 特别流畅，平 A 后又能增加移速，人马的移速又可以转换成攻击力",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "人马", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 5 个）",
+      "quote": "5，人马。大家注意人马的攻击力。人马 QCD 短，可以频繁触发鼓声暴起。鼓声暴起加攻速，让人马的 QA 特别流畅。平 A 后又可以增加移速，人马移速又可以转换攻击力，真的太适配了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 98.1,
+      "t_end": 106.3,
+      "seg_from": 20,
+      "seg_to": 21,
+      "claim": "厄加特每次开关 W 都可以触发鼓声暴起",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 6 个）",
+      "quote": "6厄加特，大家注意厄加特的移速。厄加特每次开关 W 都可以触发鼓声暴起。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 106.7,
+      "t_end": 111.7,
+      "seg_from": 22,
+      "seg_to": 22,
+      "claim": "剑姬的 Q 技能可以直接触发鼓声暴起",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "剑姬", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 7 个）",
+      "quote": "7剑姬，剑姬 Q 技能可以直接触发鼓声暴起。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 112.1,
+      "t_end": 122.7,
+      "seg_from": 23,
+      "seg_to": 25,
+      "claim": "宝石的 Q 技能可以触发鼓声暴起，增加普攻的攻速和伤害，普攻又能减少 Q 技能的 CD，形成完美闭环",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "宝石", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古筝暴起"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 8 个）",
+      "quote": "八，宝石。Q技能触发古筝暴起，增加普攻的攻速和伤害。普攻又可以减少 Q 技能的 CD 直接形成完美的闭环。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 123.3,
+      "t_end": 132.4,
+      "seg_from": 26,
+      "seg_to": 26,
+      "claim": "亚索的 Q 技能可以直接触发鼓声暴起，增加伤害和移速，拉扯能力大幅度提升",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古生暴起"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 9 个）",
+      "quote": "九、十亚索和永恩 Q 技能可以直接触发古生暴起，增加伤害和移速拉扯能力大幅度提升。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 123.3,
+      "t_end": 132.4,
+      "seg_from": 26,
+      "seg_to": 26,
+      "claim": "永恩的 Q 技能可以直接触发鼓声暴起，增加伤害和移速，拉扯能力大幅度提升",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "永恩", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古生暴起"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选鼓声暴起的英雄之一（盘点第 10 个）",
+      "quote": "九、十亚索和永恩 Q 技能可以直接触发古生暴起，增加伤害和移速拉扯能力大幅度提升。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 132.7,
+      "t_end": 143.2,
+      "seg_from": 27,
+      "seg_to": 28,
+      "claim": "亚索拿鼓声暴起仍然要出攻速：亚索 Q 打中人后鼓声暴起给的攻速就没了，也不会降低 Q 的 CD，「拿鼓声暴起就不用出攻速」的说法不成立",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古生"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "攻速", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主辟谣：不知道谁说亚索拿鼓声暴起就不用出攻速",
+      "quote": "但是不知道谁说亚索拿古生就不用出攻速了。亚索 Q 打中人工速就没了，Q CD 也不会降低，所以攻速还是要出的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「亚索 Q 打中人工速就没了」应为「亚索 Q 打中人后攻速就没了」"
+    },
+    {
+      "t_start": 203.5,
+      "t_end": 206.6,
+      "seg_from": 46,
+      "seg_to": 46,
+      "claim": "石头人护甲高，这一点很适配装甲冲击",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "石头人", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "护甲", "type": "other", "role": "context"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 1 个）",
+      "quote": "石头人护甲高这一点就很适配。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "盘点序号「一」在转写中缺失（对应位置只有一声「咦？」）"
+    },
+    {
+      "t_start": 207.3,
+      "t_end": 214.5,
+      "seg_from": 47,
+      "seg_to": 48,
+      "claim": "猴子被动可以获得高额护甲，配合装甲冲击是完美搭配",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "猴子", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 2 个）",
+      "quote": "二，猴子。猴子被动可以获得高额护甲，配合上装甲冲击简直就是完美搭配。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 214.8,
+      "t_end": 223.3,
+      "seg_from": 49,
+      "seg_to": 50,
+      "claim": "刀妹的 Q 技能可以直接触发装甲冲击，伤害爆炸的同时大大降低断 Q 的风险",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "刀妹", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 3 个）",
+      "quote": "三，刀妹。同样是 Q 技能，可以直接触发装甲冲击，伤害爆炸的同时大大降低断 Q 的风险。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 223.8,
+      "t_end": 232.5,
+      "seg_from": 51,
+      "seg_to": 51,
+      "claim": "亚索的 Q 技能可以直接触发装甲冲击，而且 Q 的 CD 特别短，触发频率很高",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一",
+      "quote": "4、亚索和永恩，同样是 Q 技能可以直接触发装甲冲击，CD 还特别短，触发频率很高。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "装甲冲击盘点的序号在转写里从 4 直接跳到 6，亚索和永恩应分别是第 4、第 5 个"
+    },
+    {
+      "t_start": 223.8,
+      "t_end": 232.5,
+      "seg_from": 51,
+      "seg_to": 51,
+      "claim": "永恩的 Q 技能可以直接触发装甲冲击，而且 Q 的 CD 特别短，触发频率很高",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "永恩", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一",
+      "quote": "4、亚索和永恩，同样是 Q 技能可以直接触发装甲冲击，CD 还特别短，触发频率很高。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "装甲冲击盘点的序号在转写里从 4 直接跳到 6，亚索和永恩应分别是第 4、第 5 个"
+    },
+    {
+      "t_start": 232.9,
+      "t_end": 240.5,
+      "seg_from": 52,
+      "seg_to": 53,
+      "claim": "和鼓声暴起一样，厄加特只需要开关 W 就可以无限触发装甲冲击",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "double 令"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 6 个）",
+      "quote": "6、厄加特。和鼓声暴起一样，厄加特只需要开关 double 令，就可以无限触发装甲冲击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「double 令」为 W 技能的听写错误"
+    },
+    {
+      "t_start": 240.9,
+      "t_end": 257.1,
+      "seg_from": 54,
+      "seg_to": 55,
+      "claim": "奎桑提技能 CD 短、触发装甲冲击的频率高，而且开大招后护甲虽然变低了，装甲冲击的伤害仍然不变：开大前伤害是 432，开大后还是 432",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "奎桑提", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 7 个）",
+      "quote": "七，奎桑提，技能 CD 短，触发频率高，最关键的是开大招后护甲虽然变低了，但是装甲冲击的伤害不变。比如这里开大前伤害是432，开大后还是4328。",
+      "numbers": "开大前 432；开大后 432",
+      "confidence": "high",
+      "note": "「开大后还是4328」应为「开大后还是432」的转写错误"
+    },
+    {
+      "t_start": 257.8,
+      "t_end": 263.8,
+      "seg_from": 56,
+      "seg_to": 56,
+      "claim": "宝石依旧是 Q 技能触发装甲冲击，然后平 A 减少 Q 的 CD，可以频繁触发装甲冲击",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "宝石", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object", "name_raw": "装甲"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 8 个，序号在转写中缺失）",
+      "quote": "宝石依旧是 Q 触发装甲，然后平 a 减 Q CD 频繁触发装甲冲击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 264.3,
+      "t_end": 272.1,
+      "seg_from": 57,
+      "seg_to": 57,
+      "claim": "掘墓拿装甲冲击时，只要掘墓放技能，掘墓老婆（掘墓大招召唤物）的攻击就可以触发装甲冲击",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "掘墓", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "掘墓老婆", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 9 个）",
+      "quote": "9掘墓，掘墓拿装甲冲击，只要掘墓放技能，掘墓老婆的攻击就可以触发装甲冲击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「掘墓老婆」是 UP 主对掘墓大招召唤物的叫法，按技能实体记录"
+    },
+    {
+      "t_start": 272.6,
+      "t_end": 283.2,
+      "seg_from": 58,
+      "seg_to": 59,
+      "claim": "剑姬的 Q 技能可以直接触发装甲冲击；不过 UP 主测试几十把剑姬都没拿到装甲冲击，它对剑姬的出现概率应该特别低",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "剑姬", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选装甲冲击的英雄之一（盘点第 10 个）；UP 主推测装甲冲击对剑姬的出现概率特别低",
+      "quote": "10剑姬，剑姬 Q 可以直接触发装甲冲击。不过琛哥测试几十把剑姬都没拿到装甲冲击，应该是出现概率特别低。",
+      "numbers": "测试几十把都没拿到",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"},
+    {"seg_from": 3, "seg_to": 3, "kind": "转场"},
+    {"seg_from": 29, "seg_to": 30, "kind": "转场"},
+    {"seg_from": 31, "seg_to": 44, "kind": "广告"},
+    {"seg_from": 45, "seg_to": 45, "kind": "转场"},
+    {"seg_from": 60, "seg_to": 60, "kind": "求互动"}
+  ]
+}

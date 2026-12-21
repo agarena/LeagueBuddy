@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1qWivBnEJT",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.5,
+      "t_end": 19.1,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，赛恩同时拿到金铲铲加精怪魔法，只要碰到敌人就可以把敌人变形，非常爽",
+      "claim": "赛恩同时有金铲铲和精怪魔法时，只要碰到敌人就可以把敌人变成小动物；即使赛恩变成僵尸后，靠近敌人也可以把敌人变成小动物",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛恩", "type": "champion", "role": "subject"},
+        {"name": "金铲铲", "type": "hextech", "role": "object"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "僵尸"},
+        {"name": "火男", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测赛恩靠近火男后直接把火男变成小动物；僵尸状态同样有效",
+      "quote": "这里赛恩有金怪魔法和金铲铲，靠近火男后就直接把火男变成小动物。并且即使塞恩变成僵尸后，靠近敌人也可以把敌人变成小动物。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「金怪魔法」按标题写法纠正为精怪魔法，「塞恩」为赛恩的听写错误"
+    },
+    {
+      "t_start": 24.1,
+      "t_end": 49.6,
+      "seg_from": 5,
+      "seg_to": 10,
+      "question": "玩厄斐琉斯一定要用 WASD 操作模式。因为死了还可以用蓝刀继续攻击，非常抽象",
+      "claim": "厄斐琉斯使用 WASD 移动模式时，切换成蓝刀后即使死亡，用鼠标点击敌人依旧可以用蓝刀攻击；不过攻击一下后，必须切换下一个目标才能继续攻击",
+      "verdict": "bug",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "WASD 移动模式", "type": "other", "role": "object", "name_raw": "WASD 操作模式"},
+        {"name": "蓝刀", "type": "other", "role": "object"}
+      ],
+      "detail": "实测：WASD 操作模式下切成蓝刀去送塔，死亡后鼠标点击敌人依旧能用蓝刀攻击，每打一下要换一个目标才能继续",
+      "quote": "我们现在用的是 WASD 操作模式，切换成蓝刀以后去送塔。死亡后，鼠标点击敌人依旧可以用蓝刀攻击。不过攻击一下后，就必须切换下一个目标才能继续攻击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "死亡后还能攻击属于非预期表现，UP 主没有说 bug；「蓝刀」「红蓝刀」是 UP 主对武器的叫法"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1HQWt6yEMw",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 20.5,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "潘森同时有海克斯「深红钴蓝闪光」和「虚幻武器」时，Q 技能命中敌人就可以直接触发深红的增伤和减 CD（原本 Q 的 CD 是 10 秒），UP 主称有虚幻武器时一定要选深红钴蓝闪光",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "潘森", "type": "champion", "role": "subject"},
+        {"name": "深红钴蓝闪光", "type": "hextech", "role": "object", "name_raw": "深红古兰闪光 / 深红"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "技能命中即可触发，不需要普攻",
+      "quote": "兄弟们，有虚幻武器时，一定要选深红古兰闪光。看这里，潘森现在 Q 技能的 CD 是10秒。当潘森同时有深红古兰闪光和虚幻武器时。Q 技能命中敌人就可以直接触发深红的增伤和减 CD 非常的好用，大家遇到了一定要试试。",
+      "numbers": "潘森 Q 的 CD 10 秒",
+      "confidence": "high",
+      "note": "转写「深红古兰闪光」按标题纠正为「深红钴蓝闪光」"
+    },
+    {
+      "t_start": 21.0,
+      "t_end": 44.3,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "琛哥，潘森拿大喇叭，海克斯在使用一技能的同时使用大喇叭，大喇叭就不会进 CD",
+      "claim": "潘森拿海克斯「大喇叭」时，在使用一技能（Q）的同时使用大喇叭，大喇叭就不会进入 CD，相当于白嫖一个大喇叭的伤害和控制",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "潘森", "type": "champion", "role": "subject"},
+        {"name": "大喇叭", "type": "hextech", "role": "object", "name_raw": "大喇叭 / 黄铜爆音器"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "e 技能"}
+      ],
+      "detail": "条件是和一技能同时使用；UP 主称特别好用",
+      "quote": "琛哥潘森拿大喇叭。海克斯在使用 e 技能的同时使用大喇叭，大喇叭就不会进 CD 特别好用。这里潘森有黄铜爆音器海克斯，我们只需要在使用 e 技能的同时使用大喇叭，大喇叭就不会进 CD。相当于直接白嫖一个大喇叭的伤害和控制，非常好用。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写正文写「e 技能」，但片尾 UP 主自己说「潘森一技能」，按一技能（Q）记录；「黄铜爆音器」与「大喇叭」应是同一海克斯的不同叫法"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "闲聊"}
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "bvid": "BV1UxRgBmEyv",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.7,
+      "seg_from": 1,
+      "seg_to": 3,
+      "claim": "更新后，在比港地图坐大炮出门时，如果飞行路线正好从血包头上飞过，会把血包吃掉（更新前完全不会）；UP 主建议坐大炮出门时尽量离血包远一点",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "大炮",
+          "type": "map_mechanic",
+          "role": "subject",
+          "name_raw": "坐大炮"
+        },
+        {
+          "name": "血包",
+          "type": "map_mechanic",
+          "role": "object"
+        },
+        {
+          "name": "比港地图",
+          "type": "map_mechanic",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context",
+          "name_raw": "海克斯大乱斗"
+        }
+      ],
+      "detail": "UP 主称更新后有个巨离谱的事情，不避开的话队友真的会骂街",
+      "quote": "兄弟们更新后有个巨离谱的事情。现在我们在比港这个地图坐大炮出门，如果路线正好会从血包头上飞过，会把血包给吃掉。之前完全不会，大家在坐大炮出门的时候尽量离血包远一点，不然队友真的会骂街的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「比港」为标题和转写原词，地图名写法不确定"
+    },
+    {
+      "t_start": 19.1,
+      "t_end": 43.4,
+      "seg_from": 4,
+      "seg_to": 9,
+      "question": "玻璃大炮的 15% 真伤到底是怎么算的？是造成伤害的 15% 吗",
+      "claim": "玻璃大炮的额外真实伤害是按技能面板伤害的 15% 计算的：塞拉斯一段 Q 面板伤害 100 点时，玻璃大炮造成 16 点额外真伤",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "玻璃大炮",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "塞拉斯",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "敌方双抗越高，玻璃大炮的收益也就越高",
+      "quote": "琛哥，玻璃大炮的15%真伤到底是怎么算的啊？是造成伤害的15%吗？问朋友朋友也不知道。这里塞拉斯一段 Q 面板伤害是100点，一段 Q 玻璃大炮造成额外真伤是16点。所以玻璃大炮的真伤是技能面板伤害的15%。敌方双抗越高，玻璃大炮的收益也就越高。",
+      "numbers": "塞拉斯一段 Q 面板伤害 100 点；玻璃大炮额外真伤 16 点",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 10,
+      "seg_to": 10,
+      "kind": "求互动"
+    }
+  ]
+}

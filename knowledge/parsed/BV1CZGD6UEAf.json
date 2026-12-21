@@ -1,0 +1,64 @@
+{
+  "bvid": "BV1CZGD6UEAf",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.0,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "影焰可以暴击，那影焰的暴击可以触发暴击飞弹吗？如果可以，AP 英雄也能拿暴击飞弹了",
+      "claim": "影焰的暴击不能触发暴击飞弹：暴击飞弹的说明是暴击就可以触发，但触发影焰的暴击时并没有触发暴击飞弹",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "暴击飞弹", "type": "hextech", "role": "subject"},
+        {"name": "影焰", "type": "item", "role": "object"}
+      ],
+      "detail": "暴击飞弹的说明写的是暴击就可以触发",
+      "quote": "陈哥，影焰可以暴击，那影焰的暴击可以触发暴击飞弹吗？如果可以，VP 英雄也能拿暴击飞弹了。这里我们有暴击飞弹，暴击飞弹说是暴击就可以触发，当我们触发影焰的暴击时，却不能触发暴击飞。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[3] 末尾「不能触发暴击飞」缺字，应为「暴击飞弹」；[2] 的「VP 英雄」按「AP 英雄」理解；片中没有点名测试的英雄"
+    },
+    {
+      "t_start": 18.7,
+      "t_end": 23.2,
+      "seg_from": 4,
+      "seg_to": 4,
+      "claim": "寒冰的 W 也是暴击，但同样不能触发暴击飞弹",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主借此调侃英雄联盟的技能文本不够严谨",
+      "quote": "并且寒冰的 W 也是暴击，也不能触发暴击飞弹。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 28.3,
+      "t_end": 46.5,
+      "seg_from": 6,
+      "seg_to": 10,
+      "question": "可是剑圣大招不是免疫减速吗？为啥开大的剑圣捡小蛋糕也会被减速？",
+      "claim": "剑圣开着大招（大招本应免疫减速）时捡小蛋糕仍然会被减速，原因不明，UP 主猜想小蛋糕的代码其实是偷移速",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "剑圣", "type": "champion", "role": "subject"},
+        {"name": "小蛋糕", "type": "map_mechanic", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "片中只展示了这一现象并提问，没有给出测试后的结论",
+      "quote": "兄弟们发现一个奇怪的事情，大家注意剑圣的移速，捡小蛋糕会被减速。可是剑圣大招不是免疫减速吗？为啥开大的剑圣捡小蛋糕也会被减速？难道小蛋糕的代码其实是偷移速？可是他偷给谁呢？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有下结论，只提出疑问；「小蛋糕」的类型按地图上的拾取物记为地图机制"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "闲聊"}
+  ]
+}

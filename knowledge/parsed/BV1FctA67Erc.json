@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1FctA67Erc",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 32.4,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "",
+      "claim": "有终极九头蛇时，先买亵渎九头蛇，再以 1995 的价格卖出、以 1650 的价格买回来，来回一倒腾相当于白赚 345 金币；不知道这个技巧的话每选一次终极九头蛇就亏 350 金币",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "终极九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "亵渎九头蛇", "type": "item", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "这里我们先买亵渎九头蛇，之后我们再把亵渎九头蛇以1995的价格卖出去，然后再以1650的价格买回来。这样来回一倒腾，相当于白赚345块钱。不知道这个技巧的人，每选一次终极九头蛇就亏350块。",
+      "numbers": "卖出 1995、买回 1650，白赚 345；不做则每选一次亏 350",
+      "confidence": "high",
+      "note": "亵渎九头蛇在片中是买进卖出的装备，按 item 记录；句 2 的「300 块」与后文的 345 不一致，以后文实测为准"
+    },
+    {
+      "t_start": 32.7,
+      "t_end": 41.2,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "",
+      "claim": "有升级贪欲九头蛇时，出灼烧装备（哪怕是命定灰烬）也能不断触发顺劈效果",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "升级贪欲九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "命定灰烬", "type": "item", "role": "object"},
+        {"name": "灼烧", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主怀疑诺手的流血也能触发，但没有实测，只是向观众提问",
+      "quote": "有升级贪欲九头蛇时，出灼烧装备，哪怕是命定灰烬，这个装备的灼烧也能不断触发顺劈效果。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 46.0,
+      "t_end": 78.5,
+      "seg_from": 9,
+      "seg_to": 13,
+      "question": "",
+      "claim": "同时有升级贪欲九头蛇和终极九头蛇时，前期可以买两个贪欲九头蛇：花 2100 金币再买一个，生命偷取直接变成 48，相当于用 2100 金币换到一个贪欲九头蛇的属性加 28 生命偷取；后期卖掉一个会亏几百金币",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "升级贪欲九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "终极九头蛇", "type": "hextech", "role": "object"},
+        {"name": "贪欲九头蛇", "type": "item", "role": "object"},
+        {"name": "生命偷取", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主认为用几百块换前期的战斗力是值得考虑的，并问观众值不值",
+      "quote": "比如这里我花2100块再次购买了一个贪欲九头蛇。蛇，我的生命偷取直接变成了48。相当于2100块就获得了一个贪欲九头蛇的属性，加28生命偷取。",
+      "numbers": "再买一个贪欲九头蛇花 2100 金币；生命偷取变成 48，增加 28",
+      "confidence": "high",
+      "note": "贪欲九头蛇在片中是购买的装备，按 item 记录"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

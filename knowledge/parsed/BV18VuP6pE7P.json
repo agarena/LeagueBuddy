@@ -1,0 +1,180 @@
+{
+  "bvid": "BV18VuP6pE7P",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.7,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "劫有三种强化 Q（咒语裂变、多重射击、威能强化），劫的影子分身放出来的 Q 会继承这些海克斯效果吗？",
+      "claim": "劫带咒语裂变时，本体和影子分身同时放 Q，本体的 Q 不触发咒语裂变",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "实测条件：劫拿到咒语裂变后和分身同时释放 Q，此时咒语裂变只在分身 Q 上生效",
+      "quote": "杰的强化 Q 有三种，维能强化咒语裂变和多重射击。那杰的影子分身 Q 可以继承哪个强化海克斯呢？首先是咒语裂变，杰拿到咒语裂变后和分身同时释放 Q 技能。杰本体 Q 不再触发咒语裂变，只有分身 Q 可以触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 18.7,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "劫有三种强化 Q（咒语裂变、多重射击、威能强化），劫的影子分身放出来的 Q 会继承这些海克斯效果吗？",
+      "claim": "劫带咒语裂变时，影子分身放出的 Q 可以触发咒语裂变",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "实测条件：劫拿到咒语裂变后和分身同时释放 Q，只有分身 Q 触发咒语裂变",
+      "quote": "那杰的影子分身 Q 可以继承哪个强化海克斯呢？首先是咒语裂变，杰拿到咒语裂变后和分身同时释放 Q 技能。杰本体 Q 不再触发咒语裂变，只有分身 Q 可以触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 19.1,
+      "t_end": 35.4,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "",
+      "claim": "劫带多重射击时，W 技能召唤的影子分身放出的 Q 不能继承多重射击的效果",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰"
+        },
+        {
+          "name": "多重射击",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "W 分身"
+        }
+      ],
+      "detail": "与大招分身形成对比：同样都是分身，只有大招分身的 Q 能继承多重射击",
+      "quote": "接下来是杰的多重射击，这个很抽象。杰的 W 分身 Q 不能继承多重射击的效果。但是杰的大招分身 Q 却可以继承多重射击的效果，同样都是分身，还要搞区别对待。设计师真是天才。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 19.1,
+      "t_end": 35.4,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "",
+      "claim": "劫带多重射击时，大招召唤的影子分身放出的 Q 可以继承多重射击的效果",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰"
+        },
+        {
+          "name": "多重射击",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "大招分身"
+        }
+      ],
+      "detail": "W 分身的 Q 不能继承，只有大招分身的 Q 可以，UP 吐槽设计师区别对待",
+      "quote": "接下来是杰的多重射击，这个很抽象。杰的 W 分身 Q 不能继承多重射击的效果。但是杰的大招分身 Q 却可以继承多重射击的效果，同样都是分身，还要搞区别对待。设计师真是天才。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 35.8,
+      "t_end": 57.4,
+      "seg_from": 9,
+      "seg_to": 12,
+      "question": "",
+      "claim": "劫带威能强化时，威能 Q 任务完成后，影子分身放出的 Q 也能吃到威能强化的效果：本体 Q 伤害 208 点，分身 Q 伤害也是 208 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰"
+        },
+        {
+          "name": "威能强化",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "微能之强化 / 维能强化"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 的总结论：三种强化 Q 里除了威能 Q 以外，其他都不能被分身完美继承",
+      "quote": "最后，微能之强化 Q 微能 Q 任务完成后，本体 Q 的伤害是208点。接下来我们再测试一下分身 Q 发现分身 Q 的伤害也是208点。分身 Q 也能吃到微能之强化海克斯的效果。结论除了微能 Q 以后，其他都不能完美继承海克斯效果。",
+      "numbers": "本体 Q 伤害 208 点，分身 Q 伤害 208 点",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,123 @@
+{
+  "bvid": "BV1DaCJzNE6x",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 4.2,
+      "t_end": 7.3,
+      "seg_from": 2,
+      "seg_to": 2,
+      "claim": "海斗 12 月 10 日更新后，电涌立场从海克斯变成了召唤师技能",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "电涌立场", "type": "summoner_spell", "role": "subject", "name_raw": "电涌立场海克斯"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "更新前是海克斯，更新后是召唤师技能",
+      "quote": "电涌立场海克斯变成了召唤师技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 7.5,
+      "t_end": 40.6,
+      "seg_from": 3,
+      "seg_to": 8,
+      "claim": "海斗 12 月 10 日更新后的电涌立场存在 bug：介绍上说造成伤害时额外增加 30% 魔法伤害，实测石头人释放电涌立场造成的伤害是普攻的 1.2 倍（普攻 395 点，电涌立场 474 点），UP 主称实际增伤是 120%",
+      "verdict": "bug",
+      "entities": [
+        {"name": "石头人", "type": "champion", "role": "subject"},
+        {"name": "电涌立场", "type": "summoner_spell", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "测试条件：石头人的穿甲和法穿都远超敌人的护甲魔抗，显示数值是多少就造成多少伤害",
+      "quote": "新版本这个海克斯有个 bug 介绍上说造成伤害时会额外增加30%的魔法伤害。实际上增伤是120%。这里石头人的穿甲和法穿都远超敌人的护甲魔抗，显示数值是多少就造成多少伤害。我们释放电涌立场以后。普攻造成了395的伤害，电涌立场却造成了474的伤害。474÷395等于1.2，正好是1.2倍。",
+      "numbers": "介绍：额外增加 30% 魔法伤害；普攻 395，电涌立场 474；474÷395=1.2",
+      "confidence": "medium",
+      "note": "介绍的「30%」与 UP 主所说的「增伤 120%」口径不一致，转写没有讲清 bug 到底是数值比介绍高还是低，这里只按实测 1.2 倍记录"
+    },
+    {
+      "t_start": 44.9,
+      "t_end": 53.4,
+      "seg_from": 10,
+      "seg_to": 10,
+      "claim": "海斗 12 月 10 日更新后，精怪魔法的 bug 修复了，但乌迪尔的普通攻击不能触发精怪魔法，只有觉醒 A 才能触发，UP 主称绝对是大削弱",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "觉醒A", "type": "ability", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "更新后：普通 A 不触发，觉醒 A 触发",
+      "quote": "精怪魔法的 bug 修复了，但是乌迪尔普通 A 不能触发，只有觉醒 A 才能触发，绝对是大削弱。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 53.9,
+      "t_end": 62.2,
+      "seg_from": 11,
+      "seg_to": 11,
+      "claim": "海斗 12 月 10 日更新后，奥恩大招可以多次触发易碎效果的机制没有恢复，UP 主称以后永远消失",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "易碎", "type": "ability", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "更新前：奥恩大招可触发多次易碎；更新后：该机制未恢复",
+      "quote": "并且奥恩大招可以触发多次易碎效果的机制没有恢复，以后就永远消失了，真正的成为历史了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 62.5,
+      "t_end": 85.5,
+      "seg_from": 12,
+      "seg_to": 15,
+      "claim": "海斗 12 月 10 日更新后，面包与黄油这类隐藏 CD 可以增加单曲红人的伤害：原先增伤显示 0、Q 伤害 133 点，选了面包与黄油 Q 后 Q 的 CD 没变，增伤显示变成 75%，Q 实际伤害增加到 233 点",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "面包与黄油", "type": "hextech", "role": "subject", "name_raw": "面包 / 面板"},
+        {"name": "单曲红人", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "终极唤醒", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主推测：终极唤醒配上单曲红人会有可观的收益（原话「估计就很有说法了」，未实测）",
+      "quote": "三，现在面包这种隐藏 CD 可以增加单曲红人伤害了。比如这里现在增伤显示是0，Q 造成伤害是133。选了面板 Q 以后，QCD 没变，显示增伤变成75%，实际伤害增加到233。终极唤醒配上单曲红人，估计就很有说法了。",
+      "numbers": "增伤 0 → 75%；Q 伤害 133 → 233；Q 的 CD 不变",
+      "confidence": "medium",
+      "note": "转写只写「面包」「面板」，海克斯全名按同系列视频记为「面包与黄油」；「面包 Q」的具体含义和测试用的英雄转写未说明"
+    },
+    {
+      "t_start": 86.0,
+      "t_end": 97.2,
+      "seg_from": 16,
+      "seg_to": 17,
+      "claim": "海斗 12 月 10 日更新后，全屏身法不减 CD 的 bug 实测已经修复：选了全屏身法后一技能显示 CD 是 2.5 秒，实际也是 2.5 秒",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "愚人", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "一技能（Q）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "更新前：全屏身法可以不减 CD；更新后：已修复",
+      "quote": "4全屏身法不减 CD 这种 bug 实测已经修复了。这里愚人选了全屏身法以后，一技能显示 CD 是2.5，实际也是2.5。",
+      "numbers": "一技能显示 CD 2.5，实际 2.5",
+      "confidence": "low",
+      "note": "「愚人」疑为英雄名的听写错误，无法确定是哪位英雄，name 暂保留转写原词；同音错误下该技能也可能是「E技能」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"},
+    {"seg_from": 18, "seg_to": 18, "kind": "求互动"}
+  ]
+}

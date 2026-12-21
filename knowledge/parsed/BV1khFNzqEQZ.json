@@ -1,0 +1,69 @@
+{
+  "bvid": "BV1khFNzqEQZ",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.7,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "小丑选地狱三头犬后一定要出钢壁，A一下后开大招，分身直接化身叶问一秒三刀",
+      "claim": "小丑选地狱三头犬后一定要出助力钢臂：A 一下敌人后立刻开启大招，分身会一直保持 2.43 的高攻速直到死亡，一秒三刀",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "小丑", "type": "champion", "role": "subject"},
+        {"name": "地狱三头犬", "type": "hextech", "role": "object"},
+        {"name": "助力钢臂", "type": "hextech", "role": "object", "name_raw": "钢壁 / 钢币 / 助力钢币"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "攻速", "type": "other", "role": "context"},
+        {"name": "石头人", "type": "champion", "role": "context"}
+      ],
+      "detail": "操作顺序：先 A 一下（触发助力钢臂的攻速）→ 立刻开大招 → 分身继承并一直保持高攻速。UP 主推荐大家去试。",
+      "quote": "陈哥，小丑选地狱三头犬后一定要出钢币，挨一下后开大招分身，直接化身叶问，一秒三刀巨爽。现在我们只有海克斯助力钢币这一件装备。A 一下石头人后，立刻开启大招。我们发现小丑分身会一直保持2.43的高攻速，直到死亡，太爽了！真的一秒三刀，大家快去试试吧！",
+      "numbers": "分身攻速 2.43；一秒三刀",
+      "confidence": "high",
+      "note": "标题写「钢壁」，转写为「钢币」「助力钢币」，按通行写法记为「助力钢臂」；标题「a一下」与转写「挨一下」不同，实测描述为「A 一下石头人后，立刻开启大招」。"
+    },
+    {
+      "t_start": 26.1,
+      "t_end": 43.3,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "小丑一定要避雷仆从大师海克斯，分身比本体大一圈",
+      "claim": "小丑不要选仆从大师：使用大招后分身会比本体大一圈，敌人一眼就能看出哪个是假身",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "小丑", "type": "champion", "role": "subject"},
+        {"name": "仆从大师", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "实测带仆从大师时小丑使用大招后分身确实比本体大一圈；UP 主建议小丑避雷这个海克斯。",
+      "quote": "琛哥告诉大家，小丑一定要避雷仆从大师海克斯，分身比本体大一圈。一下就知道是假身了。这里我们有仆从大师海克斯，小丑使用大招后分身确实大本体一圈，一眼就看出那个是假身。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 35.1,
+      "t_end": 49.4,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "仆从大师对小丑完全没用吗？",
+      "claim": "小丑的 W 也能吃到仆从大师的效果，所以仆从大师对小丑不算完全没用",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小丑", "type": "champion", "role": "subject"},
+        {"name": "仆从大师", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "这里我们有仆从大师海克斯，小丑使用大招后分身确实大本体一圈，一眼就看出那个是假身。但是小丑的 W 也能吃到仆从大师效果，也不算是完全没用吧。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "W 吃到的是什么效果，转写没有说明。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 10, "kind": "求互动"}
+  ]
+}

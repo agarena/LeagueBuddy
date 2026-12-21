@@ -1,0 +1,56 @@
+{
+  "bvid": "BV1cQp96mEHA",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 24.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "狗熊一定要拿转的我眩晕了，每次射击都能触发狗熊被动，加上电刀乱杀",
+      "claim": "狗熊拿「转的我眩晕了」（获得阿克尚的 Q 式多段射击）后，每次射击都能触发狗熊的被动伤害，被动闪电还能直接攻击多名敌人，敌人越多伤害越高",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狗熊", "type": "champion", "role": "subject"},
+        {"name": "转的我眩晕了", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"},
+        {"name": "阿克尚", "type": "champion", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "阿克尚一技能"},
+        {"name": "电刀", "type": "item", "role": "context"}
+      ],
+      "detail": "UP 主称转着圈就能把敌人全部击杀，玩起来挺爽；搭配电刀是观众的说法",
+      "quote": "狗熊一定要拿转的，我眩晕了。每次射击都能触发狗熊被动，加上电刀乱杀。这里狗熊有阿克尚一技能。攻击到小兵时，每次都能触发狗熊的被动伤害，并且被动闪电还能直接攻击多名敌人，敌人越多伤害越高，转着圈就把敌人全部击杀了，玩起来还挺爽。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「转的我眩晕了」是否就是海克斯名转写没有明示（片中只说「狗熊有阿克尚一技能」），按标题写法记为海克斯名"
+    },
+    {
+      "t_start": 25.6,
+      "t_end": 91.3,
+      "seg_from": 6,
+      "seg_to": 21,
+      "question": "我出了面具，我队友也出面具，他说两个面具的灼烧可以叠加，是真的吗？",
+      "claim": "不同英雄各自出面具时，面具的灼烧可以叠加：只有铁男出面具时，铁男 Q 打小炮的同时螳螂对小炮用 W，小炮一共减了 500 多血（血量剩 7200 多）；螳螂也出面具后用同样的技能，小炮血量降到 6900 多，明显比之前多烧了很多",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "面具", "type": "item", "role": "subject"},
+        {"name": "铁男", "type": "champion", "role": "context"},
+        {"name": "螳螂", "type": "champion", "role": "context"},
+        {"name": "小炮", "type": "champion", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主称可以放心出；补充：螳螂的 W 没有 AP 加成",
+      "quote": "我出了面具，我队友他还出面具。他说两个面具的灼烧可以叠加，是真的吗？首先是只有铁男出面具的情况，铁男 q 小炮的同时，螳螂对小炮使用 w 技能，小炮的血量最后变成7200多，一共减了500多血。接下来螳螂也出了面具，我们用同样的技能攻击小炮。这里提一嘴，螳螂 w 没有 ap 加成。我们发现小炮的血量降低到6900多，明显比之前多烧了很多血，所以是可以叠加的，大家放心出。",
+      "numbers": "一个面具：小炮共减 500 多血、血量剩 7200 多；两个面具：小炮血量降到 6900 多",
+      "confidence": "high",
+      "note": "句中范围 seg 9–16 是广告（猫娘洗面奶），已另记入 non_fact"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "转场"},
+    {"seg_from": 8, "seg_to": 8, "kind": "转场"},
+    {"seg_from": 9, "seg_to": 16, "kind": "广告"},
+    {"seg_from": 17, "seg_to": 17, "kind": "转场"}
+  ]
+}

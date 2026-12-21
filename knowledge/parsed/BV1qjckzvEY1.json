@@ -1,0 +1,44 @@
+{
+  "bvid": "BV1qjckzvEY1",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.7,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "你说沙皇拿虚空裂隙最厉害的，卡特表示不服，一个大招触发无数次虚空裂隙，伤害无敌爆炸。",
+      "claim": "卡特带虚空裂隙时，放一个大招可以在大招期间多次（原话无数次）触发虚空裂隙，伤害爆炸，可以直接击杀敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "虚空裂隙", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "沙皇", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称卡特拿虚空裂隙真的好猛。",
+      "quote": "一个大招触发无数次虚空裂隙，伤害爆炸。……这里卡特有虚空裂隙，卡特释放大招后一直在不同的触发区知道触发了多少次，直接把敌人给击杀了。",
+      "numbers": "一个大招触发无数次（原话）",
+      "confidence": "medium",
+      "note": "转写「一直在不同的触发区知道触发了多少次」语句不通，疑为「不知道触发了多少次」。"
+    },
+    {
+      "t_start": 22.9,
+      "t_end": 45.0,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "",
+      "claim": "选了舞会女王海克斯以后，按 CTRL+1 跳舞会解锁特殊彩蛋：再跳舞时会有聚光灯打下来，变成全场的焦点",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "舞会女王", "type": "hextech", "role": "subject"}
+      ],
+      "detail": "条件：先选舞会女王海克斯；没选时按 CTRL+1 跳舞很普通，没有任何特色。",
+      "quote": "选了舞会女王海克斯后，按 CTRL 加一跳舞会，解锁特殊彩蛋。……我们此时再跳舞就会有聚光灯打下来，直接变成全场的焦点",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「按 CTRL 加 E 跳舞」应为「按 CTRL 加 1 跳舞」；舞会女王是纯彩蛋效果，不影响战斗。"
+    }
+  ],
+  "non_fact": []
+}

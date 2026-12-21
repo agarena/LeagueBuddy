@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1kkzfBKEK6",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 23.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "德莱文不一定非拿人头才能提被动款，人头被派克斩杀时德莱文同样可以提款",
+      "claim": "德莱文不一定非要自己拿人头才能提被动款：敌人被派克大招斩杀时，德莱文同样可以提款（实测有 60 层被动的德莱文在狗熊被派克斩杀后照样提款成功）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "派克", "type": "champion", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "派克斩杀"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "提被动款"},
+        {"name": "狗熊", "type": "champion", "role": "context"}
+      ],
+      "detail": "按理说提款必须自己拿人头，但被派克斩杀也算；UP 主猜测在代码上派克的钱袋子算一个不计数的人头。",
+      "quote": "热知识，德莱文不一定非要拿人头才能提被动款，人头被派克斩杀时，德莱文同样可以提款。这里德莱文有60被动层数。按理说提款必须自己拿人头才行，但是这里狗熊被派克斩杀以后，德莱文照样提款成功。难道说在代码上，派克的钱袋子就是一个不计数的人头？",
+      "numbers": "德莱文被动 60 层",
+      "confidence": "medium",
+      "note": "UP 主以热知识形式提出并猜测是代码层面的原因，没有说是 bug，按联动生效记录。"
+    },
+    {
+      "t_start": 24.2,
+      "t_end": 43.3,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "杰斯被腕豪大招砸中，在落地的一瞬间使用大招，就可以连续使用两次大招",
+      "claim": "杰斯在被腕豪大招砸中落地的一瞬间使用大招，大招会直接刷新，可以连续使用两次大招，相当于多了一个终极刷新",
+      "verdict": "bug",
+      "entities": [
+        {"name": "杰斯", "type": "champion", "role": "subject", "name_raw": "杰"},
+        {"name": "腕豪", "type": "champion", "role": "object", "name_raw": "万豪"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "终极刷新", "type": "hextech", "role": "context"}
+      ],
+      "detail": "时机是腕豪大招落地的一瞬间；大招刷新后紧接着就能再放一次。",
+      "quote": "杰被万豪大招在落地的一瞬间使用大招，杰就可以连续使用两次大招。这里杰在万豪大招落地的一瞬间使用大招，杰的大招直接刷新了。紧接着就可以使用第二次大招，相当于多了一个终极刷新海克斯。",
+      "numbers": "大招可连续使用 2 次",
+      "confidence": "medium",
+      "note": "测试英雄转写为「杰」，按同音推测是杰斯；UP 主没有明说是 bug，大招凭空刷新属于非预期、可利用的表现，按规范归为 bug。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

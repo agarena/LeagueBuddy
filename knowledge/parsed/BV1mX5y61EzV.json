@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1mX5y61EzV",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 17.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "龙王拿扳机炼狱巨猛，EQ瞬间就满层了，是所有英雄中触发最快的",
+      "claim": "龙王拿扳机炼狱时，先放 E 再用 Q 可以瞬间叠满扳机炼狱的层数",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "龙王", "type": "champion", "role": "subject"},
+        {"name": "扳机炼狱", "type": "hextech", "role": "object", "name_raw": "班机炼狱 / 扳机炼狱"},
+        {"name": "E", "type": "ability", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主确认触发确实非常快，但是否是所有英雄里最快的没有定论",
+      "quote": "琛哥，龙王拿了班机炼狱巨蟒，艾德瞬间就满层了，是所有英雄中触发最快的。这里龙王放 E 后使用 Q 技能。真的瞬间就触发了，扳机炼狱确实非常快。但是龙王真的是触发最快的吗？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「所有英雄中触发最快」是观众的说法，UP 主没有下结论；转写「艾德」指 EQ 连招"
+    },
+    {
+      "t_start": 21.9,
+      "t_end": 65.5,
+      "seg_from": 7,
+      "seg_to": 14,
+      "question": "克烈一定要在下马的情况下选全屏身法，这样就可以减 Q 的 CD；相反上马的时候选就不减 CD",
+      "claim": "克烈只有在下马状态下选取全屏身法才会减少 Q 的 CD：下马时选，下马 Q 的 CD 从 10 秒减到 4 秒，上马 Q 的 CD 也减到 3 秒左右；上马时选则 Q 的 CD 仍是 7 秒，不会减少",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "克烈", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object", "name_raw": "全屏身法海克"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "条件是选取全屏身法时克烈处于下马状态；UP 主建议玩克烈时一定要在下马后再选",
+      "quote": "快告诉所有人，克烈一定要在下马的情况下选全屏身法，这样就可以减 Q 的 CD 相反上马的时候选就不减 CD。首先是上马的情况下选择全屏身法，Q 是7秒 CD，选了全屏身法以后，Q 还是7秒 CD。接下来换成下马候选全屏身法。此时上马 Q 的 CD 是7秒，下马 Q 的 CD 是10秒。接下来我们选择了全屏身法海克。以后，下马 Q 的 CD 直接减到4秒，同时上马 Q 的 CD 也减到了3秒左右。大家玩克烈的时候，一定要在下马后再选全屏身法哦。",
+      "numbers": "上马时选：Q 7秒，选后仍7秒；下马时选：下马Q 10秒减到4秒，上马Q减到约3秒",
+      "confidence": "high",
+      "note": "[10]「下马候选」[12]「全屏身法海克」是转写断句，按「下马时选取全屏身法」理解"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 6, "kind": "求互动"}
+  ]
+}

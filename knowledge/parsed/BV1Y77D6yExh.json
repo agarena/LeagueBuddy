@@ -1,0 +1,101 @@
+{
+  "bvid": "BV1Y77D6yExh",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 31.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "奎桑提一定要选玻璃大炮，因为玻璃大炮已经扣过生命上限了，所以奎桑提开大招就不会扣血了",
+      "claim": "奎桑提带玻璃大炮时开大招仍会再扣 35% 最大生命值上限，玻璃大炮扣掉的生命上限并不能抵消大招的扣除，两份扣除叠加，所以奎桑提不要选玻璃大炮",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "奎桑提", "type": "champion", "role": "subject"},
+        {"name": "玻璃大炮", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "奎桑提大招扣 35% 最大生命值上限，玻璃大炮减 30% 最大生命值；实测开大后很明显又扣了 35% 的血。UP 主认为扣两次生命上限太离谱，千万别选",
+      "quote": "琛哥告诉所有人，奎桑提一定要选玻璃大炮，因为玻璃大炮已经扣过生命上限了，所以奎桑提开大招就不会扣血了。奎桑提大招会扣35%的最大生命值上限，玻璃大炮是减30%最大生命值。这里奎桑提开大招后，很明显又扣35%的血。你居然骗陈哥，不过扣两次生命上限也太离谱了，大家可千万别选。",
+      "numbers": "大招扣35%最大生命值上限；玻璃大炮减30%最大生命值",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 32.1,
+      "t_end": 60.1,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "有秘术冲拳一定要出电刀",
+      "claim": "秘术冲拳配合电刀时，电刀每命中一个敌人就触发一次秘术冲拳，实测触发电刀后直接减了 10 秒 CD",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "秘术冲拳", "type": "hextech", "role": "subject"},
+        {"name": "电刀", "type": "item", "role": "object"}
+      ],
+      "detail": "观众称一下能减十几秒 CD；UP 主不建议无脑出，赵信、蛮王、武器这类英雄比较适合，配合活力再生效果很猛",
+      "quote": "陈哥，有秘术冲拳一定要出电刀。电刀每命中一个敌人，就可以触发一次秘术冲拳，一下减十几秒 cd 巨猛。这里我们有秘术冲拳，并且出了装备电刀，大家注意我技能 cd 触发电刀后居然直接减了10秒的 CD 不过琛哥不建议无脑出，赵信、蛮王、武器这种英雄比较适合，配合上活力再生确实很猛了。",
+      "numbers": "实测触发电刀后减10秒CD；观众称减十几秒",
+      "confidence": "high",
+      "note": "片中没有点名实测用的英雄"
+    },
+    {
+      "t_start": 42.1,
+      "t_end": 60.1,
+      "seg_from": 8,
+      "seg_to": 8,
+      "claim": "赵信适合出电刀配合秘术冲拳减 CD，搭配活力再生效果很猛",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "赵信", "type": "champion", "role": "subject"},
+        {"name": "电刀", "type": "item", "role": "object"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object"},
+        {"name": "活力再生", "type": "hextech", "role": "context"}
+      ],
+      "detail": "这是 UP 主给出的出装建议，不是所有英雄都适合无脑出电刀",
+      "quote": "不过琛哥不建议无脑出，赵信、蛮王、武器这种英雄比较适合，配合上活力再生确实很猛了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "建议性的结论，片中没有用赵信单独实测；「活力再生」在片中的类型未说明，暂按海克斯记录"
+    },
+    {
+      "t_start": 42.1,
+      "t_end": 60.1,
+      "seg_from": 8,
+      "seg_to": 8,
+      "claim": "蛮王适合出电刀配合秘术冲拳减 CD，搭配活力再生效果很猛",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "电刀", "type": "item", "role": "object"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object"},
+        {"name": "活力再生", "type": "hextech", "role": "context"}
+      ],
+      "detail": "这是 UP 主给出的出装建议，不是所有英雄都适合无脑出电刀",
+      "quote": "不过琛哥不建议无脑出，赵信、蛮王、武器这种英雄比较适合，配合上活力再生确实很猛了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "建议性的结论，片中没有用蛮王单独实测；「活力再生」在片中的类型未说明，暂按海克斯记录"
+    },
+    {
+      "t_start": 42.1,
+      "t_end": 60.1,
+      "seg_from": 8,
+      "seg_to": 8,
+      "claim": "武器大师适合出电刀配合秘术冲拳减 CD，搭配活力再生效果很猛",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "武器大师", "type": "champion", "role": "subject", "name_raw": "武器"},
+        {"name": "电刀", "type": "item", "role": "object"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object"},
+        {"name": "活力再生", "type": "hextech", "role": "context"}
+      ],
+      "detail": "这是 UP 主给出的出装建议，不是所有英雄都适合无脑出电刀",
+      "quote": "不过琛哥不建议无脑出，赵信、蛮王、武器这种英雄比较适合，配合上活力再生确实很猛了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "建议性的结论，片中没有用武器大师单独实测；「活力再生」在片中的类型未说明，暂按海克斯记录"
+    }
+  ],
+  "non_fact": []
+}

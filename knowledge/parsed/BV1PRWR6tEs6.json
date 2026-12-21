@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1PRWR6tEs6",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 31.0,
+      "seg_from": 1,
+      "seg_to": 5,
+      "claim": "巨人杀手的增伤和自己的体型大小没有任何关系：卡牌选彩色移速碎片让体型变小后，再买心之钢和使用变大药剂让体型变大，普攻伤害和 Q 技能伤害都完全没有变化",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "卡牌", "type": "champion", "role": "subject"},
+        {"name": "巨人杀手", "type": "hextech", "role": "object"},
+        {"name": "彩色移速碎片", "type": "other", "role": "context"},
+        {"name": "心之钢", "type": "item", "role": "context"},
+        {"name": "变大药剂", "type": "other", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "自己变大变小都不影响巨人杀手的增伤",
+      "quote": "兄弟们，巨人杀手的增伤和自己的体型大小没有任何关系。给大家放实测视频。这里卡牌有巨人杀手，普攻造成的伤害是104点，Q 技能的伤害是268点。接下来我们选了彩色移速碎片，体型变小后，普攻的伤害和 Q 技能的伤害完全没有任何变化。接下来我们再买心之钢和使用变大药剂后，普攻伤害和 Q 的伤害依旧是没有任何变化。",
+      "numbers": "普攻 104 点，Q 268 点（自身体型变化前后均不变）",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 31.3,
+      "t_end": 50.5,
+      "seg_from": 6,
+      "seg_to": 9,
+      "claim": "巨人杀手的增伤只看敌人的体型：只有敌人的体型发生变化时增伤才会变化，寒冰选了彩色移速碎片体型变小后，卡牌对其伤害立刻变低",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "卡牌", "type": "champion", "role": "subject"},
+        {"name": "巨人杀手", "type": "hextech", "role": "object"},
+        {"name": "寒冰", "type": "champion", "role": "object"},
+        {"name": "彩色移速碎片", "type": "other", "role": "context"}
+      ],
+      "detail": "结论：巨人杀手只看敌人的体型变化，自己变大变小都没用",
+      "quote": "只有敌人的体型发生变化时，巨人杀手的增伤才会变化。比如这里攻击寒冰造成的伤害和刚才一样。寒冰选了彩色移速碎片，体型变小后卡台伤害立刻变低。结论，巨人杀手只看敌人的体型变化，自己变大变小都没用。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「卡台伤害」是「卡牌伤害」的同音转写"
+    }
+  ],
+  "non_fact": []
+}

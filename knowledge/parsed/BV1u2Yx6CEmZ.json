@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1u2Yx6CEmZ",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 9.5,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "",
+      "claim": "泽丽叠濒死悟道的层数非常快，两个 Q 就能直接满层",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "濒死悟道", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "第一，泽丽叠濒死悟道巨快无比，两个 Q 直接满层。",
+      "numbers": "两个 Q 直接满层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 9.9,
+      "t_end": 21.3,
+      "seg_from": 3,
+      "seg_to": 4,
+      "question": "",
+      "claim": "泽丽带濒死悟道时，在濒死悟道复活期间仍然可以开 Q 攻击敌人，配合快速叠层，几乎百分百能再次触发复活，并有二三秒无敌时间",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "濒死悟道", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "泽丽在复活的期间也是可以开 Q 攻击敌人的，这两个叠加在一起，就获得了一个百分百能触发复活，并且还有两三秒无敌时间的超级泽丽。",
+      "numbers": "复活期间有两三秒无敌时间",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 21.8,
+      "t_end": 69.8,
+      "seg_from": 5,
+      "seg_to": 13,
+      "question": "第二个海克斯选超凡邪恶不是会直接给 40 层吗？为啥我火男第二个拿就没有",
+      "claim": "第二个海克斯选超凡邪恶时，如果选海克斯的瞬间正在对敌人造成伤害，超凡邪恶的层数会从 1 层开始算，拿不到本该直接给的 40 层（40 法强）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "超凡邪恶", "type": "hextech", "role": "subject"},
+        {"name": "火男", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主建议不要着急选海克斯，会吃亏；提问与实测之间（句 7–10）是广告",
+      "quote": "按理说选海克斯后应该给40法强，但是如果我们在选海克斯的时候正在对敌人造成伤害，此时的超凡邪恶层数就会从一层开始算。",
+      "numbers": "应给 40 层（40 法强），实际从 1 层开始算",
+      "confidence": "high",
+      "note": "UP 主没有明说是 bug，按需要避开的选择时机记为 bug"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 10, "kind": "广告"}
+  ]
+}

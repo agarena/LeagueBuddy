@@ -1,0 +1,70 @@
+{
+  "bvid": "BV12GcjzGEWh",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 15.3,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "死歌可以主动控制最终都市列车的方向",
+      "claim": "死歌可以主动控制最终都市列车的方向：死歌被击杀后，想让列车往哪个方向开，就朝那个方向使用 Q",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "死歌", "type": "champion", "role": "subject"},
+        {"name": "最终都市列车", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "卢锡安", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测死歌被卢锡安击杀后，朝想让列车开去的方向用 Q 即可。",
+      "quote": "冷知识，死歌、塞恩可以主动控制最终都市列车的方向。这里死歌被卢锡安击杀后，假如说我们想让列车向这个方向开车。我们只需要朝这个方向用 Q 就可以了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 25.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "塞恩可以主动控制最终都市列车的方向",
+      "claim": "塞恩可以主动控制最终都市列车的方向：想让列车开向哪个方向（例如血包），只需要在尸体消亡前面向那个方向",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "塞恩", "type": "champion", "role": "subject"},
+        {"name": "最终都市列车", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "尸体"},
+        {"name": "死歌", "type": "champion", "role": "context"}
+      ],
+      "detail": "塞恩死亡后会先进入尸体状态，面向的方向决定列车开出的方向。",
+      "quote": "冷知识，死歌、塞恩可以主动控制最终都市列车的方向。……如果是塞恩的话，假如我们想让列车开向这个血包的方向，我们只需要在尸体死亡前面向这个血包就可以了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「尸体死亡前」应指塞恩被动尸体状态结束前，转写用词较绕。"
+    },
+    {
+      "t_start": 26.9,
+      "t_end": 48.7,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "奥恩开局的锻造栏里有新装备虚空日炎，是不是攒够钱不需要海克斯也能直接打造？",
+      "claim": "奥恩开局锻造栏里的新装备虚空献祭，即使攒够 6000 金币也还是灰色的，不能打造；不带对应海克斯只靠攒钱打造不了",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "虚空献祭", "type": "item", "role": "object", "name_raw": "虚空日炎 / 虚空祭献"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "锻造栏"},
+        {"name": "金币", "type": "other", "role": "context"}
+      ],
+      "detail": "锻造栏里显示虚空献祭需要 6000 金币才能打造，但攒够 6000 后仍然是灰色不可打造。",
+      "quote": "琛哥，奥恩开局的锻造栏里有新装备虚空日炎，是不是攒够钱不需要海克斯也能直接打造啊？开局后，奥恩的锻造栏里确实有虚空祭献这件装备，需要6000块才能打造。那让我们攒钱试一下吧！我们攒够6000后发现还是灰色的，并不能打造哦。",
+      "numbers": "需要 6000 金币",
+      "confidence": "medium",
+      "note": "「虚空日炎」是观众说法，UP 主口述为「虚空祭献」，按通行写法记为「虚空献祭」；UP 主只说了「并不能打造」，「需要海克斯」是从提问的反面推出，没有明说。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"},
+    {"seg_from": 10, "seg_to": 12, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1d1CCzkEgQ",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "为啥我大法师鳄鱼可以 R、W 无限互刷？开大后 W 咬人可以直接刷新大招",
+      "claim": "鳄鱼同时有鼓声暴起和大法师时，用 W 咬中敌人会直接刷新大招 CD，开大招又会刷新 W 的 CD，可以 R、W 无限互刷",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "鳄鱼", "type": "champion", "role": "subject"},
+        {"name": "大法师", "type": "hextech", "role": "object"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古神暴起"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "w / W"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "r / 大招"}
+      ],
+      "detail": "标题只提大法师，实测结论是同时有鼓声暴起和大法师时成立",
+      "quote": "经过琛哥实测，当鳄鱼同时有古神暴起和大法师时，鳄鱼用 w 命中敌人会直接刷新大招 cd。此时鳄鱼在使用大招，又会刷新 W 技能 CD 接下来请大家欣赏一下鳄鱼的极限操作。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 28.8,
+      "t_end": 60.5,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "有升级风暴狂涌海克斯，升级装备后再选潘多拉，升级装备的效果并不会消失",
+      "claim": "升级风暴狂涌海克斯被潘多拉变成别的海克斯后，已升级装备的效果仍然保留，不会消失",
+      "verdict": "bug",
+      "entities": [
+        {"name": "升级风暴狂涌", "type": "hextech", "role": "subject"},
+        {"name": "潘多拉", "type": "hextech", "role": "object"}
+      ],
+      "detail": "选了潘多拉后，海克斯里的升级风暴狂涌已经被变没了，但攻击敌人时升级装备的效果还在",
+      "quote": "这里我们有升级风暴狂涌，并且升级风暴狂涌海克斯已经被潘多拉给变没了。接下来我们攻击敌人，看看海克斯效果还在没？实测发现升级风暴狂涌的效果居然真的还在。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有明说是 bug，按「海克斯已被变没但效果仍在」这一非预期现象记为 bug；也可能是设计如此"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

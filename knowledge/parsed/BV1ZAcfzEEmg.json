@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1ZAcfzEEmg",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.8,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "所有英雄里面沙皇拿虚空裂隙才是最厉害的，沙兵每戳一下都可以触发，猛的不像话。",
+      "claim": "沙皇带虚空裂隙时，沙兵每戳两下就可以触发一次虚空裂隙的伤害，攻速越快触发频率越快；UP 主称所有英雄里沙皇拿虚空裂隙最厉害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "虚空裂隙", "type": "hextech", "role": "object", "name_raw": "虚空裂息"},
+        {"name": "沙兵", "type": "ability", "role": "context"},
+        {"name": "攻速", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主感叹沙皇这样搞太超模了。",
+      "quote": "所有英雄里，沙皇拿虚空裂息才是最厉害的。……沙皇用沙兵戳敌人，每戳两下就可以触发虚伤害，攻速越快，触发的频率也就越快。",
+      "numbers": "沙兵每戳 2 下触发一次",
+      "confidence": "medium",
+      "note": "标题说「沙兵每戳一下都可以触发」，转写实测说「每戳两下就可以触发」，两处不一致，按实测描述记录；转写「触发虚伤害」应为「触发虚空裂隙伤害」。"
+    },
+    {
+      "t_start": 23.1,
+      "t_end": 37.6,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "",
+      "claim": "章鱼妈带升级献祭时，被动拉出来的魂也能触发献祭的灼烧效果：只要靠近魂就可以烫到，持续伤害敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "升级献祭", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "魂"}
+      ],
+      "detail": "UP 主建议：章鱼妈必拿升级献祭。",
+      "quote": "章鱼妈必拿升级献祭。……拉的魂也能烫钱，直接变成大富翁。……这里章鱼妈有升级献祭，拉出来魂以后，只要靠近魂就可以烫钱",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写「烫钱」「大富翁」疑似听写错误，原意应是魂也能灼烧敌人；升级献祭本片未说明是装备还是海克斯，按同一 UP 主另一条视频（称「海克斯这里」）的语境记为海克斯。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

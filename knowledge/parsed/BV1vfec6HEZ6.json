@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1vfec6HEZ6",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 20.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "赛恩拿连波击锤巨牛，变僵尸后的普攻一下就可以把敌人给秒杀",
+      "claim": "赛恩带连波击锤时，不出装备变僵尸后的普攻伤害极高，两下普攻就能打死敌人；原因应该是连波击锤也继承了赛恩被动的伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛恩", "type": "champion", "role": "subject", "name_raw": "塞恩"},
+        {"name": "连波击锤", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "僵尸"}
+      ],
+      "detail": "标题说一下秒杀，实测是两下普攻打死",
+      "quote": "这里赛恩有连波击锤，在没有出装备的情况下，变成僵尸后的两下普攻就把敌人打死了。伤害如此之高，应该是连波击锤也继承了塞恩的被动伤害。",
+      "numbers": "不出装备时两下普攻打死敌人",
+      "confidence": "high",
+      "note": "连波击锤按「拿海克斯」的语境记为 hextech"
+    },
+    {
+      "t_start": 20.9,
+      "t_end": 45.9,
+      "seg_from": 4,
+      "seg_to": 8,
+      "question": "厄加特选飞升仪式，W 会把掉的魂给直接打死，根本就没法捡",
+      "claim": "厄加特带飞升仪式时，击杀敌人会掉魂，但厄加特的 W 会把掉落的魂直接打死，导致没法捡魂变身",
+      "verdict": "bug",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "飞升仪式", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "想捡魂还得提防自己的 W 技能",
+      "quote": "厄加特把敌人击杀后，敌人成功掉魂。但是当厄加特想捡魂变身的时候，厄加特的 W 技能居然直接把魂给打死了。想捡魂还得提防自己的 W 技能，这也太抽象了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有明说是 bug，按「自己的技能打掉海克斯掉落物」这一非预期现象记为 bug"
+    },
+    {
+      "t_start": 46.2,
+      "t_end": 67.6,
+      "seg_from": 9,
+      "seg_to": 12,
+      "question": "法爆佐伊千万不要拿濒死悟道质变，到了也千万不要用",
+      "claim": "法爆佐伊拿濒死悟道（质变）后，触发悟道并复活时，佐伊的 W 技能会永久变灰无法使用，一整局都用不了，W 后来变成雪球也依旧不能用",
+      "verdict": "bug",
+      "entities": [
+        {"name": "佐伊", "type": "champion", "role": "subject"},
+        {"name": "濒死悟道", "type": "hextech", "role": "object", "name_raw": "濒死物到"},
+        {"name": "质变", "type": "other", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "法爆", "type": "hextech", "role": "context", "name_raw": "极爆"}
+      ],
+      "detail": "UP 主提醒玩佐伊时一定要注意",
+      "quote": "当佐伊触发悟道并且复活的时候，佐伊的 W 技能就会永久变成灰色，并且无法使用，而且是一整局无法使用。后面 W 变成雪球了，依旧不能使用。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「濒死物到质变」理解为濒死悟道的质变版本，质变按其他机制记录，类型不确定"
+    }
+  ],
+  "non_fact": []
+}

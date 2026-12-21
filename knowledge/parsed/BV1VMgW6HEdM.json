@@ -1,0 +1,271 @@
+{
+  "bvid": "BV1VMgW6HEdM",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.3,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "沙皇的沙兵戳人到底能触发什么海克斯？神射法师可以触发吗",
+      "claim": "沙皇的沙兵戳人可以触发神射法师（沙兵多出一段物理伤害），但这段伤害只有标注值的一半",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "神射法师",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "琛哥，沙皇的沙兵戳人到底能触发什么海克斯？神射法师可以触发吗？琛哥这里直接全给大家测试一遍。首先是神射法师，选了神射法师以后。沙皇的沙兵多了一段物理伤害，这是神射法师的伤害。所以沙皇的沙兵可以触发神射法师，但是伤害只有标注的一半。",
+      "numbers": "伤害只有标注的一半",
+      "confidence": "high"
+    },
+    {
+      "t_start": 25.7,
+      "t_end": 33.1,
+      "seg_from": 7,
+      "seg_to": 7,
+      "claim": "沙皇的沙兵每戳一下就可以触发一次双生火焰，并且伤害不会被减免",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "双生火焰",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "二、双生火焰，沙兵每戳一下就可以触发一次，并且伤害也不会被减免。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 33.4,
+      "t_end": 43.6,
+      "seg_from": 8,
+      "seg_to": 10,
+      "claim": "沙皇的沙兵每戳一下就可以叠一层超凡邪恶（戳 6 下就叠 6 层）",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "超凡邪恶",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "三、超凡邪恶。沙皇的沙兵每戳一下就可以叠一层超凡邪恶。这里沙皇戳了6下，就叠了6层超凡邪恶。",
+      "numbers": "戳 6 下叠 6 层",
+      "confidence": "high"
+    },
+    {
+      "t_start": 44.5,
+      "t_end": 50.1,
+      "seg_from": 11,
+      "seg_to": 12,
+      "claim": "沙皇的沙兵每戳一下就可以触发一次魔法飞弹",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "魔法飞弹",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "四，魔法飞弹。沙皇的沙兵每戳一下就可以触发一次魔法飞弹。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 82.0,
+      "t_end": 94.0,
+      "seg_from": 23,
+      "seg_to": 25,
+      "claim": "沙皇的沙兵每戳一下就可以触发一次狙神飞星，攻速快了直接变成流星雨；但对攻击距离的把控要求比较高",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "狙神飞星",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "五、狙神飞星。沙皇的沙兵每戳一下就可以触发一次狙神飞星，攻速快了直接变成流星雨。但是对攻击距离的把控要求比较高。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 94.3,
+      "t_end": 104.4,
+      "seg_from": 26,
+      "seg_to": 28,
+      "claim": "沙皇的沙兵每戳一下就可以叠一层炼狱导管；沙兵的 CD 特别短，感觉召唤七八个沙兵都没问题",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "炼狱导管",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "「感觉召唤七八个沙兵都没问题」是 UP 主的观感",
+      "quote": "六，炼狱导管。沙皇的沙兵每戳一下就可以叠一层炼狱导管。沙兵的 CD 特别短，感觉召唤七八个沙兵都没问题。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 104.8,
+      "t_end": 115.6,
+      "seg_from": 29,
+      "seg_to": 30,
+      "claim": "沙皇的沙兵每戳一下就可以触发一次虚幻武器（看装备层数），相当于 A 一下顶两下",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "七、虚幻武器。大家注意装备层数，沙皇的沙兵每戳一下就可以触发一次虚幻武器，也就是 A 一下就相当于 A 了两下。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 116.2,
+      "t_end": 126.3,
+      "seg_from": 31,
+      "seg_to": 32,
+      "claim": "选了溢流以后沙兵戳人的伤害增加：没选时是 107 点，选了以后变成 122 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "溢流",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "一流"
+        }
+      ],
+      "quote": "最后是一流，没选一流的时候，沙冰戳人伤害是107，选了一流以后，伤害变成122。一流也可以增加沙冰伤害。",
+      "numbers": "107 → 122",
+      "confidence": "medium",
+      "note": "转写为「一流」，参照其他视频标题的写法「溢流」（双倍蓝耗、增幅技能伤害）纠正；是否同一海克斯不能完全确定"
+    },
+    {
+      "t_start": 126.7,
+      "t_end": 133.2,
+      "seg_from": 33,
+      "seg_to": 34,
+      "claim": "重量打击手（转写原词）附魔也可以给沙兵增伤，但不太适合沙皇",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "重量打击手",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主称不太适合沙皇",
+      "quote": "另外。像重量打击手附魔也可以给沙兵增伤，但是就不太适合沙皇了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「重量打击手附魔」为转写原词，名称不确定"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 13,
+      "seg_to": 22,
+      "kind": "广告"
+    }
+  ]
+}

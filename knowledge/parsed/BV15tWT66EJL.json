@@ -1,0 +1,49 @@
+{
+  "bvid": "BV15tWT66EJL",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 20.8,
+      "t_end": 48.7,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "队友到底有没有帮助萨勒芬妮延长大招",
+      "claim": "萨勒芬妮放大招时，队友或敌人如果在离自己很近的位置就被大招命中，大招不太会继续延长",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "萨勒芬妮", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "寒冰", "type": "champion", "role": "context"},
+        {"name": "猴子", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "萨勒芬妮有个机制，无论是队友还是敌人中，自己大招的时候离自己很近。萨勒芬妮大招就不太会延长",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 7 转写不顺，按「队友或敌人被自己大招命中时如果离自己很近，大招不太会延长」理解"
+    },
+    {
+      "t_start": 1.1,
+      "t_end": 48.7,
+      "seg_from": 1,
+      "seg_to": 8,
+      "question": "有评论说比赛里 On 的萨勒芬妮大招能打中敌人，跟猴子的假身没关系，是因为被队友延长大招，是真的吗",
+      "claim": "比赛里 On 的萨勒芬妮大招能打中敌人，是因为 On 的站位刚好让大招的极限够到猴子的假身，而不是被队友延长了大招：放大招时寒冰离 On 很近，近距离命中不会让大招延长",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "萨勒芬妮", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "猴子", "type": "champion", "role": "object", "name_raw": "猴子的假身"},
+        {"name": "寒冰", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主的判断是「On 自己救赎了自己」，不是队友的功劳",
+      "quote": "首先可以确定的是，On 的位置刚刚好，大招的极限可以打到猴子假身的。看比赛的截图，咱们可以看到 On 放大招的时候，寒冰离 On 很近，并且还在往 On 这个方向走。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这是 UP 主根据比赛截图做出的判断，没有实测"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 11, "kind": "闲聊"}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "bvid": "BV1qYULz1E7e",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 26.8,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "德莱文一定要选鼓声暴起，可以一下扔出去两个斧头",
+      "claim": "德莱文带鼓声暴起时，两个斧头都能吃到鼓声暴起的攻速加成，可以一下同时扔出两个斧头",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古生暴起"}
+      ],
+      "detail": "鼓声暴起给的攻速只有在攻击落到敌人身上时才失效；德莱文斧头攻击的特殊机制让两个斧头都吃到了攻速加成",
+      "quote": "两个斧头都可以吃到古生暴起的攻速加成，瞬间两个斧头同时扔出去，爽死了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 27.1,
+      "t_end": 70.0,
+      "seg_from": 5,
+      "seg_to": 13,
+      "question": "朋友说 KDA 的卡牌如果一直不捡就会消失，这是真的吗",
+      "claim": "KDA 地图上从空中掉落的卡牌如果一直不捡会自动消失，落地后最多存在 30 秒左右",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "KDA卡牌", "type": "other", "role": "subject", "name_raw": "KDA 的卡牌 / 卡牌"}
+      ],
+      "detail": "被观察的卡牌大约在 3:40 落地，到 4 分 11 秒时消失",
+      "quote": "所以卡牌不捡是会消失的，那具体多长时间会消失呢？在4分11秒的时候，卡牌消失了。所以卡牌最多存在30秒左右，大家明白了吗？",
+      "numbers": "约 3:40 落地，4 分 11 秒消失，最多存在 30 秒左右",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

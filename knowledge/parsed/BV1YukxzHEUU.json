@@ -1,0 +1,436 @@
+{
+  "bvid": "BV1YukxzHEUU",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 3.6,
+      "t_end": 14.5,
+      "seg_from": 2,
+      "seg_to": 2,
+      "claim": "蔚拿到海克斯「转圈圈」后，在落地的瞬间使用 Q 技能，就可以无限蓄力 Q，并且敌人看不见 Q 的蓄力动作，可以随时释放",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蔚", "type": "champion", "role": "subject", "name_raw": "未拿到"},
+        {"name": "转圈圈", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "操作时机是落地的瞬间按 Q；蓄力期间敌人看不到蓄力动作",
+      "quote": "一、未拿到转圈圈海克斯，在落地的瞬间使用 Q 技能，就可以无限蓄力 Q 并且敌人看不见 Q 蓄力动作，我们可以随时释放。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写「未拿到」不成句，按同音和「蓄力 Q」的技能特征推测是「蔚拿到」，无法确认；「转圈圈」是否为海克斯准确名称也不确定；效果像是 bug，UP 主以技巧形式给出"
+    },
+    {
+      "t_start": 14.9,
+      "t_end": 31.5,
+      "seg_from": 3,
+      "seg_to": 5,
+      "claim": "卡特拿到海克斯「小丑学院」后，无论在敌人的哪个方向放大招，都可以触发小丑学院的背刺伤害：在背面放大招触发 26 点背刺伤害，站到正面后依旧可以触发",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "小丑学院", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "背刺伤害不要求从背后施放",
+      "quote": "二，卡特拿小丑学院，无论在那个方向大招都可以触发小丑学院的背刺伤害。这里卡特在背面放大招，触发26的背刺伤害。接下来卡特站到正面后，依旧可以触发小丑学院的背刺伤害。",
+      "numbers": "背面放大招触发 26 点背刺伤害",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 35.9,
+      "t_end": 50.9,
+      "seg_from": 7,
+      "seg_to": 9,
+      "claim": "有时敌人会扔出一个超级大的红色大雪球，它只是弹球的显示 bug，弹球的伤害大小没有任何变化，只是看着吓人",
+      "verdict": "bug",
+      "entities": [
+        {"name": "弹球", "type": "map_mechanic", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "显示异常不影响实际伤害",
+      "quote": "三，有时候敌人会扔出来一个超级大的红色大雪球，看着特别特别的吓人。这个雪球其实就是弹球的显示 bug。实际上它的伤害大小都没有任何变化，只是看着吓人。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写没有点明是哪张地图；主体按主要行动者记为弹球"
+    },
+    {
+      "t_start": 51.2,
+      "t_end": 63.0,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "沙皇拿到海克斯「鼓声暴起」后，沙兵每次攻击（戳人）都可以触发鼓声暴起的增伤和移速增强",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "古神暴起 / 古神"},
+        {"name": "沙兵", "type": "ability", "role": "context"}
+      ],
+      "detail": "沙兵的每次普攻都算一次触发",
+      "quote": "4，沙皇拿到古神暴起，沙兵每次攻击都可以触发。大家注意沙皇的移速，每次戳人都可以触发古神的增伤和移速增强。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 63.5,
+      "t_end": 83.1,
+      "seg_from": 12,
+      "seg_to": 12,
+      "claim": "潘森拿到海克斯「大喇叭」后，在使用一技能（Q）的同时使用大喇叭，大喇叭不会进入 CD，可以白嫖一下大喇叭的伤害",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "潘森", "type": "champion", "role": "subject"},
+        {"name": "大喇叭", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "一技能"}
+      ],
+      "detail": "条件是和一技能同时使用",
+      "quote": "5潘森拿大喇叭海克斯，在使用一技能的同时使用大喇叭，大喇叭不会进 CD 可以白嫖一下大喇叭的伤害",
+      "numbers": "",
+      "confidence": "high",
+      "note": "此句同时包含第六点（见下一条）；「不进 CD」的效果像是 bug，UP 主以技巧形式给出"
+    },
+    {
+      "t_start": 63.5,
+      "t_end": 87.2,
+      "seg_from": 12,
+      "seg_to": 13,
+      "claim": "同时拿到海克斯「别停止引导」和「过量延伸者」时，只要不停地按回城键，就会无限获得护盾；但对面有「有始有终」和「单曲红人」时千万别这样做",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "别停止引导", "type": "hextech", "role": "subject"},
+        {"name": "过量延伸者", "type": "hextech", "role": "object"},
+        {"name": "回城", "type": "other", "role": "context"},
+        {"name": "有始有终", "type": "hextech", "role": "context"},
+        {"name": "单曲红人", "type": "hextech", "role": "context"}
+      ],
+      "detail": "注意：对面有有始有终和单曲红人时不要这样刷护盾（转写未说明原因）",
+      "quote": "当我们同时拿到别停止引导和过量延伸者时，只要不停的按回城键，就会无限获得护盾。对面有有始有终和单曲红人时，千万别这样做。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写未说明为什么对面有有始有终和单曲红人时不能这样做，也未说明该注意事项是否只针对这一点"
+    },
+    {
+      "t_start": 87.8,
+      "t_end": 95.4,
+      "seg_from": 14,
+      "seg_to": 14,
+      "claim": "在小蜜蜂地图上，蛮王即使开着大招也会被小蜜蜂撞死",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "蛮王大招的不死效果挡不住小蜜蜂的撞击",
+      "quote": "7在小蜜蜂地图，蛮王开大招也会被小蜜蜂撞死，就像视频中这样，大家一定要注意。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 95.9,
+      "t_end": 114.9,
+      "seg_from": 15,
+      "seg_to": 19,
+      "claim": "海克斯「单曲红人」在技能极速超过 500 时会反过来增加技能 CD：技能极速 500 点时 Q 的 CD 不到 6 秒，继续出 CD 装备后 Q 的 CD 增加到 8 秒，减 CD 越高 CD 越长",
+      "verdict": "bug",
+      "entities": [
+        {"name": "单曲红人", "type": "hextech", "role": "subject"},
+        {"name": "技能极速", "type": "other", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "技能极速超过 500 后，再出 CD 装备不但不减 CD，反而让 CD 变长",
+      "quote": "8单曲红人技能极速超过500时，会反过来增加技能 CD。比如这里现在技能极速已经是500点了。Q 技能现在 CD 是不到6秒，接下来我们继续出 CD 装备。Q 此时的 CD 增加到了8秒。减 CD 越高，CD 越长。",
+      "numbers": "技能极速 500 点：Q 的 CD 不到 6 秒；继续出 CD 装后：Q 的 CD 8 秒",
+      "confidence": "medium",
+      "note": "UP 主没有明确称之为 bug，但效果是反预期的；测试用的英雄转写未说明"
+    },
+    {
+      "t_start": 115.5,
+      "t_end": 133.5,
+      "seg_from": 20,
+      "seg_to": 20,
+      "claim": "蝎子拿到海克斯「罪恶快感」时，只要切换到 WASD 移动模式，在使用 E 技能的同时使用罪恶快感，就可以用 WASD 操控火箭的飞行轨迹，并且可以悬停在空中",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蝎子", "type": "champion", "role": "subject"},
+        {"name": "罪恶快感", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "WASD 移动模式", "type": "other", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "前提是切换到 WASD 移动模式，且 E 和罪恶快感同时使用；UP 主形容为「完完全全的核威胁」",
+      "quote": "9，蝎子拿到罪恶快感时，只要切换到 WASD 移动模式，使用 E 技能的同时使用罪恶快感，这个时候我们就可以用 WASD 操控火箭的飞行轨迹，并且还可以悬停在空中，完完全全的核威胁。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 134.0,
+      "t_end": 145.6,
+      "seg_from": 21,
+      "seg_to": 21,
+      "claim": "海斗4.0 中奥恩不要再选精怪魔法：现在奥恩大招已经不能多次触发易碎伤害，之前一个大招就可以秒人，现在大招基本没伤害",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "易碎", "type": "ability", "role": "object", "name_raw": "易损"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "更新前：大招可多次触发易碎，一个大招秒人；更新后：不能多次触发，基本没伤害",
+      "quote": "10，奥恩现在千万别选选精怪魔法，现在大招已经不能多次触发易损伤害，之前一个大招就可以秒人，现在大招基本上没伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 146.3,
+      "t_end": 154.5,
+      "seg_from": 22,
+      "seg_to": 22,
+      "claim": "目前版本乌迪尔拿到海克斯「精怪魔法」完全不触发",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主表述为「目前版本」，属于版本敏感的结论",
+      "quote": "十一，目前版本，乌迪尔拿到金怪魔法完全不触发，还有猫咪武器等等也有吧，都不触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「金怪魔法」是「精怪魔法」的同音错误"
+    },
+    {
+      "t_start": 146.3,
+      "t_end": 154.5,
+      "seg_from": 22,
+      "seg_to": 22,
+      "claim": "目前版本猫咪拿到海克斯「精怪魔法」也不触发",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "猫咪", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主口头补充，未展开说明",
+      "quote": "还有猫咪武器等等也有吧，都不触发。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只是顺带提到（「也有吧」），UP 主语气不确定，转写未说明是否实测"
+    },
+    {
+      "t_start": 146.3,
+      "t_end": 154.5,
+      "seg_from": 22,
+      "seg_to": 22,
+      "claim": "目前版本武器大师拿到海克斯「精怪魔法」也不触发",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "武器大师", "type": "champion", "role": "subject", "name_raw": "武器"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主口头补充，「等等」说明还有其他英雄未列全",
+      "quote": "还有猫咪武器等等也有吧，都不触发。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只是顺带提到（「等等也有吧」），UP 主语气不确定，转写未说明是否实测"
+    },
+    {
+      "t_start": 204.4,
+      "t_end": 216.1,
+      "seg_from": 35,
+      "seg_to": 35,
+      "claim": "海斗4.0 中滑板鞋不要选全屏身法：以前选全屏身法会获得大量攻速，现在根本不会获得攻速，完全浪费一个彩色海克斯",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "滑板鞋", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "更新前：获得大量攻速；更新后：不获得攻速",
+      "quote": "十二，滑板鞋千万不要选全屏身法，以前选全屏身法会获得大量攻速，现在根本不会获得攻速，完全浪费一个彩色海克斯。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 216.5,
+      "t_end": 221.6,
+      "seg_from": 36,
+      "seg_to": 36,
+      "claim": "小鱼人、阿萝拉、盲僧这些位移技能是二段的英雄，目前都有 bug",
+      "verdict": "bug",
+      "entities": [
+        {"name": "小鱼人", "type": "champion", "role": "subject"},
+        {"name": "阿萝拉", "type": "champion", "role": "subject", "name_raw": "阿罗拉"},
+        {"name": "盲僧", "type": "champion", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "",
+      "quote": "另外，小鱼人、阿罗拉、盲僧这些位移技能是二段的都有 bug。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写没有说明 bug 的具体表现和触发条件，只说「都有 bug」；此句紧接全屏身法那一条，是否与全屏身法有关不确定"
+    },
+    {
+      "t_start": 221.9,
+      "t_end": 232.7,
+      "seg_from": 37,
+      "seg_to": 38,
+      "claim": "冰鸟、扎克这些可以复活的英雄使用死之舞，可以在结算页面刷出 66 万的承伤数据",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "冰鸟", "type": "champion", "role": "subject"},
+        {"name": "扎克", "type": "champion", "role": "subject"},
+        {"name": "死之舞", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主附上了结算页面作证明",
+      "quote": "十三，冰鸟扎克这些可以复活的英雄，使用死之舞可以在结算页面刷一个66万的承伤数据。给大家附上结算页面。",
+      "numbers": "结算页面承伤 66 万",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 233.1,
+      "t_end": 245.9,
+      "seg_from": 39,
+      "seg_to": 40,
+      "claim": "血量超过 66 万并不能免于死之舞的斩杀：血量有 100 万时使用死之舞，女警依旧会被斩杀，并且斩杀线会变成 666 万",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "女警", "type": "champion", "role": "subject"},
+        {"name": "死之舞", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "斩杀线会随血量提高（转写未说明具体规律）",
+      "quote": "那是不是血量超过66万就不会被斩杀呢？也不是的，这里血量有100万，使用死之舞后，女警依旧会被斩杀，并且斩杀线会变成666万。",
+      "numbers": "血量 100 万；斩杀线 666 万",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 246.4,
+      "t_end": 258.6,
+      "seg_from": 41,
+      "seg_to": 41,
+      "claim": "有海克斯「牙仙子」时，如果敌人挂机（在泉水里不掉血），我们攻击敌人虽然不会掉血，但依旧会掉牙，一直攻击就可以一直掉牙；缺点是掉的牙有点不容易捡",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "掉牙只看是否有攻击（伤害）判定，不要求敌人真的掉血；测试用的英雄转写未说明",
+      "quote": "14，有牙仙子时，如果敌人挂机了，我们攻击敌人，敌人虽然不会掉血，但是依旧会掉牙，一直攻击就可以一直掉牙，就是牙有点不容易捡。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 259.9,
+      "t_end": 274.0,
+      "seg_from": 43,
+      "seg_to": 44,
+      "claim": "海克斯「死亡之环」的伤害会按 buff 范围内的敌人数翻倍：1 人 58，2 人 117，3 人 176，4 人 200 多，最多翻 5 倍",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "死亡之环", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "范围内有几个敌人，伤害就翻几倍，上限 5 倍",
+      "quote": "死亡之环有 buff 范围内有几个敌人，伤害就翻几倍。比如这里一个人是58，两个人变成117，三个人伤害增加到176，四个人变成200多，最多翻5倍。",
+      "numbers": "1 人 58；2 人 117；3 人 176；4 人 200 多；最多 5 倍",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 274.5,
+      "t_end": 283.7,
+      "seg_from": 45,
+      "seg_to": 45,
+      "claim": "乌迪尔拿到海克斯「小蜜蜂雪球」后，雪球命中敌人再开启觉醒 Q，小蜜蜂会触发觉醒 Q 的伤害，可以直接秒杀对面",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂雪球", "type": "hextech", "role": "object"},
+        {"name": "觉醒Q", "type": "ability", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "顺序是先命中敌人，再开觉醒 Q",
+      "quote": "16，乌迪尔拿到小蜜蜂雪球，命中敌人后开启觉醒 Q，小蜜蜂会触发觉醒 Q 的伤害，直接秒杀对面。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 284.4,
+      "t_end": 294.8,
+      "seg_from": 46,
+      "seg_to": 46,
+      "claim": "在五杀摇滚的地图上，第二个海克斯选「有始有终」，可以直接获得 16 层黑魂（正常只有 8 层），直接翻一倍",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "有始有终", "type": "hextech", "role": "subject"},
+        {"name": "五杀摇滚", "type": "map_mechanic", "role": "object"},
+        {"name": "黑魂", "type": "other", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "有始有终要在第二个海克斯时选",
+      "quote": "17，在五杀摇滚的地图上，第二个海克斯选有始有终，我们就可以直接获得16层的黑魂，正常只有8层，直接翻一倍。",
+      "numbers": "黑魂 16 层（正常 8 层）",
+      "confidence": "medium",
+      "note": "转写没有说明是否必须第二个海克斯才选才生效，还是只是推荐位置"
+    },
+    {
+      "t_start": 295.2,
+      "t_end": 302.4,
+      "seg_from": 47,
+      "seg_to": 47,
+      "claim": "龙女拿到海克斯「奥术公理」根本没有任何用：参与击杀不会获得怒气",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "龙女", "type": "champion", "role": "subject"},
+        {"name": "奥术公理", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主提醒大家注意避雷",
+      "quote": "18，龙女拿奥术公理根本没有任何用，参与击杀不会获得怒气，大家注意避雷。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 303.0,
+      "t_end": 310.9,
+      "seg_from": 48,
+      "seg_to": 48,
+      "claim": "琴女的「回响」释放方式比较特殊：召唤出分身后，只要按 CTRL 键就可以控制分身",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "琴女", "type": "champion", "role": "subject"},
+        {"name": "回响", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "控制分身的方式是按 CTRL 键",
+      "quote": "10分，琴女的回响释放比较特殊，召唤出分身后，只要按 CTRL 键就可以控制分身探。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "句首「10分」疑为「十九」的听写错误；句尾「控制分身探」语义不完整；按同系列视频，「回响」是会召唤分身的海克斯"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 23, "seg_to": 34, "kind": "广告"},
+    {"seg_from": 42, "seg_to": 42, "kind": "转场"}
+  ]
+}

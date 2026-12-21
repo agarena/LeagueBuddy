@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1C8PCzxEQX",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.6,
+      "t_end": 23.2,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "",
+      "claim": "同时有扳机炼狱和最终都市列车时，每次触发扳机炼狱都会自动召唤一个都市列车（实测盲僧触发扳机炼狱后立刻召唤了一个都市列车，死亡后又召唤了一个）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "扳机炼狱", "type": "hextech", "role": "subject", "name_raw": "班机炼狱"},
+        {"name": "最终都市列车", "type": "hextech", "role": "object"},
+        {"name": "都市列车", "type": "map_mechanic", "role": "object"},
+        {"name": "盲僧", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称太离谱了，并询问是什么原理。",
+      "quote": "同时有班机炼狱和最终都市列车时，每次触发班机炼狱都会自动召唤一个都市列车。……触发扳机炼狱后，立刻召唤了一个都市列车出去。……死亡后又召唤了一个都市列车。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写首句只有「知识。」两个字，应为「冷知识」被截断。"
+    },
+    {
+      "t_start": 23.7,
+      "t_end": 50.1,
+      "seg_from": 7,
+      "seg_to": 11,
+      "question": "缩小引擎最小体型是 0.35 个提莫，如果有巨人杀手的话，是不是可以变得更小？",
+      "claim": "同时有巨人杀手和缩小引擎时，体型也不会变得更小：缩小引擎的最小体型就是 0.35 个提莫，12 层时是 0.35 个提莫，叠到 25 层后依旧是 0.35 个提莫",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "缩小引擎", "type": "hextech", "role": "subject"},
+        {"name": "巨人杀手", "type": "hextech", "role": "object"},
+        {"name": "提莫", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主询问大家有没有遇到过比 0.35 个提莫还小的体型。",
+      "quote": "缩小引擎最小体型是0.35个提莫，如果有巨人杀手的话，是不是可以变得更小？……我们现在是12层缩小引擎，体型是0.35个题目。……把层数叠到25层后，体型依旧是0.35个题目，不会变得更小。",
+      "numbers": "12 层缩小引擎体型 0.35 个提莫；25 层仍是 0.35 个提莫",
+      "confidence": "high",
+      "note": "转写「题目」应为「提莫」的听写错误；巨人杀手按海克斯归类（海斗中的同名海克斯）。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

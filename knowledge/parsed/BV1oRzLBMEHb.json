@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1oRzLBMEHb",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.0,
+      "t_end": 22.0,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "游戏中按住 C 键会出现英雄的攻击距离，在这个基础上再按一下 F10 就可以永久显示英雄的攻击距离，对掌握不好攻击距离的玩家非常友好",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "攻击距离显示", "type": "other", "role": "subject"},
+        {"name": "F10键", "type": "other", "role": "object", "name_raw": "F时"},
+        {"name": "C键", "type": "other", "role": "context"}
+      ],
+      "detail": "先按住 C 键出现攻击距离，再按一下 F10，攻击距离就会永久显示",
+      "quote": "冷知识,按住C键在按F时,就可以永久显示英雄的攻击距离。游戏中,我们按住C键后,就会出现英雄的攻击距离。在这个基础上,我们再按一下F时,就会永久显示英雄的攻击距离。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「F时」按标题写法纠正为 F10"
+    },
+    {
+      "t_start": 22.0,
+      "t_end": 45.0,
+      "seg_from": 5,
+      "seg_to": 9,
+      "claim": "诺手出羊刀时，羊刀叠满后每第三次攻击附带的额外攻击特效可以给诺手叠加被动流血层数：诺手叠满羊刀后攻击腕豪两下就叠了三层血怒",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "诺手", "type": "champion", "role": "subject"},
+        {"name": "羊刀", "type": "item", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "流血 / 血怒"},
+        {"name": "腕豪", "type": "champion", "role": "context", "name_raw": "万毫"}
+      ],
+      "detail": "UP 主据此认为诺手的流血算是攻击特效",
+      "quote": "我发现羊刀的被动可以给诺手叠流血层数。为啥双刀流这些海克斯就不行呢?羊刀叠满后,每第三次攻击都会附带一次额外的攻击特效。这里诺手叠满后,攻击了两下万毫就叠了三层血弩。",
+      "numbers": "攻击 2 下叠 3 层血怒",
+      "confidence": "high",
+      "note": "转写「血弩」应为血怒，「万毫」应为腕豪"
+    },
+    {
+      "t_start": 26.0,
+      "t_end": 45.0,
+      "seg_from": 6,
+      "seg_to": 9,
+      "claim": "双刀流这类海克斯附带的额外攻击特效不能给诺手叠加被动流血层数：诺手的流血算是攻击特效，但很多海克斯又不能给诺手叠血怒",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "诺手", "type": "champion", "role": "subject"},
+        {"name": "双刀流", "type": "hextech", "role": "object"},
+        {"name": "羊刀", "type": "item", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "流血 / 血怒"}
+      ],
+      "detail": "只有羊刀的额外攻击特效能给诺手叠流血，双刀流等海克斯的攻击特效不行；UP 主也表示纳闷",
+      "quote": "为啥双刀流这些海克斯就不行呢?……这说明诺手的流血算是攻击特效,但是很多海克斯又不能叠血弩。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "视频没有逐个实测哪些海克斯不行，「双刀流不行」来自 UP 主的反问句和「很多海克斯又不能叠血怒」的概括；转写「血弩」应为血怒"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 10, "kind": "求互动"}
+  ]
+}

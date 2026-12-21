@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1Qopw6HEb7",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.2,
+      "seg_from": 1,
+      "seg_to": 5,
+      "claim": "咒语裂变的机制是技能攻击到敌人就会裂变；娜美、小火龙、艾这三个英雄的大招带咒语裂变时，一旦碰到小兵就分裂，根本打不到英雄，是最差的咒语裂变，千万不要选",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "咒语裂变", "type": "hextech", "role": "subject"},
+        {"name": "娜美", "type": "champion", "role": "object"},
+        {"name": "小火龙", "type": "champion", "role": "object"},
+        {"name": "艾", "type": "champion", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "这些英雄的大招是会飞行的技能，碰到小兵就提前裂变，到不了英雄身上",
+      "quote": "兄弟们，这几个英雄千万别选咒语裂变。咒语裂变有个特殊的机制，技能攻击到敌人就会裂变。所以像娜美大招的咒语裂变。小火龙大招的咒语裂变，还有艾的大招的咒语裂变，都是一旦碰到小兵就分裂了，根本就打不到英雄，太抽象了。这是最拉的咒语裂变。",
+      "numbers": "提到 3 个英雄",
+      "confidence": "medium",
+      "note": "「艾」只转写出一个字，无法确定是哪位英雄；「小火龙」是 UP 主用的英雄昵称（疑为斯莫德），数据包里没有出现官方名，按原词记录"
+    },
+    {
+      "t_start": 27.6,
+      "t_end": 49.7,
+      "seg_from": 8,
+      "seg_to": 11,
+      "question": "盖伦有利刃华尔兹，必选扳机炼狱，可以秒触发扳机炼狱，伤害爆炸",
+      "claim": "盖伦同时有利刃华尔兹和扳机炼狱时，先使用 E 技能再使用利刃华尔兹，可以立刻触发扳机炼狱，没出攻击装伤害也很高；但不要先选扳机炼狱，因为盖伦自己很难触发扳机炼狱",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "盖伦", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "扳机炼狱", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "context", "name_raw": "E技能"}
+      ],
+      "detail": "操作顺序：E 技能 → 利刃华尔兹；UP 主称伤害爆炸，但提醒千万不要先选扳机炼狱（要配合利刃华尔兹才有用）",
+      "quote": "琛哥，盖伦有利刃华尔兹，必选扳机炼狱，可以秒触发扳机炼狱，伤害爆炸。这里盖伦有扳机炼狱、利刃华尔兹，盖伦使用E技能后使用利刃华尔兹，真的直接秒触发扳机炼狱。盖伦没出攻击装，伤害都这么高。不过千万不要先选，扳机炼狱盖伦很难触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "转场"},
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"}
+  ]
+}

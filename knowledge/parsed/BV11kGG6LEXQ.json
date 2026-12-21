@@ -1,0 +1,47 @@
+{
+  "bvid": "BV11kGG6LEXQ",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 24.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "更新后凤凰一定要拿老练狙神，触发后 Q 就可以无 CD 无限释放",
+      "claim": "更新后凤凰带老练狙神时，只要 Q 触发了老练狙神，之后不主动使用二段 Q，Q 就永远没有冷却、可以无限释放；再次触发老练狙神时会有短暂冷却",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "凤凰", "type": "champion", "role": "subject"},
+        {"name": "老练狙神", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "条件：Q 先触发老练狙神，且之后不主动使用二段 Q。标题称这是更新后的表现，UP 主建议更新后凤凰一定拿老练狙神。",
+      "quote": "陈哥，更新后凤凰一定要拿老练狙神，触发后 Q 就可以无 CD 无限释放。这里凤凰有老练狙神，只要凤凰的 Q 触发老练狙神后。之后使用 Q 的过程，只要不主动使用二段 Q，Q 就会永远没有 CD，可以无限释放。不过需要注意的是，再次触发老练狙神时会有短暂 CD。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「更新后」只出现在标题和提问里，转写没有说明更新具体改了什么，是否属于更新带来的变化无法确认；Q 无冷却无限释放也可能应归为漏洞（bug）"
+    },
+    {
+      "t_start": 24.8,
+      "t_end": 36.3,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "",
+      "claim": "海斗经典模式里给大龙喂够 10 个饼干就会触发彩蛋，彩蛋效果是大龙给每个人额外提供一个海克斯",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "饼干", "type": "other", "role": "subject"},
+        {"name": "大龙", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海豆经典模式"}
+      ],
+      "detail": "仅限经典模式；UP 主称该模式上线两天，并提醒大家记得喂饼干",
+      "quote": "兄弟们，玩海豆经典模式一定要去给大龙喂饼干，只要喂够大龙10个饼干，就可以触发彩蛋。彩蛋效果是大龙给每个人额外提供一个海克。",
+      "numbers": "喂够大龙 10 个饼干",
+      "confidence": "medium",
+      "note": "转写「海豆」应为「海斗」，「海克」应为「海克斯」；下一句出现的「趣味饼干」不确定是不是饼干的正式名称"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 8, "kind": "求互动"}
+  ]
+}

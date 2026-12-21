@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1VNXxB8Ed1",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 28.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "小火龙必选秘术冲拳，有特殊联动，Q 技能一次可以触发好多次秘术冲拳，直接秒变无限 Q，叠层巨快，比法爆还强",
+      "claim": "小火龙有秘术冲拳时，Q 每多命中一个敌人就多触发一次秘术冲拳，Q 命中多个敌人时直接变成无限 Q（原本 Q 的 CD 是 4.4 秒）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小火龙", "type": "champion", "role": "subject"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主认为小火龙必选秘术冲拳，叠层巨快，比法爆还强。",
+      "quote": "小火龙 Q 不仅可以触发秘术冲拳，而且 Q 每多命中一个敌人，就多触发一次秘术冲拳。……这里因为小火龙 Q 每次都命中好几个敌人，直接秒变无限 Q。",
+      "numbers": "选秘术冲拳前 Q 的 CD 是 4.4 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 32.9,
+      "t_end": 60.7,
+      "seg_from": 6,
+      "seg_to": 10,
+      "question": "",
+      "claim": "有作弊回城时，只要按 B 回城过一次，之后在外面升到 7 级、11 级、15 级这些节点时会自动弹出海克斯选择，弹出后短时间内不能进行任何操作，团战中弹出来会很危险",
+      "verdict": "bug",
+      "entities": [
+        {"name": "作弊回城", "type": "hextech", "role": "subject"},
+        {"name": "回城", "type": "other", "role": "object", "name_raw": "暗 b 回城"}
+      ],
+      "detail": "UP 主提醒：这个 bug 可能导致你拿不到本来该拿到的五杀，有作弊回城的时候一定要注意。",
+      "quote": "当有作弊回城的时候，只要我们暗 b 回城过一次。……之后我们在外面升到7级、11级、15级这个节点的时候，就会自动弹出海克斯选择。……弹出来后短时间内不能进行任何操作，如果正好在团战中弹出来，结果可想而知。",
+      "numbers": "7 级、11 级、15 级节点",
+      "confidence": "medium",
+      "note": "「暗 b 回城」应为「按 B 回城」；作弊回城的具体效果和自动弹出海克斯选择的原理片中没有说明。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "bvid": "BV1mPJN6CEPU",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 40.2,
+      "seg_from": 1,
+      "seg_to": 8,
+      "question": "佛耶戈海斗有bug，只要变身艾克就会掉线，百分百触发",
+      "claim": "海斗中佛耶戈变身成艾克后会掉线：变身后动作变得呆滞，随后公屏弹出佛耶戈退出游戏；换成其他英雄变身则不会掉线",
+      "verdict": "bug",
+      "entities": [
+        {"name": "佛耶戈", "type": "champion", "role": "subject"},
+        {"name": "艾克", "type": "champion", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "两次变身艾克都出现同样的动作呆滞并掉线；换其他英雄变身后不再掉线。UP 主称有多人反映该问题，都与佛耶戈变身艾克有关",
+      "quote": "恩哥，佛耶戈海斗里有 bug 只要变身艾克就会掉线，百分百触发。紧接着，公屏上就弹出来佛耶戈退出游戏。直到佛耶戈换了一个英雄变身以后，这回就没有再次掉线了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "掉线原因片中没有给出，[9][10] 只是 UP 主的调侃"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 10, "kind": "闲聊"},
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

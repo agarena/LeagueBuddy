@@ -1,0 +1,71 @@
+{
+  "bvid": "BV1EAnG6HEcc",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 17.3, "seg_from": 1, "seg_to": 4,
+      "question": "牙仙子现在打盾也能掉牙了，对面盾多的话，出破盾随便掉牙",
+      "claim": "牙仙子配合破盾刀时，打护盾也能触发掉牙：破掉护盾后再随便普攻两下就直接掉牙",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "破盾刀", "type": "item", "role": "object", "name_raw": "破盾"}
+      ],
+      "detail": "测试条件是同时有牙仙子和破盾刀；破盾后再普攻喂两下才触发掉牙",
+      "quote": "陈哥，牙仙子现在打盾也能掉牙了。……这里有牙仙子，并且出了破盾。……上去破了盾后，再随便普攻喂两下，就直接触发牙仙子掉牙了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "标题写「破盾」，按通行装备名记作破盾刀；转写「这里有门」疑为「这里有盾」的听写错误"
+    },
+    {
+      "t_start": 17.5, "t_end": 22.3, "seg_from": 5, "seg_to": 5,
+      "question": "牙仙子现在打盾也能掉牙了，对面盾多的话，出破盾随便掉牙",
+      "claim": "牙仙子配合破盾刀时有 bug：破盾刀破盾的那一下攻击没有计入牙仙子的掉牙计数，否则破盾后就会直接掉牙",
+      "verdict": "bug",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "破盾刀", "type": "item", "role": "object", "name_raw": "破盾"}
+      ],
+      "detail": "",
+      "quote": "这还是有 bug 第一下没算计牙仙子，不然直接就掉牙了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「没算计牙仙子」应为「没算进牙仙子」"
+    },
+    {
+      "t_start": 22.7, "t_end": 57.0, "seg_from": 6, "seg_to": 12,
+      "question": "",
+      "claim": "永恩选了大招工具人后，正常出攻速装就能减少 Q 的 CD，Q 和 W 都能正常吃到减 CD，可以完全避开大招工具人的副作用",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "永恩", "type": "champion", "role": "subject"},
+        {"name": "大招工具人", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主推荐永恩必拿大招工具人并正常出攻速装；该海克斯即将被删除",
+      "quote": "琛哥永恩必拿大招工具人，正常出攻速装就可以减 Q 的 CD 完全没有副作用。……目前 Q 的 CD 是2.89秒，W 的 CD 10秒。……接下来永恩只要正常出攻速装，我们发现 Q 的 CD 变成了1.33秒。……W 的 CD 变成了6秒，照样可以吃到减 CD 完美的避开了大招工具人的副作用。……不过这个海克斯要被删了，大家且玩且珍惜。",
+      "numbers": "出攻速装前 Q 的 CD 2.89秒、W 的 CD 10秒；出攻速装后 Q 的 CD 1.33秒、W 的 CD 6秒",
+      "confidence": "high",
+      "note": "大招工具人的具体副作用是什么片中没有明说"
+    },
+    {
+      "t_start": 51.5, "t_end": 53.2, "seg_from": 11, "seg_to": 11,
+      "question": "",
+      "claim": "亚索和大招工具人的搭配与永恩同理：正常出攻速装减 Q 的 CD，没有副作用",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "大招工具人", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "永恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "按永恩的实测类推，亚索没有单独展示测试",
+      "quote": "亚索也是同样的道理。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "没有单独实测，只说了「同样的道理」"
+    }
+  ],
+  "non_fact": []
+}

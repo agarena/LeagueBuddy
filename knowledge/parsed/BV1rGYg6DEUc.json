@@ -1,0 +1,138 @@
+{
+  "bvid": "BV1rGYg6DEUc",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 4.7,
+      "t_end": 11.1,
+      "seg_from": 2,
+      "seg_to": 2,
+      "claim": "海斗 9 月 10 日更新后，小丑学院回归了",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "小丑学院", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主问大家觉得谁会是最大的受益者",
+      "quote": "万众期待的小丑学院终于回归了",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 11.3,
+      "t_end": 23.3,
+      "seg_from": 3,
+      "seg_to": 5,
+      "claim": "海斗 9 月 10 日更新后寒冰解禁了，现在的海斗已经可以随到寒冰",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "object"}
+      ],
+      "detail": "更新前寒冰在海斗里是被禁用（刷不到）的",
+      "quote": "寒冰刑满释放了，现在的海斗已经可以随到寒冰了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「刑满释放」是 UP 主对解禁的调侃"
+    },
+    {
+      "t_start": 23.7,
+      "t_end": 32.0,
+      "seg_from": 6,
+      "seg_to": 7,
+      "claim": "海斗 9 月 10 日更新对旋转制胜做了微调，旋转类大招的增伤提升到 50%，卡特因此受益",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "旋转制胜", "type": "hextech", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "卡特", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称卡特这次是真笑嘻嘻了",
+      "quote": "3旋转制胜微调大招是旋转类增伤提升到50%。卡特这次是真笑嘻嘻了。",
+      "numbers": "旋转类大招增伤提升到 50%",
+      "confidence": "medium",
+      "note": "「旋转制胜微调大招是旋转类增伤提升到50%」断句为「旋转制胜微调：大招是旋转类的增伤提升到 50%」，微调前的数值未说明"
+    },
+    {
+      "t_start": 32.3,
+      "t_end": 66.8,
+      "seg_from": 8,
+      "seg_to": 14,
+      "claim": "海斗的海克斯是按池子分配的：设计师把不同海克斯分到不同池子（如法师池、后期成长池），每个池子有一些专属海克斯，一个海克斯也可以同时属于多个池子（超凡邪恶既在法师池也在成长池）；每个英雄被事先分配池子，只能刷到分配池子里的海克斯",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "海克斯池子", "type": "other", "role": "subject"},
+        {"name": "法师池", "type": "other", "role": "object"},
+        {"name": "后期成长池", "type": "other", "role": "object"},
+        {"name": "超凡邪恶", "type": "hextech", "role": "context"}
+      ],
+      "detail": "UP 主称这大概就是联盟的符文池子系统",
+      "quote": "首先设计师会把不同海克斯分到不同的池子里，比如上面是法师池，下面是后期成长池。每个池子都有一些专属海克斯，海克斯也并不是只能属于一个池子。比如超凡邪恶既是法师池也是成长池。作为英雄设计师会给你事先分配池子，英雄就只能拿到分配池子里的海克斯。这个大概就是联盟的符文池子系统。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「海克斯池子」是描述性命名，转写称「池子」「符文池子系统」"
+    },
+    {
+      "t_start": 67.1,
+      "t_end": 76.2,
+      "seg_from": 15,
+      "seg_to": 17,
+      "claim": "海斗 9 月 10 日更新新增了排除池：进入排除池的这些符文（海克斯）不能被质变到",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "排除池", "type": "other", "role": "subject"},
+        {"name": "质变", "type": "other", "role": "object"}
+      ],
+      "detail": "这是 UP 主对更新公告第一条的解读",
+      "quote": "然后琛哥给大家解读一下公告。一。新增排除池，意思就是进去排除池，这些符文不能被质变到了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「质变」是什么机制、哪些符文进了排除池转写未说明"
+    },
+    {
+      "t_start": 76.5,
+      "t_end": 94.5,
+      "seg_from": 18,
+      "seg_to": 20,
+      "claim": "更新公告里「移除了一些海克斯」不是说这些海克斯刷不到了：比如坦克引擎还会在生命值池子里，英雄的池子里有生命值池的英雄才能刷到；之前艾希能刷到坦克引擎，就是因为后期成长池里有坦克引擎",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "坦克引擎", "type": "hextech", "role": "subject"},
+        {"name": "生命值池", "type": "other", "role": "object"},
+        {"name": "后期成长池", "type": "other", "role": "context"},
+        {"name": "艾希", "type": "champion", "role": "context"}
+      ],
+      "detail": "这是 UP 主对更新公告第二条的解读：移除的是某些池子里的海克斯，不是从游戏里删除",
+      "quote": "二，这条说移除了一些海克斯，不是说海克斯刷不到了。比如坦克引擎还会在生命值池子里，英雄的池子里有生命值池子的英雄才能刷到。之前艾希能刷到坦克引擎，就是因为后期成长池里有坦克引。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「坦克引」为「坦克引擎」的转写缺字；更新后艾希是否还能刷到坦克引擎转写没有明说"
+    },
+    {
+      "t_start": 95.3,
+      "t_end": 106.7,
+      "seg_from": 21,
+      "seg_to": 23,
+      "claim": "海斗 9 月 10 日更新新增了一个排除筛选器（转写为「无法强收益率排除筛选器」）：公告下列出的这些英雄刷不到魔法转物理、物理转魔法、超凡邪恶这三个海克斯",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "排除筛选器", "type": "other", "role": "subject", "name_raw": "无法强收益率排除筛选器"},
+        {"name": "魔法转物理", "type": "hextech", "role": "object"},
+        {"name": "物理转魔法", "type": "hextech", "role": "object"},
+        {"name": "超凡邪恶", "type": "hextech", "role": "object"}
+      ],
+      "detail": "这是 UP 主对更新公告第三条的解读；具体是哪些英雄转写未列出",
+      "quote": "三，新增无法强收益率排除筛选器。意思就是下面这些英雄刷不到，魔法转物理，物理转魔法，超凡邪恶这三个海克斯。撕了。",
+      "numbers": "3 个海克斯",
+      "confidence": "medium",
+      "note": "筛选器的名字转写为「无法强收益率排除筛选器」，写法不确定；「撕了」是口头语"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 2, "seg_to": 2, "kind": "求互动"},
+    {"seg_from": 4, "seg_to": 5, "kind": "闲聊"},
+    {"seg_from": 24, "seg_to": 24, "kind": "转场"}
+  ]
+}

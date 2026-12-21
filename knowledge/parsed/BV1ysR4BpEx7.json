@@ -1,0 +1,72 @@
+{
+  "bvid": "BV1ysR4BpEx7",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 17.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "都说双刀流是小双发快射，那它们两个能叠加吗？VN 普攻一下可以叠几环",
+      "claim": "双刀流和双发快射可以叠加：薇恩同时带双刀流和双发快射、满暴击的情况下，普攻一下可以打出四环",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "双刀流",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "双发快射",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "薇恩",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "VAN / vn"
+        }
+      ],
+      "quote": "陈哥，都说双刀流是小双发快射，那它们两个能叠加吗？这里我们既有双刀流，也有双发快射，并且满爆的情况下，我们用 VAN 攻击敌人后，一架打出来四环。所以双刀流和双发快射是可以叠加的。",
+      "numbers": "满暴击时普攻一下打出四环",
+      "confidence": "high"
+    },
+    {
+      "t_start": 17.5,
+      "t_end": 22.4,
+      "seg_from": 4,
+      "seg_to": 4,
+      "claim": "双发快射可以和「连波击锤」（转写原词）叠加，但双刀流不能",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "双发快射",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "连波击锤",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "双刀流",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "不过为啥双发快射可以和连波击锤叠加，双刀流就不行呢？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "UP 主以反问方式一句带过，片中没有实测；「连波击锤」为转写原词，名称不确定"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 5,
+      "seg_to": 10,
+      "kind": "闲聊"
+    }
+  ]
+}

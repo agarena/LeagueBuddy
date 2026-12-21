@@ -1,0 +1,85 @@
+{
+  "bvid": "BV1kATR65E58",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "",
+      "claim": "卢锡安带鲨鱼诱饵时，在释放大招的过程中被击杀，死亡后变成鲨鱼还能接着放大招，甚至还能放 Q 和 W 技能",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "卢锡安",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "鲨鱼诱饵",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 称这也太离谱了",
+      "quote": "冷知识，卢锡安拿鲨鱼诱饵，死亡后还可以接着放大招、放技能。这里卢锡安有鲨鱼诱饵海克斯，卢锡安在释放大招的时候被击杀。变成鲨鱼后居然还能接着放大招，甚至都还可以放 Q 技能和 W 技能，这居然都是真的，这也太离谱了吧！",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 没有明说是 bug，按「死亡后仍可放技能的非预期漏洞」归类"
+    },
+    {
+      "t_start": 22.0,
+      "t_end": 59.8,
+      "seg_from": 4,
+      "seg_to": 12,
+      "question": "艾希多重射击 Q 可以变成好几个，如果好几个 Q 同时打中一个敌人，伤害会叠加吗？",
+      "claim": "多重射击分裂出的多个技能同时命中同一个敌人时伤害会叠加：巴德的 Q 只有一个命中时伤害 673 点，两个 Q 同时命中 875 点，三个 Q 全部命中 936 点；理论上艾希也是一样的道理",
+      "verdict": "数值实测",
+      "entities": [
+        {
+          "name": "多重射击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "巴德",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "艾希",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "琛哥。艾希多重射击 Q 可以变成好几个，如果好几个 Q 同时打中一个敌人，伤害会叠加吗？这里巴德有 Q 的多重射击，当我们只有一个 Q 命中敌人时。造成的伤害是673点。当我们同时用两个 Q 命中敌人时，此时造成的伤害是875点。当巴德三个 Q 全部命中敌人时。此时的伤害增加到936点。所以多重射击的多个技能打中敌人是可以增伤的。理论上， s 也是一样的道理，你明白了？",
+      "numbers": "1 个 Q 命中 673 点；2 个 Q 同时命中 875 点；3 个 Q 全部命中 936 点",
+      "confidence": "medium",
+      "note": "观众问的是艾希，实测用的是巴德；第 12 句「s 也是一样的道理」按「艾希也是一样的道理」理解"
+    }
+  ],
+  "non_fact": []
+}

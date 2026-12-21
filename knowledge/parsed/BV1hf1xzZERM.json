@@ -1,0 +1,45 @@
+{
+  "bvid": "BV1hf1xzZERM",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 41.0,
+      "seg_from": 1,
+      "seg_to": 9,
+      "question": "听说血量超过 67 万就不会被死之舞斩杀，是真的吗",
+      "claim": "血量超过 67 万并不能免疫死之舞的斩杀：女警血量超过 100 万时使用死之舞，血量仍然不断变少，最后还是被斩杀",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "死之舞", "type": "hextech", "role": "subject"},
+        {"name": "女警", "type": "champion", "role": "context"}
+      ],
+      "detail": "死之舞的特殊机制：被死之舞斩杀的瞬间，死之舞会造成 66 万真伤",
+      "quote": "死之舞有个特殊机制，被死之舞斩杀的瞬间，死之舞会造成66万的真伤。女警使用死之舞后，我们发现女警的血量开始不断的变少，最后女警还是被斩杀了。血量超过100万都不行哦。",
+      "numbers": "斩杀瞬间造成 66 万真伤；女警血量超过 100 万仍被斩杀",
+      "confidence": "high",
+      "note": "标题写 67 万，转写写 66 万"
+    },
+    {
+      "t_start": 41.6,
+      "t_end": 68.9,
+      "seg_from": 10,
+      "seg_to": 14,
+      "question": "都说琴女的回响释放垃圾，我不同意",
+      "claim": "琴女带回响释放时，释放 E 技能后看似没有任何效果，但按住 CTRL 键就可以控制琴女的分身去探草丛",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "琴女", "type": "champion", "role": "subject"},
+        {"name": "回响释放", "type": "hextech", "role": "object", "name_raw": "回响"},
+        {"name": "E", "type": "ability", "role": "context", "name_raw": "e 技能"},
+        {"name": "分身", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主评价：操控分身探草丛确实有点用",
+      "quote": "琴女释放 e 技能后确实没有任何效果，但是当我们按住 CTRL 键后，就可以控制琴女的分身。此时我们可以操控琴女的分身去探草丛，确实有点用，但是不止彩色。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "末句「不止彩色」听写存疑，疑为「不值彩色」（即不值彩色品质）"
+    }
+  ],
+  "non_fact": []
+}

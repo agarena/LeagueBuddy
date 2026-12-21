@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1MrMy6aE6s",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 33.8,
+      "seg_from": 1,
+      "seg_to": 7,
+      "claim": "飞身踢可以无视凤凰的被动：狗熊用飞身踢直接把带着被动的凤凰踹死，凤凰不会变蛋复活，被动直接进入 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "凤凰", "type": "champion", "role": "subject"},
+        {"name": "飞身踢", "type": "hextech", "role": "object", "name_raw": "飞身踢 / 飞升踢"},
+        {"name": "被动", "type": "ability", "role": "object"},
+        {"name": "狗熊", "type": "champion", "role": "context"}
+      ],
+      "detail": "飞身踢的击杀不会触发凤凰被动的变蛋复活",
+      "quote": "冷知识，飞身踢可以无视凤凰的被动，直接把有被动的凤凰给踹死，凤凰不会变蛋复活。这里凤凰是有被动的。敌人狗熊有飞升踢，狗熊触发飞升踢居然直接把有被动的凤凰给踹死了，甚至凤凰的被动都进了 CD",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 13.8,
+      "t_end": 31.8,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "飞身踢同样可以无视芾娜塔 W 的复活效果：对带着 W 的芾娜塔使用飞身踢会直接斩杀，不会触发 W 的复活",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "芾娜塔", "type": "champion", "role": "subject", "name_raw": "丽娜塔 / 列纳塔"},
+        {"name": "飞身踢", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "飞身踢的击杀属于直接斩杀，复活类效果不会生效",
+      "quote": "而且不仅如此哦，这里丽娜塔给 W 飞身踢也可以无视列纳塔的 W 复活。直接斩杀。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「丽娜塔」「列纳塔」按同音推测为芾娜塔（其 W 可让目标免死复活）；「丽娜塔给 W」未说明是芾娜塔自己带 W 还是对队友用 W"
+    },
+    {
+      "t_start": 34.2,
+      "t_end": 65.3,
+      "seg_from": 8,
+      "seg_to": 12,
+      "claim": "猫咪附身队友后和队友同时点击炮台会触发 bug：猫咪可以用炮台选择落点，点击后地图上会留下一个所有人都看得见的圈圈，圈圈多了会让配置低的电脑卡死；退出游戏后重新连接即可把所有圈圈全部消除",
+      "verdict": "bug",
+      "entities": [
+        {"name": "猫咪", "type": "champion", "role": "subject"},
+        {"name": "炮台", "type": "map_mechanic", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "圈圈", "type": "other", "role": "context"}
+      ],
+      "detail": "触发条件：猫咪 W 附身队友后，与队友同时点击炮台；副作用：残留的圈圈会让低配电脑卡死，UP 主提醒千万别这样做（损人不利己）；解决方法：退出游戏再重新连接",
+      "quote": "还有一个 bug 猫咪附身队友后，和队友同时点击炮台。这时候猫咪就可以用炮台选择落点，点击后就会在地图上留下一个圈圈，这个圈圈所有人都可以看到。圈圈多了会让配置低的电脑卡死，大家千万别这样做，有点损人不利己。不过没关系，琛哥教大家怎么消除圈圈。我们只需要退出游戏后再重新连接，我们就可以把所有的圈圈全部消除掉了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「炮台」是可点击选择落点的地图装置，按地图机制记录"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 2, "seg_to": 3, "kind": "开场"}
+  ]
+}

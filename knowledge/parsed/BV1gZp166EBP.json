@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1gZp166EBP",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.6,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "粉丝分享的蔚的套路：有转圈圈海克斯时，转圈落地的一瞬间使用 Q 技能，Q 就可以一直保持蓄力状态",
+      "claim": "蔚带转圈圈海克斯时，在转圈落地的一瞬间按下 Q 不松手，Q 就可以一直保持蓄力状态，蓄力时敌人看不到蓄力动作，松手后正常释放 Q",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蔚", "type": "champion", "role": "subject", "name_raw": "未 / 畏惧牛"},
+        {"name": "转圈圈", "type": "hextech", "role": "object", "name_raw": "我停不下来海克斯"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "Q 技能"}
+      ],
+      "detail": "UP 主称可以打敌人个措手不及，推荐大家去试试",
+      "quote": "我们只需要在未落地的一瞬间按下 Q 技能不松手，我们就可以一直保持蓄力状态。在蓄力的时候，敌人也看不到蓄力的动作，我们一松手就可以正常使用 Q 技能，直接打敌人个措手不及",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名以标题「转圈圈」为准，转写为「我停不下来海克斯」；句 1「畏惧牛的套路」听写不清，疑为「蔚巨牛的套路」"
+    },
+    {
+      "t_start": 26.0,
+      "t_end": 55.7,
+      "seg_from": 4,
+      "seg_to": 8,
+      "question": "掷骰狂人是不是有范围限制",
+      "claim": "掷骰狂人有范围限制，而且距离比较短：大树的树苗在范围外从 32 分钟扔到 44 分钟都不掉骰子，塔姆往前走一点点进入范围后立刻触发掉骰子",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "掷骰狂人", "type": "hextech", "role": "subject"},
+        {"name": "大树", "type": "champion", "role": "context"},
+        {"name": "树苗", "type": "ability", "role": "context"},
+        {"name": "塔姆", "type": "champion", "role": "context"}
+      ],
+      "detail": "转写没有说明掷骰狂人是大树还是塔姆持有的",
+      "quote": "现在时间是32分钟，大树大概是三四秒左右扔一个树苗，我们扔到44分钟，这骰子也没有掉。但是塔姆稍微往前面走一点点。这个时候就立刻触发掷骰狂人掉骰子了。到49分钟都掉了三个骰子，所以掉骰子的最大距离大概就是在这个箭头范围内。",
+      "numbers": "32 分钟到 44 分钟没掉；进入范围后到 49 分钟掉了三个骰子",
+      "confidence": "medium",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

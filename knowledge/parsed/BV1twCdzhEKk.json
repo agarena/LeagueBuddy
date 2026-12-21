@@ -1,0 +1,107 @@
+{
+  "bvid": "BV1twCdzhEKk",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 13.5,
+      "t_end": 39.1,
+      "seg_from": 3,
+      "seg_to": 7,
+      "question": "琛哥，最近珠光手镯这么火，能不能测试一下德莱文、EZ 这种大招，从自己家飞到对面家复活点需要几秒，方便压起身",
+      "claim": "寒冰在己方基地固定站位放大招，大招飞到敌方复活点位置需要 7 秒",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "大招（R）", "type": "ability", "role": "object"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"}
+      ],
+      "detail": "每次测试站位固定，敌人位置为刚复活的位置",
+      "quote": "我们每次测试站的位置都是这个位置，敌人的位置都是刚复活的的位置。首先我们测试一下寒冰，我们在9.20秒的时候使用大招。咱们看看寒冰大招几秒可以打中敌人。在27秒的时候，寒冰大招命中敌人。寒冰大招从家飞到敌人复活的位置需要7秒。",
+      "numbers": "9.20 秒时使用大招，27 秒时命中，耗时 7 秒",
+      "confidence": "high",
+      "note": "时间点转写为「9.20秒」「27秒」，疑是游戏内的分:秒显示"
+    },
+    {
+      "t_start": 39.5,
+      "t_end": 58.9,
+      "seg_from": 8,
+      "seg_to": 11,
+      "question": "琛哥，能不能测试一下德莱文、EZ 这种大招，从自己家飞到对面家复活点需要几秒，方便压起身",
+      "claim": "EZ 在与寒冰相同的站位放大招，大招飞到敌方复活点需要 8 秒，因为 EZ 大招读条时间长",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "EZ", "type": "champion", "role": "subject", "name_raw": "S"},
+        {"name": "大招（R）", "type": "ability", "role": "object", "name_raw": "S 大招 / s 大招"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"}
+      ],
+      "detail": "读条时间长，所以比寒冰多 1 秒",
+      "quote": "接下来是 s 大招。我们站到同样的位置上，S 在30秒的时候释放大招，大家觉得 S 大招几秒后可以命中敌人？s 大招在38秒的时候成功命中敌人。s 大招需要8秒，因为大招读条时间长。",
+      "numbers": "30 秒时释放大招，38 秒时命中，耗时 8 秒",
+      "confidence": "high",
+      "note": "转写把 EZ 写成「S / s」，按标题纠正为 EZ"
+    },
+    {
+      "t_start": 59.3,
+      "t_end": 77.5,
+      "seg_from": 12,
+      "seg_to": 16,
+      "question": "琛哥，能不能测试一下德莱文、EZ、寒冰这些大招，从自己家飞到对面家复活点需要几秒，方便压起身",
+      "claim": "金克丝在与寒冰相同的站位放大招，大招飞到敌方复活点大约需要 7 秒",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "金克丝", "type": "champion", "role": "subject"},
+        {"name": "大招（R）", "type": "ability", "role": "object"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"}
+      ],
+      "detail": "站位与寒冰相同",
+      "quote": "接下来是金克丝站的位置和寒冰一样。我们在20秒的时候使用大招。咱们看看金克丝大招几秒可以打中敌方？同样是27秒时命中敌方。金克丝大招飞到敌人家也是需要7秒左右。",
+      "numbers": "20 秒时使用大招，27 秒时命中，约 7 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 78.1,
+      "t_end": 91.2,
+      "seg_from": 17,
+      "seg_to": 20,
+      "question": "琛哥，能不能测试一下德莱文的大招从自己家飞到对面家复活点需要几秒，方便压起身",
+      "claim": "德莱文的大招从己方基地飞到敌方复活点大约也需要 7 秒",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "大招（R）", "type": "ability", "role": "object"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "最后是德莱文，德莱文在55秒的时候使用大招。大家猜一下德莱文大招几秒可以打中敌方？揭晓答案，8分02。德莱文大招也是需要7秒左右。",
+      "numbers": "55 秒时使用大招；命中时刻转写为「8分02」",
+      "confidence": "medium",
+      "note": "命中时刻「8分02」疑为听写错误（按 55 秒释放、约 7 秒命中推算应为下一分钟的 02 秒），无法确认"
+    },
+    {
+      "t_start": 91.6,
+      "t_end": 94.9,
+      "seg_from": 21,
+      "seg_to": 21,
+      "question": "琛哥，能不能测试一下德莱文、EZ、寒冰这些大招，从自己家飞到对面家复活点需要几秒，方便压起身",
+      "claim": "在同样的站位下，寒冰、EZ、金克丝、德莱文的大招从己方基地飞到敌方复活点的时间都差不多，在 7 秒左右",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "EZ", "type": "champion", "role": "subject"},
+        {"name": "金克丝", "type": "champion", "role": "subject"},
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "大招（R）", "type": "ability", "role": "object"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"}
+      ],
+      "detail": "本条是 UP 主对全片四个英雄测试结果的总结；各英雄的单独数值见同视频其他条目",
+      "quote": "所有大招时间其实差不多都是7秒左右。",
+      "numbers": "均约 7 秒",
+      "confidence": "high",
+      "note": "总结句，没有单一测试英雄，主体列出全片测试的四个英雄"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"}
+  ]
+}

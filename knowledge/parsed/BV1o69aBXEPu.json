@@ -1,0 +1,232 @@
+{
+  "bvid": "BV1o69aBXEPu",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 24.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "我朋友跟我说，所有叠层英雄的层数都可以吃到叠角龙羁绊加成，是真的吗",
+      "claim": "小火龙的被动层数可以吃到叠角龙羁绊加成：两层叠角龙羁绊时，被动 18 层，技能打中敌人后直接变成 20 层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "小火龙",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "陈哥，我朋友跟我说，所有叠层英雄的层数都可以吃到叠角龙羁绊加成，是真的吗？实践出真知，我们来测试一下吧。首先是小火龙。现在是两层叠角龙羁绊，我们现在的被动层数是18层，技能打中敌人后直接变成20层，所以小火龙是可以吃到叠角龙羁绊的。",
+      "numbers": "两层叠角龙：被动 18 → 20",
+      "confidence": "high"
+    },
+    {
+      "t_start": 24.5,
+      "t_end": 35.6,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "小法的被动层数可以吃到叠角龙羁绊加成：两层叠角龙羁绊时，技能命中敌人后层数从 30 变成 32",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "小法",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "小法师"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "二、小法师现在有两叠角龙羁绊，技能名字敌人后，层数直接从30~32点。小法师被动可以吃饭叠角龙羁绊效果。",
+      "numbers": "两层叠角龙：30 → 32",
+      "confidence": "high",
+      "note": "转写作「小法师」，按别名表统一为小法；「层数直接从30~32点」理解为从 30 变成 32"
+    },
+    {
+      "t_start": 36.5,
+      "t_end": 49.3,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "锤石的被动可以吃到叠角龙羁绊加成：三层叠角龙羁绊时，吃灵魂正常加 2 层变成加 4 层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "锤石",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "三，锤石现在有三层叠角龙羁绊。正常锤石吃灵魂是加两层，有叠角龙后加四层，所以锤石被动可以吃到叠角龙羁绊加成。",
+      "numbers": "三层叠角龙：吃灵魂加 2 层 → 加 4 层",
+      "confidence": "high"
+    },
+    {
+      "t_start": 49.7,
+      "t_end": 66.3,
+      "seg_from": 9,
+      "seg_to": 12,
+      "claim": "狗头的 Q 可以吃到叠角龙羁绊加成：四层叠角龙羁绊时，正常 Q 击杀小兵增加 6 层，实测 Q 层数从 127 变成 145",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "狗头",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "四。狗头，我们现在是四叠角龙。正常 Q 击杀小兵会增加6层，现在 Q 层数是127，击杀小兵后层数直接变成145。所以狗头 Q 是可以吃到叠角龙羁绊效果。",
+      "numbers": "四层叠角龙：Q 127 → 145；正常 Q 击杀小兵 +6 层",
+      "confidence": "high"
+    },
+    {
+      "t_start": 66.7,
+      "t_end": 77.6,
+      "seg_from": 13,
+      "seg_to": 14,
+      "claim": "乌鸦的被动可以吃到叠角龙羁绊加成：两层叠角龙羁绊时，10 层被动放两个技能后直接变成 13 层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "乌鸦",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "五，乌鸦现在有两层叠角龙羁绊，目前是10层被动，两个技能直接变成13层。乌鸦被动可以吃到叠角龙羁绊效果。",
+      "numbers": "两层叠角龙：10 → 13",
+      "confidence": "high"
+    },
+    {
+      "t_start": 77.9,
+      "t_end": 95.0,
+      "seg_from": 15,
+      "seg_to": 17,
+      "claim": "塞恩的 W 被动可以吃到叠角龙羁绊加成：正常击杀单位获得 3 点生命值，有叠角龙后击杀两个单位层数从 9 层变成 18 层，正好多了 3 层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "塞恩",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "quote": "六，塞恩。塞恩 w 正常击杀单位是获得3生命值，我们有叠角龙后，击杀两个单位，层数直接从9层变成18层，正好多了3层。所以，在 nw 被动可以吃到叠角龙羁绊。",
+      "numbers": "正常击杀单位获得 3 生命值；击杀两个单位 9 → 18，正好多了 3 层",
+      "confidence": "high",
+      "note": "[17] 转写「在 nw 被动」应为「塞恩 W 被动」"
+    },
+    {
+      "t_start": 95.4,
+      "t_end": 103.9,
+      "seg_from": 18,
+      "seg_to": 19,
+      "claim": "大虫子也可以吃到叠角龙羁绊加成：层数 7 层，吃小兵后直接变成 9 层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "大虫子",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "七，大虫子现在层数是7层，吃小兵后直接变成9层。大虫子也是可以吃到叠角龙羁绊效果。",
+      "numbers": "7 → 9",
+      "confidence": "high"
+    },
+    {
+      "t_start": 104.5,
+      "t_end": 113.1,
+      "seg_from": 20,
+      "seg_to": 21,
+      "question": "我朋友跟我说，所有叠层英雄的层数都可以吃到叠角龙羁绊加成，是真的吗",
+      "claim": "叠层英雄的层数都可以吃到叠角龙羁绊加成，贝尔维斯和塞纳也可以",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "贝尔维斯",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "塞纳",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "实测小火龙、小法师、锤石、狗头、乌鸦、塞恩、大虫子都可以；UP 主结论：你朋友是对的",
+      "quote": "剩下的贝尔维斯和塞纳也是可以的。所以你朋友是对的，叠层英雄都可以吃到叠角龙羁绊加成。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1P8zCBFEQP",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 31.3,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "机器人有虚幻武器并且出了黄昏与黎明后，技能命中敌人，E技能就可以无视距离无限击飞敌人",
+      "claim": "机器人同时有虚幻武器和黄昏与黎明时，先用 E 命中敌人，之后等 E 冷却好再次按下 E，就可以无视距离在远处不停击飞敌人；需要技能极速在 150 左右才能无限击飞",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "hextech", "role": "object", "name_raw": "装备黄昏与黎明"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "野技能 / 一技能 / e"},
+        {"name": "技能极速", "type": "other", "role": "object"}
+      ],
+      "detail": "条件：先 E 一下敌人命中，之后 E 冷却好了再按 E 即可在远处反复击飞；技能极速约 150 才能无限击飞。UP 主称非常快乐。",
+      "quote": "陈哥机器人6级后选了虚幻武器，并且出了黄昏与黎明，技能打中敌人后，野技能就可以无视距离无限击飞敌人。这里机器人有虚幻武器，并且出了装备黄昏与黎明。我们只需要 e 一下敌人后，等一技能冷却好了之后，再次按下一技能。就可以在远处不停的击飞和电疗敌人，非常的快乐。需要注意的是，技能极速在150左右才可以无限击飞哦。",
+      "numbers": "技能极速约 150",
+      "confidence": "high",
+      "note": "标题写「e技能」，转写为「野技能」「一技能」，按标题记为 E；「黄昏与黎明」转写说「出了装备」，按海克斯归类。"
+    },
+    {
+      "t_start": 31.6,
+      "t_end": 50.2,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "阿罗拉千万别选升级雪球了，更新后雪球不能触发被动叠环了",
+      "claim": "版本更新后阿罗拉的升级雪球命中敌人不能再触发被动叠三环（设计师认定这是 bug 并已修复），所以阿罗拉不要再选升级雪球",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "阿罗拉", "type": "champion", "role": "subject"},
+        {"name": "升级雪球", "type": "hextech", "role": "object"},
+        {"name": "雪球", "type": "summoner_spell", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动叠环 / 被动三环"}
+      ],
+      "detail": "更新前：升级雪球命中敌人可以触发被动叠三环。更新后：不能触发，设计师说这是 bug 所以修复了。",
+      "quote": "告诉所有人，阿罗拉千万别选升级雪球了，更新后雪球不能触发被动叠环了，是真的哦！版本更新后，阿罗拉升级雪球球命中敌人并不能触发被动三环了，因为设计师说这个是 bug 所以修复了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「升级雪球球」为转写原词（多一个「球」）。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

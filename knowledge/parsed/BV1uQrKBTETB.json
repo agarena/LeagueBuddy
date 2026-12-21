@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1uQrKBTETB",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.7,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，这个版本海克斯大乱斗商店里有两把岚切，属性面板都一样，但是一把 3200 块，一把 3000 块",
+      "claim": "新版本海斗商店里有两把岚切，装备属性面板一模一样，价格却差 200 块（一把 3200 块、一把 3000 块），买装备时一定不要买贵了",
+      "verdict": "bug",
+      "entities": [
+        {"name": "岚切", "type": "item", "role": "subject", "name_raw": "蓝切"},
+        {"name": "商店", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯大乱斗"}
+      ],
+      "detail": "两把岚切属性一样，买 3000 块的那把即可",
+      "quote": "海克斯大乱斗里，我们打开商店，确实能在商店里看到两把蓝切，装备属性一模一样，价格却差200块。大家在买装备的时候一定不要买贵了。",
+      "numbers": "一把 3200 块，一把 3000 块，相差 200 块",
+      "confidence": "medium",
+      "note": "装备名按标题写作岚切，转写为「蓝切」；UP 主没有说 bug，两把属性相同的装备定价不同按非预期的异常归类；UP 主没有解释为什么会有两把"
+    },
+    {
+      "t_start": 23.1,
+      "t_end": 47.5,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "琛哥，玩泽丽一定要选神射法师，好像有必要，拆塔老快了，两个 Q 一座塔，太爽了",
+      "claim": "泽丽选神射法师后 Q 技能拆塔极快：没选神射法师之前 Q 技能对塔造成的伤害只有一点点，选了以后一个 Q 技能就把小半管血的塔直接打掉；AP 泽丽可以试一试",
+      "verdict": "bug",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "神射法师", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "context"}
+      ],
+      "detail": "观众的说法是两个 Q 一座塔，UP 主实测的描述是一个 Q 把小半管血的塔直接秒杀；AP 泽丽可以试一试",
+      "quote": "泽丽没选神射法师之前，Q 技能对塔造成的伤害只有一点点，伤害很低。但是当泽丽选了神射法师以后，一个 Q 技能就把小半管血的塔给直接秒杀了。玩 AP 泽丽可以试一试哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有说 bug，Q 对防御塔造成异常高伤害按非预期的异常表现归类；转写没有给出对塔伤害的具体数值"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 9, "kind": "求互动"}
+  ]
+}

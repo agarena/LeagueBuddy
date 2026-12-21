@@ -1,0 +1,102 @@
+{
+  "bvid": "BV1TWdZBEErU",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 27.9,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "我朋友说玩 AP 女枪一定选攻速变 CD 那个海克斯，可是我玩 AP 女枪也不出攻速装，他是不是有病",
+      "claim": "AP 女枪选纯粹主义者术师（攻速转 CD 的海克斯）很合适：技能极速 30 点，使用 W 技能后猛加到 95 点，因为 W 技能会提供高额攻速",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "女枪",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "纯粹主义者术师",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主：你朋友是对的，他没有病；后期上限更高",
+      "quote": "陈哥，我朋友说玩 AP 女枪一定选攻速变 CD 那个海克斯，可是我玩 AP 女枪也不出攻速装啊，他是不是有病？我们有纯粹主义者术师，此时的技能极速是30点。使用 W 技能后，技能极速猛加到95点。这是因为 W 技能会提供高额的攻速和一板一眼，杰斯同理。而且后期断体上限更高，你朋友是对的，他没有病。",
+      "numbers": "技能极速 30 → 95",
+      "confidence": "high",
+      "note": "[4]「和一板一眼」、[5]「后期断体上限更高」为转写原词，听不清"
+    },
+    {
+      "t_start": 18.4,
+      "t_end": 27.9,
+      "seg_from": 4,
+      "seg_to": 5,
+      "claim": "杰斯同理，也适合纯粹主义者术师（UP 主一句带过，没有单独测试）",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "杰斯",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "纯粹主义者术师",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "这是因为 W 技能会提供高额的攻速和一板一眼，杰斯同理。而且后期断体上限更高，你朋友是对的，他没有病。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只有「杰斯同理」一句，没有数值"
+    },
+    {
+      "t_start": 28.3,
+      "t_end": 53.9,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "虚幻武器机器人也被暗改了，再也没有无限击飞流机器人了",
+      "claim": "虚幻武器被暗改后不会再触发机器人的 Q 技能击飞：现在先用 E 再用 Q，不能像之前一样在远处击飞敌人，黄昏与黎明无限击飞流机器人不复存在",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "机器人",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "黄昏与黎明",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "detail": "更新前：先用 E 再用 Q 可以在远处击飞敌人，配合黄昏与黎明形成无限击飞流；UP 主称这是一次糟糕的更新暗改",
+      "quote": "陈哥，虚幻武器机器人也被暗改了，再也没有无限击飞流机器人了。现在机器人有虚幻武器，我们先用 e 再用 q 不能像之前一样在远处击飞敌人了。虚幻武器不会再触发一技能的击飞，所以我们的黄昏与黎明无限击飞流机器人再也没有了。真是一次糟糕的更新暗改，导致好多玩法不存在。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,106 @@
+{
+  "bvid": "BV16YxE6XEae",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 12.3,
+      "t_end": 44.9,
+      "seg_from": 5,
+      "seg_to": 10,
+      "question": "他说厄斐琉斯普攻可以被回归基本功增伤，我说不能，能测试一下吗？",
+      "claim": "厄斐琉斯带回归基本功时，主手坠明的普攻可以被增伤：坠明普攻伤害从 53 点变成 72 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "坠明", "type": "ability", "role": "object"}
+      ],
+      "detail": "增伤前的基准：荧焰普攻 58 点，折镜、断魄、通臂、坠明普攻都是 53 点",
+      "quote": "首先为了保持严谨，咱们先测一下每个刀的伤害。盈焰普攻伤害是58点，折镜普攻伤害是53点。断魄普攻伤害是53点，通臂普攻伤害是53点，坠明普攻伤害也是53。除了盈焰是58点，其他都是53点。接下来选了回归基本功后。1，坠明坠明的普攻伤害变成72，所以坠明可以被增伤。",
+      "numbers": "坠明普攻 53 → 72；基准：荧焰 58，其余 53",
+      "confidence": "high",
+      "note": "转写把荧焰写成「盈焰」、通碧写成「通臂」，按厄斐琉斯五把武器的通行译名纠正"
+    },
+    {
+      "t_start": 45.2,
+      "t_end": 51.9,
+      "seg_from": 11,
+      "seg_to": 11,
+      "question": "他说厄斐琉斯普攻可以被回归基本功增伤，我说不能",
+      "claim": "厄斐琉斯带回归基本功时，只有主手折镜的普攻不能被增伤：折镜普攻伤害还是 53 点",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "折镜", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主总结：厄斐琉斯只有折镜不会被回归基本功增伤，其他刀都可以",
+      "quote": "2，折镜折镜伤害还是53，所以折镜不能被回归基本功增伤。",
+      "numbers": "折镜普攻 53 → 53",
+      "confidence": "high",
+      "note": "「只有折镜不加」是 UP 主测完五把武器后的总结；转写未说明是否测过副手折镜的情况"
+    },
+    {
+      "t_start": 77.0,
+      "t_end": 81.8,
+      "seg_from": 19,
+      "seg_to": 19,
+      "question": "他说厄斐琉斯普攻可以被回归基本功增伤，我说不能",
+      "claim": "厄斐琉斯带回归基本功时，主手断魄的普攻可以被增伤：断魄普攻伤害从 53 点变成 72 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "断魄", "type": "ability", "role": "object", "name_raw": "断破"}
+      ],
+      "detail": "",
+      "quote": "三、断破断破伤害变成72，断破可以被增伤。",
+      "numbers": "断魄普攻 53 → 72",
+      "confidence": "high",
+      "note": "转写「断破」按武器通行译名纠正为「断魄」"
+    },
+    {
+      "t_start": 82.2,
+      "t_end": 86.6,
+      "seg_from": 20,
+      "seg_to": 20,
+      "question": "他说厄斐琉斯普攻可以被回归基本功增伤，我说不能",
+      "claim": "厄斐琉斯带回归基本功时，主手荧焰的普攻可以被增伤：荧焰普攻伤害从 58 点变成 79 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "荧焰", "type": "ability", "role": "object", "name_raw": "营业"}
+      ],
+      "detail": "",
+      "quote": "四、营业营业伤害变成79，营业可以被增伤。",
+      "numbers": "荧焰普攻 58 → 79",
+      "confidence": "high",
+      "note": "转写「营业」按武器通行译名纠正为「荧焰」"
+    },
+    {
+      "t_start": 87.2,
+      "t_end": 97.1,
+      "seg_from": 21,
+      "seg_to": 22,
+      "question": "他说厄斐琉斯普攻可以被回归基本功增伤，我说不能",
+      "claim": "厄斐琉斯带回归基本功时，主手通碧的普攻可以被增伤：通碧普攻伤害从 53 点变成 72 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄斐琉斯", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "通碧", "type": "ability", "role": "object", "name_raw": "通臂"}
+      ],
+      "detail": "UP 主总结：厄斐琉斯只有折镜不会被回归基本功增伤，其他刀都可以",
+      "quote": "5通碧通碧伤害变成72。通碧可以被增伤，所以厄斐琉斯只有折镜不会被增伤，其他刀都可以。",
+      "numbers": "通碧普攻 53 → 72",
+      "confidence": "high",
+      "note": "转写基准数据里写作「通臂」，按武器通行译名纠正为「通碧」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 4, "kind": "开场"},
+    {"seg_from": 12, "seg_to": 18, "kind": "广告"},
+    {"seg_from": 23, "seg_to": 23, "kind": "闲聊"}
+  ]
+}

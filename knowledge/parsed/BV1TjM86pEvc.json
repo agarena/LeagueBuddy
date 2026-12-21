@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1TjM86pEvc",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 22.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "烈娜塔必选 Q 咒语裂变，Q 住敌人后就可以无限裂变，把敌人控到死",
+      "claim": "烈娜塔带咒语裂变时，Q 命中敌人后直接使用二段，就可以无限次使用 Q（无限裂变），直到敌人身边没有队友才结束，能把敌人控到死",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "烈娜塔",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "列纳塔"
+        },
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "Q 咒语裂变"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 认为打团的时候来一次无限 Q 几乎无敌",
+      "quote": "陈哥，列纳塔必选 Q 咒语裂变，Q住敌人后就可以无限裂变，直接把敌人控到死。这里列纳塔有 Q 咒语裂变，命中敌人以后直接使用二段。我们发现居然可以无限次使用 Q 技能，直到敌人身边没有队友才结束。打团的时候来一次无限 Q 岂不是无敌了？",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 5,
+      "seg_to": 16,
+      "kind": "闲聊"
+    }
+  ]
+}

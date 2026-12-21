@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1Y9fyBcEMc",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "船长只需要有大法师羁绊就可以无限桶子，巨猛",
+      "claim": "船长凑齐大法师后桶子的数量永远是满的（五层）：放了很多桶之后桶的数量依然显示满层，根本用不完，等于无限桶",
+      "verdict": "bug",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "大法师", "type": "hextech", "role": "object", "name_raw": "大法师羁绊"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "桶子 / 童子"}
+      ],
+      "detail": "UP 主认为这太影响平衡，希望早日修复。",
+      "quote": "陈哥，船长只需要有大法师羁绊就可以无限捅巨蟒。这里我们凑齐了大法师羁绊，大家注意船长桶子的数量，这里我们放了好多。但是童子的数量还是满的，永远是五层，根本用不完。这也太影响平衡了，希望早日修复。",
+      "numbers": "桶的数量永远 5 层",
+      "confidence": "high",
+      "note": "「无限捅巨蟒」「童子」是「无限桶子」的转写误听；标题写「大法师羁绊」，海克斯名按通行写法记为「大法师」。"
+    },
+    {
+      "t_start": 22.0,
+      "t_end": 45.7,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "炼金一定要选肩上的恶魔",
+      "claim": "炼金选肩上的恶魔后，用 Q 烫到敌人就会不断掉回血包、很快回满血：只剩一点血时靠近敌人开 Q 烫人，一会血就回满了；敌人越多回血越快，并且还有真实伤害加成",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炼金", "type": "champion", "role": "subject"},
+        {"name": "肩上的恶魔", "type": "hextech", "role": "object", "name_raw": "你肩上的恶魔"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "真实伤害", "type": "other", "role": "context", "name_raw": "真伤"}
+      ],
+      "detail": "实测只有一个敌人时就能从一点血回满；UP 主称打团回血巨猛、伤害还高，炼金一定要选。",
+      "quote": "琛哥告诉所有人，炼金一定要选你肩上的恶魔。打团回血巨猛，伤害还高。炼金现在只有一点血了。炼金靠近敌人，开始用 Q 烫人后，恶魔就开始疯狂的掉回血包，一会血就回满了。这还是只有一个敌人的情况下，人多回血更快，关键还有真伤加成，确实太猛了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "海克斯名标题未出现，转写为「你肩上的恶魔」，按通行写法记为「肩上的恶魔」。"
+    }
+  ],
+  "non_fact": []
+}

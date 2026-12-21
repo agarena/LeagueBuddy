@@ -1,0 +1,198 @@
+{
+  "bvid": "BV1rvnH6nEzm",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 9.2,
+      "t_end": 37.9,
+      "seg_from": 2,
+      "seg_to": 6,
+      "claim": "海斗 4.0 赛季之星「迪斯科」：开局跳舞可以获得 1000 金币，所有人都能获得，即使不跳舞也有（亚索没跳舞照样获得）；但只有出门后才会获得金币，开局不出门等 1000 金币买装备再出门是不行的",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "迪斯科", "type": "map_mechanic", "role": "subject"},
+        {"name": "金币", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "海斗 4.0 的赛季之星之一；金币要出门后才发放",
+      "quote": "开局跳舞就可以获得1000金币，这个是所有人都可以获得的，即使你不跳舞也有。……很明显是不行的，只有出门后才会获得金币。",
+      "numbers": "开局获得 1000 金币",
+      "confidence": "high",
+      "note": "句 [6]「这个战争女神就是这样想的」指的应是提出这个问题的玩家，不是在讲英雄"
+    },
+    {
+      "t_start": 38.6,
+      "t_end": 49.5,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "海斗 4.0 赛季之星「命令型」：每次选海克斯都会有金色刷新，可以刷到高一个等级的海克斯",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "命令型", "type": "map_mechanic", "role": "subject"},
+        {"name": "金色刷新", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主称这个赛季之星的效果很简单",
+      "quote": "这个赛季之星的效果就很简单了，就是每次选海克斯都会有金色刷新，可以刷到高一个等级的海克。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「命令型」只是转写听写，标题中没有出现，赛季之星的准确写法不确定"
+    },
+    {
+      "t_start": 49.8,
+      "t_end": 71.0,
+      "seg_from": 9,
+      "seg_to": 13,
+      "claim": "海斗 4.0 赛季之星「KDA」：地图中间会随机掉落 KDA 卡牌，集齐四个就可以回家多选一个海克斯；如果掉落的是已经收集过的卡牌就不能再捡；每个人都有机会凑齐四个卡牌",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "KDA卡牌", "type": "other", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "KDA 给的海克斯品质还有一个看脸的环节（见另一条）",
+      "quote": "这个就是中间会随机掉落 KDA 的卡牌，集齐四个就可以回家多选一个海克斯。如果掉落的是你已经收集过的卡牌。这个时候你就没有办法再捡了。所有每个人都有机会凑齐四个卡牌，但是还有一个看脸的环节。",
+      "numbers": "集齐 4 个卡牌",
+      "confidence": "high",
+      "note": "句 [9]「四，三，KDA」是「三，KDA」的转写杂音"
+    },
+    {
+      "t_start": 65.5,
+      "t_end": 82.1,
+      "seg_from": 13,
+      "seg_to": 16,
+      "claim": "海斗 4.0 赛季之星「KDA」集齐卡牌给的海克斯等级并不固定：UP 主拿到的是金色海克斯，而蔚和狗熊拿到的都是灰色海克斯，每个人给的海克斯等级都不一样",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "KDA卡牌", "type": "other", "role": "subject"},
+        {"name": "海克斯品质", "type": "other", "role": "object", "name_raw": "金色 / 灰色海克斯"},
+        {"name": "蔚", "type": "champion", "role": "context", "name_raw": "魏"},
+        {"name": "狗熊", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "这是 KDA 赛季之星看脸的环节",
+      "quote": "所有每个人都有机会凑齐四个卡牌，但是还有一个看脸的环节。比如这里 KDA 给我的是金色海克斯。……但是魏和狗熊给的都是灰色海克斯，所以每个人给的海克斯等级都不一样，并不是固定的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "句 [15] 只有一个「斯」字，是转写碎片；转写「魏」应为蔚"
+    },
+    {
+      "t_start": 82.6,
+      "t_end": 93.1,
+      "seg_from": 17,
+      "seg_to": 18,
+      "claim": "海斗 4.0 赛季之星「真实伤害」：多杀、终结、连杀以及摧毁防御塔都会掉锻造器，所有人都掉，并且锻造器等级都一样",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "真实伤害", "type": "map_mechanic", "role": "subject"},
+        {"name": "锻造器", "type": "other", "role": "object"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "触发条件是多杀、终结、连杀、摧毁防御塔",
+      "quote": "效果就是多杀、终结、连杀以及摧毁防御塔都会掉锻造器，所有人都掉，并且锻造器等级都一样。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "此处的「真实伤害」是赛季之星的名字（皮肤主题），不是伤害类型"
+    },
+    {
+      "t_start": 93.2,
+      "t_end": 102.6,
+      "seg_from": 19,
+      "seg_to": 21,
+      "claim": "海斗 4.0「真实伤害」赛季之星下，自家防御塔被摧毁时自己也会掉一个锻造器：流浪家防御塔碎了，也给流浪掉了一个",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "真实伤害", "type": "map_mechanic", "role": "subject"},
+        {"name": "锻造器", "type": "other", "role": "object"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "object"},
+        {"name": "流浪", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主觉得这很神奇（防御塔被摧毁的一方也掉锻造器）",
+      "quote": "但是琛哥发现自家防御塔碎了，自己也掉锻造器。这里流浪家防御塔碎了，也给流浪掉了一个。这就很神奇了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主只说「很神奇」，没有说这是 bug 还是设计如此"
+    },
+    {
+      "t_start": 102.9,
+      "t_end": 114.1,
+      "seg_from": 22,
+      "seg_to": 23,
+      "claim": "海斗 4.0 赛季之星「小蜜蜂」类似当心小蛋糕：会随机飞来绿色和红色的小蜜蜂，捡到绿色的回血并给金币，捡到红色的会受到真实伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "subject"},
+        {"name": "当心小蛋糕", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "绿色回血给金币，红色受真伤",
+      "quote": "5小蜜蜂，类似于当心小蛋糕，会随机飞来绿色和红色的小蜜蜂，捡到绿色的回血给金币。红色的会受到真伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 114.4,
+      "t_end": 135.8,
+      "seg_from": 24,
+      "seg_to": 28,
+      "claim": "海斗 4.0 赛季之星「心之钢」：选海克斯的时候会附带额外的属性（贴纸），但额外属性是随机的，有的海克斯（比如轻拍背部）没有额外属性加成；UP 主建议所有海克斯都加上贴纸",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "心之钢", "type": "map_mechanic", "role": "subject"},
+        {"name": "贴纸", "type": "other", "role": "object"},
+        {"name": "轻拍背部", "type": "hextech", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "UP 主认为最抽象的是属性随机：如果正好是你需要的海克斯却没有额外属性，会很膈应",
+      "quote": "简单理解成选海克斯的时候会附带额外的属性，但是最抽象的是这个是随机。比如这里轻拍背部没有额外属性加成。……建议所有海克斯都加上贴纸，最后所有贴纸属性在这里。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这里的「心之钢」是赛季之星的名字（皮肤主题），不是同名装备；UP 主说「最后所有贴纸属性在这里」指的是画面展示，转写没有读出具体属性"
+    },
+    {
+      "t_start": 140.3,
+      "t_end": 155.3,
+      "seg_from": 30,
+      "seg_to": 31,
+      "claim": "海斗 4.0 赛季之星「五杀乐队」：可以选择强化一个技能，提供 20 技能极速、10% 额外伤害以及 10 治疗与护盾强度；Q、W 自己随便选，18 级后才能选择强化大招",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "五杀乐队", "type": "map_mechanic", "role": "subject"},
+        {"name": "技能极速", "type": "other", "role": "object"},
+        {"name": "治疗与护盾强度", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "强化 Q 或 W 可以随便选，强化大招要等到 18 级",
+      "quote": "7，五杀乐队，就是可以选择强化一个技能，提供20技能极速、10%额外伤害以及10治疗与护盾强度。Q、W，你自己随便选，18级后才能选择强化大招。",
+      "numbers": "20 技能极速、10% 额外伤害、10 治疗与护盾强度；18 级后才能强化大招",
+      "confidence": "high",
+      "note": "此处的「五杀乐队」是赛季之星的名字，不是「五杀遥控乐队地图」"
+    },
+    {
+      "t_start": 155.8,
+      "t_end": 165.5,
+      "seg_from": 32,
+      "seg_to": 32,
+      "claim": "海斗 4.0 赛季之星「咖啡甜心」：地图上的血包变成咖啡，并且还多了一个咖啡（血包），治疗量和范围都有提升",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "咖啡甜心", "type": "map_mechanic", "role": "subject"},
+        {"name": "血包", "type": "map_mechanic", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海斗4.0"}
+      ],
+      "detail": "血包数量多一个，治疗量和范围都提高",
+      "quote": "八、咖啡甜心，就是地图上的这个血包变成咖啡了，然后加这里还多了一个咖啡，治疗量和范围都有提。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 [32] 末尾「都有提」后面转写缺字，按语意理解为都有提升"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 29, "seg_to": 29, "kind": "求互动"},
+    {"seg_from": 33, "seg_to": 33, "kind": "求互动"}
+  ]
+}

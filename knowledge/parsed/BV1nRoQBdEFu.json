@@ -1,0 +1,100 @@
+{
+  "bvid": "BV1nRoQBdEFu",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 17.2,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "法爆可以让魄罗之王的弹跳暴击，这是不是说明魄罗之王其实是某个英雄技能的魔改",
+      "claim": "法爆（珠光护手）可以让魄罗之王的弹跳产生暴击，虽然法爆本来只让英雄的技能暴击、并不包括海克斯",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "魄罗之王的弹跳",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "破锣之王"
+        }
+      ],
+      "quote": "恩哥，法爆可以让破锣之王的弹跳暴击，这是不是说明破锣之王其实是某个英雄技能的魔改？法爆可以让英雄的技能暴击，并不包括海克斯。但是这里法爆可以让破锣之王的弹跳产生暴击。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 9.1,
+      "t_end": 21.9,
+      "seg_from": 2,
+      "seg_to": 4,
+      "claim": "魄罗之王的弹跳和都市列车一样，都是英雄技能的魔改版本",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "魄罗之王的弹跳",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "破锣之王"
+        },
+        {
+          "name": "都市列车",
+          "type": "map_mechanic",
+          "role": "context"
+        }
+      ],
+      "detail": "依据是法爆能让它的弹跳暴击；UP 主让观众猜是哪个英雄的技能（扎克还是石头人）",
+      "quote": "法爆可以让英雄的技能暴击，并不包括海克斯。破锣之王和都市列车一样，都是英雄技能的魔改版本。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这是 UP 主根据法爆能触发暴击做出的推断，片中没有验证"
+    },
+    {
+      "t_start": 26.6,
+      "t_end": 52.9,
+      "seg_from": 7,
+      "seg_to": 9,
+      "question": "我玩奶妈选了蛋白粉奶昔，我朋友非说应该选死亡之环，说是给队友加血也能触发，这是真的吗",
+      "claim": "奶妈带死亡之环时，给队友加血可以触发死亡之环，即使队友是满血状态也能触发",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "奶妈",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "死亡之环",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "蛋白粉奶昔",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "琛哥，我玩奶妈选了蛋白粉奶昔，我朋友非说应该选死亡之环，说是给队友加血也能触发，这是真的吗？到底谁对谁错？现在奶妈有死亡之环，奶妈给队友加血成功触发了死亡之环，即使队友是满血状态，加血依旧可以触发死亡所以就这两个海克斯，大家觉得那个海克斯厉害呢？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[9] 句尾带一句求互动（这两个海克斯哪个厉害），与结论同在一句，无法拆开"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 5,
+      "seg_to": 6,
+      "kind": "求互动"
+    },
+    {
+      "seg_from": 10,
+      "seg_to": 10,
+      "kind": "求互动"
+    }
+  ]
+}

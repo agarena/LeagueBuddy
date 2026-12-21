@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1cNhA6xE5A",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 5.3,
+      "t_end": 15.1,
+      "seg_from": 2,
+      "seg_to": 3,
+      "question": "",
+      "claim": "终极九头蛇的效果是买九头蛇会自动送一个提亚马特，但赠送的提亚马特售价是 0，直接卖掉不给钱",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "终极九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "提亚马特", "type": "item", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "终极九头蛇是海斗更新新出的海克斯",
+      "quote": "终极九头蛇有个效果，买九头蛇会自动送一个提亚马特。但是送的这个提亚马特售价是0，就算把它卖了也不给钱。",
+      "numbers": "赠送的提亚马特售价 0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 0.2,
+      "t_end": 56.2,
+      "seg_from": 1,
+      "seg_to": 9,
+      "question": "",
+      "claim": "海斗更新后，佛耶戈带新海克斯终极九头蛇可以无限刷钱（bug）：卖掉赠送的提亚马特后，击杀敌人并变身、变回来后装备栏会再出现一个提亚马特；带着它再击杀变身一次，变回来后提亚马特就变得值钱（840 金币，卖出得 800），这个操作可以无限复刻，只要不合成终极九头蛇",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "佛耶戈", "type": "champion", "role": "subject"},
+        {"name": "终极九头蛇", "type": "hextech", "role": "object"},
+        {"name": "提亚马特", "type": "item", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "标题称这是「今天海斗更新后」新海克斯终极九头蛇的 bug；按规范「版本变动 > bug」的优先级记为版本变动，性质是可利用的漏洞",
+      "quote": "结束变身后，我们就发现我们装备栏又多了一个提亚马特。现在提亚马特值840块，我们只需要卖掉这个提亚马特就可以获得800块。然后这个操作是可以无限复刻的。只要不合成终极九头蛇就可以无限刷钱。",
+      "numbers": "变值钱后提亚马特 840 金币，卖出获得 800 金币",
+      "confidence": "high",
+      "note": "结论本身是 bug，但标题点名「今天海斗更新后」「新海克斯」，按优先级取版本变动"
+    }
+  ],
+  "non_fact": []
+}

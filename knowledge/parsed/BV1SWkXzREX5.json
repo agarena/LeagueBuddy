@@ -1,0 +1,81 @@
+{
+  "bvid": "BV1SWkXzREX5",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 27.0,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "大家能看出来狮子狗是被谁击杀的吗？",
+      "claim": "老鼠在 Q 读秒进入隐身的过程中使用罪恶快感，上火箭后会变成隐身状态：敌人看不到火箭就被炸死，而且落地后也不会解除隐身状态",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "老鼠",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "罪恶快感",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "狮子狗",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "需要卡在 Q 读秒的过程中使用罪恶快感",
+      "quote": "老鼠在 Q 读秒的过程中使用罪恶快感，上火箭后就会变成隐身状态。敌人完全看不到火箭就被炸死了，并且落地后也不会解除隐身状态。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 27.4,
+      "t_end": 49.2,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "龙女必选水果化海克斯，剪掉的果实可以增加怒气，一整局都是龙形态",
+      "claim": "龙女带水果化海克斯时，击杀敌人后会掉落很多果实，每个果实都能给龙女增加大量怒气，刚变回人形态就能立刻再次变龙",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "龙女",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "水果化",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "水果化海克斯"
+        },
+        {
+          "name": "怒气",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "这里龙女有水果化海克斯，龙女击杀敌人后会掉很多果实，每一个果实都可以增加龙女很多怒气。刚变成人形态的龙女，立刻就又可以变龙了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 11,
+      "seg_to": 11,
+      "kind": "求互动"
+    }
+  ]
+}

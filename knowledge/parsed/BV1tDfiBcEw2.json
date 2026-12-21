@@ -1,0 +1,126 @@
+{
+  "bvid": "BV1tDfiBcEw2",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.3,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "最终都市列车可以直接触发残疫",
+      "claim": "最终都市列车召唤出的列车撞到敌人时可以触发残疫的效果：实测梅尔召唤的最终都市列车撞到盖伦时，真的触发了残疫",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "残疫",
+          "type": "item",
+          "role": "object",
+          "name_raw": "残忆"
+        },
+        {
+          "name": "都市列车",
+          "type": "map_mechanic",
+          "role": "context"
+        },
+        {
+          "name": "梅尔",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "盖伦",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "盖伦击杀梅尔后，梅尔召唤的最终都市列车撞到盖伦时触发了残疫；UP 主据此推测都市列车用的是大招代码。",
+      "quote": "冷知识，最终都市列车其实就是某个英雄的大招直接魔改了一下，它可以触发残忆。这里盖伦击杀梅尔后。梅尔召唤最终都市列车，列车撞到盖伦的时候，真的触发了残忆的效果，所以真的是大招代码？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "标题写「残疫」，转写为「残忆」，按标题记为「残疫」。"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 18.3,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "最终都市列车其实就是某个英雄的大招直接魔改了一下",
+      "claim": "最终都市列车是某个英雄的大招直接魔改而来（依据是它能像大招一样触发残疫；本片没有点名是哪个英雄的大招）",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "大招"
+        },
+        {
+          "name": "残疫",
+          "type": "item",
+          "role": "context",
+          "name_raw": "残忆"
+        }
+      ],
+      "detail": "UP 主只是根据「能触发残疫」推测它用的是大招代码，并反问观众是哪个大招的代码。",
+      "quote": "冷知识，最终都市列车其实就是某个英雄的大招直接魔改了一下，它可以触发残忆。……梅尔召唤最终都市列车，列车撞到盖伦的时候，真的触发了残忆的效果，所以真的是大招代码？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "本片没有说明是哪个英雄的大招，UP 主用疑问语气提出，没有实锤。"
+    },
+    {
+      "t_start": 22.7,
+      "t_end": 40.8,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "男爵之手 buff 上有强化回城词条，是不是也能随时回城买装备？",
+      "claim": "男爵之手的 buff 虽然带有强化回城词条，但并不能随时回城买装备：实测死歌按下回城键后只是做回城动画，实际上并不能回城",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "男爵之手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "男爵之首 / 男爵之手"
+        },
+        {
+          "name": "回城",
+          "type": "other",
+          "role": "object",
+          "name_raw": "强化回城 / 暗回城剑（回城键）"
+        },
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "男爵之手的 buff 说明里确实有强化回城的词条，但实测只会播放回城动画，不能真的回城。",
+      "quote": "我看男爵之首 buff 上有强化回城词条，他是不是也能随时回城买装备呀？男爵之手的 buff 里确实有一个强化回城的词条，咱们试一下看看暗回城剑会怎么样？发现死歌只是做回城动画，实际上并不能回城。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「男爵之手」在转写里也写成「男爵之首」，不确定它在海斗里是海克斯还是 buff，暂按海克斯归类；「暗回城剑」是「按回城键」的误听。"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 4,
+      "seg_to": 4,
+      "kind": "求互动"
+    },
+    {
+      "seg_from": 9,
+      "seg_to": 9,
+      "kind": "求互动"
+    }
+  ]
+}

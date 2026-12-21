@@ -1,0 +1,40 @@
+{
+  "bvid": "BV1uE3E6AEEH",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.2, "t_end": 27.0, "seg_from": 1, "seg_to": 6,
+      "question": "拿到强化 Q 后还在苦哈哈地用 Q 叠任务层数吗？",
+      "claim": "机器人选了强化 Q 后不必只用 Q 命中来叠任务层数：大招被动闪电每命中敌人一次也算叠一层任务，有大招时上去普攻几下就能把任务完成",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject", "name_raw": "机器"},
+        {"name": "强化Q", "type": "hextech", "role": "object", "name_raw": "强化 Q"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招被动闪电"}
+      ],
+      "detail": "用 Q 叠任务 CD 长又看命中率，太慢；有大招的时候直接上去 A 几下敌人更快",
+      "quote": "大家拿到机器强化 Q 的时候，还在苦哈哈的用 Q 叠任务层数吗？……实际上我们只需要有大招的时候上去普攻敌人。……大招被动闪电每命中敌人一次就算叠一层任务，所以有大招的时候，只需要上去 A 几下敌人，就把任务完成了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "海克斯名按标题写法记作强化Q"
+    },
+    {
+      "t_start": 27.4, "t_end": 49.8, "seg_from": 7, "seg_to": 9,
+      "question": "",
+      "claim": "蝎子拿至高天诺言时，先用大招命中敌人再立刻使用至高天诺言，可以直接把敌人拉到队友或防御塔身边，实现远距离拉人",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蝎子", "type": "champion", "role": "subject"},
+        {"name": "至高天诺言", "type": "hextech", "role": "object", "name_raw": "至高天诺言 / 至高天的诺言 / 至高"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "实测：蝎子使用大招后立刻使用至高天诺言，直接把敌人拉到塔下，配合防御塔把敌人打死；UP 主推荐和朋友开黑时使用这个套路",
+      "quote": "蝎子拿至高天诺言，可以啊到人后传送到队友身边，远距离拉人巨有意思。……这里蝎子有至高天的诺言，蝎子使用大招后立刻使用至高直接就把敌人给拉到了塔下，然后配合防御塔直接把敌人给打死。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「可以啊到人后」应为「可以 R 到人后」或「大到人后」，即大招命中敌人后"
+    }
+  ],
+  "non_fact": []
+}

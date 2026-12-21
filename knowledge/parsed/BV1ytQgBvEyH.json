@@ -1,0 +1,189 @@
+{
+  "bvid": "BV1ytQgBvEyH",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 28.1,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "诺手必选飞升踢，大招不仅可以触发飞升踢，触发后还能刷新大招 CD，斩杀线巨高",
+      "claim": "诺手必选飞身踢：大招不仅可以触发飞身踢，触发后还能刷新大招 CD，斩杀线巨高（大招伤害 392 点时，至少 2000 血的塔姆也能被斩杀）",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "诺手",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "诺手 / 沃手"
+        },
+        {
+          "name": "飞身踢",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "飞升踢 / 飞身踢"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "塔姆",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "quote": "琛哥告诉所有人，诺手必选飞升踢，大招不仅可以触发飞升踢，还可以刷新大招 CD 斩杀线巨高。这里沃手有飞升踢。此时诺手大招的伤害是392点，而塔姆现在至少有2000血。诺手大招不仅直接触发了飞身踢，还刷新了大招 CD 所以诺手看到飞身踢就直接选。斩杀线巨高，真的太猛了。",
+      "numbers": "大招伤害 392 点；塔姆至少 2000 血被斩杀",
+      "confidence": "high",
+      "note": "标题写作「飞升踢」，转写[4]和其他视频标题作「飞身踢」，统一为飞身踢"
+    },
+    {
+      "t_start": 28.5,
+      "t_end": 43.4,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "法爆可以让自爆流的海克斯暴击吗？为啥有的人说可以，有的人说不行",
+      "claim": "法爆（珠光护手）可以让自爆卡车暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "自爆卡车",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "琛哥，法爆可以让自爆流的海克斯暴击吗？为啥有的人说可以，有的人说不行？既然粉丝想知道，咱们就一个一个测试一下吧。首先是自爆卡车，法爆可以让卡车暴击。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[15] 的结论说「法爆只能让最终都市列车暴击」，自爆卡车应即最终都市列车，但转写没有明说"
+    },
+    {
+      "t_start": 43.9,
+      "t_end": 50.8,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "法爆并不会让俯冲轰炸暴击",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "第二个，俯冲轰炸。法爆并不会让俯冲轰炸暴击。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 51.3,
+      "t_end": 59.9,
+      "seg_from": 12,
+      "seg_to": 13,
+      "claim": "法爆也不能让小丑学院暴击",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "小丑绝院"
+        }
+      ],
+      "quote": "第三个小丑学院。法爆也不能让小丑绝院暴击，最后一个自我毁灭。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 51.3,
+      "t_end": 64.1,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "法爆也不能让自我毁灭暴击",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "第三个小丑学院。法爆也不能让自我毁灭暴击。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 64.5,
+      "t_end": 67.8,
+      "seg_from": 15,
+      "seg_to": 15,
+      "claim": "法爆在自爆流海克斯里只能让最终都市列车暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "自爆卡车",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "结论，法爆只能让最终都市列车暴击。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "与[9]「法爆可以让自爆卡车暴击」对照，自爆卡车应即最终都市列车，但转写没有明说"
+    }
+  ],
+  "non_fact": []
+}

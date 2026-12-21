@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1UY5e6UEp1",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "海斗里同时拿到三个瞄准镜，理论上攻击距离最远的是天使（在塞纳不叠层的情况下）",
+      "claim": "海斗里同时拿到三个瞄准镜时，理论上攻击距离最远的是天使：天使 6 级后瞄准镜按近战加成计算，一技能还提供 350 点攻击距离，瞄准镜加一技能最后可以达到 1050 点攻击距离（不计叠层类英雄）",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "天使", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object", "name_raw": "瞄准镜"},
+        {"name": "Q", "type": "ability", "role": "object", "name_raw": "一技能"},
+        {"name": "海斗", "type": "mode", "role": "context"},
+        {"name": "塞纳", "type": "champion", "role": "context"},
+        {"name": "阿卡丽", "type": "champion", "role": "context"}
+      ],
+      "detail": "前提是不算叠层类英雄（如塞纳）；UP 主随后又提出阿卡丽好像比天使更远，但没有验证",
+      "quote": "冷知识，海斗里同时拿到三个瞄准镜，理论上攻击距离最远的是天使，应该谁也想不到吧？天使6级后不加点瞄准镜是按近战加成。然后一技能还可以提供350点攻击距离，算下来瞄准镜加一技能，最后可以达到1050点攻击距离。",
+      "numbers": "一技能提供350攻击距离；瞄准镜加一技能合计1050攻击距离",
+      "confidence": "medium",
+      "note": "[3]「不加点瞄准镜」转写不清；「阿卡丽比天使远」只是 UP 主的疑问，没有实测；海克斯名按同系列视频的写法记为「万用瞄准镜」，片中只说「瞄准镜」"
+    },
+    {
+      "t_start": 32.5,
+      "t_end": 56.7,
+      "seg_from": 8,
+      "seg_to": 12,
+      "claim": "更新后巫师帽有 bug：主动金身的 CD 说明是 60 秒，实际使用后却是 120 秒；升级金身的 CD 没有任何问题",
+      "verdict": "bug",
+      "entities": [
+        {"name": "巫师帽", "type": "item", "role": "subject", "name_raw": "巫师帽 / 大巫师帽"},
+        {"name": "金身", "type": "other", "role": "object"},
+        {"name": "升级金身", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主建议更新后不要选巫师帽；同系列视频（BV16uVz62EoD）里它被称为装备「大巫师帽」",
+      "quote": "尘歌快告诉所有人，更新后不要选巫师帽。有 bug 金身 CD 说是60秒，实际上却是120秒。巫师帽的主动金身 CD 按理说应该是60秒。实际使用后，CD 居然是120秒，确实有 bug 不过数值还在，大家觉得影响大吗？另外，升级金身的 CD 没有任何问题，大家可以放心选。",
+      "numbers": "主动金身CD说明60秒，实际120秒",
+      "confidence": "high",
+      "note": "UP 主说「更新后」，但是否为本次更新引入没有说明；[11] 的「不过数值还在」含义不清"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 7, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "bvid": "BV1zB64BkEYW",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "龙王E技能其实没有减速，选了冰寒后一定要出冰杖",
+      "claim": "龙王的 E 技能本身没有减速：带冰寒时使用 E，石头人虽然很难走出 E 的范围，但移速一直是 345 没有变化；所以玩龙王选了冰寒后一定要出冰杖",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "龙王", "type": "champion", "role": "subject"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "一技能 / E 技能"},
+        {"name": "冰寒", "type": "hextech", "role": "object", "name_raw": "冰寒 / 冰铠"},
+        {"name": "冰杖", "type": "item", "role": "context"},
+        {"name": "移速", "type": "other", "role": "object"},
+        {"name": "石头人", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主借此回应不出冰杖的队友：选了冰寒一定要出冰杖。",
+      "quote": "琛哥，能不能告诉所有人，龙王一技能其实没有减速，选了冰寒后一定要出冰杖吗？我们有冰寒海克斯，现在石头人的移速是345。使用 E 技能后，石头人虽然很难走出我们的 E 技能，但是石头人的移速还是345，并没有发生变化。所以大家玩龙王，选了冰铠以后，一定要出冰杖哦。",
+      "numbers": "石头人移速 345（E 命中前后不变）",
+      "confidence": "medium",
+      "note": "标题写「E技能」，转写第 1 句为「一技能」；「冰铠」与「冰寒」混用，按标题记为「冰寒」。转写没有实测出冰杖后的效果。"
+    },
+    {
+      "t_start": 26.2,
+      "t_end": 44.3,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "海克斯大乱斗的攻速上限是多少？10.0 吗？",
+      "claim": "海斗中攻速的上限是 5.0：剑魔带踢踏舞并不断叠层时移速在增加，但攻速保持在 5.0 不再变化",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "海斗", "type": "mode", "role": "subject", "name_raw": "海克斯大乱斗"},
+        {"name": "攻速", "type": "other", "role": "object"},
+        {"name": "剑魔", "type": "champion", "role": "context"},
+        {"name": "踢踏舞", "type": "hextech", "role": "context"}
+      ],
+      "detail": "UP 主通过剑魔叠踢踏舞的方式测试，移速在涨而攻速停在 5.0。",
+      "quote": "琛哥，海克斯大乱斗的攻速上限是多少啊？10.0吗？大家注意剑魔的攻速，剑魔此时有踢踏舞，并且还在不断叠。移速在增加，但是攻速依旧保5.0不会变化，所以攻速的上限是5.0哦。",
+      "numbers": "攻速上限 5.0",
+      "confidence": "medium",
+      "note": "「攻速依旧保5.0」应为「攻速依旧保持 5.0」的转写缺字。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

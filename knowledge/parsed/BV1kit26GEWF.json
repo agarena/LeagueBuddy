@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1kit26GEWF",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.1,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "俯冲轰炸的伤害可以触发牙仙子掉牙吗？如果可以，我送几次不就无敌了",
+      "claim": "俯冲轰炸的伤害可以触发牙仙子掉牙：乌迪尔同时有俯冲轰炸和牙仙子时，死前攻击一下敌人，配合俯冲轰炸的伤害可以打掉对方的牙，自爆送死炸牙流可行",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "俯冲轰炸", "type": "hextech", "role": "subject"},
+        {"name": "牙仙子", "type": "hextech", "role": "object"},
+        {"name": "乌迪尔", "type": "champion", "role": "context"},
+        {"name": "火男", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "乌迪尔在死前攻击一下火男，配合普通轰炸的伤害，成功打掉了对方的牙。所以自爆送死炸牙流是可行的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「普通轰炸」应为「俯冲轰炸」"
+    },
+    {
+      "t_start": 24.7,
+      "t_end": 87.0,
+      "seg_from": 7,
+      "seg_to": 20,
+      "question": "有人说机器人拿冰寒，开 W 后的减速也会触发冰寒，狠狠减速自己，是真的吗",
+      "claim": "机器人带冰寒时，开 W 后的减速并不会触发冰寒减速自己：没选冰寒时 W 触发减速移速是 228，选了冰寒后仍是 228",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "冰寒", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "w"}
+      ],
+      "detail": "提问与实测之间（句 8–15）是广告",
+      "quote": "机器人的移速变化，触发减速时，机器人的移速变成了228。接下来机器人选了冰寒以后，我们再看一下移速变化。触发减速后移速还是228。所以机器人选冰寒并不会减速自己哦。",
+      "numbers": "没选冰寒时移速 228；选了冰寒后移速还是 228",
+      "confidence": "high",
+      "note": "「冰寒」出现在海克斯池子里，按海克斯记录；句 16「美选冰寒石」应为「没选冰寒时」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 8, "seg_to": 15, "kind": "广告"},
+    {"seg_from": 21, "seg_to": 21, "kind": "闲聊"}
+  ]
+}

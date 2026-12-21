@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1XRPazzEub",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 14.7,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "应该所有人都不知道卡莎 Q 技能可以直接触发扳机炼狱吧，玩过一次特别猛。",
+      "claim": "卡莎使用 Q 技能可以直接触发扳机炼狱",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡莎", "type": "champion", "role": "subject"},
+        {"name": "扳机炼狱", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "观众称玩过一次特别猛，实测确实是真的。",
+      "quote": "卡莎 Q 可以直接触发扳机炼狱吧？……这里卡莎使用 Q 后，直接触发了扳机炼狱。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 19.6,
+      "t_end": 37.4,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "肩上的恶魔有不死 bug：你有这个海克斯的同时，队友正好有魏无魏无羁绊，你就会开启无限回血模式。",
+      "claim": "自己有肩上的恶魔、同时队友正好有魏无魏无时，会开启无限回血模式：皎月靠无限的回复，即使在敌方的泉水里也根本死不掉",
+      "verdict": "bug",
+      "entities": [
+        {"name": "肩上的恶魔", "type": "hextech", "role": "subject"},
+        {"name": "魏无魏无", "type": "hextech", "role": "object", "name_raw": "魏无魏无羁绊"},
+        {"name": "皎月", "type": "champion", "role": "context"},
+        {"name": "泉水", "type": "map_mechanic", "role": "context"}
+      ],
+      "detail": "条件：自己有肩上的恶魔，且队友正好有魏无魏无，两个条件同时达成。",
+      "quote": "肩上的恶魔有不死 bug 你有这个海克斯的同时，队友正好有魏无魏无羁绊，你就会开启无限回血模式。……这把的皎月就因为同时达成了这两个条件，靠着无限的回复，即使在敌方的泉水也根本死不掉。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「魏无魏无」只是转写听到的叫法（UP 主说听起来像救护车的声音），海克斯的准确写法不确定；本片只是转述实战对局，没有单独实测。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"},
+    {"seg_from": 10, "seg_to": 10, "kind": "闲聊"},
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

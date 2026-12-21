@@ -1,0 +1,917 @@
+{
+  "bvid": "BV1zjJq6REXf",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.2, "t_end": 30.4, "seg_from": 1, "seg_to": 6,
+      "question": "升级无尽既是海克斯又是装备，所以能被大师铸就增伤两次，是真的吗？方便的话把全部海克斯都测试一下",
+      "claim": "升级无尽并不能被大师铸就增伤，「既是海克斯又是装备所以能被大师铸就增伤两次」的说法不成立",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "升级无尽", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "厄斐琉斯", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "首先是升级无尽，这里厄斐琉斯多次攻击敌人，触发升级无尽。……发现大师铸就的额外增伤还是0，所以升级无尽并不能被大师铸就增伤。",
+      "numbers": "触发升级无尽后大师铸就的额外增伤还是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 30.7, "t_end": 45.9, "seg_from": 7, "seg_to": 9,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "玻璃大炮可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "玻璃大炮", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "稻草人", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "二、玻璃大炮。……玻璃大炮的增伤是15%，稻草人攻击力是100，按理说触发玻璃大炮伤害应该是15，实际上却是21。……所以玻璃大炮可以被大师铸就增伤。",
+      "numbers": "玻璃大炮增伤15%；稻草人攻击力100，按理触发伤害应为15，实际21",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 46.4, "t_end": 59.9, "seg_from": 10, "seg_to": 13,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "吃过路兵并不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "吃过路兵", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "三，吃过路兵。……接下来我们触发吃过路兵后，发现大师铸就的额外伤害还是0。……所以吃过路兵并不会被大师铸就增伤。",
+      "numbers": "触发前后大师铸就的额外伤害都是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 60.3, "t_end": 75.4, "seg_from": 14, "seg_to": 17,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "多重射击不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "多重射击", "type": "hextech", "role": "subject", "name_raw": "多重射击 / 多火虫射击"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "四、多重射击。……这里请你用多重射击的大招攻击敌人，大师铸就显示增伤还是0。……多火虫射击不会被大师铸就增伤。",
+      "numbers": "用多重射击的大招攻击敌人后大师铸就显示增伤还是0",
+      "confidence": "high",
+      "note": "结论句转写为「多火虫射击」，按前文记作多重射击"
+    },
+    {
+      "t_start": 76.2, "t_end": 94.8, "seg_from": 18, "seg_to": 22,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "冰霜爆裂可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "冰霜爆裂", "type": "hextech", "role": "subject", "name_raw": "冰霜爆裂 / 冰雪爆裂 / 冰雪炸裂"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "五，冰霜爆裂。……使用冰雪爆裂后，大是铸就的伤害变成81。……所以扳机炼狱和冰雪炸裂都会被大师铸就增伤。",
+      "numbers": "使用冰霜爆裂后大师铸就的伤害变成81",
+      "confidence": "high",
+      "note": "片中出现「冰霜爆裂」「冰雪爆裂」「冰雪炸裂」三种读法，按首次出现的写法记作冰霜爆裂"
+    },
+    {
+      "t_start": 85.3, "t_end": 94.8, "seg_from": 21, "seg_to": 22,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "扳机炼狱可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "扳机炼狱", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "另外触发扳机炼狱后，触发大师铸就的伤害变成466。……所以扳机炼狱和冰雪炸裂都会被大师铸就增伤。",
+      "numbers": "触发扳机炼狱后大师铸就的伤害变成466",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 95.3, "t_end": 108.2, "seg_from": 23, "seg_to": 26,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "双生火焰可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "双生火焰", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "6双生火焰。……此时大师铸就的额外伤害是21。……触发双生火焰后，大师铸就的增伤变成46。……双生火焰可以被大师铸就增伤。",
+      "numbers": "大师铸就的额外伤害21→46",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 108.7, "t_end": 124.7, "seg_from": 27, "seg_to": 29,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "飞身踢可以被大师铸就增伤，但不能增加斩杀线",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "该海克斯即将被删除",
+      "quote": "7即将被删除的飞身踢，开始前，大师铸就显示增伤是544点。……这里触发飞身踢以后，大师铸就的增伤变成了1000多。……飞身踢可以被大师铸就增伤，但是不能增加斩杀线。",
+      "numbers": "触发飞身踢前大师铸就显示增伤544点，触发后变成1000多",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 125.2, "t_end": 135.0, "seg_from": 30, "seg_to": 31,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "炼狱导管可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炼狱导管", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "8、炼狱导管。……触发炼狱导管后，大师铸就显示的增伤变高了，所以炼狱导管可以被大师铸就增伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 135.4, "t_end": 147.5, "seg_from": 32, "seg_to": 35,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "珠光护手不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "珠光护手", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "卡特", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "用卡特大招打暴击伤害测试",
+      "quote": "9、珠光护手，这里卡特对敌人使用大招不断的……爆击伤害。……大师铸就的显示增伤还是零。……珠光护手不会被大师铸就增伤。",
+      "numbers": "卡特大招暴击时大师铸就显示增伤还是零",
+      "confidence": "high",
+      "note": "转写「这里卡特对敌人使用大招不断的，现在拿吗？」听写不通，测试英雄和场景按可读部分记录"
+    },
+    {
+      "t_start": 148.2, "t_end": 161.2, "seg_from": 36, "seg_to": 38,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "火壶会被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "火壶", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "十，火壶。……这里火壶攻击到敌人后，大师铸就的增伤变成124点，所以火壶会被大师铸就增伤。",
+      "numbers": "大师铸就额外伤害0→124点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 161.7, "t_end": 175.4, "seg_from": 39, "seg_to": 42,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "鲨鱼诱饵可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "鲨鱼诱饵", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "十一，鲨鱼诱饵。……鲨鱼诱饵显示造成的最大伤害是274。……338，鲨鱼诱饵可以被大师铸就增伤。",
+      "numbers": "鲨鱼诱饵显示最大伤害274，触发后实际造成伤害338",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 175.9, "t_end": 190.0, "seg_from": 43, "seg_to": 44,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "彩色日炎可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "彩色日炎", "type": "hextech", "role": "subject", "name_raw": "虚空日炎"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "12，虚空日炎，开始前大师铸就显示增伤是243，触发虚空日炎后，大师铸就的额外伤害变成321。……虚空日炎可以触发大师铸就增伤。",
+      "numbers": "大师铸就显示增伤243→321",
+      "confidence": "medium",
+      "note": "转写为「虚空日炎」，判断即其他视频里的彩色日炎（又称虚空献祭），名称不完全确定"
+    },
+    {
+      "t_start": 190.5, "t_end": 207.1, "seg_from": 45, "seg_to": 47,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "巨人杀手不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "巨人杀手", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "13巨人杀手，开始前大师铸就显示增伤是2820。……这里用技能攻击敌人后，大师铸就显示增伤还是2820没有变化。……巨人杀手不会被大师铸就增伤。",
+      "numbers": "用技能攻击敌人后大师铸就显示增伤还是2820",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 207.6, "t_end": 223.1, "seg_from": 48, "seg_to": 50,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "神射法师不可以被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "神射法师", "type": "hextech", "role": "subject", "name_raw": "神社法师 / 神社法强"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "14，神社法师，大师铸就目前显示增伤是70。……攻击敌人触发神社法师后，大师铸就的增伤还是70。……所以神社法强不可以被大师铸就增伤。",
+      "numbers": "触发神射法师后大师铸就的增伤还是70",
+      "confidence": "high",
+      "note": "转写为「神社法师」，按其他视频标题的写法记作神射法师；测试英雄转写为「瑞斯」，无法确定是哪位英雄"
+    },
+    {
+      "t_start": 223.7, "t_end": 240.3, "seg_from": 51, "seg_to": 53,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "暴击飞弹可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "暴击飞弹", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "15暴击飞弹，现在大师铸就增伤是326。……触发暴击飞弹后，大师铸就的增伤变成400多。……所以暴击飞弹可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤326→400多",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 240.7, "t_end": 254.1, "seg_from": 54, "seg_to": 56,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "点亮它们可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "点亮它们", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "16点亮它们，开始前大师铸就显示增伤是0。……触发点亮它们以后，大师铸就显示增伤变成141。……所以点亮它们可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤0→141",
+      "confidence": "high",
+      "note": "按片中写法记作「点亮它们」"
+    },
+    {
+      "t_start": 254.4, "t_end": 267.4, "seg_from": 57, "seg_to": 59,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "史上最大雪球可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "史上最大雪球", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "17，史上最大雪球。……史上最大雪球命中敌人后，大师铸就的增伤变成339。……史上最大雪球可以被大师铸就增伤",
+      "numbers": "史上最大雪球命中敌人后大师铸就的增伤变成339",
+      "confidence": "high",
+      "note": "结论句末尾的「18」是下一个海克斯的序号被并进了这句话"
+    },
+    {
+      "t_start": 267.8, "t_end": 280.0, "seg_from": 60, "seg_to": 61,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "炽热黎明不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "炽热黎明", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "炽热黎明，现在大师铸就显示增伤是0，触发炽热黎明以后。……大师铸就的增伤还是0，所以炽热黎明不会被大师铸就增伤。",
+      "numbers": "触发炽热黎明后大师铸就的增伤还是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 280.5, "t_end": 293.8, "seg_from": 62, "seg_to": 64,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "利刃华尔兹可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "利刃华尔兹", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "19，利刃华尔兹开始前，大师铸就的显示增伤是0。……触发利刃华尔兹后，显示增伤变成400多。……利刃华尔兹可以被大师铸就增伤",
+      "numbers": "大师铸就显示增伤0→400多",
+      "confidence": "high",
+      "note": "结论句末尾的「20」是下一个海克斯的序号被并进了这句话"
+    },
+    {
+      "t_start": 294.3, "t_end": 308.5, "seg_from": 65, "seg_to": 67,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "鲨鱼雪球可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "鲨鱼雪球开始前，大师铸就显示增伤是0。……鲨鱼雪球命中敌人后，大师铸就的增伤产生169。……鲨鱼雪球可以被大师铸就增伤",
+      "numbers": "大师铸就显示增伤0→169",
+      "confidence": "high",
+      "note": "结论句末尾的「21」是下一个海克斯的序号被并进了这句话"
+    },
+    {
+      "t_start": 308.7, "t_end": 319.9, "seg_from": 68, "seg_to": 71,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "高压锅可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "高压锅", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "高压锅。……随着高压锅的烫，大师铸就的增伤也在不断增加。……所以高压锅可以被大师铸就增伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 321.0, "t_end": 334.4, "seg_from": 72, "seg_to": 73,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "狙神飞星可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狙神飞星", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "22，狙神飞星，开始前，大师铸就显示增伤是984，触发狙神飞星以后，大师铸就显示增伤变成1000多。……狙神飞星可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤984→1000多",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 334.8, "t_end": 347.3, "seg_from": 74, "seg_to": 75,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "炼狱龙魂可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炼狱龙魂", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "23炼狱龙魂，大师铸就目前显示增伤是0，触发炼狱龙魂以后，大师铸就的增伤变成45。……炼狱龙魂可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤0→45",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 347.9, "t_end": 363.5, "seg_from": 76, "seg_to": 78,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "连锁反应可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "连锁反应", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "酒桶", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "用酒桶大招攻击敌人触发连锁反应测试",
+      "quote": "24连锁反应，大师铸就目前的显示增伤是282。……酒桶用大招攻击敌人，触发连锁反应后，大师铸就的增伤变成642点。……连锁反应可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤282→642点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 363.8, "t_end": 383.4, "seg_from": 79, "seg_to": 80,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "双刀流不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "双刀流", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "25，双刀流，没选大师铸就前，双刀流一段攻击46点，二段攻击伤害是18点。……这里选了大师铸就以后，双刀流的一段攻击还是46点，二段攻击还是18点，双刀流不会被大师铸就增伤。",
+      "numbers": "选大师铸就前后：一段攻击46→46，二段攻击18→18",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 383.9, "t_end": 397.7, "seg_from": 81, "seg_to": 82,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "重量级打击手可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "重量级打击手", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "26重量级打击手，开始前大师铸就显示增伤是零，普攻后大师铸就的增伤变成105。……所以重量级打击手可以被大师铸就增伤。",
+      "numbers": "普攻后大师铸就的增伤从零变成105",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 398.1, "t_end": 407.3, "seg_from": 83, "seg_to": 84,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "升级贪欲九头蛇不会被大师铸就双重增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "升级贪欲九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主的说法是这种装备类海克斯本身没有大师铸就也能增伤（转写不清），测试下来感觉不会双重增伤",
+      "quote": "27升级贪欲九头蛇，这种装备类的没有海克斯也能增伤。……测试下来感觉也不会双重增伤。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「这种装备类的没有海克斯也能增伤」一句听写不通，原意不确定；UP 主只说「感觉」不会双重增伤，没有给出数值"
+    },
+    {
+      "t_start": 407.9, "t_end": 421.8, "seg_from": 85, "seg_to": 87,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "回归基本功不能被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "回归基本功", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "珠光护手", "type": "hextech", "role": "context"},
+        {"name": "塞恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "用塞恩普攻和技能都攻击敌人测试",
+      "quote": "28，珠光护手回归基本功。……这里塞恩普攻技能都攻击了敌人，大师铸就显示增伤还是0。……回归基本功和珠光护手都不能被大师铸就增伤。",
+      "numbers": "塞恩普攻技能都攻击敌人后大师铸就显示增伤还是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 407.9, "t_end": 421.8, "seg_from": 85, "seg_to": 87,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "珠光护手不能被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "珠光护手", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "回归基本功", "type": "hextech", "role": "context"},
+        {"name": "塞恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "用塞恩普攻和技能都攻击敌人测试",
+      "quote": "28，珠光护手回归基本功。……这里塞恩普攻技能都攻击了敌人，大师铸就显示增伤还是0。……回归基本功和珠光护手都不能被大师铸就增伤。",
+      "numbers": "塞恩普攻技能都攻击敌人后大师铸就显示增伤还是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 422.2, "t_end": 436.3, "seg_from": 88, "seg_to": 90,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "台风会被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "台风", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "塞恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "29台风大师铸就显示增伤是118。……这里塞恩用台风攻击几次敌人后，大师铸就的增伤变成200多。……台风会被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤118→200多",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 436.8, "t_end": 446.7, "seg_from": 91, "seg_to": 92,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "战争交响乐可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "战争交响乐", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object", "name_raw": "大师柱"}
+      ],
+      "detail": "随着不断普攻，大师铸就显示的增伤不断增加",
+      "quote": "30战争交响乐随着不断的普攻，大师柱显示的增伤也在不断增加。……战争交响乐可以被大师铸就增伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 447.3, "t_end": 464.2, "seg_from": 93, "seg_to": 97,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "杀戮时间到了可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "杀戮时间到了", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "亚索", "type": "champion", "role": "context", "name_raw": "亚恒"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "用亚索放大招触发杀戮时间到了测试",
+      "quote": "31，杀戮时间到了。……这里亚恒放大招，触发杀戮时间到了以后。……大师铸就的增伤变成61点。……杀戮时间到了，可以被大师铸就增伤",
+      "numbers": "大师铸就显示增伤0→61点",
+      "confidence": "high",
+      "note": "测试英雄转写为「亚恒」，按常见听写错误记作亚索；结论句末尾的「32」是下一个海克斯的序号"
+    },
+    {
+      "t_start": 464.6, "t_end": 483.8, "seg_from": 98, "seg_to": 99,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "豪猪可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "豪猪", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "豪猪开始前，大师铸就显示增伤是0，触发豪猪后增伤变成67。……豪猪可以被大师铸就增伤",
+      "numbers": "大师铸就显示增伤0→67",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 471.8, "t_end": 487.1, "seg_from": 99, "seg_to": 100,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "俯冲轰炸可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "俯冲轰炸", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "俯冲轰炸开始前，大师铸就显示增伤是0，触发俯冲轰炸后，增伤变成430。……俯冲轰炸就可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤0→430",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 488.0, "t_end": 502.7, "seg_from": 101, "seg_to": 104,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "大地苏醒可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大地苏醒", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "波比", "type": "champion", "role": "context"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "34，大地苏醒，开始前大师铸就显示增伤是0。……这里波比亚索。……触发大地苏醒后，大师铸就的增伤变成208。……大地苏醒可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤0→208",
+      "confidence": "high",
+      "note": "「这里波比亚索」一句不完整，测试英雄按字面记作波比、亚索"
+    },
+    {
+      "t_start": 503.2, "t_end": 519.7, "seg_from": 105, "seg_to": 108,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "针插垫可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "针插垫", "type": "hextech", "role": "subject", "name_raw": "侦查点 / 侦查电 / 侦察电"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "诺手", "type": "champion", "role": "context"}
+      ],
+      "detail": "合力攻击诺手触发针插垫测试",
+      "quote": "35，侦查点开始前，大师铸就显示增伤是325。……大师铸就增伤变成600多。……侦察电可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤325→600多",
+      "confidence": "medium",
+      "note": "转写为「侦查点/侦查电/侦察电」，按另一条视频标题的写法（每 70 伤害叠一层的钉子海克斯）记作针插垫"
+    },
+    {
+      "t_start": 520.3, "t_end": 531.7, "seg_from": 109, "seg_to": 111,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "转的我眩晕了不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "转的我眩晕了", "type": "hextech", "role": "subject", "name_raw": "转的我眩晕了 / 转圈圈"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "36，转的我眩晕了。……这里使用转圈圈攻击了好几次敌人。……大师铸就显示增伤还是0，转的我眩晕了，不会被大师铸就增伤。",
+      "numbers": "用转圈圈攻击好几次敌人后大师铸就显示增伤还是0",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 532.0, "t_end": 546.0, "seg_from": 112, "seg_to": 115,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "残忍可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "残忍", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "烈娜塔", "type": "champion", "role": "context", "name_raw": "列娜塔"}
+      ],
+      "detail": "",
+      "quote": "37残忍，开始前大师铸就显示增伤是0。……列娜塔攻击敌人触发残忍后。……大师铸就显示增伤变成141。……残忍可以被大师铸增伤。",
+      "numbers": "大师铸就显示增伤0→141",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 546.7, "t_end": 560.5, "seg_from": 116, "seg_to": 118,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "心灵净化可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "心灵净化", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "38，心灵净化，开始前大师铸就显示增伤是0。……触发心灵净化后，大师铸就增伤变成171。……心灵净化可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤0→171",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 561.0, "t_end": 573.4, "seg_from": 119, "seg_to": 121,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "无尽大杀四方可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "无尽大杀四方", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "39无尽大杀四方，现在大师铸就的增伤是0。……触发无尽大杀四方后增增伤变成191。……无尽大杀四方可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤0→191",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 573.7, "t_end": 583.0, "seg_from": 122, "seg_to": 123,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "升级耀光可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "升级耀光", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "40升级耀光，触发升级耀光后攻击敌人额外增伤变成285。……升级耀光可以被增伤。",
+      "numbers": "触发升级耀光后攻击敌人的额外增伤变成285",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 583.4, "t_end": 594.0, "seg_from": 124, "seg_to": 125,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "空投熊可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "空投熊", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "该海克斯即将被删除",
+      "quote": "41即将被删除的空投熊。……随着空投熊的攻击，大师铸就的增伤在不断增加，所以空投熊可以被大师铸就增伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 594.5, "t_end": 610.6, "seg_from": 126, "seg_to": 128,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "电涌立场可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "电涌立场", "type": "hextech", "role": "subject", "name_raw": "电涌立场 / 电泳立场"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "沙皇", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "42电涌立场开始前，大师铸就的增伤显示是零。……沙皇攻击敌人，触发电涌立场的增伤后，大师铸就的增伤变成133。……所以电泳立场可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤从零变成133",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 611.0, "t_end": 624.2, "seg_from": 129, "seg_to": 131,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "易损不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "易损", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "乌迪尔", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "用乌迪尔大招不断触发易损测试",
+      "quote": "43易损，开始前大师铸就显示增伤是0。……这里乌迪尔使用大招不断触发易损。……大师铸就增伤还是零，易损不会被大师铸就增伤。",
+      "numbers": "触发易损后大师铸就增伤还是零",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 624.6, "t_end": 637.4, "seg_from": 132, "seg_to": 133,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "仁慈打击可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "仁慈打击", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "44仁慈打击，开始前大师铸就显示增伤是零，触发仁慈打击后，大师铸就的增伤变成30。……仁慈打击可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤从零变成30",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 637.9, "t_end": 651.1, "seg_from": 134, "seg_to": 137,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "过量延伸者不能被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "过量延伸者", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "45过量延伸者。……开始前，大师铸就显示增伤是30。……过量延伸者打中英雄，大师铸就增伤还是30。……过量延伸者不能被大师铸就增伤。",
+      "numbers": "过量延伸者打中英雄后大师铸就增伤还是30",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 651.6, "t_end": 663.6, "seg_from": 138, "seg_to": 139,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "回响释放的分身不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "回响释放", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "用回响释放的分身多次命中敌人测试",
+      "quote": "46回响释放，这里用回响释放的分身多次命中敌人，大师铸就显示增伤还是零。……回响释放的分身不会被大师铸就增伤。",
+      "numbers": "分身多次命中敌人后大师铸就显示增伤还是零",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 664.1, "t_end": 677.8, "seg_from": 140, "seg_to": 143,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "火上浇油可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "火上浇油", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "47，火上浇油。……触发火上浇油后，大师铸就的增伤变成158。……火上浇油可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤0→158",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 678.6, "t_end": 693.1, "seg_from": 144, "seg_to": 145,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "信念者的强化可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "信念者的强化", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "48，信念者的强化开始前，大师铸就显示增伤是零，触发信念者的强化后，大师铸就的增伤变成135。……信念者的强化可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤从零变成135",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 693.8, "t_end": 707.9, "seg_from": 146, "seg_to": 148,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "连波击锤可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "连波击锤", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "49连波击锤开始前，大师铸就显示增伤是0。……触发连波击锤后，大师铸就的增伤产生102。……连波击锤可以被大师铸就增伤",
+      "numbers": "大师铸就增伤0→102",
+      "confidence": "high",
+      "note": "结论句末尾的「50」是下一个海克斯的序号被并进了这句话"
+    },
+    {
+      "t_start": 708.3, "t_end": 722.3, "seg_from": 149, "seg_to": 150,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "软弹趴鸡抓可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "软弹趴鸡抓", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "软弹趴鸡抓开始前，大师铸就显示增伤是182，触发软弹趴鸡抓后，大师铸就增伤变成242。……软弹趴鸡抓可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤182→242",
+      "confidence": "high",
+      "note": "按片中写法记作「软弹趴鸡抓」（其他视频转写为软弹啪唧抓）"
+    },
+    {
+      "t_start": 722.8, "t_end": 738.1, "seg_from": 151, "seg_to": 152,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "OK 回旋镖可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "OK回旋镖", "type": "hextech", "role": "subject", "name_raw": "OK 回旋镖"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "51 OK 回旋镖，OK回旋镖最大伤害显示是295，触发 OK 回旋镖以后，实际造成的伤害是427。……所以 OK 回旋镖可以被大师铸就增伤。",
+      "numbers": "OK回旋镖最大伤害显示295，实际造成伤害427",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 738.5, "t_end": 747.9, "seg_from": 153, "seg_to": 153,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "死亡之环可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "死亡之环", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "52死亡之环，大家注意，大师铸就的增伤不断的在增加，说明死亡之环可以被大师铸就增伤。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 748.8, "t_end": 763.0, "seg_from": 154, "seg_to": 156,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "魔法飞弹可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "魔法飞弹", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "53魔法飞弹开始前，大师铸就显示增伤是396。……魔法飞弹攻击敌人后，大师铸就增伤变成420。……魔法飞弹可以被大师铸就增伤。",
+      "numbers": "大师铸就增伤396→420",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 763.6, "t_end": 767.7, "seg_from": 157, "seg_to": 157,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "咒语裂变不能被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "咒语裂变", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "魔法飞弹", "type": "hextech", "role": "context"}
+      ],
+      "detail": "和魔法飞弹同时持有进行测试",
+      "quote": "这里同时有咒语裂变，测试下来感觉不能增伤。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主只说「感觉不能增伤」，没有给出数值"
+    },
+    {
+      "t_start": 768.0, "t_end": 780.3, "seg_from": 158, "seg_to": 158,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "终极九头蛇可以被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "终极九头蛇", "type": "hextech", "role": "subject", "name_raw": "终极九头蛇 / 九头蛇"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "54，终极九头蛇，开始前大师铸就显示增伤是0，触发九头蛇后增伤变成16，终极九头蛇可以被大师铸就增伤。",
+      "numbers": "大师铸就显示增伤0→16",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 780.7, "t_end": 794.8, "seg_from": 159, "seg_to": 161,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "附魔不会被大师铸就增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "附魔", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"},
+        {"name": "蝎子", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "55，附魔开始前，大师铸就显示增伤是零。……蝎子攻击敌人，触发附魔后，发现大师铸就的显示增伤还是零。……附魔不会被大师铸就增伤。",
+      "numbers": "触发附魔后大师铸就显示增伤还是零",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 795.2, "t_end": 799.5, "seg_from": 162, "seg_to": 162,
+      "question": "方便的话把全部海克斯都测试一下：各海克斯能不能被大师铸就增伤",
+      "claim": "小丑学院也能被大师铸就增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小丑学院", "type": "hextech", "role": "subject"},
+        {"name": "大师铸就", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "另外，小丑学院也能增伤，琛哥测到了，但是素材丢了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主说测到了但素材丢了，片中没有展示实测过程和数值"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 163, "seg_to": 163, "kind": "求互动"},
+    {"seg_from": 164, "seg_to": 165, "kind": "闲聊"}
+  ]
+}

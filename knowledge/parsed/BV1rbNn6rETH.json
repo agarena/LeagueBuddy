@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1rbNn6rETH",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 15.6,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "攻击稻草人的草间人，会直接触发牙仙子掉一颗牙",
+      "claim": "攻击稻草人的草间人会直接触发牙仙子掉一颗牙：妖姬带牙仙子时走过去把草间人 A 掉，就直接触发牙仙子掉了一个牙",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "草间人", "type": "ability", "role": "object", "name_raw": "草尖人"},
+        {"name": "稻草人", "type": "champion", "role": "context"},
+        {"name": "妖姬", "type": "champion", "role": "context"}
+      ],
+      "detail": "这是 UP 主分享并验证的冷知识",
+      "quote": "冷知识，攻击稻草人的草尖人会直接触发牙仙子掉一颗牙。这里妖姬有牙仙子海克斯，妖姬走过去把草尖人给 a 掉以后。直接触发牙仙子掉了一个牙，这居然是真的。",
+      "numbers": "掉 1 颗牙",
+      "confidence": "medium",
+      "note": "「草间人」按标题写，转写写作「草尖人」，指稻草人放出的假人；它是稻草人的被动还是技能转写没有说明，暂按技能归类"
+    },
+    {
+      "t_start": 23.5,
+      "t_end": 50.6,
+      "seg_from": 7,
+      "seg_to": 12,
+      "question": "",
+      "claim": "回响释放造成的伤害并不会算进结算页面的伤害统计里：本局没有用本体造成任何伤害，只用回响释放的分身大招打了差不多 5000 伤害，结算页面却显示造成了 0 点伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "回响释放", "type": "hextech", "role": "subject"},
+        {"name": "伤害统计", "type": "other", "role": "object", "name_raw": "结算页面的伤害统计"},
+        {"name": "稻草人", "type": "champion", "role": "context", "name_raw": "稻草人 / 乌鸦"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "UP 主没有给出定论，而是问观众觉得这是不是 bug、应不应该算进去",
+      "quote": "冷知识，回响释放造成的伤害并不会算进结算页面的伤害统计里。本局琛哥没有用稻草人本体造成任何伤害。这里乌鸦用回响释放的分身大招去攻击敌人。这个回响释放的大招打了差不多5000的伤害。游戏结束后，我们去看看乌鸦的伤害。结算页面显示乌鸦造成了0点伤害，这居然是真的！",
+      "numbers": "回响释放的分身大招伤害差不多 5000；结算页面显示 0 点伤害",
+      "confidence": "low",
+      "note": "句 8 说「稻草人本体」、句 9 到 12 说「乌鸦」，测试英雄到底是稻草人还是乌鸦（斯维因）无法确定；是否属于 bug UP 主未下结论"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 13, "seg_to": 14, "kind": "求互动"}
+  ]
+}

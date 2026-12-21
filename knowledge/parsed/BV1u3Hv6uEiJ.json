@@ -1,0 +1,86 @@
+{
+  "bvid": "BV1u3Hv6uEiJ",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 8.1,
+      "t_end": 24.9,
+      "seg_from": 3,
+      "seg_to": 5,
+      "question": "琛哥，凯隐一定要拿鲨鱼雪球，前期一个雪球就差不多叠满能量了，直接跳过弱势期",
+      "claim": "凯隐拿海克斯「鲨鱼雪球」后，开局一点能量没叠时，一个雪球命中敌人就能让凯隐的能量直接快满，可以跳过前期的弱势期",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "凯隐", "type": "champion", "role": "subject"},
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主称没有特别好的海克斯时选这个很不错",
+      "quote": "凯隐开局有鲨鱼雪球，目前凯隐一点能量也没有叠，我们试一下一个雪球，看看能叠多少能量。凯隐一个雪球命中敌人后，凯隐的能量直接就要快满了。没特别好的，选这个海克斯还真不错。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 25.3,
+      "t_end": 33.5,
+      "seg_from": 6,
+      "seg_to": 7,
+      "claim": "凯隐的一个机制：残血凯隐回到泉水就可以直接变身，并且直接变成满血",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "凯隐", "type": "champion", "role": "subject"},
+        {"name": "泉水", "type": "map_mechanic", "role": "object"},
+        {"name": "变身", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主额外分享的凯隐机制，未说明是否与海斗海克斯有关",
+      "quote": "另外给大家分享一个凯隐的机制。残血凯隐回到泉水就可以直接变身，并且还会直接变成满血。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写只有一句口头描述；「泉水」「变身」的类型按推断记录"
+    },
+    {
+      "t_start": 44.9,
+      "t_end": 59.5,
+      "seg_from": 11,
+      "seg_to": 12,
+      "question": "琛哥，我朋友说装备的灼烧也能快速叠侵蚀的层数，所以遇到必选是真的吗？我只信你",
+      "claim": "小法师有海克斯「侵蚀」时，正常一个技能只能叠一层、叠得很慢，但出了一件命定灰烬后，装备的灼烧确实可以快速叠侵蚀的层数",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小法师", "type": "champion", "role": "subject"},
+        {"name": "侵蚀", "type": "hextech", "role": "object"},
+        {"name": "命定灰烬", "type": "item", "role": "object"}
+      ],
+      "detail": "装备的灼烧每跳都算叠层",
+      "quote": "这里小法师有侵蚀海克斯，正常小法师这种叠侵蚀很慢，一个技能只能叠一层。但是当出了一个命定灰烬以后，我们发现装备的灼烧确实可以快速叠侵蚀的层。",
+      "numbers": "正常一个技能叠 1 层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 60.3,
+      "t_end": 70.1,
+      "seg_from": 13,
+      "seg_to": 14,
+      "question": "我朋友说装备的灼烧也能快速叠侵蚀的层数，所以遇到必选",
+      "claim": "日炎这类灼烧装备同样可以快速叠侵蚀的层数；侵蚀配合放血者或者黑切可以直接把敌人的抗性减没，UP 主称想赢游戏侵蚀这个海克斯必选",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小法师", "type": "champion", "role": "subject"},
+        {"name": "侵蚀", "type": "hextech", "role": "object"},
+        {"name": "日炎", "type": "item", "role": "object"},
+        {"name": "放血者", "type": "item", "role": "context"},
+        {"name": "黑切", "type": "item", "role": "context"}
+      ],
+      "detail": "侵蚀层数叠起来后配合减抗性装备收益很高",
+      "quote": "日炎什么的也是一样，配合上放血者或者黑切可以直接把敌人抗性减没了。如果想赢游戏，侵蚀这个海克斯真是必选的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「放血者」的装备全名转写未说明；侵蚀如何减少抗性转写没有解释"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"},
+    {"seg_from": 8, "seg_to": 10, "kind": "转场"}
+  ]
+}

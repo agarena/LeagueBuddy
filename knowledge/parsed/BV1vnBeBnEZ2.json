@@ -1,0 +1,31 @@
+{
+  "bvid": "BV1vnBeBnEZ2",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 30.4,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "琛哥，奶妈大招是不是无论队友处在什么状态下，都可以给队友回上血？比如队友在铁男大招里？",
+      "claim": "奶妈的大招无论队友处在什么状态下都可以给队友回血：实测队友被铁男关在大招里、在滑板鞋大招里、在塔姆的肚子里、处于金身状态时，都成功回复了血量",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "奶妈", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "铁男", "type": "champion", "role": "context"},
+        {"name": "滑板鞋", "type": "champion", "role": "context"},
+        {"name": "塔姆", "type": "champion", "role": "context"},
+        {"name": "金身", "type": "other", "role": "context"}
+      ],
+      "detail": "四种状态（铁男大招内、滑板鞋大招的击飞中、塔姆肚子里、金身状态）都能被奶妈大招回血",
+      "quote": "首先咱们测试一下铁男把队友关大招里。成功给队友回复血量，队友在滑板鞋大招里。成功给队友回复血量，队友在塔姆的肚子里。成功给队友回复血量，队友处于金身状态下，成功给队友回复血量。",
+      "numbers": "4 种状态均回血成功",
+      "confidence": "high",
+      "note": "UP 主在片尾说有一种情况奶妈大招不能回血，但没有公布是哪种情况"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 8, "kind": "求互动"}
+  ]
+}

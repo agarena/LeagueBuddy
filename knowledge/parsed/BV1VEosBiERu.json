@@ -1,0 +1,265 @@
+{
+  "bvid": "BV1VEosBiERu",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 3.1,
+      "t_end": 15.8,
+      "seg_from": 2,
+      "seg_to": 3,
+      "claim": "游戏中按住 C 键会出现英雄的攻击距离，这时再按一下 F 键就可以永久显示英雄的攻击距离",
+      "verdict": "玩法技巧",
+      "entities": [
+        {
+          "name": "攻击距离显示",
+          "type": "other",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context",
+          "name_raw": "海克斯大乱斗"
+        }
+      ],
+      "detail": "对掌握不好攻击距离的玩家非常友好",
+      "quote": "游戏中按住 C 键会出现英雄的攻击距离，这个时候我们只需要再按一下 F 时。就可以永久显示英雄的攻击距离，对掌握不好攻击距离的玩家非常友好。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[2] 句尾「再按一下 F 时」按「再按一下 F 键」理解"
+    },
+    {
+      "t_start": 16.1,
+      "t_end": 48.6,
+      "seg_from": 4,
+      "seg_to": 10,
+      "claim": "国王装备和杰作装备其实是同一个装备（都是奥恩打造的装备，只是名字不一样）：国王的无尽提供 103 攻击力，杰作装备提供的也是 103 点攻击力；两者不冲突，可以互相叠加",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "国王装备",
+          "type": "other",
+          "role": "subject"
+        },
+        {
+          "name": "杰作装备",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "无尽",
+          "type": "item",
+          "role": "context"
+        },
+        {
+          "name": "尊我为王",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "奥恩",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "例：杰作装备提供 1375 点生命值，完成尊我为王任务后增加到 1750 点，两个属性叠加到了一起",
+      "quote": "二，国王装备和杰作装备其实是同一个装备。这里国王的无尽提提供103攻击力，杰作装备提供的属性也是103点攻击力，一模一样。它们都是奥恩打造的装备，只是名字不一样。并且这两个装备不冲突，是可以互相叠加的。比如这里杰作装备是1375点生命值。接下来我们完成尊我为王任务后。生命值增加到1750点，两个属性叠加到了一起。",
+      "numbers": "无尽攻击力 103（国王 / 杰作相同）；生命值 1375 → 1750",
+      "confidence": "medium"
+    },
+    {
+      "t_start": 49.0,
+      "t_end": 57.5,
+      "seg_from": 11,
+      "seg_to": 11,
+      "claim": "蝎子在使用大招的同时使用利刃华尔兹，可以带着敌人进行远距离飞行，直接飞到自家二塔",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "蝎子",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "利刃华尔兹",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "时机：开大招的同时使用利刃华尔兹",
+      "quote": "三，蝎子使用大招的同时使用利刃华尔兹，可以带着敌人进行远距离飞行，直接飞到自家二塔。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 58.7,
+      "t_end": 72.2,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "沙皇的沙兵可以触发神射法师：没选时沙兵伤害 153 点，选了以后多出 24 点物理伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "神射法师",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "神社法师"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "quote": "沙皇的沙兵可以触发神社法师。这里没选神社前，沙兵伤害是153点，选了神社法师以后，多了24点物理伤害。这个就是神射法师的伤害。",
+      "numbers": "沙兵伤害 153，选神射法师后 +24 点物理伤害",
+      "confidence": "high"
+    },
+    {
+      "t_start": 72.4,
+      "t_end": 83.3,
+      "seg_from": 15,
+      "seg_to": 16,
+      "claim": "有持续伤害技能的英雄很适合选炽热黎明：小鱼人给赏金挂上 W 后，队友攻击赏金就可以一直触发炽热黎明的伤害",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "炽热黎明",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "小鱼人",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "赏金",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "条件：有持续伤害的技能；UP 主称一定要选",
+      "quote": "5，如果你有持续伤害的技能，一定要选炽热黎明。这里小鱼人给赏金挂上 W 后，队友攻击就可以一直触发炽热黎明的伤害。",
+      "numbers": "",
+      "confidence": "medium"
+    },
+    {
+      "t_start": 83.5,
+      "t_end": 98.0,
+      "seg_from": 17,
+      "seg_to": 19,
+      "claim": "流浪有终极刷新时，连续按两次大招就可以立即传送（例：龙王想击杀流浪时，流浪直接按两次大招传送离开）",
+      "verdict": "玩法技巧",
+      "entities": [
+        {
+          "name": "流浪",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "终极刷新",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "龙王",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主：选到的时候可以玩玩，不建议直接选",
+      "quote": "6流浪有终极刷新时，连续按两次大招就可以立即传送。比如龙王想击杀我们，流浪直接按两次大招传送离开了。大家质变到的时候可以玩玩，不建议直接选。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[19] 转写「大家质变到的时候」疑为「大家抽到 / 选到的时候」"
+    },
+    {
+      "t_start": 98.3,
+      "t_end": 112.1,
+      "seg_from": 20,
+      "seg_to": 21,
+      "claim": "塞拉斯带全屏身法时，偷来的带位移的大招也能吃到全屏身法的效果，大招 CD 直接从 50 多秒变成 20 秒",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "塞拉斯",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "全屏身法",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "quote": "7，塞拉斯有全屏身法海克斯时，偷一个带位移的大招，再选全屏身法，大招也可以吃到全屏身法的效果。比如这里大招 CD 直接从50多秒变成20秒。",
+      "numbers": "大招 CD 50 多秒 → 20 秒",
+      "confidence": "medium"
+    },
+    {
+      "t_start": 112.6,
+      "t_end": 123.2,
+      "seg_from": 22,
+      "seg_to": 23,
+      "claim": "盖伦千万别选万用瞄准镜：选了以后 Q 技能会强制盖伦慢慢滑到敌人身边，期间不能移动和进行其他操作",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "盖伦",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "万用瞄准镜",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主称非常抽象；UP 主没有明说是 bug，此处按非预期的异常表现归类",
+      "quote": "啊，盖伦千万别选万用瞄准镜，Q 会强制我们慢慢滑到敌人身边。这这时候也不能移动和其他操作，非常的抽象。",
+      "numbers": "",
+      "confidence": "medium"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 1,
+      "seg_to": 1,
+      "kind": "开场"
+    }
+  ]
+}

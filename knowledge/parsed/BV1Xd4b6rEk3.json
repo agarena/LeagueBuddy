@@ -1,0 +1,118 @@
+{
+  "bvid": "BV1Xd4b6rEk3",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 4.7,
+      "t_end": 44.1,
+      "seg_from": 2,
+      "seg_to": 8,
+      "claim": "海斗 11 月 5 日更新新增海克斯「登峰造极境」：技能击杀敌人可以刷新技能的 CD，最多刷新两次。限制：刷新大招不是永久的，5 秒不用就自动进 CD；想刷新两次大招必须杀两个人；不必用大招击杀，大招使用后极短时间内击杀敌人也能刷新大招",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "登峰造极境", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海豆"}
+      ],
+      "detail": "11 月 5 日更新新增。只杀一个人就只能再释放一次大招",
+      "quote": "一、新增两个全新海克斯。首先是登峰造极境，这个海克斯的效果是技能击杀敌人，可以刷新技能的 CD 最多刷新两次。这个海克斯有很多限制，第一刷新大招不是永久刷新，5秒不用就自动进 CD 了。第二，想刷新两次大招，你必须得杀两个人。像视频中只杀一个人，就只能再释放一个大招。但是也有好消息。你不用必须大招杀人才能刷新大招，只要在使用大招后极短时间内击杀敌人，也可以刷新大招。",
+      "numbers": "最多刷新 2 次；刷新的大招 5 秒不用自动进 CD；刷新两次需击杀两人",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 44.7,
+      "t_end": 53.2,
+      "seg_from": 9,
+      "seg_to": 10,
+      "claim": "海斗 11 月 5 日更新新增海克斯「单曲红人」：随机强化一个技能，该技能不再吃减 CD，并且把减 CD 转化成伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "单曲红人", "type": "hextech", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "11 月 5 日更新新增；强化的技能是随机的",
+      "quote": "接下来是单曲红人。随机强化一个技能，这个技能不再吃减 CD，并且把减 CD 转化成伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 53.4,
+      "t_end": 69.4,
+      "seg_from": 11,
+      "seg_to": 13,
+      "claim": "单曲红人不影响面包与黄油这类隐藏 CD：选了面包与黄油后，被强化的 Q 伤害没有变化，但 Q 的 CD 实打实降低到 2.8 秒；青龙刀这类装备也是一样的道理",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "单曲红人", "type": "hextech", "role": "subject"},
+        {"name": "面包与黄油", "type": "hextech", "role": "object", "name_raw": "面包和黄油"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "青龙刀", "type": "item", "role": "context"}
+      ],
+      "detail": "隐藏 CD 不计入单曲红人的减 CD 转化伤害，仍然正常减 CD",
+      "quote": "这个海克斯有个特点，第一，面包和黄油这种隐形 CD 不受影响，比如这里选了面包与黄油。Q 的伤害没有变化，但是 Q 的 CD 降低到2.8秒。青龙刀这种装备也是一样的道理。",
+      "numbers": "Q 的 CD 降到 2.8 秒，Q 伤害不变",
+      "confidence": "medium",
+      "note": "转写未说明测试用的英雄；「不受影响」按上下文理解为隐藏 CD 不被转化、照常减 CD"
+    },
+    {
+      "t_start": 72.8,
+      "t_end": 85.7,
+      "seg_from": 15,
+      "seg_to": 16,
+      "claim": "海斗 11 月 5 日更新新增赛季之星「超级粉丝」：获得额外经验值，游戏等级上限突破到 21 级，21 级时还会额外获得一个强化符文（海克斯）",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "超级粉丝", "type": "other", "role": "subject", "name_raw": "赛季之星超级粉丝"},
+        {"name": "强化符文", "type": "rune", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "11 月 5 日更新新增；等级上限突破到 21 级",
+      "quote": "2、新增一个赛季之星超级粉丝，效果是获得额外经验值，并且游戏等级上限突破到21级。在21级的时候还会额外获得一个强化符文。",
+      "numbers": "等级上限 21 级；21 级额外获得 1 个强化符文",
+      "confidence": "medium",
+      "note": "转写 [16] 说「强化符文」、[17] 说「海克斯」，应是同一样东西；「赛季之星」的类型转写未说明，暂记为 other"
+    },
+    {
+      "t_start": 85.9,
+      "t_end": 95.5,
+      "seg_from": 17,
+      "seg_to": 18,
+      "claim": "超级粉丝在 21 级额外获得的海克斯品质因人而异：UP 主自己拿到的是灰色，同局的章鱼妈拿到的是金色",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "超级粉丝", "type": "other", "role": "subject"},
+        {"name": "海克斯品质", "type": "other", "role": "object", "name_raw": "海克斯的等级"},
+        {"name": "章鱼妈", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主提醒：21 级送的海克斯大家等级并不一样",
+      "quote": "不过大家需要注意的是，21级送的这个海克斯，大家的等级并不是一样的。比如我这里是灰色的，章鱼妈是金色的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 96.0,
+      "t_end": 99.9,
+      "seg_from": 19,
+      "seg_to": 19,
+      "claim": "海斗 11 月 5 日更新后，灵魂莲华地图和屠夫之桥解锁",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "灵魂莲华地图", "type": "map_mechanic", "role": "subject"},
+        {"name": "屠夫之桥", "type": "map_mechanic", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "更新后可玩的地图",
+      "quote": "最后就是灵魂莲华地图和屠夫之桥解锁了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 14, "seg_to": 14, "kind": "求互动"},
+    {"seg_from": 20, "seg_to": 20, "kind": "闲聊"}
+  ]
+}

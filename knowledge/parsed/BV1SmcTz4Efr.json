@@ -1,0 +1,106 @@
+{
+  "bvid": "BV1SmcTz4Efr",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.2,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "魄罗之王的弹跳不是有85%的免伤吗？怎么感觉跟没有一样？",
+      "claim": "魄罗之王的弹跳标称的 85% 免伤实际远达不到：普通攻击伤害 155 左右，蛮王使用魄罗之王的弹跳后伤害只降到 132 左右，怎么算都不到 85% 免伤",
+      "verdict": "数值实测",
+      "entities": [
+        {
+          "name": "魄罗之王的弹跳",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "破锣之王的弹跳"
+        },
+        {
+          "name": "免伤",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "蛮王",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主让观众自己算实际免伤是多少，并指出怎么算也算不到 85%。",
+      "quote": "陈哥，那个破锣之王的弹跳不是有85%的免伤吗？怎么感觉跟没有一样？现在我们普通攻击造成的伤害是155左右，等蛮王使用破锣之王的弹跳以后，伤害降到132左右。大家算一算是多少免伤？怎么算也算不到85%吧？",
+      "numbers": "普攻伤害 155 左右 → 弹跳期间 132 左右；标称免伤 85%",
+      "confidence": "medium",
+      "note": "UP 主没有给出实际免伤的结论数字，也没有说是 bug 或免伤有其他适用条件。"
+    },
+    {
+      "t_start": 22.6,
+      "t_end": 37.6,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "有魄罗爆破手一定要选残忍海克斯，可以触发流星雨",
+      "claim": "带残忍时，魄罗爆破手的每次击退都会触发一次残忍的流星，伤害爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "魄罗爆破手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "破锣爆破手"
+        },
+        {
+          "name": "残忍",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "残忍海克斯 / 流星雨"
+        }
+      ],
+      "detail": "UP 主建议有魄罗爆破手时一定要选残忍。",
+      "quote": "琛哥告诉所有人，有破锣爆破手一定要选残忍海克斯。可以触发流星雨巨猛。我们现在有破锣爆破手，破锣的每次击退都可以触发一个残忍的流星，简直伤害爆炸。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「残忍海克斯」的规范名不确定，转写只出现「残忍海克斯」「残忍的流星」「流星雨」。"
+    },
+    {
+      "t_start": 30.1,
+      "t_end": 43.0,
+      "seg_from": 8,
+      "seg_to": 10,
+      "question": "它还可以跟吞噬灵魂扇巴掌联动，一下叠好多层",
+      "claim": "残忍（流星）还可以和吞噬灵魂扇巴掌联动，一下叠好多层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "残忍",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "残忍海克斯"
+        },
+        {
+          "name": "吞噬灵魂扇巴掌",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "魄罗爆破手",
+          "type": "hextech",
+          "role": "context",
+          "name_raw": "破锣爆破手"
+        }
+      ],
+      "detail": "",
+      "quote": "不仅如此，它还可以跟吞噬灵魂扇巴掌联动。一下叠好多层。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「它」指残忍还是魄罗爆破手不明确，没有实测描述；「吞噬灵魂扇巴掌」的写法不确定。"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 11,
+      "seg_to": 11,
+      "kind": "求互动"
+    }
+  ]
+}

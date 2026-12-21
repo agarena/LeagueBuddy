@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1LPa56UE6E",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "牛头一定要拿快步 Q，顶起敌人后会瞬移到敌人身后，可以直接把敌人顶到塔下",
+      "claim": "牛头带快步 Q 时，用 Q 击飞敌人的同时会瞬移到敌人身后，把敌人往回顶，可以直接把敌人顶到塔下",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "牛头", "type": "champion", "role": "subject"},
+        {"name": "快步Q", "type": "hextech", "role": "object", "name_raw": "快步 Q 海克斯"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "雪球", "type": "summoner_spell", "role": "context"}
+      ],
+      "detail": "配合雪球可以打敌人个措手不及",
+      "quote": "牛头对敌人使用 Q 技能，击飞敌人的同时可以瞬间移动到敌人身后，把敌人顶回来。配合雪球可以直接打敌人一个措手不及，非常的好玩。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 23.6,
+      "t_end": 44.6,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "大雪球和鲨鱼雪球有特殊联动，命中的敌人身上都会有鲨鱼环绕效果",
+      "claim": "同时有史上最大雪球（大雪球）和鲨鱼雪球时，大雪球扔出去只要碰到的敌人身上都会有鲨鱼雪球的效果",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "史上最大雪球", "type": "hextech", "role": "subject", "name_raw": "大雪球"},
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主称真的非常好用",
+      "quote": "雪球过去，只要碰到的敌人身上都会有鲨鱼雪球的效果。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「大雪球」按同系列视频记为史上最大雪球；句 6 的「建模」应为测试英雄名，听写不确定，未记为实体"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

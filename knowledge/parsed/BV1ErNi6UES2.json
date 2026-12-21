@@ -1,0 +1,90 @@
+{
+  "bvid": "BV1ErNi6UES2",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 23.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "有评论说海斗里慎出钢壁，残血开大招可以瞬间恢复满血，这是真的吗？",
+      "claim": "慎出了助力钢臂后，残血状态下对队友开大招，落地的一瞬间直接变成满血（UP 确认真的有这种 bug）",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "慎",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "肾"
+        },
+        {
+          "name": "助力钢臂",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "钢壁 / 钢臂"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "琛哥，有评论说，肾出钢臂，残血开大招可以瞬间恢复满血，这是真的吗？残血变满血，琛哥来测试一下。现在肾是残血，并且出了装备海克斯助力钢臂。接下来，肾对队友使用大招，肾落地的一瞬间直接变成了满血。居然真的有这种 bug 太离谱了！",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "标题写「钢壁」，转写写「钢臂」「助力钢臂」，按转写里出现的完整名称记为「助力钢臂」"
+    },
+    {
+      "t_start": 23.9,
+      "t_end": 47.1,
+      "seg_from": 6,
+      "seg_to": 10,
+      "question": "",
+      "claim": "克烈在下马状态下捡到飞升仪式的盒子后，就可以在下马状态下使用一技能（Q）和大招（R）",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "克烈",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "飞升仪式",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "一技能"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "下马"
+        }
+      ],
+      "detail": "条件：下马的时候捡飞升仪式的盒。UP 称挺有意思，遇到可以试一下；视频里克烈下马时走路还带漂移",
+      "quote": "它的原理是什么呢？兄弟们，看这个克烈，不仅在下马的时候可以放大招和一技能，走路还漂移，巨有意思。原理其实很简单，只需要一个飞升仪式。克烈只需要在下马的时候捡飞升仪式的盒。就可以在下马的状态下使用一技能和大招，挺有意思的，大家遇到可以试一下。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「飞升仪式的盒」具体指什么（疑似飞升仪式的掉落盒）转写未说明"
+    }
+  ],
+  "non_fact": []
+}

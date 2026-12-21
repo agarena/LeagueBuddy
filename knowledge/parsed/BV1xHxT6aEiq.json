@@ -1,0 +1,45 @@
+{
+  "bvid": "BV1xHxT6aEiq",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 37.6,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "潘森拿到死之舞，开 E 放死之舞会立刻刷新死之舞 CD，无敌依旧存在，而且无敌时间结束后哪怕没杀死人也不会死",
+      "claim": "潘森带死之舞时，在 E 技能快结束的时候使用死之舞，死之舞不会进入 CD，潘森获得 5 秒无敌且无敌结束后也不会死亡；如果 E 的 CD 在 5 秒内就可以永久无敌",
+      "verdict": "bug",
+      "entities": [
+        {"name": "潘森", "type": "champion", "role": "subject"},
+        {"name": "死之舞", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "一技能 / e 技能"}
+      ],
+      "detail": "必须在 E 技能快结束的时候使用，用早了会正常触发死之舞",
+      "quote": "我们会发现死之舞不会进入 CD 潘森还获得5秒的无敌状态，并且结束后也不会死亡。如果一技能的 CD 是5秒内，潘森就可以永久无敌。必须是 e 技能快结束的时候使用死之舞，如果用的早了就会正常触发死之舞。",
+      "numbers": "无敌 5 秒；E 的 CD 在 5 秒内可永久无敌",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 38.0,
+      "t_end": 64.2,
+      "seg_from": 7,
+      "seg_to": 12,
+      "question": "IG 打韩华的比赛里，有人说 DeShy 把烈娜塔大招撞歪了，是真的吗",
+      "claim": "被克烈踹一下（位移）能改变列娜塔大招的位置，但改变幅度不大：列娜塔和鼠标的位置都不动、只是被克烈踹了一下后，大招就从能打中假人变成打不到假人",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "列娜塔", "type": "champion", "role": "subject", "name_raw": "烈娜塔 / 列娜塔"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "克烈", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "此时列娜塔大招的边缘是可以打中贾伦的。接下来列娜塔和鼠标的位置没有动，只是被克烈踹了一下。此时，烈娜塔的大招就打不到假人了。结论，能改变烈娜塔大招位置，但是改变幅度不大。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「贾伦」疑为「假人」的听写错误；列娜塔在转写中有「烈娜塔」「列娜塔」两种写法"
+    }
+  ],
+  "non_fact": []
+}

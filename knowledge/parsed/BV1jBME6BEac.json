@@ -1,0 +1,75 @@
+{
+  "bvid": "BV1jBME6BEac",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.8,
+      "seg_from": 1,
+      "seg_to": 7,
+      "question": "无尽大杀四方（就和诺手 Q 一样的那个）可以对防御塔造成伤害？",
+      "claim": "无尽大杀四方海克斯（效果类似诺手 Q）触发时放出的影子诺手 Q 可以对防御塔造成伤害，而诺手本体的 Q 不能打塔",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "无尽大杀四方",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "防御塔",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "诺手",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 觉得「本体 Q 不行，变成海克斯就可以」很奇怪",
+      "quote": "冷知识，无尽大杀四方，就和诺手 Q 一样的那个，可以对防御塔造成伤害。真的？琛哥来测试一下。这里我们有无尽大杀四方，当我们触发海克斯效果后。哦！这个影子诺手 Q 居然真的对防御塔造成了伤害。诺手本体的 Q 不行，变成海克斯就可以，真奇怪。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 24.2,
+      "t_end": 57.4,
+      "seg_from": 8,
+      "seg_to": 14,
+      "question": "我玩死歌，我朋友非让我选 Q 极速之追求，我不选他还骂我。可是死歌 Q 本来就没 CD，选这个干啥？",
+      "claim": "死歌带极速之追求时，Q 叠满层后施放速度明显快很多：没叠层时两个 Q 之间有明显间隔，叠满后间隔大幅缩短，所以死歌选极速之追求是有说法的",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "极速之追求",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "Q 极速之追求"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 的评价：你朋友没骗你，不过骂人是不对的",
+      "quote": "琛哥。我玩死歌，我朋友非让我选 Q 极速之追求，我不选他还骂我。可是死歌 Q 本来就没 CD 选这个干啥？琛哥来测试一下吧。首先是死歌极速之追求还没有叠层时 Q 的速度，两个 Q 之间有明显的间隔时间。接下来，q 叠满以后，我们发现 q 的速度明显就快了很多很多。q 极速之追求的此歌真是有点说法，你朋友没骗你，不过骂人是不对的，要珍惜朋友哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写没有给出 Q 间隔的具体数值；海克斯名标题未出现，按片中的「极速之追求」记录"
+    }
+  ],
+  "non_fact": []
+}

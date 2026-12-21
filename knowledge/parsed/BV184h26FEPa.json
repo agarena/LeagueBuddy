@@ -1,0 +1,980 @@
+{
+  "bvid": "BV184h26FEPa",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 15.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "别人说女警的夹子、地图中间的鸟都会触发掷骰狂人掉骰子，是真的吗",
+      "claim": "灵魂莲华地图中间的鸟会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "至头狂人 / 掷骰狂人"
+        },
+        {
+          "name": "灵魂莲华地图中间的鸟",
+          "type": "map_mechanic",
+          "role": "object",
+          "name_raw": "地图中间的鸟"
+        }
+      ],
+      "detail": "",
+      "quote": "首先是灵魂莲华地图中间的鸟，它是会掉骰子的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 15.7,
+      "t_end": 33.6,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "",
+      "claim": "死歌用回响释放召唤的分身不会触发掷骰狂人掉骰子：14 分钟到 23 分钟不停放 W 召唤分身，一个骰子都没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "回响释放",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "死哥"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "大约四五秒召唤一个分身",
+      "quote": "期间死哥不停的召唤回响释放的分身，都没有掉骰子，所以回响释放的分身不会掉。",
+      "numbers": "14 分钟到 23 分钟，0 个骰子",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 33.9,
+      "t_end": 58.5,
+      "seg_from": 8,
+      "seg_to": 12,
+      "question": "别人说女警的夹子会触发掷骰狂人掉骰子，是真的吗",
+      "claim": "女警的夹子不会触发掷骰狂人掉骰子：多次测试（14 分钟到 23 分钟）一个骰子都没掉，自己踩夹子或让夹子自然消失都不掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "女警",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "夹子",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "家子"
+        }
+      ],
+      "detail": "这些测试都是在版本更新降低概率之前做的",
+      "quote": "这是琛哥的第一次测试，从14分钟开始测试，测试到23分钟，一个骰子没有掉。陈哥一共测试了好几次，依旧是没有掉骰子。无论是自己踩，还是让夹子自然消失，都没有掉骰子。",
+      "numbers": "14 分钟到 23 分钟，0 个骰子",
+      "confidence": "high",
+      "note": "转写提到掷骰狂人在版本更新后降低过概率，但没说降低到多少"
+    },
+    {
+      "t_start": 59.1,
+      "t_end": 63.2,
+      "seg_from": 13,
+      "seg_to": 14,
+      "question": "",
+      "claim": "乐芙兰的分身会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "乐芙兰",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "妖姬"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "分身"
+        }
+      ],
+      "detail": "",
+      "quote": "妖姬的分身会掉骰子。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「分身」按乐芙兰的分身技能记为被动，转写未说明是哪个技能"
+    },
+    {
+      "t_start": 63.4,
+      "t_end": 77.2,
+      "seg_from": 15,
+      "seg_to": 16,
+      "question": "",
+      "claim": "小丑的盒子会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "小丑",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "盒子",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "经过很长时间的测试，小丑盒子掉了，但是奥恩的 Q 哪怕释放频率更高也不会掉。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 63.4,
+      "t_end": 77.2,
+      "seg_from": 15,
+      "seg_to": 16,
+      "question": "好多人说墙体也会掉骰子",
+      "claim": "奥恩的 Q（墙体）不会触发掷骰狂人掉骰子，哪怕释放频率更高也不会掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "奥恩",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "墙体"
+        }
+      ],
+      "detail": "",
+      "quote": "经过很长时间的测试，小丑盒子掉了，但是奥恩的 Q 哪怕释放频率更高也不会掉。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 77.6,
+      "t_end": 88.7,
+      "seg_from": 17,
+      "seg_to": 18,
+      "question": "",
+      "claim": "蜘蛛的 W 召唤的蜘蛛会触发掷骰狂人掉骰子，蜘蛛的小蜘蛛跟班也可以掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "蜘蛛",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "小蜘蛛跟班"
+        }
+      ],
+      "detail": "",
+      "quote": "6蜘蛛的 W 召唤的蜘蛛，蜘蛛 W 的蜘蛛是会掉骰子的。另外还有蜘蛛的小蜘蛛跟班，蜘蛛的小蜘蛛跟班是可以掉骰子的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「小蜘蛛跟班」按蜘蛛的召唤物记为被动，转写未说明是哪个技能"
+    },
+    {
+      "t_start": 89.0,
+      "t_end": 93.2,
+      "seg_from": 19,
+      "seg_to": 19,
+      "question": "",
+      "claim": "稻草人的草间人可以触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "稻草人",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "草间人",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "草尖人"
+        }
+      ],
+      "detail": "",
+      "quote": "7，稻草人的草尖人，草尖人是可以掉骰子的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 93.4,
+      "t_end": 98.4,
+      "seg_from": 20,
+      "seg_to": 21,
+      "question": "",
+      "claim": "纳亚菲利的小狗会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "纳亚菲利",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "娜亚菲利"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "小狗"
+        }
+      ],
+      "detail": "",
+      "quote": "娜亚菲利的小狗，娜亚菲利的小狗是会掉骰子的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「小狗」按纳亚菲利被动的随从记为被动，转写未说明是哪个技能"
+    },
+    {
+      "t_start": 98.7,
+      "t_end": 103.5,
+      "seg_from": 22,
+      "seg_to": 22,
+      "question": "",
+      "claim": "大树的树苗会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "大树",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "树苗",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "树儿子"
+        }
+      ],
+      "detail": "",
+      "quote": "9大树的树儿子，树儿子是可以掉骰子的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 103.7,
+      "t_end": 112.5,
+      "seg_from": 23,
+      "seg_to": 24,
+      "question": "",
+      "claim": "婕拉的花可以触发掷骰狂人掉骰子，而且婕拉是测试的英雄里最能掉骰子的，随便放一个技能就是一地骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "婕拉",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "杰拉"
+        },
+        {
+          "name": "花",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "10杰拉的花，杰拉真的是我测试这么多英雄里最能掉骰子的英雄。随便一放技能就是一地的骰子。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「花」按婕拉召唤的植物记录"
+    },
+    {
+      "t_start": 112.8,
+      "t_end": 125.5,
+      "seg_from": 25,
+      "seg_to": 26,
+      "question": "",
+      "claim": "劫的分身不会触发掷骰狂人掉骰子：15 分钟开始大概三四秒放一个分身，放到 24 分钟一个骰子也没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "劫",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "杰"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "分身"
+        }
+      ],
+      "detail": "",
+      "quote": "杰在15分钟时开始不断放分身，大概三四秒一个，一直放到24分钟，一个骰子也没有掉，所以杰的分身不会掉骰子。",
+      "numbers": "15 分钟到 24 分钟，0 个骰子",
+      "confidence": "medium",
+      "note": "「杰的分身」按「分身」推测为劫的影子分身，英雄名是听写，不确定"
+    },
+    {
+      "t_start": 125.9,
+      "t_end": 130.8,
+      "seg_from": 27,
+      "seg_to": 27,
+      "question": "",
+      "claim": "猴子的 W 分身会触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "猴子",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "分身"
+        }
+      ],
+      "detail": "",
+      "quote": "12，猴子 W 分身，猴子 W 分身会掉骰子。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 131.2,
+      "t_end": 141.9,
+      "seg_from": 28,
+      "seg_to": 29,
+      "question": "",
+      "claim": "皇子的旗子不会触发掷骰狂人掉骰子：15 分钟开始不断放旗子放到快 24 分钟，一个骰子也没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "皇子",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "旗子"
+        }
+      ],
+      "detail": "",
+      "quote": "13，皇子的旗子，皇子从15分钟开始不断放旗子。放到快24分钟，期间一直没断，但是一个骰子也没掉。",
+      "numbers": "15 分钟到快 24 分钟，0 个骰子",
+      "confidence": "high",
+      "note": "「旗子」按皇子的 E 技能旗帜记录"
+    },
+    {
+      "t_start": 142.3,
+      "t_end": 148.7,
+      "seg_from": 30,
+      "seg_to": 30,
+      "question": "",
+      "claim": "妮蔻的分身会触发掷骰狂人掉骰子，但好像必须是分身被打死才掉",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "妮蔻",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "分身"
+        }
+      ],
+      "detail": "",
+      "quote": "十四，妮蔻的分身，妮蔻的分身了两次，掉骰子，但是好像是必须被打死才掉。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主用的是「好像」，条件不是确定的"
+    },
+    {
+      "t_start": 149.0,
+      "t_end": 153.4,
+      "seg_from": 31,
+      "seg_to": 32,
+      "question": "",
+      "claim": "马尔扎哈的小虫可以触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "马尔扎哈",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "小虫",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "小虫 / 虫子"
+        }
+      ],
+      "detail": "",
+      "quote": "十五，马尔扎哈的小虫。虫子，小虫子可以掉骰子。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 153.8,
+      "t_end": 157.8,
+      "seg_from": 33,
+      "seg_to": 33,
+      "question": "",
+      "claim": "安妮的熊可以触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "安妮",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "熊"
+        }
+      ],
+      "detail": "",
+      "quote": "16，安妮的熊，安妮的熊是可以掉骰子的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 158.2,
+      "t_end": 173.5,
+      "seg_from": 34,
+      "seg_to": 35,
+      "question": "",
+      "claim": "辛德拉的 Q 召唤的球不会触发掷骰狂人掉骰子：带超负荷时 Q 几乎一秒一个，从 15 分钟测到快 25 分钟都没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "辛德拉",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "Q 技能召唤的球"
+        },
+        {
+          "name": "超负荷",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "琛哥从15分钟开始测试，一直测到快25分钟都没有掉头子，所以辛德拉的 Q 不掉头子。",
+      "numbers": "15 分钟到快 25 分钟，0 个骰子",
+      "confidence": "high",
+      "note": "转写「掉头子」应为「掉骰子」"
+    },
+    {
+      "t_start": 174.0,
+      "t_end": 194.1,
+      "seg_from": 36,
+      "seg_to": 40,
+      "question": "",
+      "claim": "章鱼妈的触手不会触发掷骰狂人掉骰子：触手七八秒一个，从 14 分钟测到 22 分钟都没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "章鱼妈",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "章鱼妈"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "触手"
+        }
+      ],
+      "detail": "",
+      "quote": "章鱼妈也是不掉头子，所以是都不会掉头子。",
+      "numbers": "14 分钟到 22 分钟，0 个骰子",
+      "confidence": "high",
+      "note": "「触手」按章鱼妈的触手记为被动"
+    },
+    {
+      "t_start": 174.0,
+      "t_end": 194.1,
+      "seg_from": 36,
+      "seg_to": 40,
+      "question": "",
+      "claim": "沙皇的沙兵不会触发掷骰狂人掉骰子：沙兵两三秒一个，从 14 分钟测到 22 分钟一直没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "沙皇频率高，一直没掉，后面去清兵线了。",
+      "numbers": "14 分钟到 22 分钟，0 个骰子",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 194.6,
+      "t_end": 202.1,
+      "seg_from": 41,
+      "seg_to": 41,
+      "question": "",
+      "claim": "厄斐琉斯的炮台可以触发掷骰狂人掉骰子，有一次一下掉了两个",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "厄斐琉斯",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "炮台",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "18，厄斐琉斯的炮台，厄斐琉斯的炮台是可以掉头子的，这里还一下掉了两个。",
+      "numbers": "有一次一下掉了两个骰子",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 202.8,
+      "t_end": 207.1,
+      "seg_from": 42,
+      "seg_to": 42,
+      "question": "",
+      "claim": "掘墓召唤的小鬼（迷灵）可以触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "掘墓",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "迷灵",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "儿子"
+        }
+      ],
+      "detail": "",
+      "quote": "19掘墓的儿子，掘墓的儿子是可以掉骰子的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「儿子」按掘墓召唤的迷灵记录"
+    },
+    {
+      "t_start": 207.3,
+      "t_end": 220.0,
+      "seg_from": 43,
+      "seg_to": 44,
+      "question": "",
+      "claim": "金克丝的夹子不会触发掷骰狂人掉骰子：2 秒放一个夹子，从 21 分钟测到 26 分钟一个骰子也没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "金克丝",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "夹子",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "金克丝2秒一个夹子，锤石7秒一个灯笼。陈哥从21分钟测到26分钟，一个骰子也没有掉。",
+      "numbers": "21 分钟到 26 分钟，0 个骰子",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 207.3,
+      "t_end": 220.0,
+      "seg_from": 43,
+      "seg_to": 44,
+      "question": "",
+      "claim": "锤石的 W 灯笼不会触发掷骰狂人掉骰子：7 秒放一个灯笼，从 21 分钟测到 26 分钟一个骰子也没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "锤石",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "灯笼"
+        }
+      ],
+      "detail": "",
+      "quote": "金克丝2秒一个夹子，锤石7秒一个灯笼。陈哥从21分钟测到26分钟，一个骰子也没有掉。",
+      "numbers": "21 分钟到 26 分钟，0 个骰子",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 220.3,
+      "t_end": 235.2,
+      "seg_from": 45,
+      "seg_to": 46,
+      "question": "",
+      "claim": "烬的花（莲花陷阱，英雄名为听写）不会触发掷骰狂人掉骰子：约三四秒一朵花，从 15 分钟测到 22 分钟，无论踩花、等花爆炸还是手动打掉都不掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "烬",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "进"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "花"
+        }
+      ],
+      "detail": "",
+      "quote": "21进的花，琛哥从15分钟开始测试，测试到22分钟，基本上三四秒一朵花。无论是采花、等花爆炸，还是琛手动打掉，都不会掉骰子。",
+      "numbers": "15 分钟到 22 分钟，0 个骰子",
+      "confidence": "low",
+      "note": "「进的花」的英雄名听写不确定：按「踩花会爆炸」推测是烬的莲花陷阱；也可能是婕拉的花，但与本片第 10 条「婕拉的花最能掉骰子」矛盾；「采花」应为「踩花」"
+    },
+    {
+      "t_start": 235.6,
+      "t_end": 250.6,
+      "seg_from": 47,
+      "seg_to": 49,
+      "question": "",
+      "claim": "提莫的蘑菇不会触发掷骰狂人掉骰子：测试了很多局，无论踩到还是被打掉都没掉过骰子",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "提莫",
+          "type": "champion",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "蘑菇"
+        }
+      ],
+      "detail": "",
+      "quote": "提莫的蘑菇琛哥测试了很多局，无论是采还是打掉，都没有掉骰子的情况。",
+      "numbers": "测试很多局，0 个骰子",
+      "confidence": "high",
+      "note": "「采」应为「踩」"
+    },
+    {
+      "t_start": 250.7,
+      "t_end": 264.3,
+      "seg_from": 50,
+      "seg_to": 52,
+      "question": "",
+      "claim": "船长不会触发掷骰狂人掉骰子：测了两次，第一次没掉，第二次从 13 分钟测到快 20 分钟也没掉",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "船长",
+          "type": "champion",
+          "role": "object"
+        }
+      ],
+      "detail": "转写没有说明测试的是船长的哪个物件",
+      "quote": "船长也是，这是第一次测试没掉。然后琛哥测试豹女的时候，又测试了一次船长，从13分钟开始测试。琛哥测试到快20分钟，船长和豹女都没掉骰子。",
+      "numbers": "13 分钟到快 20 分钟，0 个骰子",
+      "confidence": "medium",
+      "note": "只说「船长」，没有说明测的是哪个技能"
+    },
+    {
+      "t_start": 253.2,
+      "t_end": 264.3,
+      "seg_from": 51,
+      "seg_to": 52,
+      "question": "",
+      "claim": "豹女不会触发掷骰狂人掉骰子：从 13 分钟测到快 20 分钟没掉骰子",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "豹女",
+          "type": "champion",
+          "role": "object"
+        }
+      ],
+      "detail": "转写没有说明测试的是豹女的哪个物件",
+      "quote": "然后琛哥测试豹女的时候，又测试了一次船长，从13分钟开始测试。琛哥测试到快20分钟，船长和豹女都没掉骰子。",
+      "numbers": "13 分钟到快 20 分钟，0 个骰子",
+      "confidence": "medium",
+      "note": "只说「豹女」，没有说明测的是哪个技能"
+    },
+    {
+      "t_start": 264.6,
+      "t_end": 271.7,
+      "seg_from": 53,
+      "seg_to": 53,
+      "question": "",
+      "claim": "翠神的大招可以触发掷骰狂人掉骰子",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "翠神",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "脆神"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "UP 主说那次测试的视频已经找不到了",
+      "quote": "23是翠神的大招和草，翠神的大招是可以掉的，可惜那个视频找不到了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主说测试视频找不到了，没有画面佐证"
+    },
+    {
+      "t_start": 264.6,
+      "t_end": 275.3,
+      "seg_from": 53,
+      "seg_to": 54,
+      "question": "",
+      "claim": "翠神的草不会触发掷骰狂人掉骰子",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "翠神",
+          "type": "champion",
+          "role": "object",
+          "name_raw": "脆神"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "草"
+        }
+      ],
+      "detail": "",
+      "quote": "这个脆神的草，琛哥测试了是不掉的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「草」按翠神被动种的草丛记录"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 55,
+      "seg_to": 55,
+      "kind": "求互动"
+    },
+    {
+      "seg_from": 56,
+      "seg_to": 56,
+      "kind": "转场"
+    }
+  ]
+}

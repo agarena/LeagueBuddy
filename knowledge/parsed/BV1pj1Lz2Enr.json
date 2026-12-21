@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1pj1Lz2Enr",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 27.2,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "厄加特选弹跳蜜蜂，每次开关 W 都能触发，满屏幕都是蜜蜂",
+      "claim": "厄加特带弹跳蜜蜂时，无论开 W 还是关 W 都能触发弹跳蜜蜂；开 W 后的攻击触发的弹跳蜜蜂伤害很低，关 W 后触发的伤害很高，并且 9 级后叠层很快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "弹跳蜜蜂", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "这里厄加特有弹跳蜜蜂，这里厄加特无论是开 W 还是关 W 都能触发弹跳蜜蜂。虽然开 W 后的攻击触发弹跳蜜蜂伤害很低，但是关 W 后触发弹跳蜜蜂伤害就很高，并且9级后叠层巨快。",
+      "numbers": "9 级后叠层很快",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 30.3,
+      "t_end": 71.4,
+      "seg_from": 5,
+      "seg_to": 12,
+      "question": "有评论说龙女拿奥术公理参与击杀就可以获得怒气，一整局都是龙形态，是真的吗",
+      "claim": "龙女带奥术公理（参与击杀返还 30% 总冷却时间）并不能获得怒气：人形态击杀后怒气没有增加，龙形态击杀两个敌人、龙形态结束后怒气也还是从零开始计算",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "龙女", "type": "champion", "role": "subject"},
+        {"name": "奥术公理", "type": "hextech", "role": "object", "name_raw": "奥数公理"},
+        {"name": "怒气", "type": "other", "role": "context"}
+      ],
+      "detail": "人形态和龙形态击杀都测过，都没有增加怒气",
+      "quote": "这里我们有奥数公理，效果是参与击杀可以返还30%的总冷却时间。大家注意龙女的怒气层数，龙女击杀后并没有增加怒气。发现怒气还是从零开始计算，所以龙女拿奥数公理一点用也没有。",
+      "numbers": "奥术公理：参与击杀返还 30% 总冷却时间",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"}
+  ]
+}

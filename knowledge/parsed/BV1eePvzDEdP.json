@@ -1,0 +1,67 @@
+{
+  "bvid": "BV1eePvzDEdP",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 19.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "船长必拿双发快射，一下能打桶子两滴血，再也不怕被敌人抢桶了。",
+      "claim": "船长带双发快射时，一次攻击能打桶子两滴血：满暴击后等桶子还剩两滴血时攻击桶子，就能直接把桶打爆，不怕被敌人抢桶",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "双发快射", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "童子"},
+        {"name": "暴击", "type": "other", "role": "context", "name_raw": "满暴击"}
+      ],
+      "detail": "UP 主建议船长必拿双发快射；实测是在满暴击的情况下。",
+      "quote": "船长必拿双发快射，一下能打童子两滴血，再也不怕被敌人强捅了。……满暴击后，我们等桶子还剩两滴血时攻击桶子，直接就把桶给打爆了。",
+      "numbers": "一次攻击打桶子两滴血",
+      "confidence": "medium",
+      "note": "转写「童子」应为「桶子」，「强捅」应为「抢桶」；是否需要满暴击才会打两下转写没有说明。"
+    },
+    {
+      "t_start": 19.3,
+      "t_end": 24.5,
+      "seg_from": 5,
+      "seg_to": 5,
+      "question": "",
+      "claim": "船长用 Q 打人不能触发被动的火刀，而带虚幻武器时就可以触发火刀",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "火刀"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主对此表示不解（凭啥虚幻武器就可以）。",
+      "quote": "但是 q 打人居然不能触发被动火刀，凭啥虚幻武器就可以？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "这是 UP 主顺带的一句感慨，本片没有实测。"
+    },
+    {
+      "t_start": 24.9,
+      "t_end": 46.0,
+      "seg_from": 6,
+      "seg_to": 11,
+      "question": "玩海克斯乱斗蛮王放 W 的时候，我明明面朝他了，为什么还会被减速？是脚本吗？",
+      "claim": "蛮王放 W 时，面朝蛮王的敌人并不会被减速，只有背朝蛮王时才会立刻被减速；这不是脚本",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "移速", "type": "other", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯乱斗"}
+      ],
+      "detail": "实测：一开始蛮王用 W 时（面朝蛮王）并没有被减速，只要背朝蛮王就立刻被减速。UP 主称这是蛮王增强了，不是脚本。",
+      "quote": "玩海克斯乱斗蛮王放 W 的时候，我明明面朝他了，为什么还会被减速？……一开始蛮王用 W 的时候，我并没有被减速。……但是只要我背朝蛮王，就立刻会被减速。……所以是蛮王增强了，不是脚本哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「蛮王增强了」具体指什么（版本增强还是海斗中的改动）转写没有说明。"
+    }
+  ],
+  "non_fact": []
+}

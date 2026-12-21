@@ -1,0 +1,133 @@
+{
+  "bvid": "BV1i2bX6XEmN",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 19.0,
+      "seg_from": 1,
+      "seg_to": 2,
+      "claim": "提莫拿大法师后，使用 W 触发大法师时，大招 R 会直接进入 CD，哪怕大招明明还有三个充能",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "提莫",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "大法师",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "根据粉丝反馈，所有充能技能都会这样",
+      "quote": "兄弟们，又一个逆天 bug 现在提莫拿大法师以后，用 w 后 r 会直接进 cd 这里提莫的大招明明还有三个充能，我们使用 w 触发大法师以后，大招直接进 cd 了。并且根据粉丝反馈，所有充能技能都会这样。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 19.2,
+      "t_end": 34.6,
+      "seg_from": 3,
+      "seg_to": 5,
+      "claim": "提莫的技能极速达到 300 点以上时，带大法师还是差不多可以无限大招；技能极速到 400 多点时和以前一模一样",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "提莫",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "大法师",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "条件：技能极速 300 点以上；UP 主称如果有信心把技能极速堆起来，大法师提莫还是能玩的",
+      "quote": "但是提莫如果技能极速达到300点以上，提莫还是差不多可以无限大招的。到400多级速时就和以前一模一样了。所以如果有信心可以把级速堆起来，大法师提莫还是能玩的。",
+      "numbers": "技能极速 300 点以上；400 多点",
+      "confidence": "high",
+      "note": "转写「级速」按「技能极速」理解"
+    },
+    {
+      "t_start": 34.8,
+      "t_end": 50.7,
+      "seg_from": 6,
+      "seg_to": 7,
+      "claim": "仁慈打击和老练狙神有特殊联动：用技能触发仁慈打击以后，平 A 可以直接触发老练狙神，这样就立刻又可以触发仁慈打击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "仁慈打击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "老练狙神",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "辅助",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主建议辅助一定要同时拿这两个海克斯",
+      "quote": "兄弟们，辅助一定要同时拿着两个海克斯。仁慈打击和老练狙神有特殊联动，我们用技能触发仁慈打击以后，我们的平 a 就可以直接触发老练狙神，这样就立刻又可以触发仁慈打击。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「仁慈打击」「老练狙神」为转写原词，写法不确定"
+    },
+    {
+      "t_start": 51.5,
+      "t_end": 62.6,
+      "seg_from": 8,
+      "seg_to": 9,
+      "claim": "仁慈打击可以造成敌人最大生命值的魔法伤害，并且加成是护盾和治疗强度，所以辅助正常出辅助装就能伤害又高又能奶",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "仁慈打击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "辅助",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "quote": "仁慈打击可以造成敌人最大生命值的魔法伤害，并且还是护盾和治疗强度加成。辅助正常出辅助装就变得伤害又高又能奶。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「仁慈打击」为转写原词，写法不确定"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 10,
+      "seg_to": 11,
+      "kind": "闲聊"
+    }
+  ]
+}

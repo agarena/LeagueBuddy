@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1DNN3zjEoP",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.2,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "",
+      "claim": "死歌带虚空裂隙时，E 技能可以一直多次触发虚空裂隙，配合大招伤害爆炸，可以直接击杀敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "死歌", "type": "champion", "role": "subject"},
+        {"name": "虚空裂隙", "type": "hextech", "role": "object", "name_raw": "虚空裂袭"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "一技能"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯乱斗"}
+      ],
+      "detail": "UP 主建议：海斗中死歌一定要拿虚空裂隙。实测死歌飞过去之后，E 技能再加上大招直接把敌人全部击杀。",
+      "quote": "死歌一定要拿虚空裂袭，一技能可以多次触发，伤害爆炸。……这里死歌飞过去之后，一技能再加上大招，直接把敌人全部击杀，伤害爆炸的不行。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "标题写「e 技能可以一直触发」，转写为「一技能可以多次触发」，按标题记为 E 技能。"
+    },
+    {
+      "t_start": 18.4,
+      "t_end": 47.6,
+      "seg_from": 3,
+      "seg_to": 6,
+      "question": "",
+      "claim": "飞身踢不仅可以斩杀英雄，还可以斩杀防御塔和水晶：水晶进入飞身踢斩杀线后，章鱼妈攻击水晶会额外造成 429 点真实伤害直接斩杀水晶，但不会触发飞身踢的回血",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject", "name_raw": "飞身体"},
+        {"name": "水晶", "type": "map_mechanic", "role": "object"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "object"},
+        {"name": "章鱼妈", "type": "champion", "role": "context"}
+      ],
+      "detail": "平时章鱼妈攻击水晶每次只能造成 162 点伤害。UP 主感叹很离谱。",
+      "quote": "飞身踢不仅可以斩杀英雄，还可以斩杀防御塔和水晶。……这里章鱼妈攻击水晶每次只能造成162点伤害。……当水晶进入飞身踢斩杀线后，章鱼妈直接额外造成429真实伤害，斩杀了水晶。……虽然不能触发飞身体的回血，但是也很离谱。",
+      "numbers": "章鱼妈攻击水晶每次 162 点伤害；进入斩杀线后额外造成 429 点真实伤害",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

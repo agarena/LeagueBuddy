@@ -1,0 +1,45 @@
+{
+  "bvid": "BV1pmV86fEDh",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 29.3,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "冷知识：凯隐是全联盟唯一一个不学大招，塞拉斯就不能偷大招的英雄",
+      "claim": "凯隐没有学大招时，塞拉斯即使偷到凯隐大招、技能命中敌人也不能使用；凯隐是全联盟唯一一个这样的英雄，偷其他英雄的大招即使对方没到 6 级也能随便使用",
+      "verdict": "bug",
+      "entities": [
+        {"name": "凯隐", "type": "champion", "role": "subject"},
+        {"name": "塞拉斯", "type": "champion", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "凯隐大招 / 大招"}
+      ],
+      "detail": "UP 主称这是个 bug，2024 年就发过，至今还没有修复",
+      "quote": "兄弟们，这里偷了凯隐大招。按理说技能打中敌人就可以使用凯隐大招了，但是这里键盘按烂了都不能使用凯隐大招，因为凯隐他没有学大招。凯隐是唯一一个不学大招，塞拉斯就不能偷大招的英雄。正常偷其他英雄，哪怕是没有到6级，都是可以随便使用大招。但是这不是重点，重点是这个 bug 我2024年就发过了，它居然还没有修复。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 29.8,
+      "t_end": 61.5,
+      "seg_from": 6,
+      "seg_to": 11,
+      "claim": "海斗中选三个及以上雪球类海克斯时很容易出现雪球 CD 不降反升的 bug：两下雪天时雪球 CD 是 25 秒，选升级雪球变成三下雪天后 CD 变成 29 秒，再选弹球变成四下雪天仍是 29 秒；只有两个雪球时不会出现",
+      "verdict": "bug",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "升级雪球", "type": "hextech", "role": "object"},
+        {"name": "弹球", "type": "map_mechanic", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "触发原因还不清楚，UP 主仍在测试；建议遇到三雪球时慎重选择",
+      "quote": "急报！新版本慎选雪球类海克斯。我们现在是两下雪天，雪球的 CD 是25秒。接下来我们选了升级雪球以后，三下雪天雪球 CD 反而变成了29秒。继续选弹球，变成四下雪天，CD 还是29秒。经过琛哥测试，两雪球不会有这种 bug 三雪球以上时，极其容易触发这个 bug 目前还不知触发原理，琛哥正在努力测试中，大家遇到三雪球时，一定要慎重选择。",
+      "numbers": "两下雪天雪球CD 25秒；三下雪天29秒；四下雪天29秒",
+      "confidence": "high",
+      "note": "UP 主提示「新版本慎选雪球类海克斯」，但没有说明这个 bug 是否为新版本引入；同系列视频 BV12rVE6PEuM 给出了原理说明"
+    }
+  ],
+  "non_fact": []
+}

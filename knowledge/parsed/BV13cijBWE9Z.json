@@ -1,0 +1,48 @@
+{
+  "bvid": "BV13cijBWE9Z",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，塔姆必须选杀戮时间到了，只需要对远处的敌人按一下 R 就能触发杀戮时间，太爽了！",
+      "claim": "塔姆选杀戮时间到了后，只需要对远处的敌人按一下 R 就能触发杀戮时间：鼠标放在远处的剑圣身上按了一下 R，此时就已经挂上了杀戮时间，随后剑圣直接被击杀",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "杀戮时间到了", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object"},
+        {"name": "剑圣", "type": "champion", "role": "context"}
+      ],
+      "detail": "R 不需要命中，对远处的敌人按一下就能给敌人挂上杀戮时间",
+      "quote": "大家注意这个剑圣，塔姆鼠标放他身上按了一下 R 技能。此时就已经挂上了杀戮时间。随后剑圣直接被杀戮时间暴死，这是不是有点太爽了？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「暴死」应为暴毙；R 是否需要进入引导、杀戮时间的具体伤害转写没有说明"
+    },
+    {
+      "t_start": 21.8,
+      "t_end": 47.1,
+      "seg_from": 6,
+      "seg_to": 8,
+      "claim": "海斗中诺手雪球命中敌人后先用 Q，再立刻用雪球飞过去，落地后 Q 会刷新，Q 技能可以连续使用两次；不过第一次的 Q 好像没有伤害",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "诺手", "type": "champion", "role": "subject"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "雪球", "type": "summoner_spell", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯乱斗"},
+        {"name": "剑魔", "type": "champion", "role": "context", "name_raw": "建模"},
+        {"name": "连波击锤", "type": "hextech", "role": "context"}
+      ],
+      "detail": "操作顺序：雪球命中敌人 → 先 Q → 马上用雪球过去 → 落地后 Q 已刷新可以再用一次；UP 主顺带建议让连波击锤可以叠血怒",
+      "quote": "海克斯乱斗中诺手雪球命中敌人，先 Q，马上雪球过去，落地后会刷新 Q……过去后发现 q 技能居然真的可以连续使用两次，不过第一次的 q 技能好像没有伤害，诺手还是太弱了，建议连波击锤可以叠血怒。",
+      "numbers": "Q 连续使用 2 次",
+      "confidence": "medium",
+      "note": "转写「建模」按同音推测为剑魔；UP 主说第一次的 Q「好像」没有伤害，二连 Q 是否有实际收益不确定；Q 刷新是雪球带来的正常机制还是异常，UP 主没有说明"
+    }
+  ],
+  "non_fact": []
+}

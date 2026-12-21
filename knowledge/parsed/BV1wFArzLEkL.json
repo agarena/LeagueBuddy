@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1wFArzLEkL",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 20.3,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "最终都市列车其实就是EZ大招魔改了一下，不信你看小地图",
+      "claim": "最终都市列车是由 EZ 的大招魔改而来：蛮王被击杀召唤出都市列车时，小地图上同时出现了两个 EZ 的大招标记",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "最终都市列车", "type": "hextech", "role": "subject"},
+        {"name": "都市列车", "type": "map_mechanic", "role": "object"},
+        {"name": "EZ", "type": "champion", "role": "context", "name_raw": "ez"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "蛮王", "type": "champion", "role": "context"}
+      ],
+      "detail": "判断依据是小地图：都市列车出现时小地图上显示的是 EZ 的大招。",
+      "quote": "恩哥，最终都市列车其实就是一记大招，然后魔改了一下。大家注意一下小地图，这里蛮王被击杀后召唤出了都市列车。随着都市列车的出现，小地图也出现了两个 EZ 的大招，真的是 EZ 大招",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「恩哥」「一记大招」是「琛哥」「EZ 大招」的转写误听，英雄名以标题的 EZ 为准。"
+    },
+    {
+      "t_start": 11.9,
+      "t_end": 20.3,
+      "seg_from": 3,
+      "seg_to": 3,
+      "question": "为啥梅尔不能反弹都市列车？",
+      "claim": "梅尔不能反弹都市列车",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "梅尔", "type": "champion", "role": "subject"},
+        {"name": "最终都市列车", "type": "hextech", "role": "object"},
+        {"name": "都市列车", "type": "map_mechanic", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "随着都市列车的出现，小地图也出现了两个 EZ 的大招，真的是 EZ 大招，不过为啥梅尔不能反弹呢？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主只用一句反问带过，没有展示梅尔的测试过程，也没有解释原因。"
+    },
+    {
+      "t_start": 20.7,
+      "t_end": 44.9,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "死歌选终极刷新有bug",
+      "claim": "死歌选终极刷新后大招刷不完：先放一次大招触发终极刷新并进入灵魂状态，灵魂状态下再放大招会再次触发终极刷新，复活后还能连续放两次大招",
+      "verdict": "bug",
+      "entities": [
+        {"name": "死歌", "type": "champion", "role": "subject"},
+        {"name": "终极刷新", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "灵魂状态下放出的大招照样触发终极刷新，所以大招被刷新了两次，复活后可以再连续放两次大招。",
+      "quote": "琛哥，死歌选终极刷新有 bug。先放一次大招变成灵魂，再放大招，复活后还能连续放两次大招，简直无敌。这里死歌先放一次大招，触发终极刷新，刷新了大招。变成灵魂之后再放大招，居然再次刷新了大招，并且复活以后我们还可以再次连续放两次大招，大招根本用不完。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

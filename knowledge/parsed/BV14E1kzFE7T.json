@@ -1,0 +1,50 @@
+{
+  "bvid": "BV14E1kzFE7T",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 8.6,
+      "t_end": 26.3,
+      "seg_from": 4,
+      "seg_to": 6,
+      "claim": "「闪现向前」不会触发佐伊 W 的捡闪现机制：带闪现向前的克烈连续使用三个闪现，地上一个闪现也没有掉，而带普通闪现的风女用闪现会直接掉落闪现",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "闪现向前", "type": "summoner_spell", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "闪现", "type": "summoner_spell", "role": "context"},
+        {"name": "佐伊", "type": "champion", "role": "context"},
+        {"name": "克烈", "type": "champion", "role": "context"},
+        {"name": "风女", "type": "champion", "role": "context"}
+      ],
+      "detail": "依据一：佐伊 W 的特殊机制是有人使用闪现时会掉落闪现供佐伊捡起，闪现向前不会掉落，说明它不被判定为闪现",
+      "quote": "第一，佐伊的 W 技能有个特殊机制，当有人使用闪现时，会掉在地上，佐伊可以捡起来。这里克烈连续使用了三个闪现，地上一个闪现也没有掉。反而是没有闪现向前的风女用闪现直接就掉闪现了。",
+      "numbers": "克烈连续使用三个闪现，地上没有掉落闪现",
+      "confidence": "high",
+      "note": "「闪现向前」是召唤师技能还是海克斯转写未说明，type 暂记为召唤师技能"
+    },
+    {
+      "t_start": 26.5,
+      "t_end": 46.6,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "青钢影拿到「闪现向前」后无法再「一闪一」：E 一段勾到墙后按不出闪现，只有等一段勾墙结束才能闪现出来；普通闪现则可以先闪现再接二段 E",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "青钢影", "type": "champion", "role": "subject"},
+        {"name": "闪现向前", "type": "summoner_spell", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object"},
+        {"name": "闪现", "type": "summoner_spell", "role": "context"}
+      ],
+      "detail": "依据二：普通闪现可以做到 E 一段勾墙→闪现→E 二段；换成闪现向前后勾墙期间闪现按不出来",
+      "quote": "第二，经常玩青钢影的都知道青钢影是可以一闪一的。一勾到墙后可以先闪现，然后再使用二段 e 但是如果拿到闪现向前，青钢影勾到墙后，键盘都按烂了都按不出来闪现，只有一勾墙结束了才能闪现出来。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "UP 主用「一闪一」指 E 一段、闪现、E 二段的连招；「闪现向前」的类型同上条，暂记为召唤师技能"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 3, "kind": "开场"},
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

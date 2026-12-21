@@ -1,0 +1,189 @@
+{
+  "bvid": "BV1QGorByEoH",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "有吸血习性的情况下，还能选无休回复和古池佳酿这种回血海克斯吗？会不会冲突",
+      "claim": "无休回复和吸血习性不冲突：有吸血习性时带无休回复，跑起来后依然猛猛回血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "无休回复",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "恩哥，有吸血习性的情况下，还能选无休回复和古驰佳酿这种回血海克斯吗？会不会冲突？好。那琛哥干脆把所有回血海克斯都测试一下吧。首先是无休回复和吸血习性，跑起来后猛猛回血，很明显是不冲突的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 22.0,
+      "t_end": 28.6,
+      "seg_from": 6,
+      "seg_to": 6,
+      "claim": "古池佳酿和吸血习性不冲突：有吸血习性时带古池佳酿，放技能可以正常回血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "古池佳酿",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "古驰佳酿"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "二、古驰佳酿和吸血习性，放技能可以正常回血，所以也是不冲突的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写作「古驰佳酿」，以标题写法古池佳酿为准"
+    },
+    {
+      "t_start": 29.0,
+      "t_end": 37.3,
+      "seg_from": 7,
+      "seg_to": 7,
+      "claim": "激光治疗只可以给有吸血习性的队友回血",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "激光治疗",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "妮蔻",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "测试条件：队友妮蔻有吸血习性",
+      "quote": "三、激光治疗，这里队友妮蔻有吸血习性，激光治疗是只可以给有吸血习性的队友回血。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这是 UP 主的原话；是否意味着没有吸血习性的队友不能被激光治疗，转写没有展开"
+    },
+    {
+      "t_start": 37.7,
+      "t_end": 46.7,
+      "seg_from": 8,
+      "seg_to": 9,
+      "claim": "有吸血习性时辣椒油依然可以猛猛回血，即使是队友的辣椒油也可以回血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "辣椒油",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "四，辣椒油。在有吸血习性的情况下，辣椒油依然猛猛回血，即使是队友的辣椒油也可以回血。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 47.2,
+      "t_end": 52.8,
+      "seg_from": 10,
+      "seg_to": 10,
+      "claim": "有吸血习性时海洋龙魂依旧可以回血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "海洋龙魂",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "5海洋龙魂有吸血习性的情况下，海洋龙魂依旧可以回血。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 53.1,
+      "t_end": 58.3,
+      "seg_from": 11,
+      "seg_to": 11,
+      "claim": "有吸血习性时恶趣味依旧可以回血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "恶趣味",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "6恶趣味有吸血习性的情况下，恶趣味依旧可以回血。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 58.6,
+      "t_end": 64.3,
+      "seg_from": 12,
+      "seg_to": 13,
+      "claim": "有吸血习性时，除了坚韧、红 buff 和「问号」（转写原词）以外，测试过的回血海克斯都可以回血，可以放心选",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "吸血习性",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "坚韧",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "红 buff",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "问号",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "quote": "结论。除了坚韧和红 buff 和问号外，都是可以回血的，放心选。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「除了坚韧和红 buff 和问号外」含义不明确：无法判断这三项是不能回血还是没有测试；「问号」为转写原词"
+    }
+  ],
+  "non_fact": []
+}

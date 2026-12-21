@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1X2fbBSEud",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 23.7,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "能不能告诉所有人，人马只需要终极唤醒就能无限Q了；朋友有终极唤醒还选秘术冲拳",
+      "claim": "人马只需要终极唤醒就能无限 Q：大招进场开团后，Q 技能叠满三层，基本上就可以无限 Q，不需要再选秘术冲拳、虚幻武器",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "人马", "type": "champion", "role": "subject"},
+        {"name": "终极唤醒", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object", "name_raw": "q 技能"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "context", "name_raw": "秘术、冲拳"},
+        {"name": "虚幻武器", "type": "hextech", "role": "context"}
+      ],
+      "detail": "实测人马大招进场开团、Q 叠满三层后基本无限 Q，并带队打赢团战；UP 主称想做到无限 Q 只需一个终极唤醒，不一定非要赌秘术冲拳加虚幻武器。",
+      "quote": "琛哥能不能告诉所有人，人马只需要终极唤醒就能无限 q 了？大家注意这波人马大招进场开团以后， q 技能叠满三层以后，基本上就无限 q 了。直接带领队伍打赢了团战。想做到视频中的无限 q 只需要一个终极唤醒就可以了，不一定非要去赌秘术、冲拳、加虚幻武器哟。",
+      "numbers": "Q 叠满 3 层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 24.2,
+      "t_end": 50.2,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "雪球最厉害的组合是史上最大雪球加升级雪球",
+      "claim": "雪球最厉害的组合是史上最大雪球加升级雪球：对兵线释放雪球时，雪球碰到的每一个小兵都会触发升级雪球的效果，一个雪球就能差不多清完整条兵线",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "史上最大雪球", "type": "hextech", "role": "subject", "name_raw": "最大雪球 / 大雪球"},
+        {"name": "升级雪球", "type": "hextech", "role": "object"},
+        {"name": "雪球", "type": "summoner_spell", "role": "context"},
+        {"name": "弹球", "type": "map_mechanic", "role": "context"}
+      ],
+      "detail": "实测一个雪球差不多把整条兵线清完，UP 主称这样游戏根本输不了；UP 主还觉得弹球加大雪球也挺猛（只是个人看法，没有实测）。",
+      "quote": "冷知识，雪球最厉害的组合是最大雪球加升级雪球，一个雪球就把兵线清完了，游戏根本输不了。这里我们对兵线释放雪球，雪球碰到的每一个小兵都可以触发升级雪球效果，一个雪球就差不多把兵线清完了。确实很猛，琛哥觉得其实弹球加大雪球也挺猛的，大家觉得呢？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写为「最大雪球」「大雪球」，按通行写法记为「史上最大雪球」。"
+    }
+  ],
+  "non_fact": []
+}

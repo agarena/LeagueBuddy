@@ -1,0 +1,126 @@
+{
+  "bvid": "BV1FfTL6eEpf",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "出狂妄就可以随到叠角龙海克斯，因为叠角龙可以给狂妄叠层数，是真的吗？",
+      "claim": "叠角龙并不能增加狂妄的叠层速度：击杀敌人后狂妄的层数从 17 变成 19，叠层速度没有加快",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "狂妄",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "陈哥，我朋友说出狂妄就可以随到叠角龙海克斯，因为叠角龙可以给狂妄叠层数，是真的吗？那陈哥这里把所有能叠层的装备都测试一下。首先是你提问的狂妄。击杀敌人以后，狂妄的层数从17变成19。叠角龙并不能增加狂妄的叠层速度。",
+      "numbers": "击杀敌人后狂妄层数 17→19",
+      "confidence": "medium",
+      "note": "转写没有给出无叠角龙时的对照数值，结论依据 UP 的判断"
+    },
+    {
+      "t_start": 22.9,
+      "t_end": 35.2,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "",
+      "claim": "叠角龙并不能增加女神之泪的叠层速度：技能命中英雄时照常叠 9 层，有叠角龙（赛恩测试）还是叠 9 层",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "女神之泪",
+          "type": "item",
+          "role": "object"
+        },
+        {
+          "name": "赛恩",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "二，女神之泪。女神之泪在技能命中英雄时会叠9层。这里赛恩有叠角龙的情况下，还是叠9层。叠角龙并不能增加女神之泪的叠层速度。",
+      "numbers": "技能命中英雄叠 9 层，有叠角龙仍是 9 层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 35.6,
+      "t_end": 69.5,
+      "seg_from": 10,
+      "seg_to": 14,
+      "question": "",
+      "claim": "叠角龙可以增加心之钢的叠层速度：心之钢现在一下可以叠 40 层，有叠角龙时直接变成 80 层；装备方面叠角龙只能帮助心之钢快速叠层",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "心之钢",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "3，心之钢，心之钢现在一下可以叠40层，实际上有叠角龙的情况下，直接变成80层。叠角龙可以增加心之钢的叠层速度。",
+      "numbers": "心之钢一次叠 40 层，有叠角龙变成 80 层",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 47.6,
+      "t_end": 69.5,
+      "seg_from": 12,
+      "seg_to": 14,
+      "question": "",
+      "claim": "叠角龙不能增加荒野剑的叠层速度：每次攻击仍然只增加 1 暴击；青龙刀、黑切同样测试过，都不可以",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "叠角龙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "荒野剑",
+          "type": "item",
+          "role": "object"
+        },
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "object"
+        },
+        {
+          "name": "黑切",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "detail": "荒野剑的介绍是每次攻击永久获得 1 暴击；青龙刀、黑切 UP 只说了测试结果，没有给出数值",
+      "quote": "4荒野剑的暴击层数，介绍上说每次攻击永久获得一暴击，实测有叠角龙每次攻击还是增加一暴击。叠角龙并不能增加荒野剑的叠层速度，陈哥甚至青龙刀、黑切都测试了，都不可以。装备方面，叠角龙只能帮助心之钢快速叠层。",
+      "numbers": "每次攻击增加 1 暴击",
+      "confidence": "medium",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

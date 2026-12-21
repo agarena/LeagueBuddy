@@ -1,0 +1,64 @@
+{
+  "bvid": "BV12rVE6PEuM",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 50.1,
+      "seg_from": 1,
+      "seg_to": 9,
+      "question": "为什么我三下雪天了雪球CD还是29秒这么长？之前只有十几秒",
+      "claim": "海斗中雪球的减 CD 只按最后选的那个雪球海克斯计算，再加固定的 50 技能极速，并不是所有雪球海克斯的减 CD 叠加，所以羁绊层数很高（下雪天）时雪球 CD 仍长达 29 秒",
+      "verdict": "bug",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "弹球", "type": "map_mechanic", "role": "object"},
+        {"name": "神圣雪球", "type": "hextech", "role": "object"},
+        {"name": "升级雪球", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称这是雪球 bug 的原理：100 技能极速时雪球 CD 是 29 秒；雪球海克斯减的 CD 只取最后选的那个，再加上 50 CD",
+      "quote": "大家最近有没有发现在下雪天，羁绊层数很高的情况下，雪球 cd 也特别的长。一个视频给大家讲清楚雪球 bug 原理。这里有100极速雪球的 CD 是29秒。雪球的 CD 是你最后选的雪球海克斯减的 CD 加上50CD。",
+      "numbers": "100极速雪球的CD是29秒；雪球减CD=最后选的雪球海克斯减的CD+50CD",
+      "confidence": "medium",
+      "note": "[4]「按理说现在该是250雪球技能 CD 实际上雪球 CD 只有150」含义不清，数值照原文保留在另两条里；标题写「三下雪天」，转写 [9] 写「4下雪天」；「神圣雪球」的减 CD 数值转写没有说清"
+    },
+    {
+      "t_start": 27.6,
+      "t_end": 39.9,
+      "seg_from": 6,
+      "seg_to": 8,
+      "claim": "带弹球时雪球实际只减 100 技能极速（弹球减 50 CD 加上固定 50 CD），此时雪球的 CD 是 29 秒",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "弹球", "type": "map_mechanic", "role": "object"}
+      ],
+      "detail": "作为「雪球减 CD 只算最后选的雪球海克斯加 50 CD」的例子给出",
+      "quote": "比如说弹球减50CD加上50CD等于100CD。我们选了弹球后，我们的雪球实际上是减了100技能极速。所以我们雪球的 CD 此时是29秒。",
+      "numbers": "弹球减50CD+50CD=100CD；雪球实际减100技能极速，CD为29秒",
+      "confidence": "medium",
+      "note": ""
+    },
+    {
+      "t_start": 40.3,
+      "t_end": 50.1,
+      "seg_from": 9,
+      "seg_to": 9,
+      "claim": "升级雪球同样只减 50 CD：即使选了升级雪球，雪球 CD 依旧是 29 秒，依旧只减 100 CD",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "升级雪球", "type": "hextech", "role": "object"}
+      ],
+      "detail": "选了升级雪球后雪球段数增加，但 CD 不变",
+      "quote": "升级雪球也是减50 CD 即使我们选了升级雪球变成4下雪天，我们雪球的 CD 依旧是29秒，依旧只减100 CD。",
+      "numbers": "升级雪球减50CD；雪球CD依旧29秒，依旧只减100CD",
+      "confidence": "medium",
+      "note": "段数转写为「4下雪天」，标题写的是「三下雪天」，以哪个为准不确定"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 10, "kind": "求互动"}
+  ]
+}

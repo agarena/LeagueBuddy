@@ -1,0 +1,291 @@
+{
+  "bvid": "BV1dpdpBwEQ3",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 18.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "玩纯自爆流该出哪 6 件装备？哪些装备可以增伤",
+      "claim": "巨杀可以增幅所有自爆流海克斯：出了巨杀后伤害从 922 增加到 1050 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "巨人杀手",
+          "type": "item",
+          "role": "subject",
+          "name_raw": "巨鲨 / 巨杀"
+        },
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "陈哥，玩纯自爆流该出哪6件装备？哪些装备可以增伤？能出一个视频吗？首先说所有海克斯通用的装备，巨鲨可以增幅所有自爆流海克斯。像视频中这样，除了巨杀后，伤害从922增加到1050点。",
+      "numbers": "伤害 922 → 1050",
+      "confidence": "medium",
+      "note": "转写作「巨鲨」「巨杀」，巨杀是装备巨人杀手的简称（见 BV1vCQbBTEWJ）；自爆流海克斯按片中测试的四个列出"
+    },
+    {
+      "t_start": 18.9,
+      "t_end": 22.2,
+      "seg_from": 6,
+      "seg_to": 6,
+      "claim": "影焰可以让三个真伤海克斯暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "影焰",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "自爆流",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "quote": "影焰可以让三个真伤海克斯暴击。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「三个真伤海克斯」具体是哪三个片中没有点名"
+    },
+    {
+      "t_start": 22.8,
+      "t_end": 38.2,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "收集者可以让自爆流的斩杀线提高 5%：自我毁灭伤害 1591 点时，出了收集者后，敌方血量明显高于 1600 点仍然触发收集者被炸死",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "收集者",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "自爆流",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "quote": "收集者可以让自爆流提高5%的斩杀线。比如这里自我毁灭伤害是1591点，出了收集者后，建模被炸时血量明显高于一千六百点，但是还是触发收集者被炸死了。",
+      "numbers": "斩杀线 +5%；自我毁灭伤害 1591；敌方血量明显高于 1600 仍被斩杀",
+      "confidence": "high"
+    },
+    {
+      "t_start": 38.5,
+      "t_end": 57.1,
+      "seg_from": 9,
+      "seg_to": 12,
+      "claim": "青龙刀并不能增伤自我毁灭（自我毁灭基础伤害 1591 点）",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "接下来重头戏来了，由于青龙刀和面具对每个次爆海克斯效果都不咱们就每个海克斯都来测试一下。首先是自我毁灭和青龙刀。自我毁灭的基础伤害是1591点。青龙刀并不能增伤自我毁灭。",
+      "numbers": "自我毁灭基础伤害 1591 点",
+      "confidence": "high"
+    },
+    {
+      "t_start": 57.6,
+      "t_end": 67.2,
+      "seg_from": 13,
+      "seg_to": 15,
+      "claim": "面具可以增伤自我毁灭：基础伤害 1591 点，出了面具后增加到 1686 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "自我毁灭",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "第二个面具。伤害增加到1686点。自我毁灭海克斯可以被面具增伤，但是青龙刀不可以。",
+      "numbers": "1591 → 1686",
+      "confidence": "high"
+    },
+    {
+      "t_start": 67.7,
+      "t_end": 91.1,
+      "seg_from": 16,
+      "seg_to": 21,
+      "claim": "青龙刀不能增幅最终都市列车的伤害：基础伤害 541 点，出了青龙刀后还是 541 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "接下来是最终都市列车，最终都市列车基础伤害是541点。出了青龙刀后，伤害还是541点。面具和青龙刀都不可以增幅列车的伤害",
+      "numbers": "541 → 541",
+      "confidence": "high"
+    },
+    {
+      "t_start": 67.7,
+      "t_end": 91.1,
+      "seg_from": 16,
+      "seg_to": 21,
+      "claim": "面具不能增幅最终都市列车的伤害：只有面具的前置装备时伤害是 532 点，出了面具后还是 532 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "最终都市列车",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "接下来是最终都市列车，最终都市列车基础伤害是541点。接下来咱们测面具。这是面具的前置装备，伤害是532点。出了面具后，伤害还是532点。所以面具和青龙刀都不可以增幅列车的伤害。",
+      "numbers": "532 → 532",
+      "confidence": "medium",
+      "note": "转写「这是面具的前置装备，伤害是532点」，这个基础伤害与青龙刀测试时的 541 点不同，原因没有说明"
+    },
+    {
+      "t_start": 91.6,
+      "t_end": 108.7,
+      "seg_from": 22,
+      "seg_to": 26,
+      "claim": "青龙刀可以增伤俯冲轰炸：基础伤害 557 点，出了青龙刀后增加到 624 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "然后是补充轰炸。俯冲轰炸的基础伤害是557。出了青龙刀以后，伤害增加到624点。青龙刀和面具都可以增伤，俯冲轰炸海克斯。",
+      "numbers": "557 → 624",
+      "confidence": "high"
+    },
+    {
+      "t_start": 91.6,
+      "t_end": 108.7,
+      "seg_from": 22,
+      "seg_to": 26,
+      "claim": "面具可以增伤俯冲轰炸：基础伤害 557 点，出了面具后增加到 590 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "然后是补充轰炸。俯冲轰炸的基础伤害是557。面具一样也可以增加伤害到590。青龙刀和面具都可以增伤，俯冲轰炸海克斯。",
+      "numbers": "557 → 590",
+      "confidence": "high"
+    },
+    {
+      "t_start": 109.1,
+      "t_end": 125.9,
+      "seg_from": 27,
+      "seg_to": 29,
+      "claim": "面具不能增伤小丑学院：基础伤害 775 点，出了面具后还是 775 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "最后是小丑学院，小丑学院的基础伤害是775点，出了面具以后伤害还是775点。青龙刀和面具都不可以增伤小丑学院。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 109.1,
+      "t_end": 125.9,
+      "seg_from": 27,
+      "seg_to": 29,
+      "claim": "青龙刀不能增伤小丑学院：基础伤害 775 点，青龙刀叠满层数后还是 775 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "小丑学院",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "object"
+        }
+      ],
+      "quote": "最后是小丑学院，小丑学院的基础伤害是775点，出了面具以后伤害还是775点。除了青龙刀叠满层数后伤害还是775点。青龙刀和面具都不可以增伤小丑学院。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 30,
+      "seg_to": 31,
+      "kind": "求互动"
+    }
+  ]
+}

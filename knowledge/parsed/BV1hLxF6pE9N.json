@@ -1,0 +1,210 @@
+{
+  "bvid": "BV1hLxF6pE9N",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 12.4,
+      "t_end": 19.0,
+      "seg_from": 2,
+      "seg_to": 2,
+      "claim": "布隆带小蜜蜂时，小蜜蜂可以直接触发布隆的被动，眩晕范围内的所有敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "布隆", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 1 个）",
+      "quote": "1布隆，小蜜蜂可以直接触发布隆被动，眩晕范围内的所有敌人。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 19.3,
+      "t_end": 30.9,
+      "seg_from": 3,
+      "seg_to": 4,
+      "claim": "狗熊带小蜜蜂时，小蜜蜂同时命中两个或以上敌人，可以触发很多次被动的雷电伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狗熊", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 2 个）；UP 主称「这才是真正的雷电法王」",
+      "quote": "2狗熊，小蜜蜂同时命中两个敌人或者以上时，可以触发好多次被动雷电伤害，无敌爆炸。这才是真正的雷电法王！",
+      "numbers": "需要同时命中 2 个或以上敌人",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 31.3,
+      "t_end": 38.5,
+      "seg_from": 5,
+      "seg_to": 5,
+      "claim": "蔚带小蜜蜂时，小蜜蜂可以直接触发蔚 E、W 的被动效果，伤害爆炸，而且是范围性的",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蔚", "type": "champion", "role": "subject", "name_raw": "位"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 3 个）",
+      "quote": "三位小蜜蜂可以直接触发 EW 被动，伤害爆炸，关键还是范围性的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「三位」按盘点序号「三」加英雄名「蔚」理解；「EW 被动」具体指 E、W 的哪一段效果转写未说明"
+    },
+    {
+      "t_start": 39.1,
+      "t_end": 59.4,
+      "seg_from": 6,
+      "seg_to": 8,
+      "claim": "大嘴带小蜜蜂时，小蜜蜂可以附带大嘴 W 的最大生命值魔法伤害：没开 W 时触发小蜜蜂，目标大概只掉不到 20% 生命值，开启 W 后触发小蜜蜂的伤害直接增加到接近 50%，特别适合 AP 大嘴",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大嘴", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 4 个）；要先开 W 再触发小蜜蜂",
+      "quote": "四大嘴小蜜蜂可以附带大嘴 W 最大生命值的魔法伤害。这里没开 W 触发小蜜蜂，秦刚影大概只掉不到20%生命值。开启 W 后，触发小蜜蜂伤害直接增加到快50%的伤害，特别适合 AP 大嘴。",
+      "numbers": "没开 W：目标掉不到 20% 生命值；开 W 后：增加到接近 50%",
+      "confidence": "high",
+      "note": "「秦刚影」是测试目标的称呼，具体指什么转写不清"
+    },
+    {
+      "t_start": 59.8,
+      "t_end": 70.5,
+      "seg_from": 9,
+      "seg_to": 10,
+      "claim": "卡莎带小蜜蜂时，W 命中的敌人可以直接叠满被动，出电刀后周围的敌人也会直接叠满被动，伤害无敌爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡莎", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"},
+        {"name": "电刀", "type": "item", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 5 个）",
+      "quote": "5卡莎不仅 W 命中的敌人可以直接叠满被动。出个电刀后，周围的敌人都会直接打满被动，伤害无敌爆炸。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「卡莎不仅 W 命中的敌人可以直接叠满被动」一句省略了主语，小蜜蜂与 W、被动之间的具体关系（是小蜜蜂算作 W 还是附带 W 效果）转写未说明"
+    },
+    {
+      "t_start": 70.9,
+      "t_end": 79.8,
+      "seg_from": 11,
+      "seg_to": 12,
+      "claim": "艾克带小蜜蜂时，小蜜蜂可以直接触发艾克被动的三环，并且范围内所有英雄都会被叠上三环，伤害爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "艾克", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 6 个）",
+      "quote": "6，艾克，小蜜蜂可以直接触发艾克的三环。并且范围内所有英雄都会被叠三环，伤害爆炸。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 80.2,
+      "t_end": 87.2,
+      "seg_from": 13,
+      "seg_to": 13,
+      "claim": "小鱼人带小蜜蜂时，小蜜蜂可以直接附带小鱼人 W 的伤害，伤害很爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小鱼人", "type": "champion", "role": "subject", "name_raw": "鱼人"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 7 个）",
+      "quote": "七，小鱼人，小蜜蜂可以直接附带鱼人的 W 伤害，伤害很爆炸。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 87.7,
+      "t_end": 95.8,
+      "seg_from": 14,
+      "seg_to": 14,
+      "claim": "纳尔带小蜜蜂时，小蜜蜂可以直接触发纳尔 W 的三环，并且范围内的敌人都会叠满三环",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "纳尔", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 8 个）",
+      "quote": "8纳尔，小蜜蜂可以直接触发纳尔的 W 三环，并且范围内的敌人都会叠满三环。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 96.1,
+      "t_end": 105.0,
+      "seg_from": 15,
+      "seg_to": 16,
+      "claim": "赵信带小蜜蜂时，小蜜蜂可以直接触发赵信被动的回血；命中敌人越多回血是否越多还没有测试",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赵信", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "海斗 4.0 必选小蜜蜂的英雄之一（盘点第 9 个）；「命中越多回血越猛」有待测试",
+      "quote": "9赵信，小蜜蜂可以直接触发赵信被动回血。是不是命中敌人越多回血越猛有待测试测试。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "命中人数与回血量的关系未验证"
+    },
+    {
+      "t_start": 105.5,
+      "t_end": 115.3,
+      "seg_from": 17,
+      "seg_to": 19,
+      "claim": "兔子带小蜜蜂时，小蜜蜂不会触发兔子的三环，千万不要选小蜜蜂",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "兔子", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主称兔子明显是被针对了",
+      "quote": "最后还有两个英雄千万不要选小蜜蜂，一，兔子。小蜜蜂不会触发兔子的三环。兔子明显是被针对了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「兔子」是 UP 主的英雄昵称，具体是哪位英雄转写无法确定"
+    },
+    {
+      "t_start": 115.7,
+      "t_end": 128.9,
+      "seg_from": 20,
+      "seg_to": 21,
+      "claim": "薇恩带小蜜蜂时，小蜜蜂可以叠加薇恩被动的三环，但如果小蜜蜂范围内有两个敌人，会导致一个三环也打不出来，一定要注意避雷",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject", "name_raw": "we are young"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "条件：范围内只能有 1 个敌人才能叠出三环；范围内有 2 个敌人时三环打不出来，UP 主提醒大家避雷",
+      "quote": "二、we are young。小蜜蜂可以叠 we are young 的三环，但是有个非常抽象的地方，如果范围内有两个敌人，会导致一个三环也打不出，大家一定注意避雷。",
+      "numbers": "范围内 2 个敌人时三环打不出",
+      "confidence": "medium",
+      "note": "英雄名转写为英文「we are young」，按发音和「三环」被动推测为薇恩；小蜜蜂被归在「千万不要选」的两个英雄里"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"}
+  ]
+}

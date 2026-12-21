@@ -1,0 +1,87 @@
+{
+  "bvid": "BV18rhR6QE3V",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 30.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "蛮王 W 回响释放其实很厉害，分身和本体减的攻击力是叠加的，打团直接把对面 AD 全废了",
+      "claim": "蛮王带回响释放时，对敌人使用 W 后，分身和本体减少的攻击力会叠加：塔姆的攻击力先降 80 点后又再次降 80 点，攻击力直接变成 -72",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "回响释放", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "塔姆", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称如果对面 AD 英雄多，回响释放蛮王非常厉害",
+      "quote": "陈哥，蛮王 W 回响释放其实很厉害，分身和本体减的攻击力是叠加的，打团把对面艾全废了。这里蛮王有回响释放 W 技能，蛮王对塔姆使用 W 技能后。塔姆的攻击力先降了80点后又再次降了80点，攻击直接变成-72。如果对面是艾恩英雄多回响，释放蛮王真的很厉害，咱们再测试一下负攻击力的塔姆攻击蛮王会怎么样。",
+      "numbers": "塔姆攻击力先降 80 点、再降 80 点，变成 -72",
+      "confidence": "high",
+      "note": "转写「把对面艾全废了」「艾恩英雄」应为「把对面 AD 全废了」「AD 英雄」"
+    },
+    {
+      "t_start": 22.3,
+      "t_end": 38.0,
+      "seg_from": 4,
+      "seg_to": 5,
+      "question": "",
+      "claim": "攻击力为负数的英雄普攻不造成物理伤害：攻击力被减到负数的塔姆攻击蛮王时，一点物理伤害都没有，只有被动的魔法伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "负攻击力", "type": "other", "role": "subject"},
+        {"name": "塔姆", "type": "champion", "role": "context"},
+        {"name": "蛮王", "type": "champion", "role": "context"}
+      ],
+      "detail": "是在蛮王带回响释放的测试里顺带验证的",
+      "quote": "咱们再测试一下负攻击力的塔姆攻击蛮王会怎么样。我们发现塔姆负攻击力攻击蛮王，一点点物理伤害都没有，只有被动的魔法伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「被动的魔法伤害」指谁的被动转写未说明，按语境推测是塔姆的被动"
+    },
+    {
+      "t_start": 40.1,
+      "t_end": 54.2,
+      "seg_from": 7,
+      "seg_to": 9,
+      "question": "",
+      "claim": "贪欲束缚的回血会被风墙挡住：小法带贪欲束缚时，亚索被眩晕会给小法回血，但只要亚索放出风墙（W），这个回血就被风墙挡住",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "风墙"},
+        {"name": "贪欲束缚", "type": "hextech", "role": "object"},
+        {"name": "小法", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称这是海斗的一个特殊机制：贪欲束缚持有者眩晕敌人时回血，回血可以被亚索风墙挡住",
+      "quote": "兄弟们，陈哥给大家讲一个海豆特殊的机制。这里小法有贪欲束缚，亚索被眩晕就会给小法回血。但是如果亚索放了一个风墙，这个回血就会被亚索风墙挡住。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「海豆」应为「海斗」"
+    },
+    {
+      "t_start": 54.6,
+      "t_end": 63.4,
+      "seg_from": 10,
+      "seg_to": 10,
+      "question": "",
+      "claim": "梅尔开 W 挡敌人贪欲束缚的技能（回血）时，反而会给梅尔自己回血",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "梅尔", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "贪欲束缚", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主称这是一个很实用的技巧",
+      "quote": "如果你是梅尔的话，开 W 挡敌人贪欲束缚的技能，反而会给自这是不是一个很实用的技巧呢？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写「反而会给自」之后被截断，「给梅尔自己回血」是按上下文推测的，原句结尾缺失"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"}
+  ]
+}

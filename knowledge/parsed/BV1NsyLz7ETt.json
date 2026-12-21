@@ -1,0 +1,30 @@
+{
+  "bvid": "BV1NsyLz7ETt",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 7.4,
+      "t_end": 22.4,
+      "seg_from": 2,
+      "seg_to": 4,
+      "question": "琛哥，快告诉所有人，奥恩千万别选精怪魔法，大招不能直接秒人了",
+      "claim": "新版本奥恩选精怪魔法后，大招不能再多次触发易碎效果，没有之前一个大招直接秒人的伤害了，不要再选",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "易碎", "type": "ability", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "更新前：选精怪魔法可以触发多次易碎效果，一个大招秒人；更新后：实测没有这个伤害",
+      "quote": "这里奥恩有精怪魔法，之前的奥恩选精怪魔法可以触发多次易碎效果。一个大招就可以秒人。新版本奥恩在选精怪魔法实测没有这个伤害了，大家遇到不要再选了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 5, "seg_to": 16, "kind": "闲聊"}
+  ]
+}

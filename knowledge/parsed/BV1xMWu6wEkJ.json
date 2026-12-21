@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1xMWu6wEkJ",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 10.5,
+      "t_end": 21.2,
+      "seg_from": 4,
+      "seg_to": 5,
+      "question": "琛哥，蛮王即使开大了也会被小蜜蜂给砸死，我被坑死好几次了，告诉大家避雷",
+      "claim": "在小蜜蜂地图上，蛮王在小蜜蜂撞到之前开启了大招，最后还是被小蜜蜂打死",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "蛮王大招的不死效果挡不住小蜜蜂的撞击",
+      "quote": "大家注意蛮王的大招，蛮王在小蜜蜂撞到之前开启了大招，但是最后还是被打死了。新代码难道就是比老代码高级？",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 33.1,
+      "t_end": 46.0,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "在小蜜蜂地图里没被敌人攻击过，单纯被地图上飞来飞去的小蜜蜂击杀，算是谁的人头？",
+      "claim": "在小蜜蜂地图上没被敌人攻击过、单纯被地图上的小蜜蜂撞死时，击杀显示归属于「大魔王提莫」：滑板鞋主动去找小蜜蜂被撞死，显示被大魔王提莫杀死",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "滑板鞋", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "提莫", "type": "champion", "role": "context", "name_raw": "大魔王提莫"}
+      ],
+      "detail": "转写只展示了击杀归属的显示名称，没有说明是否算提莫的人头",
+      "quote": "这里的滑板鞋完全没有被敌人攻击过，咱们主动去找小蜜蜂，被小蜜蜂撞死。这里显示被大魔王提莫给杀死的，难道地图上的小蜜蜂都是提莫扔的？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "片尾「难道小蜜蜂都是提莫扔的」是玩笑；是否真的计入某个人头转写没有说明"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 3, "kind": "开场"},
+    {"seg_from": 6, "seg_to": 7, "kind": "转场"}
+  ]
+}

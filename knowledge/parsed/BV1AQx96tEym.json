@@ -1,0 +1,64 @@
+{
+  "bvid": "BV1AQx96tEym",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 32.0,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "稻草人选玻璃大炮后，放的草间人永远不会消失，满屏幕都是",
+      "claim": "稻草人选玻璃大炮后放出的草间人永远不会消失，也不会掉血、不会被打掉，会铺满整个地图一直存在",
+      "verdict": "bug",
+      "entities": [
+        {"name": "稻草人", "type": "champion", "role": "subject"},
+        {"name": "玻璃大炮", "type": "hextech", "role": "object"},
+        {"name": "草间人", "type": "ability", "role": "context", "name_raw": "草尖人"},
+        {"name": "小火龙", "type": "champion", "role": "context"},
+        {"name": "龙王", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主不确定这些草间人能不能给小火龙、龙王叠层；稻草人自己这边看不到血条",
+      "quote": "地图上已经全部都是稻草人了，并且这些草尖人不会消失，一整局都在攻击草尖人，草尖人也不会掉血，不会被打掉，也不知道能不能给小火龙龙王叠层。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有明说是 bug，按「永久存在且打不掉的召唤物」这一非预期现象记为 bug；句 2 中的「还斯」是听写噪声"
+    },
+    {
+      "t_start": 32.5,
+      "t_end": 73.6,
+      "seg_from": 4,
+      "seg_to": 10,
+      "question": "奥术公理不是有 BUG 可以无限大招吗？我杀了四个人，为啥还不能无限大招",
+      "claim": "奥术公理储存的减 CD 有 15 秒时限：两次击杀间隔超过 15 秒，前面击杀储存的减 CD 就失效了，大招只能吃到后一次击杀的减 CD",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "奥术公理", "type": "hextech", "role": "subject", "name_raw": "奥数宫里 / 奥数公里"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "即使期间一直维持战斗状态，超过 15 秒再击杀，前面杀的人也都失效",
+      "quote": "首先奥数公里储存 CD 是有时间限制的，这个时间是15秒。你的大招也只能减一个人的 CD 前面杀的人都失效了。",
+      "numbers": "储存时限 15 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 36.6,
+      "t_end": 107.2,
+      "seg_from": 5,
+      "seg_to": 14,
+      "question": "我杀了四个人，为啥还不能无限大招？奥术公理怎么样才能无限大招",
+      "claim": "想靠奥术公理达成无限 CD 无限大招，必须在很短时间内击杀或助攻四个敌人，并且每次 15 秒内都能续上一个击杀或助攻；减 CD 不能一直储存，必须在 15 秒内放大招，才能获得 5 秒的无限大招",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "奥术公理", "type": "hextech", "role": "subject", "name_raw": "奥数宫里"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "每次 15 秒内都续上击杀或助攻时，大招可以吃到多个击杀的减 CD 效果",
+      "quote": "所以你想要达到无限 CD 无限大招，必须要在特别短的时间内击杀或助攻四个敌人，然后也不能一直储存，必须15秒内放大招，就可以获得5秒的无限大招",
+      "numbers": "击杀或助攻四个敌人；15 秒内放大招；获得 5 秒无限大招",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

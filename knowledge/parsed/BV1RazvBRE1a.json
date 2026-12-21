@@ -1,0 +1,92 @@
+{
+  "bvid": "BV1RazvBRE1a",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.3,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "更新后人马的池子里有炼狱导管了，一个海克斯就无限Q",
+      "claim": "更新后人马的海克斯池子里可以刷到炼狱导管（更新前因为太强刷不到）：人马拿炼狱导管后只要叠几层灼烧，基本上就可以无限 Q",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "人马",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "炼狱导管",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "灼烧",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "detail": "更新前：人马刷不到炼狱导管（因为太强）。更新后：人马可以刷到炼狱导管，叠几层灼烧后基本无限 Q。UP 主建议刷到一定要拿。",
+      "quote": "陈哥，快告诉所有人，更新后人马的池子里有炼狱导管了，一个海克斯就无限 Q 太爽了！是真的哦！之前人马是刷不到炼狱导管的，因为太强了。更新后就可以刷到炼狱导管了，人马有炼狱导管，只要叠几层灼烧，就基本上可以无限 Q 了，巨爽！大家刷到一一定要拿哦！",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写没有说明是哪次更新、哪个版本。"
+    },
+    {
+      "t_start": 25.7,
+      "t_end": 38.7,
+      "seg_from": 6,
+      "seg_to": 6,
+      "question": "豹女用Q打中章鱼妈的魂，触发老练狙神后减的却是E技能的冷却",
+      "claim": "豹女用 Q 打中章鱼妈的魂并触发老练狙神时，减少的是 E 技能的冷却时间而不是 Q 的；UP 主猜测是因为章鱼妈的魂是 E 技能拉出来的",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "豹女",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "老练狙神",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "章鱼妈",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "q 技能"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "e 技能"
+        }
+      ],
+      "detail": "UP 主只用一句猜测解释原因，没有进一步验证。",
+      "quote": "大家注意豹女 e 技能的冷却时间，我们用 q 技能打中魂，触发老练狙神后，减的却是 e 技能的冷却时间，难道是因为章鱼妈的魂是 e 技能拉出来的吗？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "UP 主没有给出结论，只提出疑问；减错技能冷却按非预期表现暂归为 bug。老练狙神正常的减冷却规则转写里没有说明。"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 7,
+      "seg_to": 7,
+      "kind": "求互动"
+    }
+  ]
+}

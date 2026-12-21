@@ -1,0 +1,81 @@
+{
+  "bvid": "BV1WbKh6jEdz",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 18.4,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "",
+      "claim": "热补丁更新后，德莱文的威能 Q（威能强化）仍然不能叠层，公告所称已修复的「威能 Q 不能叠」bug 并没有完全修复，UP 建议别选",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "德莱文",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "威能强化",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "微能 Q / 威能之强化"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "更新后（今天下午热补丁之后）的表现；UP 称「至少德莱文」仍不能叠",
+      "quote": "兄弟们，今天下午有一个热补丁更新，说是修复了炽热利息不给钱和微能 Q 不能叠的 bug 琛哥也是赶紧实测一下，首先至少德莱文的微能 Q 还是不能叠。说明不能叠层的 bug 还没有完全修复，大家别选。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "标题写「威能之强化」，统一记为「威能强化」"
+    },
+    {
+      "t_start": 18.7,
+      "t_end": 38.0,
+      "seg_from": 3,
+      "seg_to": 7,
+      "question": "",
+      "claim": "热补丁更新后炽热利息的出现概率被大幅降低：UP 用之前特别容易刷到炽热利息的英雄（提莫、火男、诺手）测了一下午一次也没见到，因此「炽热利息不给钱」的 bug 是否修复无法验证",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "炽热利息",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "提莫",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "火男",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "诺手",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 推测设计师大幅度降低了拿到炽热利息的概率，属于推测而非确认",
+      "quote": "至于炽热利息，琛哥测试一下午，一次也没见过。琛哥用的都是之前特别容易刷到炽热利息的英雄。比如提莫，火男和诺手。设计师应该大幅度降低拿到炽热利息的概率了。毕竟你拿不到这个海克斯，你就没办法说有 bug。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "概率降低是 UP 根据一下午没刷到所做的推测；「热力西」为转写同音错误"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 8,
+      "seg_to": 9,
+      "kind": "求互动"
+    }
+  ]
+}

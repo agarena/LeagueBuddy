@@ -1,0 +1,69 @@
+{
+  "bvid": "BV1Zcnd6rEoc",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 8.4,
+      "t_end": 22.6,
+      "seg_from": 2,
+      "seg_to": 4,
+      "question": "琛哥，快告诉所有人，沙皇拿鼓声暴起，沙兵每次戳人都可以触发，爽死了",
+      "claim": "沙皇拿到海克斯「鼓声暴起」后，沙兵每次戳人都可以触发鼓声暴起，增加移速和伤害（沙皇戳人也算是放技能）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object"},
+        {"name": "沙兵", "type": "ability", "role": "context"}
+      ],
+      "detail": "沙兵的每一次攻击都算一次触发",
+      "quote": "这里沙皇有鼓声暴起。大家注意沙皇的移速，沙皇的每次戳人都可以触发鼓声暴起，增加移速和伤害。沙皇戳人也算是放技能，这也太爽了吧！",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 31.3,
+      "t_end": 46.0,
+      "seg_from": 6,
+      "seg_to": 7,
+      "question": "琛哥，妖姬拿三重射击很厉害，大招的复制 Q 也能触发，团战一下把后排都秒了",
+      "claim": "乐芙兰（妖姬）带海克斯「三重射击」时，先用 Q 触发三重射击后再使用大招（复制 R），大招复制出来的 Q 也可以触发三重射击，乐芙兰从单体刺客变成群体刺客，伤害爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乐芙兰", "type": "champion", "role": "subject", "name_raw": "妖姬"},
+        {"name": "三重射击", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "object", "name_raw": "复制 R"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "顺序是先用 Q 触发三重射击，再放复制 R",
+      "quote": "这里乐芙兰有三重射击，我们先用 Q 触发三重射击以后，再使用复制 R 发现大招真的触发了三重射击，乐芙兰直接从单体刺客进化成群体刺客。可伤害直接爆炸。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "提问句里的「后台」应为「后排」的同音转写"
+    },
+    {
+      "t_start": 46.6,
+      "t_end": 56.0,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "妖姬拿三重射击，大招的复制 Q 也能触发",
+      "claim": "乐芙兰（妖姬）带海克斯「咒语裂变」时，大招复制出来的 E 却不能触发咒语裂变",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乐芙兰", "type": "champion", "role": "subject", "name_raw": "妖姬"},
+        {"name": "咒语裂变", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "E", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主表示很奇怪，不知道是什么逻辑",
+      "quote": "陈哥又赶紧去试了一下咒语裂变，发现大招复制的 e 却不能触发咒语裂变，这真的很奇怪了，到底是什么逻辑呢？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只有一句口头描述，转写未说明测试细节（是否先用 E 触发过咒语裂变等）"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 5, "seg_to": 5, "kind": "转场"}
+  ]
+}

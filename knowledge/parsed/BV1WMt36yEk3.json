@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1WMt36yEk3",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 31.9,
+      "seg_from": 1,
+      "seg_to": 10,
+      "question": "为啥海斗玩着玩着突然不让坐传送门了？只能步行上线",
+      "claim": "海斗中突然不能坐传送门，是因为误按了波浪键开启「只以英雄为目标」（鼠标中间变红），此时鼠标只能选中英雄；再按一下波浪键关闭后就可以继续坐传送门",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "传送门", "type": "map_mechanic", "role": "subject"},
+        {"name": "只以英雄为目标", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "判断方法：鼠标中间变红就说明开启了只以英雄为目标",
+      "quote": "你应该是按到波浪键了。开启了只以英雄为目标。大家注意鼠标中间的颜色，当鼠标中间变红时，就说明你开启了只以英雄为目标。此时我们只需要再按一下波浪键。就可以做传送门了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 32.2,
+      "t_end": 53.1,
+      "seg_from": 11,
+      "seg_to": 12,
+      "question": "艾翁 W 中的草每个都能单独触发自然之治愈，配合上蛋白粉奶昔或者灵魄炸弹简直无敌",
+      "claim": "翠神带自然之治愈时，只要自己种的草（W）不连在一起，每片草都能单独触发回血",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "翠神", "type": "champion", "role": "subject", "name_raw": "艾翁 / 艾雍"},
+        {"name": "自然之治愈", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "草"}
+      ],
+      "detail": "",
+      "quote": "这里艾翁有自然之治愈，只要自己种的草不连在一起，每个草都能触发回血",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "英雄名转写为「艾翁」「艾雍」，按通行译名记为翠神（艾翁）；海克斯名按本片写法记为自然之治愈"
+    },
+    {
+      "t_start": 32.2,
+      "t_end": 62.9,
+      "seg_from": 11,
+      "seg_to": 13,
+      "question": "",
+      "claim": "自然之治愈可以搭配蛋白粉奶昔和灵魄炸弹：有蛋白粉奶昔时，翠神在草多的位置随便进一片草血就能回满，很难死掉",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "自然之治愈", "type": "hextech", "role": "subject"},
+        {"name": "蛋白粉奶昔", "type": "hextech", "role": "object"},
+        {"name": "灵魄炸弹", "type": "hextech", "role": "object"},
+        {"name": "翠神", "type": "champion", "role": "context", "name_raw": "艾雍"}
+      ],
+      "detail": "",
+      "quote": "并且这个海克斯还可以搭配蛋白粉奶昔和灵魄炸弹。比如这里有蛋白粉奶昔，艾雍只需要在这个草多的位置就是无敌的存在，随便进个草，血就回满了，根本死不掉。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "灵魄炸弹只有 UP 主的一句推荐，没有单独实测"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1wqeb6gETv",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 32.6,
+      "seg_from": 1,
+      "seg_to": 7,
+      "question": "有人说亚索和永恩 Q 算特殊普攻，所以瞄准镜可以增加他们 Q 的攻击距离，是真的吗？",
+      "claim": "永恩拿到彩色万用瞄准镜后，Q 技能的攻击距离并不会增加：原本差一点点就能 Q 到的敌人，拿了万用瞄准镜后仍然 Q 不到，最抽象的是永恩的普攻能挨到敌人但 Q 不到",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "永恩", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object", "name_raw": "瞄准镜 / 彩色万用瞄准镜"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "亚索", "type": "champion", "role": "context"},
+        {"name": "蜘蛛", "type": "champion", "role": "context"}
+      ],
+      "detail": "「亚索和永恩的 Q 算特殊普攻、能被瞄准镜加攻击距离」的说法在永恩身上不成立；测试目标是蜘蛛",
+      "quote": "有人说亚索和永恩 Q 算特殊普攻，所以瞄准镜可以增加他们 Q 的攻击距离，是真的吗？这里永恩 q 差一点点就可以 q 蜘蛛了，我们拿到彩色万用瞄准镜以后，看看 q 到底会不会被瞄准镜增强。我们发现永恩还是不能 q 中蜘蛛。最抽象的是永恩可以挨到蜘蛛，但是 q 不到，玩的非常的难受。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "视频只实测了永恩，亚索没有单独测试；海克斯名标题写「瞄准镜」，转写写「彩色万用瞄准镜」，按转写的全称记录"
+    },
+    {
+      "t_start": 33.0,
+      "t_end": 51.4,
+      "seg_from": 8,
+      "seg_to": 10,
+      "question": "泽丽一定要选利刃华尔兹，华尔兹的时候也可以继续使用 Q 技能，玩一把爽死了",
+      "claim": "泽丽在利刃华尔兹期间也可以继续不断使用 Q 技能，伤害直接拉满",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object", "name_raw": "华尔兹 / 猎人华尔兹"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主称一定要选，玩一把爽死了",
+      "quote": "琛哥泽丽一定要选利刃华尔兹，华尔兹的时候也可以继续使用 q 技能，玩一把爽死了。这里泽丽有利刃华尔兹，大家注意泽丽 q 技能。泽丽在猎人华尔兹的时候也能不断放 Q 这居然是真的，伤害直接拉满。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「猎人华尔兹」为「利刃华尔兹」的听写错误"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 2, "seg_to": 4, "kind": "开场"}
+  ]
+}

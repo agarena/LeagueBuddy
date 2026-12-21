@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1KYBrBxEDf",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 26.1,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，蛋白粉奶昔会根据双抗来获得治疗强度，我出黑切降低对方抗性的同时也会降低他的治疗强度吗？",
+      "claim": "出黑切降低敌方抗性的同时，会降低敌方蛋白粉奶昔获得的治疗强度：努努的蛋白粉奶昔给的治疗强度是 93%，对面芸阿娜出黑切降低努努的护甲后，治疗强度直接降到了 74%",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蛋白粉奶昔", "type": "hextech", "role": "subject"},
+        {"name": "黑切", "type": "item", "role": "object"},
+        {"name": "努努", "type": "champion", "role": "context"},
+        {"name": "芸阿娜", "type": "champion", "role": "context", "name_raw": "云阿娜"}
+      ],
+      "detail": "蛋白粉奶昔的治疗强度随双抗变化，黑切削抗性就会连带降低治疗强度",
+      "quote": "努努现在蛋白粉奶昔给治疗强度是93%。对面云阿娜出黑切，降低我们的护甲。我们再看蛋白粉奶昔获得的治疗强度，直接降到了74%。所以是可以的哦。",
+      "numbers": "治疗强度 93% → 74%",
+      "confidence": "high",
+      "note": "转写「云阿娜」按通行写法记为芸阿娜"
+    },
+    {
+      "t_start": 26.6,
+      "t_end": 43.5,
+      "seg_from": 6,
+      "seg_to": 7,
+      "claim": "带死亡之环海克斯可以克制隐身英雄：提莫在附近隐身时，铁男走到提莫附近，死亡之环就会自动触发，对面的隐身技能相当于没用",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "死亡之环", "type": "hextech", "role": "subject"},
+        {"name": "隐身", "type": "other", "role": "object"},
+        {"name": "铁男", "type": "champion", "role": "context"},
+        {"name": "提莫", "type": "champion", "role": "context"}
+      ],
+      "detail": "死亡之环靠近隐身的敌人就会自动触发，隐身英雄藏不住",
+      "quote": "这里有个提莫在附近隐身，当铁男走到提莫附近时，死亡之环就会自动死亡之环确实克制隐身英雄。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 [7]「死亡之环就会自动」后面转写缺了几个字（自动触发后的具体表现没有说出来）"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "bvid": "BV1MuRFBUEA7",
+  "parser": "b3-g14b",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 23.0, "seg_from": 1, "seg_to": 3,
+      "question": "只要拿了魄罗爆破手，右键一个地方，然后按S，魄罗爆破手就会去那个地方并提供视野",
+      "claim": "携带魄罗爆破手时，鼠标右键点击草丛的同时按下S键，魄罗爆破手就会跑到草丛里帮助探视野",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "魄罗爆破手", "type": "hextech", "role": "subject", "name_raw": "破锣爆破手"},
+        {"name": "草丛", "type": "other", "role": "context", "name_raw": "草丛"}
+      ],
+      "detail": "必须鼠标右键和S键同时按下才能触发，只有同时按下右键和S键，魄罗爆破手才会跑到目标草丛里并提供视野",
+      "quote": "这里我们在鼠标右键点击草丛的同时按下 S 键，破锣爆破手居然真的跑到草丛里去帮我们探视野。需要注意的是，只有同时按下右键和 S 键才可以触发哦。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写把「魄罗爆破手」写作「破锣爆破手」，按标题写法统一为「魄罗爆破手」"
+    },
+    {
+      "t_start": 23.3, "t_end": 41.6, "seg_from": 4, "seg_to": 7,
+      "question": "冷知识，朗姆的普攻也算是技能，可以被回归基本功加强，和男枪跟烬一样",
+      "claim": "朗姆的普攻也算作技能，可以被回归基本功海克斯加强，和男枪、烬一样",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "朗姆", "type": "champion", "role": "subject", "name_raw": "朗姆"},
+        {"name": "回归基本功", "type": "hextech", "role": "object", "name_raw": "回归基本功"},
+        {"name": "男枪", "type": "champion", "role": "context", "name_raw": "男枪"},
+        {"name": "烬", "type": "champion", "role": "context", "name_raw": "烬"}
+      ],
+      "detail": "实测朗姆没选回归基本功前普攻伤害是44点，选了回归基本功后普攻伤害直接增加到59点",
+      "quote": "冷知识，朗姆的普攻也算是技能，可以被回归基本功加强。……这里朗姆没选基本功前，普攻的伤害是44点。……当选了回归基本功以后，朗姆的普攻伤害直接增加到59点。",
+      "numbers": "未选回归基本功时普攻伤害44点，选后普攻伤害59点",
+      "confidence": "medium",
+      "note": "「朗姆」为转写原词，通行英雄译名中没有该写法，疑为听写不准的同音英雄名，具体英雄不确定"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

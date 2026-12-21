@@ -1,0 +1,84 @@
+{
+  "bvid": "BV1QR8i6KE22",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 22.8,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "粉丝分享的波比巨牛的技巧：有终极唤醒时，可以白嫖减 CD 效果",
+      "claim": "波比带终极唤醒时，长按大招不释放、等它自动取消，可以白嫖终极唤醒的减 CD 效果：大招 CD 很短，基础技能也会返还十几秒 CD",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "波比", "type": "champion", "role": "subject"},
+        {"name": "终极唤醒", "type": "hextech", "role": "object", "name_raw": "终极唤醒石"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "波比大招长按不放会返还大招 CD",
+      "quote": "那如果我们有终极唤醒石，我们就可以长按大招不使用，等它自动取消大招",
+      "numbers": "基础技能返还十几秒 CD",
+      "confidence": "medium",
+      "note": "句 2 中「十几秒的300基础技能 CD」的「300」听写不清，按「十几秒基础技能 CD」理解"
+    },
+    {
+      "t_start": 23.6,
+      "t_end": 33.1,
+      "seg_from": 3,
+      "seg_to": 3,
+      "question": "",
+      "claim": "波比按 R 后直接按 B 回城可以更快地取消大招，同样会返还大招 CD",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "波比", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "回城", "type": "other", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "另外有个更快取消大招的办法，按 R 后直接按 B 回城就可以直接取消了，并且同样可以返还大招 CD",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 33.7,
+      "t_end": 56.4,
+      "seg_from": 4,
+      "seg_to": 6,
+      "question": "章鱼妈拿快步 W 会导致 W 伤害消失，千万不要选",
+      "claim": "章鱼妈带快步 W 时 W 会完全失效，一点伤害也没有（只是跳高）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "快步W", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "辛德拉", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主建议千万别选",
+      "quote": "当章鱼妈用 W 想要攻击辛德拉时，我们发现章鱼妈的 W 好像完全失效了，一点伤害也没有，纯纯给敌人表演跳高",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有明说是 bug，按「技能伤害完全消失」这一非预期现象记为 bug"
+    },
+    {
+      "t_start": 56.8,
+      "t_end": 71.1,
+      "seg_from": 7,
+      "seg_to": 7,
+      "question": "",
+      "claim": "同一队伍内如果有两个英雄同时拿了吃过路兵（如贝蕾亚和纳亚菲利），只有一个的生效（贝蕾亚的生效，纳亚菲利的不生效），会浪费一个彩色海克斯",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "吃过路兵", "type": "hextech", "role": "subject"},
+        {"name": "贝蕾亚", "type": "champion", "role": "context"},
+        {"name": "纳亚菲利", "type": "champion", "role": "context", "name_raw": "狼狗"}
+      ],
+      "detail": "UP 主提醒大家注意",
+      "quote": "还有就是一个队伍内如果同时有两个吃过路兵，这里狼狗和贝蕾亚都有吃过路兵，贝蕾亚的生效，狼狗的不生效，所以会导致浪费一个彩色海克斯",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "为什么一个生效一个不生效，转写没有说明；也可能是 bug"
+    }
+  ],
+  "non_fact": []
+}

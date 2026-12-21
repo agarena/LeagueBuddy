@@ -1,0 +1,44 @@
+{
+  "bvid": "BV1aKdgBsEbN",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 26.2,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "全能吸血最高可以超过100%吗？如果可以，是不是回的血比打的伤害还高啊？",
+      "claim": "全能吸血可以超过 100%，超过后回复量也会超过造成的伤害值：全能吸血 160 时，一技能造成 598 点伤害，回复了 912 点血量",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "全能吸血", "type": "other", "role": "subject"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "一技能"}
+      ],
+      "detail": "片中没有点名测试的英雄",
+      "quote": "陈哥，全能吸血最高可以超过100%吗？如果可以，是不是回的血比打的伤害还高啊？这里我们的全能吸血是160。所以全能吸血是可以超过100的。然后我们一技能造成了598点伤害，回复了912点血量。所以全能吸血超过100%后，回复量也是会超过伤害值的。",
+      "numbers": "全能吸血160；一技能伤害598点，回复912点血量",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 26.6,
+      "t_end": 50.5,
+      "seg_from": 7,
+      "seg_to": 9,
+      "claim": "蜘蛛存在 bug：在蜘蛛形态用 E（飞天）时正好阵亡，复活后人形态的 E 会变成蜘蛛形态的飞天 E，而 Q、W 仍是人形态技能",
+      "verdict": "bug",
+      "entities": [
+        {"name": "蜘蛛", "type": "champion", "role": "subject"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "飞天 / 蜘蛛形态的 E 技能"}
+      ],
+      "detail": "触发条件是在蜘蛛形态释放 E 飞天的瞬间阵亡",
+      "quote": "兄弟们发现一个 bug 现在是蜘蛛的人形态，QW 都是人形态的技能，但是 E 技能却是蜘蛛形态的 E 技能。人形态居然使用了蜘蛛形态的飞天，原理其实很简单，只要我们在蜘蛛形态使用 e 技能飞天上的时候正好阵亡，复活后人形态的 e 技能就变成飞天了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 10, "kind": "闲聊"}
+  ]
+}

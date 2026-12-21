@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1FJaB6dEVD",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 3.6,
+      "t_end": 19.8,
+      "seg_from": 2,
+      "seg_to": 3,
+      "claim": "同时拿到海克斯「暴击飞弹」「鲨鱼雪球」和「珠光护手」（标题称法爆）时，鲨鱼雪球命中敌人后就可以无限触发暴击飞弹，直到鲨鱼雪球的效果消失才结束",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "subject"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"},
+        {"name": "珠光护手", "type": "hextech", "role": "object", "name_raw": "法爆（标题）"}
+      ],
+      "detail": "UP 主称画面效果无敌、娱乐性拉满",
+      "quote": "当我们同时有暴击飞弹、鲨鱼雪球和珠光护手时，鲨鱼雪球命中敌人后，就可以无限的触发暴击飞弹，直到鲨鱼雪球的效果消失才结束。这画面效果简直无敌了，别的不说，娱乐性直接拉满。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "标题写「法爆」、转写写「珠光护手」，按同系列视频理解为同一海克斯的俗称与全名，name 采用全名；转写未说明测试用的英雄"
+    },
+    {
+      "t_start": 30.4,
+      "t_end": 44.7,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "有人说老鼠开大招的时候会选亮剑，等大招结束后攻击距离会变成负的，是真的吗？我只信你",
+      "claim": "老鼠先开大招获得射程、然后再选海克斯「亮剑」，大招结束后老鼠的攻击距离并不会变成负的，这个说法是谣言",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "老鼠", "type": "champion", "role": "subject"},
+        {"name": "亮剑", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "测试顺序：有亮剑可选但先不选 → 开大招获得射程 → 再选亮剑 → 大招结束",
+      "quote": "这里老鼠有亮剑还没有选。这里老鼠开启大招获得射程后再选亮剑。大招结束后，我们发现老鼠的攻击距离并不会变负。这都是谁传的谣言啊，说的有鼻子有眼的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 4, "seg_to": 5, "kind": "转场"},
+    {"seg_from": 10, "seg_to": 11, "kind": "求互动"}
+  ]
+}

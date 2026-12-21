@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1J8NFzhETR",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "为啥我的飞身踢明明到斩杀线了也不能直接斩杀敌人？每次都剩一滴血打不死。",
+      "claim": "飞身踢到了斩杀线也不能直接斩杀敌人：攻击方英雄自带减伤 buff（如章鱼妈）时，无论怎么攻击都会剩一点血打不死；换成没有减伤 buff 的英雄就可以直接斩杀",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject"},
+        {"name": "减伤 buff", "type": "other", "role": "object", "name_raw": "自带的减伤 buff"},
+        {"name": "章鱼妈", "type": "champion", "role": "context"},
+        {"name": "寡妇", "type": "champion", "role": "context"}
+      ],
+      "detail": "条件：攻击方英雄不能自带减伤 buff。实测寡妇已经到了飞身踢的斩杀线，但章鱼妈怎么攻击都斩杀不掉。",
+      "quote": "为啥我的飞身踢到斩杀线了也不能直接斩杀敌人？……这里寡妇明明到了飞身踢的斩杀线。……但是章鱼妈无论怎么攻击都不能直接斩杀敌人。……这是因为章鱼妈有一个自带的减伤 buff 换成没有减伤 buff 的英雄就可以直接斩杀敌人了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 22.7,
+      "t_end": 25.0,
+      "seg_from": 6,
+      "seg_to": 6,
+      "question": "",
+      "claim": "带星界躯体的英雄拿飞身踢时也一样：到了斩杀线也不能直接斩杀敌人",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "飞身踢", "type": "hextech", "role": "subject"},
+        {"name": "星界躯体", "type": "hextech", "role": "object"}
+      ],
+      "detail": "星界躯体自带减伤效果，与英雄自带减伤 buff 的情况一样。",
+      "quote": "注意星界躯体也是一样哦。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "只有一句带过，没有单独实测。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 10, "kind": "教程"}
+  ]
+}

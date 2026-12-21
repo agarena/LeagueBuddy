@@ -1,0 +1,95 @@
+{
+  "bvid": "BV1oANw62Epm",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.6,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "",
+      "claim": "薇恩带邦海克斯时，用 Q 触发三环会把三环的真实伤害附带给周围的敌人，而且这个真伤是按被触发三环的那个目标（如章鱼妈）的血量来算的",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "薇恩",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "vn"
+        },
+        {
+          "name": "邦",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "帮"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "三环"
+        },
+        {
+          "name": "章鱼妈",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "海兽祭祀"
+        }
+      ],
+      "detail": "实测：给章鱼妈打上两环后再用 Q 触发，附近敌人也受到了三环的真伤；UP 认为利用好这个机制挺有说法",
+      "quote": "薇恩拿到帮之后，再用 Q 触发三环的时候，周围的敌人也会受到三环的真伤。这里薇恩有帮海克斯，我们给海兽祭祀打上两环以后，再用 Q 触发帮海。发现居然真的可以把三环的真伤附带给附近的敌人，并且这个真伤还是按照海兽祭祀的血量来算的。利用好这个机制，感觉真的挺有说法。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名标题写「邦」、转写写「帮」，真实名称无法确认；「海兽祭祀」按英雄称号（海兽祭司）理解为章鱼妈（俄洛伊）"
+    },
+    {
+      "t_start": 26.1,
+      "t_end": 48.1,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "剑圣千万别选「一的前进时间到了」海克斯，根本就没有效果，别被坑了",
+      "claim": "剑圣选了「前进时间到了」海克斯后完全没有效果：使用 E 技能后移速并没有增加，仍然是 355 点，等于浪费一个海克斯",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "剑圣",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "前进时间到了",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "一的前进时间到了"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "移速",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "",
+      "quote": "陈哥，剑圣千万别选一的前进时间到了海克斯，根本就没有效果，告诉大家别被坑了。这里剑圣有一的前进时间到了。剑圣现在的移速是355点。当我们使用 e 技能后，剑圣的移速并没有增加，还是355点。选了直接浪费一个海克斯。",
+      "numbers": "移速 355 点，使用 E 后仍是 355 点",
+      "confidence": "medium",
+      "note": "海克斯名转写为「一的前进时间到了」，名称听写不确定"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 10,
+      "seg_to": 10,
+      "kind": "求互动"
+    }
+  ]
+}

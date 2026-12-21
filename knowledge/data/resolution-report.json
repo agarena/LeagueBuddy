@@ -1,0 +1,502 @@
+{
+ "generated_at": "2026-12-21T02:36:26.384Z",
+ "summary": {
+  "facts": 1302,
+  "entity_refs": {
+   "total": {
+    "champion": 1079,
+    "item": 234,
+    "hextech": 1459
+   },
+   "resolved": {
+    "champion": 1067,
+    "item": 224,
+    "hextech": 1340
+   },
+   "unresolved": {
+    "hextech": 119,
+    "champion": 12,
+    "item": 10
+   }
+  },
+  "type_corrections": {
+   "hextech->item": 23
+  },
+  "unresolved_unique": {
+   "hextech": 52,
+   "champion": 8,
+   "item": 7
+  }
+ },
+ "unresolved": [
+  {
+   "type": "hextech",
+   "name": "回响释放",
+   "aliasTarget": null,
+   "refs": 17,
+   "sample_claim": "琴女带回响释放时，释放 E 技能后看似没有任何效果，但按住 CTRL 键就可以控制琴女的分身去探草丛"
+  },
+  {
+   "type": "hextech",
+   "name": "连波击锤",
+   "aliasTarget": null,
+   "refs": 11,
+   "sample_claim": "连波击锤可以被大师铸就增伤"
+  },
+  {
+   "type": "hextech",
+   "name": "电涌立场",
+   "aliasTarget": null,
+   "refs": 9,
+   "sample_claim": "新版本龙王同时有电涌立场和大法师时可以无 CD 无限放大招：龙王能无限刷新电涌立场，释放电涌立场又会触发大法师减技能 CD，电涌立场随之无限刷新龙王的大招"
+  },
+  {
+   "type": "hextech",
+   "name": "鲨鱼雪球",
+   "aliasTarget": null,
+   "refs": 7,
+   "sample_claim": "鲨鱼雪球可以被大师铸就增伤"
+  },
+  {
+   "type": "champion",
+   "name": "兔子",
+   "aliasTarget": null,
+   "refs": 5,
+   "sample_claim": "格温开 W 后，兔子的 Q 一段没有打中格温，但二段 Q 居然能打中格温，而按理说格温开 W 后对圈外的人是无法选取状态"
+  },
+  {
+   "type": "hextech",
+   "name": "毁灭仪式",
+   "aliasTarget": null,
+   "refs": 4,
+   "sample_claim": "同时拥有砸开你的蛋和毁灭仪式时，毁灭仪式提供的护盾会被砸开你的蛋转成等量伤害，并且在护盾消失前用技能续上护盾，伤害可以一直叠加"
+  },
+  {
+   "type": "hextech",
+   "name": "威能强化",
+   "aliasTarget": null,
+   "refs": 4,
+   "sample_claim": "劫带威能强化时，威能 Q 任务完成后，影子分身放出的 Q 也能吃到威能强化的效果：本体 Q 伤害 208 点，分身 Q 伤害也是 208 点"
+  },
+  {
+   "type": "item",
+   "name": "时限器",
+   "aliasTarget": null,
+   "refs": 4,
+   "sample_claim": "时限器使用主动后可以增加史上最大雪球的伤害：不按主动时伤害 288 点，使用主动后增加到 336 点"
+  },
+  {
+   "type": "hextech",
+   "name": "大喇叭",
+   "aliasTarget": null,
+   "refs": 3,
+   "sample_claim": "潘森拿到海克斯「大喇叭」后，在使用一技能（Q）的同时使用大喇叭，大喇叭不会进入 CD，可以白嫖一下大喇叭的伤害"
+  },
+  {
+   "type": "hextech",
+   "name": "火壶",
+   "aliasTarget": null,
+   "refs": 3,
+   "sample_claim": "火壶会被大师铸就增伤"
+  },
+  {
+   "type": "hextech",
+   "name": "砸开你的蛋",
+   "aliasTarget": null,
+   "refs": 3,
+   "sample_claim": "同时拥有砸开你的蛋和毁灭仪式时，毁灭仪式提供的护盾会被砸开你的蛋转成等量伤害，并且在护盾消失前用技能续上护盾，伤害可以一直叠加"
+  },
+  {
+   "type": "hextech",
+   "name": "助力钢臂",
+   "aliasTarget": null,
+   "refs": 3,
+   "sample_claim": "小丑拿鼓声暴起后，大招分身会永久获得超高的攻速：本体攻速只有 1.0 时，大招分身的攻速是 2.44，而且是永久的没有时限；如果再出一个海克斯助力钢臂，之后再放大招攻速会直接飙升到 2.92，分身打得比本体还疼"
+  },
+  {
+   "type": "hextech",
+   "name": "帮",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "薇恩带「帮」海克斯（名称转写不全）时，用 Q 触发三环的那次平 A 会让周围的敌人也受到三环的真伤，而且周围敌人受到的三环真伤是按主目标（海兽祭司，章鱼妈）的血量计算的"
+  },
+  {
+   "type": "hextech",
+   "name": "彩色日炎",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "彩色日炎可以被大师铸就增伤"
+  },
+  {
+   "type": "hextech",
+   "name": "红包海克斯",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "红包海克斯前期给的金币少、后期给的金币多，开局掉落的红包攒到后面再捡确实可行：一分多钟掉在塔附近的两个红包到 19 分钟并没有消失，此时介绍上给 15~46 金币，实测吃到的是 34 和 43 金币（开局时介绍给 9~25 金币）"
+  },
+  {
+   "type": "hextech",
+   "name": "金币雨羁绊",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "金币雨羁绊掉落的金币如果大家都不捡，金币消失时并不会自动把钱给金币雨羁绊的拥有者，金币没了就是没了"
+  },
+  {
+   "type": "hextech",
+   "name": "金色刷新",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "海斗 4.0 赛季之星「命令型」：每次选海克斯都会有金色刷新，可以刷到高一个等级的海克斯"
+  },
+  {
+   "type": "hextech",
+   "name": "三自动化",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "技能极速不高时拿三自动化反而亏：三自动化下 CD 为 35 秒的舞会女王只按技能极速的减 CD 比例减 CD（21 极速减 17%，实测间隔 29 秒、只减 6 秒），不如二完全自动化自带的 30% 冷却缩减"
+  },
+  {
+   "type": "hextech",
+   "name": "神龙烈焰的爆竹",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "神龙烈焰的爆竹可以触发全能吸血"
+  },
+  {
+   "type": "hextech",
+   "name": "升级金身",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "更新后巫师帽有 bug：主动金身的 CD 说明是 60 秒，实际使用后却是 120 秒；升级金身的 CD 没有任何问题"
+  },
+  {
+   "type": "hextech",
+   "name": "威能强化Q",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "乌迪尔带威能强化Q可以给觉醒 Q 增伤：任务没有完成之前觉醒 Q 造成的伤害是 1133，威能强化Q任务完成之后觉醒 Q 的伤害增加到 1473 点"
+  },
+  {
+   "type": "hextech",
+   "name": "魏无魏无",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "魏无魏无就是奶妈（索拉卡）的被动效果：跑向血量少的队友时会加速，并且给队友治疗的效果也会提升"
+  },
+  {
+   "type": "hextech",
+   "name": "雪球类海克斯",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "利用雪球 bug 可以连续扔两个雪球：有雪球类海克斯时先把雪球扔出去，命中敌人后立刻选雪球海克斯，这时可以把闪现也换成雪球，等雪球 CD 好了就能连续扔两个雪球"
+  },
+  {
+   "type": "hextech",
+   "name": "转圈圈",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "蔚拿到海克斯「转圈圈」后，在落地的瞬间使用 Q 技能，就可以无限蓄力 Q，并且敌人看不见 Q 的蓄力动作，可以随时释放"
+  },
+  {
+   "type": "hextech",
+   "name": "自爆卡车",
+   "aliasTarget": null,
+   "refs": 2,
+   "sample_claim": "法爆（珠光护手）可以让自爆卡车暴击"
+  },
+  {
+   "type": "champion",
+   "name": "艾",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "咒语裂变的机制是技能攻击到敌人就会裂变；娜美、小火龙、艾这三个英雄的大招带咒语裂变时，一旦碰到小兵就分裂，根本打不到英雄，是最差的咒语裂变，千万不要选"
+  },
+  {
+   "type": "champion",
+   "name": "大杯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "「大杯」（转写原词）的 W 是全联盟唯一一个写着额外 AP 加成的技能"
+  },
+  {
+   "type": "champion",
+   "name": "朗姆",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "朗姆的普攻也算作技能，可以被回归基本功海克斯加强，和男枪、烬一样"
+  },
+  {
+   "type": "champion",
+   "name": "列纳卡",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "自己带牙仙子时，吃到队友「列纳卡」（英雄名听写不确定）的大招也可以触发掉牙，UP 主原话是可以把队友的牙给打掉"
+  },
+  {
+   "type": "champion",
+   "name": "女巫",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "海斗中亚索的普攻打在护盾上比直接打在血量上少约 5%（239 点对 228 点），而打没有承伤修正的英雄时，打护盾和打血量伤害相同（都是 85 点）；UP 主推测护盾不受英雄负面承伤 buff 的影响，带负面承伤 buff 的英雄护盾会比血量更肉"
+  },
+  {
+   "type": "champion",
+   "name": "伊莎",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "「伊莎」（转写原词）的大招不会被法爆增伤"
+  },
+  {
+   "type": "champion",
+   "name": "愚人",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "海斗 12 月 10 日更新后，全屏身法不减 CD 的 bug 实测已经修复：选了全屏身法后一技能显示 CD 是 2.5 秒，实际也是 2.5 秒"
+  },
+  {
+   "type": "hextech",
+   "name": "残忍扇巴掌",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "版本更新后魄罗爆破手不再自带击退效果，必须凑齐 5 个魄罗才会有；魄罗爆破手搭配残忍扇巴掌的技巧也不存在了"
+  },
+  {
+   "type": "hextech",
+   "name": "残血击退",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "残血击退也不会打断卡特的大招"
+  },
+  {
+   "type": "hextech",
+   "name": "二完全自动化",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "技能极速不高时拿三自动化反而亏：三自动化下 CD 为 35 秒的舞会女王只按技能极速的减 CD 比例减 CD（21 极速减 17%，实测间隔 29 秒、只减 6 秒），不如二完全自动化自带的 30% 冷却缩减"
+  },
+  {
+   "type": "hextech",
+   "name": "附魔",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "附魔不会被大师铸就增伤"
+  },
+  {
+   "type": "hextech",
+   "name": "哥利亚巨人",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "猴子不要选哥利亚巨人：开启分身后分身不会变大，明显比本体小一大圈，一眼就能看出是假身"
+  },
+  {
+   "type": "hextech",
+   "name": "古池佳酿",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "古池佳酿和吸血习性不冲突：有吸血习性时带古池佳酿，放技能可以正常回血"
+  },
+  {
+   "type": "hextech",
+   "name": "混沌",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "海克斯栏位只有 5 个：同时选到混沌和尊我为王会多出一个海克斯，栏位满了以后多出的海克斯在海克斯栏里不显示，但仍然生效（实测神圣干预可以生效）"
+  },
+  {
+   "type": "hextech",
+   "name": "老鼠专属大招海克斯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "老鼠的专属大招海克斯（转写未给出名字）图标、文本和实际效果全是错的：文本说老鼠开大后获得 100 攻击距离，实际老鼠开大后并不获得海克斯效果，反而是放 Q 后才获得；状态栏显示获得 150 攻击距离和 100% 攻速，实际只有 100 攻击距离和 40% 攻速"
+  },
+  {
+   "type": "hextech",
+   "name": "灵魂月流",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "海斗 4.0 新海克斯「灵魂月流」是技能强化类海克斯，纯数值型：可以提供 60%~120% 的攻击速度，作为灰色海克斯强度真不错"
+  },
+  {
+   "type": "hextech",
+   "name": "命运武器",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "已经出了成装后，第二个海克斯遇到命运武器时可以自选哪件装备成为命运装备：死亡后在第二个海克斯出来前随便买一个装备小件，正常选命运武器；如果第一件橙装变成了命运装备，在商店里撤回这件装备，它就变回普通装备，而命运武器海克斯仍然保留；之后再买自己想要的装备（片中以帝国指令为例），新买的这件就会成为新的命运装备；钱不够的话后面再出橙装也一样，没有任何风险"
+  },
+  {
+   "type": "hextech",
+   "name": "内奸海克斯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "「内奸海克斯」（转写未给出真实名称）会用一个箭头指向残血队友，这个箭头敌人也能看到，即使队友在草丛里也指向清清楚楚，等于向敌人暴露残血队友的位置"
+  },
+  {
+   "type": "hextech",
+   "name": "强化Q",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "机器人选了强化 Q 后不必只用 Q 命中来叠任务层数：大招被动闪电每命中敌人一次也算叠一层任务，有大招时上去普攻几下就能把任务完成"
+  },
+  {
+   "type": "hextech",
+   "name": "琴女 W",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "亚索想刷到会心治疗，前提是先拿到加护盾的海克斯（琴女 W 或至高天诺言）"
+  },
+  {
+   "type": "hextech",
+   "name": "琴女W",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "空投熊可以触发琴女W和软弹啪唧抓"
+  },
+  {
+   "type": "hextech",
+   "name": "全自动化羁绊",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "全自动化羁绊两层就可以吃到技能极速，不需要凑三层：保持两层全自动化羁绊，技能极速变成 128 后，自动化释放技能的频率明显快了很多"
+  },
+  {
+   "type": "hextech",
+   "name": "升级5",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "8.27 更新新增了一个灰色海克斯（转写名为「升级5」），效果是单纯的数值提升：流血百分比从 30% 提高到 40%，回血量也增加"
+  },
+  {
+   "type": "hextech",
+   "name": "吞噬灵魂扇巴掌",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "残忍（流星）还可以和吞噬灵魂扇巴掌联动，一下叠好多层"
+  },
+  {
+   "type": "hextech",
+   "name": "威能强化R",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "乌迪尔带威能强化R不能给觉醒 R 增伤：威能强化R任务完成之前觉醒 R 造成的伤害是 800 多点，任务完成之后觉醒 R 的伤害还是 800 多点"
+  },
+  {
+   "type": "hextech",
+   "name": "威能之强化Q",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "乌迪尔带威能之强化Q 时，觉醒R 也能触发任务层数加一，完成任务后觉醒R 的伤害会增加：没完成任务前觉醒R 的伤害是 727 点，完成任务后增加到 946 点"
+  },
+  {
+   "type": "hextech",
+   "name": "微能之强化Q",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "乌迪尔拿海克斯「微能之强化 Q」可以增加觉醒 R 的伤害：微能之强化的任务没完成时觉醒 R 造成 727 点伤害，完成任务后增加到 946 点，AP、AD 玩法都用得上，基本是乌迪尔必拿的海克斯"
+  },
+  {
+   "type": "hextech",
+   "name": "未点名的海克斯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "有一个海克斯（转写中未点名）的实际效果只是「释放 E 技能后出来一个影子，再放一下 E 技能」，强度配不上彩色海克斯档位，想不出哪个英雄选它对得起这个档位"
+  },
+  {
+   "type": "hextech",
+   "name": "小蜜蜂雪球",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "乌迪尔拿到海克斯「小蜜蜂雪球」后，雪球命中敌人再开启觉醒 Q，小蜜蜂会触发觉醒 Q 的伤害，可以直接秒杀对面"
+  },
+  {
+   "type": "hextech",
+   "name": "叶兽",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "空投熊参与击杀以后可以触发叶兽并隐身"
+  },
+  {
+   "type": "hextech",
+   "name": "侦查电",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "侦查电是持续强化普攻类技能的专属海克斯：使用技能后的持续期间普攻可以不断叠加伤害，技能持续伤害结束后引爆，并获得移速加成，比较适合攻速快的英雄"
+  },
+  {
+   "type": "hextech",
+   "name": "重量打击手",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "重量打击手（转写原词）附魔也可以给沙兵增伤，但不太适合沙皇"
+  },
+  {
+   "type": "hextech",
+   "name": "助魔",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "空投熊不能触发「助魔」（转写原词）和大帝苏醒，因为空投熊没有位移也没有蓝"
+  },
+  {
+   "type": "hextech",
+   "name": "转圈停不下来",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "兰博带转圈停不下来时，先进入红温再开始转圈，等红温结束后兰博就可以在转圈的时候放技能（正常转圈时不能放技能）"
+  },
+  {
+   "type": "hextech",
+   "name": "作用于小技能的海克斯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "大招工具人的技能极速虽然只作用于大招，但其他作用于小技能的海克斯照常生效，可以放心选"
+  },
+  {
+   "type": "hextech",
+   "name": "W 减 CD 海克斯",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "先在设置里把大招的按键改成减 CD 海克斯对应的键、再去选海克斯，并不能让该海克斯减大招的 CD：实测 W 减 CD 海克斯下大招冷却是 100 秒，把大招按键改成 W 并保存后再选 W 减 CD 海克斯，大招冷却还是 100 秒"
+  },
+  {
+   "type": "item",
+   "name": "黄昏雨林",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "卡莎带法爆和双发快射时，法爆的暴击并不能触发双发快射：W 打到敌人身上虽然暴击了，敌人身上也只有三层被动，不能直接满层被动，所以这两个不能当虚幻武器用"
+  },
+  {
+   "type": "item",
+   "name": "极速装备",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "乌迪尔带「单曲红人」时，单曲红人的增伤可以加成乌迪尔觉醒 R 的伤害：单曲红人增伤 45 时觉醒 R 造成 1033 点伤害，出极速装备把单曲红人增伤堆到 90% 后，觉醒 R 伤害增加到 1386 点"
+  },
+  {
+   "type": "item",
+   "name": "三级鞋",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "璐璐出引路者可以分享到蛇女的 21 亿移速，再通过中路任务获得三级鞋把移速转成法强，法强就能达到 21 亿"
+  },
+  {
+   "type": "item",
+   "name": "水银",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "蛇女带传送召唤师技能并出水银，在传送落地的一瞬间使用水银，移速可以瞬间达到 21 亿"
+  },
+  {
+   "type": "item",
+   "name": "蜗牛箭",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "男枪选活力再生并出了蓝切和蜗牛箭后，即使不切换攻击目标，每次攻击也都可以触发拦截的加速和蜗牛箭的减速，每发普攻都能加速自己、减速敌人"
+  },
+  {
+   "type": "item",
+   "name": "灼烧装备",
+   "aliasTarget": null,
+   "refs": 1,
+   "sample_claim": "召唤师技能带点燃并不会增幅辣椒油，点燃不算进辣椒油的层数：不带点燃、没有灼烧装备和海克斯时辣椒油很小，出一件灼烧装备后明显变大，开局带上点燃后辣椒油还是只有一点点"
+  }
+ ]
+}

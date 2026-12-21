@@ -1,0 +1,68 @@
+{
+  "bvid": "BV16qFjzwEw5",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "海克斯大乱斗中雪球其实是自己控制了自己，飞的时间长了就会触发控制免疫，自己掉下来",
+      "claim": "海斗中雪球的飞行其实是雪球控制了自己：飞的时间长了就会触发控制免疫，人自己中途掉下来（实测雪球命中莫甘娜后等她走远再飞过去，飞了一段时间后直接触发控制免疫掉了下来）",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "雪球", "type": "summoner_spell", "role": "subject"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯大乱斗"},
+        {"name": "莫甘娜", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测结果与说法一致，UP 主感叹这居然是真的。",
+      "quote": "冷知识，海克斯大乱斗中雪球其实是自己控制了自己，飞的时间长了就会触发控制免疫，自己掉下来。这里我们使用雪球命中莫甘娜后。等莫甘娜走远后再使用雪球飞过去，在飞了一段时间后直接触发控制免疫掉了下来。这居然是真的！",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主以冷知识形式提出，没有说是 bug，也没有解释触发控制免疫的具体时长。"
+    },
+    {
+      "t_start": 21.8,
+      "t_end": 47.2,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "大天使和裂隙制造者给的额外法强并不能被魔法转物理转成攻击力",
+      "claim": "魔法转物理不能把大天使之杖和裂隙制造者提供的额外法强转换成攻击力：带魔法转物理时，大天使之杖提供的法强没有被转换成攻击力，买了裂隙制造者后其法强同样不能变成攻击力",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "魔法转物理", "type": "hextech", "role": "subject"},
+        {"name": "大天使之杖", "type": "item", "role": "object", "name_raw": "大天使"},
+        {"name": "裂隙制造者", "type": "item", "role": "object"},
+        {"name": "攻击力", "type": "other", "role": "object"},
+        {"name": "法强", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主认为装备给的额外法强不能转成攻击力、而物理系装备却能转成法强，这一点很奇怪。",
+      "quote": "冷知识。大天使和裂隙制造者给的额外法强并不能被魔法转物理转成攻击力。我们现在有魔法转物理海克斯，但是大天使提供的法强真的没有被转换成攻击力。我们买了裂隙制造者。转化的法强也不能变成攻击力",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有给出转换前后的属性数值。"
+    },
+    {
+      "t_start": 36.3,
+      "t_end": 47.2,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "物理版的魔宗和霸王血铠却能转化成法强",
+      "claim": "反过来，魔宗和霸王血铠这类物理版装备提供的加成却能被物理转魔法转化成法强",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "物理转魔法", "type": "hextech", "role": "subject", "name_raw": "物理版的他们"},
+        {"name": "魔宗", "type": "item", "role": "object", "name_raw": "魔种"},
+        {"name": "霸王血铠", "type": "item", "role": "object"},
+        {"name": "法强", "type": "other", "role": "object"},
+        {"name": "魔法转物理", "type": "hextech", "role": "context"}
+      ],
+      "detail": "UP 主认为与魔法转物理不能转换形成对比，太奇怪了。",
+      "quote": "同样物理版的他们，魔种和霸王血铠却能转化成法强，这也太奇怪了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只有一句带过，没有实测过程；「物理版的他们」指的是物理转魔法还是这两件装备不明确，本条按对比关系理解。"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1VGBxBREK4",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.0,
+      "t_end": 20.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "琛哥，沙皇拿瞄准镜到底有没有用？有人说有用，有人说没用，我都懵了",
+      "claim": "沙皇拿万用瞄准镜没有用：没有瞄准镜时沙兵的最远攻击距离，和选了彩色万用瞄准镜后沙兵的操控距离相比好像并没有变化",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object", "name_raw": "瞄准镜"},
+        {"name": "沙兵", "type": "ability", "role": "context", "name_raw": "杀兵"}
+      ],
+      "detail": "对比了没有瞄准镜和选了彩色瞄准镜两种情况下沙兵的最远攻击距离",
+      "quote": "这是我们没有瞄准镜的时候,这个位置就是沙皇杀兵的最远攻击距离。接下来我们选了彩色的瞄准镜,我们发现沙皇杀兵的操控距离好像并没有变吧。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主的结论用的是「好像并没有变」，没有给出具体距离数值；转写「杀兵」应为沙兵，「猛了」应为懵了"
+    },
+    {
+      "t_start": 23.9,
+      "t_end": 54.8,
+      "seg_from": 6,
+      "seg_to": 11,
+      "question": "琛哥，妮蔻拿到终极唤醒后千万不要变小兵放大招。放了之后这个海克斯就会永久失效",
+      "claim": "妮蔻拿到终极唤醒后不要变成小兵再放大招：变成小兵后使用大招不会触发终极唤醒的减 CD 效果（终极唤醒是放大招后小技能获得 300 技能极速），Q 技能依旧还是 6 秒，并且经测终极唤醒在这一局都会失效",
+      "verdict": "bug",
+      "entities": [
+        {"name": "妮蔻", "type": "champion", "role": "subject", "name_raw": "尼扣"},
+        {"name": "终极唤醒", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "变成小兵"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "实测前 Q 技能 CD 是 6 秒、W 是 11 秒；变成小兵后放大招，Q 依旧 6 秒，海克斯本局永久失效",
+      "quote": "终极唤醒的效果是放大招后小技能会获得300技能极速。现在Q技能CD是6秒,W是11秒。我们变成小兵后使用大招,发现并没有触发海克斯的减CD效果。Q技能依旧还是6秒,并且经测是终极唤醒海克斯在这一局都会失效。",
+      "numbers": "终极唤醒提供 300 技能极速；Q CD 6 秒、W 11 秒；变成小兵放大招后 Q 仍 6 秒",
+      "confidence": "high",
+      "note": "「永久失效」是观众说法，UP 主实测的说法是「在这一局都会失效」"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"}
+  ]
+}

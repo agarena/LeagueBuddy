@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1MUA7zsEK4",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 14.9,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "卡特 Q 技能就可以触发和我一起困在这里海克斯，都不用大招。",
+      "claim": "卡特不用大招，扔一个 Q 技能就能触发和我一起困在这里（这个海克斯的介绍上写的是放大招后才可以触发）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "和我一起困在这里", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "实测卡特才 3 级，扔一个 Q 技能就直接触发了海克斯。",
+      "quote": "卡特 Q 技能就可以触发和我一起困在这里海克斯。……和我一起困在这里介绍上说放大招后才可以触发，这里卡特才三级，扔一个 Q 技能就直接触发了海克斯。",
+      "numbers": "卡特 3 级时 Q 即可触发",
+      "confidence": "medium",
+      "note": "触发条件与海克斯介绍不符，按非预期行为归为 bug；UP 主只说「如果这不是 bug 是机制」，没有定性。"
+    },
+    {
+      "t_start": 15.5,
+      "t_end": 24.8,
+      "seg_from": 3,
+      "seg_to": 4,
+      "question": "",
+      "claim": "卡特除了 Q，用 W 也可以触发和我一起困在这里，只有 E 技能不行",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "和我一起困在这里", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "一技能"}
+      ],
+      "detail": "触发条件：Q、W 都能触发，E 不能触发。",
+      "quote": "不仅 q 可以，卡特 w 也可以触发，只有一技能不行。……如果这不是 bug 是机制，大家觉得卡特会必选这个海克斯吗？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写「只有一技能不行」存疑：Q 就是第一格技能却已说可以触发，疑为「E 技能」的听写错误。"
+    },
+    {
+      "t_start": 25.1,
+      "t_end": 45.8,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "叠角龙羁绊能不能增加大虫子大招的叠层速度啊？",
+      "claim": "大虫子有叠角龙时，吃一个小兵大招层数直接加 2 层（从 1 层变成 3 层），血量也按两层增加，可以加快大招的叠层速度",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大虫子", "type": "champion", "role": "subject"},
+        {"name": "叠角龙", "type": "hextech", "role": "object", "name_raw": "叠角龙羁绊"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "叠角龙羁绊能不能增加大虫子大招的叠层速度啊？……这里大虫子有叠角龙羁绊，现在大招层数是一层。……吃了一个小兵以后，层数直接变成三层，血量也是加的两层的血量。……所以叠角龙是可以增加大虫子大招的叠层速度的。",
+      "numbers": "大招层数 1 层 → 吃一个小兵后 3 层（加 2 层）",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

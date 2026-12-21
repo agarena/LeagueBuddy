@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1VhrpBdEnR",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 20.9,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，蝎子大招的时候使用利刃华尔兹，可以带人从一塔飞到二塔，当时笑死我了",
+      "claim": "蝎子在使用大招的同时使用利刃华尔兹，可以抓着敌人一起远距离飞行，直接从一塔飞到二塔（实测抓着刀妹从一塔飞到了二塔）",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "蝎子", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "刀妹", "type": "champion", "role": "context"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "context", "name_raw": "一塔 / 二塔"}
+      ],
+      "detail": "需要在大招命中敌人时使用利刃华尔兹；UP 主觉得很有意思，没有说这是 bug",
+      "quote": "这里蝎子使用大招的同时使用力人华尔兹，直接抓着刀妹从一塔飞到了二塔，笑死琛哥了，真的太有意思了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「力人华尔兹」按标题写法纠正为利刃华尔兹；该现象是否属于非预期的漏洞 UP 主没有说明"
+    },
+    {
+      "t_start": 21.4,
+      "t_end": 38.9,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "流浪有终极刷新时，连续按两次大招就会立即传送，追人逃跑时都巨好用",
+      "claim": "流浪有终极刷新时，连续按两次大招就会立即传送，追人、逃跑时都很好用；实测流浪被龙王追杀时连续按两次大招，直接传送到家里，避免了被龙王击杀",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "流浪", "type": "champion", "role": "subject"},
+        {"name": "终极刷新", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "龙王", "type": "champion", "role": "context"}
+      ],
+      "detail": "需要连续按两次大招才会立即传送",
+      "quote": "流浪有终极刷新时，连续按两次大招就会立即传送，追人逃跑时都巨好用。这里龙王飞过来想击杀我们。流浪连续按两次大招，直接传送到家里，避免了被龙王击杀，确实很好用。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「终极刷新」仅凭转写听写，写法未在标题中出现"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 10, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "bvid": "BV1pH9jBDEg7",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 3.3,
+      "t_end": 8.4,
+      "seg_from": 2,
+      "seg_to": 2,
+      "question": "",
+      "claim": "章鱼妈开大招后直接使用利刃华尔兹没有任何效果",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "章鱼妈用大招后直接使用利刃华尔兹没有任何效果。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 8.8,
+      "t_end": 16.0,
+      "seg_from": 3,
+      "seg_to": 4,
+      "question": "",
+      "claim": "章鱼妈开大招后先按下 W 再使用利刃华尔兹，被动触手就会不停地拍击",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动触手"}
+      ],
+      "detail": "条件：开大招后先按下 W，再使用利刃华尔兹；直接使用则没有任何效果。",
+      "quote": "如果章鱼妈放大招后按下 W 再使用利刃华尔兹。……被动触手就会不停的拍击。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写只有两句，没有展示细节，按原话记录。"
+    },
+    {
+      "t_start": 17.1,
+      "t_end": 33.2,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "",
+      "claim": "章鱼妈有虚幻武器时，按下 W 后用 Q 攻击敌人，被动触手（鞭子）会自动不断地攻击敌人",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动鞭子"}
+      ],
+      "detail": "条件：先按下 W，再用 Q 攻击敌人；UP 主形容为「化身农场主」。",
+      "quote": "章鱼妈有虚幻武器的时候，按下 W 然后用 Q 攻击敌人，就会化身农场主。……被动鞭子会自动不断的攻击敌人，直到 W O 技能进入 CD",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「直到 W O 技能进入 CD」听写不清（可能是 W、E 技能进入 CD），按原话保留。"
+    },
+    {
+      "t_start": 24.6,
+      "t_end": 40.8,
+      "seg_from": 6,
+      "seg_to": 7,
+      "question": "",
+      "claim": "泽拉斯选不祥契约时，Q 蓄力时会扣一次血、放出去时再扣一次血，大招每射一次也会扣一次血",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "泽拉斯", "type": "champion", "role": "subject"},
+        {"name": "不祥契约", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "泽拉斯选不祥契约海克斯。……Q 蓄力的时候会扣一次血，放的时候会再扣一次血，大招更是每尿一次就会扣一次血。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「每尿一次」应为「每射一次」的听写错误；不祥契约的具体效果片中没有说明。"
+    },
+    {
+      "t_start": 41.5,
+      "t_end": 49.5,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "",
+      "claim": "船长有灵魂虹吸时，攻击火药桶就可以回血，炸一个桶回一次血，炸两个桶回两次血",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "灵魂虹吸", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "object", "name_raw": "童子"}
+      ],
+      "detail": "",
+      "quote": "有灵魂虹吸的船长，打童子就可以回血，炸一个童子就回一次血，炸两个就回两次血。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「童子」应为「桶子」（船长的火药桶）。"
+    },
+    {
+      "t_start": 50.3,
+      "t_end": 63.4,
+      "seg_from": 9,
+      "seg_to": 11,
+      "question": "",
+      "claim": "奥恩有精怪魔法时，大招可以直接造成多段易损伤害，一个大招实际造成接近 1000 点伤害（大招描述写的是 175 点魔法伤害）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "易损", "type": "other", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "有精怪魔法的奥恩。……大招可以直接造成多段易损伤害。……大招写的是造成175点魔法伤害，实际上一个大招直接造成了快1000点伤害。",
+      "numbers": "大招描述：175 点魔法伤害；实际：一个大招接近 1000 点伤害",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 64.0,
+      "t_end": 77.4,
+      "seg_from": 12,
+      "seg_to": 13,
+      "question": "",
+      "claim": "珠光护手并不能给本来就能暴击的技能增伤（船长没带珠光护手时造成的伤害是 241 点，选了珠光护手后还是 241 点）",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "珠光护手", "type": "item", "role": "subject"},
+        {"name": "船长", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "珠光护手并不能给本来就能暴击的技能增伤。……比如船长没珠光护手造成的伤害是241点，选了珠光后伤害还是241点，没有变化。",
+      "numbers": "没带珠光护手：伤害 241 点；带了珠光护手：伤害仍是 241 点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 78.5,
+      "t_end": 86.1,
+      "seg_from": 14,
+      "seg_to": 14,
+      "question": "",
+      "claim": "阿克尚有无休回复时，状态不好的情况下只需要绕着塔转圈圈就可以快速回复血量",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "阿克尚", "type": "champion", "role": "subject"},
+        {"name": "无休回复", "type": "hextech", "role": "object"},
+        {"name": "防御塔", "type": "map_mechanic", "role": "object", "name_raw": "一塔"}
+      ],
+      "detail": "",
+      "quote": "阿克尚有无休回复海克斯的时候，状态不好时，只需要一塔转圈圈就可以快速回复血量。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「一塔转圈圈」听写不清（可能是「E 塔转圈圈」，即用 E 挂在塔上荡），按原话理解；无休回复的具体效果片中没有说明。"
+    },
+    {
+      "t_start": 86.4,
+      "t_end": 93.9,
+      "seg_from": 15,
+      "seg_to": 15,
+      "question": "",
+      "claim": "德莱文斧头掉落的距离和移速有关",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "斧头"},
+        {"name": "移速", "type": "other", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "德莱文斧头掉落的距离和移速有关",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 86.4,
+      "t_end": 95.6,
+      "seg_from": 15,
+      "seg_to": 16,
+      "question": "",
+      "claim": "德莱文选踢踏舞后，层数叠起来会让斧头飞得特别远，根本捡不到斧头",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "踢踏舞", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "斧头"}
+      ],
+      "detail": "原因：斧头掉落距离和移速有关，踢踏舞层数叠起来后移速变高，斧头就飞得特别远。",
+      "quote": "德莱文斧头掉落的距离和移速有关，选踢踏舞层数叠起来会让德莱文斧头飞得特别远。……根本捡不到斧头。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 96.0,
+      "t_end": 107.8,
+      "seg_from": 17,
+      "seg_to": 17,
+      "question": "",
+      "claim": "稻草人有死亡之环时，因为死亡之环会让稻草人一直处于战斗状态，即使敌人没有稻草人的视野，稻草人的被动也不会恐惧敌人",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "稻草人", "type": "champion", "role": "subject"},
+        {"name": "死亡之环", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "稻草人有死亡之环海克斯的时候，由于死亡之环会让稻草人一直是战斗状态，所以即使敌人没稻草人视野，也不会被稻草人恐",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句子在转写里被下一条的序号截断（「恐」后面接「据，十，」），按「恐惧」理解。"
+    },
+    {
+      "t_start": 108.1,
+      "t_end": 115.6,
+      "seg_from": 18,
+      "seg_to": 18,
+      "question": "",
+      "claim": "章鱼妈选仆从大师时，自己的触手不会变大，反而会让敌人的灵魂变大",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "仆从大师", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "触手"}
+      ],
+      "detail": "",
+      "quote": "章鱼妈选仆从大师海克斯，自己的触手不会变大，反而会让敌人的灵魂变大。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「敌人的灵魂变大」具体指什么转写没有说明。"
+    },
+    {
+      "t_start": 115.9,
+      "t_end": 135.0,
+      "seg_from": 19,
+      "seg_to": 20,
+      "question": "",
+      "claim": "虚空之眼有老练狙神时，Q 直接命中敌人不会触发老练狙神的减 CD，只有分裂后的 Q 命中敌人时才会触发减 CD",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "虚空之眼", "type": "champion", "role": "subject", "name_raw": "虚空大眼"},
+        {"name": "老练狙神", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "条件：必须是分裂出去的 Q 命中敌人。",
+      "quote": "虚空大眼有老练狙神……Q 技能直接命中敌人，不会触发老练狙神减 CD……只有当分裂的 Q 命中敌人才会触发老练狙神减 CD",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「有老练狙神使」应为「有老练狙神时」。"
+    },
+    {
+      "t_start": 119.4,
+      "t_end": 138.6,
+      "seg_from": 20,
+      "seg_to": 21,
+      "question": "",
+      "claim": "狮子狗有万用瞄准镜时，会增加自己被动跳跃的距离",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狮子狗", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "被动的跳跃范围圈（红色圈圈）就是额外增加的跳跃距离。",
+      "quote": "狮子狗有万用瞄准镜海克斯时，会增加自己被动跳的距离。……这个红色圈圈就是额外加的跳远距离。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 22, "seg_to": 22, "kind": "转场"}
+  ]
+}

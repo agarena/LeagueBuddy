@@ -1,0 +1,102 @@
+{
+  "bvid": "BV1gBFQzEEXX",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 36.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "有升级反甲时，小反甲合成大反甲再撤回就会永久增加20护甲，反复操作轻松好几千护甲",
+      "claim": "带升级反甲时，把小反甲合成大反甲再撤回，每次都会增加 20 点护甲，反复操作护甲能一直叠上去（实测叠到 2000 多），是一个待修复的 bug",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "升级反甲",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "反甲",
+          "type": "item",
+          "role": "object",
+          "name_raw": "小反甲 / 大反甲"
+        },
+        {
+          "name": "护甲",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "操作：有小反甲 → 合成大反甲 → 撤回，每做一轮护甲就多 20 点；UP 主称太影响公平，希望早日修复。",
+      "quote": "恩哥有升级反甲时，小反甲合成大反甲再撤回会增加20护甲，反复操作轻松几千护甲，直接无敌。我们现在又升级反甲，大家注意一下我的护甲。随着我不断合成大反甲再撤回，我的护甲也在不断增加，到后面我的护甲直接变成2000多层，这也太影响公平了。希望早日修复这个 bug",
+      "numbers": "每次 +20 护甲；实测叠到 2000 多护甲",
+      "confidence": "high",
+      "note": "「恩哥」「我们现在又升级反甲」为转写原词，应为「琛哥」「我们现在有升级反甲」。"
+    },
+    {
+      "t_start": 26.1,
+      "t_end": 45.3,
+      "seg_from": 4,
+      "seg_to": 5,
+      "question": "奥恩千万别选火壶，火壶触发时会打断奥恩打装备，太恶心了",
+      "claim": "奥恩不要选火壶：奥恩打造装备的过程中火壶一旦触发，会直接打断打造",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "奥恩",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "火壶",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "打装备"
+        }
+      ],
+      "detail": "实测打造到一半时触发火壶，打造直接被打断。UP 主建议奥恩千万别选火壶，大家一定要注意。",
+      "quote": "琛哥告诉所有人，奥恩千万别选火壶，火壶触发时会打断奥恩打装备，太恶心了。这里我们准备给自己打一个装备，但是在打造到一半时触发火壶，直接把打造给打断了，这居然是真的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 45.6,
+      "t_end": 51.8,
+      "seg_from": 6,
+      "seg_to": 7,
+      "question": "火壶也会触发不祥契约，导致全自动扣血",
+      "claim": "火壶也会触发不祥契约，导致全自动扣血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "火壶",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "不祥契约",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "奥恩",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主提醒大家一定要注意。",
+      "quote": "另外火壶也会触发不祥契约，导致全自动扣血。大家一定要注意哦！",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只有一句带过，没有实测描述；「全自动扣血」的含义（谁扣血、扣多少）不明确。"
+    }
+  ],
+  "non_fact": []
+}

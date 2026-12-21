@@ -1,0 +1,66 @@
+{
+  "bvid": "BV13qV369EM2",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 13.1,
+      "seg_from": 1,
+      "seg_to": 3,
+      "claim": "厄加特开 W 后 W 本身不能暴击，攻击特效装备触发的暴击也不能触发暴击飞弹",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "易损", "type": "hextech", "role": "context"}
+      ],
+      "detail": "测试条件是厄加特同时有易损和暴击飞弹",
+      "quote": "这里厄加特有易损和暴击飞弹。开 W 后，W 不能暴击，攻击特效装备虽然暴击了，但是不能触发暴击飞弹。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 13.6,
+      "t_end": 32.1,
+      "seg_from": 4,
+      "seg_to": 6,
+      "claim": "厄加特出了命定灰烬后，W 的攻击可以无限触发暴击飞弹，效率很高，清超级兵的速度明显变快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "命定灰烬", "type": "item", "role": "object"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "正常厄加特 W 清兵特别慢，出命定灰烬后很快清掉超级兵并顺带消灭敌人；UP 主称这是新发现的无限飞弹套路，成型相对简单",
+      "quote": "但是当我们出了一个命定灰烬以后，W 的攻击就可以无限触发暴击飞弹，并且效率还挺高的。正常厄加特 W 清兵特别慢。这里很快就把超级兵都清掉了，顺便把敌人也给消灭掉了，真的巨猛，大家觉得有说法吗？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "UP 主称其为套路，无限触发是否属于 bug 片中没有说明"
+    },
+    {
+      "t_start": 32.4,
+      "t_end": 66.6,
+      "seg_from": 7,
+      "seg_to": 15,
+      "question": "海斗船长出狂妄都快30层了，杀对面后反而变成十几层，层数怎么变少了？",
+      "claim": "船长用 Q 击杀敌人时会被判定为远程英雄，狂妄的层数反而减少（实测从 23 层变成 15 层）、攻击力变低；用普攻击杀敌人后层数恢复",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "狂妄", "type": "item", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "杰斯", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称这和杰斯一个道理",
+      "quote": "琛哥，海斗船长出狂妄都快30层了。杀对面后反而变成十几层，层数怎么变少了？大家注意，船长此时的狂妄层数是23层。当我们用 Q 击杀敌人后。船长的层数反而变成了15层，攻击力反而变低了。这是因为船长 Q 击杀敌人后，船长会被算作远程英雄，所以攻击力减少了。接下来我们用刀杀一个敌人。旺的层数就恢复了。和杰斯一个道理，大家现在明白了吗？",
+      "numbers": "Q击杀前狂妄23层，击杀后15层；观众所述为快30层变成十几层",
+      "confidence": "medium",
+      "note": "[13]「用刀杀一个敌人」按「用普攻击杀敌人」理解；[14]「旺的层数」应为「狂妄的层数」；UP 主没有说这是 bug"
+    }
+  ],
+  "non_fact": []
+}

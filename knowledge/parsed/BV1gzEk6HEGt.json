@@ -1,0 +1,1188 @@
+{
+  "bvid": "BV1gzEk6HEGt",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 21.6,
+      "t_end": 42.1,
+      "seg_from": 4,
+      "seg_to": 7,
+      "claim": "高压锅是任务型海克斯（由之前的慢炖海克斯改版而来）：初始灼烧范围特别小，每完成一次任务灼烧范围变大，最多可完成三次任务，满级后灼烧范围明显变大、灼烧速度更快",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "高压锅",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "慢炖",
+          "type": "hextech",
+          "role": "context",
+          "name_raw": "曼顿"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；UP 主认为最高级后不比之前的慢炖差",
+      "quote": "高压锅，任务型海克斯，就是之前的曼顿海克斯改了一下。一开始灼烧范围特别小，完成任务后范围变大，最高可以造成三次任务。范围会变得视频中这么大，并且灼烧的速度也会变得更快。这个海克斯最高级后真的不比之前的曼顿差。",
+      "numbers": "最多三次任务",
+      "confidence": "medium",
+      "note": "「最高可以造成三次任务」疑为「完成三次任务」；转写写作「曼顿」，按同系列视频标题（BV1ApGR6FEZk「慢炖之类的海克斯」）记为「慢炖」"
+    },
+    {
+      "t_start": 42.7,
+      "t_end": 72.1,
+      "seg_from": 8,
+      "seg_to": 12,
+      "claim": "泰坦的坚决：攻击或受到伤害后获得一层战神附体，每叠 10 层获得适应之力、护甲、魔抗、体型和韧性，层数似乎可以无限叠加",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "泰坦的坚决",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "龙王",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；叠满 10 层后英雄脚下会显示数字 1，表示已开始获得加成；片中由龙王演示，叠 5 层后体型大了很多",
+      "quote": "泰坦的坚决，攻击或者受到伤害以后可以获得一层战神附体，每10层就可以获得适应之力，护甲，魔抗，体型和韧性。大家注意龙王脚底的小四角，叠满10层后会显示一个数字一，此时说明已经开始获得加成效果了。这个海克斯好像是可以无限叠加的，非常厉害。这里琛哥叠了5层后，体型大了就很多很多。",
+      "numbers": "每10层获得一次加成；叠5层后体型明显变大",
+      "confidence": "high",
+      "note": "UP 主说「好像可以无限叠加」，是否真无上限未经证实"
+    },
+    {
+      "t_start": 72.4,
+      "t_end": 88.9,
+      "seg_from": 13,
+      "seg_to": 15,
+      "claim": "狙神飞星是任务型海克斯：远程技能命中敌人 15 次后，之后远程技能命中敌人就会召唤一个飞星狙击敌人；飞星指向性必中、不能躲，距离越远伤害越高",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "狙神飞星",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "三，狙神飞星，任务型海克斯，远程技能命中敌人15次后。接下来的远程技能命中敌人，就可以召唤一个飞星狙击敌人。这个飞星是指定性的，不能躲，并且距离越远伤害越高。",
+      "numbers": "远程技能命中敌人15次完成任务",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 89.3,
+      "t_end": 101.0,
+      "seg_from": 16,
+      "seg_to": 19,
+      "claim": "炽热利息：对敌人施加的灼烧效果或持续伤害都可以获得金币，例如铁男触发被动后能不断获得金币",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "炽热利息",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "炽燃利息"
+        },
+        {
+          "name": "铁男",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；片中由铁男演示",
+      "quote": "4炽燃利息。施加给敌人的灼烧效果或者持续伤害都可以获得金币。这里铁男触发被动后，猛猛给金币，这海克斯真挺厉。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写写作「炽燃利息」，按同系列视频标题的写法记为「炽热利息」"
+    },
+    {
+      "t_start": 101.7,
+      "t_end": 115.3,
+      "seg_from": 20,
+      "seg_to": 21,
+      "claim": "哎呦我的硬币就是之前的金币羁绊：击杀和助攻都会掉金币，每个金币 10 金币，UP 主称开局拿到这个海克斯收益很高",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "哎呦我的硬币",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "哎呦，我的硬币 / 呜，哎呦，我的硬币"
+        },
+        {
+          "name": "金币羁绊",
+          "type": "other",
+          "role": "context",
+          "name_raw": "金币与羁绊"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "呜，哎呦，我的硬币。就是之前的金币与羁绊，击杀助攻都可以掉金币，一个金币10块钱，几乎相当于一个开局拿到这个海克斯真的是爽死了。",
+      "numbers": "一个金币10块钱",
+      "confidence": "medium",
+      "note": "[20] 是点名句，海克斯名参考同系列视频标题的写法；[21]「几乎相当于一个」后面的内容转写缺失；「金币与羁绊」疑为「金币羁绊」"
+    },
+    {
+      "t_start": 115.6,
+      "t_end": 126.4,
+      "seg_from": 22,
+      "seg_to": 23,
+      "claim": "别停止引导：引导类技能在引导期间可以不断获得护盾，引导结束后护盾会缓慢消失，而不是立刻消失",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "别停止引导",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "6，别停止引导。引导技能在引导时可以一直不断的获得护盾，在引导消失后护盾会缓慢消失，并不会立刻消失。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 127.0,
+      "t_end": 141.8,
+      "seg_from": 24,
+      "seg_to": 27,
+      "claim": "吃过路兵可以理解为剑姬的被动破绽：攻击破绽造成真实伤害并回复生命值，不同之处是层数可以不断叠加，层数越高伤害越高",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "吃过路兵",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "剑姬",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "七，吃过路兵。大家可以简单的理解成是剑姬的被动破绽，攻击破绽造成真伤，并且回复生命值。不过不同的是，这个是可以不断叠加层数。层数越高，伤害越高。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 142.4,
+      "t_end": 155.6,
+      "seg_from": 28,
+      "seg_to": 29,
+      "claim": "轻拍背部相当于炼金被动的改版：靠近队友后获得移速加成和护盾，英雄脚下显示的圈圈是冷却时间",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "轻拍背部",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "炼金",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "龙龟",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；片中由龙龟演示",
+      "quote": "8，轻拍背部，就是炼金的被动改版了一下，靠近队友后可以获得移速加成和护盾效果。大家注意龙龟脚底下的圈圈，这个是冷却时间。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名「轻拍背部」只见于本片转写，无法与其他视频对照"
+    },
+    {
+      "t_start": 155.9,
+      "t_end": 167.6,
+      "seg_from": 30,
+      "seg_to": 31,
+      "claim": "掷骰狂人就是之前的骰子羁绊；「两人以上同时持有会有一人不掉骰子」在这期视频里只是粉丝说法，有待验证",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "掷骰狂人",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "骰子羁绊",
+          "type": "other",
+          "role": "context",
+          "name_raw": "筛子羁绊"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；本片没有对这个说法做实测",
+      "quote": "9，掷骰狂人，就是之前的筛子羁绊。有粉丝说，如果有两个以上人有这个海克斯会有一个人不掉骰子，不过这个有待验证。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「不掉骰子」的说法在本片中未经实测；同系列视频 BV1rQJW6WEjm 有专门测试"
+    },
+    {
+      "t_start": 168.1,
+      "t_end": 183.0,
+      "seg_from": 32,
+      "seg_to": 32,
+      "claim": "飞升仪式类似卑尔维斯的大招：参与击杀敌人会掉落（魂），捡起来可以恢复血量并重置基础技能 CD；与卑尔维斯不同的是捡魂没有伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "飞升仪式",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "卑尔维斯",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "贝尔维斯 / 费尔维斯"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "10，飞升仪式，这个类似于贝尔维斯大招，参与击杀敌人可以掉落，捡起来可以恢复血量并且重置基础技能的 CD 不过这个捡魂不像费尔维斯一样有伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "英雄名转写为「贝尔维斯」「费尔维斯」，按通行译名写作「卑尔维斯」"
+    },
+    {
+      "t_start": 183.5,
+      "t_end": 205.4,
+      "seg_from": 33,
+      "seg_to": 37,
+      "claim": "豪猪：受到攻击时身上会被插箭来积攒伤害，箭积攒到一定数量后引爆造成范围伤害；该海克斯提供护甲和魔抗加成，只适合高防坦克",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "豪猪",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "龙龟",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；片中由龙龟演示",
+      "quote": "豪猪，简单来说就是挨打就可以积攒伤害，积攒到一定程度以后就会爆炸，产生范围伤害。大家注意龙龟的背上。挨打身上就会被插箭，等箭插的多了就会引爆，造成范围伤害。这个海克斯是魔抗护甲加成的，只适合高防坦克。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 206.3,
+      "t_end": 219.7,
+      "seg_from": 38,
+      "seg_to": 40,
+      "claim": "我们的治疗：身边有人回血时自己也能获得治疗，回复量为队友回血的 15%、敌人回血的 30%，有距离限制",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "我们的治疗",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "12，我们的治疗就是你身边有人回血时，你就可以获得治疗效果。回血效率是队友回血的15%，敌人的30%。回血的距离大概就是视频中这么远。",
+      "numbers": "队友回血的15%，敌人的30%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 220.0,
+      "t_end": 225.4,
+      "seg_from": 41,
+      "seg_to": 41,
+      "claim": "主玩辅助的效果是提升治疗强度",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "主玩辅助",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；UP 主没有多作说明",
+      "quote": "十三，主玩辅助，这个就是提升治疗的强度，没啥好说的。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "海克斯名「主玩辅助」为听写写法，且片中只有一句说明"
+    },
+    {
+      "t_start": 225.7,
+      "t_end": 239.1,
+      "seg_from": 42,
+      "seg_to": 44,
+      "claim": "鲨鱼诱饵：阵亡后变成一条可以移动追人的鲨鱼，最后一口把敌人吞掉，类似大嘴的被动",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "鲨鱼诱饵",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "大嘴",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "十三，鲨鱼诱饵。阵亡后可以变成一个鲨鱼，并且这个鲨鱼是可以移动追人的。最后一口把敌人给吞掉，类似于大嘴的被动，炸一下还挺好玩的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 239.4,
+      "t_end": 249.7,
+      "seg_from": 45,
+      "seg_to": 46,
+      "claim": "藏身草丛：在草丛里可以获得 20% 增伤，效果有持续时间，离开草丛后不会立刻消失",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "藏身草丛",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "14、藏身草丛，效果是在草丛里就可以获得20%的增伤效果。这个是有持续时间的，出草丛视野并不会立刻消失。",
+      "numbers": "20%增伤",
+      "confidence": "medium",
+      "note": "[46] 原话是「出草丛视野并不会立刻消失」，「视野」一词存疑，按「效果不会立刻消失」理解"
+    },
+    {
+      "t_start": 250.2,
+      "t_end": 259.4,
+      "seg_from": 47,
+      "seg_to": 48,
+      "claim": "大师铸就：装备和强化符文的伤害提升 40%",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "大师铸就",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯；UP 主称这个海克斯是用来搭配其他海克斯的",
+      "quote": "15，大师铸就，装备和强化符文的伤害提升40%。这个海克斯就是搭配其他海克斯用的。",
+      "numbers": "伤害提升40%",
+      "confidence": "medium",
+      "note": "[47] 说提升的是「装备和强化符文」的伤害，[48] 又说是「搭配其他海克斯用的」，两句表述不完全一致"
+    },
+    {
+      "t_start": 259.7,
+      "t_end": 267.9,
+      "seg_from": 49,
+      "seg_to": 49,
+      "claim": "大法师是之前的大法师羁绊变成的海克斯：释放技能可以减少另一个技能的 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "大法师",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "大法师羁绊",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "十六，大法师就是之前的大法师羁绊变成了一个海克斯，放技能可以减另一个技能的 CD。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 268.6,
+      "t_end": 276.9,
+      "seg_from": 50,
+      "seg_to": 51,
+      "claim": "术士果汁盒提供全能吸血，吸血量与法强有关，400 法强时大约有 26 全能吸血",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "术士果汁盒",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "17，术士果汁盒，获得全能吸血和法强有关。这里400法强大概有26的全能吸血。",
+      "numbers": "400法强≈26全能吸血",
+      "confidence": "medium",
+      "note": ""
+    },
+    {
+      "t_start": 277.3,
+      "t_end": 286.2,
+      "seg_from": 52,
+      "seg_to": 53,
+      "claim": "魏无魏无就是奶妈（索拉卡）的被动效果：跑向血量少的队友时会加速，并且给队友治疗的效果也会提升",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "魏无魏无",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "索拉卡",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "奶妈"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的常规海克斯",
+      "quote": "18，魏无魏无。就是奶妈的被动效果，跑向血少的队友时会加速，并且给队友治疗也会提升。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "海克斯名「魏无魏无」是听写写法，无法确认正确写法"
+    },
+    {
+      "t_start": 294.6,
+      "t_end": 311.7,
+      "seg_from": 56,
+      "seg_to": 59,
+      "claim": "极速之追求是任务型海克斯：技能命中敌人叠加任务层，每完成一次任务给对应专属技能 80 技能极速，最多两层，共 160 技能极速",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "极速之追求",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "一，极速之追求。这是一个任务海克斯，技能命中敌人就可以叠加任务层。完成任务后就可以获得任务技能，专属80技能。这个海克斯最多只有两层级，最多获得160技能极速。",
+      "numbers": "每层80技能极速，最多两层共160技能极速",
+      "confidence": "medium",
+      "note": "[58] 转写为「获得任务技能，专属80技能」，按上下文理解为专属技能 80 技能极速"
+    },
+    {
+      "t_start": 312.1,
+      "t_end": 325.5,
+      "seg_from": 60,
+      "seg_to": 62,
+      "claim": "未能之追求是任务型海克斯：技能命中敌人 10 次后，对应专属技能永久获得伤害加成；只有一层，最多 30% 技能伤害加成",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "未能之追求",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "二、未能之追求。任务型海克斯，技能命中敌人10次后，任务技能可以永久获得伤害加成。此任务只有一层级，最多获得30%技能伤害加成。",
+      "numbers": "命中10次完成任务；最多30%技能伤害加成",
+      "confidence": "medium",
+      "note": "海克斯名「未能之追求」是听写写法，无法确认正确写法"
+    },
+    {
+      "t_start": 326.0,
+      "t_end": 343.4,
+      "seg_from": 63,
+      "seg_to": 65,
+      "claim": "多重射击是任务型海克斯：每完成一次任务就生成一个额外飞弹，任务层数上限未知，叠到 5 层后仍可继续叠加",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "多重射击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "三、多重射击任务型海克斯，每完成一次任务就可以生成一个额外飞弹。这个海克斯有个不一样的点是，不知道最高能完成几层任务。这里已经5层了，放技能都已经满屏幕都是了，还能继续叠。",
+      "numbers": "片中已叠到5层仍可继续",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 344.0,
+      "t_end": 356.0,
+      "seg_from": 66,
+      "seg_to": 68,
+      "claim": "三重射击是指向性技能的专属海克斯：技能会额外生成两个攻击去打周围的敌人，周围没有敌人时不产生效果",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "三重射击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "四，三重射击。指向性技能的专属海克斯，效果是你的技能会额外生成两个攻击周围的敌人。当然，周围没有敌人就不会产生效果。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 356.6,
+      "t_end": 367.2,
+      "seg_from": 69,
+      "seg_to": 71,
+      "claim": "咒语裂变：释放技能后会在周围再释放两个小技能，这两个技能的效果和伤害都与本体技能完全一样",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "咒语裂变",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "五，咒语裂变。效果就是释放技能后，可以在周围再释放两个小的技能。这两个技能效果伤害都和本体技能一模一样。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 367.8,
+      "t_end": 377.7,
+      "seg_from": 72,
+      "seg_to": 73,
+      "claim": "贪欲束缚是专门强化控制技能的海克斯：控制敌人后造成额外伤害并回复生命值",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "贪欲束缚",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "六，贪欲束缚。这是一个专门强化控制技能的海克斯，效果就是控制敌人后可以造成额外伤害和回复生命值。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 378.2,
+      "t_end": 387.4,
+      "seg_from": 74,
+      "seg_to": 75,
+      "claim": "虚空冲刺是专门强化位移技能的海克斯：位移技能会造成一次额外的范围伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "虚空冲刺",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "7虚空冲刺。这是一个专门强化位移技能的海克斯，效果就是位移技能可以造成一个额外的范围伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 387.8,
+      "t_end": 403.7,
+      "seg_from": 76,
+      "seg_to": 78,
+      "claim": "连锁反应是专门强化击退技能的海克斯，有两个效果：被击退的敌人撞到墙体会被击飞并受到额外伤害；被击退的敌人碰到英雄会产生类似盲僧大招的效果",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "连锁反应",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "盲僧",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "盲僧大招"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "8连锁反应，这是一个专门强化击退技能的海克斯，有两个效果。一、被击退的敌人碰到墙体会被击飞，并且造成额外伤害。2碰到英雄会产生类似盲僧大招的效果。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 404.0,
+      "t_end": 413.1,
+      "seg_from": 79,
+      "seg_to": 81,
+      "claim": "快步的效果是释放技能后向前突进一段距离，类似挺进破坏者",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "快步",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "挺进破坏者",
+          "type": "item",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "9前进时间到了和快步。快步的效果是释放技能后。会向前突进一段距离，类似挺进破坏者。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "片中编号 9 同时包含快步和前进时间到了两个海克斯"
+    },
+    {
+      "t_start": 404.0,
+      "t_end": 417.6,
+      "seg_from": 79,
+      "seg_to": 82,
+      "claim": "前进时间到了类似低配版剑圣大招，只提供移速加成",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "前进时间到了",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "剑圣",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "剑圣大招"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "9前进时间到了和快步。前进时间到了，类似于低配剑圣大招，只加移速。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "片中编号 9 同时包含快步和前进时间到了两个海克斯"
+    },
+    {
+      "t_start": 418.1,
+      "t_end": 440.5,
+      "seg_from": 83,
+      "seg_to": 88,
+      "claim": "自适应防护：技能命中敌人后获得不断叠加的护甲或魔抗，加哪一项取决于技能类型——魔法伤害技能叠魔抗，物理伤害技能叠护甲；上限未知",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "自适应防护",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯；目前没有摸到层数上限",
+      "quote": "10，自适应防护。技能命中敌人后，就可以获得不断叠加的护甲或者魔抗。具体是加护甲还是魔抗，取决于你的技能类型。叠加魔抗，反之是物理伤害就叠加护甲。最高能叠多少层数不清楚，目前没摸到上限。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 440.8,
+      "t_end": 454.1,
+      "seg_from": 89,
+      "seg_to": 90,
+      "claim": "可靠武器：技能命中敌人后不断获得可以叠加的伤害加成，最高层数还在测试",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "可靠武器",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "11，可靠武器。效果是技能命中敌人后可以不断获得伤害加成，这个伤害也是可以不断叠加的，最高能叠多少层还在测试，主要是对面不太抗打。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名只见于本片转写"
+    },
+    {
+      "t_start": 454.6,
+      "t_end": 463.2,
+      "seg_from": 91,
+      "seg_to": 92,
+      "claim": "虹吸：获得对应专属技能 30% 的全能吸血",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "虹吸",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "12，虹吸。这个效果就非常简单了，大致就是获得专属于这个技能的30%全能吸血。",
+      "numbers": "30%全能吸血",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 463.5,
+      "t_end": 472.5,
+      "seg_from": 93,
+      "seg_to": 93,
+      "claim": "地形专家是地形技能的专属海克斯：生成的地形会对附近敌人持续造成伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "地形专家",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "13，地形专家，这是一个地形技能专属海克斯，效果是生成的地形可以对附近的敌人持续造成伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 472.8,
+      "t_end": 482.2,
+      "seg_from": 94,
+      "seg_to": 95,
+      "claim": "超负荷：使用另一个技能会重置该专属技能，UP 主认为合适的英雄拿到后很强",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "超负荷",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "14，超负荷。效果是使用另一个技能会重置这个技能，就像是视频中这样，合适的英雄拿到后太厉害了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 482.5,
+      "t_end": 493.6,
+      "seg_from": 96,
+      "seg_to": 97,
+      "claim": "帮是强化类技能的专属海克斯：使用强化技能后的攻击或技能，会对目标周围的敌人都造成额外伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "帮",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "15帮，强化类技能的专属海克斯。效果就是使用强化技能后的攻击或技能，可以对目标周围的敌人都造成额外的伤害。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "海克斯名转写为「帮」，是听写写法，无法确认正确写法"
+    },
+    {
+      "t_start": 494.0,
+      "t_end": 502.5,
+      "seg_from": 98,
+      "seg_to": 100,
+      "claim": "惊惧类似剑魔大招，可以恐惧周围敌人，不同之处是可以恐惧英雄",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "惊惧",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "剑魔",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "剑魔大招"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "16，惊惧。效果就是类似于剑魔大招，可以恐惧周围敌人。不一样的是，这个可以恐惧英雄。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 502.9,
+      "t_end": 515.2,
+      "seg_from": 101,
+      "seg_to": 102,
+      "claim": "小小额外的帮助：使用专属技能后获得额外攻击距离和攻速，近战英雄获得 150 攻击距离，远程英雄获得 100",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "小小额外的帮助",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "17小小额外的帮助，效果是使用专属技能后可以获得额外攻击距离和攻速。这个琛哥注意过，近战拿人150攻击距离，远程拿是100。",
+      "numbers": "近战150攻击距离，远程100",
+      "confidence": "medium",
+      "note": "海克斯名只见于本片转写"
+    },
+    {
+      "t_start": 515.5,
+      "t_end": 528.5,
+      "seg_from": 103,
+      "seg_to": 105,
+      "claim": "回响释放：放技能后会召唤一个影子再释放一次同样的技能；UP 主认为没有伤害的技能拿到这个海克斯很亏",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "回响释放",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "攻击距离十八，回响释放，效果是放技能后会召唤一个影子释放一次同样的技能。这个海克斯很搞。没有伤害的技能，一拿到太扯了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 528.9,
+      "t_end": 545.5,
+      "seg_from": 106,
+      "seg_to": 107,
+      "claim": "侦查电是持续强化普攻类技能的专属海克斯：使用技能后的持续期间普攻可以不断叠加伤害，技能持续伤害结束后引爆，并获得移速加成，比较适合攻速快的英雄",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "侦查电",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "19，侦查电，持续性强化普攻技能专属海克斯，效果是使用技能后的持续时间里普攻。可以不断叠加伤害，技能持续伤害结束后引爆伤害，并且获得移速加成，比较适合攻速快的英雄。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[106] 句子在「普攻」处断开、语义不完整，结合 [107] 理解；海克斯名「侦查电」是听写写法"
+    },
+    {
+      "t_start": 545.8,
+      "t_end": 556.7,
+      "seg_from": 108,
+      "seg_to": 109,
+      "claim": "仁慈打击：使用技能后的下次普攻获得 300 攻击距离、75% 攻击速度和额外魔法伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "仁慈打击",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "20仁慈打击。效果是使用技能后的下次普攻可以获得300攻击距离，75%攻击速度和额外的魔法伤害。",
+      "numbers": "300攻击距离、75%攻击速度、额外魔法伤害",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 557.0,
+      "t_end": 566.5,
+      "seg_from": 110,
+      "seg_to": 111,
+      "claim": "加固护盾是护盾类技能的专属海克斯：提供的护盾变多，目标血量越少加的护盾越多",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "加固护盾",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "海斗 3.0 新增的技能强化类海克斯",
+      "quote": "21。加固护盾，护盾类技能专属海克斯，效果就是护盾变多，目标血越少，加的护盾也就越多。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 1,
+      "seg_to": 2,
+      "kind": "开场"
+    },
+    {
+      "seg_from": 3,
+      "seg_to": 3,
+      "kind": "转场"
+    },
+    {
+      "seg_from": 54,
+      "seg_to": 55,
+      "kind": "转场"
+    },
+    {
+      "seg_from": 112,
+      "seg_to": 114,
+      "kind": "求互动"
+    }
+  ]
+}

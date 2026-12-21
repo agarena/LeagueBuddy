@@ -1,0 +1,50 @@
+{
+  "bvid": "BV13mhP61EJM",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "朋友说轮子妈 W 是海斗中最垃圾的技能，什么海克斯都不能触发",
+      "claim": "轮子妈的 W 第一次攻击暴击后，后面的弹射不算暴击，因此不能触发暴击飞弹",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "轮子妈", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "w"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "实际上第一次暴击了，后面的弹射也不算暴击，更别说触发暴击飞弹了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 3「轮子妈 w 说地下暴击了，后面就都会暴击」听写不清，按「第一次暴击后后面是否都算暴击」理解"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 29.9,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "朋友说轮子妈 W 是海斗中最垃圾的技能，什么海克斯都不能触发",
+      "claim": "轮子妈的 W 也不能触发秘术冲拳、虚幻武器等海克斯",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "轮子妈", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "w"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object", "name_raw": "秘术、冲拳"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主只有一句总结，没有分别给出实测数据",
+      "quote": "秘术、冲拳、虚幻武器什么的也都不能触发，不愧最拉 W 技能。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 6 是概括性说法，「什么的」之外还有哪些海克斯没有点名"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 17, "kind": "闲聊"}
+  ]
+}

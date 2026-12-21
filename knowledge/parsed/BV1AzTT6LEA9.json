@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1AzTT6LEA9",
+  "parser": "b3-g14",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 44.5,
+      "seg_from": 1,
+      "seg_to": 11,
+      "question": "牙仙子掉的牙过一段时间不捡就会消失，是真的吗？",
+      "claim": "牙仙子掉落的牙齿不会随时间消失，放置到 40 分钟仍在，可以放心稍后再捡",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "牙仙子", "type": "map_mechanic", "role": "subject"}
+      ],
+      "detail": "约 5 分多钟打落的牙齿一直不捡，到 40 分钟仍未消失；UP 主称大多数对局都不会持续这么长时间",
+      "quote": "大家注意右上角时间，大概5分多钟的时候，我们打落了一颗牙齿。……这里40分钟了还没有消失，大多数对局都不会这么长时间，所以大家放心，芽不会消失。",
+      "numbers": "约5分多钟打落牙齿，放置至40分钟未消失",
+      "confidence": "high",
+      "note": "转写末句「芽不会消失」为「牙不会消失」的同音字错误"
+    },
+    {
+      "t_start": 44.9,
+      "t_end": 69.4,
+      "seg_from": 12,
+      "seg_to": 14,
+      "question": "新英雄洛克有大法师海克斯后，Q 可以直接刷新大招冷却，直接无限大招，是真的吗？",
+      "claim": "洛克带大法师海克斯时，释放大招后再释放大招会直接刷新大招冷却，可实现无限大招",
+      "verdict": "bug",
+      "entities": [
+        {"name": "洛克", "type": "champion", "role": "subject"},
+        {"name": "大法师", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context"}
+      ],
+      "detail": "洛克释放大招以后再使用大招就直接刷新 CD；UP 主称这是新英雄刚上线就出现的 bug",
+      "quote": "这里洛克有大法师海克斯，当洛克释放大招以后再使用洛克的大招就直接刷新 CD 了，这居然是真的！……没想到新英雄刚上线就出现 bug",
+      "numbers": "",
+      "confidence": "high",
+      "note": "观众提问说「Q 可以刷新大招冷却」，实测描述为「释放大招后再用大招直接刷新 CD」，两句表述略有出入，按实测写"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "转场"},
+    {"seg_from": 7, "seg_to": 10, "kind": "闲聊"}
+  ]
+}

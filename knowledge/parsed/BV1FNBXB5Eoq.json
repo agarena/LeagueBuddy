@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1FNBXB5Eoq",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 24.4,
+      "seg_from": 1,
+      "seg_to": 2,
+      "claim": "海斗中塞拉斯偷大招、在大招释放的瞬间按下 B（回城）键，等回城引导结束后，塞拉斯就会永久变成被偷大招的那个英雄（实测偷牛头大招后永久变成了牛头），并且放技能都没有前摇动作",
+      "verdict": "bug",
+      "entities": [
+        {"name": "塞拉斯", "type": "champion", "role": "subject"},
+        {"name": "回城", "type": "other", "role": "object", "name_raw": "按 B / 回程键"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "偷大招"},
+        {"name": "牛头", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯大乱斗"}
+      ],
+      "detail": "操作：偷大招 → 放大招的一瞬间按回城键 → 等回城引导结束即永久变身；UP 主称非常好用",
+      "quote": "这里塞拉斯偷牛头大招，在放大招的一瞬间按回程键，等回程引导结束后，塞拉斯就永久变成了牛头，并且放技能都没有前摇动作，非常的好用。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "UP 主没有说 bug，永久变身且技能无前摇按非预期的漏洞归类；转写「赛拉斯」「塞拉斯」统一写为塞拉斯"
+    },
+    {
+      "t_start": 24.8,
+      "t_end": 52.4,
+      "seg_from": 3,
+      "seg_to": 7,
+      "question": "琛哥，派克大招的介绍上有闪烁词条，但是居然吃不到全屏身法的减 CD，太抽象了",
+      "claim": "派克的大招虽然有闪烁词条，但吃不到全屏身法的减 CD：派克大招冷却 85 秒，选了全屏身法海克斯以后大招还是 85 秒",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "派克", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "全屏身法的效果是冲刺、跳跃、闪烁类技能都可以获得技能极速，但派克大招的闪烁词条不生效",
+      "quote": "全屏身法效果是冲刺、跳跃、闪烁类技能，都可以获得技能极速。派克的大招有闪烁词条，现在的冷却是85秒。当我们选了全屏身法海克斯。以后，派克的大招还是85秒，确实不能吃到减 CD 效果。",
+      "numbers": "大招 CD 85 秒，选全屏身法后仍 85 秒",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 8, "seg_to": 8, "kind": "求互动"}
+  ]
+}

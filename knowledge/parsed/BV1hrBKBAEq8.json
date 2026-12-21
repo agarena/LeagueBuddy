@@ -1,0 +1,26 @@
+{
+  "bvid": "BV1hrBKBAEq8",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 36.6,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "琛哥，假如我随到 E 技能减 CD 海克斯，我先在设置里把大招改成 E 键后再选海克斯，这样是不是就减的是大招的 CD？",
+      "claim": "先在设置里把大招的按键改成减 CD 海克斯对应的键、再去选海克斯，并不能让该海克斯减大招的 CD：实测 W 减 CD 海克斯下大招冷却是 100 秒，把大招按键改成 W 并保存后再选 W 减 CD 海克斯，大招冷却还是 100 秒",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "W 减 CD 海克斯", "type": "hextech", "role": "subject", "name_raw": "一技能减 CD 海克斯 / W 减 CD 海克斯"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "按键设置", "type": "other", "role": "context", "name_raw": "改键"}
+      ],
+      "detail": "改键这个技巧并没有用；测试的英雄片中没有点名",
+      "quote": "我们现在有 W 减 CD 海克斯，我们现在大招的冷却时间是100秒。我们接下来在设置里把大招的按键改成 W 然后保存。改好了以后，我们再去选 W 减 CD 海克斯，我们发现大招冷却居然还是100秒。所以改键这个技巧好像并没有用哦。",
+      "numbers": "大招 CD 100 秒，改键后选海克斯仍 100 秒",
+      "confidence": "high",
+      "note": "标题里观众说的是 E 技能减 CD 海克斯，UP 主实测用的是 W 减 CD 海克斯；句 [1]「改成一键」应为改成 E 键"
+    }
+  ],
+  "non_fact": []
+}

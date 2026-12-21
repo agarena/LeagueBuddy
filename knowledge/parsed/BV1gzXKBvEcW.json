@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1gzXKBvEcW",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 31.3,
+      "seg_from": 1,
+      "seg_to": 7,
+      "question": "海克斯大乱斗同时拿到缩小引擎和坦克引擎会怎么样？叠层后英雄是会变大还是会变小？",
+      "claim": "同时拿到缩小引擎和坦克引擎时，叠层后英雄会变大：叠 61 层后体型从 1.18 个提莫变成 1.91 个提莫，因为缩小引擎每层缩小 4%、坦克引擎每层增长 5%",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "缩小引擎", "type": "hextech", "role": "subject"},
+        {"name": "坦克引擎", "type": "hextech", "role": "object"},
+        {"name": "船长", "type": "champion", "role": "context"},
+        {"name": "提莫", "type": "champion", "role": "context"}
+      ],
+      "detail": "坦克引擎每层的增长幅度大于缩小引擎每层的缩小幅度，所以叠层后体型净变大。",
+      "quote": "同时拿到缩小引擎和坦克引擎会怎么样？……我们现在的大小是1.18个提莫。……现在是我们叠了61层的效果，体型变成了1.91个提莫大小。……体体型会变大，应该是缩小引擎每层缩小4%，坦克引擎每层增长5%导致的。",
+      "numbers": "初始体型 1.18 个提莫；叠 61 层后 1.91 个提莫；缩小引擎每层缩小 4%，坦克引擎每层增长 5%",
+      "confidence": "medium",
+      "note": "缩小 4%、增长 5% 是 UP 主的推测（「应该是」）；测试的英雄是船长（下一条点名），体型以提莫为单位。"
+    },
+    {
+      "t_start": 31.6,
+      "t_end": 46.0,
+      "seg_from": 8,
+      "seg_to": 9,
+      "question": "",
+      "claim": "船长同时有坦克引擎和缩小引擎时，坦克引擎的生命值和缩小引擎的技能极速都能拿到，而且每次放技能船长都会变大，像是短暂摆脱了缩小引擎的影响",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "缩小引擎", "type": "hextech", "role": "object"},
+        {"name": "坦克引擎", "type": "hextech", "role": "object"},
+        {"name": "生命值", "type": "other", "role": "context"},
+        {"name": "技能极速", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主感叹：看来还是坦克引擎更厉害。",
+      "quote": "每次放技能，船长都会变大，像是短暂摆脱了缩小引擎的影响一样。……看来还是坦克引擎更厉害。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「坦克引擎的生命值和缩小引擎的技能极速，我们都能知道」疑为「我们都能拿到」；放技能变大的现象是船长特有还是通用，转写没有说明。"
+    }
+  ],
+  "non_fact": []
+}

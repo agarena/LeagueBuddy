@@ -1,0 +1,416 @@
+{
+  "bvid": "BV1gpp46QETj",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 2.1,
+      "t_end": 16.4,
+      "seg_from": 2,
+      "seg_to": 4,
+      "claim": "龙女拿到海克斯「鲨鱼雪球」后，一个雪球命中敌人就可以把怒气叠满，基本上可以一整局都保持龙形态",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "龙女", "type": "champion", "role": "subject"},
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "艾豆"}
+      ],
+      "detail": "测试时龙女没有怒气，一个雪球下去怒气就开始快速上涨",
+      "quote": "一，龙女拿鲨鱼雪球，一个雪球就可以把怒气叠满。这里龙女没有怒气了，一个雪球下去，怒气就开始蹭蹭往上涨。龙女基本上可以一整局都是龙形态，爽死了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 16.9,
+      "t_end": 27.3,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "亚索千万不要用风墙去挡「狙神飞星」：亚索的风墙挡不住飞星，反而会导致飞星提前落地并造成伤害",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "风墙", "type": "ability", "role": "object", "name_raw": "亚索的风墙"},
+        {"name": "狙神飞星", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称非常的抽象",
+      "quote": "二亚索千万别用风墙去挡狙神飞星。亚索的风墙会导致飞星提前落地并造成伤害，就像视频中这样，非常的抽象。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「狙神飞星」是海克斯还是别的机制转写未说明，暂记为海克斯；风墙即亚索的 W 技能"
+    },
+    {
+      "t_start": 27.9,
+      "t_end": 39.4,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "沙皇拿到海克斯「亮剑」后，用沙兵攻击敌人时不会受到亮剑影响，仍然是远程攻击，所以亮剑提供的生命值、攻速和移速对沙皇都特别有用",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "亮剑", "type": "hextech", "role": "object"},
+        {"name": "沙兵", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "沙兵的攻击不会因为亮剑变成近战",
+      "quote": "3，沙皇拿亮剑海克斯，用沙兵攻击敌人时不会受到亮剑影响，还是远程攻击。亮剑的生命值、攻速和移速对沙皇都特别有用。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写没有说明亮剑本身的效果（推测是让普攻变成近战之类），「不受影响」的具体含义按上下文理解"
+    },
+    {
+      "t_start": 39.9,
+      "t_end": 51.3,
+      "seg_from": 9,
+      "seg_to": 10,
+      "claim": "塔姆拿到海克斯「电涌立场」时，只要对敌人空按一下 R 键（不放大招）就可以直接触发电涌立场，塔姆在立场里加伤害、移速和技能极速",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "电涌立场", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "触发方式是对着敌人空按 R",
+      "quote": "4，塔姆拿电涌立场时，只要对敌人空按一下 R 键，就可以直接触发电涌立场。塔姆在立场里加伤害、移速和技能极速，爽死了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "此时电涌立场还是海克斯（12 月 10 日更新后变成召唤师技能）"
+    },
+    {
+      "t_start": 51.9,
+      "t_end": 62.0,
+      "seg_from": 11,
+      "seg_to": 12,
+      "claim": "海克斯「俯冲轰炸」造成的伤害可以触发海克斯「牙仙子」的掉牙：乌迪尔在死前用俯冲轰炸补了一下伤害，就直接触发了牙仙子掉牙",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "俯冲轰炸", "type": "hextech", "role": "object"},
+        {"name": "牙仙子", "type": "hextech", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "俯冲轰炸的伤害也算造成伤害，可以掉牙",
+      "quote": "5俯冲轰炸的伤害是可以触发牙仙子掉牙的。这里乌迪尔在死前补了一下伤害，就直接触发牙仙子掉牙了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 69.2,
+      "t_end": 83.3,
+      "seg_from": 14,
+      "seg_to": 15,
+      "claim": "亚索有海克斯「小丑学院」时，接大招可以不用肉身飞过去：亚索用风把赏金吹起来后，按 R 的同时按小丑学院即可",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "小丑学院", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "赏金", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "操作：按 R 的同时按小丑学院",
+      "quote": "六，亚索有小丑学院时，接大招的同时不用肉身飞过去。这里亚索用风吹起来赏金后，按 R 的同时按小丑学院，亚索就不用肉身飞过去了，非常的好用。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「按 R 的同时按小丑学院」的具体效果转写只有一句描述（不用肉身飞过去）"
+    },
+    {
+      "t_start": 83.7,
+      "t_end": 94.6,
+      "seg_from": 16,
+      "seg_to": 16,
+      "claim": "泽丽选海克斯「濒死悟道」后，两个 Q 就可以直接叠满濒死悟道的层数，并且泽丽在濒死复活期间也可以继续用 Q 打伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject"},
+        {"name": "濒死悟道", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "濒死复活期间仍可用 Q",
+      "quote": "7泽丽选濒死悟道，两个 Q 就可以直接叠满濒死悟道的层数，并且泽丽在濒死复活期间也可以继续用 Q 敌人打伤害。",
+      "numbers": "2 个 Q 叠满",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 95.1,
+      "t_end": 119.5,
+      "seg_from": 17,
+      "seg_to": 19,
+      "claim": "乌迪尔拿海克斯「微能之强化 Q」可以增加觉醒 R 的伤害：微能之强化的任务没完成时觉醒 R 造成 727 点伤害，完成任务后增加到 946 点，AP、AD 玩法都用得上，基本是乌迪尔必拿的海克斯",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "微能之强化Q", "type": "hextech", "role": "object"},
+        {"name": "觉醒R", "type": "ability", "role": "object", "name_raw": "觉醒哈 / 觉醒他"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "任务完成后增伤才体现出来",
+      "quote": "八，乌迪尔微能之强化 Q 可以增加觉醒哈的伤害。这里微能之强化任务没完成时，此时觉醒 R 造成的伤害是727点。这里完成任务以后，此时觉醒他的伤害直接增加到946点，基本上就是十乌迪尔要必拿的海克斯，无论玩 AP 还是 AD 都能用得上。",
+      "numbers": "觉醒 R 伤害 727 → 946",
+      "confidence": "low",
+      "note": "「微能之强化」的海克斯名称疑有听写错误，无法确定准确写法；「觉醒哈」「觉醒他」是「觉醒 R」的同音转写"
+    },
+    {
+      "t_start": 119.7,
+      "t_end": 129.8,
+      "seg_from": 20,
+      "seg_to": 20,
+      "claim": "同时拿到海克斯「暴击飞弹」「珠光护手（法爆）」和「鲨鱼雪球」时，鲨鱼雪球命中敌人后就可以无限召唤暴击飞弹",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "鲨鱼雪球", "type": "hextech", "role": "subject"},
+        {"name": "暴击飞弹", "type": "hextech", "role": "object", "name_raw": "暴击、飞弹"},
+        {"name": "珠光护手", "type": "hextech", "role": "object", "name_raw": "法爆"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称非常好玩",
+      "quote": "九如果同时拿到暴击、飞弹、法爆和鲨鱼雪球，此时的鲨鱼雪球命中敌人后就可以无限召唤飞弹，非常的好玩。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「法爆」按同系列视频理解为珠光护手的俗称；转写未说明测试用的英雄"
+    },
+    {
+      "t_start": 130.1,
+      "t_end": 148.9,
+      "seg_from": 21,
+      "seg_to": 22,
+      "claim": "蔚选海克斯「大招工具人」也可以减小技能的 CD：没选之前蔚的 CD 基本都是 10 秒、大招 80 秒左右，选了大招工具人后大招变成 30 多秒，位移变成 3 秒左右",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蔚", "type": "champion", "role": "subject", "name_raw": "云阿娜 / 薇"},
+        {"name": "大招工具人", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称非常的好用",
+      "quote": "10云阿娜选大招工具人也可以减小技能的 CD 这里没选大招工具人之前，薇的 CD 基本上都是10秒，大招是80秒左右。接下来选了大招工具人以后，大招变成30多秒，位移都变成3秒左右，非常的好用。",
+      "numbers": "选前：CD 约 10 秒，大招约 80 秒；选后：大招 30 多秒，位移约 3 秒",
+      "confidence": "low",
+      "note": "英雄名转写为「云阿娜」「薇」，按同音推测是蔚，无法确认；「位移都变成3秒」是否指 Q 技能不确定"
+    },
+    {
+      "t_start": 177.2,
+      "t_end": 188.9,
+      "seg_from": 29,
+      "seg_to": 30,
+      "claim": "蛮王拿海克斯「回响」后释放 W 其实很厉害：本体 W 减的攻击力可以和分身减的攻击力叠加，直接把塔姆的攻击力减成了负数",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "蛮王", "type": "champion", "role": "subject"},
+        {"name": "回响", "type": "hextech", "role": "object", "name_raw": "回想"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "塔姆", "type": "champion", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "回响召唤的分身也会放 W，两次减攻击力叠加",
+      "quote": "十一，蛮王拿回想释放 W 其实很厉害。本体 W 减的攻击力可以和分身减的攻击力叠加，这里直接把塔姆的攻击力减成负的了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「回想」按同系列视频记为「回响」（会召唤分身的海克斯）"
+    },
+    {
+      "t_start": 181.2,
+      "t_end": 195.3,
+      "seg_from": 30,
+      "seg_to": 32,
+      "claim": "攻击力被减成负数的塔姆攻击蛮王时，只有被动有伤害，普攻没有任何伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "塔姆", "type": "champion", "role": "subject"},
+        {"name": "蛮王", "type": "champion", "role": "context"},
+        {"name": "回响", "type": "hextech", "role": "context", "name_raw": "回想"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "攻击力为负时普攻伤害归零，被动伤害不受影响",
+      "quote": "本体 W 减的攻击力可以和分身减的攻击力叠加，这里直接把塔姆的攻击力减成负的了。这个负攻击力的塔姆攻击蛮王，只有被动有伤害。普攻没有任何伤害。",
+      "numbers": "塔姆攻击力为负",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 195.9,
+      "t_end": 209.0,
+      "seg_from": 33,
+      "seg_to": 35,
+      "claim": "大发明家（大头）选海克斯「虚幻武器」后，炮台的攻击可以无限触发虚幻武器，并且炮台越多触发频率越高",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大发明家", "type": "champion", "role": "subject", "name_raw": "大头"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "炮台", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称特效流大头",
+      "quote": "12，大头选虚幻武器，炮台的攻击可以无限触发虚幻武器。这里炮台的攻击一直在触发虚幻武器。并且随着炮台的变多，触发的频率也会变得更高。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 212.2,
+      "t_end": 233.7,
+      "seg_from": 37,
+      "seg_to": 39,
+      "claim": "兰博拿海克斯「虚幻武器」后，Q 技能可以触发红温被动的伤害：兰博控温放出红温后，Q 造成伤害的同时会不断跳出 138 点的红温伤害，一共出现三次，即 Q 可以触发三次",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "兰博", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object", "name_raw": "虚幻技能"},
+        {"name": "红温", "type": "ability", "role": "object", "name_raw": "红温被动"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "每次红温伤害 138 点，Q 一共可以触发三次",
+      "quote": "13兰博拿虚幻技能，易触发红温被动伤害。这里兰博红温的伤害是138点。接下来兰博控温放出红温，q造成伤害的同时也会不断跳出138的伤害，一共出现了三次，所以可以触发，并且 q 可以触发三次。",
+      "numbers": "红温伤害 138 点，Q 触发 3 次",
+      "confidence": "low",
+      "note": "转写「虚幻技能」疑为「虚幻武器」，句中「易触发」语义不清，按实测理解为 Q 触发红温伤害"
+    },
+    {
+      "t_start": 234.0,
+      "t_end": 244.0,
+      "seg_from": 40,
+      "seg_to": 40,
+      "claim": "章鱼妈千万不要选海克斯「万用瞄准镜」：选了之后使用 W 会变成跳高运动员，先跳到天上再慢慢落下来",
+      "verdict": "bug",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主称巨抽象",
+      "quote": "十四章鱼妈千万别选万用瞄准镜，不然使用 W 会变成跳高运动员，先跳到天上，再慢慢落下来，巨抽象。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有直接称之为 bug，按「非预期的异常表现」归类；章鱼妈即俄洛伊，沿用 UP 主的叫法"
+    },
+    {
+      "t_start": 245.4,
+      "t_end": 258.0,
+      "seg_from": 42,
+      "seg_to": 42,
+      "claim": "奎桑提选海克斯「精怪魔法」后，在使用大招之后，奎桑提的技能和普攻都可以把敌人变成小动物，相当于稳定地把敌人全部硬控几秒",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "奎桑提", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "条件：需要先使用大招；之后技能和普攻都能变动物",
+      "quote": "奎桑提选精怪魔法，在奎桑提使用大招后，奎桑提的技能和普攻都可以把敌人变成小动物，相当于稳定，可以把敌人全部硬控几秒，非常的好用。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「相当于稳定，可以把敌人全部硬控几秒」中间断句不清；这是 10 月的结论，乌迪尔的精怪魔法在之后的版本已有变化"
+    },
+    {
+      "t_start": 258.2,
+      "t_end": 284.4,
+      "seg_from": 43,
+      "seg_to": 47,
+      "claim": "治疗与护盾强度不能提升生命偷取和全能吸血的治疗量：吸血鬼有 25 生命偷取和 10 全能吸血时普攻吸血量是 53，出了很多治疗强度后普攻吸血量还是 53",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "吸血鬼", "type": "champion", "role": "subject"},
+        {"name": "治疗与护盾强度", "type": "other", "role": "object", "name_raw": "治疗强度 / 护盾与治疗强度"},
+        {"name": "生命偷取", "type": "other", "role": "object"},
+        {"name": "全能吸血", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "护盾与治疗强度对物理吸血和全能吸血都不起作用",
+      "quote": "16治疗与护盾强度不能提升生命偷取和全能吸血的治疗量。这里吸血鬼有25生命偷取和10全能吸血，此时吸血鬼普攻敌人的吸血量是53。后面我们出了很多治疗强度以后。吸血鬼的普攻吸血量还是53点，并没有提升。所以护盾与治疗强度并不能作用物理吸血和全能吸血。",
+      "numbers": "生命偷取 25，全能吸血 10；普攻吸血量 53（出治疗强度前后不变）",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 284.9,
+      "t_end": 307.0,
+      "seg_from": 48,
+      "seg_to": 51,
+      "claim": "杰斯有海克斯「纯粹主义者术师」时，正常使用 W 技能后 W 不会立刻进 CD，存在一段真空期；如果先按 W 再立刻按大招切换形态、再切换回来，这时按 W 就会立刻进 CD，从而没有真空期，可以一直无限炮",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "杰斯", "type": "champion", "role": "subject"},
+        {"name": "纯粹主义者术师", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "大招（R）", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "操作顺序：按 W → 立刻按大招切换形态 → 切换回来 → 再按 W",
+      "quote": "17，杰斯有纯粹主义者术师时，有个特殊的机制。正常使用 W 技能，W 不会立刻进 CD。所以有一段真空期。但是如果先按 W 再立刻按大招，再切换回来，这个时候按 W 就会立刻进 CD 这样就再也没有真空期，可以一直 KK 无限炮。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「纯粹主义者术师」的海克斯名称疑有听写错误；操作描述「先按 W 再立刻按大招，再切换回来」具体指哪次 W 进 CD 转写讲得比较绕"
+    },
+    {
+      "t_start": 307.7,
+      "t_end": 325.5,
+      "seg_from": 52,
+      "seg_to": 55,
+      "claim": "乌迪尔拿海克斯「精怪魔法」时，普通 R 就可以直接把敌人变成小动物，普通 R 的 CD 短、范围大，可以直接把对面都控住",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通啊"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "这是 10 月 9 日版本的情况；觉醒 R 不能触发（见下一条）",
+      "quote": "18，乌迪尔拿精怪魔法，普通啊就可以把敌人变成小动物。普攻啊，反而直接把敌人变成了小动物。普通啊，CD短，范围大，直接把对面都控懵了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「普通啊」是「普通 R」的同音转写；中间一句「普攻啊，反而直接把敌人变成了小动物」里的「普攻」是指普通攻击还是普通 R 不确定，转写未单独验证普攻"
+    },
+    {
+      "t_start": 313.3,
+      "t_end": 318.0,
+      "seg_from": 53,
+      "seg_to": 53,
+      "claim": "乌迪尔拿海克斯「精怪魔法」时，觉醒 R 不能把敌人变成小动物",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object"},
+        {"name": "觉醒R", "type": "ability", "role": "object", "name_raw": "觉醒啊"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "这是 10 月 9 日版本的情况；之后版本乌迪尔的普通 R 也不能触发了",
+      "quote": "这里乌迪尔有精怪魔法，觉醒啊不能把敌人变成小动物。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「觉醒啊」是「觉醒 R」的同音转写"
+    },
+    {
+      "t_start": 325.8,
+      "t_end": 337.1,
+      "seg_from": 56,
+      "seg_to": 57,
+      "claim": "赛恩拿到「连波击锤」后，变成僵尸（被动复活）时连波击锤会附带僵尸最大生命值的额外伤害，后期一个普攻就可以把敌人打死",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛恩", "type": "champion", "role": "subject"},
+        {"name": "连波击锤", "type": "other", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "僵尸"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "额外伤害基于僵尸形态的最大生命值",
+      "quote": "19，赛恩拿连波击锤，变成僵尸后，连波击锤会附带僵尸的最大生命值额外伤害。后期一个普攻就可以把敌人打死。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「连波击锤」的名称疑有听写错误，是装备还是海克斯转写未说明，type 暂记为 other"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 13, "seg_to": 13, "kind": "闲聊"},
+    {"seg_from": 23, "seg_to": 28, "kind": "广告"},
+    {"seg_from": 36, "seg_to": 36, "kind": "求互动"},
+    {"seg_from": 41, "seg_to": 41, "kind": "转场"}
+  ]
+}

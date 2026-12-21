@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1rrvaB7Edz",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 24.6,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥告诉所有人，沙皇最厉害的海克斯是魔法飞弹，沙兵戳一次就能触发一次，巨爽",
+      "claim": "沙皇最厉害的海克斯是魔法飞弹：魔法飞弹的效果是技能命中敌人就发射三个飞弹，沙兵每攻击一次就会触发一次魔法飞弹，没有 CD，攻速越快触发越快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "魔法飞弹", "type": "hextech", "role": "object"},
+        {"name": "沙兵", "type": "ability", "role": "context"}
+      ],
+      "detail": "沙兵戳人算技能命中，所以每次攻击都能触发一次魔法飞弹",
+      "quote": "魔法飞弹的效果是技能命中敌人就可以发射三个飞弹。这里我们召唤沙兵攻击敌人，每攻击一次就会触发一次魔法飞弹，没有 CD 攻速越快触发的越快，确实太爽了。",
+      "numbers": "每次触发发射 3 个飞弹",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 25.0,
+      "t_end": 53.8,
+      "seg_from": 4,
+      "seg_to": 9,
+      "question": "琛哥，盖伦千万别选利刃华尔兹，这个海克斯会直接消失不能用。我朋友还骗我说很厉害。",
+      "claim": "新号等级不够、还没有解锁闪现时，选召唤师技能类海克斯（比如利刃华尔兹和小丑学院）会被直接吞掉、浪费一个海克斯，所以新号玩盖伦拿利刃华尔兹会直接消失不能用；雪球类海克斯则可以成功替换",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "利刃华尔兹", "type": "hextech", "role": "subject", "name_raw": "华尔兹"},
+        {"name": "小丑学院", "type": "hextech", "role": "object"},
+        {"name": "雪球类海克斯", "type": "hextech", "role": "context"},
+        {"name": "盖伦", "type": "champion", "role": "context"},
+        {"name": "闪现", "type": "summoner_spell", "role": "context"}
+      ],
+      "detail": "UP 主推测这位观众玩的是新号：召唤师技能没解锁时，召唤师技能类海克斯会被吞掉；新手玩家要注意",
+      "quote": "当新号等级不够，还没有解锁闪现的时候，选召唤师技能类海克斯，比如华尔兹和小丑学院，都会被直接吞掉，浪费一个海克斯。不过如果大家选的是雪球类海克斯。还是可以成功替换的，新手玩家一定要注意哦！",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「新号」是 UP 主的推测（「你玩的应该是新号吧」）；「雪球类海克斯可以成功替换」指能替换成雪球类召唤师技能"
+    }
+  ],
+  "non_fact": []
+}

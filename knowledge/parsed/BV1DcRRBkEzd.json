@@ -1,0 +1,440 @@
+{
+  "bvid": "BV1DcRRBkEzd",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 15.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "雪球可以触发收集者的暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "收集者",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "首先，收集者和影焰的暴击就不用说了，都可以触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "",
+      "question": "玩下雪天羁绊，我就在后面丢雪球砸对面，该出什么装备？什么装备可以增加雪球伤害？"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 15.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "雪球可以触发影焰的暴击",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "影焰",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "首先，收集者和影焰的暴击就不用说了，都可以触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "",
+      "question": "玩下雪天羁绊，我就在后面丢雪球砸对面，该出什么装备？什么装备可以增加雪球伤害？"
+    },
+    {
+      "t_start": 16.3,
+      "t_end": 31.6,
+      "seg_from": 5,
+      "seg_to": 7,
+      "claim": "巨人杀手可以增加史上最大雪球的伤害：在保持攻击力不变的情况下出巨人杀手，伤害从 275 点增加到 316 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "巨人杀手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "巨杀 / 巨鲨"
+        },
+        {
+          "name": "史上最大雪球",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "大雪球"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "我们先测试大雪球，大雪球基础伤害是275点。再在保持攻击力不变的情况下，我们出了巨鲨，伤害直接增加到316点。所以巨鲨可以增加大雪球的伤害。",
+      "numbers": "275点→316点",
+      "confidence": "high",
+      "note": "转写写作「巨鲨」「巨杀」，按同系列视频的写法记为「巨人杀手」，类型沿用同系列视频的海克斯"
+    },
+    {
+      "t_start": 32.1,
+      "t_end": 46.2,
+      "seg_from": 8,
+      "seg_to": 9,
+      "claim": "面具可以增加史上最大雪球的伤害：出面具前基础伤害 275 点，出面具后增加到 336 点，并且可以触发面具的灼烧效果",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "史上最大雪球",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "大雪球"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "接下来是面具，出面具前的基础伤害是275点，出面具后伤害增加到336点，并且还可以触发面具的灼烧效果。面具可以增伤大雪球。",
+      "numbers": "275点→336点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 46.5,
+      "t_end": 57.9,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "青龙刀不能增加史上最大雪球的伤害：出青龙刀前后伤害都是 282 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "史上最大雪球",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "大雪球"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "然后是青龙刀，出青龙刀前的基础伤害是282点，出了青龙刀以后伤害还是282点。青龙刀不能增加大雪球的伤害。",
+      "numbers": "282点→282点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 58.3,
+      "t_end": 69.0,
+      "seg_from": 12,
+      "seg_to": 13,
+      "claim": "时限器使用主动后可以增加史上最大雪球的伤害：不按主动时伤害 288 点，使用主动后增加到 336 点",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "时限器",
+          "type": "item",
+          "role": "subject",
+          "name_raw": "实现器 / 时限器"
+        },
+        {
+          "name": "史上最大雪球",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "大雪球"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "然后是实现器，不按主动时伤害是288点，使用主动后伤害增加到336点。实现器可以增幅大雪球的伤害。",
+      "numbers": "288点→336点",
+      "confidence": "medium",
+      "note": "装备名转写有「实现器」「时限器」两种写法，按出现较多的「时限器」记录；增幅只在使用了该装备的主动之后成立"
+    },
+    {
+      "t_start": 69.3,
+      "t_end": 89.8,
+      "seg_from": 14,
+      "seg_to": 17,
+      "claim": "巨人杀手可以增幅弹球的伤害：出巨人杀手后弹球的真伤从 750 点增加到 862 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "巨人杀手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "巨杀 / 巨鲨"
+        },
+        {
+          "name": "弹球",
+          "type": "map_mechanic",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "韩球的基础伤害是750点，真伤升级雪球是222点。出了巨杀以后，韩球的真伤增加到862点，升级雪球伤害增加到265点。弹球和升级雪球都可以被巨鲨增幅。",
+      "numbers": "750点→862点",
+      "confidence": "high",
+      "note": "转写写作「巨鲨」「巨杀」，按同系列视频的写法记为「巨人杀手」，类型沿用同系列视频的海克斯"
+    },
+    {
+      "t_start": 69.3,
+      "t_end": 89.8,
+      "seg_from": 14,
+      "seg_to": 17,
+      "claim": "巨人杀手可以增幅升级雪球的伤害：出巨人杀手后升级雪球伤害从 222 点增加到 265 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "巨人杀手",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "巨杀 / 巨鲨"
+        },
+        {
+          "name": "升级雪球",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "韩球的基础伤害是750点，真伤升级雪球是222点。出了巨杀以后，韩球的真伤增加到862点，升级雪球伤害增加到265点。弹球和升级雪球都可以被巨鲨增幅。",
+      "numbers": "222点→265点",
+      "confidence": "high",
+      "note": "转写写作「巨鲨」「巨杀」，按同系列视频的写法记为「巨人杀手」，类型沿用同系列视频的海克斯"
+    },
+    {
+      "t_start": 90.3,
+      "t_end": 113.5,
+      "seg_from": 18,
+      "seg_to": 20,
+      "claim": "面具可以增幅弹球的伤害：出面具后弹球的真伤从 750 点增加到 794 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "弹球",
+          "type": "map_mechanic",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "接下来是出面具的前置伤害，弹球是750点真伤，升级雪球是232点。出了面具以后，弹球的真伤增加到794点，升级雪球伤害增加到246点，并且可以触发面具的被动灼烧。面具可以同时增幅弹球和升级雪球。",
+      "numbers": "750点→794点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 90.3,
+      "t_end": 113.5,
+      "seg_from": 18,
+      "seg_to": 20,
+      "claim": "面具可以增幅升级雪球的伤害：出面具后升级雪球伤害从 232 点增加到 246 点，并且可以触发面具的被动灼烧",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "面具",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "升级雪球",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "接下来是出面具的前置伤害，弹球是750点真伤，升级雪球是232点。出了面具以后，弹球的真伤增加到794点，升级雪球伤害增加到246点，并且可以触发面具的被动灼烧。面具可以同时增幅弹球和升级雪球。",
+      "numbers": "232点→246点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 113.8,
+      "t_end": 129.8,
+      "seg_from": 21,
+      "seg_to": 24,
+      "claim": "青龙刀不能增幅弹球的伤害：出青龙刀前后弹球伤害都是 750 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "弹球",
+          "type": "map_mechanic",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "然后是青龙刀前置伤害，弹球是750点，升级雪球伤害是247点。弹球伤害还是750点，升级雪球还是247点。青龙刀什么也不可以增幅。",
+      "numbers": "750点→750点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 113.8,
+      "t_end": 129.8,
+      "seg_from": 21,
+      "seg_to": 24,
+      "claim": "青龙刀不能增幅升级雪球的伤害：出青龙刀前后升级雪球伤害都是 247 点",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "青龙刀",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "升级雪球",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "然后是青龙刀前置伤害，弹球是750点，升级雪球伤害是247点。弹球伤害还是750点，升级雪球还是247点。青龙刀什么也不可以增幅。",
+      "numbers": "247点→247点",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 130.3,
+      "t_end": 149.2,
+      "seg_from": 25,
+      "seg_to": 27,
+      "claim": "时限器使用主动后可以增强弹球的伤害：没使用主动前弹球 750 点，使用主动后增加到 873 点",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "时限器",
+          "type": "item",
+          "role": "subject",
+          "name_raw": "实现器 / 时限器"
+        },
+        {
+          "name": "弹球",
+          "type": "map_mechanic",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "接下来是时限器，没使用主动前，弹球是750点，升级雪球是263点。使用主动以后，弹球伤害增加到873点，升级雪球增加到306点。弹球和升级雪球都可以被时限器增强。",
+      "numbers": "750点→873点",
+      "confidence": "medium",
+      "note": "装备名转写有「实现器」「时限器」两种写法，按出现较多的「时限器」记录；增幅只在使用了该装备的主动之后成立"
+    },
+    {
+      "t_start": 130.3,
+      "t_end": 149.2,
+      "seg_from": 25,
+      "seg_to": 27,
+      "claim": "时限器使用主动后可以增强升级雪球的伤害：没使用主动前升级雪球 263 点，使用主动后增加到 306 点",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "时限器",
+          "type": "item",
+          "role": "subject",
+          "name_raw": "实现器 / 时限器"
+        },
+        {
+          "name": "升级雪球",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "雪球",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主为回答「什么装备可以增加雪球伤害」逐件测试，这是其中一项的结果",
+      "quote": "接下来是时限器，没使用主动前，弹球是750点，升级雪球是263点。使用主动以后，弹球伤害增加到873点，升级雪球增加到306点。弹球和升级雪球都可以被时限器增强。",
+      "numbers": "263点→306点",
+      "confidence": "medium",
+      "note": "装备名转写有「实现器」「时限器」两种写法，按出现较多的「时限器」记录；增幅只在使用了该装备的主动之后成立"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 28,
+      "seg_to": 28,
+      "kind": "转场"
+    },
+    {
+      "seg_from": 29,
+      "seg_to": 29,
+      "kind": "求互动"
+    }
+  ]
+}

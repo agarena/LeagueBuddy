@@ -1,0 +1,27 @@
+{
+  "bvid": "BV12hQ2BuEBm",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 37.0,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "假如你的英雄自带造成 90% 伤害的负面减伤 buff，这个英雄拿星界躯体就不会再减伤了，纯加 1500 生命值",
+      "claim": "自带「造成 90% 伤害」减伤 buff 的英雄（如蒙多）拿星界躯体时，伤害依然会被星界躯体再降低约 10%，并不会因为已经有减伤 buff 就不再减伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "星界躯体", "type": "hextech", "role": "subject"},
+        {"name": "蒙多", "type": "champion", "role": "context"},
+        {"name": "流浪", "type": "champion", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "实测对象是自带 90% 减伤 buff 的蒙多。UP 主提醒：这个说法是假的，大家不要再传了。",
+      "quote": "假如你的英雄自带90%的减伤 buff 这个英雄拿星界躯体就不会再减伤了，纯加1500生命值。……这里蒙多自带90%的减伤 buff 蒙多此时 q 满血的流浪造成492点伤害。……蒙多再次 q 满血的流浪，这次伤害降低到443点，差不多正好是10%的减伤，所以是假的，大家不要再传了。",
+      "numbers": "蒙多 Q 满血的流浪：选星界躯体前 492 点，选星界躯体后 443 点（差不多正好 10% 减伤）",
+      "confidence": "high",
+      "note": "标题把「星界躯体」写成「星届躯体」，按通行写法记录。"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,68 @@
+{
+  "bvid": "BV1DJUWz4Efs",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 8.3,
+      "t_end": 22.6,
+      "seg_from": 2,
+      "seg_to": 3,
+      "question": "琛哥，完成尊我为王任务后，狂按跳舞和右键走路，你会被金光环绕，你一定要试试",
+      "claim": "德莱文完成海克斯「尊我为王」的任务后，狂按跳舞等表情键，身上就会亮起金光；此时再用鼠标右键走路，身上的光会特别亮，成为全场焦点",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "尊我为王", "type": "hextech", "role": "object"}
+      ],
+      "detail": "前提是先完成尊我为王任务；标题称 Ctrl+1/2/3 都行",
+      "quote": "这里德莱文有尊我为王，当我们不停地按 CTRL 加 E 后，身上就会打上光。如果这时再用鼠标右键点击走路，英雄身上的光就会特别亮，直接成为全场焦点。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写里的按键「CTRL 加 E」与标题「ctrl+123」不一致，疑为听写错误，具体按键以标题为准"
+    },
+    {
+      "t_start": 22.9,
+      "t_end": 35.2,
+      "seg_from": 4,
+      "seg_to": 6,
+      "question": "琛哥，完成尊我为王任务后，狂按跳舞和右键走路，你会被金光环绕，你一定要试试",
+      "claim": "德莱文靠狂按表情键亮金光时，走路会一卡一卡的；把按键从 Ctrl+1 换成 Ctrl+5 后，就能正常走路的同时保持身上闪光",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "尊我为王", "type": "hextech", "role": "object"}
+      ],
+      "detail": "解决狂按表情键导致走路卡顿、容易成靶子的问题",
+      "quote": "这时肯定有人说走路一卡一卡的，不是成靶子了？如果我们把 CTRL 加一变成 CTRL 加五。就可以正常走路的同时，并且身上闪光了。",
+      "numbers": "按键：CTRL 加一 换成 CTRL 加五",
+      "confidence": "low",
+      "note": "按键数字疑有听写错误：转写前后出现「CTRL 加 E」「CTRL 加一」「CTRL 加五」，标题写的是 ctrl+123 都行，具体改键方案不确定"
+    },
+    {
+      "t_start": 52.9,
+      "t_end": 78.2,
+      "seg_from": 10,
+      "seg_to": 14,
+      "question": "琛哥玩德莱文经常同时拿到珠光和大腕，想要大招吃到开 W 后的大腕增伤，是开 W 后放大招，还是大招快命中的时候再开 W？",
+      "claim": "德莱文同时有珠光手镯和大腕时，大招快命中敌人时再开 W，比先开 W 再放大招伤害更高（745 点对 698 点），因为大腕的伤害是实时反馈的",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "德莱文", "type": "champion", "role": "subject"},
+        {"name": "大腕", "type": "hextech", "role": "object"},
+        {"name": "珠光手镯", "type": "hextech", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "先开 W 后使用大招伤害 698 点；大招快打中时再开 W 伤害 745 点。UP 主结论：大腕的伤害是实时反馈的",
+      "quote": "这里德莱文同时有大腕和珠光手镯，我们先试一下先开 W 后使用大招能造成多少伤害。最后造成伤害是698点。接下来我们再试一下，大招快打中的时候使用 W 看看伤害是多少。伤害直接增加到745点。大万的伤害是实时反馈的，大家现在明白了吗？",
+      "numbers": "先开 W 后放大招：698 点；大招快命中时开 W：745 点",
+      "confidence": "high",
+      "note": "末句「大万」是「大腕」的同音转写错误"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 7, "seg_to": 7, "kind": "闲聊"},
+    {"seg_from": 8, "seg_to": 9, "kind": "转场"}
+  ]
+}

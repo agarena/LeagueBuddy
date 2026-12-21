@@ -1,0 +1,62 @@
+{
+  "bvid": "BV1opXSBNEme",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.6,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "都说双发快射是小双刀流，那 VN 拿双发快射能像双刀流一样快速叠三环吗？",
+      "claim": "薇恩带双发快射时，攻击诺手暴击后一次攻击可以叠两层三环，叠三环的速度特别快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject", "name_raw": "vn"},
+        {"name": "双发快射", "type": "hextech", "role": "object"},
+        {"name": "诺手", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主建议：玩薇恩的时候一定要拿双发快射。",
+      "quote": "双发快射，都说他是小双刀流。……那薇恩拿双发快射能像双刀流一样快速叠三环吗？……攻击诺手暴击后，我们发现一次攻击可以叠两层三环，叠三环特别快",
+      "numbers": "暴击后一次攻击叠两层",
+      "confidence": "medium",
+      "note": "原话是「暴击后一次攻击可以叠两层」，未暴击的攻击是否也叠两层转写没有说明。"
+    },
+    {
+      "t_start": 21.9,
+      "t_end": 36.6,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "",
+      "claim": "有女妖护盾时碰到敌方的小蛋糕，护盾会被瞬间破掉",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "小蛋糕", "type": "map_mechanic", "role": "subject"},
+        {"name": "女妖", "type": "item", "role": "object", "name_raw": "女妖护盾"}
+      ],
+      "detail": "UP 主提醒：有女妖护盾时千万不要去捡（敌方的）小蛋糕，会把自己的盾破掉。",
+      "quote": "有女妖护盾时千万不要去捡小蛋糕，会把自己的盾给破掉，太难受了。……我们先测试一下碰敌人的小蛋糕，在碰到小蛋糕的瞬间，护盾就被破掉了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 36.8,
+      "t_end": 45.0,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "",
+      "claim": "有女妖护盾时碰到友方的小蛋糕，不会破掉护盾",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "小蛋糕", "type": "map_mechanic", "role": "subject"},
+        {"name": "女妖", "type": "item", "role": "object", "name_raw": "女妖护盾"}
+      ],
+      "detail": "只有敌方的小蛋糕会破盾，友方的不会。",
+      "quote": "当换成友方的小蛋糕时，这时碰到小蛋糕就不不会被破掉护盾",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

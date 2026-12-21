@@ -1,0 +1,87 @@
+{
+  "bvid": "BV1dN1vzRECc",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "同时拿到别停止引导和过量延伸者，按回城就可以无限获得护盾，爽死了！",
+      "claim": "同时拿到别停止引导和过量延伸者时，只要不断地按回城键再取消，就可以无限获得护盾（奎桑提实测）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "别停止引导", "type": "hextech", "role": "subject"},
+        {"name": "过量延伸者", "type": "hextech", "role": "object"},
+        {"name": "回城", "type": "other", "role": "object"},
+        {"name": "奎桑提", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主评价：确实很肉，但是有点纯陀螺的感觉",
+      "quote": "同时拿到别停止引导和过量延伸者，按回城就可以无限获得护盾，爽死了！这里奎桑提同时有别停止引导和过量延伸者。奎桑提只要不断地按下回城键再取消，就可以无限获得护盾。这个确实很肉，但是也有点纯陀螺的感觉，大家怎么看？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "无限获得护盾属于非预期的可利用漏洞，UP 主未称其为 bug，按规范记为 bug"
+    },
+    {
+      "t_start": 22.6,
+      "t_end": 44.1,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "评论说狗头拿装甲冲击，Q 能直接触发，并且被装甲冲击击杀的单位还能叠 Q 层数，是真的吗？",
+      "claim": "狗头的 Q 可以直接触发装甲冲击（狗头 Q 技能命中或击杀单位时会立刻触发装甲冲击）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狗头", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object", "name_raw": "装甲冲击 / 护甲冲击"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "狗头层数 30 时 Q 小兵确实直接触发了装甲冲击",
+      "quote": "评论说狗头拿装甲冲击，q 能直接触发，并且被装甲冲击击杀的单位还能叠 q 层数，是真的吗？狗头有装甲冲击，狗头现在的层数是30。这里 Q 小兵确实直接触发了装甲冲击",
+      "numbers": "狗头当时层数 30",
+      "confidence": "high",
+      "note": "海克斯名转写有「装甲冲击」「护甲冲击」两种写法，按同系列视频取「装甲冲击」"
+    },
+    {
+      "t_start": 22.6,
+      "t_end": 44.1,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "被装甲冲击击杀的单位还能叠狗头 Q 层数，是真的吗？",
+      "claim": "狗头用 Q 触发装甲冲击后并不能帮助叠 Q 的层数：狗头层数 30 时 Q 小兵触发装甲冲击，只叠了 6 层被动",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "狗头", "type": "champion", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object", "name_raw": "护甲冲击"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context"}
+      ],
+      "detail": "观众所说「被装甲冲击击杀的单位还能叠 Q 层数」不成立",
+      "quote": "这里 Q 小兵确实直接触发了装甲冲击，但是只叠了6层被动，并不能帮助叠层数，总体上还是不如邦。",
+      "numbers": "层数 30；触发后只叠了 6 层被动",
+      "confidence": "medium",
+      "note": "「只叠了6层被动，并不能帮助叠层数」含义不够明确（6 层是正常 Q 击杀所得还是装甲冲击额外所得无法判断）；句尾「总体上还是不如邦」听写不清"
+    },
+    {
+      "t_start": 44.7,
+      "t_end": 72.9,
+      "seg_from": 9,
+      "seg_to": 14,
+      "claim": "黑切可以克制装甲冲击：装甲冲击本来造成 425 的额外伤害（实际打小兵 446 点），被敌人出黑切降低护甲后，显示伤害变成 353 点、实际伤害 351 点；所以黑切加侵蚀海克斯特别克制装甲冲击",
+      "verdict": "数值实测",
+      "entities": [
+        {"name": "装甲冲击", "type": "hextech", "role": "subject", "name_raw": "护甲冲击"},
+        {"name": "黑切", "type": "item", "role": "object"},
+        {"name": "侵蚀", "type": "hextech", "role": "object"},
+        {"name": "护甲", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主建议：对面有装甲冲击时记得出黑切",
+      "quote": "另外黑切是可以克制护甲冲击的，这里本来是造成425的额外伤害。实际攻击小兵造成的伤害是446点。接下来被敌人出黑切降低护甲后，显示伤害变成了353点。实际造成伤害也降低成了351点。所以黑切加侵蚀海克斯就特别克制护甲冲击。大家遇到的对面护甲冲击，记得出黑切。",
+      "numbers": "额外伤害 425；实际伤害 446；被黑切降护甲后显示 353、实际 351",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "开场"}
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "bvid": "BV1i2QYBDEdW",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 19.5,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "法爆、易损、影焰都可以暴击，出蓝盾是不是就可以克制他们",
+      "claim": "蓝盾可以降低影焰的暴击伤害：影焰暴击时造成的伤害是 400.115 点（转写为「400点」「115点」），巨魔出了蓝盾以后暴击伤害降低到 395 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "蓝盾",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "影焰",
+          "type": "item",
+          "role": "object"
+        },
+        {
+          "name": "巨魔",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "quote": "恩哥，法爆、易碎、影焰都可以暴击，出蓝盾是不是就可以克制他们？首先是影焰，影焰暴击时造成的伤害是400。115点。等巨魔出了蓝盾以后，暴击伤害降低到395点。所以蓝盾是可以降低影焰暴击伤害的。",
+      "numbers": "影焰暴击伤害 400.115 → 395",
+      "confidence": "medium",
+      "note": "[2][3] 转写「造成的伤害是400点。115点」，数值读法不确定"
+    },
+    {
+      "t_start": 19.8,
+      "t_end": 32.9,
+      "seg_from": 6,
+      "seg_to": 9,
+      "claim": "蓝盾并不能减易损的暴击伤害：大树没出蓝盾时暴击伤害是 6060 地跳，出了蓝盾之后伤害还是 6060 地跳",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "蓝盾",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "易损",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "一损"
+        },
+        {
+          "name": "大树",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "quote": "二。一损，大树没出蓝盾时，暴击伤害是6060的跳。大树出了蓝盾之后，伤害还是6060的跳。所以蓝盾并不能减一损的暴击伤害。",
+      "numbers": "6060 地跳 → 6060 地跳",
+      "confidence": "medium",
+      "note": "「6060的跳」为转写原词，疑为「60、60 地跳」，数值含义不确定"
+    },
+    {
+      "t_start": 33.4,
+      "t_end": 50.8,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "蓝盾不能降低法爆的暴击伤害：盖伦护甲 221 点、没出蓝盾时暴击伤害 203 点，装备换成蓝盾以后造成的伤害是 207 点，并没有降低",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "蓝盾",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "盖伦",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "quote": "三法爆，大家注意盖伦的护甲是221点，盖伦没出蓝盾时暴击伤害是203点。接下来盖伦装备换成蓝盾护甲还是211点，此时造成的伤害是207点。",
+      "numbers": "护甲 221 时暴击伤害 203；换成蓝盾后伤害 207",
+      "confidence": "medium",
+      "note": "转写先说护甲 221 点、后说换成蓝盾后护甲还是 211 点，前后不一致"
+    },
+    {
+      "t_start": 51.0,
+      "t_end": 59.3,
+      "seg_from": 12,
+      "seg_to": 12,
+      "claim": "蓝盾只可以降低影焰和普攻的暴击伤害，海克斯（易损、法爆）的暴击伤害不会降低，UP 主称海克斯的暴击伤害比普通暴击要「高贵」一点",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "蓝盾",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "普攻",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "影焰",
+          "type": "item",
+          "role": "context"
+        },
+        {
+          "name": "易损",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "context",
+          "name_raw": "法爆"
+        }
+      ],
+      "quote": "结论就是蓝盾只可以降低影刃和普攻的暴击伤害，海克斯的暴击伤害比普通的暴击要高贵一点。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「影刃」即影焰"
+    }
+  ],
+  "non_fact": []
+}

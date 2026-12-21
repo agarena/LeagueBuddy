@@ -1,0 +1,51 @@
+{
+  "bvid": "BV1g8s36UEsn",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 29.0,
+      "seg_from": 1,
+      "seg_to": 2,
+      "claim": "蝎子拿到海克斯「罪恶快感」后，把操作模式改成 WASD 移动，在使用 E 技能的同时使用罪恶快感，就可以用 WASD 操控火箭（导弹）随意移动，手离开键盘火箭就会悬停在空中",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "蝎子", "type": "champion", "role": "subject"},
+        {"name": "罪恶快感", "type": "hextech", "role": "object"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "WASD 移动模式", "type": "other", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "条件：操作模式改成 WASD 移动，E 技能和罪恶快感同时使用；松手即悬停",
+      "quote": "兄弟们，琛哥发现一个巨好玩的套路，罪恶快感的导弹不仅可以随意移动，还可以随时在空中悬停，操作方法也非常简单。只需要用蝎子拿到罪恶快感后，把操作模式改成 WASD 移动，在使用 E 技能的同时使用罪恶快感，就可以像视频中这样用 WASD 操控火箭的移动，手离开键盘，火箭就会悬停在空中。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 43.4,
+      "t_end": 55.0,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "琛哥，我找到了全海斗最没用的海克斯：卡特的回响放一放以后啥效果也没有",
+      "claim": "卡特拿海克斯「回响」后，释放海克斯再释放一技能，完全无事发生，根本不会召唤出分身",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "回响", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "一技能"}
+      ],
+      "detail": "UP 主评价：确实很垃圾，但算不上最拉",
+      "quote": "卡特的回响是放一放以后啥效果也没有。这里卡特有回响，释放海克斯。释放一技能后完全无事发生，根本不会召唤出分身。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「放一放以后」语义不清；转写没有说明是否所有技能都试过，只提到释放一技能后无事发生"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 3, "seg_to": 3, "kind": "闲聊"},
+    {"seg_from": 4, "seg_to": 4, "kind": "转场"},
+    {"seg_from": 8, "seg_to": 8, "kind": "闲聊"},
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

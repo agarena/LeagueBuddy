@@ -1,0 +1,48 @@
+{
+  "bvid": "BV122wXzUEhB",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 21.7,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "",
+      "claim": "有升级耀光时可以直接无视蛮王的大招，用一次普攻就能击杀开了大招的蛮王（蛮王大招的不死效果不生效）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "升级耀光", "type": "item", "role": "subject"},
+        {"name": "蛮王", "type": "champion", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "实测对象是刚开大招 1 秒左右的蛮王，被一个普攻直接击杀。UP 主吐槽太离谱了。",
+      "quote": "有升级耀光后，可以无视蛮王大招，击杀开大招的蛮王。……这里蛮王刚开大招过了1秒左右。……这是因为升级耀光的 bug 可以直接斩杀开大招的蛮王，直接让蛮王不愤怒了。",
+      "numbers": "蛮王开大招约 1 秒后被一个普攻击杀",
+      "confidence": "medium",
+      "note": "攻击方英雄在转写里是「安森」，听写不清，无法确定是哪个英雄。"
+    },
+    {
+      "t_start": 22.1,
+      "t_end": 38.4,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "",
+      "claim": "卡特带扳机炼狱时，对敌人放大招，大招才转一半的时间就能叠满扳机炼狱的层数，伤害直接爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡特", "type": "champion", "role": "subject"},
+        {"name": "扳机炼狱", "type": "hextech", "role": "object", "name_raw": "班机炼狱 / 扳机炼狱"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "塞恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主建议：卡特必选扳机炼狱。",
+      "quote": "卡特必选班机炼狱，一个大招直接叠满层数，伤害直接爆炸。……这里卡特对塞恩使大招，大招才转一半时间就叠满了扳机炼狱的层数，伤害直接爆炸。",
+      "numbers": "大招持续到一半时间即叠满层数",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

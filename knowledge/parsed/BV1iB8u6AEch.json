@@ -1,0 +1,68 @@
+{
+  "bvid": "BV1iB8u6AEch",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.0,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "派克一定要拿鲨鱼诱饵，可以无限大招，大招不进 CD",
+      "claim": "派克带鲨鱼诱饵时，死亡后大招的 CD 会直接重置（正常情况下派克死掉大招会进入 CD），控制好就可以无限大招",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "派克",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "鲨鱼诱饵",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "quote": "琛哥，派克一定要拿鲨鱼诱饵，可以无限大招，大招不进 CD 这里派克有鲨鱼诱饵，派克大招斩杀敌人后，派克的大招会正常这个时候，如果派克死掉了，派克大招会直接进 CD 但是这里有鲨鱼诱饵，死掉大招 CD 却直接好了。控制好真的可以无限大招了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[1] 是一句长转写，中间有缺字（「派克的大招会正常这个时候」）；是否属于 bug 片中没有说明"
+    },
+    {
+      "t_start": 25.3,
+      "t_end": 46.3,
+      "seg_from": 3,
+      "seg_to": 7,
+      "question": "飞升仪式兰博太爽了，可以无视红温继续放技能",
+      "claim": "兰博带飞升仪式时，红温（过热）状态下依旧可以放技能，可以无视红温的限制全程烧烤",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "兰博",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "飞升仪式",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "红温",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主：以后玩兰博再也不怕红温",
+      "quote": "飞升仪式兰博太爽了，可以无视红温继续放技能，全程红温烧烤，一玩一个不吱声。这里兰博有飞升仪式，兰博红温以后我们捡魂。我们发现我们虽然是红温状态下，但是依旧可以放技能。以后玩兰博再也不怕红温。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": []
+}

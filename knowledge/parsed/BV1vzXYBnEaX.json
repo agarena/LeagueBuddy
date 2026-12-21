@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1vzXYBnEaX",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 22.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "厄加特拿秘术冲拳巨猛，W 也能触发，减 CD 巨快，光用大招就 K 了二十几个头",
+      "claim": "厄加特有秘术冲拳时，W 打中敌人也能触发秘术冲拳减 CD，减 CD 非常快",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "观众称光用大招就拿了二十几个头；实测先让所有技能进入 CD，W 打中敌人后就开始减 CD。",
+      "quote": "厄加特拿秘术冲拳，巨猛。……W也能触发，减 CD 巨快，我光用大招就 k 了二十几个头。……当我们的 w 打中敌人时，就开始萌萌减 cd",
+      "numbers": "观众称光用大招 K 了二十几个头",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 22.5,
+      "t_end": 54.8,
+      "seg_from": 5,
+      "seg_to": 10,
+      "question": "",
+      "claim": "男枪选活力再生并出了蓝切和蜗牛箭后，即使不切换攻击目标，每次攻击也都可以触发拦截的加速和蜗牛箭的减速，每发普攻都能加速自己、减速敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "男枪", "type": "champion", "role": "subject"},
+        {"name": "活力再生", "type": "hextech", "role": "object", "name_raw": "活力再生 / 火力再生"},
+        {"name": "蓝切", "type": "item", "role": "object"},
+        {"name": "蜗牛箭", "type": "item", "role": "object", "name_raw": "蜗流剑 / 蜗牛箭"},
+        {"name": "拦截", "type": "other", "role": "object"}
+      ],
+      "detail": "活力再生的描述是切换攻击目标才会返还充能，实测男枪不切换目标也能每次触发加速和减速。UP 主建议男枪必选，拉扯起来简直无敌。",
+      "quote": "男枪必选活力再生，然后出蓝切和蜗流剑，每发普攻都能加速自己，减速敌人，真的无敌了。……实测下来，男枪即使不算攻击目标，每次攻击都可以触发拦截的加速和蜗牛箭的减速。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "术语听写不确定：转写里「活力再生」与「火力再生」、「蜗流剑」与「蜗牛箭」并存，「拦截」「盈能攻击」的具体所指不清；「即使不算攻击目标」疑为「即使不切换攻击目标」。"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1k2rrB4EHL",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 18.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "claim": "阿萝拉一定要拿轨道镭射海克斯：轨道镭射炸完后残留的地面也会疯狂叠加被动三环，踩上去受到的伤害比爆炸本身还高",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "阿萝拉", "type": "champion", "role": "subject", "name_raw": "兔子 / 阿罗拉"},
+        {"name": "轨道镭射", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "被动三环"}
+      ],
+      "detail": "实测中攻击方想去攻击阿萝拉，刚踩到轨道镭射炸完残留的地面就被打掉大量血量",
+      "quote": "兔子一定要拿轨道镭射海克斯，炸完之后残留的地面也会疯狂叠被动三环，伤害比炸的还高。这里我们等轨道镭射炸完后，我们想去攻击阿罗拉，刚踩到地面，直接被打成。伤害太爆炸了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「兔子」「阿罗拉」按标题写法纠正为阿萝拉；句 [2] 末尾「直接被打成」后面的话转写缺失"
+    },
+    {
+      "t_start": 23.0,
+      "t_end": 45.2,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "琛哥，塞拉斯偷个有位移的大招，再选择全屏身法，后续的技能能吃到全屏身法的冷却吗？",
+      "claim": "塞拉斯偷取有位移的大招（如皇子大招）后再选择全屏身法，大招 CD 会从 55 秒直接变成 20 秒左右，后续能吃到全屏身法的冷却缩减",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "塞拉斯", "type": "champion", "role": "subject"},
+        {"name": "全屏身法", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "皇子", "type": "champion", "role": "context"}
+      ],
+      "detail": "先偷大招再选全屏身法也可以生效",
+      "quote": "塞拉斯现在大招的冷却时间是55秒。接下来我们偷皇子大招后再选我们发现我们大招的 CD 直接变成了20秒左右，所以是可以的哦。",
+      "numbers": "大招 CD 55 秒 → 选全屏身法后 20 秒左右",
+      "confidence": "high",
+      "note": "提问里的「后续的阿能」应为「后续的技能」；句 [7]「再选我们发现」中间疑似缺了「全屏身法」几字"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"}
+  ]
+}

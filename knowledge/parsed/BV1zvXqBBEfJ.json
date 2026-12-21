@@ -1,0 +1,43 @@
+{
+  "bvid": "BV1zvXqBBEfJ",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.3,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "现在炼狱导管是不是有 bug？打英雄不减 CD，打小兵疯狂减 CD",
+      "claim": "炼狱导管打英雄并不是不减 CD，而是要用技能把灼烧叠到 4 层之后才开始减 CD",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "炼狱导管", "type": "hextech", "role": "subject"},
+        {"name": "灼烧", "type": "other", "role": "object"}
+      ],
+      "detail": "条件：灼烧层数达到 4 层；层数没叠起来之前不会减 CD。",
+      "quote": "现在这个炼狱导管是不是有 bug 打英雄不减 CD 打小兵疯狂减 CD 这是啥情况？……我们现在用技能攻击英雄，一开始并不会减 CD 但是当灼烧层数到4层时，就开始减 CD 了。……所以说并不是打英雄不触发。……而是把层数叠起来后才能触发。",
+      "numbers": "灼烧层数到 4 层时开始减 CD",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 25.6,
+      "t_end": 42.0,
+      "seg_from": 6,
+      "seg_to": 7,
+      "question": "那小兵猛猛减 CD 又是怎么回事？",
+      "claim": "出了带灼烧的装备后，技能也能给小兵挂上灼烧，同时给四个小兵各挂一层灼烧相当于给英雄挂四层，所以炼狱导管打小兵时 CD 减得特别快",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "炼狱导管", "type": "hextech", "role": "subject"},
+        {"name": "灼烧", "type": "other", "role": "object"}
+      ],
+      "detail": "多个小兵身上的灼烧层数会累加计算，所以对小兵减 CD 特别快。",
+      "quote": "当我们出了带灼烧的装备时，技能也能给小兵挂上灼灼烧，同时给四个小兵挂上一层灼烧，相当于给英雄挂上四层灼烧，所以 cd 就猛猛减",
+      "numbers": "四个小兵各一层灼烧，相当于英雄身上的四层灼烧",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

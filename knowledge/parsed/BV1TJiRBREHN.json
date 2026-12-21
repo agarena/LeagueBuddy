@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1TJiRBREHN",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 19.4,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，盖伦一定要拿灵魂虹吸（标题写作灵魂魂吸），E 技能转小兵也能回血，一波兵就把血回满了，巨爽",
+      "claim": "盖伦拿灵魂虹吸海克斯（标题写作灵魂魂吸）后，自身没有全能吸血的情况下，E 技能转小兵也能回血，残血后一个 E 就回了大半管血",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "盖伦", "type": "champion", "role": "subject"},
+        {"name": "灵魂虹吸", "type": "hextech", "role": "object", "name_raw": "灵魂魂吸"},
+        {"name": "E", "type": "ability", "role": "context", "name_raw": "一技能"},
+        {"name": "全能吸血", "type": "other", "role": "context"}
+      ],
+      "detail": "不需要出全能吸血，E 技能转到小兵就能回血",
+      "quote": "这里盖伦有灵魂魂吸海克斯。自身并没有全能吸血的情况下，盖伦残血后一技能就回了大半管血，确实太爽了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名标题和转写都是「灵魂魂吸」，按通行词写法记为灵魂虹吸（其他视频同样写法），准确写法不确定；标题写的是 E 技能，转写说的是一技能"
+    },
+    {
+      "t_start": 24.0,
+      "t_end": 51.0,
+      "seg_from": 5,
+      "seg_to": 10,
+      "question": "琛哥，接二连三效果和羊刀被动一样，这两个效果到底能不能叠加？",
+      "claim": "羊刀满层后获得的接二连三效果可以和接二连三海克斯的效果叠加：同时有接二连三海克斯和羊刀时，攻击敌人六下，物法兼修叠到九层，如果不能叠加就只有八层",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "羊刀", "type": "item", "role": "subject"},
+        {"name": "接二连三", "type": "hextech", "role": "object"},
+        {"name": "物法兼修", "type": "hextech", "role": "context"}
+      ],
+      "detail": "羊刀满层后（第七次攻击起）每第三次攻击触发接二连三效果，和接二连三海克斯各算一次；测试的英雄片中没有点名",
+      "quote": "羊刀在满层后才会获得接二连三效果。也就是第七次攻击才可以触发。我们现在有接二连三和物法兼修。接下来我们攻击六下敌人，效果可以叠加，物法兼修就是九层。不能叠加就是八层，结果是九层，所以是可以叠加的。",
+      "numbers": "攻击 6 下：可以叠加是 9 层，不能叠加是 8 层，实测 9 层",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"},
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "bvid": "BV1J4w1zJE2U",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 31.8,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "佛耶戈选尊我为王，只要变身敌人，自己的所有装备都会变成国王装备，长剑都能变成国王的长剑。",
+      "claim": "佛耶戈选尊我为王后，只要变身敌人再变回来，自己的所有装备都会变成国王装备（长剑也会变成国王的长剑），攻击力从 440 点变成 574 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "佛耶戈", "type": "champion", "role": "subject"},
+        {"name": "尊我为王", "type": "hextech", "role": "object"},
+        {"name": "国王装备", "type": "other", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "变身"},
+        {"name": "蜘蛛", "type": "champion", "role": "context"},
+        {"name": "虚空之眼", "type": "champion", "role": "context", "name_raw": "大眼"},
+        {"name": "无尽", "type": "item", "role": "context", "name_raw": "国王的无尽"}
+      ],
+      "detail": "实测：佛耶戈击杀蜘蛛和大眼并变身，变回来以后所有装备都变成了国王装备。",
+      "quote": "佛耶戈选尊我为王后，只要变身敌人，自己所有的装备都会变成国王装备。……佛耶戈已经有国王的无尽了，现在攻击力是440点。……等佛耶戈变回来以后，我们发现佛耶戈的所有装备都变成了国王装备，甚至长剑都变成了国王的长剑，攻击力也从440直接变成了574点。",
+      "numbers": "攻击力从 440 点变成 574 点",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 6, "kind": "闲聊"}
+  ]
+}

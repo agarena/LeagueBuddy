@@ -1,0 +1,361 @@
+{
+  "bvid": "BV1uMsh6vEB4",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 4.4,
+      "t_end": 36.4,
+      "seg_from": 2,
+      "seg_to": 9,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增城邦比特狂飙：参与击杀有概率获得代币（并不是每次参与击杀都掉，看运气），凑齐 4 个代币后死亡时可以按 F 键立刻复活",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "比特狂飙",
+          "type": "map_mechanic",
+          "role": "subject"
+        },
+        {
+          "name": "代币",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主这局杀了第 29 个人头才凑齐 4 个代币；凑够后在死亡复活读秒时按 F 键直接复活",
+      "quote": "首先是比特狂飙，效果是参与击杀可以获得代币。凑齐四个代币，死亡后可以按 F 立刻复活。但是并不是你每次参与击杀都能获得代币，比如这次我就没有获得代币。掉不掉代币全看你个人的运气。",
+      "numbers": "凑齐 4 个代币；这局杀到第 29 个人头才凑齐",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 39.8,
+      "t_end": 53.5,
+      "seg_from": 11,
+      "seg_to": 13,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增城邦芝士乐队：选海克斯时可以额外获得金币，不同海克斯给的金币不一样（有 200 的，有 300 的）",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "芝士乐队城邦",
+          "type": "map_mechanic",
+          "role": "subject"
+        },
+        {
+          "name": "金币",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "二，芝士乐队城邦。这个城邦就是在选海克斯的时候可以额外获得金币。每个海克斯给的金币数量都不一样，有200的，有300的，给的价格并不是一样。",
+      "numbers": "有 200 的，有 300 的",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 54.1,
+      "t_end": 64.8,
+      "seg_from": 14,
+      "seg_to": 16,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增城邦音乐大师：选海克斯时有四个选项，选到好海克斯的几率大大提升",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "音乐大师城邦",
+          "type": "map_mechanic",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主表示很喜欢这个城邦",
+      "quote": "三，音乐大师城邦。城邦效果是在选择海克斯的时候有四个选择。这个城邦，琛哥很喜欢，选到好海克斯的几率大大提升。",
+      "numbers": "四个选择",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 65.2,
+      "t_end": 79.1,
+      "seg_from": 17,
+      "seg_to": 19,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增城邦彼岸灵花：队友阵亡时会掉落一个蜡烛，敌人不能踩坏（和巴德的 W 不一样），捡起来后可以给自己和附近的队友施加护盾",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "彼岸灵花",
+          "type": "map_mechanic",
+          "role": "subject"
+        },
+        {
+          "name": "蜡烛",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "巴德",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "巴德的 W"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "四，彼岸灵花。效果是队友阵亡时会掉落一个蜡烛，这个蜡烛敌人是不能踩坏的，和巴德的 W 不一样。我们捡起来后就可以给自己和附近的队友施加护盾。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 82.0,
+      "t_end": 100.4,
+      "seg_from": 21,
+      "seg_to": 23,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增海克斯超坚定风采：获得 20% 韧性，额外护甲、魔抗提升 16%；生命值低于 40% 时这些效果翻倍，实测出了三件韧性装备后血量低于 40% 时韧性直接到 100%",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "超坚定风采",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "韧性",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "护甲",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "魔抗",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "一、超坚定风采，获得20%韧性，额外护甲魔抗提升16%。于40%生命值时，这些效果还会翻倍。陈哥实测出了三个韧性装备，并且血量低于40%时，英雄的韧性会直接来到100%。",
+      "numbers": "20% 韧性；额外护甲魔抗提升 16%；低于 40% 生命值时翻倍；出三件韧性装备且低于 40% 生命值时韧性 100%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 100.9,
+      "t_end": 109.5,
+      "seg_from": 24,
+      "seg_to": 25,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增海克斯史莱姆时间：效果类似扎克的被动，每 6 秒触发一次掉落粑粑，捡到粑粑后可以回血",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "史莱姆时间",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "扎克",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "扎克的被动"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "二、史莱姆时间。简单来说就是扎克的被动，6秒触发一次会掉粑粑，捡到粑粑后可以回血。",
+      "numbers": "6 秒触发一次",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 109.7,
+      "t_end": 116.7,
+      "seg_from": 26,
+      "seg_to": 27,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增海克斯坚不可摧：获得 20 护甲，并且额外护甲提升 25%",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "坚不可摧",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "护甲",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "三、坚不可摧。效果是获得20护甲，并且额外护甲提升25%。",
+      "numbers": "20 护甲；额外护甲提升 25%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 117.2,
+      "t_end": 124.3,
+      "seg_from": 28,
+      "seg_to": 28,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新新增海克斯秘术卫士：获得 20 魔抗，并且额外魔抗提升 25%",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "秘术卫士",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "魔抗",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "四，秘术卫士，效果是获得20魔抗，并且额外魔抗提升25%。",
+      "numbers": "20 魔抗；额外魔抗提升 25%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 129.1,
+      "t_end": 139.4,
+      "seg_from": 30,
+      "seg_to": 30,
+      "question": "",
+      "claim": "海斗 11 月 19 日更新后牙仙子海克斯回归：一枪就可以直接打出来，没有 bug",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "牙仙子",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "海斗",
+          "type": "mode",
+          "role": "context"
+        }
+      ],
+      "detail": "",
+      "quote": "还有牙仙子也终于回归了，一枪就可以直接打出来，牙仙子没有 bug",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「一枪就可以直接打出来，牙仙子没有 bug」语义不清，按原话记录"
+    },
+    {
+      "t_start": 128.8,
+      "t_end": 144.8,
+      "seg_from": 30,
+      "seg_to": 31,
+      "question": "",
+      "claim": "大乱斗防御塔提升了双抗并加了三层镀层，每拆一层镀层可以获得 100 金币",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "防御塔",
+          "type": "map_mechanic",
+          "role": "subject"
+        },
+        {
+          "name": "镀层",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "金币",
+          "type": "other",
+          "role": "context"
+        },
+        {
+          "name": "极地大乱斗",
+          "type": "mode",
+          "role": "context",
+          "name_raw": "大乱斗"
+        }
+      ],
+      "detail": "",
+      "quote": "最后大乱斗的防御塔提升了双抗，加了镀层，有三层。每拆一层镀层就可以获得100金币",
+      "numbers": "三层镀层；每拆一层获得 100 金币",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 1,
+      "seg_to": 1,
+      "kind": "开场"
+    },
+    {
+      "seg_from": 10,
+      "seg_to": 10,
+      "kind": "求互动"
+    },
+    {
+      "seg_from": 20,
+      "seg_to": 20,
+      "kind": "转场"
+    },
+    {
+      "seg_from": 29,
+      "seg_to": 29,
+      "kind": "闲聊"
+    }
+  ]
+}

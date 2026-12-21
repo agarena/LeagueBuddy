@@ -1,0 +1,52 @@
+{
+  "bvid": "BV1FRvfBWELp",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.7,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "琛哥，虚幻武器机器人 QE 一起按就可以远处击飞敌人，那我按 E 后再开大招岂不是可以击飞所有人？比石头人大招都厉害！",
+      "claim": "虚幻武器机器人按 E 后再开大招并不能击飞所有人，实测只能击飞一个敌人（虚幻武器让技能可以触发攻击特效，机器人可以在 Q 的过程中触发 E 的击飞，但接大招不行）",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "石头人", "type": "champion", "role": "context"}
+      ],
+      "detail": "E 的击飞只作用到一个敌人，开大招不会让每个被大招命中的敌人都被击飞",
+      "quote": "虚幻武器可以让技能触发攻击特效。所以机器人就可以在 Q 的过程中触发 E 技能击飞敌人。……实际测出来并不行哦。只能击飞一个敌人。",
+      "numbers": "只能击飞 1 个敌人",
+      "confidence": "high",
+      "note": "句 [1]「机器人 k 一起按」应为「机器人 QE 一起按」，「按以后再开大招」应为「按 E 以后再开大招」；句 [4]「那些暗裔在使用大招」应为「然后再使用大招」"
+    },
+    {
+      "t_start": 31.4,
+      "t_end": 59.4,
+      "seg_from": 8,
+      "seg_to": 13,
+      "question": "琛哥先选雪球海克斯，再选利刃华尔兹，CD 巨短。太爽了！",
+      "claim": "先选升级雪球（雪球获得 100 技能极速）后再选其他有 CD 的海克斯，后选的海克斯也能吃到这 100 技能极速：轨道镭射正常是 45 秒 CD，之后再选只有 28 秒 CD；小丑学院、利刃华尔兹也是同样的道理",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "升级雪球", "type": "hextech", "role": "subject"},
+        {"name": "轨道镭射", "type": "hextech", "role": "object"},
+        {"name": "小丑学院", "type": "hextech", "role": "object"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object"},
+        {"name": "技能极速", "type": "other", "role": "context"}
+      ],
+      "detail": "UP 主的结论是先选雪球海克斯再选利刃华尔兹 CD 会巨短；实测先有升级雪球（雪球获得 100 技能极速），再选轨道镭射，轨道镭射 CD 从 45 秒降到 28 秒",
+      "quote": "我们现在有升级雪球，并且雪球获得了100技能极速。我们接下来选择轨道镭射海克斯。正常轨道镭射是45秒 CD，但是我们的轨道镭射吃到100技能极速只有28秒 CD。小丑学院丽人华尔兹也是同样的道理",
+      "numbers": "轨道镭射 CD 45 秒 → 28 秒；雪球获得 100 技能极速",
+      "confidence": "medium",
+      "note": "转写「丽人华尔兹」应为利刃华尔兹；「后选的海克斯吃到雪球的技能极速」是对转写的理解，UP 主没有明说原理，也没有说这是不是 bug；测试的英雄片中没有点名"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"}
+  ]
+}

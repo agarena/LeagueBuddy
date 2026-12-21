@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1BTPszbESK",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 29.6,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "新版本千万不要选升级献祭，现在烫人根本不给钱。",
+      "claim": "新版本中升级献祭灼烧敌人实际上仍然会给金币（靠近敌人会弹出加 12 金币的标志，金币增长速度明显变快），只是海克斯说明上一直显示每个单位提供 0 金币",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "升级献祭", "type": "hextech", "role": "subject"},
+        {"name": "金币", "type": "other", "role": "object"},
+        {"name": "蒙多", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测对象是靠近蒙多。UP 主结论：实际上是给金币的，大家放心选。",
+      "quote": "新版本千万不要选升级献祭，现在烫人根本不给钱。……升级献祭，这里显示每个单位会提供0金币，真不给钱了？……靠近蒙多后，不仅会弹出加12金币的标志。……金币增长速度也明显变快了。……虽然海克斯这里也一直显示加0金币，但是实际上是给金币的，大家放心选。",
+      "numbers": "海克斯说明显示每个单位 0 金币；实测弹出加 12 金币的标志",
+      "confidence": "medium",
+      "note": "说明文字显示 0 金币与实际给金币不一致，疑似说明显示问题；转写称「海克斯这里」，按海克斯归类。"
+    },
+    {
+      "t_start": 30.0,
+      "t_end": 52.0,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "",
+      "claim": "沙皇带超凡邪恶时，沙兵每戳敌人一下就能增加一层超凡邪恶的层数（实测戳蛮王 8 下增加 8 层）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "沙皇", "type": "champion", "role": "subject"},
+        {"name": "超凡邪恶", "type": "hextech", "role": "object"},
+        {"name": "沙兵", "type": "ability", "role": "context"},
+        {"name": "蛮王", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主建议沙皇必拿超凡邪恶。",
+      "quote": "沙皇必拿超凡邪恶，沙兵每戳一次敌人都能加一层层数，真的巨猛。……现在沙皇有49层超凡邪恶……每戳蛮王一下都会增加一层层数，这里一共戳了8下，增加了8层。",
+      "numbers": "沙皇 49 层超凡邪恶时开始测试；沙兵戳蛮王 8 下增加 8 层",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,65 @@
+{
+  "bvid": "BV1of9MBpEiu",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 14.6,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "更新后千万不要选魄罗爆破手，那些魄罗还会攻击宿主",
+      "claim": "版本更新后，选了魄罗爆破手的宿主会被自己的魄罗攻击：魄罗不仅会用语言威胁宿主，还会用拳头打宿主",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "魄罗爆破手", "type": "hextech", "role": "subject", "name_raw": "破锣爆破手"},
+        {"name": "魄罗", "type": "map_mechanic", "role": "object", "name_raw": "破锣"}
+      ],
+      "detail": "UP 主提醒：更新后千万不要选魄罗爆破手。",
+      "quote": "更新后千万不要选破锣爆破手，破锣还会攻击宿主，并且也不能击退敌人了。……这些破锣不仅会用语言威胁我们，还会用拳头打我们。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「更新后」才出现这一情况出自观众提问，实测只展示了魄罗会攻击宿主。"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 24.2,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "魄罗爆破手也没有击退效果了，千万不要选",
+      "claim": "版本更新后魄罗爆破手不再自带击退效果，必须凑齐 5 个魄罗才会有；魄罗爆破手搭配残忍扇巴掌的技巧也不存在了",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "魄罗爆破手", "type": "hextech", "role": "subject", "name_raw": "破锣爆破手"},
+        {"name": "魄罗", "type": "map_mechanic", "role": "object", "name_raw": "破锣"},
+        {"name": "残忍扇巴掌", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主提醒：更新后千万不要选魄罗爆破手。",
+      "quote": "更新后千万不要选破锣爆破手，破锣还会攻击宿主，并且也不能击退敌人了。……并且版本更新以后，必须凑齐5个破锣才会有一破锣爆破手搭配残忍扇巴掌的技巧也不存在了。",
+      "numbers": "必须凑齐 5 个魄罗",
+      "confidence": "medium",
+      "note": "「必须凑齐5个破锣才会有一」后半句转写不完整，推测是「才会有一次击退」；「残忍扇巴掌」仅凭转写听写。"
+    },
+    {
+      "t_start": 28.2,
+      "t_end": 48.0,
+      "seg_from": 6,
+      "seg_to": 10,
+      "question": "",
+      "claim": "亚索选生机迸发后，冲上去直接使用迸发就可以击飞敌人，并无缝接大招",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "生机迸发", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "UP 主建议：亚索一定要选生机迸发，一上去就直接使用（升级）迸发击飞敌人再接大招，玩了一把挺好用。",
+      "quote": "亚索一定要选生机迸发。……上去加升级迸发就可以直接击飞敌人，接大招巨爽！……亚索一上去后直接使用升级迸发，不仅可以击飞敌人，还可以无缝接大。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "转写中的「升级迸发」不确定是指质变升级后的生机迸发还是别的海克斯；其他视频里生机迸发是加生命值的海克斯，这里却描述成可以击飞敌人，疑似听写有误。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"}
+  ]
+}

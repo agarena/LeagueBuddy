@@ -1,0 +1,62 @@
+{
+  "bvid": "BV1LtvQBfE8v",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 26.1,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "琛哥告诉大家，炼金一定要选不祥契约，Q 技能不会消耗血量，而且还能完美吃到所有属性，太爽了！",
+      "claim": "炼金一定要选不祥契约：不祥契约提供法强、移速和全能吸血三个属性，都很适配炼金；并且炼金最核心的 Q 技能释放时也不消耗血量，避开了不祥契约掉血的副作用",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "炼金", "type": "champion", "role": "subject"},
+        {"name": "不祥契约", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主听说不祥契约打到人会掉血，但还是很适配炼金，因为炼金的 Q 不消耗血量",
+      "quote": "不祥契约会提供法强、移速和全能吸血三个属性。这三个属性都很适配炼金。炼金最核心的 Q 技能释放时也不消耗血量，确实太爽了。陈哥听说打到人会掉血？不过还是很适配炼金。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "句 [5]「听说打到人会掉血」应指不祥契约的负面效果，具体规则转写没有说清"
+    },
+    {
+      "t_start": 26.5,
+      "t_end": 45.9,
+      "seg_from": 7,
+      "seg_to": 10,
+      "claim": "天使 6 级后即使远程形态也算近战：两人离得特别近时，亚索的风墙不能格挡天使的普攻；天使在远处的攻击会被风墙格挡，贴脸以后隔着风墙也能造成伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "天使", "type": "champion", "role": "subject"},
+        {"name": "亚索", "type": "champion", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "风墙"}
+      ],
+      "detail": "天使远处攻击被风墙格挡，贴脸后攻击隔墙也能造成伤害",
+      "quote": "冷知识，天使6级后，即使远程也是近战。如果两人离得特别近，亚索的风墙就不能格挡天使的普攻。亚索放风墙以后，天使在远处的攻击会被风墙格挡。但是当两个人离特别近以后，攻击隔着风墙也能造成伤害。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 26.5,
+      "t_end": 54.6,
+      "seg_from": 7,
+      "seg_to": 11,
+      "claim": "同样的道理，天使远处的普攻会被梅尔的 W 反弹，贴脸以后梅尔的 W 反而不能反弹天使的普攻伤害",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "天使", "type": "champion", "role": "subject"},
+        {"name": "梅尔", "type": "champion", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "梅尔的 W"}
+      ],
+      "detail": "原理同风墙：天使 6 级后即使远程也算近战，贴脸的攻击按近战处理",
+      "quote": "同样的道理，天使远处的普攻会被梅尔反弹，贴脸以后梅尔的 W 反而就不能反弹伤害了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "梅尔 W 的结论 UP 主说的是「同样的道理」，片中没有展示单独实测的画面描述"
+    }
+  ],
+  "non_fact": []
+}

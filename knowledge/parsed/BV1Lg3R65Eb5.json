@@ -1,0 +1,75 @@
+{
+  "bvid": "BV1Lg3R65Eb5",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 30.4,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "虚空之眼必拿老练狙神，Q 命中就能触发老练狙神，基本上相当于无限 Q",
+      "claim": "虚空之眼带老练狙神时，Q 命中就能触发老练狙神减 CD：敌人贴脸命中也能触发，甚至 Q 打到小兵也能触发，基本上相当于无限 Q",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "虚空之眼",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "虚空大眼 / 大眼"
+        },
+        {
+          "name": "老练狙神",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "正常 Q 的 CD 约 7 秒；命中敌方英雄（哪怕距离很近）和命中小兵都可以触发老练狙神减 CD",
+      "quote": "恩哥，虚空大眼必选老练狙神，q 贴脸命中就可以触发老练狙神，甚至打小兵都能减 CD 这里大眼有老练狙神，正常 q 的 CD 是7秒左右，但是当我们命中敌方英雄时。哪怕敌人离我们很近，照样可以触发老练狙神减 CD 这还不算完，甚至大眼 q 到的是小兵都可以触发老练狙神减 CD 这不是相当于无限 q 了，也太猛了。",
+      "numbers": "正常 Q 的 CD 约 7 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 31.0,
+      "t_end": 56.4,
+      "seg_from": 3,
+      "seg_to": 7,
+      "question": "有飞升仪式时，一定要打开自动攻击，这样在飞升的时候，英雄还会自动攻击身边的敌人",
+      "claim": "带飞升仪式时打开自动攻击，飞升过程中英雄会自动攻击身边的敌人（人马击杀蝎子飞升时确实自动攻击了身边的敌人）",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "飞升仪式",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "自动攻击",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "人马",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "蝎子",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "条件：打开自动攻击。UP 建议鼠标还是要点一下，不能全靠自动攻击",
+      "quote": "陈哥，有飞升仪式时，一定要打开自动攻击，这样在飞升的时候，英雄还会自动攻击身边的敌人。这里我们的人马有飞升仪式。并且打开了自动攻击。接下来我们击杀蝎子以后并飞升，人马在飞升的过程中居然真的攻击了身边的敌人。不过琛哥建议鼠标还是要点一下，不能全靠自动攻击。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

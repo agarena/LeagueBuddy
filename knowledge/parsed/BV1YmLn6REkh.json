@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1YmLn6REkh",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.9,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "我朋友说厄加特 W 可以被瞄准镜增加攻击距离，这是真的吗？厄加特 W 不是技能吗？",
+      "claim": "厄加特的 W 可以被万用瞄准镜增加攻击距离：原本开 W 打不到敌人的位置，选万用瞄准镜后可以打中，再往远处走一点也打得到，只是开 W 后不显示攻击距离",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "厄加特", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object", "name_raw": "瞄准镜 / 万用瞄准镜"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "陈哥，我朋友说厄加特 W 可以被瞄准镜增加攻击距离，这是真的吗？厄加特 W 不是技能吗？我们现在这个位置，厄加特开启 W 是打不到敌人的。但是我们选了瞄准镜以后，就可以打中敌人了，甚至往远处走一点都打得到。所以，万用瞄准镜是有效果的。只是开启 W 后不显示。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 26.3,
+      "t_end": 51.8,
+      "seg_from": 7,
+      "seg_to": 12,
+      "question": "泽丽 Q 能吃到万用瞄准镜的效果吗？我朋友说泽丽普攻可以，Q 不行，是真的吗？",
+      "claim": "泽丽的 Q 也可以吃到万用瞄准镜的效果：原本用 Q 打不中妮蔻的位置，选万用瞄准镜后 Q 可以打中；可以把泽丽 Q 当成普攻，普攻能吃到的效果泽丽 Q 基本都可以",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "泽丽", "type": "champion", "role": "subject", "name_raw": "泽利 / 探戈泽利"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "妮蔻", "type": "champion", "role": "context"}
+      ],
+      "detail": "「普攻能吃到的效果泽丽 Q 基本都可以」是 UP 主的概括性说法，片中只实测了万用瞄准镜",
+      "quote": "探戈泽利 Q 能吃到万用瞄准镜的效果吗？我朋友说泽利普工可以，Q 不行，是真的吗？我们现在的位置使用 Q 技能是打不中妮蔻的。接下来我们选了万用瞄准镜以后，Q 技能就可以打中妮蔻了。泽丽 Q 技能是可以吃到万用瞄准镜的。大家把泽丽 Q 当成普攻就行，普功能吃的泽丽 Q 基本都可以。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写写作「泽利」「探戈泽利」「普工」，按通行译名写作「泽丽」"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1N75g6kE3M",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 23.8,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "海斗中同时拿到雪球扭蛋机和史上最大雪球时存在 bug：雪球命中敌人会刷新闪现的 CD，但只有闪现放在 D 键（D 闪）时才生效，放在 F 键（F 闪）时不会刷新",
+      "verdict": "bug",
+      "entities": [
+        {"name": "闪现", "type": "summoner_spell", "role": "subject"},
+        {"name": "雪球扭蛋机", "type": "hextech", "role": "object"},
+        {"name": "史上最大雪球", "type": "hextech", "role": "object", "name_raw": "最大雪球"},
+        {"name": "雪球", "type": "summoner_spell", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主以此调侃 D 闪比 F 闪厉害，因为海斗里的 bug 更喜欢 D 闪",
+      "quote": "兄弟们，我现在不得不承认，D 闪就是比 F 闪厉害。海斗里有一个 bug 同时拿到雪球扭蛋机和最大雪球时。雪球命中敌人就会刷新闪现的 CD 同样有这两个海克斯，但是如果你是 F 闪，就不会刷新闪现的 CD 这回 F 闪是真输了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "标题写「最大雪球」，转写也写「最大雪球」，按同系列视频的写法记为「史上最大雪球」；闪现放在哪个键位属于玩家设置，未记为实体"
+    },
+    {
+      "t_start": 26.6,
+      "t_end": 56.0,
+      "seg_from": 6,
+      "seg_to": 11,
+      "question": "我本来有三层骰子羁绊了，选了潘多拉以后反而变成两层了，还少了一层，什么情况？",
+      "claim": "「属性叠属性」类型的海克斯会被潘多拉吞掉、不计入骰子羁绊的层数，所以选了潘多拉之后羁绊层数反而可能减少（按理该有三层，实际只有两层）",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "潘多拉", "type": "hextech", "role": "subject"},
+        {"name": "掷骰狂人", "type": "hextech", "role": "object", "name_raw": "骰子羁绊"},
+        {"name": "属性叠属性", "type": "other", "role": "object"}
+      ],
+      "detail": "UP 主称原理和「属性叠属性」类型的海克斯有关",
+      "quote": "琛哥，我本来有三层骰子羁绊了，选了潘多拉以后反而变成两层了，还少了一层，什么情况？原理很简单，和属性叠属性类型的海克斯有关。比如这里现在只有一个属性叠属性，选了质变冷彩后，这变成了潘多拉。按理说该是三层羁绊才对，实际上却只有两层。羁绊，属性叠属性类型的会被潘多拉吞掉，不算层数。",
+      "numbers": "按理三层羁绊，实际只有两层",
+      "confidence": "low",
+      "note": "转写含混：「质变冷彩」「这变成了潘多拉」之间的关系不清楚，潘多拉是海克斯名还是质变的结果无法确定；「属性叠属性」是海克斯的类型还是海克斯名也不确定"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 5, "kind": "求互动"}
+  ]
+}

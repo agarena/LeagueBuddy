@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1uotH6QExe",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 25.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "",
+      "claim": "杰斯带纯粹主义者术师时，开 W 后 W 不会立刻进入 CD，存在一段真空期；如果开 W 后立刻开大招切换形态再变回来，再开 W 时 W 就会直接读秒，相当于可以无限获得纯粹主义者术师的技能极速",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "杰斯", "type": "champion", "role": "subject"},
+        {"name": "纯粹主义者术师", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "这是 UP 主推荐的杰斯必会技巧",
+      "quote": "但是如果我们开 W 后立刻开大招，然后再变回来，这样再开 W 的时候，W 就会直接读秒，就相当于可以无限获得纯粹主义。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 25.5,
+      "t_end": 47.7,
+      "seg_from": 5,
+      "seg_to": 7,
+      "question": "乌迪尔拿精怪魔法，普通 R 就能把对面变成小动物，直接把对面控制麻了",
+      "claim": "乌迪尔带精怪魔法时，觉醒 R 不能触发精怪魔法",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "觉醒R", "type": "ability", "role": "object", "name_raw": "觉醒 / 绝觉醒"}
+      ],
+      "detail": "按理说乌迪尔的大招是觉醒才对，但觉醒反而不能触发",
+      "quote": "但是乌迪尔的觉醒是不能触发金怪魔法",
+      "numbers": "",
+      "confidence": "high",
+      "note": "海克斯名以标题「精怪魔法」为准，转写为「金怪魔法」"
+    },
+    {
+      "t_start": 25.5,
+      "t_end": 53.0,
+      "seg_from": 5,
+      "seg_to": 8,
+      "question": "乌迪尔拿精怪魔法，普通 R 就能把对面变成小动物，直接把对面控制麻了",
+      "claim": "乌迪尔带精怪魔法时，普通 R 可以触发把敌人变成小动物，R 形态下的普攻也可以触发，能持续控制对面",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通 R / 普通啊"}
+      ],
+      "detail": "乌迪尔的 R 是范围技能且 CD 短",
+      "quote": "反而乌迪尔的普通 R 可以触发，甚至 R 形态下的普攻都可以触发金怪魔法。乌迪尔啊，又是范围技能，CD又短，这不直接把对面控制麻了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "海克斯名以标题「精怪魔法」为准，转写为「金怪魔法」"
+    }
+  ],
+  "non_fact": []
+}

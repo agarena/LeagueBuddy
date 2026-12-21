@@ -1,0 +1,90 @@
+{
+  "bvid": "BV1SwoYBJE3M",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 27.0,
+      "seg_from": 1,
+      "seg_to": 7,
+      "question": "我玩小火龙，朋友非让我选易损说 Q 能暴击，但小火龙 Q 也不是持续伤害，到底谁不会玩",
+      "claim": "小火龙带易损时，Q 命中敌人造成的伤害并不能暴击，只有叠到 225 层之后的灼烧伤害可以暴击",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "小火龙",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "易损",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "老练狙神",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "detail": "易损对小火龙只有在 225 层之后才有效（[9]）；UP 主结论：易损确实厉害，但朋友说的也不对（[10]）",
+      "quote": "琛哥，我玩小火龙，我朋友非让我选易损，说 Q 能暴击。小火龙 Q 也不是持续伤害，我选老练狙神叠层数多爽啊！那把我赢了，他还说我不会玩。琛哥，你说到底谁不会玩？好兄弟，咱们来测试一下。现在我们只有一损海克斯，Q 中敌人后确实不可以暴击。但是225层后的灼烧伤害可以暴击。",
+      "numbers": "225 层",
+      "confidence": "medium",
+      "note": "「225 层后的灼烧伤害」按小火龙 Q 叠到 225 层后的灼烧理解"
+    },
+    {
+      "t_start": 27.4,
+      "t_end": 38.6,
+      "seg_from": 8,
+      "seg_to": 10,
+      "claim": "小火龙带易损时，W 技能和大招都不可以暴击（转写还提到一个可能是 E 的技能，也不可以暴击）",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "小火龙",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "易损",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "另外技能"
+        }
+      ],
+      "quote": "另外技能、 W 技能和大招都不可以暴击。易损只有在225层之后才有。易损确实厉害，但是你朋友说的也确实不对。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[8] 转写「另外技能、 W 技能和大招都不可以暴击」，「另外技能」疑为「E 技能」"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 11,
+      "seg_to": 12,
+      "kind": "闲聊"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "bvid": "BV1sFwxzKEmj",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.1,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "",
+      "claim": "凯隐残血但变身的能量已经够了的时候，走回水晶（泉水）附近变身，变身后会直接恢复成满血，可以立刻继续战斗",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "凯隐", "type": "champion", "role": "subject"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "变身"},
+        {"name": "泉水", "type": "map_mechanic", "role": "object", "name_raw": "水晶 / 泉水"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯乱斗"}
+      ],
+      "detail": "条件：残血且变身能量已够，走回水晶附近变身。",
+      "quote": "凯隐残血了，但是正好变身的能量够了，我们走回泉水附近就可以变身，同时还会恢复成满血。……我们只需要跑到水晶这里就可以变身。……变身结束后，我们的血量也直接变成了满血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 23.4,
+      "t_end": 45.9,
+      "seg_from": 6,
+      "seg_to": 9,
+      "question": "",
+      "claim": "把 Q、W、E 改键成 A、S、D 后再进游戏，海克斯里对应的技能键位也会跟着改：把 W 技能改成 S 键后，原本对应 W 的海克斯（100 技能极速）就变成了 S 键",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "海斗", "type": "mode", "role": "subject", "name_raw": "海克斯乱斗"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "技能极速", "type": "other", "role": "context"}
+      ],
+      "detail": "进游戏选海克斯时会突然出现一个 S 键、100 技能极速的海克斯，这是因为 W 技能被改成了 S 键。",
+      "quote": "如果你 Q W E 改建成 A S D 进游戏，面包海克斯也会改成对应的键位。……这里我们进游戏选海克斯，突然出现一个 S 键，100技能极速。……这是因为我们把 W 技能改成了 S 键，所以它这个海克斯也变了。",
+      "numbers": "改键后出现 S 键、100 技能极速的海克斯",
+      "confidence": "low",
+      "note": "「面包海克斯」听写不清，具体是哪个海克斯不确定；这一段讲的是改键设置对海克斯名称显示的影响，与对局机制关系不大。"
+    }
+  ],
+  "non_fact": []
+}

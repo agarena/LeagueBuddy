@@ -27,3 +27,7 @@ core/vendor/akari/
 resources/models/asr-zh/*.onnx
 resources/models/asr-zh/tokens.txt
 resources/models/asr-zh/bpe.model
+
+.agents/
+.trae/
+.codex/

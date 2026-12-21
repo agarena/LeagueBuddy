@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1nAEw69Epi",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "敌人有易损时千万不要出死亡之舞，易损会让死亡之舞的流血暴击，受到的伤害翻倍增加",
+      "claim": "敌方有易损时出死亡之舞，死亡之舞的流血并不会暴击，「易损会让死亡之舞的流血暴击、受到的伤害翻倍」是谣言",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "死亡之舞", "type": "item", "role": "subject"},
+        {"name": "易损", "type": "hextech", "role": "object"},
+        {"name": "格温", "type": "champion", "role": "context"}
+      ],
+      "detail": "片中敌方出了死亡之舞，格温一方带有易损；攻击敌人后死亡之舞的流血没有暴击",
+      "quote": "琛哥，敌人有易损，千万不要出死亡之舞。易损会让死亡之舞的流血也暴击，受到的伤害翻倍增加。我们攻击敌人后发现死亡之舞的流血并不会暴击，所以这个明显是谣言。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[4]「格温有一腿」听写不清，按「格温有易损」理解；UP 主称最近很多人这样说"
+    },
+    {
+      "t_start": 28.4,
+      "t_end": 49.6,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "评论说男枪拿法爆可以让被动子弹数量暴击，普攻伤害特别高，是真的吗？",
+      "claim": "男枪选法爆并不能让被动子弹数量暴击：没选法爆时普攻暴击伤害是 346 点，选了法爆后普攻暴击伤害还是 346 点",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "男枪", "type": "champion", "role": "subject"},
+        {"name": "法爆", "type": "item", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "对比的是普攻暴击伤害",
+      "quote": "陈哥评论说男枪拿法爆可以让被动子弹数量暴击，普攻伤害特别高，是真的吗？现在没选法爆时，暴击伤害是346点。接下来选了法爆以后，普攻暴击的伤害还是346点。法爆并不能让被动子弹数量暴击哟。",
+      "numbers": "没选法爆时暴击伤害346点；选了法爆后普攻暴击伤害346点",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 11, "seg_to": 11, "kind": "求互动"}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1Sdw7zRENE",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 15.6,
+      "seg_from": 1,
+      "seg_to": 2,
+      "question": "",
+      "claim": "梅尔开 W 反弹敌人的当心小蛋糕，可以获得小蛋糕给的金币（标题说 150 金币，实测一次获得 165 金币）",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "梅尔", "type": "champion", "role": "subject"},
+        {"name": "当心小蛋糕", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "小蛋糕", "type": "map_mechanic", "role": "context"},
+        {"name": "金币", "type": "other", "role": "object"},
+        {"name": "海斗", "type": "mode", "role": "context", "name_raw": "海克斯大乱斗"}
+      ],
+      "detail": "开启 W 去接敌人的小蛋糕时直接获得金币。",
+      "quote": "梅尔用 W 去反弹敌人的当心小蛋糕，可以获得小蛋糕给的150金币。……大家注意我现在的金币，当我开启 W 去接敌人的小蛋糕时，直直接获得了165金币。",
+      "numbers": "标题：150 金币；实测：165 金币",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 15.9,
+      "t_end": 34.4,
+      "seg_from": 3,
+      "seg_to": 5,
+      "question": "",
+      "claim": "梅尔用 W 反弹小蛋糕要想拿到金币，必须正好是治疗量满 1000 血的蛋糕，并不是每个蛋糕都给金币；可以把鼠标放到敌人的当心小蛋糕图标上查看治疗量，如果差一点治疗量就凑到整数了，这个时候百分百给金币",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "梅尔", "type": "champion", "role": "subject"},
+        {"name": "当心小蛋糕", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "金币", "type": "other", "role": "object"}
+      ],
+      "detail": "条件：敌人的当心小蛋糕治疗量正好满 1000 血。查看方法：把鼠标放到敌人的海克斯图标上看治疗量。",
+      "quote": "经过多次测试，要想获得金币蛋糕，必须正好是治疗满1000血的蛋糕才行，并不是每个蛋糕都给。……我们可以把鼠标放到敌人的海克斯上，看治疗量。……如果差一点治疗量就凑到整数了，这个时候百分百给",
+      "numbers": "治疗量满 1000 血的蛋糕才给金币",
+      "confidence": "medium",
+      "note": "「差一点治疗量就凑到整数了」原话含义不太清楚，按字面保留。"
+    }
+  ],
+  "non_fact": []
+}

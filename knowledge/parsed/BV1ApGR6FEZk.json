@@ -1,0 +1,387 @@
+{
+  "bvid": "BV1ApGR6FEZk",
+  "parser": "b3-g3",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 17.6,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "慢炖可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "慢炖",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "曼顿"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "曼顿可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "标题写作「慢炖」，转写写作「曼顿」",
+      "question": "慢炖之类的海克斯（转写作「曼顿」）能不能触发全能吸血？全能吸血到底是不是全能的？"
+    },
+    {
+      "t_start": 17.9,
+      "t_end": 26.9,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "大地苏醒不能触发全能吸血",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "大地苏醒",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "大地苏醒不能触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 27.2,
+      "t_end": 33.3,
+      "seg_from": 7,
+      "seg_to": 8,
+      "claim": "卡皮巴拉可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "卡皮巴拉",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "琵琶啦"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "琵琶啦可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[8] 转写为「琵琶啦」"
+    },
+    {
+      "t_start": 33.6,
+      "t_end": 40.5,
+      "seg_from": 9,
+      "seg_to": 10,
+      "claim": "破锣爆破手不能触发全能吸血",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "破锣爆破手",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "破锣爆破手不可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 40.9,
+      "t_end": 47.2,
+      "seg_from": 11,
+      "seg_to": 12,
+      "claim": "神龙烈焰的爆竹可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "神龙烈焰的爆竹",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "呜，神龙烈焰的爆竹。可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名是听写写法"
+    },
+    {
+      "t_start": 47.6,
+      "t_end": 56.0,
+      "seg_from": 13,
+      "seg_to": 14,
+      "claim": "升级雪球可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "升级雪球",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "六，升级雪球和大雪球。都可以触发全能吸血，7，感受燃烧。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 47.6,
+      "t_end": 56.0,
+      "seg_from": 13,
+      "seg_to": 14,
+      "claim": "史上最大雪球可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "史上最大雪球",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "大雪球"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "六，升级雪球和大雪球。都可以触发全能吸血，7，感受燃烧。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写写作「大雪球」，按同系列视频的写法记为「史上最大雪球」"
+    },
+    {
+      "t_start": 52.1,
+      "t_end": 60.8,
+      "seg_from": 14,
+      "seg_to": 15,
+      "claim": "感受燃烧可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "感受燃烧",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "都可以触发全能吸血，7，感受燃烧。感受燃烧可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 61.2,
+      "t_end": 69.9,
+      "seg_from": 16,
+      "seg_to": 17,
+      "claim": "火上浇油可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "火上浇油",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "8，火上浇油和杀戮时间到。两个都可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 61.2,
+      "t_end": 69.9,
+      "seg_from": 16,
+      "seg_to": 17,
+      "claim": "杀戮时间到可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "杀戮时间到",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "8，火上浇油和杀戮时间到。两个都可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 70.2,
+      "t_end": 79.3,
+      "seg_from": 18,
+      "seg_to": 19,
+      "claim": "虚空献祭可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "虚空献祭",
+          "type": "item",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "虚空献祭可以触发全能吸血，10，破锣之王的弹跳。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "本片把它列在「有伤害的海克斯」里测试，但同系列视频（BV16uVz62EoD）中它是可合成的装备，按装备记录"
+    },
+    {
+      "t_start": 74.0,
+      "t_end": 86.2,
+      "seg_from": 19,
+      "seg_to": 20,
+      "claim": "破锣之王的弹跳可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "破锣之王的弹跳",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "虚空献祭可以触发全能吸血，10，破锣之王的弹跳。破锣之王的弹跳可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 86.6,
+      "t_end": 91.7,
+      "seg_from": 21,
+      "seg_to": 21,
+      "claim": "虚空裂隙可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "虚空裂隙",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "11虚空裂隙，虚空裂隙可以触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 92.2,
+      "t_end": 97.3,
+      "seg_from": 22,
+      "seg_to": 23,
+      "claim": "残忍可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "残忍",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "12残忍。触发全能吸血。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 97.9,
+      "t_end": 107.4,
+      "seg_from": 24,
+      "seg_to": 25,
+      "claim": "祖母的辣椒油可以触发全能吸血",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "祖母的辣椒油",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "辣椒油"
+        },
+        {
+          "name": "全能吸血",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主把有伤害的海克斯逐个测试能否触发全能吸血，这是其中一项的结果",
+      "quote": "十三，祖母的辣椒油。辣椒油可以触发全能吸血，最后给大家附上总结图。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": []
+}

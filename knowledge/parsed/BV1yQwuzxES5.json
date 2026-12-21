@@ -1,0 +1,48 @@
+{
+  "bvid": "BV1yQwuzxES5",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 17.9,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "天使必选虚空裂隙，16 级后每次平 A 都能触发，伤害高还能减速敌人。",
+      "claim": "天使 16 级后的普攻都附带焰浪，焰浪会被系统判定为技能，所以天使每次普攻都能触发虚空裂隙，伤害高还能减速敌人",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "天使", "type": "champion", "role": "subject"},
+        {"name": "虚空裂隙", "type": "hextech", "role": "object", "name_raw": "虚空裂系 / 虚空猎"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "焰浪弓 / 音浪"}
+      ],
+      "detail": "条件：天使到达 16 级。UP 主建议天使必选虚空裂隙，称非常猛。",
+      "quote": "天使必选虚空裂系，16级后平 a 就可以触发，伤害高还能减速。……天使16级后的普攻都会附带焰浪弓。……音浪会被系统判定为记所以可以直接触发虚空猎，真的巨猛。",
+      "numbers": "16 级后每次普攻都能触发",
+      "confidence": "high",
+      "note": "转写「焰浪弓」「音浪」「判定为记」疑为「焰浪」「判定为技能」的听写错误。"
+    },
+    {
+      "t_start": 21.9,
+      "t_end": 43.9,
+      "seg_from": 5,
+      "seg_to": 10,
+      "question": "赛恩一定要选逃跑计划，本体能触发一次。",
+      "claim": "赛恩带逃跑计划时，本体能触发一次逃跑计划，被动的僵尸形态还能再触发一次（一共两次），逃跑计划提供的移速加成让僵尸也追得到人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛恩", "type": "champion", "role": "subject"},
+        {"name": "逃跑计划", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "僵尸"},
+        {"name": "移速", "type": "other", "role": "context"}
+      ],
+      "detail": "实测：赛恩本体先触发了一次逃跑计划，被敌人打成僵尸后又触发了一次。UP 主建议赛恩一定要选。",
+      "quote": "赛恩一定要选逃跑计划，本体能触发一次。……僵尸还能再触发一次。……接下来我们让敌人把赛恩变成僵尸。……变成僵尸以后，真的又触发了一次逃跑计划。……逃跑计划会加移速，再也不担心僵尸追不到了。",
+      "numbers": "本体 1 次 + 僵尸 1 次，共触发 2 次",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"}
+  ]
+}

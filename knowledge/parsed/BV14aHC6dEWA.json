@@ -1,0 +1,49 @@
+{
+  "bvid": "BV14aHC6dEWA",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 3.5,
+      "t_end": 28.2,
+      "seg_from": 2,
+      "seg_to": 5,
+      "claim": "海克斯「大法师」减 CD 的量与被减技能是否加点有关，技能不加点反而减得更多：Q 是 14 秒 CD 时用 E 触发大法师，Q 的 CD 变成 7 秒（大概减了 7 秒）；把一技能点数加满（Q 的 CD 变成 18 秒）后再用 E 触发，Q 的 CD 反而从 9 秒开始计时，大法师只减了 5 秒 CD",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "大法师", "type": "hextech", "role": "subject"},
+        {"name": "Q", "type": "ability", "role": "object", "name_raw": "Q / 一技能"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "被减 CD 的技能没加点时，大法师减掉的 CD 更多",
+      "quote": "一、技能不加点，反而减的 CD 更多。比如现在 Q 是14秒 CD E是24秒 CD 我们用 E 触发大法师去减 Q 的 CD。Q 的 CD 变成7秒，大法师大概减了7秒的 CD 接下来我们把一技能的点数加满以后，一技能的 CD 变成了18秒。接下来我们再使用一触发大法师减 Q 的 CD。",
+      "numbers": "Q CD 14 秒、E CD 24 秒；未加点时 Q 14 → 7 秒（减约 7 秒）；Q 点满后 CD 18 秒，从 9 秒开始计时（减 5 秒）",
+      "confidence": "medium",
+      "note": "「从9秒开始计时、只减了5秒」与 Q 的 CD 18 秒在算术上对不上，按原话记录；转写未说明测试用的英雄"
+    },
+    {
+      "t_start": 24.2,
+      "t_end": 51.4,
+      "seg_from": 5,
+      "seg_to": 8,
+      "claim": "海克斯「大法师」的减 CD 效果不受冷却缩减的影响：出了冷却缩减后 Q 的 CD 变成 6.8 秒、E 的 CD 变成 8.78 秒，再用 E 触发大法师减 Q 的 CD，同样只减了 5 秒左右，和没出冷却缩减时一样",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "大法师", "type": "hextech", "role": "subject"},
+        {"name": "冷却缩减", "type": "other", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "E", "type": "ability", "role": "context"},
+        {"name": "海斗", "type": "mode", "role": "context"}
+      ],
+      "detail": "UP 主总结的两个机制之二",
+      "quote": "二，大法师的减 CD 效果不受冷却缩减的影响。这里除了冷却缩减，Q 的 CD 变成6.8秒，E 的 CD 变成8.78秒。这次再使用一触发大法师减 QCD 同样是减了5秒左右的 CD 和之前没出冷却减的一样。",
+      "numbers": "出冷却缩减后 Q CD 6.8 秒，E CD 8.78 秒；大法师减 CD 约 5 秒",
+      "confidence": "medium",
+      "note": "转写「除了冷却缩减」应为「出了冷却缩减」，「使用一触发」应为「使用 E 触发」的同音转写"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 9, "seg_to": 9, "kind": "求互动"}
+  ]
+}

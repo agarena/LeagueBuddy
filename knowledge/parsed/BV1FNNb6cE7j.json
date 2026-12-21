@@ -1,0 +1,231 @@
+{
+  "bvid": "BV1FNNb6cE7j",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 32.0,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "现在吸血鬼 W、小鱼人 E 和传送门都不能躲死歌大招了？",
+      "claim": "现在吸血鬼的 W 有时不能躲死歌大招：实测死歌放大招时吸血鬼 W 遁地后依旧受到伤害；但不可选取并不是不能躲死歌大招（同片另一处吸血鬼遁地躲掉了），不能躲是其他原因（可能是海克斯）导致的，具体原因 UP 还在测试",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "吸血鬼",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "死歌大招"
+        }
+      ],
+      "detail": "",
+      "quote": "冷知识，现在吸血鬼 W 小鱼人 E 和传送门都不能躲死歌大招了。大家注意这个吸血鬼，死歌放大招的时候，吸血鬼 W 遁地后依旧受到了伤害。难道现在不可选取真的不可以躲死歌大招了？其实不是的，比如这里吸血鬼盾的就躲掉了死歌大招。所以是因为其他的原因导致的死歌大招不能被躲避。可能是因为海克斯，具体是什么琛哥正在测试中。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "标题说「不能躲」，正文又说不可选取仍能躲、是其他原因导致，结论并不确定；第 4 句「吸血鬼盾的」疑为「吸血鬼遁地的」"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 6.6,
+      "seg_from": 1,
+      "seg_to": 1,
+      "question": "现在吸血鬼 W、小鱼人 E 和传送门都不能躲死歌大招了？",
+      "claim": "现在小鱼人的 E 不能躲死歌大招（UP 在片头陈述，视频里没有单独实测）",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "小鱼人",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "死歌大招"
+        }
+      ],
+      "detail": "与吸血鬼 W、传送门一起被 UP 列为现在不能躲死歌大招的手段",
+      "quote": "冷知识，现在吸血鬼 W 小鱼人 E 和传送门都不能躲死歌大招了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只出现在片头一句陈述中，没有实测过程"
+    },
+    {
+      "t_start": 0.3,
+      "t_end": 6.6,
+      "seg_from": 1,
+      "seg_to": 1,
+      "question": "现在吸血鬼 W、小鱼人 E 和传送门都不能躲死歌大招了？",
+      "claim": "现在传送门不能躲死歌大招（UP 在片头陈述，视频里没有单独实测）",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "传送门",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "死歌",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "死歌大招"
+        }
+      ],
+      "detail": "与吸血鬼 W、小鱼人 E 一起被 UP 列为现在不能躲死歌大招的手段",
+      "quote": "冷知识，现在吸血鬼 W 小鱼人 E 和传送门都不能躲死歌大招了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只出现在片头一句陈述中，没有实测过程；「传送门」是海克斯、装备还是召唤师技能无法确定，暂按海克斯记"
+    },
+    {
+      "t_start": 32.5,
+      "t_end": 49.9,
+      "seg_from": 7,
+      "seg_to": 11,
+      "question": "船长有虚幻武器，为啥 Q 不能触发火刀了？有 bug 吗？",
+      "claim": "船长被暗改了，现在船长的火刀不再算攻击特效，Q 和大招都不能通过虚幻武器触发火刀（不是 bug）",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "船长",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "被动",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "火刀"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "Kimi"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "context",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "暗改后的表现",
+      "quote": "琛哥，我船长有虚幻武器，为啥 q 不能触发火刀了？有 bug 吗？不是 bug 船长被暗改了。现在船长的火刀不算是攻击特效，所以 Kimi 和大招都不能通过虚幻武器。触发火刀了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「Kimi 和大招」按语境理解为「Q 和大招」；「火刀」按船长的被动理解"
+    },
+    {
+      "t_start": 50.2,
+      "t_end": 73.2,
+      "seg_from": 12,
+      "seg_to": 14,
+      "question": "",
+      "claim": "机器人同样被暗改，现在不算攻击特效，Q 和大招都不能通过虚幻武器直接触发，无限闪电击飞流的机器人玩法再也没有了",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "机器人",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "暗改后的表现；UP 称无限闪电击飞流的机器人玩法消失",
+      "quote": "同样被暗改的还有机器人和章鱼妈。现在机器人也不算攻击特效，Q 和大招都不能通过虚幻武器直接触发，一击飞敌人了。无限闪电击飞流的机器人再也没有了，章鱼妈 w 也不再算是攻击特效，以后再也没有开启 w 就可以触手自动攻击敌人的章鱼妈。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "第 13 句末「一击飞敌人了」语义不清，按「一 Q 击飞敌人」的玩法理解"
+    },
+    {
+      "t_start": 50.2,
+      "t_end": 73.2,
+      "seg_from": 12,
+      "seg_to": 14,
+      "question": "",
+      "claim": "章鱼妈同样被暗改，现在 W 不再算攻击特效，以后再也没有开启 W 就能让触手自动攻击敌人的章鱼妈",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "章鱼妈",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚幻武器",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object"
+        }
+      ],
+      "detail": "暗改后的表现",
+      "quote": "无限闪电击飞流的机器人再也没有了，章鱼妈 w 也不再算是攻击特效，以后再也没有开启 w 就可以触手自动攻击敌人的章鱼妈。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 15,
+      "seg_to": 15,
+      "kind": "闲聊"
+    }
+  ]
+}

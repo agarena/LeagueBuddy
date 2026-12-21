@@ -1,0 +1,49 @@
+{
+  "bvid": "BV197vCBYEhB",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 23.0,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，VN 必选虚幻武器，打出三环后会触发虚幻武器赠送一环，叠三环巨快",
+      "claim": "薇恩带虚幻武器时，用普攻打出三环后并没有赠送一环；不过 Q 技能后的普攻会附带一环，所以有可能是 Q 技能送的一环（UP 主怀疑观众把 Q 送的一环误算到 W 的三环上了）",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject", "name_raw": "VAN / vn"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "三环"}
+      ],
+      "detail": "实测：普攻打出三环不送环，Q 技能后的普攻会附增一环",
+      "quote": "我们用普攻打出三环后并没有赠送一环，但是陈哥发现 we are q 技能后的普攻会附增一环，所以有可能是 q 技能送的一环，你算到 w 上了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主的结论用的是「有可能」，Q 技能送环只是推测；转写「we are」为杂音，「你算到 w 上了」应为「误算到 W 上了」"
+    },
+    {
+      "t_start": 26.8,
+      "t_end": 57.2,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "琛哥，有钢化逆心千万别选潘多拉，居然会把钢化逆心奖励的血量给收回去",
+      "claim": "有钢化逆心时反而必选潘多拉：选潘多拉把钢化逆心变没之后，心之钢的层数从 978 层直接降到 326 层，但实际血量还是 6491 点，并没有降低",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "潘多拉", "type": "hextech", "role": "subject"},
+        {"name": "钢化逆心", "type": "hextech", "role": "object", "name_raw": "钢化你心"},
+        {"name": "心之钢", "type": "item", "role": "object"}
+      ],
+      "detail": "观众说潘多拉会把钢化逆心奖励的血量收回去，实测层数掉了但血量不变；测试的英雄片中没有点名",
+      "quote": "大家记住现在的血量是6491点，我们心之钢的层数是978层。当我们选了潘多拉，把钢化逆心变没之后，心之钢的层数直接降到了326层。实际上我们的血量还是6491，并没有降低哦。所以有钢化你心，反而必选潘多拉哦。",
+      "numbers": "血量 6491；心之钢 978 层 → 选潘多拉后 326 层，血量仍 6491",
+      "confidence": "medium",
+      "note": "「钢化逆心」只是转写听写（另有「钢化你心」的写法），标题中没有出现，写法不确定"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"}
+  ]
+}

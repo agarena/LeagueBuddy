@@ -1,0 +1,29 @@
+{
+  "bvid": "BV1K8i4B5EBJ",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 22.0,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "琛哥，跟你说个好玩的。屠夫之桥妮蔻有踢踏舞，变成小兵 a 果子，果子不掉血，可以无限叠踢踏舞",
+      "claim": "在屠夫之桥地图上，妮蔻有踢踏舞时变成小兵去攻击果实，果实不掉血的同时踢踏舞的层数会不断增加，可以无限叠踢踏舞",
+      "verdict": "bug",
+      "entities": [
+        {"name": "妮蔻", "type": "champion", "role": "subject"},
+        {"name": "踢踏舞", "type": "hextech", "role": "object", "name_raw": "踢踏舞符文"},
+        {"name": "果实", "type": "map_mechanic", "role": "object", "name_raw": "果子 / 花花"},
+        {"name": "屠夫之桥", "type": "map_mechanic", "role": "context"}
+      ],
+      "detail": "踢踏舞靠攻击叠层数（叠移速），变成小兵打不掉血的果实也能一直涨层",
+      "quote": "妮蔻现在有踢踏舞符文攻击就可以叠移速。我们变成小兵后攻击花花不掉血的同时，我们的踢踏舞层数也在不断增加，这样也太爽了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写把踢踏舞叫作符文，片中作为海克斯出现，按 hextech 记录；UP 主没有明说是 bug，此处按可无限叠层的非预期漏洞归类"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 11, "kind": "闲聊"}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "bvid": "BV1Ht19zXEvF",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 6.9,
+      "t_end": 24.6,
+      "seg_from": 2,
+      "seg_to": 4,
+      "question": "琛哥，有牙仙子时，对面泉水挂机，只要有伤害就能无限打出牙齿",
+      "claim": "有海克斯「牙仙子」时，对面挂机在泉水里，只要攻击敌人就能打掉敌人的牙：EZ 攻击挂机的飞机，飞机根本不掉血，但可以直接打掉飞机的牙，一直攻击就一直掉牙；缺点是掉的牙有点不好捡",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "EZ", "type": "champion", "role": "subject", "name_raw": "s"},
+        {"name": "牙仙子", "type": "hextech", "role": "object"},
+        {"name": "飞机", "type": "champion", "role": "context"}
+      ],
+      "detail": "敌人处于挂机（泉水无敌）状态不掉血也能掉牙",
+      "quote": "这里 s 有牙仙子，并且敌人是挂机状态，我们用 s 攻击飞机，虽然飞机根本不掉血，但是我们却可以直接打掉飞机的牙。并且只要我们一直攻击飞机，就会无限一直掉牙。就是有个缺点，掉的牙有点不好捡。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写把测试英雄写成「s」，按语音识别把 EZ 写成 S 的惯例推测是 EZ，标题未点明英雄"
+    },
+    {
+      "t_start": 38.2,
+      "t_end": 55.7,
+      "seg_from": 8,
+      "seg_to": 11,
+      "question": "有评论说死亡之环有 bug，附近敌人越多伤害就越高，是真的吗？我只信你",
+      "claim": "海克斯「死亡之环」的伤害会随范围内敌人数增加：一开始伤害 58，大树走进范围内增加到 117，梅尔走进来再翻一倍，沙皇走进来又翻一倍，五个敌人时伤害直接翻五倍",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "死亡之环", "type": "hextech", "role": "subject"},
+        {"name": "大树", "type": "champion", "role": "context"},
+        {"name": "梅尔", "type": "champion", "role": "context"},
+        {"name": "沙皇", "type": "champion", "role": "context"}
+      ],
+      "detail": "评论称之为 bug，UP 主用实测说明了伤害随敌人数翻倍的规律",
+      "quote": "一开始死亡之环的伤害是58，当大树走到范围内时，伤害直接增加到117。梅尔在走进范围内，伤害就又翻了一倍。沙皇在走进来后，死亡之环伤害又翻了一倍。五个敌人伤害就可以直接翻五倍。",
+      "numbers": "初始 58；2 人 117；之后每多一人翻一倍；5 人翻五倍",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 5, "seg_to": 7, "kind": "转场"},
+    {"seg_from": 12, "seg_to": 13, "kind": "求互动"}
+  ]
+}

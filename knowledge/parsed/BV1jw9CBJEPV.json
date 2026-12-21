@@ -1,0 +1,83 @@
+{
+  "bvid": "BV1jw9CBJEPV",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.7,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "阿克尚千万别选溢流，选了之后 E 技能会一直转圈下不来",
+      "claim": "阿克尚选溢流后，E 技能上墙和转圈都要耗蓝（甚至下车都得耗蓝），结果 E 技能会一直转圈停不下来、下不来",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "阿克尚",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "阿克上"
+        },
+        {
+          "name": "溢流",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "一流"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "一技能"
+        }
+      ],
+      "detail": "UP 主建议阿克尚千万别选溢流；测试时鼠标键盘都按烂了也不能停止转圈",
+      "quote": "琛哥告诉所有人，阿克上千万别选一流，那之后你就会一技能一直转圈停不下来，巨抽象，下不来。什么意思？琛哥来测试一下吧！这里我们有一流海克斯，然后突然发现，一技能上墙和转圈都得耗蓝，甚至下车都得耗蓝。我这里鼠标键盘都按烂了。不能停止转圈，太抽象了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主只说「巨抽象」没有明说是 bug，此处按非预期的异常表现归类"
+    },
+    {
+      "t_start": 29.3,
+      "t_end": 58.5,
+      "seg_from": 8,
+      "seg_to": 13,
+      "question": "正常克烈下马后不是没有办法使用 E 技能吗",
+      "claim": "克烈下马后正常无法使用 E 技能，但在下马状态下先用一次激光治疗，之后就可以在下马状态下使用 E 技能（走路都在漂移），并且还可以在下马状态下使用大招",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "克烈",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "激光治疗",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        }
+      ],
+      "detail": "UP 主称动作有点抽象，并建议大家快去试试",
+      "quote": "兄弟们发现一个巨有意思的 bug 正常克烈下马后不是没有办法使用 e 技能的吗？但但是当我们在下马的状态下使用了一下激光治疗后，紧接着我们就可以在下马的情况下使用 E 技能了。不过这动作怎么有点抽象呢？走路都是在漂移。并且我们还可以在下马的情况下使用大招。真的笑死我了，大家也快去试试吧！",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 7,
+      "seg_to": 7,
+      "kind": "求互动"
+    }
+  ]
+}

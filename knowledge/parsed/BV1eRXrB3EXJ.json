@@ -1,0 +1,64 @@
+{
+  "bvid": "BV1eRXrB3EXJ",
+  "parser": "b3-g8",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 14.3,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "乌迪尔千万不要选魄罗之王海克斯，会导致自己胳膊没了",
+      "claim": "乌迪尔选了魄罗之王的弹跳后，自己的胳膊会消失（模型没有胳膊）",
+      "verdict": "bug",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "魄罗之王的弹跳", "type": "hextech", "role": "object", "name_raw": "破锣之王的弹跳"}
+      ],
+      "detail": "UP 主觉得非常好笑（野区萧炎变成残疾萧炎），提醒乌迪尔千万不要选。",
+      "quote": "乌迪尔千万不要选破锣之王的弹跳，会导致自己胳膊没了。……胳膊没了，真就是单纯没有胳膊的意思。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "标题只写「魄罗之王海克斯」，转写为「破锣之王的弹跳」；片中只是展示模型异常，UP 主没有明说是 bug，也没有说明具体触发条件，不确定是程序错误还是海克斯本身的效果。"
+    },
+    {
+      "t_start": 21.1,
+      "t_end": 44.5,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "",
+      "claim": "击杀了带有俯冲轰炸的敌人后被炸死时，系统会判定是敌人先把你炸死的，击杀（一血）算在被击杀的敌人头上",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "俯冲轰炸", "type": "hextech", "role": "subject"},
+        {"name": "塞拉斯", "type": "champion", "role": "context"},
+        {"name": "天使", "type": "champion", "role": "context"}
+      ],
+      "detail": "实测：塞拉斯有俯冲轰炸，天使击杀塞拉斯后被炸死，按理说天使应该拿一血，实际一血是塞拉斯的。",
+      "quote": "如果你击杀了有俯冲轰炸的敌人，然后被炸死了。……系统反而会判定是敌人先炸死的你。……实际上一血是塞拉斯的，也就是说我在你击杀我之前，我就把你炸死了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 44.7,
+      "t_end": 48.8,
+      "seg_from": 11,
+      "seg_to": 11,
+      "question": "",
+      "claim": "小丑学院没有俯冲轰炸的这种判定效果",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "小丑学院", "type": "hextech", "role": "subject"},
+        {"name": "俯冲轰炸", "type": "hextech", "role": "context"}
+      ],
+      "detail": "UP 主没有展开说明小丑学院的具体表现，并在片尾询问原因。",
+      "quote": "小丑学院就没这种效果，有人知道这是什么原因吗？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "只有一句带过，没有实测展示；「这种效果」指上一条俯冲轰炸的击杀判定。"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 5, "seg_to": 6, "kind": "闲聊"}
+  ]
+}

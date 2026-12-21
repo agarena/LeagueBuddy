@@ -1,0 +1,105 @@
+{
+  "bvid": "BV1ruUTzFEaR",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 32.0,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "新版本有单曲红人和终极唤醒，放大招后直接让技能伤害翻 3 倍，随便秒人",
+      "claim": "新版本中同时有单曲红人和终极唤醒时，开大招触发终极唤醒后技能伤害会变成 3 倍多：兰博的 Q 开大前每跳 81 点，开大后每跳 263 点",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "终极唤醒", "type": "hextech", "role": "subject"},
+        {"name": "单曲红人", "type": "hextech", "role": "object"},
+        {"name": "兰博", "type": "champion", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "开大前单曲增伤是 0 点；使用大招触发终极唤醒后 Q 的伤害变成 3 倍多。标题强调这是新版本的海克斯组合",
+      "quote": "接下来使用大招触发终极唤醒后，此时 Q 技能的伤害直接263的跳。伤害直接变成3倍多，真挺厉害的。",
+      "numbers": "开大前 Q 每跳 81 点、总共造成 1000 点伤害；开大后 Q 每跳 263 点，约 3 倍多",
+      "confidence": "high",
+      "note": "标题写「新版本」，按版本变动记录；实测对比的是开大招前后，不是更新前后"
+    },
+    {
+      "t_start": 35.6,
+      "t_end": 50.6,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "",
+      "claim": "弹跳蜜蜂自带探测视野和隐身单位的功能：没有草丛视野时触发弹跳蜜蜂，蜜蜂会自动导航飞向草丛里的敌人",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "弹跳蜜蜂", "type": "hextech", "role": "subject"},
+        {"name": "青钢影", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "弹跳蜜蜂自带探视野和隐身单位的功能。这里青钢影没有草丛视野，触发弹跳蜜蜂后，蜜蜂会自动导航到草里的敌人。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 51.1,
+      "t_end": 66.5,
+      "seg_from": 11,
+      "seg_to": 13,
+      "question": "",
+      "claim": "只有用强化普攻触发弹跳蜜蜂才能增强它的伤害：普通攻击触发时伤害是 82 点，用强化普攻触发时伤害增加到 128 点",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "弹跳蜜蜂", "type": "hextech", "role": "subject"},
+        {"name": "强化普攻", "type": "other", "role": "object", "name_raw": "强化意识"}
+      ],
+      "detail": "",
+      "quote": "想增强弹跳蜜蜂的伤害必须是强化普攻才可以。比如这里直接触发弹跳蜜蜂，弹跳蜜蜂伤害是82点。未用强化意识，触发弹跳蜜蜂，伤害直接增加到128点。",
+      "numbers": "普通攻击触发 82 点；强化普攻触发 128 点",
+      "confidence": "high",
+      "note": "转写「未用强化意识」疑为「用强化普攻」的听写错误"
+    },
+    {
+      "t_start": 66.8,
+      "t_end": 74.7,
+      "seg_from": 14,
+      "seg_to": 14,
+      "question": "",
+      "claim": "破败、耀光这类攻击特效装备不能给弹跳蜜蜂增伤，触发弹跳蜜蜂后伤害还是 82 点",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "弹跳蜜蜂", "type": "hextech", "role": "subject"},
+        {"name": "破败", "type": "item", "role": "object", "name_raw": "破败耀光"},
+        {"name": "耀光", "type": "item", "role": "object", "name_raw": "破败耀光"}
+      ],
+      "detail": "",
+      "quote": "破败耀光这种攻击特效装备也不能增伤弹跳蜜蜂，触发弹跳蜜蜂后，伤害还是82点。",
+      "numbers": "触发弹跳蜜蜂后伤害还是 82 点",
+      "confidence": "medium",
+      "note": "转写「破败耀光」疑为「破败、耀光」两件装备的连读"
+    },
+    {
+      "t_start": 75.0,
+      "t_end": 89.8,
+      "seg_from": 15,
+      "seg_to": 16,
+      "question": "",
+      "claim": "装甲冲击、鼓声暴起这类海克斯造成的额外伤害都不能给弹跳蜜蜂增伤：没选之前弹跳蜜蜂伤害是 34 点，选了装甲冲击后还是 34 点",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "弹跳蜜蜂", "type": "hextech", "role": "subject"},
+        {"name": "装甲冲击", "type": "hextech", "role": "object"},
+        {"name": "鼓声暴起", "type": "hextech", "role": "object", "name_raw": "鼓声、抱起"}
+      ],
+      "detail": "",
+      "quote": "并且装甲冲击、鼓声、抱起这种海克斯造成的额外伤害都不能增伤弹跳蜜蜂。没选之前弹跳蜜蜂的伤害是34点，选了装甲冲击后弹跳蜜蜂伤害还是34点。",
+      "numbers": "没选 34 点；选了装甲冲击后还是 34 点",
+      "confidence": "medium",
+      "note": "转写「鼓声、抱起」疑为「鼓声暴起」被拆开；鼓声暴起没有单独的实测数据，只与装甲冲击一并提到"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 17, "seg_to": 17, "kind": "求互动"}
+  ]
+}

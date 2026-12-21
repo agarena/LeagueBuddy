@@ -1,0 +1,104 @@
+{
+  "bvid": "BV1vAp36JEoe",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 3.3,
+      "t_end": 33.4,
+      "seg_from": 2,
+      "seg_to": 7,
+      "question": "",
+      "claim": "牙仙子不掉牙的 bug：只对敌人造成一段伤害时，这段伤害再高也不会触发牙仙子掉牙，第一段伤害会被牙仙子直接无视；需要先造成一段伤害，后续再造成一个超过 25% 的伤害才能掉牙",
+      "verdict": "bug",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "小丑", "type": "champion", "role": "context"},
+        {"name": "辛德拉", "type": "champion", "role": "context"}
+      ],
+      "detail": "测试双方血量：小丑大约 3000 血，辛德拉 2600 血；视频主题是海斗更新后要知道的几件事，但转写没有说明这个 bug 是否更新后才有",
+      "quote": "一，牙仙子不掉牙的 bug 琛哥在这里给大家讲一下这个 bug 这里小丑大约有3000血，辛德拉是2600血。牙仙子，如果你只对敌人造成一段伤害。你这段伤害再高，它也是不会触发牙仙子掉牙的。如果是先造成一段伤害，后续再造成一个超过25%的伤害。这个时候就可以掉牙了。测试下来发现第一段伤害会直接被牙仙子无视。",
+      "numbers": "小丑约 3000 血；辛德拉 2600 血；第二段伤害需超过 25%",
+      "confidence": "medium",
+      "note": "「超过25%的伤害」是占谁血量的 25% 转写没有说明"
+    },
+    {
+      "t_start": 33.7,
+      "t_end": 62.4,
+      "seg_from": 8,
+      "seg_to": 15,
+      "question": "",
+      "claim": "带牙仙子时出巫术合剂（或愤怒合剂），只造成一段伤害也可以直接触发掉牙：没用巫术合剂时 W 造成 800 多伤害不会触发牙仙子掉牙，用了巫术合剂以后一个技能就可以直接掉牙，出愤怒合剂也一样",
+      "verdict": "bug",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "巫术合剂", "type": "item", "role": "object", "name_raw": "巫术合计 / 巫术合剂"},
+        {"name": "愤怒合剂", "type": "item", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主也搞不清原因，请懂代码的观众分析",
+      "quote": "那有没有一种办法只造成一段伤害就可以掉牙呢？有的有的，出个巫术合计就可以了。这里没用巫术合计 W 造成800多伤害。不会触发牙仙子掉牙。接下来我们使用了巫术合剂以后，这个时候一个技能就可以直接掉牙了。还有出愤怒合剂也是一样的道理。也同样可以直接触发牙仙子掉牙。琛哥也是懵了，有代码大佬可以分析一下吗？",
+      "numbers": "没用巫术合剂时 W 造成 800 多伤害不触发掉牙",
+      "confidence": "medium",
+      "note": "这是上一条 bug 的绕过方法，UP 主表示无法解释，所以一并归为 bug；测试英雄转写没有点名"
+    },
+    {
+      "t_start": 62.7,
+      "t_end": 71.7,
+      "seg_from": 16,
+      "seg_to": 17,
+      "question": "",
+      "claim": "海斗更新后扳机炼狱大幅加强：冷却时间变成 5 秒，基本上可以连续不断地触发",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "扳机炼狱", "type": "hextech", "role": "subject", "name_raw": "班级炼狱"}
+      ],
+      "detail": "更新后的加强",
+      "quote": "二，班级炼狱超级大加强。冷却时间变成5秒，基本上可以连续不断的触发，真的是超级无敌大加强！",
+      "numbers": "冷却时间 5 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 76.0,
+      "t_end": 94.7,
+      "seg_from": 19,
+      "seg_to": 21,
+      "question": "",
+      "claim": "海斗更新后咒语裂变加强：之前像娜美大招这种拿咒语裂变，碰到小兵就会分裂，根本打不到英雄；更新后的咒语裂变可以穿过小兵和英雄，什么时候分裂全看自己的想法",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "咒语裂变", "type": "hextech", "role": "subject"},
+        {"name": "娜美", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "更新前碰到小兵就分裂，更新后可穿过小兵和英雄",
+      "quote": "3咒语裂变加强，之前像娜美大招这种拿咒语裂变，碰到小兵就会分裂，根本打不到英雄。但是更新后再拿咒语裂变。现在的咒语裂变可以穿过小兵和英雄，啥时候分裂全看自己的想法，还挺好的。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 95.0,
+      "t_end": 105.3,
+      "seg_from": 22,
+      "seg_to": 23,
+      "question": "",
+      "claim": "纳亚菲利（狼狗）选咒语裂变有 bug，会导致没有二段 Q；不过 UP 主测试了两天都没有复现，提醒大家注意避雷",
+      "verdict": "bug",
+      "entities": [
+        {"name": "纳亚菲利", "type": "champion", "role": "subject", "name_raw": "狼狗"},
+        {"name": "咒语裂变", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "这是很多观众反馈的 bug，UP 主本人没有测出来",
+      "quote": "最后狼狗选咒语裂变有 bug 会导致没有二段 Q。很多人给琛哥反应，可惜琛哥测试两天都没有测试到，大家还是注意避雷。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「狼狗」按谐音推测是纳亚菲利；bug 未经 UP 主复现，只是转述观众反馈"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 18, "seg_to": 18, "kind": "求互动"}
+  ]
+}

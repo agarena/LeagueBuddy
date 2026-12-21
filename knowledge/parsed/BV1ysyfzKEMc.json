@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1ysyfzKEMc",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 10.5,
+      "t_end": 31.6,
+      "seg_from": 2,
+      "seg_to": 3,
+      "question": "琛哥，死之舞和濒死悟道一起拿，在死之舞期间叠满复活，可以给自己刷一波66万承伤，豪取数据榜第一",
+      "claim": "任何能复活的英雄，只要触发死之舞的斩杀后再复活，就能在结算数据里刷出巨额承伤：冰鸟被死之舞斩杀后再变成蛋复活，承伤数据显示 67 万，直接拿到 MVP",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "冰鸟", "type": "champion", "role": "subject"},
+        {"name": "死之舞", "type": "hextech", "role": "object"},
+        {"name": "濒死悟道", "type": "hextech", "role": "object"}
+      ],
+      "detail": "条件是英雄能复活（如冰鸟变蛋），在死之舞斩杀后复活；标题里说的是和濒死悟道一起拿",
+      "quote": "经过陈哥实测，任何能复活的英雄，只要触发死之舞的斩杀后再复活，比如这里冰鸟被斩杀后再变成蛋复活。我们出去看成伤数据显示，冰鸟居然有67万的成伤，直接豪取 MVP",
+      "numbers": "承伤 67 万（标题写 66 万）",
+      "confidence": "medium",
+      "note": "标题说 66 万、转写说 67 万，数字不一致；转写只说「任何能复活的英雄」，没有再提到濒死悟道，「叠满复活」的含义也不清楚；「成伤」是「承伤」的同音转写"
+    },
+    {
+      "t_start": 41.7,
+      "t_end": 58.6,
+      "seg_from": 7,
+      "seg_to": 9,
+      "question": "陈哥，我听说血量超过67万就不会被死之舞斩杀，是真的吗？（片尾只抛出新问题：兔子的二段 Q 为什么能打中开 W 的格温）",
+      "claim": "格温开 W 后，兔子的 Q 一段没有打中格温，但二段 Q 居然能打中格温，而按理说格温开 W 后对圈外的人是无法选取状态",
+      "verdict": "bug",
+      "entities": [
+        {"name": "兔子", "type": "champion", "role": "subject"},
+        {"name": "格温", "type": "champion", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "表现：格温 W 圈外的兔子用二段 Q 可以打中开 W 的格温",
+      "quote": "这里格温开 W 后，兔子对格温使用 Q 技能，一段正常没有打中格温，但是二段居然打中格温了。按理说格温开 W 后，对圈外的人应该是无法选取状态啊。那为啥兔子的二段 Q 可以打中格温呢？",
+      "numbers": "",
+      "confidence": "low",
+      "note": "UP 主只展示了现象并提问，没有给出解释或结论；「兔子」是哪位英雄无法确定；观众关于「血量超过 67 万是否不会被斩杀」的问题在本片没有回答"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 4, "seg_to": 6, "kind": "转场"}
+  ]
+}

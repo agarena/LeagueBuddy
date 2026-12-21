@@ -1,0 +1,1375 @@
+{
+  "bvid": "BV1wHY56cETM",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 29.6,
+      "seg_from": 1,
+      "seg_to": 8,
+      "question": "空投熊能和什么海克斯联动？能全部测试一下吗",
+      "claim": "空投熊可以继承火上浇油，被熊砸到的敌人身上会有灼烧伤害；但熊出现时玩家并不会获得金币",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "火上浇油",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "捐赠火 上浇油"
+        },
+        {
+          "name": "流浪",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主调侃「可能钱打到熊卡上了」",
+      "quote": "琛哥，空投熊能和什么海克斯联动啊？你能全部测试一下吗？熊出现的时候有捐赠的特效，但是我们并没有获得金币，可能钱打到熊卡上了。然后流浪身上有灼烧伤害，所以熊可以继承火上浇油。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写为「捐赠火 上浇油」，按同音纠正为火上浇油；「空投熊」按海克斯处理"
+    },
+    {
+      "t_start": 30.1,
+      "t_end": 44.8,
+      "seg_from": 9,
+      "seg_to": 11,
+      "claim": "空投熊并不能触发鲨鱼诱饵",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "鲨鱼诱饵",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "升级无尽",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "闪现向前",
+          "type": "summoner_spell",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主说明：明显不能触发的海克斯（如升级无尽、闪现向前）不再测试",
+      "quote": "二，空投熊鲨鱼诱饵。实测空投熊并不能触发鲨鱼诱饵。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 45.2,
+      "t_end": 66.6,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "空投熊在死亡后可以触发俯冲轰炸，UP 主认为空投熊配俯冲轰炸很厉害",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "俯冲轰炸",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "三、空投熊俯冲轰炸战争交响乐双生火焰。死亡后，空投熊可以触发俯冲轰炸，空投熊俯冲轰炸组合还是很厉害的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写为「死亡后，空投熊可以触发俯冲轰炸」，「死亡后」指熊死亡还是玩家死亡无法判断"
+    },
+    {
+      "t_start": 45.2,
+      "t_end": 66.6,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "空投熊可以叠「致命节奏」的层数，能看到攻速变化",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "致命节奏",
+          "type": "rune",
+          "role": "object"
+        },
+        {
+          "name": "征服者",
+          "type": "rune",
+          "role": "context"
+        },
+        {
+          "name": "战争交响乐",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "双生火焰",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "三、空投熊俯冲轰炸战争交响乐双生火焰。空投熊可以叠致命节奏的，但是不能叠征服者，因为我们可以看到攻速变化，但是攻击却没有。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "小节标题句列的是「战争交响乐」「双生火焰」，结论句说的却是「致命节奏」「征服者」，疑为转写错误或口误，对应关系无法确定；致命节奏、征服者暂按符文处理"
+    },
+    {
+      "t_start": 45.2,
+      "t_end": 66.6,
+      "seg_from": 12,
+      "seg_to": 14,
+      "claim": "空投熊不能叠「征服者」的层数，攻击力没有变化",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "征服者",
+          "type": "rune",
+          "role": "object"
+        },
+        {
+          "name": "致命节奏",
+          "type": "rune",
+          "role": "context"
+        },
+        {
+          "name": "战争交响乐",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "双生火焰",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "三、空投熊俯冲轰炸战争交响乐双生火焰。空投熊可以叠致命节奏的，但是不能叠征服者，因为我们可以看到攻速变化，但是攻击却没有。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "小节标题句列的是「战争交响乐」「双生火焰」，结论句说的却是「致命节奏」「征服者」，疑为转写错误或口误，对应关系无法确定；致命节奏、征服者暂按符文处理"
+    },
+    {
+      "t_start": 67.0,
+      "t_end": 78.5,
+      "seg_from": 15,
+      "seg_to": 17,
+      "claim": "空投熊可以继承濒死悟道",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "濒死悟道",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "三，空投熊濒死悟道。空投熊是可以继承濒死悟道海克斯的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 67.0,
+      "t_end": 78.5,
+      "seg_from": 15,
+      "seg_to": 17,
+      "claim": "空投熊即使叠满濒死悟道的层数也不能复活",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "濒死悟道",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主称很抽象",
+      "quote": "三，空投熊濒死悟道。但是即使空投熊叠满了层数，空投熊也不能复活，很抽象。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 79.3,
+      "t_end": 98.6,
+      "seg_from": 18,
+      "seg_to": 21,
+      "claim": "空投熊可以继承纯粹主义者术师，但攻速会变成 0，直接罚站",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "纯粹主义者术师",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "纯粹主义者"
+        }
+      ],
+      "detail": "这是负面作用，UP 主提醒大家一定要注意",
+      "quote": "4，空投熊，不祥契约，纯粹主义者，术师。空投熊可以继承纯粹主义者，攻速变0，直接罚站。这个是重复作用，大家一定要注意。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "小节标题句作「纯粹主义者，术师」，结论句作「纯粹主义者」，按通行写法合并为纯粹主义者术师"
+    },
+    {
+      "t_start": 79.3,
+      "t_end": 98.6,
+      "seg_from": 18,
+      "seg_to": 21,
+      "claim": "空投熊可以继承不祥契约，随着空投熊的生命值变少，法强会不断变高",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "不祥契约",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "4，空投熊，不祥契约，纯粹主义者，术师。然后空投熊也是可以继承不祥契约的，随着空投熊的生命值变少，法强会不断变高。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 99.1,
+      "t_end": 117.2,
+      "seg_from": 22,
+      "seg_to": 24,
+      "claim": "空投熊可以触发灵巧和大师铸就：攻速很快，大师铸就的伤害也在不断增加",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "灵巧",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "大师铸就",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "5，空投熊大师铸就，灵巧，超凡，邪恶。我们很明显的发现空投熊的攻速很快，并且大师铸就的伤害也在不断增加。所以空投熊可以触发灵巧和大师铸就，但是不能叠超凡邪恶。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 99.1,
+      "t_end": 117.2,
+      "seg_from": 22,
+      "seg_to": 24,
+      "claim": "空投熊不能叠超凡邪恶",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "超凡邪恶",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "5，空投熊大师铸就，灵巧，超凡，邪恶。所以空投熊可以触发灵巧和大师铸就，但是不能叠超凡邪恶。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 117.9,
+      "t_end": 133.5,
+      "seg_from": 25,
+      "seg_to": 26,
+      "question": "之前有人说空投熊拿超强大脑可以无限复活",
+      "claim": "空投熊拿超强大脑并不能无限复活，因为空投熊自己本身根本没有法强；想要无限护盾还得另外有物理转魔法",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "超强大脑",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "物理转魔法",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "detail": "「必须还得有物理转魔法」是 UP 主的解释，片中没有实测",
+      "quote": "6，空投熊加超强大脑，之前有人说空投熊拿超强大脑可以无限复活。这个很明显是假的，因为空投熊自己本身根本没有法强，想无限护盾必须还得有物理转魔法。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 134.0,
+      "t_end": 150.9,
+      "seg_from": 27,
+      "seg_to": 29,
+      "claim": "空投熊可以继承扳机炼狱，但不能叠层数，所以根本不能触发",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "扳机炼狱",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "7，空投熊扳机，炼狱罪恶快感。测试发现空投熊可以继承扳机炼狱，但是不能叠层数，所以根本不能触发。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 134.0,
+      "t_end": 150.9,
+      "seg_from": 27,
+      "seg_to": 29,
+      "claim": "空投熊击杀敌人后不会加速，不能继承罪恶快感",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "罪恶快感",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "7，空投熊扳机，炼狱罪恶快感。然后空投熊这里击杀敌人没有加速，所以也不能继承罪恶快感。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 151.3,
+      "t_end": 162.8,
+      "seg_from": 30,
+      "seg_to": 32,
+      "claim": "空投熊可以触发牙仙子和哎呦我的硬币；但熊掉出的硬币熊自己不会捡，玩家复活之后可以捡起来",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "牙仙子",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "哎呦我的硬币",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "8空投熊牙仙子，哎呦我的硬币。空投熊可以触发牙仙子和哎呦我的硬币。这个牙熊不会捡，我们复活之后可以捡起来。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[32] 转写「这个牙熊不会捡」，按「呀，熊不会捡」理解"
+    },
+    {
+      "t_start": 163.4,
+      "t_end": 173.0,
+      "seg_from": 33,
+      "seg_to": 34,
+      "claim": "空投熊不能触发「助魔」（转写原词）和大帝苏醒，因为空投熊没有位移也没有蓝",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "助魔",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "大帝苏醒",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "9，空投熊飞身仪式，助魔大帝苏醒。助魔和大帝苏醒，因为空投熊没位移和蓝，所以根本就不会触发。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「助魔」为转写原词，海克斯名称不确定"
+    },
+    {
+      "t_start": 163.4,
+      "t_end": 183.4,
+      "seg_from": 33,
+      "seg_to": 36,
+      "claim": "空投熊不会继承飞升仪式的效果",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "飞升仪式",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 主设想：如果熊能继承飞升仪式，是不是就能操作对面了",
+      "quote": "9，空投熊飞身仪式，助魔大帝苏醒。咱们看看能不能触发飞升仪式，测试发现空头熊根本不会继承飞升仪式的效果。如果能继承熊，是不是就能操作对面了？",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 183.7,
+      "t_end": 188.4,
+      "seg_from": 37,
+      "seg_to": 38,
+      "claim": "空投熊可以继承台风",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "台风",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "10，空投熊台风。空投熊是可以继承台风的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 188.8,
+      "t_end": 199.0,
+      "seg_from": 39,
+      "seg_to": 40,
+      "claim": "空投熊可以触发琴女W和软弹啪唧抓",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "琴女W",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "软弹啪唧抓",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "软弹趴叽抓"
+        }
+      ],
+      "quote": "十一，空投熊，琴女 W 软弹趴叽抓，终极势不可挡。空投熊很明显是可以触发琴女 W 和软弹趴叽抓的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「琴女 W」「软弹趴叽抓」为转写原词，软弹啪唧抓的写法参照其他视频标题"
+    },
+    {
+      "t_start": 188.8,
+      "t_end": 203.0,
+      "seg_from": 39,
+      "seg_to": 41,
+      "claim": "空投熊不能触发终极势不可挡，因为熊没有大招",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "终极势不可挡",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "十一，空投熊，琴女 W 软弹趴叽抓，终极势不可挡。终极势不可挡，因为熊没大招，所以不能触发。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 203.4,
+      "t_end": 216.6,
+      "seg_from": 42,
+      "seg_to": 43,
+      "claim": "空投熊可以继承大力和物法兼修",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "大力",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "物法兼修",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "12，空投熊，藏身草丛，物法兼修，大力。空投熊可以继承大力和物法兼修，但是并不能继承藏身草丛。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 203.4,
+      "t_end": 216.6,
+      "seg_from": 42,
+      "seg_to": 43,
+      "claim": "空投熊不能继承藏身草丛",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "藏身草丛",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "12，空投熊，藏身草丛，物法兼修，大力。空投熊可以继承大力和物法兼修，但是并不能继承藏身草丛。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 217.1,
+      "t_end": 241.9,
+      "seg_from": 44,
+      "seg_to": 47,
+      "question": "空投熊能不能继承歌利亚巨人",
+      "claim": "空投熊可以继承歌利亚巨人：选了歌利亚巨人以后熊明显变大了很多",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "歌利亚巨人",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "戈利亚巨人"
+        }
+      ],
+      "quote": "13空投熊能不能继承歌利亚巨人？这是没选戈利亚巨人时熊的大小。接下来选了戈利亚巨人以后，这里同时有防护面纱和逃跑计划。我们发现空投熊明显是变大了很多，并且空投熊也是可以继承逃跑计划和防护面纱的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 217.1,
+      "t_end": 241.9,
+      "seg_from": 44,
+      "seg_to": 47,
+      "claim": "空投熊可以继承逃跑计划和防护面纱",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "逃跑计划",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "防护面纱",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "歌利亚巨人",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "13空投熊能不能继承歌利亚巨人？接下来选了戈利亚巨人以后，这里同时有防护面纱和逃跑计划。我们发现空投熊明显是变大了很多，并且空投熊也是可以继承逃跑计划和防护面纱的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 302.2,
+      "t_end": 323.3,
+      "seg_from": 65,
+      "seg_to": 67,
+      "claim": "空投熊可以继承科学狂人（落地瞬间变小、移速变快），但空投熊不能获得技能极速",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "科学狂人",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "十四，空投熊科学狂人有始有终。空投熊落地瞬间变小了，并且移速变快，说明可以继承科学狂人，但是不能获得技能极速，并且空投熊也是可以继承仙宫的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 302.2,
+      "t_end": 323.3,
+      "seg_from": 65,
+      "seg_to": 67,
+      "claim": "空投熊可以继承有始有终，最后的金币会给到玩家本人",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "有始有终",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "仙宫"
+        }
+      ],
+      "quote": "十四，空投熊科学狂人有始有终。空投熊落地瞬间变小了，并且移速变快，说明可以继承科学狂人，但是不能获得技能极速，并且空投熊也是可以继承仙宫的。最后金币也是给到了我，但是不能继承黑暗收割触发层数，反而变低了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "[66] 转写为「空投熊也是可以继承仙宫的」，小节标题列的是有始有终，且[67] 提到黑暗收割层数，推测「仙宫」是有始有终的转写错误"
+    },
+    {
+      "t_start": 302.2,
+      "t_end": 323.3,
+      "seg_from": 65,
+      "seg_to": 67,
+      "claim": "空投熊不能继承黑暗收割的触发层数，层数反而变低了",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "黑暗收割",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "有始有终",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "十四，空投熊科学狂人有始有终。最后金币也是给到了我，但是不能继承黑暗收割触发层数，反而变低了。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "黑暗收割为转写原词，按其他（符文）处理；与有始有终的关系见上一条"
+    },
+    {
+      "t_start": 323.8,
+      "t_end": 338.0,
+      "seg_from": 68,
+      "seg_to": 70,
+      "claim": "空投熊可以继承全能龙魂，并且每次出场继承的龙魂都不一样；龙魂里除了土龙都可以触发",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "全能龙魂",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "土龙魂",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "quote": "15，空投熊全能龙魂。测试下来，空投熊是可以继承全能龙魂的，并且每次出场继承的龙魂都不一样。龙魂的话除了土龙都可以触发。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 338.6,
+      "t_end": 348.2,
+      "seg_from": 71,
+      "seg_to": 72,
+      "claim": "空投熊可以触发夺金和缩小射线，但空投熊触发的夺金钱好像不会给玩家",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "夺金",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "缩小射线",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "16，空投熊夺金缩小射线。空投熊可以触发夺金和缩小射线，但是空投熊触发的夺金钱好像不会给我们。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 348.6,
+      "t_end": 365.5,
+      "seg_from": 73,
+      "seg_to": 76,
+      "claim": "空投熊可以触发炼狱导管的灼烧",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "炼狱导管",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "17，空投熊、炼狱导管、豪猪。大家注意，伤害空投熊是可以触发炼狱导管的灼烧的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 348.6,
+      "t_end": 365.5,
+      "seg_from": 73,
+      "seg_to": 76,
+      "question": "大家传言熊自己掉血，所以豪猪无限触发",
+      "claim": "空投熊自己掉血不会触发豪猪，「熊自己掉血所以豪猪无限触发」的传言是假的",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "豪猪",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "只要不打空投熊，熊就不会触发豪猪",
+      "quote": "17，空投熊、炼狱导管、豪猪。至于大家传言的熊自己掉血，所以豪猪无限触发。明显是假的，只要不打空投，熊熊是不会触发豪猪的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 365.9,
+      "t_end": 379.2,
+      "seg_from": 77,
+      "seg_to": 79,
+      "claim": "空投熊只要被攻击，就可以一直触发豪猪",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "豪猪",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "detail": "条件：空投熊被攻击",
+      "quote": "18，巫师化思考，豪猪。大家看这里的豪猪，空投熊只要被攻击，就可以一直触发豪猪。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 365.9,
+      "t_end": 379.2,
+      "seg_from": 77,
+      "seg_to": 79,
+      "claim": "空投熊也能获得巫师化思考的法强，但只有 20 点",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "巫师化思考",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "18，巫师化思考，豪猪。并且熊也会过的巫师化思考的法强，不过只有20点。",
+      "numbers": "法强 20 点",
+      "confidence": "high",
+      "note": "「巫师化思考」为转写原词，写法不确定"
+    },
+    {
+      "t_start": 379.6,
+      "t_end": 391.0,
+      "seg_from": 80,
+      "seg_to": 81,
+      "claim": "空投熊砸下来落地的那一下可以触发不动如山",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "不动如山",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "19，空投熊叶兽不动如山。空投熊砸下来的这一下可以触发不动如山",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 379.6,
+      "t_end": 391.0,
+      "seg_from": 80,
+      "seg_to": 81,
+      "claim": "空投熊参与击杀以后可以触发叶兽并隐身",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "叶兽",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "19，空投熊叶兽不动如山。并且空投熊参与击杀以后也是触发叶兽可以隐身",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「叶兽」为转写原词，海克斯名称不确定"
+    },
+    {
+      "t_start": 391.8,
+      "t_end": 403.2,
+      "seg_from": 82,
+      "seg_to": 84,
+      "claim": "空投熊不能触发电涌立场，因为熊没有大招",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "电涌立场",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "20，空投熊点亮他们，电涌立场侵蚀。其中电涌立场，熊没大招肯定不能触发。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 391.8,
+      "t_end": 403.2,
+      "seg_from": 82,
+      "seg_to": 84,
+      "claim": "空投熊不能触发点亮他们",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "点亮他们",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "20，空投熊点亮他们，电涌立场侵蚀。熊可以触发侵蚀，但是不能触发点亮他们。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 391.8,
+      "t_end": 403.2,
+      "seg_from": 82,
+      "seg_to": 84,
+      "claim": "空投熊可以触发侵蚀",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "侵蚀",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "20，空投熊点亮他们，电涌立场侵蚀。熊可以触发侵蚀，但是不能触发点亮他们。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 403.9,
+      "t_end": 421.4,
+      "seg_from": 85,
+      "seg_to": 87,
+      "claim": "空投熊可以继承无尽大杀四方，伤害能吃到暴击伤害加成；但空投熊本身没有暴击，所以并不厉害",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "无尽大杀四方",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "珠光护手",
+          "type": "hextech",
+          "role": "context",
+          "name_raw": "法爆"
+        },
+        {
+          "name": "扇巴掌",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "21，空投熊法爆无尽大杀四方扇巴掌。大家注意，空投熊的伤害明显是有暴击伤害的，但是空投熊本身没有暴击，所以也不厉害。然后空投熊是可以继承无尽大杀四方的。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "小节标题句还列了法爆和扇巴掌，转写没有分别给出结论；「伤害明显是有暴击伤害的」是否专指法爆不确定"
+    },
+    {
+      "t_start": 421.8,
+      "t_end": 441.0,
+      "seg_from": 88,
+      "seg_to": 90,
+      "claim": "空投熊虽然能继承吉吉小子，但空投熊没有技能极速，所以不能获得移速",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "吉吉小子",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "狙神飞星",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "22，空投熊、吉吉小子、狙神飞星，这两个和空投熊搭配起来很抽象。空投熊是可以继承吉吉小子和狙神飞星的。但是空投熊没有技能极速，所以不能获得移速，攻击距离特别短，所以也不能触发巨神飞星。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "[90] 的「不能获得移速」紧跟在两个海克斯之后，此处按吉吉小子理解，是否准确不确定"
+    },
+    {
+      "t_start": 421.8,
+      "t_end": 441.0,
+      "seg_from": 88,
+      "seg_to": 90,
+      "claim": "空投熊不能触发狙神飞星，因为空投熊的攻击距离特别短",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "狙神飞星",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "巨神飞星"
+        }
+      ],
+      "quote": "22，空投熊、吉吉小子、狙神飞星，这两个和空投熊搭配起来很抽象。空投熊是可以继承吉吉小子和狙神飞星的。但是空投熊没有技能极速，所以不能获得移速，攻击距离特别短，所以也不能触发巨神飞星。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 441.5,
+      "t_end": 464.2,
+      "seg_from": 91,
+      "seg_to": 93,
+      "claim": "空投熊根本不会有技能极速，哪怕有循环往复也不行",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "循环往复",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "23，空投熊巨人杀手缩小引擎，循环往复。陈哥发现空投熊根本不会有技能极速，哪怕有循环往复也不行。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 441.5,
+      "t_end": 464.2,
+      "seg_from": 91,
+      "seg_to": 93,
+      "claim": "空投熊会显示继承了巨人杀手和缩小引擎（转写还提到坦克引擎），但没法叠层数，实际跟没有一样",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "巨人杀手",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "缩小引擎",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "坦克引擎",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "23，空投熊巨人杀手缩小引擎，循环往复。我们看到空投熊的移速变多了，确实可以继承巨人杀手、缩小引擎和坦克引擎这种显显示是继承，但是没法叠层数，所以跟没有一样。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "小节标题句列的是巨人杀手、缩小引擎、循环往复，结论句多出「坦克引擎」；「移速变多了」与哪一项相关转写没有说明"
+    },
+    {
+      "t_start": 464.5,
+      "t_end": 480.5,
+      "seg_from": 94,
+      "seg_to": 95,
+      "claim": "空投熊可以继承泰坦的坚决和双刀流（熊攻击时有枪的特效）",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "泰坦的坚决",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "泰坦的坚毅"
+        },
+        {
+          "name": "双刀流",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "24，空投熊泰坦的坚决双刀流。可以看出来，空投熊是可以继承泰坦的坚毅，然后熊攻击的时候有个枪的特效，那个就是双刀流，所以熊已继承。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "小节标题句作「泰坦的坚决」，结论句作「泰坦的坚毅」，以通行写法泰坦的坚决为准"
+    },
+    {
+      "t_start": 481.9,
+      "t_end": 491.8,
+      "seg_from": 96,
+      "seg_to": 97,
+      "claim": "空投熊可以继承火狐",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "火狐",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "25，空投熊火狐坦克引擎。熊是是可以继承火狐的，坦克引擎也能继承，但是没法叠层，所以没用。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 481.9,
+      "t_end": 491.8,
+      "seg_from": 96,
+      "seg_to": 97,
+      "claim": "空投熊能继承坦克引擎，但没法叠层，所以没用",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "坦克引擎",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "25，空投熊火狐坦克引擎。熊是是可以继承火狐的，坦克引擎也能继承，但是没法叠层，所以没用。",
+      "numbers": "",
+      "confidence": "medium"
+    },
+    {
+      "t_start": 492.6,
+      "t_end": 503.3,
+      "seg_from": 98,
+      "seg_to": 99,
+      "claim": "空投熊会继承玻璃大炮：开局掉血，攻击造成真实伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "玻璃大炮",
+          "type": "hextech",
+          "role": "object"
+        }
+      ],
+      "quote": "26，空投熊、玻璃大炮和神圣干预。空投熊会开局掉血，并且攻击会造成真伤，所以是会继承玻璃大炮的。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 492.6,
+      "t_end": 517.0,
+      "seg_from": 98,
+      "seg_to": 101,
+      "claim": "空投熊可以继承神圣干预，但神圣干预这类 CD 长的全自动海克斯很难触发",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "神圣干预",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "舞会女王",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主：神圣干预和舞会女王很难触发，如果能改成落地触发就完美了",
+      "quote": "26，空投熊、玻璃大炮和神圣干预。最后很明显也是可以继承神圣干预的，但是这种 CD 长的全自动海克斯。神圣干预和舞会女王很难触发，如果改变落地触发就完美了。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 517.2,
+      "t_end": 530.5,
+      "seg_from": 102,
+      "seg_to": 104,
+      "claim": "空投熊不能触发土龙魂",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "土龙魂",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "物理转魔法",
+          "type": "hextech",
+          "role": "context"
+        },
+        {
+          "name": "杀意翻涌",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "27，空投熊杀意翻涌，土龙魂物理转魔法。大家注意空投熊的法强和移速。空头熊不能触发土龙魂，但是可以触发物理转魔法和杀意翻涌。",
+      "numbers": "",
+      "confidence": "high"
+    },
+    {
+      "t_start": 517.2,
+      "t_end": 530.5,
+      "seg_from": 102,
+      "seg_to": 104,
+      "claim": "空投熊可以触发物理转魔法和杀意翻涌",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "空投熊",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "物理转魔法",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "杀意翻涌",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "土龙魂",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "quote": "27，空投熊杀意翻涌，土龙魂物理转魔法。空头熊不能触发土龙魂，但是可以触发物理转魔法和杀意翻涌。",
+      "numbers": "",
+      "confidence": "high"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 3,
+      "seg_to": 4,
+      "kind": "开场"
+    },
+    {
+      "seg_from": 48,
+      "seg_to": 64,
+      "kind": "广告"
+    },
+    {
+      "seg_from": 105,
+      "seg_to": 105,
+      "kind": "转场"
+    },
+    {
+      "seg_from": 106,
+      "seg_to": 106,
+      "kind": "求互动"
+    },
+    {
+      "seg_from": 107,
+      "seg_to": 108,
+      "kind": "转场"
+    }
+  ]
+}

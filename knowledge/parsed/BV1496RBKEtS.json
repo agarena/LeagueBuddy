@@ -1,0 +1,32 @@
+{
+  "bvid": "BV1496RBKEtS",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.1,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "琛哥，船长出法师新装备黄昏与黎明，Q 的时候可以触发被动火刀特效，大乱斗有法转物必出，相当于小虚幻武器了",
+      "claim": "船长出新装备黄昏与黎明后，Q 技能就可以直接给敌人施加被动火刀效果，再也不用跑到敌人脸上普攻；装备的合成路线对船长也比较顺畅，有法转物（魔法转物理）时可以出，相当于小虚幻武器",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "船长", "type": "champion", "role": "subject"},
+        {"name": "黄昏与黎明", "type": "item", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "火刀"},
+        {"name": "虚幻武器", "type": "hextech", "role": "context"},
+        {"name": "魔法转物理", "type": "hextech", "role": "context", "name_raw": "法转物"}
+      ],
+      "detail": "黄昏与黎明对船长的合成路线比较丝滑；「有法转物必出、相当于小虚幻武器」是观众的说法，UP 主实测确认了 Q 可以直接施加火刀",
+      "quote": "这里船长出了新装备，黄昏与黎明后，Q 技能就可以直接给敌人施加火刀效果，再也不用跑到脸上 A 人了。装备的合成路线对船长来说也比较丝滑。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「法转物」按海克斯通行写法记为魔法转物理，准确写法以标题的「法转物」为准"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 4, "kind": "求互动"},
+    {"seg_from": 5, "seg_to": 11, "kind": "教程"}
+  ]
+}

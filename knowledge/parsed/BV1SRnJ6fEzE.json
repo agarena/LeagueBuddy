@@ -1,0 +1,405 @@
+{
+  "bvid": "BV1SRnJ6fEzE",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 33.9, "seg_from": 1, "seg_to": 8,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "烬的普攻可以被回归基本功增强，前三下和第四下都会增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "烬", "type": "champion", "role": "subject", "name_raw": "进"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "为了保持严谨，进和男枪咱们也得先测试一下。……进前三下伤害是57，第四下伤害是192。……接下来选了回归基本功后，进前三下普攻变成77，第四下普攻变成304。……进的普攻可以被回归基本功增强。",
+      "numbers": "没选回归基本功：前三下伤害57，第四下192；选了后：前三下普攻77，第四下普攻304",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 34.4, "t_end": 48.3, "seg_from": 9, "seg_to": 11,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "男枪的普攻可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "男枪", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "二、男枪没选基本功之前，普攻伤害是231，选了回归基本功后。……普攻伤害变成312。……男枪普攻可以被回归基本功增伤。",
+      "numbers": "没选回归基本功普攻伤害231，选了后普攻伤害312",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 48.7, "t_end": 67.3, "seg_from": 12, "seg_to": 14,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "阿卡丽的普攻和强化普攻附带的魔法伤害都可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "阿卡丽", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "强化普攻"}
+      ],
+      "detail": "",
+      "quote": "3阿卡丽没选回归基本功之前，普攻伤害是55，强化普攻附带80魔法伤害，选了回归基本功后。……普攻伤害变成74，强化普攻变成108。……阿卡丽普攻会被回归基本功增伤。",
+      "numbers": "没选回归基本功：普攻伤害55，强化普攻附带80魔法伤害；选了后：普攻伤害74，强化普攻附带108魔法伤害",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 67.7, "t_end": 87.1, "seg_from": 15, "seg_to": 17,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "金克丝的机枪形态和炮形态普攻都不会被回归基本功增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "金克丝", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "4、金克丝没选回归基本功之前，机枪普攻伤害是69，炮普攻伤害是76。……接下来金克丝选了回归基本功后，机枪伤害还是69，炮伤害还是76。……金克丝机枪和炮都不会被回归基本功增伤。",
+      "numbers": "机枪普攻伤害69→69，炮普攻伤害76→76",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 87.4, "t_end": 110.9, "seg_from": 18, "seg_to": 22,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "大嘴开 W 后附带的魔法伤害和普攻伤害都可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "大嘴", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "金克丝", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主对这个结果也感到意外（金克丝的 Q 不算技能，大嘴的 W 却算技能）",
+      "quote": "大嘴没选回归基本功之前，大嘴普攻伤害是39，开 W 后会附带29的魔法伤害。……选了回归基本功后，不仅 W 伤害增加了，普攻伤害也增加了。……金克丝表示，凭什么你 W 是技能，我 Q 就不是技能？",
+      "numbers": "没选回归基本功：普攻伤害39，开 W 后附带29魔法伤害；选了后 W 伤害和普攻伤害都增加（片中未报具体数值）",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 111.2, "t_end": 132.0, "seg_from": 23, "seg_to": 26,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "天使普攻附带的魔法伤害可以被回归基本功增伤，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "天使", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "六，天使没选回归基本功之前，天使普攻伤害是38，附带魔法伤害。……是77。……选了回归基本功后，天使普攻伤害还是38，附带魔法伤害增加到104。……天使普攻附带的魔法伤害可以被回归基本功增伤。",
+      "numbers": "普攻伤害38→38，附带魔法伤害77→104",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 132.8, "t_end": 149.7, "seg_from": 27, "seg_to": 30,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "小丑的普攻不会被回归基本功增伤，背刺伤害和正面普攻伤害都不变",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "小丑", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "背刺"}
+      ],
+      "detail": "",
+      "quote": "7，小丑。……小丑正面普攻伤害53，背刺伤害是70。……选了回归基本功以后，背刺伤害还是70，正面普攻伤害还是53。……小丑普攻不会被回归基本功增伤。",
+      "numbers": "正面普攻伤害53→53，背刺伤害70→70",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 150.2, "t_end": 165.1, "seg_from": 31, "seg_to": 33,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "妮蔻的普攻选了回归基本功后有时被增伤（46→62）、有时不增伤（还是 46），片中没有查明原因",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "妮蔻", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主也不清楚为什么一会儿能增伤、一会儿不能，触发条件未说明",
+      "quote": "8，妮蔻妮蔻没选回归基本功之前，普攻伤害是46点。……选了回归基本功后，普攻一会62，一会46，琛哥都懵了。……为啥一会能增伤，一会不能呢？",
+      "numbers": "没选回归基本功普攻伤害46；选了后普攻一会儿62、一会儿46",
+      "confidence": "low",
+      "note": "结论未查明，只记录了「时增时不增」的现象，按「只在特定条件下成立」归类，条件不明"
+    },
+    {
+      "t_start": 165.6, "t_end": 179.6, "seg_from": 34, "seg_to": 35,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "千珏的普攻可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "千珏", "type": "champion", "role": "subject", "name_raw": "千绝"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context"}
+      ],
+      "detail": "千珏的被动也是加射程，却能吃到回归基本功的加成，小炮则不能",
+      "quote": "9千绝没选回归基本功之前，普攻伤害是51点，选了回归基本功后。……普攻伤害增加到69点，千珏普攻可以被回归基本功增伤。",
+      "numbers": "普攻伤害51→69",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 180.0, "t_end": 195.6, "seg_from": 36, "seg_to": 37,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "赛娜的普攻不会被回归基本功加成",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "赛娜", "type": "champion", "role": "subject", "name_raw": "塞纳"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "普攻从 28 左右变成 30，UP 主认为这点变化明显不是回归基本功带来的",
+      "quote": "9，塞纳没选基本功前普攻伤害是28左右，选了回归基本功后，普攻变成30。……这个明显不是回归基本功的加成，塞纳普攻不会被回归基本功加成。",
+      "numbers": "普攻伤害28左右→30",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 196.3, "t_end": 216.0, "seg_from": 38, "seg_to": 40,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "小炮的普攻不会被回归基本功增伤，开 Q 后的普攻伤害也不变",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "小炮", "type": "champion", "role": "subject", "name_raw": "石小炮"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "千珏", "type": "champion", "role": "context"}
+      ],
+      "detail": "小炮和千珏都是被动加射程，只有千珏能吃到回归基本功的加成",
+      "quote": "石小炮没选回归基本功之前，普攻伤害是44，开 Q 伤害也是44。……接下来选了回归基本功后，普攻伤害还是44，开 Q 伤害还是44。……同样是被动加射程，凭什么只有千珏能吃到加成？",
+      "numbers": "普攻伤害44→44，开 Q 伤害44→44",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 216.6, "t_end": 231.2, "seg_from": 41, "seg_to": 43,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "狼母的普攻可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "狼母", "type": "champion", "role": "subject", "name_raw": "朗姆"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "十一，朗姆。……没选回归基本功之前，朗姆普攻伤害是49，选了回归基本功后，朗姆普攻伤害增加到67。……朗姆普攻可以被回归基本功增伤。",
+      "numbers": "普攻伤害49→67",
+      "confidence": "medium",
+      "note": "转写为「朗姆」，按其他视频标题写法记作狼母"
+    },
+    {
+      "t_start": 231.6, "t_end": 248.5, "seg_from": 44, "seg_to": 46,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "巴德只有被动小精灵的伤害可以被回归基本功增伤，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "巴德", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动精灵 / 小精灵"}
+      ],
+      "detail": "",
+      "quote": "12，巴德没选基本功之前，普攻伤害是54，小精灵伤害是49。……选了基本功以后，普攻伤害还是54，精灵伤害变成66。……巴德只有被动精灵伤害可以被增伤。",
+      "numbers": "普攻伤害54→54，小精灵伤害49→66",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 304.8, "t_end": 323.1, "seg_from": 61, "seg_to": 64,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "龙女的普攻和普攻附带的魔法伤害都可以被回归基本功增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "龙女", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "十三，龙女没选回归基本功之前。……普攻伤害是101，附带31魔法伤害。……选了回归基本功以后，普攻伤害变成136，魔法伤害变成42。……龙女普攻可以被回归基本功增伤。",
+      "numbers": "普攻伤害101→136，附带魔法伤害31→42",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 323.5, "t_end": 348.7, "seg_from": 65, "seg_to": 68,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "霞只有在开 W 期间普攻才能被回归基本功增伤，不开 W 的普攻不增伤",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "霞", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主算下来开 W 后普攻的增伤倍率是 44%，对此表示不解",
+      "quote": "14霞没选回归基本功之前，普攻伤害是63，开 W 后的伤害是79。……普攻伤害还是63，开 W 后的普攻伤害变成114。……霞开 W 普攻可以增伤，算下来增伤倍率是44%，这是什么情况？",
+      "numbers": "普攻伤害63→63；开 W 后普攻伤害79→114，增伤倍率44%",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 349.1, "t_end": 364.6, "seg_from": 69, "seg_to": 71,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "飞机普攻附带的真实伤害可以被回归基本功增幅，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "飞机", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "附带真伤"}
+      ],
+      "detail": "",
+      "quote": "15飞机，飞机没选基本功之前，普攻伤害是45，附带真伤是19。……选了基本功后，普攻没变，附带真实增加到26。……飞机普攻的真伤可以被回归基本功增幅。",
+      "numbers": "普攻伤害45→不变，附带真实伤害19→26",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 365.2, "t_end": 385.0, "seg_from": 72, "seg_to": 75,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "卢锡安被动双重射击的伤害会被回归基本功增伤，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卢锡安", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "双重射击"}
+      ],
+      "detail": "",
+      "quote": "16卢锡安没选回归基本功之前，普攻伤害是50，双重射击伤害是50 30。……普攻伤害还是50，双重射击伤害变成68……卢锡安的双重射击会被回归基本功增伤。",
+      "numbers": "普攻伤害50→50；双重射击伤害「50 30」→「68， 40」",
+      "confidence": "medium",
+      "note": "双重射击的两个数值转写为「50 30」和「68， 40」，各自对应什么（两发伤害）片中未说明"
+    },
+    {
+      "t_start": 385.3, "t_end": 399.9, "seg_from": 76, "seg_to": 78,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "老鼠的普攻本体不会被回归基本功增伤，但被动毒液的持续伤害会增加",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "老鼠", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动烫的伤害"}
+      ],
+      "detail": "UP 主的结论句是「老鼠普攻不会被回归基本功增伤」，但实测中被动毒液的伤害增加了",
+      "quote": "17，老鼠没选之前普攻伤害是45，选了回归基本功后。……普攻伤害还是45，但是被动烫的伤害增加了。……老鼠普攻不会被回归基本功增伤。",
+      "numbers": "普攻伤害45→45；被动毒伤害增加（片中未报具体数值）",
+      "confidence": "medium",
+      "note": "被动毒伤增加没有给出数值，UP 主的结论句只说了普攻不增伤"
+    },
+    {
+      "t_start": 400.5, "t_end": 420.9, "seg_from": 79, "seg_to": 82,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "回归基本功只会增加皇子被动重击的伤害，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "皇子", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动重击"}
+      ],
+      "detail": "",
+      "quote": "18皇子没选回归基本功之前，被动重击伤害是273。……普攻伤害是50。……接下来选了回归基本功以后，被动重击伤害变成368，普攻伤害还是50。……回归基本功只会增加被动重击伤害。",
+      "numbers": "被动重击伤害273→368，普攻伤害50→50",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 421.5, "t_end": 434.3, "seg_from": 83, "seg_to": 84,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "寒冰的普攻不会被回归基本功增伤",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "19，寒冰没选回归基本功之前造成伤害是55，选了回归基本功后伤害还是50多。……寒冰普攻不会被回归基本功增伤。",
+      "numbers": "普攻伤害55→还是50多",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 434.9, "t_end": 454.9, "seg_from": 85, "seg_to": 88,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "女警只有被动爆头的伤害可以被回归基本功增伤，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "女警", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "被动爆头"}
+      ],
+      "detail": "",
+      "quote": "20女警没选回归基本功之前，女警被动爆头伤害是106，普攻伤害是53。……女警普攻伤害还是53，但是爆头伤害变成143。……女警只有爆头伤害可以被增伤。",
+      "numbers": "爆头伤害106→143，普攻伤害53→53",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 455.3, "t_end": 471.6, "seg_from": 89, "seg_to": 92,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "风女只有普攻附带的魔法伤害可以被回归基本功增伤，普攻本体伤害不变",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "风女", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "附带魔法伤害"}
+      ],
+      "detail": "",
+      "quote": "21，风女。……没选基本功之前，普攻伤害是40，附带5魔法伤害。……选了基本功后，普攻伤害不变，附带魔法伤害变成7。……风女只有附带魔法可以基本功增伤",
+      "numbers": "普攻伤害40→不变，附带魔法伤害5→7",
+      "confidence": "high",
+      "note": "结论句末尾的「22」是下一个英雄的序号被并进了这句话"
+    },
+    {
+      "t_start": 472.1, "t_end": 484.3, "seg_from": 93, "seg_to": 95,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "回归基本功不会增强复仇之矛的普攻",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "复仇之矛", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "复仇之矛没选回归基本功之前，普攻伤害是75。……选了回归基本功后还是75。……回归基本功不会增强复仇之矛的普攻。",
+      "numbers": "普攻伤害75→75",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 484.9, "t_end": 501.3, "seg_from": 96, "seg_to": 98,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "回归基本功只会增伤格温普攻附带的魔法伤害",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "格温", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object", "name_raw": "附带魔法伤害"}
+      ],
+      "detail": "",
+      "quote": "23格温没选基本功之前，格温普攻伤害是57，附带15魔法伤害。……选了回归基本功后，附带魔法伤害变成20。……回归基本功只会增伤格温普攻附带魔法伤害。",
+      "numbers": "普攻伤害57；附带魔法伤害15→20",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 501.8, "t_end": 509.9, "seg_from": 99, "seg_to": 99,
+      "question": "回归基本功除了男枪和烬，还可以增伤哪些英雄的普攻？能全部测试一下吗？",
+      "claim": "乌迪尔选了回归基本功后可以正常使用觉醒技能，虎爪形态的普攻也会被增伤",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "回归基本功", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object", "name_raw": "虎爪形态"}
+      ],
+      "detail": "",
+      "quote": "最后乌迪尔回归基本功，就是选了之后可以正常使用觉醒技能，还有虎爪形态普通增伤。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "这句话表述很简略：「可以正常使用觉醒技能」的含义和「普通增伤」的具体数值都没说清；「虎爪形态」按乌迪尔技能推测对应 Q（虎）形态"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 47, "seg_to": 48, "kind": "闲聊"},
+    {"seg_from": 49, "seg_to": 60, "kind": "广告"},
+    {"seg_from": 100, "seg_to": 100, "kind": "求互动"},
+    {"seg_from": 101, "seg_to": 101, "kind": "转场"}
+  ]
+}

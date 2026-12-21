@@ -1,0 +1,82 @@
+{
+  "bvid": "BV1iRkpBAEnc",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 9.9,
+      "t_end": 23.7,
+      "seg_from": 3,
+      "seg_to": 5,
+      "claim": "蛇女带传送召唤师技能并出水银，在传送落地的一瞬间使用水银，移速可以瞬间达到 21 亿",
+      "verdict": "bug",
+      "entities": [
+        {"name": "蛇女", "type": "champion", "role": "subject"},
+        {"name": "传送", "type": "summoner_spell", "role": "object"},
+        {"name": "水银", "type": "item", "role": "object"}
+      ],
+      "detail": "这是璐璐天帝套路的第一步：只需要一个蛇女队友就能完成",
+      "quote": "原理非常的简单。只需要一个蛇女队友就可以完成。原理就是蛇女带上传送出上水银，在落地传送的一瞬间使用水银，蛇女的移速就可以瞬间达到21亿。",
+      "numbers": "移速 21 亿",
+      "confidence": "medium",
+      "note": "「带上传送出上水银」按语意断为带上传送、出上水银；「水银」具体是哪件装备转写未说明；UP 主没有说 bug，按明显非预期、可利用的漏洞归类"
+    },
+    {
+      "t_start": 24.0,
+      "t_end": 35.9,
+      "seg_from": 6,
+      "seg_to": 8,
+      "claim": "璐璐出引路者可以分享到蛇女的 21 亿移速，再通过中路任务获得三级鞋把移速转成法强，法强就能达到 21 亿",
+      "verdict": "bug",
+      "entities": [
+        {"name": "璐璐", "type": "champion", "role": "subject", "name_raw": "露露"},
+        {"name": "引路者", "type": "item", "role": "object"},
+        {"name": "三级鞋", "type": "item", "role": "object"},
+        {"name": "中路任务", "type": "other", "role": "context"},
+        {"name": "蛇女", "type": "champion", "role": "context"}
+      ],
+      "detail": "蛇女移速达到 21 亿后，璐璐出引路者把移速分享过来，再用中路任务给的三级鞋把移速转成法强",
+      "quote": "然然后我们再出装备引路者，把移速分享给露露。露露通过中路任务获得三级鞋，把移速转成法强。等法强到21亿时，给自己开大招刚一下。",
+      "numbers": "法强 21 亿",
+      "confidence": "medium",
+      "note": "「引路者」是转写原词，装备名的准确写法不确定；UP 主没有说 bug，按明显非预期、可利用的漏洞归类"
+    },
+    {
+      "t_start": 32.6,
+      "t_end": 58.8,
+      "seg_from": 8,
+      "seg_to": 13,
+      "claim": "璐璐法强达到 21 亿时给自己开大招「刚一下」，就可以永久获得 21 亿生命值；想让队友也成帝，只需给队友开大招并让队友「刚一下」，即可实现全员成帝",
+      "verdict": "bug",
+      "entities": [
+        {"name": "璐璐", "type": "champion", "role": "subject", "name_raw": "露露 / 陆天帝"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "给自己或队友开大招后「刚一下」，就能把 21 亿生命值固定下来，标题称这种状态为「璐璐天帝」",
+      "quote": "等法强到21亿时，给自己开大招刚一下。就可以永久获得21亿生命值。……如果想让队友也成帝，只需要给队友开大招，然后让队友刚一下就成了。真正的实现了全员成帝，是不是很简单呢？",
+      "numbers": "生命值 21 亿",
+      "confidence": "medium",
+      "note": "「刚一下」是转写原词，具体指什么操作转写没有说明；标题「露天帝」「21移速」应为璐璐天帝、21 亿移速；UP 主没有说 bug，按明显非预期、可利用的漏洞归类"
+    },
+    {
+      "t_start": 39.3,
+      "t_end": 48.6,
+      "seg_from": 10,
+      "seg_to": 11,
+      "claim": "璐璐回家买上峡谷制造者就可以获得 21 亿法强，此时 21 亿法强、21 亿生命值的璐璐天帝就完成了",
+      "verdict": "bug",
+      "entities": [
+        {"name": "璐璐", "type": "champion", "role": "subject", "name_raw": "露露 / 陆天帝"},
+        {"name": "峡谷制造者", "type": "item", "role": "object"}
+      ],
+      "detail": "在生命值已经是 21 亿的状态下回家购买峡谷制造者",
+      "quote": "我们回家买上峡谷制造者，就可以获得21亿法强。此时，21亿法强，21亿生命值的陆天帝就成了。",
+      "numbers": "法强 21 亿、生命值 21 亿",
+      "confidence": "high",
+      "note": "UP 主没有说 bug，按明显非预期、可利用的漏洞归类"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"},
+    {"seg_from": 14, "seg_to": 14, "kind": "求互动"}
+  ]
+}

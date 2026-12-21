@@ -1,0 +1,348 @@
+{
+  "bvid": "BV1sGbk6KEsb",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 2.1,
+      "t_end": 14.8,
+      "seg_from": 2,
+      "seg_to": 3,
+      "question": "",
+      "claim": "薇恩带「帮」海克斯（名称转写不全）时，用 Q 触发三环的那次平 A 会让周围的敌人也受到三环的真伤，而且周围敌人受到的三环真伤是按主目标（海兽祭司，章鱼妈）的血量计算的",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "薇恩", "type": "champion", "role": "subject", "name_raw": "维恩"},
+        {"name": "帮", "type": "hextech", "role": "object", "name_raw": "帮海克斯"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "三环"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "洛", "type": "champion", "role": "context", "name_raw": "洛克"},
+        {"name": "章鱼妈", "type": "champion", "role": "context", "name_raw": "海兽祭祀"}
+      ],
+      "detail": "按原话，被溅射到的「洛克」受到的三环真伤是按「海兽祭祀」的血量算的",
+      "quote": "维恩有帮海克斯时，用 Q 触发三环时的平 A 会让周围的敌人也受到三环的真伤。甚至这里洛克受的三环真伤都是按照海兽祭祀的血量算的。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "海克斯名转写只有「帮」一个字，疑似漏字；「洛克」「海兽祭祀」分别是哪个英雄无法确定，按谐音和称号推测为洛和章鱼妈（海兽祭司）"
+    },
+    {
+      "t_start": 15.3,
+      "t_end": 26.4,
+      "seg_from": 4,
+      "seg_to": 4,
+      "question": "",
+      "claim": "腕豪带回响释放时，分身的 W 伤害永远按满层计算：本体 W 是 168 点，分身 W 的伤害是 780 点",
+      "verdict": "bug",
+      "entities": [
+        {"name": "腕豪", "type": "champion", "role": "subject", "name_raw": "万豪"},
+        {"name": "回响释放", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "原话是「分身伤害永远是满豪」，推测指腕豪 W 的满层伤害",
+      "quote": "2万豪拿回响释放分身伤害永远是满豪 EW 比如这里本体 W 是168点，分身 W 的伤害是780点。",
+      "numbers": "本体 W 168 点；分身 W 780 点",
+      "confidence": "medium",
+      "note": "UP 主没有说是 bug，因分身伤害明显高于本体且恒定，按非预期处理；「满豪 EW」的确切含义听写不确定"
+    },
+    {
+      "t_start": 26.9,
+      "t_end": 47.1,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "",
+      "claim": "掘墓必拿飞升仪式：每飞升一次就可以多一个老婆（大招召唤的单位）——先让老婆去跟线，然后再飞升，飞升后就可以再次释放大招再召唤一个，视频中已经有三个",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "掘墓", "type": "champion", "role": "subject"},
+        {"name": "飞升仪式", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"}
+      ],
+      "detail": "操作顺序：先让老婆去跟线 → 飞升 → 再次释放大招",
+      "quote": "三，掘墓必拿飞升仪式。掘墓每飞升一次就可以多一个老婆，视频中已经三个了。操作方式也很简单，我们只需要先让老婆去跟线，然后再飞升。飞升后就可以再次释放大招召唤老婆了。佛耶戈表示这都是我的老婆啊。",
+      "numbers": "视频中已有 3 个",
+      "confidence": "high",
+      "note": "句 9 是玩笑话"
+    },
+    {
+      "t_start": 47.5,
+      "t_end": 70.4,
+      "seg_from": 10,
+      "seg_to": 13,
+      "question": "",
+      "claim": "位面转移有个特殊机制：无论在哪个位置，只要往墙里走，等位面转移结束后都会自动传送到蓝色方的泉水；红色方可以利用它直接去偷蓝色方的家，蓝色方可以引诱敌人追击后直接传回自家泉水",
+      "verdict": "bug",
+      "entities": [
+        {"name": "位面转移", "type": "hextech", "role": "subject"},
+        {"name": "泉水", "type": "map_mechanic", "role": "object", "name_raw": "蓝色方的泉水 / 自家泉水"}
+      ],
+      "detail": "UP 主称这是特殊机制，并给出了红色方偷家、蓝色方脱身两种用法",
+      "quote": "4，位面转移有个特殊的机制，无论你在哪个位置，只要往墙里走，等位面转移结束后，你都会自动传送到蓝色方的泉水。有人会问了，有什么用呢？红色方可以直接通过这个机制去偷蓝色方的家。蓝色方可以引诱敌人追击，然后直接传送到自家泉水。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主称其为机制而非 bug；往墙里走就会被传到固定泉水属于可利用的非预期行为，故按 bug 归类"
+    },
+    {
+      "t_start": 70.7,
+      "t_end": 78.1,
+      "seg_from": 14,
+      "seg_to": 15,
+      "question": "",
+      "claim": "带牙仙子时，攻击稻草人的草间人（假人），只要 A 一下就会直接触发牙仙子掉牙",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "草间人", "type": "ability", "role": "object", "name_raw": "草尖人"},
+        {"name": "稻草人", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "5，有牙仙子石，攻击稻草人的草尖人。只要 A 一下，就会直接触发牙仙子掉牙。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「草间人」沿用另一条视频标题的写法；句 14 末尾的「石」是转写杂音"
+    },
+    {
+      "t_start": 78.5,
+      "t_end": 85.9,
+      "seg_from": 16,
+      "seg_to": 16,
+      "question": "",
+      "claim": "自己带牙仙子时，吃到队友「列纳卡」（英雄名听写不确定）的大招也可以触发掉牙，UP 主原话是可以把队友的牙给打掉",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "牙仙子", "type": "hextech", "role": "subject"},
+        {"name": "列纳卡", "type": "champion", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "",
+      "quote": "还有就是，如果自己有牙仙子，吃到列纳卡大招，这个时候是可以把队友的牙给打掉的。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "「列纳卡」无法对应到已知英雄；「把队友的牙给打掉」指的是谁的牙、掉谁的牙转写说不清"
+    },
+    {
+      "t_start": 86.4,
+      "t_end": 108.3,
+      "seg_from": 17,
+      "seg_to": 19,
+      "question": "",
+      "claim": "赵信选台风海克斯相当于选了双刀流：赵信的平 A 触发台风后，台风也会帮赵信叠被动层数，并且还能帮助叠钢；而且台风是灰色海克斯、双刀流是彩色海克斯，更容易拿到",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赵信", "type": "champion", "role": "subject"},
+        {"name": "台风", "type": "hextech", "role": "object"},
+        {"name": "双刀流", "type": "hextech", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "context"},
+        {"name": "叠钢", "type": "other", "role": "context"}
+      ],
+      "detail": "原话：你是灰色海克斯，敌人也是灰色，比起双刀流都是彩色优势大多了",
+      "quote": "7，赵信选台风海克斯相当于选了彩色海克斯双刀流。大家注意赵信被动层数，赵信的平 a 触发台风后，台风也会帮赵信叠被动层数，并且还能帮助叠钢。而且你是灰色海克斯，敌人也是灰色，比起双刀流都是彩色优势大多了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "句 19 的「灰色」「彩色」指海克斯品质等级，具体优势的说法转写不太通顺"
+    },
+    {
+      "t_start": 108.8,
+      "t_end": 124.0,
+      "seg_from": 20,
+      "seg_to": 22,
+      "question": "",
+      "claim": "维鲁斯拿别停止引导可以无限刷护盾：维鲁斯有 100 多技能极速时，Q 拉满弓再放就可以无限续盾，盾可以厚到对面出破盾刀都破不了；对面是控制多的阵容时不建议玩",
+      "verdict": "bug",
+      "entities": [
+        {"name": "维鲁斯", "type": "champion", "role": "subject"},
+        {"name": "别停止引导", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "破盾刀", "type": "item", "role": "context"}
+      ],
+      "detail": "前提：有 100 多技能极速；对面控制多时会被打断，不建议玩",
+      "quote": "八，维鲁斯拿别停止引导可以无限盾，当维鲁斯有100多技能极速时。Q 拉满弓再放就可以无限续盾，盾可以厚到对面出破盾刀都破不了盾。对面是控制多的阵容，不建议玩。",
+      "numbers": "100 多技能极速",
+      "confidence": "high",
+      "note": "无限护盾按规范归为 bug，UP 主原话是把它当作技巧来讲"
+    },
+    {
+      "t_start": 124.2,
+      "t_end": 137.6,
+      "seg_from": 23,
+      "seg_to": 25,
+      "question": "",
+      "claim": "豹女拿咒语裂变时，一镖相当于打中两镖：豹女 Q 赏金，正常的 Q 打中了赏金，分裂出来的 Q 也打中了",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "豹女", "type": "champion", "role": "subject"},
+        {"name": "咒语裂变", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "赏金", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主评价豹女有这个海克斯在海斗里也还行",
+      "quote": "9，豹女拿咒语裂变一镖相当于打中两镖。这里豹女 Q 赏金不仅正常 Q 打中赏金分裂的 Q 也打中了。豹女有这个海克斯，在海斗里也还行啦。",
+      "numbers": "一镖相当于两镖",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 196.1,
+      "t_end": 213.3,
+      "seg_from": 40,
+      "seg_to": 43,
+      "question": "",
+      "claim": "克烈一定要选过量延伸者：残血（下马）的克烈回城后，从大炮出来的时候会直接变成上马状态，直接恢复战斗能力",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "克烈", "type": "champion", "role": "subject"},
+        {"name": "过量延伸者", "type": "hextech", "role": "object"},
+        {"name": "回城", "type": "other", "role": "context", "name_raw": "暗地回城"},
+        {"name": "大炮", "type": "map_mechanic", "role": "context"}
+      ],
+      "detail": "UP 主提到一定有人不知道下马状态也能回城",
+      "quote": "十，克烈一定要选过量延伸者。残血克烈暗地回城后会触发特殊机制，从大炮出来的时候会直接变成上马状态。然后直接恢复战斗能力，开启新一轮战斗。说到这里，一定有人不知道能回城。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「暗地回城」含义不确定，按「下马状态下回城」理解"
+    },
+    {
+      "t_start": 213.7,
+      "t_end": 232.9,
+      "seg_from": 44,
+      "seg_to": 48,
+      "question": "",
+      "claim": "寒冰拿针插垫，开 Q 后一个平 A 可以叠 10 层：最大引爆层数是 30 层，寒冰开 Q 后平 A 豹女 4 下，每一下都插了很多钉子，结算后发现最大层数变成了 40 层",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "寒冰", "type": "champion", "role": "subject"},
+        {"name": "针插垫", "type": "hextech", "role": "object", "name_raw": "针插电"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "豹女", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主称寒冰拿这个海克斯非常强",
+      "quote": "十一，寒冰拿针插电，开 Q 后一个平 a 可以叠10层，这里最大引爆层数是30层。这里寒冰开 Q 后，用了豹女4下。每一下都插了很多钉子。结算后发现最大层数变成了40层。寒冰拿这个海克斯夯爆了。",
+      "numbers": "开 Q 后一个平 A 叠 10 层；最大引爆层数 30；结算后最大层数变成 40；平 A 豹女 4 下",
+      "confidence": "high",
+      "note": "海克斯名沿用另一条视频标题的写法「针插垫」，本条转写为「针插电」"
+    },
+    {
+      "t_start": 237.8,
+      "t_end": 257.3,
+      "seg_from": 51,
+      "seg_to": 53,
+      "question": "",
+      "claim": "玩机器人时，带需要叠层数的海克斯不要只用 Q 去叠：机器人有大招的时候，只需要上去平 A 敌人，每 A 一次就可以叠一层",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "机器人", "type": "champion", "role": "subject"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "用 Q 叠层太难，还有几率抓不住人",
+      "quote": "12玩机器人时，你必须要知道的特殊机制。当有需要叠层数的海克斯时，用 Q 叠的太难了，并且还有几率抓不住人。机器人有大招的时候，只需要上去平 a 敌人，每 a 一次就可以叠一层层数，千万别傻傻的只用 Q 叠层数了。",
+      "numbers": "每 A 一次叠 1 层",
+      "confidence": "medium",
+      "note": "「需要叠层数的海克斯」没有点名是哪一个"
+    },
+    {
+      "t_start": 257.6,
+      "t_end": 277.3,
+      "seg_from": 54,
+      "seg_to": 57,
+      "question": "",
+      "claim": "掷骰狂人对加里奥、格温、刀妹、猪妹这四个英雄有 bug，一整局也不会掉骰子：加里奥开局就有掷骰狂人，到 18 级一个骰子都没有掉，这四个英雄千万别选",
+      "verdict": "bug",
+      "entities": [
+        {"name": "掷骰狂人", "type": "hextech", "role": "subject"},
+        {"name": "加里奥", "type": "champion", "role": "object"},
+        {"name": "格温", "type": "champion", "role": "object"},
+        {"name": "刀妹", "type": "champion", "role": "object"},
+        {"name": "猪妹", "type": "champion", "role": "object"}
+      ],
+      "detail": "实测演示的是加里奥，其余三个英雄是 UP 主并列给出的",
+      "quote": "13，加里奥、格温、刀妹、猪妹这四个英雄一定不要选掷骰狂人，他们有 bug 一整局也不会掉骰子。比如这里加里奥开局有掷骰狂人。这里到18级了，还是一个骰子都没有掉。大家遇到这4个英雄，千万别选掷骰狂人。",
+      "numbers": "加里奥到 18 级掉落骰子 0 个",
+      "confidence": "high",
+      "note": "受影响英雄有四个，按规范以海克斯为主体、四个英雄列为作用对象"
+    },
+    {
+      "t_start": 277.6,
+      "t_end": 300.4,
+      "seg_from": 58,
+      "seg_to": 61,
+      "question": "",
+      "claim": "塞拉斯拿神射法师时，范围内每多一个单位，神射法师的伤害就会翻一倍：普攻范围内只有一个敌人时伤害是 226 点，被动范围内有很多敌人时伤害直接变成 1359 点",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "塞拉斯", "type": "champion", "role": "subject"},
+        {"name": "神射法师", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主称这是个特殊机制",
+      "quote": "14，塞拉斯拿神射法师有个特殊的机制。塞拉斯普攻范围内只有一个敌人时，神射法师造成的伤害是226点。当塞拉斯被动范围有很多敌人时，神射法师的伤害直接变成1359点。范围内每多一个单位，神射法师伤害就会翻一倍。",
+      "numbers": "范围内只有 1 个敌人时 226 点；范围内很多敌人时 1359 点；每多一个单位伤害翻一倍",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 300.8,
+      "t_end": 311.0,
+      "seg_from": 62,
+      "seg_to": 63,
+      "question": "",
+      "claim": "赛恩必拿软弹吧唧抓：赛恩变成僵尸后吧唧抓可以一下触发两次，不用再担心僵尸追不上人、不能叠钢",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赛恩", "type": "champion", "role": "subject"},
+        {"name": "软弹吧唧抓", "type": "hextech", "role": "object", "name_raw": "吧唧抓"},
+        {"name": "被动", "type": "ability", "role": "context", "name_raw": "僵尸"},
+        {"name": "叠钢", "type": "other", "role": "context"}
+      ],
+      "detail": "触发场景是赛恩被动（变僵尸）期间",
+      "quote": "15，赛恩必拿软弹吧唧抓。赛恩变僵尸后吧唧抓可以一下触发两次，再也不怕僵尸追不上人不能叠钢了。",
+      "numbers": "一下触发 2 次",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 311.3,
+      "t_end": 330.0,
+      "seg_from": 64,
+      "seg_to": 66,
+      "question": "",
+      "claim": "亚索拿威能强化Q时，中间必须隔一个单位才能叠层：直接 Q 火男不叠层，中间隔一个小兵后再 Q 火男就可以叠层数，因为亚索第一个 Q 命中的单位算是普攻命中、不算技能",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "威能强化Q", "type": "hextech", "role": "object", "name_raw": "威能之强化 Q"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "火男", "type": "champion", "role": "context"}
+      ],
+      "detail": "条件：第一个 Q 命中的单位之后，隔一个单位再 Q 才叠层",
+      "quote": "16，亚索拿威能之强化 Q，中间必须隔一个单位才能叠层。比如这样，亚索直接 Q 火男不叠层，中间隔一个小兵后再 Q 火男就可以叠层数了。这是因为亚索第一个 Q 命中的单位算是普攻命中，不算技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 330.3,
+      "t_end": 339.1,
+      "seg_from": 67,
+      "seg_to": 67,
+      "question": "",
+      "claim": "卢锡安拿鲨鱼诱饵时，开大招期间死亡，大招还会继续生效，并且还能使用 Q 技能",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卢锡安", "type": "champion", "role": "subject"},
+        {"name": "鲨鱼诱饵", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "17卢锡安拿鲨鱼诱饵，开大招的时候死亡大招还会继续生效，并且还能使用 Q 技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 1, "kind": "开场"},
+    {"seg_from": 26, "seg_to": 39, "kind": "广告"},
+    {"seg_from": 49, "seg_to": 50, "kind": "闲聊"},
+    {"seg_from": 68, "seg_to": 68, "kind": "闲聊"}
+  ]
+}

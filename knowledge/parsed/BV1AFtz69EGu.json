@@ -1,0 +1,81 @@
+{
+  "bvid": "BV1AFtz69EGu",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 24.8,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "",
+      "claim": "亚索不要用风墙（W）去挡狙神飞星：狙神飞星被风墙挡一下会提前落地，落点改变，会把自己和队友炸死",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "亚索", "type": "champion", "role": "subject"},
+        {"name": "W", "type": "ability", "role": "object", "name_raw": "风墙"},
+        {"name": "狙神飞星", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主提醒玩亚索千万不要用风墙去挡狙神飞星，别学视频里这个坑队友的亚索",
+      "quote": "兄弟们，玩亚索千万不要用风墙去挡狙神飞星。大家看视频中狙神飞星的落点明明是这里，但是亚索用风墙挡了一下狙神飞星，导致飞星提前落地，把自己和队友全部坑死。最可恨的是这个亚索之前就被炸死过一次，居然还来坑队友飞机，真的太可恶了，大家千万别学他。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "这段是对局片段的讲解而不是实测；「居然还来坑队友飞机」后半句听写存疑"
+    },
+    {
+      "t_start": 25.3,
+      "t_end": 39.3,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "波比和琪亚娜千万别选连锁反应，根本就不触发",
+      "claim": "波比带连锁反应时，即使把敌人撞到墙上也不会触发连锁反应",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "波比", "type": "champion", "role": "subject"},
+        {"name": "连锁反应", "type": "hextech", "role": "object"}
+      ],
+      "detail": "",
+      "quote": "快告诉所有人，波比和琪亚娜千万别选连锁反应，根本就不触发。首先测试一下波比，波比有连锁反应，波比都给敌人撞到墙上了。也不能触发连锁反应。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 39.5,
+      "t_end": 51.3,
+      "seg_from": 8,
+      "seg_to": 8,
+      "question": "波比和琪亚娜千万别选连锁反应，根本就不触发",
+      "claim": "琪亚娜带连锁反应时，敌人离墙有点距离时直接把敌人推到墙上不能触发连锁反应；只有敌人紧挨着墙时把敌人推到墙上才可以触发",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "琪亚娜", "type": "champion", "role": "subject"},
+        {"name": "连锁反应", "type": "hextech", "role": "object"}
+      ],
+      "detail": "条件：敌人必须紧挨着墙",
+      "quote": "然后是琪亚娜，琪亚娜这种有点距离，直接推到墙上不能触发，但是如果敌人紧挨着墙，这个时候把敌人推到墙上就可以触发了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 51.6,
+      "t_end": 60.0,
+      "seg_from": 9,
+      "seg_to": 10,
+      "question": "",
+      "claim": "盲僧带连锁反应时，即使敌人（冰女）紧挨着墙，把敌人踢到墙上也不能触发连锁反应",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "盲僧", "type": "champion", "role": "subject"},
+        {"name": "连锁反应", "type": "hextech", "role": "object"},
+        {"name": "冰女", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "同样不能触发撞墙连锁反应的英雄还有盲僧。这里冰女都紧挨着墙了，盲僧依旧不能把冰女踢墙上。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "句 10 结尾「不能把冰女踢墙上」语义不完整，按句 9 理解为踢到墙上也不能触发连锁反应"
+    }
+  ],
+  "non_fact": []
+}

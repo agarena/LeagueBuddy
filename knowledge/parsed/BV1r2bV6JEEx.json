@@ -1,0 +1,64 @@
+{
+  "bvid": "BV1r2bV6JEEx",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 0.2,
+      "t_end": 20.9,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "章鱼妈千万不要选瞄准镜，W 会慢慢跳到天上再慢慢落下来，巨难受",
+      "claim": "章鱼妈不要选万用瞄准镜：带了万用瞄准镜后使用 W，章鱼妈会像跳高运动员一样慢慢跳到天上再慢慢落下来，非常难受",
+      "verdict": "bug",
+      "entities": [
+        {"name": "章鱼妈", "type": "champion", "role": "subject"},
+        {"name": "万用瞄准镜", "type": "hextech", "role": "object", "name_raw": "瞄准镜 / 万用瞄准镜"},
+        {"name": "W", "type": "ability", "role": "object"}
+      ],
+      "detail": "UP 主吐槽设计师没有专门做适配，建议千万不要选",
+      "quote": "琛哥，章鱼妈千万不要选瞄准镜，w会慢慢跳到天上，再慢慢落下来，巨难受。这里章鱼妈有万用瞄准镜。这里章鱼妈使用 w 技能后，章鱼妈真的化身跳高运动员，跳起来再慢慢落下。这也太搞笑了吧，设计师都不专门做适配吗？",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有直接说是 bug，归为 bug 是因为 W 动画明显没有适配；海克斯名按「万用瞄准镜」写，标题和提问简称「瞄准镜」"
+    },
+    {
+      "t_start": 21.2,
+      "t_end": 44.0,
+      "seg_from": 5,
+      "seg_to": 9,
+      "question": "",
+      "claim": "乌迪尔带威能强化Q可以给觉醒 Q 增伤：任务没有完成之前觉醒 Q 造成的伤害是 1133，威能强化Q任务完成之后觉醒 Q 的伤害增加到 1473 点",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "威能强化Q", "type": "hextech", "role": "object", "name_raw": "微能之强化 Q / 微能 Q"},
+        {"name": "觉醒Q", "type": "ability", "role": "object"}
+      ],
+      "detail": "条件：威能强化Q的任务完成后才增伤；UP 主称这是个离谱的机制",
+      "quote": "乌迪尔有个离谱的机制，乌迪尔微能之强化 Q 是可以给觉醒 Q 增伤的。这里任务没有完成之前，觉醒 Q 造成的伤害是1133。微能 Q 任务完成之后，我们再测测伤害。此时觉醒 Q 的伤害增加到1473点。但是同样的微能之强化 R 就不能增伤。",
+      "numbers": "任务完成前觉醒 Q 伤害 1133；任务完成后 1473",
+      "confidence": "medium",
+      "note": "转写「微能之强化」按另一条视频（德莱文）的写法记为「威能强化」；句 9 前半句属于本条、后半句属于下一条"
+    },
+    {
+      "t_start": 40.9,
+      "t_end": 61.1,
+      "seg_from": 9,
+      "seg_to": 13,
+      "question": "",
+      "claim": "乌迪尔带威能强化R不能给觉醒 R 增伤：威能强化R任务完成之前觉醒 R 造成的伤害是 800 多点，任务完成之后觉醒 R 的伤害还是 800 多点",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "威能强化R", "type": "hextech", "role": "object", "name_raw": "微能之强化 R / 未能至强化"},
+        {"name": "觉醒R", "type": "ability", "role": "object", "name_raw": "觉醒阿 / 觉醒 r"}
+      ],
+      "detail": "UP 主称真挺奇怪的：一个技能能增幅，另一个不能",
+      "quote": "但是同样的微能之强化 R 就不能增伤。微能之强化 R 没完成任务之前。觉醒阿造成伤害是800多点，未能至强化任务完成后，觉醒阿完成的伤害还是800多点。真挺奇怪的，一个技能能增幅。一个技能不能不测一下谁能知道？",
+      "numbers": "任务完成前觉醒 R 伤害 800 多点；任务完成后仍 800 多点",
+      "confidence": "medium",
+      "note": "转写「觉醒阿」应为「觉醒 R」"
+    }
+  ],
+  "non_fact": []
+}

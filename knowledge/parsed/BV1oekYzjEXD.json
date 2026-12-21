@@ -1,0 +1,28 @@
+{
+  "bvid": "BV1oekYzjEXD",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 57.2,
+      "seg_from": 1,
+      "seg_to": 12,
+      "question": "朋友说韧性越高就越难触发控制免疫，所以千万别出韧性装备，是真的吗",
+      "claim": "韧性越高越难触发控制免疫：0 韧性时被莫甘娜两个 Q 控制就触发控制免疫，70% 韧性时一个控制已经无法触发，100% 韧性时完全无法触发；但韧性减少控制时间的收益是实打实的，不应因此不出韧性装备",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "韧性", "type": "other", "role": "subject"},
+        {"name": "控制免疫", "type": "other", "role": "object"},
+        {"name": "厄加特", "type": "champion", "role": "context", "name_raw": "螃蟹"},
+        {"name": "莫甘娜", "type": "champion", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "Q 技能"}
+      ],
+      "detail": "UP 主的建议：韧性减少控制时间是实打实的提升，不能因小失大",
+      "quote": "首先是0韧性的时候，莫甘娜对螃蟹使用了两个 Q 技能。螃蟹就直接触发了控制免疫。朋友前半段说的对，确实韧性越高越难触发控制免疫。但是韧性减少控制时间是实打实的提升，不能因小失大。",
+      "numbers": "0 韧性：两个 Q 控制后触发控制免疫；71% 韧性：莫甘娜放了好几个 Q 也不触发；100% 韧性：Q 只能控制一瞬间，完全不触发",
+      "confidence": "high",
+      "note": "「螃蟹」按常见英雄简称记为厄加特，转写没有写全名"
+    }
+  ],
+  "non_fact": []
+}

@@ -1,0 +1,107 @@
+{
+  "bvid": "BV1hYDWB1Etv",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 17.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "claim": "婕拉的花现在也可以触发虚空裂隙：婕拉召唤的花攻击流浪时确实触发了虚空裂隙，不过一朵花只能触发一次",
+      "verdict": "版本变动",
+      "entities": [
+        {
+          "name": "婕拉",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "杰拉"
+        },
+        {
+          "name": "虚空裂隙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "花",
+          "type": "ability",
+          "role": "object"
+        },
+        {
+          "name": "流浪",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主称真的特别猛",
+      "quote": "真哥，告诉所有人，杰拉的花现在也可以触发虚空裂隙了，真的特别猛！真的？我们来测试一下吧！这里杰拉召唤花攻攻击流浪，攻击确实触发了虚空裂隙，不过一朵花只能触发一次。",
+      "numbers": "一朵花只能触发一次",
+      "confidence": "medium",
+      "note": "片中只说「现在也可以触发」，没有明确提到是哪次更新，按版本敏感结论归类"
+    },
+    {
+      "t_start": 17.4,
+      "t_end": 25.0,
+      "seg_from": 5,
+      "seg_to": 6,
+      "claim": "老鼠的攻击触发不了虚空裂隙这类效果（UP 主与婕拉的花对比时一句带过，没有实测）",
+      "verdict": "不触发",
+      "entities": [
+        {
+          "name": "老鼠",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "虚空裂隙",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "炼狱导管",
+          "type": "hextech",
+          "role": "context"
+        }
+      ],
+      "quote": "还有粉丝说，杰拉的花也可以触发炼狱导管了，这样一对比。老鼠真的很惨，什么都不能触发。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "[5]「粉丝说婕拉的花也可以触发炼狱导管了」只是转述粉丝说法，没有实测；[6] 原话是「老鼠真的很惨，什么都不能触发」"
+    },
+    {
+      "t_start": 25.4,
+      "t_end": 44.8,
+      "seg_from": 7,
+      "seg_to": 9,
+      "claim": "缩小射线可以降低敌人的攻击距离：攻击距离显示圈（550 码）被剑姬攻击后明显小了一圈，但攻击距离显示还是 550 码",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "缩小射线",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "攻击距离",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "剑姬",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "quote": "冷知识，缩小射线可以降低敌人的攻击距离，这个应该所有人都不知道。大家注意这个圈圈，这是我现在的攻击距离550码。当我们被剑姬攻击后，这个圈圈明显小了一圈，但是我们攻击距离显示还是550码。",
+      "numbers": "攻击距离 550 码",
+      "confidence": "medium",
+      "note": "显示圈变小但数值仍显示 550 码，实际攻击距离是否变小片中没有定论（[10] 交给观众讨论）"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 10,
+      "seg_to": 10,
+      "kind": "求互动"
+    }
+  ]
+}

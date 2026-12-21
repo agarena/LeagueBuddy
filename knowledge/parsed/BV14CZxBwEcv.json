@@ -1,0 +1,109 @@
+{
+  "bvid": "BV14CZxBwEcv",
+  "parser": "b3-g11",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 27.8,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "塞恩遇到终极刷新一定要拿，有bug：虽然不会刷新大招，但是用完大招后会一直免疫控制，尸体也是",
+      "claim": "塞恩选终极刷新后大招不会被刷新，但用完大招后会一直免疫控制：使用大招后，派克的 E、维鲁斯和流浪的减速、腕豪大招的控制全部免疫，只要不死免疫控制就没有时间限制",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "塞恩",
+          "type": "champion",
+          "role": "subject",
+          "name_raw": "赛恩"
+        },
+        {
+          "name": "终极刷新",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "大招"
+        },
+        {
+          "name": "派克",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "E",
+          "type": "ability",
+          "role": "context"
+        },
+        {
+          "name": "维鲁斯",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "流浪",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "腕豪",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "万豪"
+        }
+      ],
+      "detail": "终极刷新在塞恩身上不会刷新第二个大招；用完大招后获得的免疫控制没有时间上限，溜达半天后依然免疫。标题称尸体状态也免疫控制。",
+      "quote": "陈哥，赛恩遇到终极刷新一定要拿，虽然不会刷新第二个大招，但是用完大招后会一直免疫控制。我们现在有终极刷新海克斯。在赛恩使用大招以后，无论是派克的E技能，还是维鲁斯和流浪的减速，赛恩全部免疫。并且只要我们不死，免疫控制是无限时间的。这里我们溜达半天后，还是直接免疫了万豪大招的控制。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "「尸体也免疫控制」只出现在标题里，转写正文没有提到。"
+    },
+    {
+      "t_start": 32.6,
+      "t_end": 58.7,
+      "seg_from": 7,
+      "seg_to": 11,
+      "question": "妮蔻选纯粹主义者术士，只要变小兵再变回来，攻速会恢复正常，并且获得的额外技能极速还在",
+      "claim": "妮蔻选纯粹主义者术师后，变成小兵再变回来，攻速会恢复正常，同时海克斯转化出来的额外技能极速仍然保留",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "妮蔻",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "纯粹主义者术师",
+          "type": "hextech",
+          "role": "object",
+          "name_raw": "纯粹主义者术士"
+        },
+        {
+          "name": "攻速",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "技能极速",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "纯粹主义者术师会把攻速转化成技能极速（攻速被锁）；妮蔻变成小兵再变回来后攻速恢复正常，技能极速却没有消失，UP 主称巨爽。",
+      "quote": "陈哥。妮蔻选纯粹主义者术士，妮蔻只要变小兵再变回来，攻速会恢复正常，并且获得的额外技能极速还在，巨爽。纯粹主义者术士会把攻速转化成技能极速。这里妮蔻被锁了攻速，并且获得了技能极速。当妮蔻变成小兵再变回来后，我们的攻速恢复了正常，并且海克斯提供的技能极速还在，这居然是真的！",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "UP 主没有说这是 bug；变形后白拿技能极速属于非预期、可利用的表现，按规范归为 bug。"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 6,
+      "seg_to": 6,
+      "kind": "求互动"
+    }
+  ]
+}

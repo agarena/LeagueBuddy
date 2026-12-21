@@ -1,0 +1,88 @@
+{
+  "bvid": "BV1tsrZB2En5",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 23.6,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，卡莎有虚幻武器，可以出黄昏与黎明，走 AP 路线。一个 W 直接满层被动，伤害巨高",
+      "claim": "卡莎有虚幻武器海克斯时可以出黄昏与黎明走 AP 路线：一个 W 就可以直接触发满层被动伤害，伤害爆炸",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡莎", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "黄昏与黎明", "type": "item", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "被动", "type": "ability", "role": "context"}
+      ],
+      "detail": "UP 主顺带说如果此时再配上秘术冲拳会更爽，但片中没有实测秘术冲拳",
+      "quote": "卡莎现在有虚幻武器海克斯和新装备黄昏。卡莎一个 W 过去，直接触发满层被动伤害，简直爆炸。如果此时再配上秘术冲拳，那岂不是爽翻了？",
+      "numbers": "",
+      "confidence": "high",
+      "note": "句 [3] 末尾「新装备黄昏」后面的「与黎明」转写缺失"
+    },
+    {
+      "t_start": 25.6,
+      "t_end": 44.9,
+      "seg_from": 7,
+      "seg_to": 11,
+      "question": "琛哥，新版本同时出现坦克引擎和钢化逆心，我该怎么选？哪个更厉害？",
+      "claim": "新版本坦克引擎和钢化逆心同时出现时，奥恩可以无脑选坦克引擎",
+      "verdict": "玩法技巧",
+      "entities": [
+        {"name": "奥恩", "type": "champion", "role": "subject"},
+        {"name": "坦克引擎", "type": "hextech", "role": "object"},
+        {"name": "钢化逆心", "type": "hextech", "role": "context"}
+      ],
+      "detail": "UP 主给出的两种无脑选坦克引擎的情况之一是英雄是奥恩",
+      "quote": "新版本钢化逆心虽然大加强，但是琛哥觉得首先有两种情况下无脑选坦克引擎。第一。有作弊回城的情况下，或者你的英雄是奥恩。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「钢化逆心」只是转写听写，标题中没有出现，写法不确定；UP 主没有解释奥恩为什么要选坦克引擎"
+    },
+    {
+      "t_start": 25.6,
+      "t_end": 58.2,
+      "seg_from": 7,
+      "seg_to": 15,
+      "question": "琛哥，新版本同时出现坦克引擎和钢化逆心，我该怎么选？哪个更厉害？",
+      "claim": "坦克引擎是上限高的选择：有作弊回城、英雄是奥恩、喜欢变大时无脑选坦克引擎；剩下的情况里，队伍是大优势就选坦克引擎来提高上限",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "坦克引擎", "type": "hextech", "role": "subject"},
+        {"name": "钢化逆心", "type": "hextech", "role": "object"},
+        {"name": "作弊回城", "type": "hextech", "role": "context"},
+        {"name": "奥恩", "type": "champion", "role": "context"}
+      ],
+      "detail": "坦克引擎和钢化逆心一个上限高、一个下限高：大优势选坦克引擎提高上限，劣势、均势甚至小优势选钢化逆心保住下限",
+      "quote": "琛哥觉得首先有两种情况下无脑选坦克引擎。第一。有作弊回城的情况下，或者你的英雄是奥恩。第二，喜欢变大的玩家。……所以如果队伍是大优势，选坦克引擎来提高上限。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「钢化逆心」只是转写听写，标题中没有出现，写法不确定"
+    },
+    {
+      "t_start": 25.6,
+      "t_end": 63.8,
+      "seg_from": 7,
+      "seg_to": 17,
+      "question": "琛哥，新版本同时出现坦克引擎和钢化逆心，我该怎么选？哪个更厉害？",
+      "claim": "钢化逆心是下限高的选择：新版本钢化逆心有大加强，除了大优势以外，队伍是劣势、均势甚至小优势时都选钢化逆心来保住下限",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "钢化逆心", "type": "hextech", "role": "subject"},
+        {"name": "坦克引擎", "type": "hextech", "role": "object"}
+      ],
+      "detail": "UP 主的选法标准是坦克引擎上限高、钢化逆心下限高：大优势选坦克引擎提高上限，其余情况选钢化逆心保住下限",
+      "quote": "新版本钢化逆心虽然大加强，……剩下的情况中，因为这两个海克斯一个上限高。一个下限高。……队伍是劣势，军事，甚至小优势，都选钢化。你心来保住下线。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「钢化逆心」只是转写听写，标题中没有出现，写法不确定；「军事」应为均势，「你心」应为逆心，「下线」应为下限；「新版本大加强」只是带过，没有讲具体改了什么"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 6, "seg_to": 6, "kind": "求互动"},
+    {"seg_from": 18, "seg_to": 18, "kind": "求互动"}
+  ]
+}

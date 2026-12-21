@@ -1,0 +1,49 @@
+{
+  "bvid": "BV12sCpziESJ",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 26.1,
+      "seg_from": 1,
+      "seg_to": 4,
+      "question": "",
+      "claim": "新版本龙王同时有电涌立场和大法师时可以无 CD 无限放大招：龙王能无限刷新电涌立场，释放电涌立场又会触发大法师减技能 CD，电涌立场随之无限刷新龙王的大招",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "龙王", "type": "champion", "role": "subject"},
+        {"name": "电涌立场", "type": "summoner_spell", "role": "object"},
+        {"name": "大法师", "type": "hextech", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"}
+      ],
+      "detail": "标题称这是更新后的特殊机制；新版本龙王拿电涌立场可以无限释放，再配合大法师海克斯形成电涌立场与大招互相刷新的循环",
+      "quote": "释放电涌立场时可以触发大法师减技能 CD 配合上龙王无限刷新电涌立场，电涌立场再无限刷新龙王大招。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "电涌立场在 12 月 10 日更新后由海克斯变成了召唤师技能（见同系列其他视频），本片发布于 12 月 11 日，按召唤师技能记录"
+    },
+    {
+      "t_start": 26.5,
+      "t_end": 38.1,
+      "seg_from": 5,
+      "seg_to": 6,
+      "question": "",
+      "claim": "泽拉斯同时有电涌立场和大法师时也能无限放大招，但需要先释放 Q 技能才能刷新电涌立场的 CD",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "泽拉斯", "type": "champion", "role": "subject"},
+        {"name": "电涌立场", "type": "summoner_spell", "role": "object"},
+        {"name": "大法师", "type": "hextech", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context", "name_raw": "Q 技能"}
+      ],
+      "detail": "与龙王同属标题所说的更新后机制；泽拉斯的限制是要先放 Q 才能刷新电涌立场",
+      "quote": "另外，泽拉斯也可以刷新电涌立场的 CD 只不过泽拉斯需要释放 Q 技能后才能刷新立场。所以泽拉斯拿到大法师和电涌立场也能无限大招。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "同时符合版本变动与条件生效，按规范的优先级取版本变动；电涌立场的类型同上一条"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 7, "kind": "求互动"}
+  ]
+}

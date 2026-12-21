@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1MKxv6jEJP",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 9.4,
+      "t_end": 27.5,
+      "seg_from": 4,
+      "seg_to": 6,
+      "question": "琛哥，剑圣选王冠之重，开大后还会被减速吗？说什么的都有，但是我只信你",
+      "claim": "剑圣带王冠之重时，开大后攻击敌人触发王冠的减速，移速会从开大后的 550 直接降到 435，所以剑圣的大招并不能免疫王冠之重的减速，但开大后仍能维持 400 多的移速",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "剑圣", "type": "champion", "role": "subject"},
+        {"name": "王冠之重", "type": "hextech", "role": "object", "name_raw": "王冠之虫 / 王冠"},
+        {"name": "大招（R）", "type": "ability", "role": "context"}
+      ],
+      "detail": "没触发王冠减速时移速 400，开大招后 550，触发王冠后 435",
+      "quote": "没触发王冠减速的时候，移速是400，开大招后移速变成550。接下来攻击敌人，触发王冠后，移速直接降低到。435，所以剑圣的大招并不能免疫王冠的减速，但是开大后可以维持400多移速。",
+      "numbers": "移速：未触发王冠 400；开大后 550；开大并触发王冠 435",
+      "confidence": "high",
+      "note": "转写「王冠之虫」按标题纠正为「王冠之重」；转写未说明王冠之重的减速来源是谁持有的"
+    },
+    {
+      "t_start": 35.3,
+      "t_end": 57.4,
+      "seg_from": 8,
+      "seg_to": 10,
+      "question": "琛哥，宝石有我们一起抱抱海克斯时，放 Q 会让队友的 Q 技能也进 CD，巨恶心",
+      "claim": "宝石带海克斯「我们一起抱抱」时，每次放 Q 都会让队友的 Q 技能也进入 CD：测试中巴德没有放 Q，但宝石一放 Q，巴德的 Q 技能就进入 CD；好处是巴德 Q 本身是 6 秒 CD，宝石放 Q 也会让巴德的 Q 转得更快，但很吃队友配合",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "宝石", "type": "champion", "role": "subject"},
+        {"name": "我们一起抱抱", "type": "hextech", "role": "object"},
+        {"name": "巴德", "type": "champion", "role": "object"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "副作用：队友的 Q 被动进 CD；好处：队友 Q 的 CD 变快。UP 主称很吃队友的配合",
+      "quote": "这里宝石由我们一起抱抱海克斯。我们发现宝石放 Q 的时候，巴德没放 Q 但是巴德 Q 技能居然也进入了 CD 每次宝石放 Q 都会这样，不过也不是没有一点好处，比如巴德 Q 技能是6秒 CD。宝石放 Q 也会让巴德 Q CD 变快，就是很吃队友的配合。",
+      "numbers": "巴德 Q 技能 CD 6 秒",
+      "confidence": "medium",
+      "note": "「巴德 Q CD 变快」的具体机制（是重置还是缩减）转写没有讲清；[9] 一句里混有两层意思，中间没有断句"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 3, "kind": "开场"},
+    {"seg_from": 7, "seg_to": 7, "kind": "转场"}
+  ]
+}

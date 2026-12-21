@@ -1,0 +1,30 @@
+{
+  "bvid": "BV1g9ei6kE7n",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 37.5,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "有人说剑圣有虚幻武器后出迅刃，就有和秘术冲拳一样的效果，Q 能减 Q CD",
+      "claim": "剑圣有虚幻武器并出了纳沃利烁刃（迅刃）后，Q 并不能触发迅刃的减 CD，没有秘术冲拳那样 Q 减 Q CD 的效果：剑圣的 Q 可以触发虚幻武器，但迅刃的被动不是攻击特效",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "剑圣", "type": "champion", "role": "subject"},
+        {"name": "虚幻武器", "type": "hextech", "role": "object"},
+        {"name": "纳沃利烁刃", "type": "item", "role": "object", "name_raw": "迅刃 / 纳沃利烁刃"},
+        {"name": "秘术冲拳", "type": "hextech", "role": "context"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "只有商店里的攻击特效装备才算攻击特效，迅刃的被动不算",
+      "quote": "剑圣已经出了装备纳沃利烁刃，我们使用 Q 技能以后发现根本不能触发迅刃减 CD 所以是假的哦。剑圣的 Q 确实是可以触发虚幻武器的，但是迅刃的被动不是攻击特效",
+      "numbers": "触发次数 5；Q 的 CD 6.55 秒",
+      "confidence": "high",
+      "note": "「秘术冲拳」按海克斯记录，转写未说明其类型"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 7, "seg_to": 12, "kind": "闲聊"}
+  ]
+}

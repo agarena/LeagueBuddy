@@ -1,0 +1,83 @@
+{
+  "bvid": "BV1TGgQ6pE6h",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.1,
+      "t_end": 25.3,
+      "seg_from": 1,
+      "seg_to": 7,
+      "question": "有牙仙子时被烈娜塔大招了，打队友也会掉牙？",
+      "claim": "带牙仙子的英雄被烈娜塔大招命中后去攻击队友，也能把队友的牙打掉，队友掉的牙还能捡起来为该英雄提供法穿",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "牙仙子",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "烈娜塔",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "列纳塔"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "烈娜塔大招"
+        },
+        {
+          "name": "龙王",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "实测：龙王有牙仙子，吃了烈娜塔大招后攻击队友，真的把队友的牙打掉了。UP 调侃以后不会有人为了打掉队友的牙而主动吃烈娜塔大招",
+      "quote": "有牙仙子被列纳塔大了，打队友也会掉牙齿。打队友还能掉牙？我们来测试一下吧。这里龙王有牙仙子海克斯。龙王吃了列纳塔大招攻击队友，居然真的把队友的牙打掉了，并且队友掉的牙还能捡起来给龙王提供法穿。以后不会有人主动吃列纳塔大招吧？就是为了打掉队友的牙。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 25.7,
+      "t_end": 40.0,
+      "seg_from": 8,
+      "seg_to": 10,
+      "question": "",
+      "claim": "有鲨鱼诱饵时，被中了烈娜塔大招的队友打死后，可以直接控制鲨鱼把该队友咬死，但击杀的人头归烈娜塔",
+      "verdict": "机制说明",
+      "entities": [
+        {
+          "name": "鲨鱼诱饵",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "烈娜塔",
+          "type": "champion",
+          "role": "context",
+          "name_raw": "列纳塔"
+        },
+        {
+          "name": "R",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "烈娜塔大招"
+        },
+        {
+          "name": "鲨鱼",
+          "type": "other",
+          "role": "object"
+        }
+      ],
+      "detail": "UP 提醒大家玩的时候一定要注意人头归属",
+      "quote": "还有一个小知识，就是有鲨鱼诱饵时，被吃了列纳塔大招的队友打死。我们可以直接控制鲨鱼把队友给咬死。不过可惜的是，人头是列纳塔的，大家玩的时候一定要注意。",
+      "numbers": "",
+      "confidence": "low",
+      "note": "第 8 句转写「被吃了烈娜塔大招的队友打死」缺少主语，按「被中了烈娜塔大招的队友打死后可控制鲨鱼咬死该队友」理解；鲨鱼诱饵的具体触发方式转写未说明"
+    }
+  ],
+  "non_fact": []
+}

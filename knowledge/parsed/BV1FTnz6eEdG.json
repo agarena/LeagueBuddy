@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1FTnz6eEdG",
+  "parser": "b3-g12",
+  "items": [
+    {
+      "t_start": 0.4,
+      "t_end": 19.4,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "琛哥，豹女拿 Q 咒语裂变可以在豹形态下扔飞镖",
+      "claim": "豹女拿 Q 咒语裂变后可以在豹形态下扔飞镖：按 Q 后使用大招，明明是豹形态却扔出了人形态的飞镖，并且 W、E 技能还是正常的豹形态技能",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "豹女", "type": "champion", "role": "subject"},
+        {"name": "咒语裂变", "type": "hextech", "role": "object", "name_raw": "Q 咒语裂变"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "大招"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "E", "type": "ability", "role": "context"}
+      ],
+      "detail": "操作：先按 Q，再使用大招变身，Q 出来的就是人形态的飞镖",
+      "quote": "琛哥这里测试了一下，居然还真行。明明是豹形态，却扔了人形态的飞镖。原理也很简单，只需要按 Q 后使用大招就行了。并且 W  E 技能还是正常的豹形态技能。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 19.7,
+      "t_end": 32.9,
+      "seg_from": 6,
+      "seg_to": 9,
+      "claim": "豹女的远古机制「用 Q 后变成豹形态往后跳会增加伤害」现在测试发现不行，回不到以前了",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "豹女", "type": "champion", "role": "subject"},
+        {"name": "Q", "type": "ability", "role": "context"},
+        {"name": "R", "type": "ability", "role": "context", "name_raw": "变成豹形态"}
+      ],
+      "detail": "远古机制（Q 后变豹往后跳加伤害）已不成立；UP 主没有说是哪个版本改掉的",
+      "quote": "豹女用 Q 后变成豹形态往后跳会加伤害。咱们测试一下，看看行不行。发现不行，果然回不到以前了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写没有说明这个机制是什么时候、因为哪次更新消失的，「版本变动」是按「回不到以前」归类的"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 10, "seg_to": 19, "kind": "闲聊"}
+  ]
+}

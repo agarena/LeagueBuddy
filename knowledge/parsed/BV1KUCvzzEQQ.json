@@ -1,0 +1,49 @@
+{
+  "bvid": "BV1KUCvzzEQQ",
+  "parser": "b2-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 20.2,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "卡尔玛必选小蜜蜂，RQ 打中人可以直接刷新大招 CD",
+      "claim": "卡尔玛带小蜜蜂时，用 R 强化的 Q 打中小蜜蜂后可以直接刷新大招 CD（原本大招 CD 还剩十几秒），原因是小蜜蜂被算作卡尔玛的技能",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "卡尔玛", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "大招"},
+        {"name": "Q", "type": "ability", "role": "context"}
+      ],
+      "detail": "操作：用 R 强化的 Q 打中小蜜蜂即可；UP 主称「对面被我丢怕了」",
+      "quote": "卡尔玛必选小蜜蜂，阿 q 打中人可以直接刷新大招 CD 对面被我丢怕了。这里卡尔玛有小蜜蜂，大家注意卡尔玛大招的 CD 原本还剩十几秒 CD 触发小蜜蜂后直接刷新了。这是因为小蜜蜂被算作是卡尔玛的技能。",
+      "numbers": "大招 CD 原本还剩十几秒，命中后直接刷新",
+      "confidence": "high",
+      "note": "标题「rq」指 R 强化的 Q，转写写作「阿 q」；标题说「打中人」，转写说「触发小蜜蜂后」刷新，按转写记为 Q 命中小蜜蜂"
+    },
+    {
+      "t_start": 20.6,
+      "t_end": 38.0,
+      "seg_from": 4,
+      "seg_to": 4,
+      "claim": "辛德拉带小蜜蜂时，小蜜蜂命中敌人后可以直接收集辛德拉的被动碎片，不需要两个技能命中敌人",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "辛德拉", "type": "champion", "role": "subject"},
+        {"name": "小蜜蜂", "type": "map_mechanic", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"}
+      ],
+      "detail": "与卡尔玛同理：小蜜蜂被算作英雄的技能",
+      "quote": "同样的道理还有辛德拉，小蜜蜂命中敌人后可以直接收集辛德拉的被动碎片，不用必须两个技能命正对面",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "本条是 UP 主顺带提到的结论，视频中只有这一句、没有单独演示；「命正对面」为「命中对面」的听写错误"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 4, "seg_to": 5, "kind": "闲聊"},
+    {"seg_from": 6, "seg_to": 6, "kind": "推广"},
+    {"seg_from": 7, "seg_to": 8, "kind": "闲聊"}
+  ]
+}

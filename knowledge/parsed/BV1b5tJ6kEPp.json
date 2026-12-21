@@ -1,0 +1,47 @@
+{
+  "bvid": "BV1b5tJ6kEPp",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 30.3,
+      "seg_from": 1,
+      "seg_to": 6,
+      "question": "朋友说新版本火男拿超凡邪恶有 bug，一个技能就可以叠七八层",
+      "claim": "新版本火男带超凡邪恶时，一个技能命中一个敌人可以叠 3 层（11 层变 14 层），并没有七八层那么夸张，但也是叠层最快的英雄",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "火男", "type": "champion", "role": "subject"},
+        {"name": "超凡邪恶", "type": "hextech", "role": "object"},
+        {"name": "轮子妈", "type": "champion", "role": "context"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "W 技能"}
+      ],
+      "detail": "标题写「新版本」，按版本变动记录；实测并没有证明存在「一个技能叠七八层」的 bug",
+      "quote": "现在火男的层数是11层，火男对轮子妈使用 W 技能后，直接变成了14层。火男一个技能命中一个敌人，就可以叠3层。虽然没有七八层那么夸张，但也是叠的最快的英雄了吧。",
+      "numbers": "11 层 → 14 层，一个技能命中一个敌人叠 3 层",
+      "confidence": "high",
+      "note": "转写没有对比更新前后的叠层数，版本变动只依据标题的「新版本」"
+    },
+    {
+      "t_start": 30.7,
+      "t_end": 60.9,
+      "seg_from": 7,
+      "seg_to": 12,
+      "question": "蔚 Q 的时候使用利刃华尔兹，能达到和 Q 闪一样的效果，CD 还更短",
+      "claim": "蔚在 Q 的过程中对敌人使用利刃华尔兹，可以达到和 Q 闪一样的效果且 CD 更短：既能触发 Q 的击飞，利刃华尔兹还能叠 W 的三环",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "蔚", "type": "champion", "role": "subject", "name_raw": "未 / 楚雨荨 / 被"},
+        {"name": "利刃华尔兹", "type": "hextech", "role": "object", "name_raw": "华尔兹"},
+        {"name": "Q", "type": "ability", "role": "object"},
+        {"name": "W", "type": "ability", "role": "context", "name_raw": "W 的三环"}
+      ],
+      "detail": "要在被 Q（蔚的 Q）命中的同时使用利刃华尔兹",
+      "quote": "不仅触发了 Q 的击飞，利刃华尔兹还可以叠 W 的三环，真的非常厉害。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "转写「未 q」「被 Q」按语境理解为「蔚 Q」；「楚雨荨」是玩家对蔚的戏称"
+    }
+  ],
+  "non_fact": []
+}

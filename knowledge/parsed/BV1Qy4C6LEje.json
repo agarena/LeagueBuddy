@@ -1,0 +1,63 @@
+{
+  "bvid": "BV1Qy4C6LEje",
+  "parser": "b3-g1",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 30.8,
+      "seg_from": 1,
+      "seg_to": 3,
+      "question": "看别人说亚索还能刷到会心治疗，但是有一个前提，先拿琴女 W 或至高天诺言才能刷到，是真的吗",
+      "claim": "亚索想刷到会心治疗，前提是先拿到加护盾的海克斯（琴女 W 或至高天诺言）",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "会心治疗", "type": "hextech", "role": "subject", "name_raw": "慧心治疗"},
+        {"name": "琴女 W", "type": "hextech", "role": "object"},
+        {"name": "至高天诺言", "type": "hextech", "role": "object"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "UP 主经过无数次测试，有一次是在先拿到至高天诺言的情况下刷到的",
+      "quote": "琛哥经过了无数次的测试，终于有一次，在先拿到至高天诺言的情况下，用亚索刷到了慧心治疗。提前拿到加护盾的海克斯确实可以刷到慧心治疗",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "海克斯名以标题「会心治疗」为准，转写为「慧心治疗」"
+    },
+    {
+      "t_start": 19.4,
+      "t_end": 30.8,
+      "seg_from": 3,
+      "seg_to": 3,
+      "question": "",
+      "claim": "海斗存在一条隐藏规则：前面选择的海克斯会影响后面出现的海克斯",
+      "verdict": "机制说明",
+      "entities": [
+        {"name": "海斗", "type": "mode", "role": "subject", "name_raw": "海豆"},
+        {"name": "会心治疗", "type": "hextech", "role": "context", "name_raw": "慧心治疗"},
+        {"name": "亚索", "type": "champion", "role": "context"}
+      ],
+      "detail": "",
+      "quote": "这也说明海豆存在一个隐藏规则前面的海克斯选择会影响后面出现的海克斯。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这是 UP 主根据一次测试结果得出的推断"
+    },
+    {
+      "t_start": 31.3,
+      "t_end": 49.5,
+      "seg_from": 4,
+      "seg_to": 7,
+      "question": "",
+      "claim": "游戏里女警名字中的「警」字中间少了一部分，像被拦腰斩断一样，是显示 bug",
+      "verdict": "bug",
+      "entities": [
+        {"name": "女警", "type": "champion", "role": "subject"}
+      ],
+      "detail": "UP 主让大家上线看看自己的女警有没有同样情况",
+      "quote": "就会发现女警这个警字中间少了一部分，好像警字被拦腰斩断了一样。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "这是英雄名字的显示 bug，与海克斯无关"
+    }
+  ],
+  "non_fact": []
+}

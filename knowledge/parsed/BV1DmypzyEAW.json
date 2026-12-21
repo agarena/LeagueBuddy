@@ -1,0 +1,66 @@
+{
+  "bvid": "BV1DmypzyEAW",
+  "parser": "pilot-1",
+  "items": [
+    {
+      "t_start": 9.0,
+      "t_end": 23.6,
+      "seg_from": 3,
+      "seg_to": 4,
+      "question": "琛哥，新版本乌迪尔选精怪魔法没有任何效果，之前是 R 触发，现在 R 和觉醒 R 都不会触发，相当于直接少一个彩色海克斯",
+      "claim": "版本更新后，乌迪尔选精怪魔法完全没有效果：更新前普通 R 就可以触发精怪魔法，更新后普通 R 和觉醒 R 都不能触发，相当于直接少一个彩色海克斯",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "乌迪尔", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"},
+        {"name": "R", "type": "ability", "role": "object", "name_raw": "普通 R / 普通"},
+        {"name": "觉醒R", "type": "ability", "role": "object"}
+      ],
+      "detail": "更新前：普通 R 触发；更新后：普通 R、觉醒 R 都不触发",
+      "quote": "这里乌迪尔有金怪魔法，版本更新前，普通 R 就可以直接触发金怪魔法。更新后，乌迪尔无论是普通啊和觉醒都不能触发金怪魔法，相当于直接少一个彩色海克斯。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写「金怪魔法」是「精怪魔法」的同音错误，「普通啊」应为「普通 R」"
+    },
+    {
+      "t_start": 24.0,
+      "t_end": 28.6,
+      "seg_from": 5,
+      "seg_to": 5,
+      "question": "琛哥，新版本乌迪尔选精怪魔法没有任何效果",
+      "claim": "猫咪拿到精怪魔法也不会触发",
+      "verdict": "不触发",
+      "entities": [
+        {"name": "猫咪", "type": "champion", "role": "subject"},
+        {"name": "精怪魔法", "type": "hextech", "role": "object", "name_raw": "金怪魔法"}
+      ],
+      "detail": "UP 主提醒大家注意避雷",
+      "quote": "另外还有猫咪拿到金怪魔法也会不触发，大家注意避雷。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "口头补充，转写未说明是否实测，也未说明是新版本后的变化"
+    },
+    {
+      "t_start": 29.3,
+      "t_end": 52.3,
+      "seg_from": 6,
+      "seg_to": 11,
+      "claim": "复活城邦存在卡召唤师技能的 bug：UP 主测试时拿了 70 多个人头，仍然凑不够四个代币，永远都是差 0.01 才集齐",
+      "verdict": "bug",
+      "entities": [
+        {"name": "复活城邦", "type": "map_mechanic", "role": "subject"},
+        {"name": "代币", "type": "other", "role": "object"},
+        {"name": "召唤师技能", "type": "summoner_spell", "role": "context"}
+      ],
+      "detail": "UP 主称这个 bug 大家可能都遇到过，测的时候「差 0.01 集齐」",
+      "quote": "还有就是复活城邦有卡召唤师技能的 bug 大家可能都遇到过。琛哥测这个 bug 的时候，给琛哥测破防了。琛哥这里拿了70多个人头了，还是凑不够四个代币。70个人头啊，很多人一辈子一局里也杀不到70个吧。设计师你在学多多吗？永远都是差0.01集齐。",
+      "numbers": "70 多个人头；四个代币；差 0.01 集齐",
+      "confidence": "low",
+      "note": "转写没有说明这个 bug 的具体表现（「卡召唤师技能」「代币」如何关联），只能按原话记录"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"},
+    {"seg_from": 12, "seg_to": 14, "kind": "求互动"}
+  ]
+}

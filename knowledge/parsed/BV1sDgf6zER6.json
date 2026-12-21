@@ -1,0 +1,57 @@
+{
+  "bvid": "BV1sDgf6zER6",
+  "parser": "b3-g13",
+  "items": [
+    {
+      "t_start": 0.3, "t_end": 31.2, "seg_from": 1, "seg_to": 5,
+      "question": "赵信必选台风，台风可以帮赵信叠被动层数，对赵信来说和彩色双刀流没区别",
+      "claim": "赵信拿台风时一次攻击可以直接增加两层被动，回血效率拉满，对赵信来说和彩色双刀流没有区别",
+      "verdict": "联动生效",
+      "entities": [
+        {"name": "赵信", "type": "champion", "role": "subject"},
+        {"name": "台风", "type": "hextech", "role": "object"},
+        {"name": "被动", "type": "ability", "role": "object"},
+        {"name": "双刀流", "type": "hextech", "role": "context", "name_raw": "彩色双刀流"}
+      ],
+      "detail": "台风比彩色双刀流好的一点：双刀流是彩色海克斯，对面也是彩色时都胡就相当于都没胡，台风没有这个顾虑",
+      "quote": "琛哥，赵信必选台风，台风可以帮赵信叠被动层数，对赵信来说和彩色双刀流没区别。……大家注意赵信的被动层数，有台风的时候，赵信一下直接增加两层被动，回血效率直接拉满。……对面也是彩色的，都胡就相当于都没胡，台风就没这个顾虑了。",
+      "numbers": "有台风时赵信一下直接增加两层被动",
+      "confidence": "high",
+      "note": "「都胡就相当于都没胡」的具体含义片中没有展开"
+    },
+    {
+      "t_start": 31.6, "t_end": 70.3, "seg_from": 6, "seg_to": 11,
+      "question": "豹女必选玻璃大炮，变成近战后选玻璃大炮",
+      "claim": "蜘蛛先变成近战的蜘蛛形态再选玻璃大炮，变回人形态后享受的仍是近战的 25% 真伤加成（面板显示 15%）：W 面板伤害 503 点，实际造成 131 点真伤",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "蜘蛛", "type": "champion", "role": "subject"},
+        {"name": "玻璃大炮", "type": "hextech", "role": "object"},
+        {"name": "W", "type": "ability", "role": "object"},
+        {"name": "豹女", "type": "champion", "role": "context"}
+      ],
+      "detail": "条件是在近战形态下选取玻璃大炮；UP 主认为双形态英雄好像都适合这么选，反正满血被逮住也是被秒，不如换伤害",
+      "quote": "这里我们用蜘蛛变成蜘蛛形态后，然后再选择玻璃大炮。……变回人形态后，虽然玻璃大炮显示是15%的真伤，但是这里蜘蛛 W 的面板伤害是503点，却造成了131点真伤，差差不多就是503的25%。……双形态英雄好像都挺适合的，反正满血被逮住也是被秒，还不如换伤害呢。",
+      "numbers": "玻璃大炮显示15%真伤；变回人形态后 W 面板伤害503点，实际造成131点真伤，差不多是503的25%",
+      "confidence": "high",
+      "note": "「差差不多」为转写口误"
+    },
+    {
+      "t_start": 31.6, "t_end": 41.3, "seg_from": 6, "seg_to": 7,
+      "question": "豹女必选玻璃大炮，变成近战后选玻璃大炮",
+      "claim": "豹女变成近战形态后再选玻璃大炮，变回远程后享受的还是近战的加成",
+      "verdict": "条件生效",
+      "entities": [
+        {"name": "豹女", "type": "champion", "role": "subject"},
+        {"name": "玻璃大炮", "type": "hextech", "role": "object"},
+        {"name": "蜘蛛", "type": "champion", "role": "context"}
+      ],
+      "detail": "条件是在近战形态下选取玻璃大炮",
+      "quote": "陈哥，豹女必选玻璃大炮，变成近战后选玻璃大炮。……变回远程后享受的还是近战加成伤害拉满。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "这条是观众的说法，UP 主没有用豹女实测，而是用蜘蛛验证了同样的机制并推广到双形态英雄"
+    }
+  ],
+  "non_fact": []
+}

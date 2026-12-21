@@ -1,0 +1,74 @@
+{
+  "bvid": "BV1bXZFBFEgw",
+  "parser": "b3-g7",
+  "items": [
+    {
+      "t_start": 0.6,
+      "t_end": 16.4,
+      "seg_from": 1,
+      "seg_to": 5,
+      "claim": "会心防御的减伤也算是暴击，同时带会心防御和暴击飞弹时，只要挨打就能触发暴击飞弹",
+      "verdict": "联动生效",
+      "entities": [
+        {
+          "name": "会心防御",
+          "type": "hextech",
+          "role": "subject"
+        },
+        {
+          "name": "暴击飞弹",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "小丑",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "实测：小丑过来攻击后真的触发了暴击飞弹；UP 主称巨猛",
+      "quote": "知识。会心防御的减伤也算是暴击，可以触发暴击飞弹。只要挨打就能触发暴击飞弹巨猛。这里我们同时有暴击飞弹和会心防御。小丑过来攻击我们后，居然真的触发了暴击飞弹。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "[1]「知识。」是标题「冷知识」的转写残片"
+    },
+    {
+      "t_start": 23.7,
+      "t_end": 46.8,
+      "seg_from": 8,
+      "seg_to": 11,
+      "claim": "有隐身技能的英雄千万不要选魄罗之王的弹跳：选了以后自己的隐身技能一整局都无法隐身（实测小丑使用后再用 Q 技能都无法隐身）",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "魄罗之王的弹跳",
+          "type": "hextech",
+          "role": "subject",
+          "name_raw": "破锣之王"
+        },
+        {
+          "name": "小丑",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "Q",
+          "type": "ability",
+          "role": "context"
+        }
+      ],
+      "detail": "UP 主推测所有可以隐身的英雄都可能会这样，有隐身技能的英雄尽量不要选择这个海克斯",
+      "quote": "琛哥。有隐身技能的英雄千万不要选破锣之王的弹跳，会导致自己隐身技能一整局都无法隐身。这里对面小丑使用了破锣之王的弹跳，从此以后小丑再使用 Q 技能都无法隐身了。所有可以隐身的英雄都可能会这样，有隐身技能的英雄尽量不要选择这个海克斯。",
+      "numbers": "",
+      "confidence": "high",
+      "note": "转写作「破锣之王」，参照其他视频标题写作魄罗之王；UP 主没有明说 bug，此处按非预期的异常表现归类"
+    }
+  ],
+  "non_fact": [
+    {
+      "seg_from": 6,
+      "seg_to": 7,
+      "kind": "求互动"
+    }
+  ]
+}

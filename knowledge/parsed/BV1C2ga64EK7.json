@@ -1,0 +1,80 @@
+{
+  "bvid": "BV1C2ga64EK7",
+  "parser": "b3-g2",
+  "items": [
+    {
+      "t_start": 0.3,
+      "t_end": 25.9,
+      "seg_from": 1,
+      "seg_to": 5,
+      "question": "沙皇的沙兵戳人也能触发狙神飞星，攻速快了直接变成流星雨，巨猛",
+      "claim": "沙皇的沙兵戳人也能触发狙神飞星，攻速越快触发频率越高；但必须控制好距离才能触发",
+      "verdict": "条件生效",
+      "entities": [
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "狙神飞星",
+          "type": "hextech",
+          "role": "object"
+        },
+        {
+          "name": "沙兵",
+          "type": "other",
+          "role": "context"
+        }
+      ],
+      "detail": "条件：控制好沙兵与目标的距离",
+      "quote": "琛哥，沙皇的沙兵戳人也能触发狙神飞星，攻速快了直接变成流星雨巨蟒。这里沙皇有狙神飞星。我们发现沙皇用沙兵戳人时，真的可以触发狙神飞星，并且攻速越快，触发的频率也就越高。确实挺厉害的，很有画面感。不过有个缺点就是必须控制好距离才能触发。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 26.3,
+      "t_end": 54.3,
+      "seg_from": 6,
+      "seg_to": 8,
+      "question": "人马有个特别离谱的 bug：只要对面有我们的治疗时，人马开 W 的时候，这个人就有了蛮王大招，无论如何都无法被击杀",
+      "claim": "人马存在一个漏洞：敌人身上带有人马给予的治疗效果时，人马开启 W 期间，这个敌人无论如何都无法被击杀（一直锁血，如同蛮王大招），只有人马 W 结束后才能击杀",
+      "verdict": "bug",
+      "entities": [
+        {
+          "name": "人马",
+          "type": "champion",
+          "role": "subject"
+        },
+        {
+          "name": "W",
+          "type": "ability",
+          "role": "object",
+          "name_raw": "人马 W"
+        },
+        {
+          "name": "治疗",
+          "type": "other",
+          "role": "object"
+        },
+        {
+          "name": "蛮王",
+          "type": "champion",
+          "role": "context"
+        },
+        {
+          "name": "沙皇",
+          "type": "champion",
+          "role": "context"
+        }
+      ],
+      "detail": "实测：把沙皇打到残血后，人马开启 W，无论怎么攻击沙皇都是锁血状态",
+      "quote": "兄弟们，人马有个特别离谱的 bug 只要对面有我们的治疗时，人马开 w 的时候，这个人就有了蛮王大招，无论如何。都无法被击杀。视频中把沙皇打到残血以后，人马开启 W 技能，我们发现无论怎么样攻击沙皇，沙皇都是锁血状态，根本死不只有人马 W 结束以后才能击杀沙皇，人马也是批发蛮王大招了。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「我们的治疗」具体来自人马的哪个技能或装备，转写未说明"
+    }
+  ],
+  "non_fact": []
+}

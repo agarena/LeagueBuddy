@@ -1,0 +1,109 @@
+{
+  "bvid": "BV1kggp6cEfD",
+  "parser": "b2-g1",
+  "items": [
+    {
+      "t_start": 5.5,
+      "t_end": 25.7,
+      "seg_from": 3,
+      "seg_to": 6,
+      "question": "",
+      "claim": "海斗 8 月 13 日更新后，有强化技能的英雄千万别选飞升仪式：武器大师使用 W 飞升后 W 直接变黑，一整局都无法使用；龙女 Q、鳄鱼 W、巨魔 Q、诺手 W 等都有这种 bug，狼母选了飞升仪式后只能使用大招",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "飞升仪式", "type": "hextech", "role": "subject"},
+        {"name": "武器大师", "type": "champion", "role": "context", "name_raw": "武器"},
+        {"name": "W", "type": "ability", "role": "context"},
+        {"name": "龙女", "type": "champion", "role": "context"},
+        {"name": "鳄鱼", "type": "champion", "role": "context"},
+        {"name": "巨魔", "type": "champion", "role": "context"},
+        {"name": "诺手", "type": "champion", "role": "context"},
+        {"name": "狼母", "type": "champion", "role": "context", "name_raw": "朗姆"}
+      ],
+      "detail": "更新后的 bug；受影响的是自身带强化技能的英雄",
+      "quote": "有强化技能的英雄千万别选飞升仪式。比如这里武器使用 W 后飞升。武器 W 直接就变黑了，直接一整局都无法使用。龙女 Q 鳄鱼 W 巨魔 Q 诺手 W 等等都有这种 bug 朗姆更是选了飞升仪式后只能使用大招。",
+      "numbers": "",
+      "confidence": "medium",
+      "note": "「狼母」转写为「朗姆」，按其他视频标题的写法记为狼母；UP 主称这是 bug，因发生在更新后按优先级记为版本变动"
+    },
+    {
+      "t_start": 26.3,
+      "t_end": 37.8,
+      "seg_from": 7,
+      "seg_to": 10,
+      "question": "",
+      "claim": "海斗 8 月 13 日更新后，诺手的回响释放只有动画没有伤害，明明打中敌人却没有任何效果",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "诺手", "type": "champion", "role": "subject"},
+        {"name": "回响释放", "type": "hextech", "role": "object"}
+      ],
+      "detail": "更新后出现的问题",
+      "quote": "二，诺手的回响释放只有动画没有伤害。比如这里诺手回响释放明明打中敌人却没有任何效果。我的诺手痛。太痛了。",
+      "numbers": "",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 37.9,
+      "t_end": 61.4,
+      "seg_from": 11,
+      "seg_to": 15,
+      "question": "",
+      "claim": "海斗 8 月 13 日更新后新增海克斯「升级贪欲九头蛇」：效果是获得 500 金币，并且技能可以附带瞬劈效果；并不是所有九头蛇都能升级，换成巨九就没有升级效果",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "升级贪欲九头蛇", "type": "hextech", "role": "subject"},
+        {"name": "瞬劈", "type": "other", "role": "object"},
+        {"name": "巨九", "type": "item", "role": "context"}
+      ],
+      "detail": "更新后新增的两个海克斯之一；转写里「获得500金币，8生命」中的「8生命」听写不确定",
+      "quote": "3更新后多了两个新海克斯和一个海克斯重做。琛哥给大家分别介绍一下。1升级贪欲九头蛇，效果是获得500金币，8生命。然后技能可以附带瞬劈效果。这个海克斯并不是所有九头蛇都可以升级，比如这里换成巨九就没升级效果了。",
+      "numbers": "获得 500 金币",
+      "confidence": "medium",
+      "note": "「8生命」可能是生命值加成的数值听写错误，未写入结论"
+    },
+    {
+      "t_start": 65.7,
+      "t_end": 78.8,
+      "seg_from": 18,
+      "seg_to": 20,
+      "question": "",
+      "claim": "海斗 8 月 13 日更新后新增海克斯「升级焚天」：效果是获得 500 金币，焚天 CD 减到 5 秒，并且治疗量提升，回血效果很猛",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "升级焚天", "type": "hextech", "role": "subject"},
+        {"name": "焚天", "type": "item", "role": "object"},
+        {"name": "尖端发明家", "type": "hextech", "role": "context"}
+      ],
+      "detail": "更新后新增的两个海克斯之一；UP 主认为如果能和尖端发明家搭配有点说法",
+      "quote": "二、升级焚天，效果是获得500金币，焚天 CD 减到5秒，并且治疗量提升。回血效果挺猛的。如果能和尖端发明家搭配，感觉有点说法。",
+      "numbers": "获得 500 金币；焚天 CD 减到 5 秒",
+      "confidence": "high",
+      "note": ""
+    },
+    {
+      "t_start": 83.2,
+      "t_end": 96.0,
+      "seg_from": 23,
+      "seg_to": 26,
+      "question": "",
+      "claim": "海斗 8 月 13 日更新后有一个重做海克斯：效果是进草可以快速回复 15% 损失生命值，每个草丛有 20 秒 CD",
+      "verdict": "版本变动",
+      "entities": [
+        {"name": "自然即使治愈", "type": "hextech", "role": "subject"}
+      ],
+      "detail": "这是本次更新里被重做的海克斯",
+      "quote": "最后是一个重做海克斯。自然，即使治愈。效果是进草可以快速回复15%损失生命值。大概就是视频中这样，每个草有20秒 CD。",
+      "numbers": "回复 15% 损失生命值；每个草丛 20 秒 CD",
+      "confidence": "low",
+      "note": "海克斯名转写为「自然，即使治愈」，听写很不确定（可能是「自然·即时治愈」之类），结论以效果为准"
+    }
+  ],
+  "non_fact": [
+    {"seg_from": 1, "seg_to": 2, "kind": "开场"},
+    {"seg_from": 16, "seg_to": 17, "kind": "求互动"},
+    {"seg_from": 21, "seg_to": 22, "kind": "求互动"},
+    {"seg_from": 27, "seg_to": 27, "kind": "求互动"}
+  ]
+}
