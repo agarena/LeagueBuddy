@@ -157,17 +157,67 @@ export function buildLaneSlots(members, side, manual = {}) {
   return slots
 }
 
+function partyIdOf(member) {
+  const group = member && member.partyGroup
+  const id = Number(group && group.id) || 0
+  return id > 0 ? Math.min(4, id) : 0
+}
+
+function PartyTag({ member }) {
+  const id = partyIdOf(member)
+  if (!id) return null
+  const group = member.partyGroup
+  const inferred = group && group.kind === 'inferred'
+  const size = Number(group && group.size) || 2
+  const title = inferred ? '疑似组队开黑（近期多次同队）' : '同小队开黑'
+  const label = inferred ? '疑似组队' : (size > 2 ? `组队 ${size}` : '组队')
+  return <i className={`fl-party-tag is-g${id}`} title={title}>{label}</i>
+}
+
 function TeammateRow({ member, settings }) {
   const sample = member.sample
   const selfTag = member.isSelf ? <i className="fl-me">我</i> : null
+  const partyId = partyIdOf(member)
+  const partyClass = partyId ? ` is-party-${partyId}` : ''
+  const championId = Number(member.revealedChampionId || member.championId || member.pickIntentId || member.championForStats) || 0
+  const championName = member.revealedChampionName || member.currentChampionName || ''
+  const source = member.revealedSource || (member.championId ? 'locked' : (member.pickIntentId ? 'intent' : ''))
+  const avatarState = !championId ? ' is-none' : (source === 'locked' ? ' is-locked' : ' is-hover')
+  const avatarTitle = championName
+    ? `${championName}${source === 'locked' ? '（已锁定）' : '（预选/亮出）'}`
+    : '尚未亮出英雄'
+  const avatar = (
+    <span className={'fl-mate-ava' + avatarState} title={avatarTitle}>
+      {championId ? <ChampImg id={championId} size={40} /> : <i>?</i>}
+    </span>
+  )
+  const playerName = member.playerName || ''
+  const nameLine = (
+    <div className="fl-player-name" title={playerName}>
+      {playerName || (member.puuid ? '读取昵称中…' : '未知玩家')}
+    </div>
+  )
+  const header = (rightNode) => (
+    <div className="fl-mate-top">
+      {avatar}
+      <div className="fl-mate-info">
+        <div className="fl-mate-line1">
+          <b className="fl-mate-champ" title={championName}>{championName || '未亮出英雄'}</b>
+          {selfTag}
+          <PartyTag member={member} />
+          <span className="fl-grow" />
+          {rightNode}
+        </div>
+        {nameLine}
+      </div>
+    </div>
+  )
+
   if (!sample) {
     return (
-      <article className="fl-mate is-loading">
-        <div className="fl-mate-head">
-          {selfTag}
-          <span className="fl-record is-dim">…</span>
-          <span className="fl-scope">{member.puuid ? '读取近期战绩…' : '无玩家信息'}</span>
-        </div>
+      <article className={'fl-mate is-loading' + partyClass}>
+        {header(<span className="fl-scope">读取近期战绩…</span>)}
+        <div className="fl-champ"><span className="fl-note">正在读取近期战绩…</span></div>
       </article>
     )
   }
@@ -183,32 +233,26 @@ function TeammateRow({ member, settings }) {
   const current = sample.currentChampion
   if (games <= 0) {
     return (
-      <article className="fl-mate is-empty">
-        <div className="fl-mate-head">
-          {selfTag}
-          <span className="fl-record is-dim">—</span>
-          <span className="fl-scope">近 <b>{limit}</b> 场<span className="fl-scope-note">暂无记录</span></span>
-        </div>
-        <div className="fl-pos"><span className="fl-note">位置未知</span></div>
+      <article className={'fl-mate is-empty' + partyClass}>
+        {header(<span className="fl-scope">近 <b>{limit}</b> 场<span className="fl-scope-note">暂无记录</span></span>)}
         <div className="fl-champ">
-          {member.currentChampionName
-            ? <><b>{member.currentChampionName}</b><span className="fl-note">暂无近期战绩</span></>
-            : <span className="fl-note">等待选择英雄</span>}
+          {championId
+            ? <span className="fl-note">近期无该英雄战绩</span>
+            : <span className="fl-note">等待亮出英雄</span>}
         </div>
       </article>
     )
   }
   let champContent
-  if (!member.currentChampionName) {
-    champContent = <span className="fl-note">等待选择英雄</span>
+  if (!championName) {
+    champContent = <span className="fl-note">等待亮出英雄</span>
   } else if (!current || Number(current.games) <= 0) {
-    champContent = <><b>{member.currentChampionName}</b><span className="fl-note">近 {limit} 场未玩</span></>
+    champContent = <span className="fl-note">近 {limit} 场未玩</span>
   } else {
     const cw = Number(current.wins) || 0
     const cl = Number(current.losses) || 0
     champContent = (
       <>
-        <b>{member.currentChampionName}</b>
         <span>{Number(current.games)}场</span>
         <span className="fl-sep">·</span>
         <span className={cw >= cl ? 'up' : 'down'}>{cw}胜{cl}负</span>
@@ -221,20 +265,19 @@ function TeammateRow({ member, settings }) {
   const showBuild = settings.showItems !== false && tendency && !tendency.empty
   const showCommon = settings.showCommonChampions !== false && common.length > 0
   return (
-    <article className={'fl-mate' + (losses > wins ? ' is-down' : '')}>
-      <div className="fl-mate-head">
-        {selfTag}
+    <article className={'fl-mate' + (losses > wins ? ' is-down' : '') + partyClass}>
+      {header(<span className="fl-scope">近 <b>{limit}</b> 场</span>)}
+      <div className="fl-mate-stats">
         <span className="fl-record"><b className={wins > 0 ? 'up' : 'is-dim'}>{wins}胜</b><b className={losses > 0 ? 'down' : 'is-dim'}>{losses}负</b></span>
-        <span className="fl-scope">近 <b>{limit}</b> 场</span>
-      </div>
-      <div className="fl-pos">
-        {shownPositions.length
-          ? shownPositions.map((pos, index) => (
-              <React.Fragment key={pos.position || pos.label || index}>
-                {index ? ' · ' : ''}{pos.label} {pct(pos.share)}
-              </React.Fragment>
-            ))
-          : <span className="fl-note">位置未知</span>}
+        <span className="fl-pos-inline">
+          {shownPositions.length
+            ? shownPositions.map((pos, index) => (
+                <React.Fragment key={pos.position || pos.label || index}>
+                  {index ? ' · ' : ''}{pos.label} {pct(pos.share)}
+                </React.Fragment>
+              ))
+            : <span className="fl-note">位置未知</span>}
+        </span>
       </div>
       <div className="fl-champ">{champContent}</div>
       {showBuild ? (

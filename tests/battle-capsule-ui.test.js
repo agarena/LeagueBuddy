@@ -135,3 +135,25 @@ test('匹配中预览：展开显示队伍成员的近期战绩、常用位置�
   assert.ok(html20.includes('>11胜</b>'))
   assert.equal(html20.includes('近 <b>50</b> 场'), false)
 })
+
+test('选人预览：卡片带亮出英雄头像与玩家昵称，组队用边框颜色和标签区分', () => {
+  const { buildBattlePreview } = loadBundled('src/lib/battlePreview.js')
+  const draft = previewDraft()
+  const select = buildBattlePreview({ stage: 'select', limit: 50, draft })
+  const html = renderCapsule({ preview: true, state: select.state, panel: select.panel, expanded: true, settings: select.settings })
+  assert.ok(html.includes('fl-mate-ava is-locked'))
+  assert.ok(html.includes('fl-mate-ava is-hover'))
+  assert.match(html, /class="fl-mate-ava is-locked"[^>]*><img[^>]+champion-icons\/103\.png/)
+  assert.match(html, /class="fl-mate-ava is-locked"[^>]*><img[^>]+champion-icons\/120\.png/)
+  for (const name of ['剑吼西风', '玫瑰与海', '夜航船', '十四行诗', '一拳开天门']) {
+    assert.ok(html.includes(`class="fl-player-name" title="${name}">${name}</div>`), `选人卡片 missing 玩家昵称 ${name}`)
+  }
+  assert.equal((html.match(/fl-mate[^"]*is-party-1/g) || []).length, 2, '自己与队友两人同队用同一种边框颜色')
+  assert.equal((html.match(/fl-mate[^"]*is-party-2/g) || []).length, 2, '另一组疑似组队用另一种边框颜色')
+  assert.equal((html.match(/class="fl-party-tag is-g1"/g) || []).length, 2)
+  assert.equal((html.match(/class="fl-party-tag is-g2"/g) || []).length, 2)
+  assert.equal(html.includes('共同小队') || html.includes('同小队开黑'), true)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'float', 'capsule.css'), 'utf8')
+  assert.match(css, /\.fl-mate\.is-party-1\s*\{[\s\S]*?--fl-party:/)
+  assert.match(css, /\.fl-mate\[class\*="is-party-"\]\s*\{[\s\S]*?outline:/)
+})

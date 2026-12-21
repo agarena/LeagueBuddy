@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
-const { parseChampSelectState, mergeOverlayPayload, roleKeyForPosition } = require('../core/in-game/champ-select')
+const { parseChampSelectState, mergeOverlayPayload, roleKeyForPosition, computePartyGroups } = require('../core/in-game/champ-select')
 const { modeForQueue, loadTeammateStore, summarizeTeammateSample } = require('../core/in-game/teammate-sample')
 const opgg = require('../core/in-game/opgg-kr')
 const { buildSuggestionLines, championName } = require('../core/in-game/suggestion')
@@ -97,6 +97,7 @@ function createInGameService(options = {}) {
   let lastSearching = false
   let lastSelfPuuid = ''
   let lastSelfSummonerId = null
+  let currentPartyPuids = []
   let playAgainTimer = null
   let playAgainScheduledKey = null
   let handledGameKey = null
@@ -274,6 +275,12 @@ function createInGameService(options = {}) {
     if (value.gameName) names.push(value.gameName)
     if (value.gameName && value.tagLine) names.push(value.gameName + '#' + value.tagLine)
     return names
+  }
+
+  function updatePartyFromLobby(lobby) {
+    if (!lobby || !Array.isArray(lobby.members)) return
+    const list = lobby.members.map((m) => m && m.puuid).filter(Boolean)
+    if (list.length) currentPartyPuids = [...new Set(list)]
   }
 
   function ensureName(conn, puuid) {
@@ -576,14 +583,20 @@ function createInGameService(options = {}) {
       }
     }
     const samplesByPuuid = {}
+    const storesByPuuid = {}
+    const playerNames = {}
     for (const member of state.myTeam) {
       if (!member.puuid) continue
+      const nameEntry = nameCache.get(member.puuid)
+      const nameValue = nameEntry && nameEntry.value
+      if (nameValue && nameValue.gameName) playerNames[member.puuid] = nameValue.gameName
       const entry = storeCache.get(storeKey(member.puuid, mode, limit))
       if (!entry || !entry.store) continue
       if (entry.at && now() - entry.at > STORE_TTL_MS) {
         storeCache.delete(storeKey(member.puuid, mode, limit))
         continue
       }
+      storesByPuuid[member.puuid] = entry.store
       samplesByPuuid[member.puuid] = summarizeTeammateSample({
         store: entry.store,
         puuid: member.puuid,
@@ -592,7 +605,15 @@ function createInGameService(options = {}) {
         currentChampionId: member.championForStats || 0,
       })
     }
-    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s })
+    const partyGroups = computePartyGroups({
+      myTeam: state.myTeam,
+      partyPuids: currentPartyPuids,
+      storesByPuuid,
+      mode,
+      limit,
+      queueId: state.queueId,
+    })
+    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s, playerNames, partyGroups })
   }
 
   function publishPanel(force = false) {
@@ -741,6 +762,7 @@ function createInGameService(options = {}) {
       const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
       currentPhase = phase
+      if (!['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'].includes(phase)) currentPartyPuids = []
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
       const inGameNow = isInGamePhase(phase)
@@ -797,6 +819,7 @@ function createInGameService(options = {}) {
           startedLobbyKey = null
         }
         lobby = await lcu(conn, '/lol-lobby/v2/lobby')
+        updatePartyFromLobby(lobby)
         const searchState = await lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state')
         searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
         if (searching && !queueStartedAt) queueStartedAt = now()
@@ -814,7 +837,10 @@ function createInGameService(options = {}) {
           }
         }
       } else {
-        if (phase === 'Matchmaking' || phase === 'ReadyCheck') lobby = await lcu(conn, '/lol-lobby/v2/lobby')
+        if (phase === 'Matchmaking' || phase === 'ReadyCheck') {
+          lobby = await lcu(conn, '/lol-lobby/v2/lobby')
+          updatePartyFromLobby(lobby)
+        }
         lobbyPhaseActive = false
         lobbyEnteredAt = 0
         startedLobbyKey = null
@@ -877,10 +903,12 @@ function createInGameService(options = {}) {
       // 选人阶段
       if (phase === 'ChampSelect') {
         queueStartedAt = 0
-        const [session, gameflow] = await Promise.all([
+        const [session, gameflow, selectLobby] = await Promise.all([
           lcu(conn, '/lol-champ-select/v1/session'),
           lcu(conn, '/lol-gameflow/v1/session'),
+          lcu(conn, '/lol-lobby/v2/lobby'),
         ])
+        updatePartyFromLobby(selectLobby)
         if (session && Array.isArray(session.myTeam)) {
           const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
           const next = parseChampSelectState({ session, gameflow, phase, selfPuuid })
@@ -894,7 +922,10 @@ function createInGameService(options = {}) {
           if (panelExpanded) {
             const mode = modeForQueue(next.queueId)
             const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
-            for (const member of next.myTeam) ensureTeammateStore(member, mode, limit)
+            for (const member of next.myTeam) {
+              ensureTeammateStore(member, mode, limit)
+              if (member.puuid) ensureName(conn, member.puuid)
+            }
             ensureOpgg(OPGG_MODE_BY_QUEUE(next.queueId))
           }
         } else if (overlayState && overlayState.active) {

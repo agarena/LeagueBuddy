@@ -1,5 +1,7 @@
 'use strict'
 
+const { collectValidGames } = require('../matches/overview')
+
 const POSITION_LABELS = {
   top: '上路',
   jungle: '打野',
@@ -52,10 +54,13 @@ function sideHintText(side) {
   return ''
 }
 
-function parseTeamMember(raw, { isSelf = false } = {}) {
+function parseTeamMember(raw, { isSelf = false, pickAction = null } = {}) {
   if (!raw || typeof raw !== 'object') return null
   const championId = Number(raw.championId) || 0
   const pickIntentId = Number(raw.championPickIntent) || 0
+  const actionChampionId = Number(pickAction && pickAction.championId) || 0
+  const revealedChampionId = championId || actionChampionId || pickIntentId
+  const revealedSource = championId > 0 ? 'locked' : (actionChampionId > 0 ? 'hover' : (pickIntentId > 0 ? 'intent' : ''))
   const assignedPosition = normalizeAssignedPosition(raw.assignedPosition)
   return {
     cellId: Number(raw.cellId),
@@ -64,7 +69,10 @@ function parseTeamMember(raw, { isSelf = false } = {}) {
     team: Number(raw.team) || 0,
     championId,
     pickIntentId,
-    championForStats: championId || pickIntentId,
+    pickActionChampionId: actionChampionId,
+    revealedChampionId,
+    revealedSource,
+    championForStats: revealedChampionId,
     isLocked: championId > 0,
     assignedPosition,
     assignedPositionLabel: assignedPositionLabel(assignedPosition),
@@ -72,6 +80,26 @@ function parseTeamMember(raw, { isSelf = false } = {}) {
     summonerId: raw.summonerId || null,
     selectedSkinId: Number(raw.selectedSkinId) || 0,
   }
+}
+
+function extractPickActions(session) {
+  const byCell = new Map()
+  const groups = session && Array.isArray(session.actions) ? session.actions : []
+  for (const group of groups) {
+    const list = Array.isArray(group) ? group : [group]
+    for (const action of list) {
+      if (!action || typeof action !== 'object') continue
+      if (String(action.type || action.kind || '') !== 'pick') continue
+      const cellId = Number(action.actorCellId)
+      const championId = Number(action.championId) || 0
+      if (!Number.isFinite(cellId) || !championId) continue
+      const prev = byCell.get(cellId)
+      if (!prev || action.isInProgress || (!prev.isInProgress && action.completed)) {
+        byCell.set(cellId, { championId, isInProgress: !!action.isInProgress, completed: !!action.completed })
+      }
+    }
+  }
+  return byCell
 }
 
 function extractQueueId(session, gameflow) {
@@ -108,11 +136,12 @@ function parseChampSelectState({ session, gameflow = null, phase = '', selfPuuid
   const localCellId = Number(session.localPlayerCellId)
   const myTeamRaw = Array.isArray(session.myTeam) ? session.myTeam : []
   const theirTeamRaw = Array.isArray(session.theirTeam) ? session.theirTeam : []
+  const pickActions = extractPickActions(session)
   const myTeam = myTeamRaw
     .map((raw) => {
       const isSelf = (Number.isFinite(localCellId) && Number(raw.cellId) === localCellId) ||
         (!!selfPuuid && raw.puuid === selfPuuid)
-      return parseTeamMember(raw, { isSelf })
+      return parseTeamMember(raw, { isSelf, pickAction: pickActions.get(Number(raw.cellId)) || null })
     })
     .filter(Boolean)
   const theirTeam = theirTeamRaw
@@ -146,7 +175,7 @@ function parseChampSelectState({ session, gameflow = null, phase = '', selfPuuid
   }
 }
 
-function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null } = {}) {
+function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null, playerNames = {}, partyGroups = {} } = {}) {
   const cs = settings && settings.champSelect ? settings.champSelect : {}
   const nameOf = (id) => {
     const key = String(Number(id) || 0)
@@ -160,9 +189,14 @@ function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByC
     const common = sample && Array.isArray(sample.commonChampions)
       ? sample.commonChampions.map((row) => ({ ...row, name: nameOf(row.championId) }))
       : []
+    const revealedId = member.revealedChampionId || member.championForStats || member.championId || member.pickIntentId || 0
     return {
       ...member,
+      revealedChampionId: revealedId,
+      revealedChampionName: revealedId ? nameOf(revealedId) : '',
       currentChampionName: currentName,
+      playerName: playerNames[member.puuid] || member.playerName || '',
+      partyGroup: partyGroups[member.puuid] || member.partyGroup || null,
       sample: sample || null,
       commonChampions: common,
       loading: !sample && !!member.puuid,
@@ -209,7 +243,113 @@ function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByC
   }
 }
 
+function sameTeam(a, b) {
+  if (!a || !b) return false
+  if (a.teamId != null && b.teamId != null) return Number(a.teamId) === Number(b.teamId)
+  return !!a.side && a.side === b.side
+}
+
+function sharedSameTeamGames(rows, otherPuuid) {
+  if (!Array.isArray(rows) || !otherPuuid) return 0
+  let count = 0
+  for (const row of rows) {
+    const other = (row.participants || []).find((p) => p && p.puuid === otherPuuid)
+    if (other && sameTeam(row.self, other)) count += 1
+  }
+  return count
+}
+
+function computePartyGroups({
+  myTeam = [],
+  partyPuids = [],
+  storesByPuuid = {},
+  mode = 'all',
+  limit = 50,
+  queueId = 0,
+  minShared = 3,
+} = {}) {
+  const puuids = [...new Set((Array.isArray(myTeam) ? myTeam : []).map((m) => m && m.puuid).filter(Boolean))]
+  if (puuids.length < 2) return {}
+  const parent = new Map(puuids.map((p) => [p, p]))
+  const find = (x) => {
+    let cur = x
+    while (parent.get(cur) !== cur) cur = parent.get(cur)
+    let node = x
+    while (parent.get(node) !== cur) {
+      const next = parent.get(node)
+      parent.set(node, cur)
+      node = next
+    }
+    return cur
+  }
+  const compSize = () => {
+    const sizes = new Map()
+    for (const p of puuids) sizes.set(find(p), (sizes.get(find(p)) || 0) + 1)
+    return sizes
+  }
+  const union = (a, b) => {
+    if (!parent.has(a) || !parent.has(b)) return
+    const ra = find(a)
+    const rb = find(b)
+    if (ra !== rb) parent.set(rb, ra)
+  }
+
+  const confirmed = new Set((Array.isArray(partyPuids) ? partyPuids : []).filter((p) => parent.has(p)))
+  if (confirmed.size >= 2) {
+    const list = [...confirmed]
+    for (let i = 1; i < list.length; i += 1) union(list[0], list[i])
+  }
+
+  const maxPartySize = Number(queueId) === 420 ? 2 : 5
+  const validRows = {}
+  for (const puuid of puuids) {
+    if (confirmed.has(puuid)) continue
+    const store = storesByPuuid && storesByPuuid[puuid]
+    if (!store) continue
+    try {
+      validRows[puuid] = collectValidGames(store, puuid, { mode }).slice(0, Math.max(1, Number(limit) || 50))
+    } catch {
+      validRows[puuid] = []
+    }
+  }
+  const candidates = []
+  for (let i = 0; i < puuids.length; i += 1) {
+    for (let j = i + 1; j < puuids.length; j += 1) {
+      const a = puuids[i]
+      const b = puuids[j]
+      if (confirmed.has(a) || confirmed.has(b)) continue
+      if (!validRows[a] || !validRows[b]) continue
+      const shared = Math.max(sharedSameTeamGames(validRows[a], b), sharedSameTeamGames(validRows[b], a))
+      if (shared >= Math.max(1, Number(minShared) || 3)) candidates.push({ a, b, shared })
+    }
+  }
+  candidates.sort((x, y) => y.shared - x.shared)
+  for (const { a, b } of candidates) {
+    const ra = find(a)
+    const rb = find(b)
+    if (ra === rb) continue
+    const sizes = compSize()
+    if ((sizes.get(ra) || 0) + (sizes.get(rb) || 0) > maxPartySize) continue
+    union(a, b)
+  }
+
+  const sizes = compSize()
+  const idByRoot = new Map()
+  const groups = {}
+  for (const puuid of puuids) {
+    const root = find(puuid)
+    const size = sizes.get(root) || 1
+    if (size < 2) continue
+    if (!idByRoot.has(root)) idByRoot.set(root, idByRoot.size + 1)
+    const list = puuids.filter((p) => find(p) === root)
+    const kind = list.some((p) => confirmed.has(p)) ? 'party' : 'inferred'
+    groups[puuid] = { id: idByRoot.get(root), kind, size }
+  }
+  return groups
+}
+
 module.exports = {
+  computePartyGroups,
   POSITION_LABELS,
   normalizeAssignedPosition,
   assignedPositionLabel,

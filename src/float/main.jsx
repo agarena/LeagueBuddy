@@ -69,7 +69,7 @@ const DEMO_SELECT_PANEL = {
   settings: { showItems: true, showCommonChampions: true, showEnemies: true, showTeammates: true, showSide: true, suggestButton: true },
   myTeam: [
     {
-      cellId: 1, puuid: 'self', isSelf: true, championForStats: 103, currentChampionName: '阿狸', commonChampions: [],
+      cellId: 1, puuid: 'self', isSelf: true, championForStats: 103, revealedChampionId: 103, revealedChampionName: '阿狸', revealedSource: 'locked', currentChampionName: '阿狸', playerName: '剑吼西风', partyGroup: { id: 1, kind: 'party', size: 2 }, commonChampions: [],
       sample: {
         limit: 50, games: 50, wins: 28, losses: 22, avgKda: 5.1, available: true,
         positions: [{ position: 'MIDDLE', label: '中路', games: 42, share: 0.84 }, { position: 'UTILITY', label: '辅助', games: 8, share: 0.16 }],
@@ -79,7 +79,7 @@ const DEMO_SELECT_PANEL = {
       },
     },
     {
-      cellId: 2, puuid: 'p2', isSelf: false, championForStats: 105, currentChampionName: '潮汐海灵', commonChampions: [],
+      cellId: 2, puuid: 'p2', isSelf: false, championForStats: 105, revealedChampionId: 105, revealedChampionName: '潮汐海灵', revealedSource: 'locked', currentChampionName: '潮汐海灵', playerName: '玫瑰与海', partyGroup: { id: 1, kind: 'party', size: 2 }, commonChampions: [],
       sample: {
         limit: 50, games: 50, wins: 26, losses: 24, avgKda: 4.3, available: true,
         positions: [{ position: 'MIDDLE', label: '中路', games: 45, share: 0.9 }, { position: 'JUNGLE', label: '打野', games: 5, share: 0.1 }],
@@ -89,7 +89,7 @@ const DEMO_SELECT_PANEL = {
       },
     },
     {
-      cellId: 3, puuid: 'p3', isSelf: false, championForStats: 120, currentChampionName: '战争之影', commonChampions: [],
+      cellId: 3, puuid: 'p3', isSelf: false, championForStats: 120, revealedChampionId: 120, revealedChampionName: '战争之影', revealedSource: 'locked', currentChampionName: '战争之影', playerName: '夜航船', partyGroup: { id: 2, kind: 'inferred', size: 2 }, commonChampions: [],
       sample: {
         limit: 50, games: 50, wins: 22, losses: 28, available: true,
         positions: [{ position: 'JUNGLE', label: '打野', games: 50, share: 1 }],
@@ -99,7 +99,7 @@ const DEMO_SELECT_PANEL = {
       },
     },
     {
-      cellId: 4, puuid: 'p4', isSelf: false, championForStats: 69, currentChampionName: '魔蛇之拥', commonChampions: [],
+      cellId: 4, puuid: 'p4', isSelf: false, championForStats: 69, revealedChampionId: 69, revealedChampionName: '魔蛇之拥', revealedSource: 'intent', currentChampionName: '魔蛇之拥', playerName: '十四行诗', partyGroup: null, commonChampions: [],
       sample: {
         limit: 50, games: 0, wins: 0, losses: 0, available: false,
         positions: [], currentChampion: { championId: 69, games: 0, wins: 0, losses: 0, akariScore: 0 },
@@ -108,7 +108,7 @@ const DEMO_SELECT_PANEL = {
       },
     },
     {
-      cellId: 5, puuid: 'p5', isSelf: false, championForStats: 875, currentChampionName: '腕豪', commonChampions: [],
+      cellId: 5, puuid: 'p5', isSelf: false, championForStats: 875, revealedChampionId: 875, revealedChampionName: '腕豪', revealedSource: 'locked', currentChampionName: '腕豪', playerName: '一拳开天门', partyGroup: { id: 2, kind: 'inferred', size: 2 }, commonChampions: [],
       sample: {
         limit: 50, games: 50, wins: 20, losses: 30, available: true,
         positions: [{ position: 'TOP', label: '上路', games: 48, share: 0.96 }, { position: 'JUNGLE', label: '打野', games: 2, share: 0.04 }],

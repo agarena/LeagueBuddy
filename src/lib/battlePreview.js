@@ -149,6 +149,13 @@ export function buildPickBanPreview(autoPickBan, names = NAMES) {
   return { enabled: !!config.enabled, mode: mode.key, modeLabel: mode.label, picks: rows, bans }
 }
 
+const PREVIEW_PARTY = {
+  'preview-self': { id: 1, kind: 'party', size: 2 },
+  'preview-p2': { id: 1, kind: 'party', size: 2 },
+  'preview-p3': { id: 2, kind: 'inferred', size: 2 },
+  'preview-p5': { id: 2, kind: 'inferred', size: 2 },
+}
+
 function selectPanel(settings, limit) {
   const myTeam = MY_TEAM_BASE.map((base, index) => ({
     cellId: index + 1,
@@ -156,7 +163,12 @@ function selectPanel(settings, limit) {
     isSelf: !!base.isSelf,
     championId: base.championId,
     championForStats: base.championId,
+    revealedChampionId: base.championId,
+    revealedChampionName: base.championName,
+    revealedSource: index === 4 ? 'intent' : 'locked',
     currentChampionName: base.championName,
+    playerName: base.playerName || '',
+    partyGroup: PREVIEW_PARTY[base.puuid] || null,
     assignedPosition: base.assignedPosition || '',
     assignedPositionLabel: base.assignedPositionLabel || '',
     roleKey: base.roleKey || '',
