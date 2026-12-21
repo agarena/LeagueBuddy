@@ -823,7 +823,7 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.17', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.18', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
@@ -862,7 +862,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.17' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.18' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),

@@ -1,10 +1,68 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Windows.Forms;
 
 static class Program
 {
+    static string QuoteArgument(string arg)
+    {
+        if (arg == null) arg = "";
+        if (arg.Length == 0) return "\"\"";
+
+        bool needsQuote = false;
+        for (int i = 0; i < arg.Length; i++)
+        {
+            char c = arg[i];
+            if (char.IsWhiteSpace(c) || c == '"')
+            {
+                needsQuote = true;
+                break;
+            }
+        }
+        if (!needsQuote) return arg;
+
+        var sb = new StringBuilder();
+        sb.Append('"');
+        int backslashes = 0;
+        for (int i = 0; i < arg.Length; i++)
+        {
+            char c = arg[i];
+            if (c == '\\')
+            {
+                backslashes++;
+            }
+            else if (c == '"')
+            {
+                sb.Append('\\', backslashes * 2 + 1);
+                sb.Append('"');
+                backslashes = 0;
+            }
+            else
+            {
+                if (backslashes > 0)
+                {
+                    sb.Append('\\', backslashes);
+                    backslashes = 0;
+                }
+                sb.Append(c);
+            }
+        }
+        if (backslashes > 0) sb.Append('\\', backslashes * 2);
+        sb.Append('"');
+        return sb.ToString();
+    }
+
+    static string BuildArguments(string[] args)
+    {
+        if (args == null || args.Length == 0) return "";
+        var parts = new List<string>();
+        for (int i = 0; i < args.Length; i++) parts.Add(QuoteArgument(args[i]));
+        return string.Join(" ", parts.ToArray());
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -28,7 +86,7 @@ static class Program
             FileName = exe,
             WorkingDirectory = appDir,
             UseShellExecute = true,
-            Arguments = args.Length > 0 ? "\"" + string.Join("\" \"", args) + "\"" : "",
+            Arguments = BuildArguments(args),
         };
 
         try

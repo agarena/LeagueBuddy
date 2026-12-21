@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, protocol, shell, dialog, Notification } = r
 const path = require('node:path')
 const fs = require('node:fs')
 const crypto = require('node:crypto')
+const os = require('node:os')
 
 const core = require('../core')
 const connection = core.connection
@@ -15,6 +16,7 @@ const { formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensit
 const { getKnownError } = require('../core/error-catalog')
 const { createConnectionManager } = require('../core/lcu/connection-manager')
 const { createWeGameService } = require('../core/game/wegame')
+const { resolveUserDataDir } = require('./user-data')
 
 app.setAppUserModelId('com.yg.leaguebuddy')
 
@@ -714,9 +716,11 @@ function registerIpc() {
     }
 
     const psQuote = (value) => "'" + String(value).replace(/'/g, "''") + "'"
-    const launch = app.isPackaged
-      ? `Start-Process -FilePath ${psQuote(exe)} -WorkingDirectory ${psQuote(workdir)} -Verb RunAs -PassThru`
-      : `Start-Process -FilePath ${psQuote(exe)} -ArgumentList ${psQuote('"' + appPath + '"')} -WorkingDirectory ${psQuote(workdir)} -Verb RunAs -PassThru`
+    const launchArgs = app.isPackaged ? process.argv.slice(1) : [appPath, ...process.argv.slice(1)]
+    const argList = launchArgs.length
+      ? ' -ArgumentList @(' + launchArgs.map((arg) => psQuote(arg)).join(', ') + ')'
+      : ''
+    const launch = `Start-Process -FilePath ${psQuote(exe)}${argList} -WorkingDirectory ${psQuote(workdir)} -Verb RunAs -PassThru`
     const cmd = `[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; $p = ${launch}; if ($p) { $p.Id }`
     const encoded = Buffer.from(cmd, 'utf16le').toString('base64')
     const logPath = path.join(app.getPath('userData'), 'relaunch.log')
@@ -737,7 +741,7 @@ function registerIpc() {
     return new Promise((resolve, reject) => {
       try {
         fsx.appendFileSync(logPath, `
-[${new Date().toISOString()}] ${cmd}
+[${new Date().toISOString()}] ${redactSensitive(cmd)}
 `)
       } catch {
         /* ignore */
@@ -974,14 +978,15 @@ if (!gotSingleInstanceLock) {
     win.focus()
   })
 
-  if (app.isPackaged) {
-    const portableDir = path.join(path.dirname(app.getPath('exe')), 'userdata')
+  let userDataChoice = null
+  if (typeof app.setPath === 'function' && typeof app.getPath === 'function') {
     try {
-      require('node:fs').mkdirSync(portableDir, { recursive: true })
-      app.setPath('userData', portableDir)
-    } catch (e) {
-
-      console.warn('[portable] 无法创建 userdata，使用默认路径:', e.message)
+      const exePath = app.isPackaged ? app.getPath('exe') : ''
+      const appPath = typeof app.getAppPath === 'function' ? app.getAppPath() : ''
+      userDataChoice = resolveUserDataDir({ isPackaged: !!app.isPackaged, exePath, appPath, env: process.env, osImpl: os })
+      if (userDataChoice && userDataChoice.dir) app.setPath('userData', userDataChoice.dir)
+    } catch (error) {
+      console.warn('[portable] 解析数据目录失败，使用默认路径:', error && error.message)
     }
   }
 
@@ -995,6 +1000,11 @@ if (!gotSingleInstanceLock) {
       appendStartupLog('启动页加载失败', error)
     }
     logStage('数据目录与基础配置初始化')
+    if (userDataChoice && userDataChoice.fallback) {
+      appendStartupLog(`首选数据目录不可用，已回退到 ${userDataChoice.dir}`, new Error((userDataChoice.failures || []).map((x) => x.dir).join('; ') || 'fallback'))
+    }
+    try { fs.rmSync(path.join(os.tmpdir(), 'lol-champion-stats.json'), { force: true }) } catch { /* 清理旧版临时缓存 */ }
+    try { fs.rmSync(path.join(os.tmpdir(), 'lol-lcu-conn-cache.json'), { force: true }) } catch { /* 清理旧版临时缓存 */ }
 
     core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
     core.matchesConfigure({
@@ -1012,13 +1022,9 @@ if (!gotSingleInstanceLock) {
       currentVersion: app.getVersion(),
     })
     connection.configure({ userDataDir: app.getPath('userData') })
-    try {
-      settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
-    } catch (error) {
-      console.error('[startup] 用户数据目录不可写，改用临时目录', error)
-      appendStartupLog('用户数据目录不可写，改用临时目录', error)
-      settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('temp'), 'leaguebuddy') })
-    }
+    require('../core/prestige').configure({ userDataDir: app.getPath('userData') })
+    require('../core/release').configure({ userDataDir: app.getPath('userData') })
+    settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
     weGameService = createWeGameService({
       log: (msg) => appendStartupLog(String(msg)),
       getCustomPath: () => {

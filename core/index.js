@@ -38,6 +38,7 @@ const playerArchive = require('./matches/player')
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
   if (cacheDir) matchStats.configure({ cacheDir })
+  if (cacheDir) championstats.configure({ cacheDir })
 }
 
 function matchesConfigure({ dataDir, assetsCacheDir } = {}) {

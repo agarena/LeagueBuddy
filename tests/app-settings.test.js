@@ -38,6 +38,7 @@ test('app settings default to 50 recent games and expose the unified options', (
   assert.equal(cfg.voiceInput.mode, 'hold')
   assert.equal(cfg.voiceInput.filter, true)
   assert.equal(cfg.voiceInput.polish, false)
+  assert.equal(cfg.game.weGamePath, '')
 })
 
 test('app settings normalize invalid and out-of-range values', () => {

@@ -31,3 +31,5 @@ resources/models/asr-zh/bpe.model
 .agents/
 .trae/
 .codex/
+
+.dev-userdata/

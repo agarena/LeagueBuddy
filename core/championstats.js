@@ -6,7 +6,11 @@ const path = require('node:path')
 const https = require('node:https')
 
 const BASE = 'https://lol-api-champion.op.gg'
-const CACHE_FILE = path.join(os.tmpdir(), 'lol-champion-stats.json')
+let CACHE_FILE = path.join(os.tmpdir(), 'lol-champion-stats.json')
+
+function configure({ cacheDir } = {}) {
+  if (cacheDir) CACHE_FILE = path.join(cacheDir, 'lol-champion-stats.json')
+}
 const TTL = 60 * 60 * 1000
 
 const MODES = {
@@ -70,6 +74,7 @@ function readDisk() {
 
 function writeDisk(payload) {
   try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true })
     fs.writeFileSync(CACHE_FILE, JSON.stringify(payload), 'utf8')
   } catch {
     /* ignore */
@@ -160,4 +165,5 @@ async function getChampionStats(championId, { modes = ['ranked', 'aram'], force 
   }
 }
 
-module.exports = { getModeStats, getAll, getChampionStats, MODES, BASE }
+module.exports = {
+  configure, getModeStats, getAll, getChampionStats, MODES, BASE }

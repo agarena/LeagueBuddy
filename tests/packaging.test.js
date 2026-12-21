@@ -258,6 +258,8 @@ function loadMainShutdownHarness() {
           validateWeGamePath() { return { ok: false } }, resetCache() {},
         }),
       }
+      if (name === './user-data') return require('../electron/user-data')
+      if (name === 'node:os') return require('node:os')
       if (name === '../core/app-settings') return {
         createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 50 }), save: () => ({}) }),
         LOAD_COUNT_OPTIONS: [10, 20, 40, 100],
@@ -406,7 +408,8 @@ test('启动先显示窗口和启动页，再初始化，加载失败显示错�
   assert.match(source, /thisWin\.webContents\.on\('did-fail-load'/)
   assert.match(source, /showStartupErrorPage\(/)
   assert.match(source, /try \{\s*registerIpc\(\)\s*\} catch \(error\)/)
-  assert.match(source, /createSettingsStore\(\{ dataDir: path\.join\(app\.getPath\('temp'\), 'leaguebuddy'\) \}\)/)
+  assert.match(source, /resolveUserDataDir\(/)
+  assert.match(source, /app\.setPath\('userData', userDataChoice\.dir\)/)
   const splash = fs.readFileSync(path.join(ROOT, 'electron', 'splash.html'), 'utf8')
   assert.match(splash, /正在打开主界面/)
   assert.ok(fs.existsSync(path.join(ROOT, 'core', 'diagnostics.js')))

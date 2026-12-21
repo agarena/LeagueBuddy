@@ -3,16 +3,25 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-const FILE = path.join(__dirname, '..', 'data', 'skin-release.json')
+const BUNDLED_FILE = path.join(__dirname, '..', 'data', 'skin-release.json')
+let FILE = BUNDLED_FILE
+
+function configure({ userDataDir } = {}) {
+  FILE = userDataDir ? path.join(userDataDir, 'data', 'skin-release.json') : BUNDLED_FILE
+}
 let cache = null
 
 function load() {
   if (cache) return cache
   let raw = { skins: {} }
-  try {
-    raw = JSON.parse(fs.readFileSync(FILE, 'utf8').replace(/^\uFEFF/, ''))
-  } catch {
-    /* 文件缺失时静默降级 */
+  const files = FILE === BUNDLED_FILE ? [FILE] : [FILE, BUNDLED_FILE]
+  for (const file of files) {
+    try {
+      raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+      break
+    } catch {
+      /* 文件缺失时静默降级并尝试内置兜底 */
+    }
   }
   cache = raw
   return cache
@@ -190,4 +199,4 @@ async function fillMissingFromBili({ limit = 20 } = {}) {
   return biliRunning
 }
 
-module.exports = { load, getRelease, meta, monthLabel, ageYears, FILE, fillMissingFromBili }
+module.exports = { configure, load, getRelease, meta, monthLabel, ageYears, getFile: () => FILE, FILE, fillMissingFromBili }

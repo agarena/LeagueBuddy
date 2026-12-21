@@ -5,20 +5,28 @@ const path = require('node:path')
 const https = require('node:https')
 
 const SRC = 'https://splash.buguoguo.cn/prestigechromas'
-const FILE = path.join(__dirname, '..', 'data', 'prestige-chromas.json')
+const BUNDLED_FILE = path.join(__dirname, '..', 'data', 'prestige-chromas.json')
+let FILE = BUNDLED_FILE
+
+function configure({ userDataDir } = {}) {
+  FILE = userDataDir ? path.join(userDataDir, 'data', 'prestige-chromas.json') : BUNDLED_FILE
+}
 const MAX_AGE = 12 * 60 * 60 * 1000
 
 let cache = null
 let inflight = null
 
 function readDisk() {
-  try {
-    const j = JSON.parse(fs.readFileSync(FILE, 'utf8').replace(/^\uFEFF/, ''))
-    if (!j || !Array.isArray(j.items)) return null
-    return j
-  } catch {
-    return null
+  const files = FILE === BUNDLED_FILE ? [FILE] : [FILE, BUNDLED_FILE]
+  for (const file of files) {
+    try {
+      const j = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
+      if (j && Array.isArray(j.items)) return j
+    } catch {
+      /* 尝试下一个位置 */
+    }
   }
+  return null
 }
 
 function build(raw) {
@@ -151,4 +159,4 @@ async function ensureFresh(opts = {}) {
   return inflight
 }
 
-module.exports = { load, isPrestige, get, meta, ensureFresh, fetchNow, FILE, SRC }
+module.exports = { configure, load, isPrestige, get, meta, ensureFresh, fetchNow, getFile: () => FILE, FILE, SRC }
