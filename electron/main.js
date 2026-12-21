@@ -11,6 +11,8 @@ const store = require('../core/lcu/store')
 const { scheduleTestAutoExit } = require('./test-auto-exit')
 const { buildClaimNotification } = require('../core/claim-notify')
 const { createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings')
+const { formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensitive } = require('./diagnostics')
+const { getKnownError } = require('../core/error-catalog')
 
 app.setAppUserModelId('com.yg.leaguebuddy')
 
@@ -43,7 +45,20 @@ let inGameHotkeys = null
 let chatContext = null
 let startupErrorShown = false
 let firstIpcLogged = false
+let startupHeaderLogged = false
+let uiReady = false
+let mainUiLoading = false
+let watchdogTimer = null
 const APP_START_AT = Date.now()
+const STARTUP_WATCHDOG_MS = 15000
+
+function isElevatedSafe() {
+  try {
+    return typeof connection.isElevated === 'function' ? connection.isElevated() : false
+  } catch {
+    return false
+  }
+}
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
@@ -56,9 +71,20 @@ function startupLogPath() {
 function appendStartupLog(message, error) {
   try {
     const dir = app.getPath('userData')
-    const detail = error ? ` ${(error && error.stack) || (error && error.message) || String(error)}` : ''
     fs.mkdirSync(dir, { recursive: true })
     const file = path.join(dir, 'startup.log')
+    if (!startupHeaderLogged) {
+      startupHeaderLogged = true
+      try {
+        const header = formatStartupHeader({ app, isElevated: isElevatedSafe })
+        if (header) fs.appendFileSync(file, header, 'utf8')
+      } catch {
+        /* 环境头写入失败不影响启动 */
+      }
+    }
+    const detail = error
+      ? ` ${redactSensitive((error && error.stack) || (error && error.message) || String(error))}`
+      : ''
     try {
       if (fs.statSync(file).size > 128 * 1024) {
         const old = fs.readFileSync(file, 'utf8')
@@ -67,59 +93,85 @@ function appendStartupLog(message, error) {
     } catch {
       /* 首次启动还没有日志文件 */
     }
-    fs.appendFileSync(file, `[${new Date().toISOString()}] ${message}${detail}\n`, 'utf8')
+    fs.appendFileSync(file, `[${new Date().toISOString()}] ${redactSensitive(message)}${detail}\n`, 'utf8')
   } catch {
     /* 日志写不了不影响启动 */
   }
 }
 
-function escapeHtml(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[ch]))
+function logStage(message) {
+  appendStartupLog(`${message}（启动 ${Date.now() - APP_START_AT}ms）`)
 }
 
-function errorPageHtml(title, detail) {
-  const logFile = startupLogPath()
-  return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>LeagueBuddy</title>
-<style>
-html,body{margin:0;height:100%;background:#0a0e14;color:#eef4fa;font:14px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
-main{max-width:760px;margin:0 auto;padding:56px 28px}
-.tag{font-size:12px;letter-spacing:.16em;color:#c8aa6e;margin-bottom:10px}
-h1{margin:0 0 12px;font-size:22px}
-p{margin:10px 0;color:#a9b8c9}
-pre{margin:14px 0;padding:14px 16px;border:1px solid #2c3c50;border-radius:8px;background:#111a26;color:#eef4fa;white-space:pre-wrap;word-break:break-word;font:12px/1.6 Consolas,"Microsoft YaHei",monospace;user-select:text}
-code{padding:2px 6px;border-radius:4px;background:#17202e;color:#f0e6d2;font:12px Consolas,monospace;user-select:text;word-break:break-all}
-.tip{margin-top:18px;font-size:12px;color:#7f8fa3}
-</style></head><body><main>
-<div class="tag">LEAGUEBUDDY</div>
-<h1>${escapeHtml(title)}</h1>
-<p>程序没有正常进入主界面。请关闭后重试；如果反复出现，请把下面的错误信息或日志发给开发者。</p>
-<pre>${escapeHtml(detail)}</pre>
-<p>日志文件：<code>${escapeHtml(logFile)}</code></p>
-<div class="tip">也可以在程序目录的 程序文件\\userdata\\startup.log 找到它。</div>
-</main></body></html>`
+function buildErrorPage(error, { title, code, reason, context } = {}) {
+  const known = getKnownError(code || (error && error.code))
+  const finalTitle = title || (known && known.title) || '程序启动遇到问题'
+  const finalCode = (known && known.code) || code || (error && error.code) || 'UNKNOWN'
+  const detail = formatDiagnostic({
+    code: finalCode,
+    title: finalTitle,
+    reason: reason || (known && known.reason) || '',
+    error,
+    context: { logFile: startupLogPath(), ...(context || {}) },
+    app,
+    isElevated: isElevatedSafe,
+  })
+  const html = formatErrorPageHtml({
+    title: finalTitle,
+    detail,
+    code: finalCode,
+    reason: reason || (known && known.reason) || '',
+    solutions: known ? known.solutions : [],
+    logFile: startupLogPath(),
+  })
+  return { html, detail, title: finalTitle, code: finalCode }
 }
 
-function showStartupErrorPage(error, title = '程序启动遇到问题') {
+function showStartupErrorPage(error, title = '程序启动遇到问题', options = {}) {
   if (startupErrorShown) return
   startupErrorShown = true
-  const detail = (error && (error.stack || error.message)) || String(error || '')
+  if (watchdogTimer) {
+    clearTimeout(watchdogTimer)
+    watchdogTimer = null
+  }
   appendStartupLog(title, error)
+  let page
   try {
+    page = buildErrorPage(error, { title, ...options })
     if (!win || win.isDestroyed()) createWindow({ load: false })
     if (!win || win.isDestroyed()) throw new Error('主窗口不可用')
-    const html = errorPageHtml(title, detail)
-    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {})
+    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(page.html)).catch(() => {})
     if (!win.isVisible()) win.show()
   } catch (fail) {
     try {
+      const detail = page ? page.detail : redactSensitive((error && (error.stack || error.message)) || String(error || ''))
       dialog.showErrorBox('LeagueBuddy 启动失败', `${title}\n${detail}\n\n日志：${startupLogPath()}`)
     } catch {
       /* ignore */
     }
   }
+}
+
+function startStartupWatchdog() {
+  if (watchdogTimer) clearTimeout(watchdogTimer)
+  watchdogTimer = setTimeout(() => {
+    watchdogTimer = null
+    if (uiReady || startupErrorShown) return
+    appendStartupLog('启动看门狗触发：主界面长时间未就绪')
+    const err = Object.assign(new Error('等待主界面就绪超过 15 秒'), { code: 'STARTUP_WATCHDOG' })
+    showStartupErrorPage(err, '启动超时', { code: 'STARTUP_WATCHDOG' })
+  }, STARTUP_WATCHDOG_MS)
+  if (watchdogTimer && typeof watchdogTimer.unref === 'function') watchdogTimer.unref()
+}
+
+function loadSplash() {
+  if (!win || win.isDestroyed()) return Promise.resolve()
+  mainUiLoading = false
+  const splashPath = path.join(__dirname, 'splash.html')
+  return win.loadFile(splashPath).then(() => {
+    mainUiLoading = false
+    logStage('启动页已显示')
+  })
 }
 
 function createWindow({ load = true } = {}) {
@@ -162,14 +214,22 @@ function createWindow({ load = true } = {}) {
   })
 
   thisWin.webContents.on('did-finish-load', () => {
-    if (pageErrored) return
-    appendStartupLog(`主界面已加载（启动 ${Date.now() - APP_START_AT}ms）`)
+    if (pageErrored || startupErrorShown) return
+    if (mainUiLoading) {
+      logStage('主界面已加载')
+    } else {
+      logStage('启动页已加载')
+    }
   })
   thisWin.webContents.on('did-fail-load', (_event, code, description, url, isMainFrame) => {
     if (!isMainFrame || String(url || '').startsWith('data:')) return
     pageErrored = true
-    console.error('[startup] 主界面加载失败', code, description, url)
-    showStartupErrorPage(Object.assign(new Error(description || '页面加载失败'), { code }), '主界面加载失败')
+    console.error('[startup] 页面加载失败', code, description, url)
+    showStartupErrorPage(
+      Object.assign(new Error(description || '页面加载失败'), { code: 'STARTUP_LOAD_FAILED', originalCode: code }),
+      '主界面加载失败',
+      { code: 'STARTUP_LOAD_FAILED' }
+    )
   })
   thisWin.webContents.on('render-process-gone', (_event, details) => {
     const reason = (details && details.reason) || 'unknown'
@@ -177,8 +237,11 @@ function createWindow({ load = true } = {}) {
     appendStartupLog('渲染进程异常退出', new Error(reason))
     if (reason !== 'clean-exit' && reason !== 'killed') {
       pageErrored = true
-      showStartupErrorPage(new Error(`渲染进程异常退出：${reason}`), '主界面异常退出')
+      showStartupErrorPage(new Error(`渲染进程异常退出：${reason}`), '主界面异常退出', { code: 'RENDERER_GONE' })
     }
+  })
+  thisWin.on('unresponsive', () => {
+    appendStartupLog('主界面无响应')
   })
 
   thisWin.on('closed', () => {
@@ -196,10 +259,11 @@ function createWindow({ load = true } = {}) {
 
 function loadMainUI() {
   if (!win || win.isDestroyed()) return
+  mainUiLoading = true
   if (isDev) {
     win.loadURL(DEV_URL).catch((error) => {
       console.error('[startup] 开发页加载失败', error)
-      showStartupErrorPage(error, '主界面加载失败')
+      showStartupErrorPage(error, '主界面加载失败', { code: 'STARTUP_LOAD_FAILED' })
     })
     return
   }
@@ -210,7 +274,7 @@ function loadMainUI() {
   if (process.argv.includes('--tab=stats')) u.searchParams.set('tab', 'stats')
   win.loadURL(u.href).catch((error) => {
     console.error('[startup] 主界面加载失败', error)
-    showStartupErrorPage(error, '主界面加载失败')
+    showStartupErrorPage(error, '主界面加载失败', { code: 'STARTUP_LOAD_FAILED' })
   })
 }
 
@@ -218,17 +282,25 @@ function handle(channel, fn) {
   ipcMain.handle(channel, async (_evt, ...args) => {
     if (!firstIpcLogged && !channel.startsWith('win:')) {
       firstIpcLogged = true
-      appendStartupLog(`主界面已就绪（启动 ${Date.now() - APP_START_AT}ms，首个请求 ${channel}）`)
+      uiReady = true
+      if (watchdogTimer) {
+        clearTimeout(watchdogTimer)
+        watchdogTimer = null
+      }
+      logStage(`主界面已就绪（首个请求 ${channel}）`)
     }
     try {
       const data = await fn(...args)
       return { ok: true, data }
     } catch (e) {
+      const code = (e && e.code) || 'ERROR'
+      const known = getKnownError(code)
       return {
         ok: false,
-        error: (e && e.message) || String(e),
-        code: (e && e.code) || 'ERROR',
+        error: redactSensitive((e && e.message) || String(e)),
+        code,
         status: (e && e.status) || 0,
+        known,
       }
     }
   })
@@ -764,6 +836,23 @@ function registerIpc() {
     return { ok: false, error: '只允许 http/https' }
   })
 
+  handle('app:openLogFolder', async () => {
+    const dir = app.getPath('userData')
+    const err = await shell.openPath(dir)
+    if (err) throw Object.assign(new Error(err), { code: 'OPEN_LOG_FAILED' })
+    return true
+  })
+  handle('app:diagnosticInfo', async () => {
+    const { collectEnvironment } = require('./diagnostics')
+    return { env: collectEnvironment({ app, isElevated: isElevatedSafe }), logFile: startupLogPath() }
+  })
+  handle('app:retryUI', async () => {
+    startupErrorShown = false
+    uiReady = false
+    loadMainUI()
+    return true
+  })
+
   handle('win:minimize', async () => (win ? win.minimize() : null))
   handle('win:toggleMaximize', async () => {
     if (!win) return null
@@ -858,9 +947,16 @@ if (!gotSingleInstanceLock) {
     }
   }
 
-  app.whenReady().then(() => {
-    // 第一件事先把窗口亮出来，后续配置和初始化都在窗口可见后完成
+  app.whenReady().then(async () => {
+    // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
+    startStartupWatchdog()
+    try {
+      await loadSplash()
+    } catch (error) {
+      appendStartupLog('启动页加载失败', error)
+    }
+    logStage('数据目录与基础配置初始化')
 
     core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
     core.matchesConfigure({
@@ -960,13 +1056,15 @@ if (!gotSingleInstanceLock) {
       console.error('[startup] 初始化部分功能失败，仍显示主窗口', error)
       appendStartupLog('初始化部分功能失败', error)
     }
-    appendStartupLog(`服务初始化完成（启动 ${Date.now() - APP_START_AT}ms）`)
+    logStage('服务初始化完成')
     loadMainUI()
-    try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
-    try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
-    try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
-    startLiveBridge()
-    try { claimService?.scheduleStartupAutoRun() } catch (error) { console.error('[claim] 启动自动领取失败', error) }
+    setTimeout(() => {
+      try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
+      try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
+      try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
+      startLiveBridge()
+      try { claimService?.scheduleStartupAutoRun() } catch (error) { console.error('[claim] 启动自动领取失败', error) }
+    }, 0)
     scheduleTestAutoExit(process.argv, () => app.quit())
 
     app.on('activate', () => {
@@ -974,7 +1072,7 @@ if (!gotSingleInstanceLock) {
     })
   }).catch((error) => {
     console.error('[startup] 应用启动失败', error)
-    showStartupErrorPage(error, '应用启动失败')
+    showStartupErrorPage(error, '应用启动失败', { code: (error && error.code) || 'STARTUP_INIT_FAILED' })
     if (!win || win.isDestroyed()) app.quit()
   })
 }

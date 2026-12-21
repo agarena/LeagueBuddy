@@ -244,6 +244,8 @@ function loadMainShutdownHarness() {
       if (name === '../core') return { connection: {}, catalog: {} }
       if (name === '../core/lcu/store') return {}
       if (name === '../core/claim-notify') return { buildClaimNotification: () => ({ title: '', body: '' }) }
+      if (name === './diagnostics') return require('../electron/diagnostics')
+      if (name === '../core/error-catalog') return require('../core/error-catalog')
       if (name === '../core/app-settings') return {
         createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 50 }), save: () => ({}) }),
         LOAD_COUNT_OPTIONS: [10, 20, 40, 100],
@@ -380,16 +382,23 @@ test('启动先显示窗口和启动页，再初始化，加载失败显示错�
   assert.ok(readyStart > 0 && readyEnd > readyStart)
   const readyBlock = source.slice(readyStart, readyEnd)
   assert.ok(readyBlock.indexOf('createWindow({ load: false })') >= 0, 'whenReady must create window')
+  assert.ok(readyBlock.indexOf('await loadSplash()') > readyBlock.indexOf('createWindow({ load: false })'), '启动页必须在窗口创建后立即显示')
   assert.ok(
     readyBlock.indexOf('createWindow({ load: false })') < readyBlock.indexOf('core.configure('),
     '窗口必须在其它初始化之前显示'
   )
   assert.match(source, /function loadMainUI\(\)/)
+  assert.match(source, /function loadSplash\(\)/)
+  assert.match(source, /splash\.html/)
   assert.match(source, /thisWin\.show\(\)/)
   assert.match(source, /thisWin\.webContents\.on\('did-fail-load'/)
   assert.match(source, /showStartupErrorPage\(/)
   assert.match(source, /try \{\s*registerIpc\(\)\s*\} catch \(error\)/)
   assert.match(source, /createSettingsStore\(\{ dataDir: path\.join\(app\.getPath\('temp'\), 'leaguebuddy'\) \}\)/)
+  const splash = fs.readFileSync(path.join(ROOT, 'electron', 'splash.html'), 'utf8')
+  assert.match(splash, /正在打开主界面/)
+  assert.ok(fs.existsSync(path.join(ROOT, 'core', 'diagnostics.js')))
+  assert.ok(fs.existsSync(path.join(ROOT, 'core', 'error-catalog.js')))
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
   assert.match(html, /id="boot-splash"/)
   assert.match(html, /正在打开主界面/)
@@ -401,15 +410,20 @@ test('启动初始化失败会显示错误页并记录日志，第二次启动�
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(source, /function appendStartupLog\(message, error\)/)
   assert.match(source, /startup\.log/)
-  assert.match(source, /function errorPageHtml\(title, detail\)/)
+  assert.match(source, /function buildErrorPage\(error,/)
+  assert.match(source, /formatErrorPageHtml\(/)
   assert.match(source, /function showStartupErrorPage\(error, title/)
   assert.match(source, /dialog\.showErrorBox\('LeagueBuddy 启动失败'/)
+  assert.match(source, /startStartupWatchdog\(\)/)
+  assert.match(source, /STARTUP_WATCHDOG/)
+  assert.match(source, /formatStartupHeader\(/)
+  assert.match(source, /redactSensitive\(/)
   assert.match(source, /\}\)\.catch\(\(error\) => \{\s*console\.error\('\[startup\] 应用启动失败'/)
-  assert.match(source, /showStartupErrorPage\(error, '应用启动失败'\)/)
+  assert.match(source, /showStartupErrorPage\(error, '应用启动失败'/)
   assert.match(source, /if \(!win\) \{\s*if \(app\.isReady\(\)\) createWindow\(\)\s*else app\.whenReady\(\)\.then\(\(\) => \{ if \(!win\) createWindow\(\) \}\)\.catch\(\(\) => \{\}\)/)
   assert.match(source, /try \{ inGameService\?\.start\(\) \} catch/)
   assert.match(source, /窗口已显示（启动/)
-  assert.match(source, /主界面已就绪（启动/)
+  assert.match(source, /主界面已就绪（首个请求/)
 })
 
 test('提权重启前释放单实例锁，取消 UAC 后能恢复原实例', () => {
