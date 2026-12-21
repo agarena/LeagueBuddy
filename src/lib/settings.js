@@ -45,11 +45,13 @@ export const DEFAULT_APP_SETTINGS = {
     blockKeyProtection: true,
     channel: 'team',
     lineIntervalMs: 65,
+    tauntEnabled: false,
   },
   voiceInput: {
     mode: 'hold',
     channel: 'current',
     hotkey: 'CapsLock',
+    autoSend: true,
     hotwords: '',
     processEnabled: true,
     filter: true,

@@ -6,7 +6,7 @@ Windows 桌面工具，用于查看英雄联盟藏品、比较皮肤、制定方
 
 ## 下载
 
-当前版本 **v1.1.4**（本地内部更新，尚未发布到下载页）。下载页与更新日志源码在 `site/`（`index.html`、`changelog.html`），双击即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
+当前版本 **v1.1.5**（本地内部更新，尚未发布到下载页）。下载页与更新日志源码在 `site/`（`index.html`、`changelog.html`），双击即可本地查看（纯静态、无外部请求）；发布时把安装包放到 `site/assets/downloads/` 并上传 `site/`。
 
 - Windows 10 / 11 x64
 - 已启动并登录英雄联盟国服客户端

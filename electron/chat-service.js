@@ -89,6 +89,8 @@ function createElectronChatService(options = {}) {
         const sender = createInGameSender({ ops, settings })
         const result = await sender.sendLines(lines, {
           signal: sendOptions.signal || null,
+          channel: sendOptions.channel,
+          purpose: sendOptions.purpose,
           isForeground: () => isGameProcessForeground(ops.raw()),
         })
         return { ...result, transport: 'kotone' }
@@ -110,7 +112,11 @@ function createElectronChatService(options = {}) {
     sendSuggestionLines: (lines) => service.sendLcuMessage(Array.isArray(lines) ? lines.join('\n') : String(lines || '')),
     presets: {
       load: () => presetsStore.loadPresets(presetFile),
-      save: (items) => presetsStore.savePresets(presetFile, items),
+      save: (items) => {
+        const saved = presetsStore.savePresets(presetFile, items)
+        try { options.onPresetsChanged?.(saved) } catch { /* ignore */ }
+        return saved
+      },
     },
   }
 }

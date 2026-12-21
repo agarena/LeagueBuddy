@@ -13,6 +13,7 @@ import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
+import { VoiceProvider } from './lib/voiceContext.jsx'
 import UpdateModal from './components/UpdateModal.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
@@ -203,11 +204,17 @@ export default function App() {
     const offSettings = api && typeof api.onSettingsChanged === 'function'
       ? api.onSettingsChanged((next) => setAppSettings(mergeAppSettings(DEFAULT_APP_SETTINGS, next)))
       : null
+    const offNotice = api && typeof api.onIngameNotice === 'function'
+      ? api.onIngameNotice((notice) => { if (notice && notice.text) notify(notice.text) })
+      : null
 
     loadVideoMap()
 
     checkAppUpdate(false)
-    return () => { if (typeof offSettings === 'function') offSettings() }
+    return () => {
+      if (typeof offSettings === 'function') offSettings()
+      if (typeof offNotice === 'function') offNotice()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -352,6 +359,7 @@ export default function App() {
   return (
     <ShowSummonerNameContext.Provider value={showName}>
     <AppSettingsContext.Provider value={settingsContextValue}>
+    <VoiceProvider>
     <div className="app cd-app">
       <header className="cd-topbar">
         <div className="cd-brand">
@@ -621,6 +629,7 @@ export default function App() {
 
       {toast ? <div className="toast">{toast}</div> : null}
     </div>
+    </VoiceProvider>
     </AppSettingsContext.Provider>
     </ShowSummonerNameContext.Provider>
   )

@@ -37,6 +37,8 @@ let settingsStore = null
 let inGameService = null
 let floatWindow = null
 let voiceHotkey = null
+let inGameHotkeys = null
+let chatContext = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
@@ -188,10 +190,18 @@ function registerIpc() {
     try { voiceService?.refreshHotwords?.() } catch { /* ignore */ }
     return next
   })
+  const { createChatContext } = require('./chat-context')
+  const { createInGameHotkeys } = require('./in-game-hotkeys')
+  const { renderTemplateMessage } = require('../core/chat/template')
+  const { pickTauntLine, loadTauntData } = require('../core/in-game/taunt')
+  chatContext = createChatContext({})
   chatService = createElectronChatService({
     userDataDir: app.getPath('userData'),
     nativeInputService,
     getSettings: () => settingsStore.get(),
+    onPresetsChanged: () => {
+      try { inGameHotkeys?.refresh() } catch { /* ignore */ }
+    },
   })
   const { createFloatWindow } = require('./float-window')
   const { createInGameService } = require('./in-game-service')
@@ -233,6 +243,81 @@ function registerIpc() {
     inGameService?.refresh?.()
     return { ok: true, automation: saved.automation }
   })
+  async function handlePresetHotkey(binding) {
+    const preset = binding && binding.preset ? binding.preset : binding
+    if (!preset || !preset.text) return
+    try {
+      const vars = await chatContext.collect()
+      const text = renderTemplateMessage(preset.text, vars)
+      if (!text) throw new Error('模板渲染后内容为空')
+      const result = await chatService.sendLines([text], { purpose: 'preset' })
+      const ok = !!(result && result.ok)
+      const firstError = result && Array.isArray(result.results)
+        ? (result.results.find((row) => row && row.error) || {}).error
+        : ''
+      const error = ok ? '' : (firstError || (result && result.error) || '发送失败')
+      broadcast('chat:preset:triggered', { ok, presetId: preset.id || '', text, error })
+      broadcast('ingame:notice', { type: 'preset', ok, text: ok ? `已发送预设：${text}` : `预设发送失败：${error}` })
+    } catch (error) {
+      const message = (error && error.message) || String(error)
+      broadcast('chat:preset:triggered', { ok: false, presetId: preset.id || '', text: '', error: message })
+      broadcast('ingame:notice', { type: 'preset', ok: false, text: `预设发送失败：${message}` })
+    }
+  }
+
+  let tauntTriggerRunning = false
+  async function handleTauntHotkey(ordinal) {
+    if (tauntTriggerRunning) return
+    const settings = settingsStore.get()
+    if (!(settings.inGameSend && settings.inGameSend.tauntEnabled)) return
+    tauntTriggerRunning = true
+    try {
+      const vars = await chatContext.collect()
+      let championId = 0
+      if (vars.champion) {
+        const names = (chatContext.names && chatContext.names.names) || {}
+        for (const [id, name] of Object.entries(names)) {
+          if (name === vars.champion) { championId = Number(id); break }
+        }
+      }
+      if (!championId) championId = Number(inGameService?.getSelfChampionId?.() || 0)
+      const line = pickTauntLine(championId, ordinal, loadTauntData())
+      if (!line) {
+        broadcast('ingame:notice', { type: 'taunt', ok: false, text: '当前英雄没有可用的嘲讽台词' })
+        return
+      }
+      const result = await chatService.sendLines([line], { channel: 'all', purpose: 'taunt' })
+      const ok = !!(result && result.ok)
+      const firstError = result && Array.isArray(result.results)
+        ? (result.results.find((row) => row && row.error) || {}).error
+        : ''
+      const error = ok ? '' : (firstError || (result && result.error) || '发送失败')
+      broadcast('chat:taunt:result', { ok, line, ordinal, error })
+      broadcast('ingame:notice', { type: 'taunt', ok, text: ok ? `已发送嘲讽：${line}` : `嘲讽发送失败：${error}` })
+    } catch (error) {
+      const message = (error && error.message) || String(error)
+      broadcast('chat:taunt:result', { ok: false, line: '', ordinal, error: message })
+      broadcast('ingame:notice', { type: 'taunt', ok: false, text: `嘲讽发送失败：${message}` })
+    } finally {
+      tauntTriggerRunning = false
+    }
+  }
+
+  inGameHotkeys = createInGameHotkeys({
+    nativeInputService,
+    getBindings: () => {
+      try {
+        return chatService.presets.load()
+          .filter((item) => item && item.enabled !== false && item.hotkey)
+          .map((item) => ({ ...item, preset: item }))
+      } catch { return [] }
+    },
+    getSettings: () => settingsStore.get(),
+    onPreset: (binding) => { handlePresetHotkey(binding) },
+    onTaunt: (ordinal) => { handleTauntHotkey(ordinal) },
+    log: (message) => console.error('[hotkeys]', message),
+  })
+
   const { createVoiceHotkey } = require('./voice-hotkey')
   voiceService = createVoiceService({
     userDataDir: app.getPath('userData'),
@@ -676,6 +761,7 @@ if (!gotSingleInstanceLock) {
     registerIpc()
     createWindow()
     inGameService?.start()
+    try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
     startLiveBridge()
     claimService?.scheduleStartupAutoRun()
     scheduleTestAutoExit(process.argv, () => app.quit())
@@ -689,6 +775,9 @@ if (!gotSingleInstanceLock) {
 app.on('before-quit', async (event) => {
   try { voiceHotkey?.stop() } catch { /* ignore */ }
   voiceHotkey = null
+  try { inGameHotkeys?.stop() } catch { /* ignore */ }
+  inGameHotkeys = null
+  chatContext = null
   try { inGameService?.stop() } catch { /* ignore */ }
   try { floatWindow?.destroy?.() } catch { /* ignore */ }
   inGameService = null

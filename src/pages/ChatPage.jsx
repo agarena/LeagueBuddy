@@ -4,9 +4,14 @@ import {
   MAX_TEXT_LENGTH,
   canSavePreset,
   codePointLength,
+  hotkeyFromKeyboardEvent,
+  isValidHotkeyDraft,
+  insertTemplateVariable,
   requestPresetSave,
   savePresetEditor,
 } from '../lib/chatPage.js'
+import templateModule from '../../core/chat/template.js'
+const { TEMPLATE_VARIABLES } = templateModule
 import VoicePanel from './VoicePanel.jsx'
 
 const TABS = [
@@ -81,14 +86,35 @@ export default function ChatPage({ visible, embedded = false }) {
   }
 
   async function save() {
+    if (draft.hotkey && !isValidHotkeyDraft(draft.hotkey)) { setError('快捷键格式不支持，请按 Ctrl+F1 / Alt+1 / F8 这类写法'); return }
     const nextEditor = await savePresetEditor({ draft, editingId }, presets, persist)
     setDraft(nextEditor.draft)
     setEditingId(nextEditor.editingId)
   }
 
+  function captureHotkey(e) {
+    if (e.key === 'Tab') return
+    e.preventDefault()
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      setDraft((prev) => ({ ...prev, hotkey: '' }))
+      setDirty(true)
+      return
+    }
+    const combo = hotkeyFromKeyboardEvent(e)
+    if (combo === null) return
+    setDraft((prev) => ({ ...prev, hotkey: combo }))
+    setDirty(true)
+    if (e.key === 'Escape') e.currentTarget?.blur?.()
+  }
+
+  function insertVariable(key) {
+    setDraft((prev) => ({ ...prev, text: insertTemplateVariable(prev.text, key) }))
+    setDirty(true)
+  }
+
   function edit(item) {
     setEditingId(item.id)
-    setDraft({ id: item.id, text: item.text, enabled: item.enabled })
+    setDraft({ id: item.id, text: item.text, enabled: item.enabled, hotkey: item.hotkey || '' })
     setNotice('')
   }
 
@@ -176,7 +202,29 @@ export default function ChatPage({ visible, embedded = false }) {
               placeholder="例如：稳住，我们能赢！"
               onChange={(e) => { setDraft({ ...draft, text: e.target.value }); setDirty(true) }} />
           </label>
-          <p className="chat-hint">单行文本，不支持换行或控制字符；最多保存 10 条。</p>
+          <p className="chat-hint">单行文本，不支持换行或控制字符（渲染后最多 {MAX_TEXT_LENGTH} 字）；最多保存 10 条。</p>
+          <div className="chat-vars">
+            <div className="chat-vars-head"><b>可用变量</b><span>点击插入，发送时替换成当前值；取不到时为空</span></div>
+            <div className="chat-vars-list">
+              {TEMPLATE_VARIABLES.map((item) => (
+                <button key={item.key} type="button" className="chat-var" title={`${item.label}（${item.group}），例：${item.example}`} disabled={sending || saving} onClick={() => insertVariable(item.key)}>{`{${item.key}}`}</button>
+              ))}
+            </div>
+          </div>
+          <label className="chat-field chat-hotkey-field">
+            <span>触发快捷键 <em>全局生效，留空不绑定</em></span>
+            <div className="chat-hotkey-row">
+              <input
+                className="chat-hotkey-input"
+                value={draft.hotkey || ''}
+                readOnly
+                placeholder="点这里后直接按组合键，例如 Ctrl+F1 / Alt+1 / F8"
+                disabled={sending || saving}
+                onKeyDown={captureHotkey}
+              />
+              {draft.hotkey ? <button type="button" className="btn" disabled={sending || saving} onClick={() => { setDraft({ ...draft, hotkey: '' }); setDirty(true) }}>清除</button> : null}
+            </div>
+          </label>
           <label className="chat-check">
             <input type="checkbox" checked={draft.enabled} disabled={sending || saving}
               onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} />
@@ -206,7 +254,7 @@ export default function ChatPage({ visible, embedded = false }) {
                 </div>
                 <div className="chat-item-body">
                   <p>{item.text}</p>
-                  <span className="chat-item-state">{item.enabled ? '已启用' : '已停用'}</span>
+                  <span className="chat-item-state">{item.enabled ? '已启用' : '已停用'}{item.hotkey ? ` · 快捷键 ${item.hotkey}` : ''}</span>
                 </div>
                 <div className="chat-item-actions">
                   <button className="btn" disabled={sending || saving} onClick={() => edit(item)}>编辑</button>

@@ -358,7 +358,9 @@ function createVoiceService(options = {}) {
       if (!cleaned) fail('没有可发送的识别文本', 'EMPTY_TRANSCRIPT')
       if (!chatService || typeof chatService.sendLines !== 'function') fail('聊天发送服务不可用', 'CHAT_UNAVAILABLE')
       try {
-        const result = await chatService.sendLines([cleaned])
+        const cfg = voiceSettings()
+        const channel = cfg.channel === 'team' || cfg.channel === 'all' ? cfg.channel : undefined
+        const result = await chatService.sendLines([cleaned], { channel, purpose: 'voice' })
         if (!result?.ok) {
           const message = result?.error || '发送失败，请检查输入闸门与游戏状态'
           if (recordsFile) { try { updateLastRecord(recordsFile, { sent: false, error: message }) } catch { /* ignore */ } }

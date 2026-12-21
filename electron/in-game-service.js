@@ -75,6 +75,7 @@ function createInGameService(options = {}) {
   let playAgainScheduledKey = null
   let handledGameKey = null
   let lastSuggestion = null
+  let lastSelfChampionId = 0
 
   if (settingsStore) {
     const cs = settingsStore.get().champSelect || {}
@@ -453,6 +454,8 @@ function createInGameService(options = {}) {
           const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
           const next = parseChampSelectState({ session, gameflow, phase, selfPuuid })
           overlayState = next
+          const selfMember = next.myTeam.find((m) => m.isSelf)
+          if (selfMember && selfMember.championForStats) lastSelfChampionId = Number(selfMember.championForStats) || 0
           try { await handleAutoPickBan(conn, session) } catch { /* ignore */ }
           await handleSideHint(conn, next)
           if (panelExpanded) {
@@ -594,6 +597,7 @@ function createInGameService(options = {}) {
     sendSuggestion,
     scheduleTick,
     getLastSuggestion: () => lastSuggestion,
+    getSelfChampionId: () => lastSelfChampionId,
     getExpanded: () => panelExpanded,
     setFloatWindow: (next) => { floatWindow = next },
   }

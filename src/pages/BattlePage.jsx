@@ -296,6 +296,11 @@ export default function BattlePage({ visible = true }) {
             <Toggle checked={send.blockKeyProtection !== false} onChange={(v) => patch('inGameSend', { ...send, blockKeyProtection: v })} label="挡键保护" hint="发送文字期间短暂吞掉玩家误按的按键，避免发消息时误触技能" />
             <p className="bt-hint">全局输入锁排队，等修饰键松开后再打字；每行发送前检查游戏是否在前台，失焦立即中止；失败不重试、不补发。</p>
           </section>
+          <section className="bt-card">
+            <h3>英雄嘲讽（Ctrl+1~5）</h3>
+            <Toggle checked={!!send.tauntEnabled} onChange={(v) => patch('inGameSend', { ...send, tauntEnabled: v })} label="游戏内按 Ctrl+1~5 自动在所有人聊天发当前英雄的嘲讽台词" hint="第 1~5 键对应第 1~5 句嘲讽台词（不足时循环）；台词来自 173 位英雄的国服语音库，只在英雄联盟对局窗口在前台时触发" />
+            <p className="bt-hint">按下时不会吞掉按键，英雄的嘲讽动作照常播放；发送走游戏内发送时序（所有人频道用 Shift+Enter），其他阶段或游戏不在前台时不动作。</p>
+          </section>
           <div className="bt-embed">
             <ChatPage visible={visible && tab === 'send'} embedded />
           </div>
@@ -319,7 +324,7 @@ export default function BattlePage({ visible = true }) {
                 { value: 'team', label: '队伍' },
                 { value: 'all', label: '所有人' },
               ]} onChange={(v) => patch('voiceInput', { ...voice, channel: v })} />
-              <TextField label="说话热键" hint="默认 CapsLock，填键名如 CapsLock / F8" value={voice.hotkey || 'CapsLock'} onChange={(v) => patch('voiceInput', { ...voice, hotkey: v })} />
+              <TextField label="说话热键" hint="默认 CapsLock，填键名如 CapsLock / F8；应用在后台或游戏内也生效" value={voice.hotkey || 'CapsLock'} onChange={(v) => patch('voiceInput', { ...voice, hotkey: v })} />
               <SelectField label="识别记录" value={voice.recordsMode || 'capped'} options={[
                 { value: 'capped', label: '保留最近几条' },
                 { value: 'all', label: '全部保留' },
@@ -327,17 +332,16 @@ export default function BattlePage({ visible = true }) {
               ]} onChange={(v) => patch('voiceInput', { ...voice, recordsMode: v })} />
               <NumField label="保留最近" value={voice.recordsMax || 1000} min={1} max={100000} suffix="条" onChange={(v) => patch('voiceInput', { ...voice, recordsMax: v })} />
             </div>
+            <Toggle checked={voice.autoSend !== false} onChange={(v) => patch('voiceInput', { ...voice, autoSend: v })} label="识别完自动发送" hint="按住说话 / 自动 / 说一句就走 / 一直听识别完成后直接按上面频道发出去；录音笔模式仍先看文字再手动点发送" />
             <Toggle checked={voice.processEnabled !== false} onChange={(v) => patch('voiceInput', { ...voice, processEnabled: v })} label="文字处理" hint="发之前按下面开关处理，并记一条识别记录" />
             <div className="bt-subgrid">
               <Toggle checked={voice.filter !== false} onChange={(v) => patch('voiceInput', { ...voice, filter: v })} label="屏蔽词" hint="默认开启；替换为内置英雄联盟友好用语表" />
-              <Toggle checked={false} onChange={() => {}} label="润色（暂未接入）" hint="需要额外模型接口，本次置灰" />
-              <Toggle checked={false} onChange={() => {}} label="翻译（暂未接入）" hint="需要额外模型接口，本次置灰" />
             </div>
             <label className="bt-field bt-hotwords">
               <span>自定义热词<em>每行一个，连同内置英雄/装备术语一起送给识别器</em></span>
               <textarea className="select" rows={3} value={voice.hotwords || ''} onChange={(e) => patch('voiceInput', { ...voice, hotwords: e.target.value })} placeholder="例如：德莱文&#10;永恩&#10;海克斯闪现" />
             </label>
-            <p className="bt-hint">热键由底层键盘钩子全局捕获（默认 CapsLock，按住说话；其它模式为按一下开始 / 再按结束），引擎启动后生效；修改热词后重新进入本页或重启识别器生效。识别仍使用下方现有本地/在线引擎，发送走上面的游戏内发送时序与挡键保护。</p>
+            <p className="bt-hint">全局说话热键（默认 CapsLock）：按住说话模式按住说、松开结束；自动 / 说一句就走 / 一直听会在停顿约 1 秒后自动结束；录音笔是点一下开始、再点一下结束。应用在后台或游戏里也响应。识别使用下方本地/在线引擎，发送走上面的游戏内发送时序与挡键保护。</p>
           </section>
           <VoicePanel visible={visible && tab === 'voice'} hidden={false} voiceMode={voice.mode || 'hold'} />
         </div>

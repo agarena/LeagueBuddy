@@ -6,6 +6,8 @@ const crypto = require('node:crypto')
 const MAX_PRESETS = 10
 const MAX_TEXT_LENGTH = 200
 
+const { parseHotkeyCombo } = require('./hotkeys')
+
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/u
 
 function invalid(message) {
@@ -20,17 +22,28 @@ function validatePreset(item) {
   if (CONTROL_CHARS.test(item.text)) throw invalid('预设内容不能包含控制字符或换行')
   if ([...item.text].length > MAX_TEXT_LENGTH) throw invalid(`预设内容不能超过 ${MAX_TEXT_LENGTH} 个字符`)
   if (item.enabled !== undefined && typeof item.enabled !== 'boolean') throw invalid('预设启用状态必须是布尔值')
-  return { id: item.id, text: item.text, enabled: item.enabled !== false }
+  let hotkey = ''
+  if (item.hotkey != null && String(item.hotkey).trim()) {
+    const parsed = parseHotkeyCombo(item.hotkey)
+    if (!parsed) throw invalid(`快捷键「${String(item.hotkey).trim()}」格式不支持，请填类似 Ctrl+F1、Alt+1 或 F8`)
+    hotkey = parsed.normalized
+  }
+  return { id: item.id, text: item.text, enabled: item.enabled !== false, hotkey }
 }
 
 function validatePresets(items) {
   if (!Array.isArray(items)) throw invalid('预设列表必须是数组')
   if (items.length > MAX_PRESETS) throw invalid(`最多只能保存 ${MAX_PRESETS} 条预设`)
   const ids = new Set()
+  const hotkeys = new Set()
   return items.map((item) => {
     const preset = validatePreset(item)
     if (ids.has(preset.id)) throw invalid(`预设 id 重复：${preset.id}`)
     ids.add(preset.id)
+    if (preset.hotkey) {
+      if (hotkeys.has(preset.hotkey)) throw invalid(`快捷键 ${preset.hotkey} 已被其他预设占用`)
+      hotkeys.add(preset.hotkey)
+    }
     return preset
   })
 }

@@ -33,6 +33,8 @@ test('app settings default to 50 recent games and expose the unified options', (
   assert.equal(cfg.automation.autoReturnToLobby, false)
   assert.equal(cfg.inGameSend.openChatKey, 'Enter')
   assert.equal(cfg.inGameSend.blockKeyProtection, true)
+  assert.equal(cfg.inGameSend.tauntEnabled, false)
+  assert.equal(cfg.voiceInput.autoSend, true)
   assert.equal(cfg.voiceInput.mode, 'hold')
   assert.equal(cfg.voiceInput.filter, true)
   assert.equal(cfg.voiceInput.polish, false)
@@ -47,8 +49,8 @@ test('app settings normalize invalid and out-of-range values', () => {
     champSelect: { scale: 9, xOffset: -999, showEnemies: false, floatX: 123.6, floatY: 'abc', floatExpanded: 1 },
     autoPickBan: { enabled: true, mode: 'bogus', picks: { top: [266, 266, -1, 'x', 103], jungle: 'no' }, bans: [1, 2, 3, 4] },
     automation: { autoAccept: true, autoStartMatchmaking: 1 },
-    inGameSend: { channel: 'bogus', lineIntervalMs: -5, preferClipboardPaste: 1 },
-    voiceInput: { mode: 'bogus', channel: 'team', recordsMode: 'bogus', recordsMax: 0, polish: true, translate: true },
+    inGameSend: { channel: 'bogus', lineIntervalMs: -5, preferClipboardPaste: 1, tauntEnabled: 1 },
+    voiceInput: { mode: 'bogus', channel: 'team', recordsMode: 'bogus', recordsMax: 0, polish: true, translate: true, autoSend: false },
   })
   assert.equal(cfg.defaultLoadCount, 40)
   assert.equal(cfg.champSelect.scale, 1.6)
@@ -69,6 +71,9 @@ test('app settings normalize invalid and out-of-range values', () => {
   assert.equal(cfg.inGameSend.channel, 'team')
   assert.equal(cfg.inGameSend.lineIntervalMs, 0)
   assert.equal(cfg.inGameSend.preferClipboardPaste, true)
+  assert.equal(cfg.inGameSend.tauntEnabled, true)
+  assert.equal(cfg.inGameSend.lineIntervalMs, 0)
+  assert.equal(cfg.voiceInput.autoSend, false)
   assert.equal(cfg.voiceInput.mode, 'hold')
   assert.equal(cfg.voiceInput.channel, 'team')
   assert.equal(cfg.voiceInput.recordsMode, 'capped')

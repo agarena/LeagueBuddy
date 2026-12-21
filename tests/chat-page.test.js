@@ -79,9 +79,21 @@ test('savePresetEditor clears the draft and editingId after persistence succeeds
   const result = await savePresetEditor(editor, presets, async () => true)
 
   assert.deepEqual(result, {
-    draft: { id: '', text: '', enabled: true },
+    draft: { id: '', text: '', enabled: true, hotkey: '' },
     editingId: null,
   })
+})
+
+test('hotkey capture converts keyboard events into normalized combos', () => {
+  const { hotkeyFromKeyboardEvent, isValidHotkeyDraft } = loadChatPageHelpers()
+  assert.equal(hotkeyFromKeyboardEvent({ key: 'F1', code: 'F1', ctrlKey: true }), 'Ctrl+F1')
+  assert.equal(hotkeyFromKeyboardEvent({ key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true }), 'Ctrl+Shift+1')
+  assert.equal(hotkeyFromKeyboardEvent({ key: 'a', code: 'KeyA', altKey: true }), 'Alt+A')
+  assert.equal(hotkeyFromKeyboardEvent({ key: 'Control', code: 'ControlLeft', ctrlKey: true }), null)
+  assert.equal(hotkeyFromKeyboardEvent({ key: 'Escape', code: 'Escape' }), '')
+  assert.equal(isValidHotkeyDraft(''), true)
+  assert.equal(isValidHotkeyDraft('Ctrl+F1'), true)
+  assert.equal(isValidHotkeyDraft('Ctrl+Nope'), false)
 })
 
 test('canSavePreset counts astral characters as one Unicode code point', () => {

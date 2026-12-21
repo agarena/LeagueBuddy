@@ -1,6 +1,7 @@
 'use strict'
 
 const { vkForName } = require('./native-send-ops')
+const { subscribeKeyEvents, setSwallowedKey } = require('./key-events')
 
 function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt = () => {}, log = () => {} } = {}) {
   let release = null
@@ -8,6 +9,7 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
   let swallowedVk = 0
   let keyDown = false
   let running = false
+  let unsubscribe = null
 
   function configuredVk() {
     const settings = getSettings() || {}
@@ -32,13 +34,9 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
   }
 
   function swallow(vk) {
-    if (swallowedVk && swallowedVk !== vk && input && typeof input.setSwallowedKey === 'function') {
-      try { input.setSwallowedKey(swallowedVk, false) } catch { /* ignore */ }
-    }
+    if (swallowedVk && swallowedVk !== vk) setSwallowedKey(input, swallowedVk, false)
     swallowedVk = vk || 0
-    if (vk && input && typeof input.setSwallowedKey === 'function') {
-      try { input.setSwallowedKey(vk, true) } catch { /* ignore */ }
-    }
+    if (vk) setSwallowedKey(input, vk, true)
   }
 
   function start() {
@@ -55,7 +53,7 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
         release = null
         return false
       }
-      if (typeof input.onKeyEvent === 'function') input.onKeyEvent(handleEvent)
+      unsubscribe = subscribeKeyEvents(input, handleEvent)
       running = true
       keyDown = false
       swallow(configuredVk())
@@ -74,12 +72,11 @@ function createVoiceHotkey({ nativeInputService, getSettings = () => ({}), onPtt
     if (!running && !release) return
     running = false
     keyDown = false
-    if (input && swallowedVk && typeof input.setSwallowedKey === 'function') {
-      try { input.setSwallowedKey(swallowedVk, false) } catch { /* ignore */ }
-    }
+    if (swallowedVk) setSwallowedKey(input, swallowedVk, false)
     swallowedVk = 0
-    if (input && typeof input.onKeyEvent === 'function') {
-      try { input.onKeyEvent(() => {}) } catch { /* ignore */ }
+    if (unsubscribe) {
+      try { unsubscribe() } catch { /* ignore */ }
+      unsubscribe = null
     }
     input = null
     try { release?.() } catch { /* ignore */ }

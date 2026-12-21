@@ -44,7 +44,7 @@ async function sendPresetLines(lines, options = {}) {
       break
     }
     try {
-      const details = await options.send(presets[i].text, { signal, index: i })
+      const details = await options.send(presets[i].text, { signal, index: i, channel: options.channel, purpose: options.purpose })
       if (details && details.ok === false) {
         throw Object.assign(new Error(details.error || details.reason || '发送失败'), { code: details.code })
       }
@@ -79,9 +79,19 @@ async function sendPresetLines(lines, options = {}) {
   return { ok: sent === presets.length, results, sent }
 }
 
+function normalizeChatPhase(raw) {
+  const phase = String(raw == null ? '' : raw).replace(/"/g, '').trim().toLowerCase()
+  if (!phase) return ''
+  if (['champ-select', 'champselect', 'champion-select', 'championselect'].includes(phase)) return 'champ-select'
+  if (['lobby', 'customgame', 'custom-game'].includes(phase)) return 'lobby'
+  if (['in-game', 'ingame', 'inprogress', 'in-progress', 'reconnect'].includes(phase)) return 'in-game'
+  return phase
+}
+
 function conversationForPhase(context) {
-  const type = context.phase === 'champ-select' ? 'championSelect'
-    : context.phase === 'lobby' ? 'customGame' : null
+  const phase = normalizeChatPhase(context && context.phase)
+  const type = phase === 'champ-select' ? 'championSelect'
+    : phase === 'lobby' ? 'customGame' : null
   if (!type) return null
   const conversations = Array.isArray(context.conversations) ? context.conversations : []
   return conversations.find((item) => item && item.type === type && item.id) || null
@@ -98,17 +108,19 @@ function createChatService(deps = {}) {
   })
   const getGamePid = deps.getGamePid || (async () => null)
 
-  async function sendOne(text, signal) {
+  async function sendOne(text, sendOptions = {}) {
+    const { signal = null, channel, purpose } = sendOptions
     const context = await discoverContext(signal ? { signal } : undefined)
-    if (context.phase === 'lobby' || context.phase === 'champ-select') {
+    const phase = normalizeChatPhase(context.phase)
+    if (phase === 'lobby' || phase === 'champ-select') {
       const conversation = conversationForPhase(context)
-      if (!conversation) throw Object.assign(new Error(`未找到${context.phase === 'lobby' ? '大厅' : '选人'}聊天会话`), { code: 'NO_CONVERSATION' })
+      if (!conversation) throw Object.assign(new Error(`未找到${phase === 'lobby' ? '大厅' : '选人'}聊天会话`), { code: 'NO_CONVERSATION' })
       await deps.chatApi.chatSend(conversation.id, text, 'chat', false, context.summonerId, { signal })
       return { transport: 'lcu' }
     }
-    if (context.phase !== 'in-game') throw Object.assign(new Error('当前阶段不能发送聊天'), { code: 'UNSUPPORTED_PHASE' })
+    if (phase !== 'in-game') throw Object.assign(new Error('当前阶段不能发送聊天'), { code: 'UNSUPPORTED_PHASE' })
     if (typeof deps.sendInGame === 'function') {
-      const result = await deps.sendInGame([text], { signal })
+      const result = await deps.sendInGame([text], { signal, channel, purpose })
       if (!result || result.ok === false) {
         const firstError = result && Array.isArray(result.results)
           ? result.results.find((row) => row && row.error)
@@ -157,9 +169,11 @@ function createChatService(deps = {}) {
       try {
         return await sendPresetLines(lines, {
           signal: controller.signal,
-          send: (line, sendOptions) => sendOne(line, sendOptions.signal),
+          send: (line, sendOptions) => sendOne(line, sendOptions),
           minInterval: options.minInterval,
           sleep: deps.sleep,
+          channel: options.channel,
+          purpose: options.purpose,
         })
       } finally {
         controller = null
@@ -186,18 +200,19 @@ function createChatService(deps = {}) {
 
   async function sendLcuMessage(text, options = {}) {
     const context = await discoverContext(options.signal ? { signal: options.signal } : undefined)
-    if (context.phase !== 'lobby' && context.phase !== 'champ-select') {
+    const phase = normalizeChatPhase(context.phase)
+    if (phase !== 'lobby' && phase !== 'champ-select') {
       throw Object.assign(new Error('当前不在大厅或选人阶段，无法通过客户端发送'), { code: 'UNSUPPORTED_PHASE' })
     }
     const conversation = conversationForPhase(context)
     if (!conversation) {
-      throw Object.assign(new Error(`未找到${context.phase === 'lobby' ? '大厅' : '选人'}聊天会话`), { code: 'NO_CONVERSATION' })
+      throw Object.assign(new Error(`未找到${phase === 'lobby' ? '大厅' : '选人'}聊天会话`), { code: 'NO_CONVERSATION' })
     }
     await deps.chatApi.chatSend(conversation.id, text, 'chat', false, context.summonerId, { signal: options.signal })
-    return { transport: 'lcu', conversationId: conversation.id, phase: context.phase }
+    return { transport: 'lcu', conversationId: conversation.id, phase }
   }
 
   return { sendLines, stop, sendLcuMessage }
 }
 
-module.exports = { sendPresetLines, createChatService, conversationForPhase, wait }
+module.exports = { sendPresetLines, createChatService, conversationForPhase, normalizeChatPhase, wait }

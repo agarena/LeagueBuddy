@@ -3681,3 +3681,17 @@ body {
 .voice-records time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .voice-records em { font-style: normal; color: var(--muted); }
 .voice-records em.is-sent { color: #4fe3c1; }
+
+/* 预设喊话：模板变量与快捷键 */
+.chat-vars { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: rgba(13, 19, 27, .5); }
+.chat-vars-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 7px; }
+.chat-vars-head b { color: var(--gold-2); font-size: 12px; }
+.chat-vars-head span { color: var(--dim); font-size: 11px; }
+.chat-vars-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 128px; overflow-y: auto; }
+.chat-var { border: 1px solid var(--line-2); border-radius: 5px; padding: 2px 6px; background: rgba(24, 33, 46, .8); color: #b9c8d7; font-family: "Bahnschrift", "Consolas", monospace; font-size: 11px; line-height: 16px; cursor: pointer; transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
+.chat-var:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); background: rgba(60, 49, 24, .7); }
+.chat-hotkey-field { margin-top: 10px; }
+.chat-hotkey-row { display: flex; gap: 6px; align-items: center; }
+.chat-hotkey-input { flex: 1; min-width: 0; height: 34px; border: 1px solid var(--line-2); border-radius: 8px; padding: 0 10px; background: var(--bg); color: var(--gold-2); font: inherit; font-size: 12.5px; outline: none; user-select: none; cursor: pointer; }
+.chat-hotkey-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200, 170, 110, .12); }
+.chat-hotkey-input::placeholder { color: var(--dim); }
