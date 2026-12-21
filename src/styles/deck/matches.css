@@ -18,10 +18,8 @@
   padding: 14px 16px 12px;
   border: 1px solid var(--cd-line);
   border-radius: 4px;
-  background:
-    radial-gradient(900px 240px at 12% -40%, rgba(79, 227, 193, 0.1), transparent 62%),
-    linear-gradient(180deg, rgba(13, 23, 33, 0.95), rgba(8, 16, 24, 0.95));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  background: #0f1822;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
 .rd-scope.is-busy { border-color: rgba(79, 227, 193, 0.26); }
@@ -61,19 +59,17 @@
   text-align: left;
   cursor: pointer;
   font-family: var(--cd-sans);
-  transition: border-color 0.16s var(--cd-ease), background 0.16s var(--cd-ease), transform 0.16s var(--cd-ease);
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .rd-mode-tab:hover:not(:disabled) {
   border-color: var(--cd-teal-line);
   color: var(--cd-text);
-  transform: translateY(-1px);
 }
 
 .rd-mode-tab.is-active {
   border-color: var(--cd-teal-line);
-  background: linear-gradient(180deg, rgba(79, 227, 193, 0.13), rgba(79, 227, 193, 0.04));
-  box-shadow: inset 0 0 0 1px rgba(79, 227, 193, 0.09), 0 0 20px rgba(79, 227, 193, 0.07);
+  background: rgba(79, 227, 193, 0.1);
   color: var(--cd-text);
 }
 
@@ -248,7 +244,7 @@
 .rd-submetric-label small { font-family: var(--cd-mono); font-size: 11px; color: var(--cd-dim); }
 .rd-submetric-value { margin-top: 4px; font-family: var(--cd-mono); font-size: 22px; font-weight: 700; color: var(--cd-text); line-height: 1.15; }
 .rd-submetric-value em { font-style: normal; font-size: 12px; color: var(--cd-teal); margin-left: 2px; }
-.rd-submetric-en { display: block; margin-top: 2px; font-family: var(--cd-mono); font-size: 11px; color: var(--cd-dim); letter-spacing: 0.05em; }
+.rd-submetric-en { display: none; }
 
 /* M2 状态走势 */
 .rd-form-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
@@ -1488,24 +1484,18 @@
 .rd-viewsw-btn:hover { color: var(--cd-muted); }
 .rd-viewsw-btn.is-active { color: var(--cd-text); }
 .rd-viewsw-label {
-  font-family: var(--cd-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--cd-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   line-height: 1.2;
 }
 .rd-viewsw-btn.is-active .rd-viewsw-label {
   color: #f3fbfd;
-  text-shadow: 0 0 14px rgba(79, 227, 193, 0.32);
 }
 .rd-viewsw-en {
-  font-style: normal;
-  font-family: var(--cd-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: var(--cd-dim);
-  white-space: nowrap;
+  display: none;
 }
 .rd-viewsw-btn:focus-visible { outline: 1px solid var(--cd-teal); outline-offset: -2px; }
 .rd-viewsw-dot {

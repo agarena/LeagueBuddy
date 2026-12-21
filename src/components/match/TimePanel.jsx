@@ -150,7 +150,7 @@ export default function TimePanel({ dash, mode, now = null }) {
         <>
           {!time.strongMatrix ? (
             <div className="rd-summary-banner is-inline">
-              <span className="rd-chip is-warn">LOW SAMPLE</span>
+              <span className="rd-chip is-warn">样本偏少</span>
               <p>
                 当前模式只有 <b>{total}</b> 场，按星期拆分的矩阵与排名样本偏少，以下读数仅作参考。
               </p>

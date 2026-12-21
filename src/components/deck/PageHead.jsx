@@ -3,10 +3,6 @@ export default function PageHead({ code, en, title, meta, actions, strip = [] })
     <section className="cd-scope-head" aria-label={`${title}页头`}>
       <div className="cd-scope-top">
         <div className="cd-scope-title">
-          <div className="cd-eyebrow">
-            <i className="cd-eyebrow-tick" aria-hidden="true" />
-            {code} <em>//</em> {en}
-          </div>
           <h1 className="cd-page-title">{title}</h1>
         </div>
         {meta ? <div className="cd-scope-meta">{meta}</div> : <div />}

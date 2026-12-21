@@ -366,7 +366,6 @@ export default function App() {
           <BrandLogo size={28} />
           <div className="cd-brand-text">
             <b>LEAGUEBUDDY</b>
-            <span>COMMAND DECK</span>
           </div>
         </div>
 
@@ -602,8 +601,6 @@ export default function App() {
         <span className="ft-sep" />
         <span className="ft-note">本地处理 · 数据来自英雄联盟客户端</span>
         <div className="spacer" />
-        <span className="ft-ver">COMMAND DECK</span>
-        <span className="ft-sep" />
         <button className="ft-link" onClick={() => api.openExternal(RELEASES_URL)} title="GitHub Releases">
           <IconGithub size={14} />
           <span>GitHub</span>

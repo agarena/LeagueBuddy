@@ -82,29 +82,24 @@ export default function MetricsPanel({ dash, compare = null }) {
           <div className="rd-submetric-value">
             <AnimatedNumber value={kdaRatio} duration={680} format={(v) => v.toFixed(2)} />
           </div>
-          <span className="rd-submetric-en">KDA RATIO</span>
           {mine ? <span className="rd-submetric-me">我 <b>{mineKda}</b></span> : null}
         </div>
         <div className="rd-submetric">
           <div className="rd-submetric-label">
             <span>场均参团率</span>
-            <small>KILL PARTICIPATION</small>
           </div>
           <div className="rd-submetric-value">
             {avgKp == null ? '—' : <><AnimatedNumber value={avgKp * 100} duration={680} format={(v) => v.toFixed(1)} /><em>%</em></>}
           </div>
-          <span className="rd-submetric-en">AVG KP</span>
           {mine ? <span className="rd-submetric-me">我 <b>{mineKp}</b></span> : null}
         </div>
         <div className="rd-submetric">
           <div className="rd-submetric-label">
             <span>场均伤害占比</span>
-            <small>DAMAGE SHARE</small>
           </div>
           <div className="rd-submetric-value">
             {avgDamageShare == null ? '—' : <><AnimatedNumber value={avgDamageShare * 100} duration={680} format={(v) => v.toFixed(1)} /><em>%</em></>}
           </div>
-          <span className="rd-submetric-en">AVG DAMAGE</span>
           {mine ? <span className="rd-submetric-me">我 <b>{mineDamage}</b></span> : null}
         </div>
       </div>

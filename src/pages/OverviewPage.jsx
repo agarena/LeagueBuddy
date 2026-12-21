@@ -407,12 +407,12 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
           <div className="cd-kpi-hint">已拥有英雄占图鉴总数</div>
         </div>
         <div className="cd-kpi is-amber">
-          <div className="cd-kpi-label"><span>零皮肤英雄</span><span>ZERO SKIN</span></div>
+          <div className="cd-kpi-label"><span>零皮肤英雄</span></div>
           <div className="cd-kpi-value">{zeroSkin.length}<small> 位</small></div>
           <div className="cd-kpi-hint">已拥有英雄中尚无任何皮肤</div>
         </div>
         <div className="cd-kpi is-red">
-          <div className="cd-kpi-label"><span>高阶缺口</span><span>LEGEND+</span></div>
+          <div className="cd-kpi-label"><span>高阶缺口</span></div>
           <div className="cd-kpi-value">{noLegend.length}<small> 位</small></div>
           <div className="cd-kpi-hint">无传说及以上 · 其中 {noEpic.length} 位无史诗及以上</div>
         </div>

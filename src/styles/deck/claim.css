@@ -114,12 +114,7 @@
   gap: 10px;
 }
 .claim-card-code {
-  display: block;
-  font-family: var(--cd-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--cd-teal);
-  margin-bottom: 3px;
+  display: none;
 }
 .claim-card-chest .claim-card-code { color: var(--cd-amber); }
 .claim-card-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--cd-text); letter-spacing: 0.02em; }

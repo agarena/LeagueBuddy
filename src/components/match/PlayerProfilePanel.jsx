@@ -131,7 +131,7 @@ function OverviewSection({ overview, modeLabel = '' }) {
   if (!games) {
     return (
       <section className="rd-side-sec">
-        <SectionTitle small={`OVERVIEW · ${scopeSuffix}`}>总览</SectionTitle>
+        <SectionTitle small={scopeSuffix}>总览</SectionTitle>
         <div className="rd-side-empty">当前模式暂无有效对局。</div>
       </section>
     )
@@ -152,7 +152,7 @@ function OverviewSection({ overview, modeLabel = '' }) {
   ]
   return (
     <section className="rd-side-sec">
-      <SectionTitle small={`OVERVIEW · ${scopeSuffix}`}>总览</SectionTitle>
+      <SectionTitle small={scopeSuffix}>总览</SectionTitle>
       <div className="rd-winbar">
         <div className="rd-winbar-top">
           <span className="w">胜 <b>{wins}</b></span>
@@ -179,7 +179,7 @@ function MasterySection({ profile, assets }) {
   const total = mastery && Number.isFinite(Number(mastery.totalPoints)) ? Number(mastery.totalPoints).toLocaleString('en-US') : ''
   return (
     <section className="rd-side-sec">
-      <SectionTitle small={total ? `MASTERY · 总分 ${total}` : 'MASTERY'}>英雄点数</SectionTitle>
+      <SectionTitle small={total ? `总分 ${total}` : ''}>英雄点数</SectionTitle>
       {entries.length ? (
         <div className="rd-mastery-list">
           {entries.slice(0, 5).map((row) => {
@@ -212,7 +212,7 @@ function AssetsSection({ isSelf, collection, connected }) {
   if (!isSelf) {
     return (
       <section className="rd-side-sec">
-        <SectionTitle small="ASSETS">资产</SectionTitle>
+        <SectionTitle>资产</SectionTitle>
         <div className="rd-asset-grid">
           {['点券', '蓝色精粹', '橙色精粹', '神话精粹'].map((label) => (
             <div className="rd-asset-cell" key={label}><span>{label}</span><b className="masked">— —</b></div>
@@ -230,7 +230,7 @@ function AssetsSection({ isSelf, collection, connected }) {
     : connected ? '正在读取藏品与资产数据…' : '连接客户端后显示本人资产'
   return (
     <section className="rd-side-sec">
-      <SectionTitle small="ASSETS · 仅本人">资产</SectionTitle>
+      <SectionTitle small="仅本人">资产</SectionTitle>
       <div className="rd-asset-grid">
         <div className="rd-asset-cell"><span>点券</span><b className="gold">{ready ? money(wallet.rp) : '—'}</b></div>
         <div className="rd-asset-cell"><span>蓝色精粹</span><b>{ready ? money(wallet.ip) : '—'}</b></div>

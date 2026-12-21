@@ -2,8 +2,8 @@ import { describeAutoSync } from '../../lib/matchStats.js'
 import MatchModeSwitch from './MatchModeSwitch.jsx'
 
 export const MATCH_VIEWS = [
-  { key: 'dashboard', label: '战绩指挥台', en: 'COMMAND DECK' },
-  { key: 'archive', label: '详细战绩', en: 'MATCH ARCHIVE' },
+  { key: 'dashboard', label: '战绩指挥台' },
+  { key: 'archive', label: '详细战绩' },
 ]
 
 export default function MatchViewSwitcher({
@@ -43,7 +43,6 @@ export default function MatchViewSwitcher({
               }}
             >
               <span className="rd-viewsw-label">{item.label}</span>
-              <em className="rd-viewsw-en">{item.en}</em>
             </button>
           )
         })}

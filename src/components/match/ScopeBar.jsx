@@ -51,10 +51,6 @@ export default function ScopeBar({
         <>
           <div className="rd-scope-top">
             <div className="rd-page-title-block">
-              <div className="cd-eyebrow">
-                <i className="cd-eyebrow-tick" aria-hidden="true" />
-                MATCH INTELLIGENCE <em>//</em> MODULE 0
-              </div>
               <p className="cd-page-sub rd-scope-desc">
                 {isOther
                   ? `正在查看 ${subjectText} 的战绩指挥台：按当前已拉取的公开战绩（可在详细战绩里调整到最多 1000 场）汇总，模块口径与本人一致。`
