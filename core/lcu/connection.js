@@ -101,14 +101,6 @@ function parseLockfile(file) {
   return { port, token, protocol: parts[4] || 'https', lockfile: file }
 }
 
-function fromLockfiles() {
-  for (const f of lockfileCandidates()) {
-    const c = parseLockfile(f)
-    if (c) return { ...c, source: 'lockfile' }
-  }
-  return null
-}
-
 function parseUxCommandLine(line) {
   if (!line) return null
   const pick = (flag) => {
@@ -180,15 +172,19 @@ function fromProcess() {
   return new Promise((resolve) => {
     const ps =
       "Get-CimInstance Win32_Process -Filter \"Name='LeagueClientUx.exe'\" " +
-      '| Select-Object -First 1 -ExpandProperty CommandLine'
+      '| Select-Object -ExpandProperty CommandLine'
     execFile(
       'powershell.exe',
 
       ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps],
       { windowsHide: true, timeout: 12000, windowsVerbatimArguments: false },
       (err, stdout) => {
-        if (err || !stdout) return resolve(null)
-        resolve(parseUxCommandLine(stdout.trim()))
+        if (err || !stdout) return resolve([])
+        const list = String(stdout)
+          .split(/\r?\n/)
+          .map((line) => parseUxCommandLine(line.trim()))
+          .filter(Boolean)
+        resolve(list)
       }
     )
   })
@@ -219,8 +215,9 @@ async function discover({ force = false } = {}) {
 
 async function withProcessRouting(conn) {
   if (!conn || (conn.region && conn.rsoPlatformId)) return conn
-  const proc = await fromProcess()
-  if (!proc || proc.port !== conn.port) return conn
+  const procs = await fromProcess()
+  const proc = procs.find((item) => item && item.port === conn.port)
+  if (!proc) return conn
   return {
     ...conn,
     region: conn.region || proc.region,
@@ -228,20 +225,38 @@ async function withProcessRouting(conn) {
   }
 }
 
+async function verifyCandidate(conn) {
+  if (!conn) return null
+  const verified = await verify(conn)
+  if (!verified) return null
+  return withProcessRouting(verified)
+}
+
 async function doDiscover({ force = false } = {}) {
 
   sanitizeConnCache()
 
-  let conn = fromLockfiles()
-  if (!conn) conn = await fromProcess()
-  if (!conn && process.env.LEAGUEBUDDY_LOG_FALLBACK === '1') conn = fromClientLogs()
-  if (!conn) {
+  let ok = null
+  for (const file of lockfileCandidates()) {
+    const conn = parseLockfile(file)
+    if (!conn) continue
+    ok = await verifyCandidate({ ...conn, source: 'lockfile' })
+    if (ok) break
+  }
+  if (!ok) {
+    for (const proc of await fromProcess()) {
+      ok = await verifyCandidate(proc)
+      if (ok) break
+    }
+  }
+  if (!ok && process.env.LEAGUEBUDDY_LOG_FALLBACK === '1') {
+    ok = await verifyCandidate(fromClientLogs())
+  }
+  if (!ok) {
     cache = { at: Date.now(), conn: null }
     return null
   }
-  const verified = await verify(conn)
-  const ok = await withProcessRouting(verified)
-  if (ok) writeConnCache(ok)
+  writeConnCache(ok)
   cache = { at: Date.now(), conn: ok }
   return ok
 }

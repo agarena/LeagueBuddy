@@ -8,9 +8,15 @@ const MANUAL_FILE = path.join(__dirname, '..', 'data', 'mythic-sale.json')
 
 let cache = null
 
+function parseTime(value) {
+  if (!value) return null
+  const t = Date.parse(value)
+  return Number.isFinite(t) ? t : null
+}
+
 function build() {
   const skins = {}
-  let meta = { source: null, updatedAt: null, endDate: null, note: null, currency: '神话精萃' }
+  let meta = { source: null, updatedAt: null, startAt: null, endAt: null, note: null, currency: '神话精萃' }
 
   try {
     const act = JSON.parse(fs.readFileSync(ACT_FILE, 'utf8').replace(/^\uFEFF/, ''))
@@ -22,6 +28,7 @@ function build() {
       skins[it.skinId] = {
         name: it.name,
         price,
+        originalPrice: original,
         regular: original,
         discountPct: pct,
         currency: '神话精萃',
@@ -37,6 +44,7 @@ function build() {
       skins[it.skinId] = {
         name: it.name,
         price,
+        originalPrice: original,
         regular: original,
         discountPct: pct,
         currency: 'RP',
@@ -48,6 +56,8 @@ function build() {
       actId: act.actId,
       note: act.note,
       updatedAt: act.fetchedAt,
+      startAt: parseTime(act.startDate),
+      endAt: parseTime(act.endDate),
       endDate: act.endDate || null,
       currency: '神话精萃',
     }
@@ -62,6 +72,7 @@ function build() {
         skins[id] = {
           name: s.name,
           price: s.price,
+          originalPrice: s.regular,
           regular: s.regular,
           discountPct: s.discountPct,
           currency: man.currency || '神话精萃',
@@ -72,6 +83,8 @@ function build() {
         source: man.source,
         note: man.note,
         updatedAt: man.updatedAt,
+        startAt: parseTime(man.startDate),
+        endAt: parseTime(man.endDate),
         endDate: man.endDate || null,
         currency: man.currency || '神话精萃',
       }
@@ -88,8 +101,11 @@ function load() {
   return cache
 }
 
-function getSale(skinId) {
+function getSale(skinId, now = Date.now()) {
   const c = load()
+  const { startAt, endAt } = c.meta
+  if (startAt != null && now < startAt) return null
+  if (endAt != null && now > endAt) return null
   const s = c.skins[Number(skinId)]
   if (!s) return null
   return { ...s }

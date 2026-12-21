@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { rarityClass, rarityHex, tileUrl, fmtRp, ROLE_LABELS } from '../lib.js'
 import Thumb from '../components/Thumb.jsx'
 import FilterPanel from '../components/FilterPanel.jsx'
@@ -107,6 +107,8 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState(null)
+  const [reloadTick, setReloadTick] = useState(0)
+  const loadedOnceRef = useRef(false)
   const [limit, setLimit] = useState(120)
   const [mythic, setMythic] = useState(null)
   const [mythicErr, setMythicErr] = useState(null)
@@ -160,11 +162,13 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
   }, [planFilter])
 
   useEffect(() => {
-    if (!connected) return
+    if (!connected) return undefined
     let alive = true
+    const force = reloadTick > 0 || loadedOnceRef.current
+    loadedOnceRef.current = true
     setLoading(true)
     setErr(null)
-    loadStoreItems().then((r) => {
+    loadStoreItems({ force }).then((r) => {
       if (!alive) return
       if (r.ok) setData(r.data)
       else setErr(r.error)
@@ -173,7 +177,12 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
     return () => {
       alive = false
     }
-  }, [connected])
+  }, [connected, reloadTick])
+
+  const reloadStore = useCallback(() => {
+    setReloadTick((n) => n + 1)
+    if (onRefresh) onRefresh()
+  }, [onRefresh])
 
   const chromaMap = useMemo(() => buildChromaMap(collection), [collection])
 
@@ -449,7 +458,7 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
         title="皮肤图鉴"
         meta={<p>按视图、拥有状态与稀有度筛选皮肤；点击任意卡片查看英雄皮肤与推荐值明细。</p>}
         actions={
-          <button type="button" className="btn primary" onClick={onRefresh} disabled={loading}>
+          <button type="button" className="btn primary" onClick={reloadStore} disabled={loading}>
             {loading ? <span className="spin" /> : <IconRefresh size={14} />} 同步藏品
           </button>
         }

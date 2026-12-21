@@ -2,28 +2,31 @@
 
 let storeCache = null
 let storePending = null
+let storeSeq = 0
 
-export function loadStoreItems() {
-  if (storeCache) return Promise.resolve({ ok: true, data: storeCache })
-  if (storePending) return storePending
+export function loadStoreItems({ force = false } = {}) {
+  if (!force && storeCache) return Promise.resolve({ ok: true, data: storeCache })
+  if (!force && storePending) return storePending
   if (typeof window === 'undefined' || !window.lol || !window.lol.storeItems) {
     return Promise.resolve({ ok: false, error: '商城数据不可用' })
   }
-  storePending = window.lol
-    .storeItems({ view: 'all' })
+  const seq = ++storeSeq
+  const req = window.lol
+    .storeItems(force ? { view: 'all', force: true } : { view: 'all' })
     .then((r) => {
-      storePending = null
+      if (seq === storeSeq) storePending = null
       if (r && r.ok) {
-        storeCache = r.data
-        return { ok: true, data: storeCache }
+        if (seq === storeSeq) storeCache = r.data
+        return { ok: true, data: r.data }
       }
       return { ok: false, error: (r && r.error) || '读取商城失败' }
     })
     .catch((e) => {
-      storePending = null
+      if (seq === storeSeq) storePending = null
       return { ok: false, error: e.message || '读取商城失败' }
     })
-  return storePending
+  storePending = req
+  return req
 }
 
 export function buildChampInfoMap(collection, usage, stats) {
