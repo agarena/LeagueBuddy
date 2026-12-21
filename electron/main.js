@@ -46,6 +46,17 @@ async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
 }
 
+function appendStartupLog(message, error) {
+  try {
+    const dir = app.getPath('userData')
+    const detail = error ? ` ${(error && error.stack) || (error && error.message) || String(error)}` : ''
+    fs.mkdirSync(dir, { recursive: true })
+    fs.appendFileSync(path.join(dir, 'startup.log'), `[${new Date().toISOString()}] ${message}${detail}\n`, 'utf8')
+  } catch {
+    /* 日志写不了不影响启动 */
+  }
+}
+
 function createWindow() {
   const thisWin = new BrowserWindow({
     width: demo4x3 ? 1440 : 1360,
@@ -729,6 +740,7 @@ if (!gotSingleInstanceLock) {
   app.on('second-instance', () => {
     if (!win) {
       if (app.isReady()) createWindow()
+      else app.whenReady().then(() => { if (!win) createWindow() }).catch(() => {})
       return
     }
     if (win.isMinimized()) win.restore()
@@ -847,16 +859,32 @@ if (!gotSingleInstanceLock) {
       console.error('[startup] 初始化部分功能失败，仍显示主窗口', error)
     }
     createWindow()
-    inGameService?.start()
+    try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
     try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
     try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
     startLiveBridge()
-    claimService?.scheduleStartupAutoRun()
+    try { claimService?.scheduleStartupAutoRun() } catch (error) { console.error('[claim] 启动自动领取失败', error) }
     scheduleTestAutoExit(process.argv, () => app.quit())
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
     })
+  }).catch((error) => {
+    console.error('[startup] 应用启动失败', error)
+    appendStartupLog('应用启动失败', error)
+    if (!win || win.isDestroyed()) {
+      try { createWindow() } catch (windowError) {
+        console.error('[startup] 创建主窗口失败', windowError)
+        appendStartupLog('创建主窗口失败', windowError)
+      }
+    }
+    try {
+      const detail = (error && error.message) || String(error)
+      dialog.showErrorBox('LeagueBuddy 启动失败', `初始化时遇到错误：${detail}\n\n详细信息已写入用户目录下的 startup.log。`)
+    } catch {
+      /* 弹窗失败时仍继续退出或保留窗口 */
+    }
+    if (!win || win.isDestroyed()) app.quit()
   })
 }
 
@@ -910,7 +938,9 @@ app.on('window-all-closed', () => {
 
 process.on('uncaughtException', (e) => {
   console.error('[uncaught]', e)
+  appendStartupLog('未捕获异常', e)
 })
 process.on('unhandledRejection', (e) => {
   console.error('[unhandled]', e)
+  appendStartupLog('未处理 Promise 拒绝', e)
 })

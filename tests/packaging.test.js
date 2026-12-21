@@ -378,3 +378,13 @@ test('主窗口首帧异常或初始化报错时仍能显示窗口，避免双�
   assert.match(source, /try \{\s*registerIpc\(\)\s*\} catch \(error\)/)
   assert.match(source, /createSettingsStore\(\{ dataDir: path\.join\(app\.getPath\('temp'\), 'leaguebuddy'\) \}\)/)
 })
+
+test('启动初始化失败会提示并记录日志，第二次启动在未就绪时也会拉起窗口', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /function appendStartupLog\(message, error\)/)
+  assert.match(source, /startup\.log/)
+  assert.match(source, /dialog\.showErrorBox\('LeagueBuddy 启动失败'/)
+  assert.match(source, /\}\)\.catch\(\(error\) => \{\s*console\.error\('\[startup\] 应用启动失败'/)
+  assert.match(source, /if \(!win\) \{\s*if \(app\.isReady\(\)\) createWindow\(\)\s*else app\.whenReady\(\)\.then\(\(\) => \{ if \(!win\) createWindow\(\) \}\)\.catch\(\(\) => \{\}\)/)
+  assert.match(source, /try \{ inGameService\?\.start\(\) \} catch/)
+})
