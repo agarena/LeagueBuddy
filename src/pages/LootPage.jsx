@@ -149,9 +149,25 @@ export default function LootPage({
   }, [])
 
   useEffect(() => {
-    if (!visible || !connected) return
-    if (!loaded) load(false)
-    else if (Date.now() - fetchedAt > 60000 && !loadingRef.current) load(false)
+    if (visible && connected) {
+      if (!loaded) load(false)
+      else if (Date.now() - fetchedAt > 60000 && !loadingRef.current) load(false)
+      return
+    }
+    if (!connected) {
+      itemsRef.current = []
+      setItems([])
+      setSummary(EMPTY_SUMMARY)
+      setWallet({ ip: null })
+      setFetchedAt(0)
+      setLoaded(false)
+      setError('')
+      setSelected(new Set())
+      setConfirm(null)
+      setResult(null)
+      setResultTones(null)
+      setProgress(null)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, connected, loaded])
 
@@ -369,7 +385,7 @@ export default function LootPage({
     load(true)
   }, [onRefresh, load])
 
-  const showNotConnected = !connected && !loaded && connected !== undefined
+  const showNotConnected = !connected && connected !== undefined
   const pageHead = (
     <PageHead
       code={config.page.code}
@@ -422,13 +438,6 @@ export default function LootPage({
   return (
     <div className="loot-page">
       {pageHead}
-
-      {!connected && loaded ? (
-        <div className="loot-inline-bar is-warn" role="status">
-          <span>客户端连接已断开，下面显示的是上次读到的数据。</span>
-          <button type="button" className="loot-text-btn" onClick={refreshAll}>重新连接</button>
-        </div>
-      ) : null}
 
       {error ? (
         <div className="loot-inline-bar is-error" role="alert">

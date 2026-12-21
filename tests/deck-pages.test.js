@@ -39,14 +39,14 @@ test('战绩同步完成横幅不重复提示，进页签自动增量同步并�
 test('未连接引导使用 Command Deck 面板并正确渲染强调文案', () => {
   const source = read('src/components/NotConnected.jsx')
   assert.equal(source.includes('**'), false, '不能把 markdown 星号当文案显示')
-  for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>大厅界面</b>', '<b>自动连接</b>', '刷新连接', '启动 WeGame', '选择 WeGame 位置', 'cd-eyebrow']) {
+  for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>大厅界面</b>', '<b>自动连接</b>', '启动 WeGame', '选择 WeGame 位置', 'cd-eyebrow']) {
     assert.ok(source.includes(text), `NotConnected missing ${text}`)
   }
   assert.match(source, /const initialConnecting = !status/)
-  assert.match(source, /const busyNow = initialConnecting \|\| isBusy/)
-  assert.match(source, /disabled=\{busyNow\}/)
-  assert.match(source, /加载中…/)
   assert.match(source, /正在连接客户端…/)
+  assert.equal(source.includes('刷新连接'), false, '不能出现手动刷新连接按钮')
+  assert.equal(source.includes('重新连接'), false, '不能出现手动重新连接按钮')
+  assert.equal(source.includes('重新检测'), false, '不能出现手动重新检测入口')
   const app = read('src/App.jsx')
   assert.match(app, /statusRef\.current = next/)
   assert.match(app, /onLcuStatus/)

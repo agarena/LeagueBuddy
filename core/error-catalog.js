@@ -55,7 +55,7 @@ const ERRORS = Object.freeze({
     solutions: [
       '点击「启动 WeGame」，在 WeGame 中启动并登录英雄联盟。',
       '登录进入大厅后程序会自动连接，不需要手动刷新。',
-      '如果已经打开游戏，请稍等几秒或点击「刷新连接」。',
+      '打开游戏并进入大厅后，工具会在后台自动连接，无需手动刷新。',
     ],
     actions: ['launchWeGame', 'retry'],
   },

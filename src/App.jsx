@@ -148,7 +148,7 @@ export default function App() {
         if (!st.ok) {
           if (!silent) notify(st.error || '连接失败')
           if (!statusRef.current) {
-            applyStatus({ connected: false, clientRunning: false, reason: st.error || '连接检查失败，请点刷新重试', code: st.code || '' })
+            applyStatus({ connected: false, clientRunning: false, reason: st.error || '连接检查失败，程序会自动重试', code: st.code || '' })
           }
           return
         }
@@ -176,7 +176,7 @@ export default function App() {
       } catch (event) {
         if (!silent) notify((event && event.message) || '连接失败')
         if (!statusRef.current) {
-          applyStatus({ connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，请点刷新重试' })
+          applyStatus({ connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，程序会自动重试' })
         }
       } finally {
         setBusy('')
@@ -696,9 +696,11 @@ export default function App() {
           </div>
 
           <div className="cd-top-actions">
-            <button type="button" className="cd-icon-btn" title="刷新" aria-label="刷新" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
-              {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-            </button>
+            {connected ? (
+              <button type="button" className="cd-icon-btn" title="刷新数据" aria-label="刷新数据" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
+                {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
+              </button>
+            ) : null}
             <button type="button" className="cd-icon-btn" title="设置" aria-label="设置" onClick={() => setDrawer('settings')}>
               <IconSettings size={15} />
             </button>

@@ -30,7 +30,7 @@ export default function SettingsPage({
   onOpenUpdateLog,
 }) {
   const { settings, updateSettings } = useAppSettings()
-  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath, onRefreshGameInfo } = useClientLink()
+  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const [loadNotice, setLoadNotice] = useState('')
   const [copiedUpdateError, setCopiedUpdateError] = useState(false)
   const loadCount = settings.defaultLoadCount || 50
@@ -87,10 +87,6 @@ export default function SettingsPage({
           <div className="row" style={{ gap: 10 }}>
             <span className={'dot ' + (connected ? 'on' : 'off')} />
             <span>{connected ? '已连接（本地 LCU）' : '未检测到客户端'}</span>
-            <div className="spacer" />
-            <button className="btn" onClick={onReconnect} disabled={busy}>
-              重新探测
-            </button>
           </div>
           <div className="hint" style={{ marginTop: 8 }}>
             后台自动检测英雄联盟客户端，关闭游戏后自动断开，重新打开后自动连接，无需手动刷新。
@@ -106,7 +102,6 @@ export default function SettingsPage({
               <button className="btn" onClick={onLaunchWeGame} disabled={gameBusy}>启动 WeGame</button>
             ) : null}
             <button className="btn ghost" onClick={onChooseWeGamePath} disabled={gameBusy}>选择 WeGame 位置</button>
-            <button className="btn ghost" onClick={() => onRefreshGameInfo && onRefreshGameInfo()} disabled={gameBusy}>重新检测</button>
           </div>
           {gameInfo && !gameInfo.ok && gameInfo.reason ? (
             <div className="hint" style={{ marginTop: 8, color: 'var(--gold)' }}>{gameInfo.reason}</div>

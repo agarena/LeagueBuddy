@@ -1,38 +1,17 @@
 import { useState } from 'react'
-import { IconGamepad, IconLock, IconRefresh } from './Icon.jsx'
+import { IconGamepad, IconLock } from './Icon.jsx'
 import { useClientLink } from '../lib/clientLink.js'
 
-export default function NotConnected({ status, onRefresh, onElevate, busy, hint }) {
-  const [localBusy, setLocalBusy] = useState(false)
+export default function NotConnected({ status, onElevate, hint }) {
   const [copied, setCopied] = useState(false)
-  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath, onRefreshGameInfo } = useClientLink()
+  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const needsElevation = !!(status && status.needsElevation)
   const initialConnecting = !status || status.state === 'connecting'
-  const isBusy = busy || localBusy
-  const busyNow = initialConnecting || isBusy
   const offline = !initialConnecting && !needsElevation && !(status && status.clientRunning)
   const connecting = status && status.state === 'connecting'
   const known = status && status.known
   const hasGame = !!(gameInfo && gameInfo.executablePath)
   const missingGame = !!(gameInfo && !gameInfo.ok)
-
-  const doRefresh = async () => {
-    setLocalBusy(true)
-    try {
-      if (onRefresh) await onRefresh()
-    } finally {
-      setLocalBusy(false)
-    }
-  }
-
-  const doLaunch = async () => {
-    setLocalBusy(true)
-    try {
-      if (onLaunchWeGame) await onLaunchWeGame()
-    } finally {
-      setLocalBusy(false)
-    }
-  }
 
   const copyStatus = async () => {
     const text = JSON.stringify({
@@ -134,25 +113,13 @@ export default function NotConnected({ status, onRefresh, onElevate, busy, hint 
               以管理员身份重启
             </button>
           ) : offline && missingGame ? (
-            <button className="btn primary nc-btn" onClick={onChooseWeGamePath} disabled={isBusy || gameBusy}>
+            <button className="btn primary nc-btn" onClick={onChooseWeGamePath} disabled={gameBusy}>
               {gameBusy ? <span className="spin" /> : null} 选择 WeGame 位置
             </button>
           ) : offline ? (
-            <button className="btn primary nc-btn" onClick={doLaunch} disabled={busyNow || gameBusy}>
-              {busyNow || gameBusy ? <span className="spin" /> : <IconGamepad size={15} />} {busyNow || gameBusy ? '正在启动…' : '启动 WeGame'}
+            <button className="btn primary nc-btn" onClick={onLaunchWeGame} disabled={gameBusy}>
+              {gameBusy ? <span className="spin" /> : <IconGamepad size={15} />} {gameBusy ? '正在启动…' : '启动 WeGame'}
             </button>
-          ) : (
-            <button className="btn primary nc-btn" onClick={doRefresh} disabled={busyNow}>
-              {busyNow ? <span className="spin" /> : <IconRefresh size={15} />} {busyNow ? '加载中…' : '刷新连接'}
-            </button>
-          )}
-          {!needsElevation && (!offline || !missingGame) ? (
-            <button className="btn nc-btn" onClick={doRefresh} disabled={busyNow}>
-              {busyNow && !connecting ? <span className="spin" /> : <IconRefresh size={15} />} 刷新连接
-            </button>
-          ) : null}
-          {missingGame && !needsElevation ? (
-            <button className="btn nc-btn" onClick={() => onRefreshGameInfo && onRefreshGameInfo()} disabled={busyNow || gameBusy}>重新检测 WeGame</button>
           ) : null}
           {status && status.code ? (
             <button className="btn ghost nc-btn" onClick={copyStatus}>{copied ? '已复制错误信息' : '复制错误信息'}</button>
