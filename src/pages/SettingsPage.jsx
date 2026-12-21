@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
+import { useClientLink } from '../lib/clientLink.js'
 
 export default function SettingsPage({
   api,
@@ -22,6 +23,7 @@ export default function SettingsPage({
   onShowUpdate,
 }) {
   const { settings, updateSettings } = useAppSettings()
+  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath, onRefreshGameInfo } = useClientLink()
   const [loadNotice, setLoadNotice] = useState('')
   const loadCount = settings.defaultLoadCount || 50
   const changeLoadCount = async (value) => {
@@ -44,9 +46,24 @@ export default function SettingsPage({
             </button>
           </div>
           <div className="hint" style={{ marginTop: 8 }}>
-            自动扫描各盘符常见安装目录的 lockfile，兜底读进程命令行，适配 WeGame 国服与官方国际服。
-            启动顺序：先开客户端登录到大厅，再开本工具。
+            后台自动检测英雄联盟客户端，关闭游戏后自动断开，重新打开后自动连接，无需手动刷新。
+            未连接时首屏可一键启动 WeGame，登录英雄联盟后自动连上。
           </div>
+          <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
+            <span className="k" style={{ minWidth: 80 }}>WeGame</span>
+            <span className="mono" style={{ fontSize: 11.5, wordBreak: 'break-all' }}>
+              {gameInfo?.executablePath || gameInfo?.weGamePath || gameInfo?.weGameLauncherPath || (gameInfo && !gameInfo.ok ? '未找到 WeGame' : '检测中…')}
+            </span>
+            <div className="spacer" />
+            {gameInfo?.ok ? (
+              <button className="btn" onClick={onLaunchWeGame} disabled={gameBusy}>启动 WeGame</button>
+            ) : null}
+            <button className="btn ghost" onClick={onChooseWeGamePath} disabled={gameBusy}>选择 WeGame 位置</button>
+            <button className="btn ghost" onClick={() => onRefreshGameInfo && onRefreshGameInfo()} disabled={gameBusy}>重新检测</button>
+          </div>
+          {gameInfo && !gameInfo.ok && gameInfo.reason ? (
+            <div className="hint" style={{ marginTop: 8, color: 'var(--gold)' }}>{gameInfo.reason}</div>
+          ) : null}
         </div>
 
         <AutoClaimPanel api={api} />

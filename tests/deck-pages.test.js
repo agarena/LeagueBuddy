@@ -39,7 +39,7 @@ test('战绩同步完成横幅不重复提示，进页签自动增量同步并�
 test('未连接引导使用 Command Deck 面板并正确渲染强调文案', () => {
   const source = read('src/components/NotConnected.jsx')
   assert.equal(source.includes('**'), false, '不能把 markdown 星号当文案显示')
-  for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>不要</b>', '<b>大厅界面</b>', '刷新连接', 'cd-eyebrow']) {
+  for (const text of ['nc-card', 'nc-head', 'nc-step-num', 'nc-step-text', '<b>大厅界面</b>', '<b>自动连接</b>', '刷新连接', '启动 WeGame', '选择 WeGame 位置', 'cd-eyebrow']) {
     assert.ok(source.includes(text), `NotConnected missing ${text}`)
   }
   assert.match(source, /const initialConnecting = !status/)
@@ -48,7 +48,8 @@ test('未连接引导使用 Command Deck 面板并正确渲染强调文案', () 
   assert.match(source, /加载中…/)
   assert.match(source, /正在连接客户端…/)
   const app = read('src/App.jsx')
-  assert.match(app, /setStatus\(\(prev\) => prev \|\| \{ connected: false, clientRunning: false/)
+  assert.match(app, /statusRef\.current = next/)
+  assert.match(app, /onLcuStatus/)
   const css = read('src/styles/deck/components.css')
   assert.match(css, /\.nc-card\s*\{/)
   assert.match(css, /\.nc-card \.nc-btn\s*\{/)

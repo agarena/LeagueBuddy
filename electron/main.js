@@ -13,6 +13,8 @@ const { buildClaimNotification } = require('../core/claim-notify')
 const { createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings')
 const { formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensitive } = require('./diagnostics')
 const { getKnownError } = require('../core/error-catalog')
+const { createConnectionManager } = require('../core/lcu/connection-manager')
+const { createWeGameService } = require('../core/game/wegame')
 
 app.setAppUserModelId('com.yg.leaguebuddy')
 
@@ -43,6 +45,8 @@ let floatWindow = null
 let voiceHotkey = null
 let inGameHotkeys = null
 let chatContext = null
+let connectionManager = null
+let weGameService = null
 let startupErrorShown = false
 let firstIpcLogged = false
 let startupHeaderLogged = false
@@ -624,32 +628,66 @@ function registerIpc() {
   }
 
   handle('lcu:status', async (force) => {
-    const conn = await connection.discover({ force: !!force })
-    if (!conn) {
-
+    if (!connectionManager) {
       const diag = connection.diagnose()
       return {
         connected: false,
+        state: 'disconnected',
         reason: diag.reason,
+        code: diag.code || 'CLIENT_NOT_RUNNING',
+        known: getKnownError(diag.code || 'CLIENT_NOT_RUNNING'),
         needsElevation: diag.needsElevation,
+        elevated: diag.elevated,
         clientRunning: diag.clientRunning,
+        clients: [],
         lockfile: diag.lockfile,
       }
     }
-    const s = conn.summoner || {}
-    return {
-      connected: true,
-      port: conn.port,
-      source: conn.source,
-      summoner: {
-        summonerId: s.summonerId,
-        puuid: s.puuid,
-        gameName: s.gameName || s.displayName || '',
-        tagLine: s.tagLine || '',
-        level: s.summonerLevel,
-        profileIconId: s.profileIconId,
-      },
+    if (force) await connectionManager.refresh({ force: true })
+    return connectionManager.getStatus()
+  })
+  handle('lcu:connect', async (pid) => {
+    if (!connectionManager) throw Object.assign(new Error('连接服务尚未初始化'), { code: 'LCU_CONNECT_FAILED' })
+    return connectionManager.connect(pid)
+  })
+  handle('lcu:retry', async () => {
+    if (!connectionManager) throw Object.assign(new Error('连接服务尚未初始化'), { code: 'LCU_CONNECT_FAILED' })
+    return connectionManager.retry()
+  })
+  handle('lcu:listClients', async () => {
+    return connectionManager ? connectionManager.listClients() : []
+  })
+
+  handle('app:gameInfo', async (force) => {
+    if (!weGameService) throw Object.assign(new Error('WeGame 探测服务尚未初始化'), { code: 'WEGAME_NOT_FOUND' })
+    return weGameService.discover({ force: !!force })
+  })
+  handle('app:launchWeGame', async (customPath) => {
+    if (!weGameService) throw Object.assign(new Error('WeGame 服务尚未初始化'), { code: 'WEGAME_NOT_FOUND' })
+    const result = await weGameService.launch(typeof customPath === 'string' ? customPath : '')
+    appendStartupLog(`已启动 WeGame: ${result.executablePath}`)
+    return result
+  })
+  handle('app:chooseWeGamePath', async () => {
+    if (!weGameService) throw Object.assign(new Error('WeGame 服务尚未初始化'), { code: 'WEGAME_NOT_FOUND' })
+    const options = {
+      title: '选择 WeGame 程序',
+      properties: ['openFile'],
+      filters: [{ name: 'WeGame 程序', extensions: ['exe'] }],
     }
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+    if (!result || result.canceled || !result.filePaths || !result.filePaths[0]) return { canceled: true }
+    const chosen = result.filePaths[0]
+    const check = weGameService.validateWeGamePath(chosen)
+    if (!check.ok) {
+      throw Object.assign(new Error('选择的程序不是 WeGame 可执行文件，请选择 wegame.exe 或 WeGameLauncher\\launcher.exe'), { code: 'WEGAME_NOT_FOUND' })
+    }
+    const next = settingsStore.save({ game: { weGamePath: check.path } })
+    broadcast('settings:changed', next)
+    weGameService.resetCache?.()
+    const info = await weGameService.discover({ force: true })
+    appendStartupLog(`已选择 WeGame 路径: ${check.path}`)
+    return { canceled: false, info }
   })
 
   handle('usage:load', async (force) => {
@@ -973,12 +1011,25 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       currentVersion: app.getVersion(),
     })
+    connection.configure({ userDataDir: app.getPath('userData') })
     try {
       settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
     } catch (error) {
       console.error('[startup] 用户数据目录不可写，改用临时目录', error)
+      appendStartupLog('用户数据目录不可写，改用临时目录', error)
       settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('temp'), 'leaguebuddy') })
     }
+    weGameService = createWeGameService({
+      log: (msg) => appendStartupLog(String(msg)),
+      getCustomPath: () => {
+        try { return settingsStore?.get()?.game?.weGamePath || '' } catch { return '' }
+      },
+    })
+    connectionManager = createConnectionManager({
+      userDataDir: app.getPath('userData'),
+      logger: (msg) => appendStartupLog(String(msg)),
+    })
+    connectionManager.subscribe((status) => broadcast('lcu:status', status))
 
     setTimeout(() => {
       core.videoMap
@@ -1058,6 +1109,7 @@ if (!gotSingleInstanceLock) {
     }
     logStage('服务初始化完成')
     loadMainUI()
+    try { connectionManager?.start() } catch (error) { console.error('[startup] 连接服务启动失败', error) }
     setTimeout(() => {
       try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
       try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
@@ -1091,6 +1143,8 @@ app.on('before-quit', async (event) => {
   floatWindow = null
   try { liveBridge?.stop() } catch { /* ignore */ }
   liveBridge = null
+  try { connectionManager?.stop() } catch { /* ignore */ }
+  connectionManager = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return
   event.preventDefault()
   let stopFailed = false

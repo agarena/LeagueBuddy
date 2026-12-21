@@ -14,6 +14,7 @@ import { loadVideoMap } from './lib/videos.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import { VoiceProvider } from './lib/voiceContext.jsx'
+import { ClientLinkContext } from './lib/clientLink.js'
 import UpdateModal from './components/UpdateModal.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
@@ -98,6 +99,9 @@ export default function App() {
   const [updateInfo, setUpdateInfo] = useState(null)
   const [updateOpen, setUpdateOpen] = useState(false)
   const [checkBusy, setCheckBusy] = useState(false)
+  const [gameInfo, setGameInfo] = useState(null)
+  const [gameBusy, setGameBusy] = useState(false)
+  const statusRef = useRef(null)
 
   const pricesRef = useRef({})
   const toastTimer = useRef(null)
@@ -117,27 +121,35 @@ export default function App() {
     return r
   }, [])
 
+  const applyStatus = useCallback((next) => {
+    statusRef.current = next
+    setStatus(next)
+  }, [])
+
   const refreshAll = useCallback(
-    async (force = false) => {
+    async (force = false, options = {}) => {
+      const silent = !!options.silent
       setBusy('refresh')
       try {
         const st = await api.status(force)
         if (!st.ok) {
-          notify(st.error || '连接失败')
-          setStatus((prev) => prev || { connected: false, clientRunning: false, reason: st.error || '连接检查失败，请点刷新重试' })
+          if (!silent) notify(st.error || '连接失败')
+          if (!statusRef.current) {
+            applyStatus({ connected: false, clientRunning: false, reason: st.error || '连接检查失败，请点刷新重试', code: st.code || '' })
+          }
           return
         }
-        setStatus(st.data)
+        applyStatus(st.data)
         if (!st.data.connected) {
-          notify('未检测到客户端，请先启动英雄联盟并登录到大厅')
+          if (!silent) notify(st.data.reason || '未检测到客户端，请先启动游戏并登录到大厅')
           return
         }
         const [col, cat] = await Promise.all([api.collection(force), refreshCatalog(false)])
         if (col.ok) {
           setCollection(col.data)
           pricesRef.current = {}
-          notify(`已同步 ${col.data.stats.championOwned} 个英雄 / ${col.data.stats.skinOwned} 款皮肤`)
-        } else {
+          if (!silent) notify(`已同步 ${col.data.stats.championOwned} 个英雄 / ${col.data.stats.skinOwned} 款皮肤`)
+        } else if (!silent) {
           notify(col.error || '读取藏品失败')
         }
         if (cat && !cat.ok) console.warn('catalog', cat.error)
@@ -148,13 +160,15 @@ export default function App() {
           if (r.ok) setStatsData(r.data)
         })
       } catch (event) {
-        notify((event && event.message) || '连接失败')
-        setStatus((prev) => prev || { connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，请点刷新重试' })
+        if (!silent) notify((event && event.message) || '连接失败')
+        if (!statusRef.current) {
+          applyStatus({ connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，请点刷新重试' })
+        }
       } finally {
         setBusy('')
       }
     },
-    [notify, refreshCatalog]
+    [notify, refreshCatalog, applyStatus]
   )
 
   const handlePurchased = useCallback(() => {
@@ -200,6 +214,26 @@ export default function App() {
     api.info().then((r) => r.ok && setInfo(r.data))
     refreshAll(true)
 
+    let offLcuStatus = null
+    if (api && typeof api.onLcuStatus === 'function') {
+      offLcuStatus = api.onLcuStatus((next) => {
+        if (!next) return
+        const previous = statusRef.current
+        applyStatus(next)
+        if (next.connected) {
+          if (!previous || !previous.connected) refreshAll(true, { silent: true })
+        } else if (previous && previous.connected) {
+          notify(next.reason || '客户端已断开，等待重新连接')
+        }
+      })
+    }
+
+    if (api && typeof api.gameInfo === 'function') {
+      api.gameInfo().then((r) => {
+        if (r && r.ok && r.data) setGameInfo(r.data)
+      }).catch(() => {})
+    }
+
     if (api && typeof api.settingsGet === 'function') {
       api.settingsGet().then((r) => {
         if (r && r.ok && r.data) setAppSettings(mergeAppSettings(DEFAULT_APP_SETTINGS, r.data))
@@ -216,6 +250,7 @@ export default function App() {
 
     checkAppUpdate(false)
     return () => {
+      if (typeof offLcuStatus === 'function') offLcuStatus()
       if (typeof offSettings === 'function') offSettings()
       if (typeof offNotice === 'function') offNotice()
     }
@@ -360,7 +395,62 @@ export default function App() {
     [appSettings, updateSettings]
   )
 
+  const launchWeGame = useCallback(async () => {
+    if (!api || typeof api.launchWeGame !== 'function' || gameBusy) return
+    setGameBusy(true)
+    try {
+      const r = await api.launchWeGame()
+      if (r && r.ok) {
+        notify('已请求启动 WeGame，登录英雄联盟后会自动连接')
+      } else {
+        const known = r && r.known
+        notify((known && known.title ? known.title + '：' : '') + ((r && r.error) || '启动 WeGame 失败'))
+      }
+    } catch (error) {
+      notify((error && error.message) || '启动 WeGame 失败')
+    } finally {
+      setGameBusy(false)
+    }
+  }, [api, gameBusy, notify])
+
+  const chooseWeGamePath = useCallback(async () => {
+    if (!api || typeof api.chooseWeGamePath !== 'function' || gameBusy) return
+    setGameBusy(true)
+    try {
+      const r = await api.chooseWeGamePath()
+      if (r && r.ok) {
+        if (r.data && r.data.canceled) return
+        const info = (r.data && r.data.info) || r.data
+        if (info) setGameInfo(info)
+        notify('已保存 WeGame 路径')
+      } else {
+        const known = r && r.known
+        notify((known && known.title ? known.title + '：' : '') + ((r && r.error) || '选择 WeGame 路径失败'))
+      }
+    } catch (error) {
+      notify((error && error.message) || '选择 WeGame 路径失败')
+    } finally {
+      setGameBusy(false)
+    }
+  }, [api, gameBusy, notify])
+
+  const refreshGameInfo = useCallback(async () => {
+    if (!api || typeof api.gameInfo !== 'function') return
+    try {
+      const r = await api.gameInfo(true)
+      if (r && r.ok && r.data) setGameInfo(r.data)
+    } catch {
+      /* 探测 WeGame 失败时保留旧信息 */
+    }
+  }, [api])
+
+  const clientLinkValue = useMemo(
+    () => ({ gameInfo, gameBusy, onLaunchWeGame: launchWeGame, onChooseWeGamePath: chooseWeGamePath, onRefreshGameInfo: refreshGameInfo }),
+    [gameInfo, gameBusy, launchWeGame, chooseWeGamePath, refreshGameInfo]
+  )
+
   return (
+    <ClientLinkContext.Provider value={clientLinkValue}>
     <ShowSummonerNameContext.Provider value={showName}>
     <AppSettingsContext.Provider value={settingsContextValue}>
     <VoiceProvider>
@@ -633,5 +723,6 @@ export default function App() {
     </VoiceProvider>
     </AppSettingsContext.Provider>
     </ShowSummonerNameContext.Provider>
+    </ClientLinkContext.Provider>
   )
 }

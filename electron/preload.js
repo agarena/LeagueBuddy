@@ -40,6 +40,17 @@ contextBridge.exposeInMainWorld('lol', {
     return () => ipcRenderer.removeListener('settings:changed', handler)
   },
   status: (force) => ipcRenderer.invoke('lcu:status', force),
+  onLcuStatus: (listener) => {
+    const handler = (_event, status) => listener(status)
+    ipcRenderer.on('lcu:status', handler)
+    return () => ipcRenderer.removeListener('lcu:status', handler)
+  },
+  lcuConnect: (pid) => ipcRenderer.invoke('lcu:connect', pid),
+  lcuRetry: () => ipcRenderer.invoke('lcu:retry'),
+  lcuListClients: () => ipcRenderer.invoke('lcu:listClients'),
+  gameInfo: (force) => ipcRenderer.invoke('app:gameInfo', force),
+  launchWeGame: (customPath) => ipcRenderer.invoke('app:launchWeGame', customPath),
+  chooseWeGamePath: () => ipcRenderer.invoke('app:chooseWeGamePath'),
   collection: (force) => ipcRenderer.invoke('lcu:collection', force),
   catalogLoad: (force) => ipcRenderer.invoke('catalog:load', force),
   catalogClear: () => ipcRenderer.invoke('catalog:clear'),

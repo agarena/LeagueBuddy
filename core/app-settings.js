@@ -72,6 +72,9 @@ const DEFAULT_SETTINGS = Object.freeze({
     recordsMax: 1000,
     recordsAudio: false,
   }),
+  game: Object.freeze({
+    weGamePath: '',
+  }),
 })
 
 function isPlainObject(value) {
@@ -121,6 +124,7 @@ function normalizeSettings(input) {
   const automation = isPlainObject(src.automation) ? src.automation : {}
   const send = isPlainObject(src.inGameSend) ? src.inGameSend : {}
   const voice = isPlainObject(src.voiceInput) ? src.voiceInput : {}
+  const game = isPlainObject(src.game) ? src.game : {}
 
   const picks = {}
   for (const role of ['top', 'jungle', 'mid', 'bottom', 'utility']) {
@@ -187,6 +191,9 @@ function normalizeSettings(input) {
       recordsMax: clampInt(voice.recordsMax, 1000, 1, 100000),
       recordsAudio: !!voice.recordsAudio,
     },
+    game: {
+      weGamePath: typeof game.weGamePath === 'string' ? game.weGamePath.trim().slice(0, 600) : '',
+    },
   }
 }
 
@@ -194,7 +201,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput']) {
+  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount

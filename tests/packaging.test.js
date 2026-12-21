@@ -246,6 +246,18 @@ function loadMainShutdownHarness() {
       if (name === '../core/claim-notify') return { buildClaimNotification: () => ({ title: '', body: '' }) }
       if (name === './diagnostics') return require('../electron/diagnostics')
       if (name === '../core/error-catalog') return require('../core/error-catalog')
+      if (name === '../core/lcu/connection-manager') return {
+        createConnectionManager: () => ({
+          subscribe() {}, start() {}, stop() {}, async refresh() { return {} }, getStatus() { return {} },
+          async connect() { return {} }, async retry() { return {} }, listClients() { return [] },
+        }),
+      }
+      if (name === '../core/game/wegame') return {
+        createWeGameService: () => ({
+          async discover() { return { ok: false } }, async launch() { return { ok: true } },
+          validateWeGamePath() { return { ok: false } }, resetCache() {},
+        }),
+      }
       if (name === '../core/app-settings') return {
         createSettingsStore: () => ({ get: () => ({ defaultLoadCount: 50 }), save: () => ({}) }),
         LOAD_COUNT_OPTIONS: [10, 20, 40, 100],
