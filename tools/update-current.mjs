@@ -65,38 +65,6 @@ function copySourceWithoutUserdata(source, dest) {
   })
 }
 
-function moveChildren(fromDir, toDir) {
-  fs.mkdirSync(toDir, { recursive: true })
-  for (const name of fs.readdirSync(fromDir)) {
-    const from = path.join(fromDir, name)
-    const to = path.join(toDir, name)
-    try {
-      fs.renameSync(from, to)
-    } catch (error) {
-      if (error && (error.code === 'EXDEV' || error.code === 'EPERM' || error.code === 'EACCES')) {
-        fs.cpSync(from, to, { recursive: true })
-        fs.rmSync(from, { recursive: true, force: true })
-      } else {
-        throw error
-      }
-    }
-  }
-}
-
-function removeRuntimeExceptUserdata(appDir) {
-  if (!exists(appDir)) return
-  for (const name of fs.readdirSync(appDir)) {
-    if (name.toLowerCase() === '程序文件') continue
-    removePath(path.join(appDir, name))
-  }
-  const programDir = path.join(appDir, '程序文件')
-  if (!exists(programDir)) return
-  for (const name of fs.readdirSync(programDir)) {
-    if (name.toLowerCase() === 'userdata') continue
-    removePath(path.join(programDir, name))
-  }
-}
-
 function main() {
   const args = parseArgs(process.argv.slice(2))
   const releaseDir = path.resolve(String(args['release-dir'] || path.join(ROOT, 'release')))
@@ -127,24 +95,42 @@ function main() {
       throw new Error('暂存目录缺少主程序，无法覆盖')
     }
 
-    if (exists(currentApp)) removeRuntimeExceptUserdata(currentApp)
-    else fs.mkdirSync(currentApp, { recursive: true })
-
-    // 根目录文件：先移动非程序文件，再合并程序文件目录
-    for (const name of fs.readdirSync(staging)) {
-      const from = path.join(staging, name)
-      if (name.toLowerCase() === '程序文件') continue
-      const to = path.join(currentApp, name)
-      try { fs.renameSync(from, to) } catch (e) {
-        if (e && (e.code === 'EXDEV' || e.code === 'EPERM' || e.code === 'EACCES')) {
-          fs.cpSync(from, to, { recursive: true })
-          removePath(from)
-        } else throw e
+    const backup = path.join(currentRoot, `.backup-${PRODUCT}-${process.pid}-${Date.now()}`)
+    let oldMoved = false
+    if (exists(currentApp)) {
+      try {
+        fs.renameSync(currentApp, backup)
+        oldMoved = true
+      } catch (error) {
+        throw new Error('当前版本可能正在运行或文件被占用，请先关闭 LeagueBuddy 后重试：' + ((error && error.message) || error))
       }
     }
-    const stageProgram = path.join(staging, '程序文件')
-    if (exists(stageProgram)) moveChildren(stageProgram, path.join(currentApp, '程序文件'))
-    removePath(staging)
+    try {
+      fs.renameSync(staging, currentApp)
+    } catch (error) {
+      if (oldMoved) {
+        try { fs.renameSync(backup, currentApp) } catch { /* 尽力恢复 */ }
+      }
+      throw error
+    }
+    if (oldMoved) {
+      const oldUserdata = path.join(backup, '程序文件', 'userdata')
+      const newUserdata = path.join(currentApp, '程序文件', 'userdata')
+      if (exists(oldUserdata)) {
+        try {
+          fs.mkdirSync(path.dirname(newUserdata), { recursive: true })
+          if (exists(newUserdata)) removePath(newUserdata)
+          fs.renameSync(oldUserdata, newUserdata)
+        } catch (error) {
+          try {
+            removePath(currentApp)
+            fs.renameSync(backup, currentApp)
+          } catch { /* 尽力恢复 */ }
+          throw new Error('恢复 userdata 失败，已回滚到旧版本：' + ((error && error.message) || error))
+        }
+      }
+      removePath(backup)
+    }
 
     const targetZip = path.join(currentRoot, zipName)
     if (path.resolve(zip) !== path.resolve(targetZip)) {
