@@ -73,6 +73,10 @@ function SkinsPage(props) {
   )
 }
 export default function App() {
+  useEffect(() => {
+    document.getElementById('boot-splash')?.remove()
+  }, [])
+
   const [tab, setTab] = useState(TABS.some((x) => x.key === INIT_TAB) ? INIT_TAB : 'overview')
   const [status, setStatus] = useState(null)
   const [collection, setCollection] = useState(null)

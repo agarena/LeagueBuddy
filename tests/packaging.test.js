@@ -364,7 +364,7 @@ test('main process wires test auto-exit only when launched with the explicit fla
 
 test('closing the main window quits even when the capsule window stays alive', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
-  const closedHandler = source.match(/win\.on\('closed', \(\) => \{[\s\S]*?\n  \}\)/)
+  const closedHandler = source.match(/(?:thisWin|win)\.on\('closed', \(\) => \{[\s\S]*?\n  \}\)/)
   assert.ok(closedHandler, 'main window closed handler must exist')
   assert.match(closedHandler[0], /win = null/)
   assert.match(closedHandler[0], /app\.quit\(\)/)
@@ -373,23 +373,43 @@ test('closing the main window quits even when the capsule window stays alive', (
   assert.match(second[0], /if \(!win\)[\s\S]*createWindow\(\)/)
 })
 
-test('主窗口首帧异常或初始化报错时仍能显示窗口，避免双击 exe 没反应', () => {
+test('启动先显示窗口和启动页，再初始化，加载失败显示错误页', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
-  assert.match(source, /ready-to-show 超时，强制显示主窗口/)
-  assert.match(source, /thisWin\.webContents\.on\('did-finish-load', showWindow\)/)
+  const readyStart = source.indexOf('app.whenReady().then(')
+  const readyEnd = source.indexOf("}).catch((error) => {", readyStart)
+  assert.ok(readyStart > 0 && readyEnd > readyStart)
+  const readyBlock = source.slice(readyStart, readyEnd)
+  assert.ok(readyBlock.indexOf('createWindow({ load: false })') >= 0, 'whenReady must create window')
+  assert.ok(
+    readyBlock.indexOf('createWindow({ load: false })') < readyBlock.indexOf('core.configure('),
+    '窗口必须在其它初始化之前显示'
+  )
+  assert.match(source, /function loadMainUI\(\)/)
+  assert.match(source, /thisWin\.show\(\)/)
   assert.match(source, /thisWin\.webContents\.on\('did-fail-load'/)
+  assert.match(source, /showStartupErrorPage\(/)
   assert.match(source, /try \{\s*registerIpc\(\)\s*\} catch \(error\)/)
   assert.match(source, /createSettingsStore\(\{ dataDir: path\.join\(app\.getPath\('temp'\), 'leaguebuddy'\) \}\)/)
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  assert.match(html, /id="boot-splash"/)
+  assert.match(html, /正在打开主界面/)
+  const appSource = fs.readFileSync(path.join(ROOT, 'src', 'App.jsx'), 'utf8')
+  assert.match(appSource, /getElementById\('boot-splash'\)\?\.remove\(\)/)
 })
 
-test('启动初始化失败会提示并记录日志，第二次启动在未就绪时也会拉起窗口', () => {
+test('启动初始化失败会显示错误页并记录日志，第二次启动在未就绪时也会拉起窗口', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(source, /function appendStartupLog\(message, error\)/)
   assert.match(source, /startup\.log/)
+  assert.match(source, /function errorPageHtml\(title, detail\)/)
+  assert.match(source, /function showStartupErrorPage\(error, title/)
   assert.match(source, /dialog\.showErrorBox\('LeagueBuddy 启动失败'/)
   assert.match(source, /\}\)\.catch\(\(error\) => \{\s*console\.error\('\[startup\] 应用启动失败'/)
+  assert.match(source, /showStartupErrorPage\(error, '应用启动失败'\)/)
   assert.match(source, /if \(!win\) \{\s*if \(app\.isReady\(\)\) createWindow\(\)\s*else app\.whenReady\(\)\.then\(\(\) => \{ if \(!win\) createWindow\(\) \}\)\.catch\(\(\) => \{\}\)/)
   assert.match(source, /try \{ inGameService\?\.start\(\) \} catch/)
+  assert.match(source, /窗口已显示（启动/)
+  assert.match(source, /主界面已就绪（启动/)
 })
 
 test('提权重启前释放单实例锁，取消 UAC 后能恢复原实例', () => {

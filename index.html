@@ -4,8 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LeagueBuddy</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0a0e14; color: #eef4fa; }
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        background:
+          radial-gradient(900px 480px at 12% -10%, rgba(200, 170, 110, 0.10), transparent 60%),
+          radial-gradient(760px 420px at 92% 0%, rgba(74, 163, 223, 0.09), transparent 55%),
+          #0a0e14;
+        font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+        user-select: none;
+      }
+      #boot-splash .bs-title { font-size: 20px; font-weight: 700; letter-spacing: 0.16em; color: #f0e6d2; }
+      #boot-splash .bs-bar { width: 156px; height: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; border-radius: 2px; }
+      #boot-splash .bs-bar::after { content: ""; display: block; width: 42%; height: 100%; background: #c8aa6e; animation: bs-slide 1.15s ease-in-out infinite; }
+      #boot-splash .bs-sub { font-size: 13px; color: #a9b8c9; letter-spacing: 0.04em; }
+      #boot-splash .bs-hint { font-size: 11px; color: #6d7f91; margin-top: 4px; }
+      @keyframes bs-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash .bs-bar::after { animation: none; width: 100%; opacity: 0.5; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" role="status" aria-live="polite">
+      <div class="bs-title">LEAGUEBUDDY</div>
+      <div class="bs-bar" aria-hidden="true"></div>
+      <div class="bs-sub">正在打开主界面…</div>
+      <div class="bs-hint">如果停留超过 10 秒，请关闭窗口后重新打开</div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -41,9 +41,16 @@ let floatWindow = null
 let voiceHotkey = null
 let inGameHotkeys = null
 let chatContext = null
+let startupErrorShown = false
+let firstIpcLogged = false
+const APP_START_AT = Date.now()
 
 async function getCollectionCached(_conn, { force = false } = {}) {
   return core.getCollection({ force })
+}
+
+function startupLogPath() {
+  return path.join(app.getPath('userData'), 'startup.log')
 }
 
 function appendStartupLog(message, error) {
@@ -51,13 +58,71 @@ function appendStartupLog(message, error) {
     const dir = app.getPath('userData')
     const detail = error ? ` ${(error && error.stack) || (error && error.message) || String(error)}` : ''
     fs.mkdirSync(dir, { recursive: true })
-    fs.appendFileSync(path.join(dir, 'startup.log'), `[${new Date().toISOString()}] ${message}${detail}\n`, 'utf8')
+    const file = path.join(dir, 'startup.log')
+    try {
+      if (fs.statSync(file).size > 128 * 1024) {
+        const old = fs.readFileSync(file, 'utf8')
+        fs.writeFileSync(file, old.slice(-64 * 1024), 'utf8')
+      }
+    } catch {
+      /* 首次启动还没有日志文件 */
+    }
+    fs.appendFileSync(file, `[${new Date().toISOString()}] ${message}${detail}\n`, 'utf8')
   } catch {
     /* 日志写不了不影响启动 */
   }
 }
 
-function createWindow() {
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]))
+}
+
+function errorPageHtml(title, detail) {
+  const logFile = startupLogPath()
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>LeagueBuddy</title>
+<style>
+html,body{margin:0;height:100%;background:#0a0e14;color:#eef4fa;font:14px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:56px 28px}
+.tag{font-size:12px;letter-spacing:.16em;color:#c8aa6e;margin-bottom:10px}
+h1{margin:0 0 12px;font-size:22px}
+p{margin:10px 0;color:#a9b8c9}
+pre{margin:14px 0;padding:14px 16px;border:1px solid #2c3c50;border-radius:8px;background:#111a26;color:#eef4fa;white-space:pre-wrap;word-break:break-word;font:12px/1.6 Consolas,"Microsoft YaHei",monospace;user-select:text}
+code{padding:2px 6px;border-radius:4px;background:#17202e;color:#f0e6d2;font:12px Consolas,monospace;user-select:text;word-break:break-all}
+.tip{margin-top:18px;font-size:12px;color:#7f8fa3}
+</style></head><body><main>
+<div class="tag">LEAGUEBUDDY</div>
+<h1>${escapeHtml(title)}</h1>
+<p>程序没有正常进入主界面。请关闭后重试；如果反复出现，请把下面的错误信息或日志发给开发者。</p>
+<pre>${escapeHtml(detail)}</pre>
+<p>日志文件：<code>${escapeHtml(logFile)}</code></p>
+<div class="tip">也可以在程序目录的 程序文件\\userdata\\startup.log 找到它。</div>
+</main></body></html>`
+}
+
+function showStartupErrorPage(error, title = '程序启动遇到问题') {
+  if (startupErrorShown) return
+  startupErrorShown = true
+  const detail = (error && (error.stack || error.message)) || String(error || '')
+  appendStartupLog(title, error)
+  try {
+    if (!win || win.isDestroyed()) createWindow({ load: false })
+    if (!win || win.isDestroyed()) throw new Error('主窗口不可用')
+    const html = errorPageHtml(title, detail)
+    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {})
+    if (!win.isVisible()) win.show()
+  } catch (fail) {
+    try {
+      dialog.showErrorBox('LeagueBuddy 启动失败', `${title}\n${detail}\n\n日志：${startupLogPath()}`)
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function createWindow({ load = true } = {}) {
   const thisWin = new BrowserWindow({
     width: demo4x3 ? 1440 : 1360,
     height: demo4x3 ? 1080 : 880,
@@ -83,53 +148,40 @@ function createWindow() {
     thisWin.setMinimumSize(1200, 900)
   }
 
-  const showWindow = () => {
-    if (!thisWin || thisWin.isDestroyed() || thisWin.isVisible()) return
-    if (!demo4x3) thisWin.maximize()
-    thisWin.center()
-    thisWin.show()
-    if (demo4x3) thisWin.setBounds({ width: 1440, height: 1080 })
-  }
+  // 先把窗口显示出来，再初始化其它功能，避免用户双击后长时间没有任何反馈
+  if (!demo4x3) thisWin.maximize()
+  else thisWin.center()
+  thisWin.show()
+  if (demo4x3) thisWin.setBounds({ width: 1440, height: 1080 })
+  appendStartupLog(`窗口已显示（启动 ${Date.now() - APP_START_AT}ms）`)
 
-  thisWin.once('ready-to-show', showWindow)
-  // ready-to-show 依赖首帧渲染；渲染异常或显卡驱动卡住时兜底显示窗口，避免进程在后台隐形运行
-  const showFallback = setTimeout(() => {
-    if (thisWin.isDestroyed() || thisWin.isVisible()) return
-    console.warn('[startup] ready-to-show 超时，强制显示主窗口')
-    showWindow()
-  }, 8000)
-
-  if (isDev) {
-    thisWin.loadURL(DEV_URL).catch((error) => console.error('[startup] 开发页加载失败', error))
-  } else {
-    const idxPath = path.join(__dirname, '..', 'dist', 'index.html')
-    const { pathToFileURL } = require('node:url')
-    const u = new URL(pathToFileURL(idxPath).href)
-    u.searchParams.set('_v', String(Date.now()))
-    if (process.argv.includes('--tab=stats')) u.searchParams.set('tab', 'stats')
-    thisWin.loadURL(u.href).catch((error) => {
-      console.error('[startup] 主界面加载失败', error)
-      showWindow()
-    })
-  }
-
+  let pageErrored = false
   thisWin.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
 
-  thisWin.webContents.on('did-finish-load', showWindow)
+  thisWin.webContents.on('did-finish-load', () => {
+    if (pageErrored) return
+    appendStartupLog(`主界面已加载（启动 ${Date.now() - APP_START_AT}ms）`)
+  })
   thisWin.webContents.on('did-fail-load', (_event, code, description, url, isMainFrame) => {
-    if (!isMainFrame) return
+    if (!isMainFrame || String(url || '').startsWith('data:')) return
+    pageErrored = true
     console.error('[startup] 主界面加载失败', code, description, url)
-    showWindow()
+    showStartupErrorPage(Object.assign(new Error(description || '页面加载失败'), { code }), '主界面加载失败')
   })
   thisWin.webContents.on('render-process-gone', (_event, details) => {
-    console.error('[startup] 渲染进程异常退出', details && details.reason)
+    const reason = (details && details.reason) || 'unknown'
+    console.error('[startup] 渲染进程异常退出', reason)
+    appendStartupLog('渲染进程异常退出', new Error(reason))
+    if (reason !== 'clean-exit' && reason !== 'killed') {
+      pageErrored = true
+      showStartupErrorPage(new Error(`渲染进程异常退出：${reason}`), '主界面异常退出')
+    }
   })
 
-  win.on('closed', () => {
-    clearTimeout(showFallback)
+  thisWin.on('closed', () => {
     if (win === thisWin) win = null
     if (process.platform !== 'darwin') app.quit()
   })
@@ -138,10 +190,36 @@ function createWindow() {
   thisWin.webContents.on('console-message', (_event, level, message, line, sourceId) => {
     if (level >= 2) console.log('[renderer:%s] %s (%s:%s)', level >= 3 ? 'error' : 'warn', message, sourceId, line)
   })
+
+  if (load) loadMainUI()
+}
+
+function loadMainUI() {
+  if (!win || win.isDestroyed()) return
+  if (isDev) {
+    win.loadURL(DEV_URL).catch((error) => {
+      console.error('[startup] 开发页加载失败', error)
+      showStartupErrorPage(error, '主界面加载失败')
+    })
+    return
+  }
+  const idxPath = path.join(__dirname, '..', 'dist', 'index.html')
+  const { pathToFileURL } = require('node:url')
+  const u = new URL(pathToFileURL(idxPath).href)
+  u.searchParams.set('_v', String(Date.now()))
+  if (process.argv.includes('--tab=stats')) u.searchParams.set('tab', 'stats')
+  win.loadURL(u.href).catch((error) => {
+    console.error('[startup] 主界面加载失败', error)
+    showStartupErrorPage(error, '主界面加载失败')
+  })
 }
 
 function handle(channel, fn) {
   ipcMain.handle(channel, async (_evt, ...args) => {
+    if (!firstIpcLogged && !channel.startsWith('win:')) {
+      firstIpcLogged = true
+      appendStartupLog(`主界面已就绪（启动 ${Date.now() - APP_START_AT}ms，首个请求 ${channel}）`)
+    }
     try {
       const data = await fn(...args)
       return { ok: true, data }
@@ -781,6 +859,8 @@ if (!gotSingleInstanceLock) {
   }
 
   app.whenReady().then(() => {
+    // 第一件事先把窗口亮出来，后续配置和初始化都在窗口可见后完成
+    createWindow({ load: false })
 
     core.configure({ cacheDir: path.join(app.getPath('userData'), 'cache') })
     core.matchesConfigure({
@@ -878,8 +958,10 @@ if (!gotSingleInstanceLock) {
       registerIpc()
     } catch (error) {
       console.error('[startup] 初始化部分功能失败，仍显示主窗口', error)
+      appendStartupLog('初始化部分功能失败', error)
     }
-    createWindow()
+    appendStartupLog(`服务初始化完成（启动 ${Date.now() - APP_START_AT}ms）`)
+    loadMainUI()
     try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
     try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
     try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
@@ -892,19 +974,7 @@ if (!gotSingleInstanceLock) {
     })
   }).catch((error) => {
     console.error('[startup] 应用启动失败', error)
-    appendStartupLog('应用启动失败', error)
-    if (!win || win.isDestroyed()) {
-      try { createWindow() } catch (windowError) {
-        console.error('[startup] 创建主窗口失败', windowError)
-        appendStartupLog('创建主窗口失败', windowError)
-      }
-    }
-    try {
-      const detail = (error && error.message) || String(error)
-      dialog.showErrorBox('LeagueBuddy 启动失败', `初始化时遇到错误：${detail}\n\n详细信息已写入用户目录下的 startup.log。`)
-    } catch {
-      /* 弹窗失败时仍继续退出或保留窗口 */
-    }
+    showStartupErrorPage(error, '应用启动失败')
     if (!win || win.isDestroyed()) app.quit()
   })
 }

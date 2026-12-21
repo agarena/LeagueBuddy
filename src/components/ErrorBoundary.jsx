@@ -12,6 +12,11 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     this.setState({ stack: (info && info.componentStack) || '' })
+    try {
+      document.getElementById('boot-splash')?.remove()
+    } catch {
+      /* ignore */
+    }
 
     console.error('[UI ErrorBoundary]', error, info)
   }
