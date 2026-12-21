@@ -87,7 +87,7 @@ export default function App() {
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState(null)
   const [drawer, setDrawer] = useState(null)
-  const [showName, setShowName] = useState(false)
+  const [showName, setShowName] = useState(true)
   const [appSettings, setAppSettings] = useState(DEFAULT_APP_SETTINGS)
   const [planFilter, setPlanFilter] = useState(null)
   const [analysisPlanId, setAnalysisPlanId] = useState(null)
