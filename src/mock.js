@@ -822,7 +822,7 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.12', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.13', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
