@@ -143,3 +143,45 @@ test('launchWeGame spawns detached without shell and reports errors', async () =
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('launchWeGame falls back to elevated PowerShell launch when direct spawn is denied', async () => {
+  const dir = tempDir()
+  try {
+    const launcher = makeFile(path.join(dir, 'WeGame 目录', 'WeGameLauncher', 'launcher.exe'))
+    const logs = []
+    let psScript = ''
+    const spawn = () => {
+      const child = new EventEmitter()
+      child.unref = () => {}
+      setImmediate(() => child.emit('error', Object.assign(new Error('spawn EACCES'), { code: 'EACCES' })))
+      return child
+    }
+    const service = createWeGameService({
+      queryHints: async () => ({}),
+      commonPaths: () => [launcher],
+      spawn,
+      log: (m) => logs.push(m),
+      runPowerShell: async (script) => {
+        psScript = script
+        return { ok: true, stdout: '1234', stderr: '' }
+      },
+    })
+    const result = await service.launch()
+    assert.equal(result.ok, true)
+    assert.equal(result.elevated, true)
+    assert.ok(psScript.includes('Start-Process'))
+    assert.ok(psScript.includes("-Verb RunAs"))
+    assert.ok(psScript.includes(launcher.replace(/'/g, "''")))
+    assert.ok(logs.some((line) => line.includes('权限不足')))
+
+    const failing = createWeGameService({
+      queryHints: async () => ({}),
+      commonPaths: () => [launcher],
+      spawn,
+      runPowerShell: async () => ({ ok: false, stdout: '', stderr: '操作已被用户取消' }),
+    })
+    await assert.rejects(() => failing.launch(), (error) => error.code === 'WEGAME_LAUNCH_FAILED' && /取消/.test(error.message))
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

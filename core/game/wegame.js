@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const { spawn: defaultSpawn } = require('node:child_process')
-const { runPowerShell } = require('../win/powershell')
+const { runPowerShell, quotePowerShell } = require('../win/powershell')
 
 const CACHE_TTL = 60 * 1000
 const WEGAME_EXE_NAMES = new Set(['wegame.exe'])
@@ -111,6 +111,7 @@ function createWeGameService(options = {}) {
   const exec = options.exec
   const spawn = options.spawn || defaultSpawn
   const log = typeof options.log === 'function' ? options.log : () => {}
+  const runPs = options.runPowerShell || runPowerShell
   const now = typeof options.now === 'function' ? options.now : Date.now
   const getCustomPath = typeof options.getCustomPath === 'function' ? options.getCustomPath : () => ''
   const queryHints = options.queryHints || (() => querySystemHints({ exec }))
@@ -198,21 +199,45 @@ function createWeGameService(options = {}) {
       target = info.executablePath
     }
     log(`启动 WeGame: ${target}`)
+    let directError = null
+    try {
+      await spawnDetached(target)
+      return { ok: true, executablePath: target }
+    } catch (error) {
+      directError = error
+    }
+    const errCode = directError && directError.code
+    if (errCode === 'EACCES' || errCode === 'EPERM') {
+      log(`直接启动 WeGame 权限不足（${errCode}），尝试通过系统管理员权限启动`)
+      try {
+        await launchElevated(target)
+        return { ok: true, executablePath: target, elevated: true }
+      } catch (error) {
+        const message = (error && error.message) || '启动 WeGame 失败'
+        log('提权启动 WeGame 失败: ' + message)
+        throw Object.assign(new Error(message), { code: 'WEGAME_LAUNCH_FAILED' })
+      }
+    }
+    const message = (directError && directError.message) || '启动 WeGame 失败'
+    log('启动 WeGame 失败: ' + message)
+    throw Object.assign(new Error(message), { code: 'WEGAME_LAUNCH_FAILED' })
+  }
+
+  function spawnDetached(target) {
     return new Promise((resolve, reject) => {
       let settled = false
       let child
       try {
         child = spawn(target, [], { detached: true, stdio: 'ignore', windowsHide: false, shell: false })
       } catch (error) {
-        reject(Object.assign(new Error((error && error.message) || '启动 WeGame 失败'), { code: 'WEGAME_LAUNCH_FAILED' }))
+        reject(error)
         return
       }
       const finish = (error) => {
         if (settled) return
         settled = true
         if (error) {
-          log('启动 WeGame 失败: ' + ((error && error.message) || error))
-          reject(Object.assign(new Error((error && error.message) || '启动 WeGame 失败'), { code: 'WEGAME_LAUNCH_FAILED' }))
+          reject(error)
           return
         }
         try {
@@ -220,7 +245,7 @@ function createWeGameService(options = {}) {
         } catch {
           /* ignore */
         }
-        resolve({ ok: true, executablePath: target })
+        resolve()
       }
       if (child && typeof child.once === 'function') {
         child.once('error', finish)
@@ -230,6 +255,17 @@ function createWeGameService(options = {}) {
         finish()
       }
     })
+  }
+
+  async function launchElevated(target) {
+    const workingDir = path.dirname(target)
+    const script = `$ErrorActionPreference='Stop'; $p = Start-Process -FilePath ${quotePowerShell(target)} -WorkingDirectory ${quotePowerShell(workingDir)} -Verb RunAs -PassThru; if ($p) { $p.Id }`
+    const res = await runPs(script, { timeout: 15000, exec })
+    if (!res || !res.ok) {
+      const detail = (res && res.stderr && String(res.stderr).trim()) || (res && res.stdout && String(res.stdout).trim()) || '请求管理员权限失败'
+      throw new Error('无法以管理员权限启动 WeGame：' + detail.split(/\r?\n/)[0])
+    }
+    return true
   }
 
   return {

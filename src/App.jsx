@@ -127,6 +127,16 @@ export default function App() {
   const applyStatus = useCallback((next) => {
     statusRef.current = next
     setStatus(next)
+    if (!next || !next.connected) {
+      setCollection(null)
+      setUsageData(null)
+      setStatsData(null)
+      setProbe(null)
+      setAnalysis(null)
+      setPicked(new Set())
+      setAnalysisPlanId(null)
+      pricesRef.current = {}
+    }
   }, [])
 
   const refreshAll = useCallback(
@@ -148,6 +158,7 @@ export default function App() {
           return
         }
         const [col, cat] = await Promise.all([api.collection(force), refreshCatalog(false)])
+        if (!statusRef.current || !statusRef.current.connected) return
         if (col.ok) {
           setCollection(col.data)
           pricesRef.current = {}

@@ -104,7 +104,7 @@ const ERRORS = Object.freeze({
     reason: '程序尝试启动 WeGame，但系统拒绝了操作或目标路径不可用。',
     solutions: [
       '确认 WeGame 可以正常手动打开；必要时重新选择 WeGame 位置。',
-      '检查安全软件是否拦截了启动操作。',
+      '检查安全软件是否拦截了启动操作；如果系统弹出管理员权限确认，请选择「是」。',
       '也可以手动启动 WeGame 和英雄联盟，程序会自动连接。',
     ],
     actions: ['chooseWeGame', 'retry', 'copyError'],
