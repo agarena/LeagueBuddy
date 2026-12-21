@@ -143,10 +143,10 @@ export default function BattlePage({ visible = true }) {
         code="IN-GAME TOOLS"
         en="BATTLE CONTROL"
         title="对局"
-        meta={<p>选人覆盖层、预选预搬、自动接受与返回房间、游戏内喊话和语音输入都集中在这里。所有自动功能默认关闭，开启前请先看清说明。</p>}
+        meta={<p>选人悬浮胶囊、预选预搬、自动接受与返回房间、游戏内喊话和语音输入都集中在这里。所有自动功能默认关闭，开启前请先看清说明。</p>}
         strip={[
           { label: '默认加载局数', value: loadCount, after: '场' },
-          { label: '选人覆盖层', value: cs.overlayEnabled !== false ? '已开启' : '已关闭' },
+          { label: '对局胶囊', value: cs.overlayEnabled !== false ? '已开启' : '已关闭' },
           { label: '预选与预搬', value: apb.enabled ? '已开启' : '已关闭' },
           { label: '对局自动', value: [flow.autoAccept && '接受', flow.autoStartMatchmaking && '匹配', flow.autoReturnToLobby && '返回'].filter(Boolean).join(' / ') || '全部关闭' },
         ]}
@@ -164,8 +164,8 @@ export default function BattlePage({ visible = true }) {
         <div className="bt-pane">
           <div className="bt-grid">
             <section className="bt-card">
-              <h3>覆盖层显示</h3>
-              <Toggle checked={cs.overlayEnabled !== false} onChange={(v) => patch('champSelect', { ...cs, overlayEnabled: v })} label="选人界面覆盖层" hint="贴在英雄联盟客户端右侧/左侧空白处，只在选人阶段且客户端在前台时显示" />
+              <h3>胶囊显示内容</h3>
+              <Toggle checked={cs.overlayEnabled !== false} onChange={(v) => patch('champSelect', { ...cs, overlayEnabled: v })} label="显示对局胶囊悬浮窗" hint="匹配/选人时独立显示在桌面上，可拖动；进入游戏后自动隐藏" />
               <div className="bt-subgrid">
                 <Toggle checked={cs.showTeammates !== false} onChange={(v) => patch('champSelect', { ...cs, showTeammates: v })} label="队友近期信息" hint="近 N 场胜负、常用位置、当前英雄场次与评分、当前英雄出装倾向、常用英雄" />
                 <Toggle checked={cs.showEnemies !== false} onChange={(v) => patch('champSelect', { ...cs, showEnemies: v })} label="敌方梯度与建议" hint="OP.GG 韩服梯队、常用分路、克制英雄" />
@@ -176,19 +176,16 @@ export default function BattlePage({ visible = true }) {
               </div>
             </section>
             <section className="bt-card">
-              <h3>位置与缩放微调</h3>
+              <h3>胶囊悬浮窗</h3>
               <div className="bt-two">
-                <NumField label="水平偏移" hint="正值向右" value={cs.xOffset || 0} min={-400} max={400} suffix="px" onChange={(v) => patch('champSelect', { ...cs, xOffset: v })} />
-                <NumField label="垂直偏移" hint="正值向下" value={cs.yOffset || 0} min={-400} max={400} suffix="px" onChange={(v) => patch('champSelect', { ...cs, yOffset: v })} />
-                <NumField label="整体缩放" value={cs.scale || 1} min={0.6} max={1.6} step={0.05} onChange={(v) => patch('champSelect', { ...cs, scale: v })} />
-                <NumField label="近期统计场次" hint="在设置里修改默认加载局数" value={loadCount} min={1} max={1000} readOnly onChange={() => {}} />
+                <Toggle checked={cs.overlayEnabled !== false} onChange={(v) => patch('champSelect', { ...cs, overlayEnabled: v })} label="显示对局胶囊悬浮窗" hint="独立小窗，不绑定客户端；匹配和选人阶段自动出现，进入游戏后自动隐藏，可拖动并记住位置" />
               </div>
-              <p className="bt-hint">默认按 1600×900 客户端客户区校准，1280×720 / 1920×1080 会自动等比缩放；位置不准时用偏移和缩放微调并保存。</p>
-              <p className="bt-hint">{liveState?.active ? `当前选人阶段：${liveState.sideLabel || ''}` : '当前不在选人阶段；下方为效果预览（真实数据会在选人时填入）。'}</p>
+              <p className="bt-hint">匹配阶段胶囊上可直接切换「自动接受」「自动匹配」；选人阶段胶囊显示预选预搬摘要和倒计时，点「展开」查看我方 5 人与敌方 5 人信息，再点收起。</p>
+              <p className="bt-hint">{liveState?.active ? `当前选人阶段：${liveState.sideLabel || ''}` : '当前不在选人阶段；下方为展开面板的效果预览（真实数据会在选人时填入）。'}</p>
             </section>
           </div>
           <section className="bt-card bt-preview-card">
-            <h3>覆盖层效果预览 <small>无卡片排版 · 贴在客户端行右侧</small></h3>
+            <h3>胶囊展开效果预览 <small>无卡片排版 · 点胶囊展开后显示双方 5 人</small></h3>
             <div className="bt-preview">
               <div className="bt-preview-side">{liveState?.sideLabel ? `我方：${liveState.sideLabel}` : '我方：蓝色方（左下侧）'}</div>
               <div className="bt-preview-col">

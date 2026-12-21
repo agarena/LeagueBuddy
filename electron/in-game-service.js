@@ -5,10 +5,12 @@ const path = require('node:path')
 const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { parseChampSelectState, mergeOverlayPayload, roleKeyForPosition } = require('../core/in-game/champ-select')
-const { modeForQueue, loadTeammateSample, emptySample } = require('../core/in-game/teammate-sample')
+const { modeForQueue, loadTeammateStore, summarizeTeammateSample } = require('../core/in-game/teammate-sample')
 const opgg = require('../core/in-game/opgg-kr')
 const { buildSuggestionLines, championName } = require('../core/in-game/suggestion')
 const { planAutoPickBan } = require('../core/in-game/auto-pick-ban')
+const { buildCapsuleState, pickBanSummary } = require('../core/in-game/capsule')
+const { createLcuWatch } = require('../core/in-game/lcu-watch')
 const {
   PLAY_AGAIN_DELAYS,
   readyCheckDecision,
@@ -16,8 +18,9 @@ const {
   playAgainDecision,
 } = require('../core/in-game/lobby-automation')
 
-const POLL_MS = 450
+const FALLBACK_MS = 4000
 const OPGG_MODE_BY_QUEUE = (queueId) => (modeForQueue(queueId) === 'aram' ? 'aram' : 'ranked')
+const STORE_TTL_MS = 30 * 60 * 1000
 
 function loadNames() {
   try {
@@ -33,26 +36,29 @@ function createInGameService(options = {}) {
   const settingsStore = options.settingsStore
   const broadcast = typeof options.broadcast === 'function' ? options.broadcast : () => {}
   const chatService = options.chatService || null
-  const overlay = options.overlay || null
-  const getLeagueClientWindow = options.getLeagueClientWindow || (() => null)
+  let floatWindow = options.floatWindow || null
   const now = typeof options.now === 'function' ? options.now : Date.now
   const names = loadNames()
   if (options.dataDir) opgg.configure({ dataDir: options.dataDir })
 
-  let timer = null
-  let ticking = false
   let stopped = true
-  let sessionKey = null
+  let ticking = false
+  let tickTimer = null
+  let currentPhase = ''
+  let connected = false
   let overlayState = null
-  let overlayPayload = null
-  const sampleCache = new Map()
-  const sampleLoading = new Set()
+  let panelExpanded = false
+
+  let lastCapsuleJson = ''
+  let lastPanelJson = ''
+  let lastMainStateJson = ''
+
+  const storeCache = new Map()
   const opggByChampion = new Map()
   let opggLoadedMode = null
-  let opggLoadingMode = null
+  let opggLoading = null
   let opggFailedMode = null
   let opggFailedAt = 0
-  const OPGG_RETRY_MS = 30000
 
   let sideHintSentKey = null
   let sentPickBanKey = null
@@ -62,10 +68,18 @@ function createInGameService(options = {}) {
   let lobbyEnteredAt = 0
   let lobbyPhaseActive = false
   let startedLobbyKey = null
+  let lastReadyCheck = null
+  let lastLobby = null
+  let lastSearching = false
   let playAgainTimer = null
   let playAgainScheduledKey = null
   let handledGameKey = null
   let lastSuggestion = null
+
+  if (settingsStore) {
+    const cs = settingsStore.get().champSelect || {}
+    panelExpanded = cs.floatExpanded === true
+  }
 
   function settings() {
     return settingsStore ? settingsStore.get() : {}
@@ -81,77 +95,59 @@ function createInGameService(options = {}) {
     }
   }
 
-  function emitState() {
-    const payload = overlayPayload || { active: false, myTeam: [], theirTeam: [], settings: settings().champSelect || {} }
-    broadcast('ingame:state', payload)
-    if (overlay && typeof overlay.sendState === 'function') overlay.sendState(payload)
-  }
-
-  function resetChampSelect() {
-    sessionKey = null
+  function resetChampSelectState() {
     overlayState = null
-    overlayPayload = null
-    opggByChampion.clear()
-    opggLoadedMode = null
-    opggLoadingMode = null
-    opggFailedMode = null
-    opggFailedAt = 0
     sideHintSentKey = null
     sentPickBanKey = null
     pendingPickBanKey = null
     if (pendingPickBanTimer) clearTimeout(pendingPickBanTimer)
     pendingPickBanTimer = null
-    sampleCache.clear()
-    sampleLoading.clear()
-    if (overlay && typeof overlay.hide === 'function') overlay.hide()
-    emitState()
+    lastPanelJson = ''
   }
 
-  function sampleKey(member, mode, limit) {
-    return `${member.puuid}|${mode}|${limit}|${member.championForStats || 0}`
+  function storeKey(puuid, mode, limit) {
+    return `${puuid}|${mode}|${limit}`
   }
 
-  function getSample(member, mode, limit) {
-    if (!member || !member.puuid) return null
-    const key = sampleKey(member, mode, limit)
-    const hit = sampleCache.get(key)
-    if (hit) return hit.data
-    if (!sampleLoading.has(key)) {
-      sampleLoading.add(key)
-      const promise = loadTeammateSample({
-        puuid: member.puuid,
-        mode,
-        limit,
-        currentChampionId: member.championForStats || 0,
-      })
-        .then((data) => {
-          sampleCache.set(key, { data })
-        })
-        .catch((error) => {
-          sampleCache.set(key, { data: emptySample({ puuid: member.puuid, mode, limit, error: error.message || String(error) }) })
-        })
-        .finally(() => {
-          sampleLoading.delete(key)
-          publishOverlay()
-        })
-      sampleCache.set(key, { data: null, pending: promise })
+  function ensureTeammateStore(member, mode, limit) {
+    if (!member || !member.puuid) return
+    const key = storeKey(member.puuid, mode, limit)
+    const existing = storeCache.get(key)
+    if (existing && (existing.loading || existing.store)) return
+    const entry = { store: null, loading: true, error: null, at: now() }
+    storeCache.set(key, entry)
+    if (storeCache.size > 60) {
+      const first = storeCache.keys().next().value
+      if (first && first !== key) storeCache.delete(first)
     }
-    return null
+    loadTeammateStore({ puuid: member.puuid, mode, limit })
+      .then((loaded) => {
+        entry.store = loaded.store
+        entry.loading = false
+        entry.at = now()
+        scheduleTick(30)
+      })
+      .catch((error) => {
+        entry.loading = false
+        entry.error = (error && error.message) || '读取失败'
+        entry.at = now()
+        scheduleTick(30)
+      })
   }
 
   function ensureOpgg(mode) {
     const targetMode = mode === 'aram' ? 'aram' : 'ranked'
-    if (opggLoadedMode === targetMode || opggLoadingMode === targetMode) return
-    if (opggFailedMode === targetMode && now() - opggFailedAt < OPGG_RETRY_MS) return
-    opggLoadingMode = targetMode
-    opggFailedMode = null
-    opgg.getModeData(targetMode, { dataDir: options.dataDir })
+    if (opggLoadedMode === targetMode) return Promise.resolve(true)
+    if (opggLoading) return opggLoading
+    if (opggFailedMode === targetMode && now() - opggFailedAt < 30000) return Promise.resolve(false)
+    const load = opgg.getModeData(targetMode, { dataDir: options.dataDir })
       .then((result) => {
         if (!result || !result.list || !result.list.length) {
           opggFailedMode = targetMode
           opggFailedAt = now()
-          return
+          return false
         }
+        opggByChampion.clear()
         for (const entry of result.list) {
           const rows = opgg.selectRoleRows(entry).map((row) => ({
             role: row.role,
@@ -170,71 +166,102 @@ function createInGameService(options = {}) {
           opggByChampion.set(entry.championId, { entry, roles: rows, stale: !!result.stale })
         }
         opggLoadedMode = targetMode
-        publishOverlay()
+        opggFailedMode = null
+        return true
       })
       .catch(() => {
         opggFailedMode = targetMode
         opggFailedAt = now()
+        return false
       })
       .finally(() => {
-        if (opggLoadingMode === targetMode) opggLoadingMode = null
+        if (opggLoading === load) opggLoading = null
+        scheduleTick(40)
       })
+    opggLoading = load
+    return load
   }
 
-  function publishOverlay(conn) {
-    if (!overlayState || !overlayState.active) return
+  function buildPanelPayload() {
+    const state = overlayState
+    if (!state || !state.active) return null
     const s = settings()
-    const mode = modeForQueue(overlayState.queueId)
+    const mode = modeForQueue(state.queueId)
     const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
     const opggMap = {}
-    for (const member of overlayState.theirTeam) {
+    for (const member of state.theirTeam) {
       if (member.championId && opggByChampion.has(member.championId)) {
         const hit = opggByChampion.get(member.championId)
         opggMap[member.championId] = { roles: hit.roles, stale: hit.stale }
       }
     }
     const samplesByPuuid = {}
-    for (const member of overlayState.myTeam) {
+    for (const member of state.myTeam) {
       if (!member.puuid) continue
-      const hit = sampleCache.get(sampleKey(member, mode, limit))
-      if (hit && hit.data) samplesByPuuid[member.puuid] = hit.data
+      const entry = storeCache.get(storeKey(member.puuid, mode, limit))
+      if (!entry || !entry.store) continue
+      if (entry.at && now() - entry.at > STORE_TTL_MS) {
+        storeCache.delete(storeKey(member.puuid, mode, limit))
+        continue
+      }
+      samplesByPuuid[member.puuid] = summarizeTeammateSample({
+        store: entry.store,
+        puuid: member.puuid,
+        mode,
+        limit,
+        currentChampionId: member.championForStats || 0,
+      })
     }
-    overlayPayload = mergeOverlayPayload({
-      state: overlayState,
-      samplesByPuuid,
-      names,
-      opggByChampion: opggMap,
-      settings: s,
-    })
-    emitState()
-    updateOverlayWindow(s)
+    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s })
   }
 
-  function updateOverlayWindow(s) {
-    if (!overlay) return
-    const cs = s.champSelect || {}
-    const visible = !!(overlayState && overlayState.active && cs.overlayEnabled !== false)
-    if (!visible) {
-      overlay.hide()
-      return
-    }
-    const rect = getLeagueClientWindow()
-    if (!rect || !rect.foreground || rect.minimized || rect.width < 640 || rect.height < 360) {
-      overlay.hide()
-      return
-    }
-    overlay.show(rect, { scale: cs.scale, xOffset: cs.xOffset, yOffset: cs.yOffset })
+  function publishPanel(force = false) {
+    if (!floatWindow || !panelExpanded) return
+    const payload = buildPanelPayload()
+    if (!payload) return
+    const json = JSON.stringify(payload)
+    if (!force && json === lastPanelJson) return
+    lastPanelJson = json
+    if (typeof floatWindow.sendPanel === 'function') floatWindow.sendPanel(payload)
   }
 
-  function startSampleLoads(conn) {
+  function publishCapsule({ phase, readyCheck, lobby, searching, force = false } = {}) {
     const s = settings()
-    const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
-    const mode = modeForQueue(overlayState.queueId)
-    for (const member of overlayState.myTeam) {
-      if (!member.puuid || member.isSelf) continue
-      getSample(member, mode, limit)
+    const cs = s.champSelect || {}
+    const capsule = buildCapsuleState({
+      phase,
+      connected,
+      readyCheck,
+      lobby,
+      searching,
+      settings: s,
+      timer: overlayState && overlayState.active ? overlayState.timer : null,
+      sideLabel: overlayState && overlayState.active ? overlayState.sideLabel : '',
+      names,
+      now: now(),
+    })
+    const visible = !!capsule.visible && cs.overlayEnabled !== false
+    const payload = { ...capsule, visible, expanded: panelExpanded }
+    const json = JSON.stringify(payload)
+    if (force || json !== lastCapsuleJson) {
+      lastCapsuleJson = json
+      if (floatWindow && typeof floatWindow.sendState === 'function') floatWindow.sendState(payload)
+      const mainState = { active: phase === 'ChampSelect', phase, sideLabel: payload.sideLabel, capsule: payload }
+      const mainJson = JSON.stringify(mainState)
+      if (force || mainJson !== lastMainStateJson) {
+        lastMainStateJson = mainJson
+        broadcast('ingame:state', mainState)
+      }
     }
-    ensureOpgg(OPGG_MODE_BY_QUEUE(overlayState.queueId))
+    if (floatWindow) {
+      if (visible) {
+        if (typeof floatWindow.show === 'function') floatWindow.show(payload)
+      } else if (typeof floatWindow.hide === 'function') {
+        floatWindow.hide()
+        lastPanelJson = ''
+      }
+    }
+    return payload
   }
 
   async function handleSideHint(conn, state) {
@@ -295,6 +322,7 @@ function createInGameService(options = {}) {
           }
           if (stillValid) {
             await runPickBanPatch(currentConn, { ...plan, body: plan.body, kind: String(plan.kind).replace(/^wait-then-/, ''), delayMs: 0 })
+            scheduleTick(40)
           }
         } catch {
           /* ignore */
@@ -311,45 +339,62 @@ function createInGameService(options = {}) {
     try {
       const conn = await discover({ force: false })
       if (!conn) {
-        if (overlayState) resetChampSelect()
+        connected = false
+        if (overlayState) resetChampSelectState()
+        lastReadyCheck = null
+        lastLobby = null
+        lastSearching = false
+        publishCapsule({ phase: '', readyCheck: null, lobby: null, searching: false })
         return
       }
+      connected = true
       const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
-
-      // 自动接受准备
-      const readyCheck = await lcu(conn, '/lol-matchmaking/v1/ready-check')
+      currentPhase = phase
+      if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
-      const accept = readyCheckDecision({ readyCheck, settings: s, acceptedKey: readyCheckAcceptedKey })
-      if (accept) {
-        const res = await request(conn, '/lol-matchmaking/v1/ready-check/accept', { method: 'POST' })
-        if (res && res.status >= 200 && res.status < 300) {
-          readyCheckAcceptedKey = accept.key
-          broadcast('ingame:notice', { type: 'auto-accept', ok: true, text: '已自动接受对局' })
+
+      // 自动接受准备（只在大厅/匹配/准备确认阶段查询）
+      let readyCheck = null
+      if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') {
+        readyCheck = await lcu(conn, '/lol-matchmaking/v1/ready-check')
+        const accept = readyCheckDecision({ readyCheck, settings: s, acceptedKey: readyCheckAcceptedKey })
+        if (accept) {
+          const res = await request(conn, '/lol-matchmaking/v1/ready-check/accept', { method: 'POST' })
+          if (res && res.status >= 200 && res.status < 300) {
+            readyCheckAcceptedKey = accept.key
+            broadcast('ingame:notice', { type: 'auto-accept', ok: true, text: '已自动接受对局' })
+            scheduleTick(150)
+          }
+        } else if (!readyCheck || readyCheck.state !== 'InProgress') {
+          readyCheckAcceptedKey = null
         }
-      } else if (!readyCheck || readyCheck.state !== 'InProgress') {
+      } else {
         readyCheckAcceptedKey = null
       }
+      lastReadyCheck = readyCheck
 
       // 自动开始匹配
+      let lobby = null
+      let searching = false
       if (phase === 'Lobby') {
         if (!lobbyPhaseActive) {
           lobbyPhaseActive = true
           lobbyEnteredAt = now()
           startedLobbyKey = null
         }
+        lobby = await lcu(conn, '/lol-lobby/v2/lobby')
+        const searchState = await lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state')
+        searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
         if (now() - lobbyEnteredAt >= 1500) {
-          const [lobby, searchState] = await Promise.all([
-            lcu(conn, '/lol-lobby/v2/lobby'),
-            lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state'),
-          ])
-          const searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
           const decision = autoStartDecision({ phase, lobby, settings: s, searching, startedLobbyKey })
           if (decision) {
             const res = await request(conn, '/lol-lobby/v2/lobby/matchmaking/search', { method: 'POST' })
             if (res && res.status >= 200 && res.status < 300) {
               startedLobbyKey = decision.key
+              searching = true
               broadcast('ingame:notice', { type: 'auto-start', ok: true, text: '已自动开始匹配' })
+              scheduleTick(150)
             }
           }
         }
@@ -358,6 +403,8 @@ function createInGameService(options = {}) {
         lobbyEnteredAt = 0
         startedLobbyKey = null
       }
+      lastLobby = lobby
+      lastSearching = searching
 
       // 自动返回房间
       if (PLAY_AGAIN_DELAYS[phase]) {
@@ -377,8 +424,8 @@ function createInGameService(options = {}) {
                 const currentConn = await discover({ force: false })
                 if (!currentConn) return
                 const currentPhaseRaw = await lcu(currentConn, '/lol-gameflow/v1/gameflow-phase')
-                const currentPhase = typeof currentPhaseRaw === 'string' ? currentPhaseRaw.replace(/"/g, '') : ''
-                if (!PLAY_AGAIN_DELAYS[currentPhase]) return
+                const currentPhaseNow = typeof currentPhaseRaw === 'string' ? currentPhaseRaw.replace(/"/g, '') : ''
+                if (!PLAY_AGAIN_DELAYS[currentPhaseNow]) return
                 const res = await request(currentConn, '/lol-lobby/v2/play-again', { method: 'POST' })
                 if (res && res.status >= 200 && res.status < 300) {
                   handledGameKey = gameKey
@@ -396,7 +443,7 @@ function createInGameService(options = {}) {
         playAgainScheduledKey = null
       }
 
-      // 选人阶段：解析、覆盖层、预选预搬、建议
+      // 选人阶段
       if (phase === 'ChampSelect') {
         const [session, gameflow] = await Promise.all([
           lcu(conn, '/lol-champ-select/v1/session'),
@@ -406,61 +453,116 @@ function createInGameService(options = {}) {
           const selfPuuid = (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
           const next = parseChampSelectState({ session, gameflow, phase, selfPuuid })
           overlayState = next
-          sessionKey = `${next.queueId}|${next.myTeam.map((m) => m.puuid || m.cellId).join('|')}`
-          startSampleLoads(conn)
-          publishOverlay(conn)
+          try { await handleAutoPickBan(conn, session) } catch { /* ignore */ }
           await handleSideHint(conn, next)
-          try {
-            await handleAutoPickBan(conn, session)
-          } catch {
-            /* ignore */
+          if (panelExpanded) {
+            const mode = modeForQueue(next.queueId)
+            const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
+            for (const member of next.myTeam) ensureTeammateStore(member, mode, limit)
+            ensureOpgg(OPGG_MODE_BY_QUEUE(next.queueId))
           }
         } else if (overlayState && overlayState.active) {
-          resetChampSelect()
+          resetChampSelectState()
         }
       } else if (overlayState && overlayState.active) {
-        resetChampSelect()
-      } else if (overlay && typeof overlay.hide === 'function') {
-        overlay.hide()
+        resetChampSelectState()
       }
+
+      publishCapsule({ phase, readyCheck, lobby, searching })
+      if (panelExpanded && overlayState && overlayState.active) publishPanel()
+      else lastPanelJson = ''
     } catch (error) {
-      /* polling failures are non-fatal */
+      /* 轮询失败不中断监听 */
     } finally {
       ticking = false
     }
   }
 
+  function scheduleTick(delay = 80) {
+    if (stopped) return
+    if (tickTimer) clearTimeout(tickTimer)
+    tickTimer = setTimeout(() => {
+      tickTimer = null
+      tick()
+    }, Math.max(0, delay))
+    if (tickTimer && typeof tickTimer.unref === 'function') tickTimer.unref()
+  }
+
+  const watch = options.watch || createLcuWatch({
+    discover,
+    request,
+    fallbackMs: FALLBACK_MS,
+    onEvent: () => scheduleTick(80),
+    onPhase: (phase) => {
+      currentPhase = phase
+      scheduleTick(50)
+    },
+    onFallback: () => scheduleTick(0),
+    onConnected: () => scheduleTick(0),
+    log: (message) => console.log(message),
+  })
+
   function start() {
     if (!stopped) return
     stopped = false
-    tick()
-    timer = setInterval(tick, POLL_MS)
+    watch.start()
+    scheduleTick(0)
     broadcast('ingame:service', { running: true })
   }
 
   function stop() {
     stopped = true
-    if (timer) clearInterval(timer)
-    timer = null
+    if (tickTimer) clearTimeout(tickTimer)
+    tickTimer = null
     if (pendingPickBanTimer) clearTimeout(pendingPickBanTimer)
     if (playAgainTimer) clearTimeout(playAgainTimer)
     pendingPickBanTimer = null
     playAgainTimer = null
-    if (overlay && typeof overlay.hide === 'function') overlay.hide()
+    try { watch.stop() } catch { /* ignore */ }
+    if (floatWindow && typeof floatWindow.hide === 'function') floatWindow.hide()
+  }
+
+  function refresh() {
+    scheduleTick(0)
+  }
+
+  function setExpanded(flag) {
+    const next = !!flag
+    if (panelExpanded === next) return
+    panelExpanded = next
+    lastPanelJson = ''
+    scheduleTick(0)
   }
 
   function getState() {
-    return overlayPayload || { active: false, myTeam: [], theirTeam: [], settings: settings().champSelect || {} }
+    const s = settings()
+    const capsule = buildCapsuleState({
+      phase: currentPhase,
+      connected,
+      readyCheck: lastReadyCheck,
+      lobby: lastLobby,
+      searching: lastSearching,
+      settings: s,
+      timer: overlayState && overlayState.active ? overlayState.timer : null,
+      sideLabel: overlayState && overlayState.active ? overlayState.sideLabel : '',
+      names,
+      now: now(),
+    })
+    const cs = s.champSelect || {}
+    return { ...capsule, visible: !!capsule.visible && cs.overlayEnabled !== false, expanded: panelExpanded }
+  }
+
+  function getPanel() {
+    return buildPanelPayload()
   }
 
   async function sendSuggestion(championId) {
     const state = overlayState
-    if (!state || !state.active) {
-      return { ok: false, error: '当前不在选人阶段' }
-    }
+    if (!state || !state.active) return { ok: false, error: '当前不在选人阶段' }
     const targetId = Number(championId) || 0
     const member = state.theirTeam.find((m) => (targetId ? Number(m.championId) === targetId : m.championId > 0))
     if (!member || !member.championId) return { ok: false, error: '敌方还没有选择英雄' }
+    await ensureOpgg(OPGG_MODE_BY_QUEUE(state.queueId))
     const hit = opggByChampion.get(member.championId)
     if (!hit || !hit.entry) return { ok: false, error: '暂无该英雄的韩服数据' }
     const lines = buildSuggestionLines({ championId: member.championId, entry: hit.entry, names })
@@ -485,11 +587,16 @@ function createInGameService(options = {}) {
     start,
     stop,
     tick,
+    refresh,
+    setExpanded,
     getState,
+    getPanel,
     sendSuggestion,
+    scheduleTick,
     getLastSuggestion: () => lastSuggestion,
-    setOverlay: (nextOverlay) => { options.overlay = nextOverlay },
+    getExpanded: () => panelExpanded,
+    setFloatWindow: (next) => { floatWindow = next },
   }
 }
 
-module.exports = { createInGameService, POLL_MS }
+module.exports = { createInGameService, FALLBACK_MS, pickBanSummary, roleKeyForPosition }

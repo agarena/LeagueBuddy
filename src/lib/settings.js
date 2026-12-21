@@ -13,6 +13,9 @@ export const DEFAULT_APP_SETTINGS = {
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   champSelect: {
     overlayEnabled: true,
+    floatX: null,
+    floatY: null,
+    floatExpanded: false,
     showTeammates: true,
     showEnemies: true,
     showSide: true,

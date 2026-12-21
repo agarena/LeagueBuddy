@@ -17,6 +17,9 @@ const DEFAULT_SETTINGS = Object.freeze({
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   champSelect: Object.freeze({
     overlayEnabled: true,
+    floatX: null,
+    floatY: null,
+    floatExpanded: false,
     showTeammates: true,
     showEnemies: true,
     showSide: true,
@@ -87,6 +90,13 @@ function normalizeLoadCount(value) {
   return n
 }
 
+function normalizeFloatPos(value) {
+  if (value == null || value === '') return null
+  const n = Number(value)
+  if (!Number.isFinite(n)) return null
+  return Math.min(100000, Math.max(-100000, Math.round(n)))
+}
+
 function normalizeChampionList(value, max = 3) {
   if (!Array.isArray(value)) return []
   const out = []
@@ -126,6 +136,9 @@ function normalizeSettings(input) {
       xOffset: clampInt(champ.xOffset, 0, -400, 400),
       yOffset: clampInt(champ.yOffset, 0, -400, 400),
       scale: clampNumber(champ.scale, 1, 0.6, 1.6),
+      floatX: normalizeFloatPos(champ.floatX),
+      floatY: normalizeFloatPos(champ.floatY),
+      floatExpanded: !!champ.floatExpanded,
     },
     autoPickBan: {
       enabled: !!auto.enabled,

@@ -33,7 +33,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(ROOT, 'index.html'),
-        overlay: path.resolve(ROOT, 'overlay.html'),
+        float: path.resolve(ROOT, 'float.html'),
       },
     },
   },

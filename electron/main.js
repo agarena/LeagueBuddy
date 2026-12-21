@@ -35,7 +35,7 @@ let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
 let inGameService = null
-let inGameOverlay = null
+let floatWindow = null
 let voiceHotkey = null
 
 async function getCollectionCached(_conn, { force = false } = {}) {
@@ -182,6 +182,8 @@ function registerIpc() {
   handle('settings:save', async (patch) => {
     const next = settingsStore.save(patch || {})
     broadcast('settings:changed', next)
+    try { inGameService?.refresh() } catch { /* ignore */ }
+    try { floatWindow?.syncFromSettings() } catch { /* ignore */ }
     try { voiceHotkey?.refresh() } catch { /* ignore */ }
     try { voiceService?.refreshHotwords?.() } catch { /* ignore */ }
     return next
@@ -191,24 +193,45 @@ function registerIpc() {
     nativeInputService,
     getSettings: () => settingsStore.get(),
   })
-  const { createChampSelectOverlay } = require('./champ-select-overlay')
+  const { createFloatWindow } = require('./float-window')
   const { createInGameService } = require('./in-game-service')
-  inGameOverlay = createChampSelectOverlay({ devUrl: DEV_URL })
+  floatWindow = createFloatWindow({
+    devUrl: DEV_URL,
+    getPrefs: () => settingsStore.get().champSelect || {},
+    onMove: (pos) => {
+      try {
+        settingsStore.save({ champSelect: { floatX: Math.round(pos.x), floatY: Math.round(pos.y) } })
+      } catch { /* ignore */ }
+    },
+  })
   inGameService = createInGameService({
     dataDir: path.join(app.getPath('userData'), 'data'),
     settingsStore,
     broadcast,
     chatService,
-    overlay: inGameOverlay,
-    getLeagueClientWindow: () => {
-      try { return require('../core/vendor/akari/akari-input-win64.node').getLeagueClientWindow() } catch { return null }
-    },
+    floatWindow,
   })
   handle('ingame:getState', async () => inGameService.getState())
+  handle('ingame:getPanel', async () => inGameService.getPanel())
   handle('ingame:suggest', async (championId) => inGameService.sendSuggestion(championId))
-  handle('ingame:overlay:setInteractive', async (flag) => {
-    inGameOverlay.setInteractive(!!flag)
-    return true
+  handle('ingame:panel', async (expanded) => {
+    const next = !!expanded
+    const saved = settingsStore.save({ champSelect: { floatExpanded: next } })
+    broadcast('settings:changed', saved)
+    floatWindow?.setExpanded?.(next)
+    inGameService?.setExpanded?.(next)
+    return { ok: true, expanded: next }
+  })
+  handle('ingame:automation', async (payload) => {
+    const key = payload && payload.key
+    if (!['autoAccept', 'autoStartMatchmaking', 'autoReturnToLobby'].includes(key)) {
+      return { ok: false, error: '未知的自动化开关' }
+    }
+    const current = settingsStore.get().automation || {}
+    const saved = settingsStore.save({ automation: { ...current, [key]: !!(payload && payload.value) } })
+    broadcast('settings:changed', saved)
+    inGameService?.refresh?.()
+    return { ok: true, automation: saved.automation }
   })
   const { createVoiceHotkey } = require('./voice-hotkey')
   voiceService = createVoiceService({
@@ -667,9 +690,9 @@ app.on('before-quit', async (event) => {
   try { voiceHotkey?.stop() } catch { /* ignore */ }
   voiceHotkey = null
   try { inGameService?.stop() } catch { /* ignore */ }
-  try { inGameOverlay?.destroy() } catch { /* ignore */ }
+  try { floatWindow?.destroy?.() } catch { /* ignore */ }
   inGameService = null
-  inGameOverlay = null
+  floatWindow = null
   try { liveBridge?.stop() } catch { /* ignore */ }
   liveBridge = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return

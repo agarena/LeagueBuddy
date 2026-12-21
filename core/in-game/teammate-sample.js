@@ -161,11 +161,11 @@ function emptySample({ puuid, mode, limit, error = null } = {}) {
   }
 }
 
-async function loadTeammateSample(options = {}, dependencies = {}) {
+async function loadTeammateStore(options = {}, dependencies = {}) {
   const puuid = String(options.puuid || '').trim()
   const mode = options.mode || 'all'
-  const limit = Math.max(1, Number(options.limit) || 20)
-  if (!puuid) return emptySample({ puuid, mode, limit, error: '缺少玩家标识' })
+  const limit = Math.max(1, Number(options.limit) || 50)
+  if (!puuid) throw Object.assign(new Error('缺少玩家标识'), { code: 'BAD_PUUID' })
   const loadArchive = dependencies.loadArchive || require('../matches/player').loadPlayerArchive
   const maxFetch = Math.max(limit, Math.min(400, Number(options.maxFetch) || 200))
   const stages = [...new Set([Math.min(maxFetch, Math.max(limit * 2, 40)), Math.min(maxFetch, 100), maxFetch])]
@@ -177,20 +177,33 @@ async function loadTeammateSample(options = {}, dependencies = {}) {
       const store = archive && archive.store
       const valid = collectValidGames(store, puuid, { mode })
       if (valid.length >= limit || archive.exhausted || count === stages[stages.length - 1]) {
-        return summarizeTeammateSample({
-          store,
-          puuid,
-          mode,
-          limit,
-          currentChampionId: options.currentChampionId,
-          buildOptions: options.buildOptions,
-        })
+        return { store, count, mode, limit }
       }
     } catch (error) {
       lastError = error
     }
   }
-  return emptySample({ puuid, mode, limit, error: (lastError && lastError.message) || '公开战绩读取失败' })
+  throw lastError || Error('公开战绩读取失败')
+}
+
+async function loadTeammateSample(options = {}, dependencies = {}) {
+  const puuid = String(options.puuid || '').trim()
+  const mode = options.mode || 'all'
+  const limit = Math.max(1, Number(options.limit) || 50)
+  if (!puuid) return emptySample({ puuid, mode, limit, error: '缺少玩家标识' })
+  try {
+    const loaded = await loadTeammateStore({ ...options, puuid, mode, limit }, dependencies)
+    return summarizeTeammateSample({
+      store: loaded.store,
+      puuid,
+      mode,
+      limit,
+      currentChampionId: options.currentChampionId,
+      buildOptions: options.buildOptions,
+    })
+  } catch (error) {
+    return emptySample({ puuid, mode, limit, error: (error && error.message) || '公开战绩读取失败' })
+  }
 }
 
 module.exports = {
@@ -201,5 +214,6 @@ module.exports = {
   summarizeRows,
   summarizeTeammateSample,
   emptySample,
+  loadTeammateStore,
   loadTeammateSample,
 }
