@@ -3,6 +3,7 @@ import ChatPage from './ChatPage.jsx'
 import VoicePanel from './VoicePanel.jsx'
 import CapsuleView from '../float/CapsuleView.jsx'
 import HextechAssistant from './HextechAssistant.jsx'
+import ChampionPicker from '../components/ChampionPicker.jsx'
 import { useAppSettings, AUTO_PICK_BAN_MODES, DEFAULT_APP_SETTINGS, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { buildBattlePreview } from '../lib/battlePreview.js'
 import namesDoc from '../../data/champion-names.json'
@@ -46,11 +47,11 @@ function editableFromSettings(settings) {
       mode: apb.mode || 'just-show',
       pickDelayMs: Number(apb.pickDelayMs) || 0,
       banDelayMs: Number(apb.banDelayMs) || 0,
-      picks: {
-        top: [], jungle: [], mid: [], bottom: [], utility: [],
-        ...(apb.picks || {}),
-      },
-      bans: Array.isArray(apb.bans) ? [...apb.bans] : [],
+      picks: Object.fromEntries(ROLES.map(([role]) => [
+        role,
+        (Array.isArray(apb.picks && apb.picks[role]) ? apb.picks[role] : []).map(Number).filter(Boolean),
+      ])),
+      bans: Array.isArray(apb.bans) ? apb.bans.map(Number).filter(Boolean) : [],
     },
     automation: {
       autoAccept: !!(src.automation && src.automation.autoAccept),
@@ -117,12 +118,27 @@ function CfgField({ label, hint, children }) {
   )
 }
 
-function ChampSelect({ value, onChange }) {
+function msToSec(ms) {
+  return Math.round((Number(ms) || 0)) / 1000
+}
+
+function secToMs(sec) {
+  return Math.max(0, Math.round((Number(sec) || 0) * 1000))
+}
+
+function SecondsInput({ valueMs, onChange, step = 0.1, max = 60 }) {
   return (
-    <select className="btx-select" value={value || 0} onChange={(e) => onChange(Number(e.target.value) || 0)}>
-      <option value={0}>不设置</option>
-      {CHAMP_OPTIONS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-    </select>
+    <span className="btx-num">
+      <input
+        type="number"
+        min="0"
+        max={max}
+        step={step}
+        value={msToSec(valueMs)}
+        onChange={(e) => onChange(secToMs(e.target.value))}
+      />
+      <i>秒</i>
+    </span>
   )
 }
 
@@ -174,22 +190,17 @@ export default function BattlePage({ visible = true }) {
     setDraft((prev) => ({ ...prev, defaultLoadCount: Number(value) || 50 }))
   }
 
-  const setPick = (role, index, id) => {
-    setDraft((prev) => {
-      const current = prev.autoPickBan.picks && Array.isArray(prev.autoPickBan.picks[role]) ? prev.autoPickBan.picks[role] : []
-      const next = [current[0] || 0, current[1] || 0, current[2] || 0]
-      next[index] = id
-      return { ...prev, autoPickBan: { ...prev.autoPickBan, picks: { ...prev.autoPickBan.picks, [role]: next } } }
-    })
+  const setPicks = (role, list) => {
+    setError('')
+    setDraft((prev) => ({
+      ...prev,
+      autoPickBan: { ...prev.autoPickBan, picks: { ...(prev.autoPickBan.picks || {}), [role]: list } },
+    }))
   }
 
-  const setBan = (index, id) => {
-    setDraft((prev) => {
-      const current = Array.isArray(prev.autoPickBan.bans) ? prev.autoPickBan.bans : []
-      const next = [current[0] || 0, current[1] || 0, current[2] || 0]
-      next[index] = id
-      return { ...prev, autoPickBan: { ...prev.autoPickBan, bans: next } }
-    })
+  const setBans = (list) => {
+    setError('')
+    setDraft((prev) => ({ ...prev, autoPickBan: { ...prev.autoPickBan, bans: list } }))
   }
 
   const save = useCallback(async () => {
@@ -342,31 +353,39 @@ export default function BattlePage({ visible = true }) {
               </div>
               <div className="btx-grid2">
                 <CfgField label="锁定延迟" hint="展示后等多久再锁">
-                  <span className="btx-num"><input type="number" min="0" max="60000" step="100" value={apb.pickDelayMs} onChange={(e) => patchField('autoPickBan', 'pickDelayMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                  <SecondsInput valueMs={apb.pickDelayMs} onChange={(ms) => patchField('autoPickBan', 'pickDelayMs', ms)} step={0.5} max={60} />
                 </CfgField>
-                <CfgField label="预搬延迟">
-                  <span className="btx-num"><input type="number" min="0" max="60000" step="100" value={apb.banDelayMs} onChange={(e) => patchField('autoPickBan', 'banDelayMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                <CfgField label="预搬延迟" hint="轮到预搬后等多久">
+                  <SecondsInput valueMs={apb.banDelayMs} onChange={(ms) => patchField('autoPickBan', 'banDelayMs', ms)} step={0.5} max={60} />
                 </CfgField>
               </div>
               <div className="btx-field-block">
-                <span className="btx-field-label">分路预选 <em>每路最多 3 个优先级</em></span>
-                {ROLES.map(([role, label]) => (
-                  <div key={role} className="btx-pick-row">
-                    <b>{label}</b>
-                    {[0, 1, 2].map((index) => (
-                      <ChampSelect key={index} value={apb.picks?.[role]?.[index] || 0} onChange={(id) => setPick(role, index, id)} />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className="btx-field-block">
-                <span className="btx-field-label">预搬英雄 <em>最多 3 个</em></span>
-                <div className="btx-pick-row">
-                  <b>预搬</b>
-                  {[0, 1, 2].map((index) => (
-                    <ChampSelect key={index} value={apb.bans?.[index] || 0} onChange={(id) => setBan(index, id)} />
+                <span className="btx-field-label">分路预选 <em>搜索勾选，拖动标签排序，数量不限</em></span>
+                <div className="btx-pick-lanes">
+                  {ROLES.map(([role, label]) => (
+                    <div key={role} className="btx-pick-lane">
+                      <b>{label}</b>
+                      <ChampionPicker
+                        options={CHAMP_OPTIONS}
+                        value={apb.picks?.[role] || []}
+                        onChange={(list) => setPicks(role, list)}
+                        addLabel="添加英雄"
+                        emptyLabel="未配置预选"
+                      />
+                    </div>
                   ))}
                 </div>
+              </div>
+              <div className="btx-field-block">
+                <span className="btx-field-label">预搬英雄 <em>搜索勾选，拖动标签排序，数量不限</em></span>
+                <ChampionPicker
+                  options={CHAMP_OPTIONS}
+                  value={apb.bans || []}
+                  onChange={setBans}
+                  addLabel="添加预搬英雄"
+                  searchPlaceholder="搜索要预搬的英雄"
+                  emptyLabel="未配置预搬"
+                />
               </div>
               <p className="btx-note">等待时间取「配置延迟」「剩余时间」的较小值，绝不超过倒计时结束；动作变化或阶段切走立即取消。</p>
             </CfgSection>
@@ -398,16 +417,16 @@ export default function BattlePage({ visible = true }) {
                     <input className="btx-input" type="text" value={send.sendKey} onChange={(e) => patchField('inGameSend', 'sendKey', e.target.value)} />
                   </CfgField>
                   <CfgField label="打开聊天框等待">
-                    <span className="btx-num"><input type="number" min="0" max="5000" value={send.preOpenDelayMs} onChange={(e) => patchField('inGameSend', 'preOpenDelayMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                    <SecondsInput valueMs={send.preOpenDelayMs} onChange={(ms) => patchField('inGameSend', 'preOpenDelayMs', ms)} step={0.01} max={5} />
                   </CfgField>
                   <CfgField label="粘贴前等待">
-                    <span className="btx-num"><input type="number" min="0" max="5000" value={send.prePasteDelayMs} onChange={(e) => patchField('inGameSend', 'prePasteDelayMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                    <SecondsInput valueMs={send.prePasteDelayMs} onChange={(ms) => patchField('inGameSend', 'prePasteDelayMs', ms)} step={0.01} max={5} />
                   </CfgField>
                   <CfgField label="发送前等待">
-                    <span className="btx-num"><input type="number" min="0" max="5000" value={send.preSendDelayMs} onChange={(e) => patchField('inGameSend', 'preSendDelayMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                    <SecondsInput valueMs={send.preSendDelayMs} onChange={(ms) => patchField('inGameSend', 'preSendDelayMs', ms)} step={0.01} max={5} />
                   </CfgField>
                   <CfgField label="每条间隔">
-                    <span className="btx-num"><input type="number" min="0" max="2000" value={send.lineIntervalMs} onChange={(e) => patchField('inGameSend', 'lineIntervalMs', Number(e.target.value) || 0)} /><i>ms</i></span>
+                    <SecondsInput valueMs={send.lineIntervalMs} onChange={(ms) => patchField('inGameSend', 'lineIntervalMs', ms)} step={0.01} max={2} />
                   </CfgField>
                 </div>
                 <CfgSwitch label="挡键保护" hint="发送文字期间短暂吞掉误按的按键，避免误触技能" checked={send.blockKeyProtection} onChange={(v) => patchField('inGameSend', 'blockKeyProtection', v)} />
@@ -466,10 +485,6 @@ export default function BattlePage({ visible = true }) {
               </div>
             </CfgSection>
           </div>
-          <footer className="btx-config-footer">
-            <div><b>保存后生效</b><span>未保存时真实胶囊保持原样</span></div>
-            <button type="button" className="btx-btn is-primary" onClick={save} disabled={saving}>{saving ? '保存中…' : '保存并应用'}</button>
-          </footer>
         </aside>
       </div>
 

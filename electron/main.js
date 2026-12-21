@@ -278,8 +278,8 @@ function registerIpc() {
     inGameService?.setExpanded?.(next)
     return { ok: true, expanded: next }
   })
-  handle('ingame:resize', async (height) => {
-    floatWindow?.resizeHeight?.(height)
+  handle('ingame:resize', async (spec) => {
+    floatWindow?.resizeHeight?.(spec)
     return { ok: true }
   })
   handle('ingame:automation', async (payload) => {

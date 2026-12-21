@@ -30,6 +30,42 @@ export function ChampImg({ id, size = 18, className = '' }) {
   )
 }
 
+export const LANES = [
+  { key: 'top', label: '上路' },
+  { key: 'jungle', label: '打野' },
+  { key: 'mid', label: '中路' },
+  { key: 'bottom', label: '下路' },
+  { key: 'utility', label: '辅助' },
+]
+
+const LANE_KEYS = LANES.map((lane) => lane.key)
+
+const POSITION_TO_LANE = {
+  TOP: 'top',
+  JUNGLE: 'jungle',
+  MIDDLE: 'mid',
+  MID: 'mid',
+  BOTTOM: 'bottom',
+  ADC: 'bottom',
+  BOT: 'bottom',
+  UTILITY: 'utility',
+  SUPPORT: 'utility',
+  SUP: 'utility',
+  上路: 'top',
+  打野: 'jungle',
+  中路: 'mid',
+  下路: 'bottom',
+  辅助: 'utility',
+}
+
+const OPGG_ROLE_TO_LANE = {
+  TOP: 'top',
+  JUNGLE: 'jungle',
+  MID: 'mid',
+  ADC: 'bottom',
+  SUPPORT: 'utility',
+}
+
 function pct(value) {
   return `${Math.round((Number(value) || 0) * 100)}%`
 }
@@ -50,12 +86,75 @@ function tierClass(tier) {
   return 'is-t5'
 }
 
-function capsuleSummary(state) {
-  const pb = state.pickBan || {}
-  if (state.phase !== 'ChampSelect') return ''
+export function capsuleSummary(state) {
+  const pb = (state && state.pickBan) || {}
+  if (!state || state.phase !== 'ChampSelect') return ''
   const picks = (pb.picks || []).slice(0, 2).map((row) => `${row.roleLabel} ${row.champions.slice(0, 2).join('/')}`).join(' · ')
   const bans = (pb.bans || []).slice(0, 2).join('、')
   return `预选 ${picks || '未配置'}${bans ? ` · 预搬 ${bans}` : ''}`
+}
+
+function laneFromRaw(raw) {
+  if (!raw) return ''
+  const text = String(raw).trim()
+  return POSITION_TO_LANE[text.toUpperCase()] || POSITION_TO_LANE[text] || ''
+}
+
+export function laneOfAlly(member) {
+  if (!member) return ''
+  const direct = laneFromRaw(member.roleKey || member.assignedPosition || member.assignedPositionLabel)
+  if (direct) return direct
+  const position = member.sample && Array.isArray(member.sample.positions) ? member.sample.positions[0] : null
+  if (position) return laneFromRaw(position.position || position.label)
+  return ''
+}
+
+export function laneOfEnemy(member) {
+  if (!member) return ''
+  const direct = laneFromRaw(member.roleKey || member.assignedPosition || member.assignedPositionLabel)
+  if (direct) return direct
+  const roles = member.opgg && Array.isArray(member.opgg.roles) ? member.opgg.roles : []
+  const primary = roles[0]
+  if (!primary) return ''
+  return OPGG_ROLE_TO_LANE[String(primary.role || '').toUpperCase()] || laneFromRaw(primary.roleLabel) || ''
+}
+
+function memberKey(member, index, side) {
+  if (member && member.puuid) return String(member.puuid)
+  if (member && member.cellId != null && member.cellId !== '') return `${side}-cell-${member.cellId}`
+  if (member && member.championId) return `${side}-champ-${member.championId}-${index}`
+  return `${side}-idx-${index}`
+}
+
+export function buildLaneSlots(members, side, manual = {}) {
+  const slots = {}
+  for (const key of LANE_KEYS) slots[key] = null
+  const list = (Array.isArray(members) ? members : []).slice(0, 5)
+  const placed = new Set()
+  const items = list.map((member, index) => ({ key: memberKey(member, index, side), member, index }))
+  for (const item of items) {
+    const role = manual && manual[item.key]
+    if (role && slots[role] == null) {
+      slots[role] = item
+      placed.add(item.key)
+    }
+  }
+  for (const item of items) {
+    if (placed.has(item.key)) continue
+    const role = side === 'ally' ? laneOfAlly(item.member) : laneOfEnemy(item.member)
+    if (role && slots[role] == null) {
+      slots[role] = item
+      placed.add(item.key)
+    }
+  }
+  for (const item of items) {
+    if (placed.has(item.key)) continue
+    const empty = LANE_KEYS.find((key) => slots[key] == null)
+    if (!empty) break
+    slots[empty] = item
+    placed.add(item.key)
+  }
+  return slots
 }
 
 function TeammateRow({ member, settings }) {
@@ -226,6 +325,9 @@ function GameRow({ member, side, index }) {
   const losses = Number(sample && sample.losses) || 0
   const live = member.live
   const hasRecord = games > 0
+  const roles = member.opgg && Array.isArray(member.opgg.roles) ? member.opgg.roles : []
+  const primary = side === 'red' ? (roles[0] || null) : null
+  const counters = primary ? (primary.counters || []) : []
   let recordNode
   if (!sample) recordNode = <span>近 <b>{limit}</b> 场 <span className="fl-note">{member.loading === false ? '暂无记录' : '读取中…'}</span></span>
   else if (!hasRecord) recordNode = <span>近 <b>{limit}</b> 场 <span className="fl-note">暂无记录</span></span>
@@ -236,7 +338,8 @@ function GameRow({ member, side, index }) {
       <ChampImg id={member.championId} size={26} />
       <div className="fl-gamerow-main">
         <div className="fl-gamerow-l1">
-          <b>{member.championName || '未知英雄'}</b>
+          <b title={member.championName}>{member.championName || '未知英雄'}</b>
+          {primary && primary.tier ? <span className={'fl-tier ' + tierClass(primary.tier)}>{primary.tier}</span> : null}
           {member.playerName ? <span className="fl-player" title={member.playerName}>{member.playerName}</span> : null}
           {member.isSelf ? <i className="fl-me">我</i> : null}
         </div>
@@ -246,15 +349,154 @@ function GameRow({ member, side, index }) {
           {recordNode}
         </div>
       </div>
-      <div className="fl-gamerow-kda">
-        <b>{live ? `${live.kills}/${live.deaths}/${live.assists}` : '—'}</b>
-        <small>KDA</small>
+      <div className="fl-gamerow-stats">
+        <div className="fl-gamerow-kda">
+          <b>{live ? `${live.kills}/${live.deaths}/${live.assists}` : '—'}</b>
+          <small>KDA</small>
+        </div>
+        <div className="fl-gamerow-cs">
+          <b>{live ? live.cs : '—'}</b>
+          <small>补刀</small>
+        </div>
       </div>
-      <div className="fl-gamerow-cs">
-        <b>{live ? live.cs : '—'}</b>
-        <small>补刀</small>
-      </div>
+      {side === 'red' && primary ? (
+        <div className="fl-gamerow-counters">
+          <span className="fl-counter-label">克制</span>
+          {counters.length ? counters.slice(0, 3).map((counter) => (
+            <span key={counter.championId || counter.name} className="fl-counter" title={counter.name}>
+              <ChampImg id={counter.championId} size={16} />
+            </span>
+          )) : <span className="fl-note">暂无</span>}
+        </div>
+      ) : null}
     </article>
+  )
+}
+
+function LaneBoard({ myTeam, theirTeam, mode, settings, onSend, pendingChampionId }) {
+  const [manual, setManual] = useState({ ally: {}, enemy: {} })
+  const [drag, setDrag] = useState(null)
+  const [over, setOver] = useState('')
+  const signature = useMemo(() => {
+    const part = (list, side) => list.slice(0, 5).map((member, index) => {
+      const key = memberKey(member, index, side)
+      return `${key}:${member && member.championId ? member.championId : 0}`
+    }).join(',')
+    return `${part(myTeam, 'ally')}|${part(theirTeam, 'enemy')}`
+  }, [myTeam, theirTeam])
+
+  useEffect(() => {
+    setManual({ ally: {}, enemy: {} })
+    setDrag(null)
+    setOver('')
+  }, [signature])
+
+  const allySlots = useMemo(() => buildLaneSlots(myTeam, 'ally', manual.ally), [myTeam, manual.ally])
+  const enemySlots = useMemo(() => buildLaneSlots(theirTeam, 'enemy', manual.enemy), [theirTeam, manual.enemy])
+  const showTeammates = settings.showTeammates !== false
+  const showEnemies = settings.showEnemies !== false
+
+  const endDrag = () => { setDrag(null); setOver('') }
+
+  const startDrag = (event, side, key) => {
+    if (event.target && event.target.closest && event.target.closest('button, input, select, textarea, a')) {
+      event.preventDefault()
+      return
+    }
+    setDrag({ side, key })
+    try {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', key)
+    } catch { /* ignore */ }
+  }
+
+  const dropOn = (event, side, role) => {
+    event.preventDefault()
+    if (!drag || drag.side !== side) { endDrag(); return }
+    const slots = side === 'ally' ? allySlots : enemySlots
+    const sourceRole = LANE_KEYS.find((key) => slots[key] && slots[key].key === drag.key)
+    if (!sourceRole || sourceRole === role) { endDrag(); return }
+    const target = slots[role]
+    const draggedKey = drag.key
+    setManual((prev) => {
+      const nextSide = { ...(prev[side] || {}) }
+      nextSide[draggedKey] = role
+      if (target && target.key && target.key !== draggedKey) nextSide[target.key] = sourceRole
+      return { ...prev, [side]: nextSide }
+    })
+    endDrag()
+  }
+
+  const cellDragProps = (side, role) => ({
+    onDragOver: (event) => {
+      if (!drag || drag.side !== side) return
+      event.preventDefault()
+      const mark = `${side}:${role}`
+      if (over !== mark) setOver(mark)
+    },
+    onDragLeave: (event) => {
+      if (event.currentTarget.contains(event.relatedTarget)) return
+      const mark = `${side}:${role}`
+      if (over === mark) setOver('')
+    },
+    onDrop: (event) => dropOn(event, side, role),
+  })
+
+  const wrapCard = (side, role, item, children) => {
+    if (!item) {
+      const text = side === 'ally'
+        ? (showTeammates ? '空位 · 可把队友拖到这里' : '已关闭队友信息')
+        : (showEnemies ? '空位 · 可把敌方拖到这里' : '已关闭敌方信息')
+      return <div className="fl-slot-empty">{text}</div>
+    }
+    const dragging = drag && drag.side === side && drag.key === item.key
+    return (
+      <div
+        className={'fl-drag-wrap' + (dragging ? ' is-dragging' : '')}
+        draggable
+        title="按住拖动到其他分路，调整对位"
+        onDragStart={(event) => startDrag(event, side, item.key)}
+        onDragEnd={endDrag}
+      >
+        <i className="fl-grip" aria-hidden="true">⋮⋮</i>
+        {children}
+      </div>
+    )
+  }
+
+  return (
+    <div className="fl-board">
+      <div className="fl-board-head">
+        <span className="fl-side-title"><i className="fl-side-dot" />我方 <small>{myTeam.length} 人</small></span>
+        <span className="fl-board-axis">对位</span>
+        <span className="fl-side-title is-enemy">敌方 <small>{theirTeam.length} 人</small><i className="fl-side-dot is-red" /></span>
+      </div>
+      {LANES.map((lane) => {
+        const ally = allySlots[lane.key]
+        const enemy = enemySlots[lane.key]
+        const allyOver = over === `ally:${lane.key}`
+        const enemyOver = over === `enemy:${lane.key}`
+        return (
+          <div key={lane.key} className="fl-lane" data-lane={lane.key}>
+            <div className={'fl-lane-cell is-ally' + (allyOver ? ' is-over' : '') + (ally && !allyOver ? '' : ' is-empty')} {...cellDragProps('ally', lane.key)}>
+              {showTeammates
+                ? wrapCard('ally', lane.key, ally, mode === 'game'
+                  ? <GameRow member={ally.member} side="blue" index={ally.index} />
+                  : <TeammateRow member={ally.member} settings={settings} />)
+                : <div className="fl-slot-empty">已关闭队友信息</div>}
+            </div>
+            <div className="fl-lane-tag" title={`${lane.label}对位`}>{lane.label}</div>
+            <div className={'fl-lane-cell is-enemy' + (enemyOver ? ' is-over' : '') + (enemy && !enemyOver ? '' : ' is-empty')} {...cellDragProps('enemy', lane.key)}>
+              {showEnemies
+                ? wrapCard('enemy', lane.key, enemy, mode === 'game'
+                  ? <GameRow member={enemy.member} side="red" index={enemy.index} />
+                  : <EnemyRow member={enemy.member} settings={settings} pending={!!enemy.member.championId && pendingChampionId === enemy.member.championId} onSend={onSend} />)
+                : <div className="fl-slot-empty">已关闭敌方信息</div>}
+            </div>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -264,47 +506,20 @@ function SelectPanel({ state, panel, settings, onSend, pendingChampionId }) {
   const limit = Math.max(...myTeam.map((m) => Number(m.sample && m.sample.limit) || 0), 0) || 50
   const pickBan = state.pickBan || {}
   const showSide = settings.showSide !== false
-  const showTeammates = settings.showTeammates !== false
-  const showEnemies = settings.showEnemies !== false
   const active = !!(panel && panel.active)
+  const summary = capsuleSummary(state)
   return (
     <>
       <div className="fl-meta">
         <span>{showSide && state.sideLabel ? `我方：${state.sideLabel}` : '我方队伍'}</span>
         <span>预选预搬：{pickBan.enabled ? pickBan.modeLabel : '未开启'}</span>
+        {summary ? <span className="fl-meta-summary" title={summary}>{summary}</span> : null}
         <span>口径：最近 <b>{limit}</b> 场</span>
       </div>
       {!active ? (
         <div className="fl-panel-empty">{state.phase === 'ChampSelect' ? '正在读取双方信息…' : '进入选人后显示双方 5 人信息'}</div>
       ) : (
-        <div className="fl-columns">
-          <section className="fl-col">
-            <h4><span className="fl-side-dot" />我方 <small>{myTeam.length} 人</small></h4>
-            <div className="fl-list">
-              {!showTeammates
-                ? <div className="fl-col-note">已关闭「队友近期战绩」，展开面板只保留空位。</div>
-                : myTeam.map((member) => (
-                    <TeammateRow key={member.cellId || member.puuid} member={member} settings={settings} />
-                  ))}
-            </div>
-          </section>
-          <section className="fl-col">
-            <h4><span className="fl-side-dot is-red" />敌方 <small>{theirTeam.length} 人</small></h4>
-            <div className="fl-list">
-              {!showEnemies
-                ? <div className="fl-col-note">已关闭「敌方梯度与克制」。</div>
-                : theirTeam.map((member, index) => (
-                    <EnemyRow
-                      key={member.cellId || member.championId || index}
-                      member={member}
-                      settings={settings}
-                      pending={!!member.championId && pendingChampionId === member.championId}
-                      onSend={onSend}
-                    />
-                  ))}
-            </div>
-          </section>
-        </div>
+        <LaneBoard myTeam={myTeam} theirTeam={theirTeam} mode="select" settings={settings} onSend={onSend} pendingChampionId={pendingChampionId} />
       )}
     </>
   )
@@ -325,24 +540,12 @@ function GamePanel({ state, panel }) {
         <span>{queueLabel || '对局中'}</span>
         <span className="fl-scoreline">{allyLabel} <b>{Number(game.allyKills) || 0}</b> : <b>{Number(game.enemyKills) || 0}</b> {enemyLabel}</span>
         <span>已进行 {formatTime(game.time)}</span>
+        <span className="fl-meta-hint">拖动卡片可调整分路对位</span>
       </div>
       {!active ? (
         <div className="fl-panel-empty">正在读取双方 10 人信息…</div>
       ) : (
-        <div className="fl-columns">
-          <section className="fl-col">
-            <h4><span className="fl-side-dot" />我方 <small>{myTeam.length} 人</small></h4>
-            <div className="fl-list">
-              {myTeam.map((member, index) => <GameRow key={member.puuid || member.cellId || index} member={member} side="blue" index={index} />)}
-            </div>
-          </section>
-          <section className="fl-col">
-            <h4><span className="fl-side-dot is-red" />敌方 <small>{theirTeam.length} 人</small></h4>
-            <div className="fl-list">
-              {theirTeam.map((member, index) => <GameRow key={member.puuid || member.cellId || index} member={member} side="red" index={index} />)}
-            </div>
-          </section>
-        </div>
+        <LaneBoard myTeam={myTeam} theirTeam={theirTeam} mode="game" settings={{ showTeammates: true, showEnemies: true }} />
       )}
     </>
   )
@@ -363,14 +566,12 @@ export default function CapsuleView({
   const inGamePhase = ['GameStart', 'InProgress', 'Reconnect'].includes(state.phase)
   const isGame = inGamePhase || !!(panel && panel.stage === 'in-game')
   const inLobby = ['Lobby', 'Matchmaking', 'ReadyCheck'].includes(state.phase)
-  const summary = capsuleSummary(state)
   const dotClass = state.phase === 'ReadyCheck' || state.readyCheckPending
     ? 'is-alert'
     : (state.phase === 'ChampSelect'
       ? 'is-select'
       : (isGame ? 'is-ingame' : (inLobby ? 'is-lobby' : 'is-idle')))
   const gameInfo = (panel && panel.game) || state.inGame || null
-  const pickBan = state.pickBan || {}
   const headerSettings = settings || {}
 
   return (
@@ -386,7 +587,6 @@ export default function CapsuleView({
             {gameInfo.self ? <em>{gameInfo.self.championName} {gameInfo.self.kills}/{gameInfo.self.deaths}/{gameInfo.self.assists}</em> : null}
           </span>
         ) : null}
-        {state.phase === 'ChampSelect' && summary ? <span className="fl-summary" title={summary}>{summary}</span> : null}
         {inLobby ? (
           <>
             {state.queueSec > 0 ? <span className="fl-count">{formatTime(state.queueSec)}</span> : null}
@@ -410,18 +610,16 @@ export default function CapsuleView({
             </div>
           </>
         ) : null}
-        <span className="fl-grow" />
-        <button type="button" className="fl-expand" title={expanded ? '收起' : (isGame ? '展开双方 10 人信息' : '展开双方 5 人信息')} onClick={() => onToggleExpanded && onToggleExpanded(!expanded)}>
+        <button type="button" className="fl-expand" title={expanded ? '收起' : (isGame ? '展开双方 10 人信息' : '展开双方 5 人信息')} aria-label={expanded ? '收起' : '展开'} onClick={() => onToggleExpanded && onToggleExpanded(!expanded)}>
           {expanded ? '收起' : '展开'}
           <i>{expanded ? '▴' : '▾'}</i>
         </button>
       </header>
       {expanded ? (
-        <div className="fl-panel">
+        <div className="fl-panel" role="region" aria-label={isGame ? '双方 10 人信息' : '双方 5 人信息'}>
           {isGame
             ? <GamePanel state={state} panel={panel} />
             : <SelectPanel state={state} panel={panel} settings={headerSettings} onSend={onSend} pendingChampionId={pendingChampionId} />}
-          {!isGame && state.phase === 'ChampSelect' && pickBan.enabled === false ? null : null}
         </div>
       ) : null}
     </div>

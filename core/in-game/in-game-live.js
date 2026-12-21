@@ -41,6 +41,7 @@ function normalizeLiveGame(raw, options = {}) {
       teamKey: TEAM_KEYS[String(rawPlayer.team || '').toUpperCase()] || '',
       championId: champion ? champion.id : 0,
       championName: (champion && champion.name) || rawPlayer.championName || '',
+      position: String(rawPlayer.position || '').trim().toUpperCase(),
       kills: Number(scores.kills) || 0,
       deaths: Number(scores.deaths) || 0,
       assists: Number(scores.assists) || 0,

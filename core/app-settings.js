@@ -102,13 +102,13 @@ function normalizeFloatPos(value) {
   return Math.min(100000, Math.max(-100000, Math.round(n)))
 }
 
-function normalizeChampionList(value, max = 3) {
+function normalizeChampionList(value, max = 0) {
   if (!Array.isArray(value)) return []
   const out = []
   for (const item of value) {
     const id = clampInt(item, 0, 0, 99999)
     if (id > 0 && !out.includes(id)) out.push(id)
-    if (out.length >= max) break
+    if (max > 0 && out.length >= max) break
   }
   return out
 }

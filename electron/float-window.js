@@ -3,8 +3,8 @@
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 
-const COLLAPSED = { width: 460, height: 46 }
-const EXPANDED = { width: 600, height: 680 }
+const COLLAPSED = { width: 240, height: 40 }
+const EXPANDED = { width: 640, height: 680 }
 const EDGE_GAP = 24
 
 function clamp(value, min, max) {
@@ -21,6 +21,7 @@ function createFloatWindow(options = {}) {
   let visible = false
   let loaded = false
   let expanded = !!(getPrefs() && getPrefs().floatExpanded)
+  let collapsedBounds = { ...COLLAPSED }
   let lastState = null
   let lastPanel = null
   let moveTimer = null
@@ -55,7 +56,7 @@ function createFloatWindow(options = {}) {
 
   function targetSize() {
     const area = screenApi().getPrimaryDisplay().workArea || { width: 1920, height: 1080 }
-    if (!expanded) return { width: COLLAPSED.width, height: COLLAPSED.height }
+    if (!expanded) return { width: collapsedBounds.width, height: collapsedBounds.height }
     return { width: EXPANDED.width, height: Math.min(EXPANDED.height, Math.max(320, area.height - 40)) }
   }
 
@@ -171,16 +172,35 @@ function createFloatWindow(options = {}) {
     return expanded
   }
 
-  function resizeHeight(height) {
-    if (!win || win.isDestroyed() || !visible || !expanded) return
-    const requested = Number(height)
-    if (!Number.isFinite(requested) || requested <= 0) return
+  function resizeHeight(spec) {
+    if (!win || win.isDestroyed() || !visible) return
     const current = win.getBounds()
     const area = currentWorkArea(current)
+    let width = current.width
+    let height = current.height
+    if (spec && typeof spec === 'object') {
+      const requestedWidth = Number(spec.width)
+      const requestedHeight = Number(spec.height)
+      if (expanded) {
+        width = EXPANDED.width
+        if (Number.isFinite(requestedHeight) && requestedHeight > 0) height = requestedHeight
+      } else {
+        if (Number.isFinite(requestedWidth) && requestedWidth > 0) width = clamp(Math.round(requestedWidth), 120, EXPANDED.width)
+        if (Number.isFinite(requestedHeight) && requestedHeight > 0) height = requestedHeight
+        height = clamp(Math.round(height), 30, 200)
+        collapsedBounds = { width: Math.round(width), height: Math.round(height) }
+      }
+    } else {
+      if (!expanded) return
+      width = EXPANDED.width
+      height = Number(spec)
+    }
+    if (!Number.isFinite(height) || height <= 0) return
     const maxHeight = Math.max(200, area.height - 40)
-    const nextHeight = clamp(Math.round(requested), 140, maxHeight)
-    if (current.height === nextHeight && current.width === EXPANDED.width) return
-    const bounds = clampIntoWorkArea({ x: current.x, y: current.y, width: EXPANDED.width, height: nextHeight }, area)
+    const minHeight = expanded ? 140 : 30
+    const nextHeight = clamp(Math.round(height), minHeight, maxHeight)
+    if (current.height === nextHeight && current.width === width) return
+    const bounds = clampIntoWorkArea({ x: current.x, y: current.y, width, height: nextHeight }, area)
     try { win.setBounds(bounds) } catch { /* ignore */ }
   }
 

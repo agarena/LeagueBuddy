@@ -64,8 +64,18 @@ function pickDesiredChampion(session, config) {
   const picks = config && config.picks ? config.picks : {}
   const roleList = Array.isArray(picks[roleKey]) ? picks[roleKey] : []
   const fallbackList = Array.isArray(picks.all) ? picks.all : []
-  const pickChampion = Number(roleList[0] || fallbackList[0]) || 0
-  const banChampion = Number(config && Array.isArray(config.bans) ? config.bans[0] : 0) || 0
+  const taken = new Set()
+  for (const group of Array.isArray(session && session.actions) ? session.actions : []) {
+    for (const action of Array.isArray(group) ? group : []) {
+      if (!action || Number(action.actorCellId) === localCellId) continue
+      const id = Number(action.championId) || 0
+      if (id > 0 && (action.completed || action.isInProgress)) taken.add(id)
+    }
+  }
+  const pickCandidates = [...roleList, ...fallbackList].map(Number).filter((id) => id > 0)
+  const pickChampion = pickCandidates.find((id) => !taken.has(id)) || 0
+  const banCandidates = (config && Array.isArray(config.bans) ? config.bans : []).map(Number).filter((id) => id > 0)
+  const banChampion = banCandidates.find((id) => !taken.has(id)) || 0
   return { roleKey, pickChampion, banChampion, self }
 }
 

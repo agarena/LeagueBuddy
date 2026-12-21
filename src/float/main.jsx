@@ -256,36 +256,36 @@ function FloatApp() {
     }
   }, [effectiveExpanded, panel, demo])
 
-  // 展开时按真实内容高度调整悬浮窗，避免对局中面板下方留下透明却挡点击的空白
+  // 悬浮窗按真实内容调整尺寸：收起时贴合小胶囊，展开时下方面板单独占一块并贴合高度
+  const lastSizeRef = useRef({ width: 0, height: 0 })
   useEffect(() => {
-    if (demo || !effectiveExpanded || !window.float || typeof window.float.resize !== 'function') return undefined
+    if (demo || !window.float || typeof window.float.resize !== 'function') return undefined
     const root = rootRef.current
     if (!root) return undefined
     let timer = null
     const measure = () => {
       const pill = root.querySelector('.fl-pill')
-      const panelEl = root.querySelector('.fl-panel')
-      if (!pill || !panelEl) return
-      let desired = pill.offsetHeight + 2
-      const meta = panelEl.querySelector('.fl-meta')
-      const head = panelEl.querySelector('.fl-col h4')
-      const empty = panelEl.querySelector('.fl-panel-empty')
-      const note = panelEl.querySelector('.fl-col-note')
-      const lists = [...panelEl.querySelectorAll('.fl-list')]
-      let listHeight = 0
-      for (const list of lists) {
-        let sum = 0
-        for (const child of list.children) sum += child.offsetHeight
-        if (sum > listHeight) listHeight = sum
+      if (!pill) return
+      const pillRect = pill.getBoundingClientRect()
+      let width
+      let height
+      if (!effectiveExpanded) {
+        width = Math.ceil(pillRect.width) + 2
+        height = Math.ceil(pillRect.height) + 2
+      } else {
+        const panelEl = root.querySelector('.fl-panel')
+        if (!panelEl) return
+        const panelRect = panelEl.getBoundingClientRect()
+        width = 640
+        height = Math.ceil(panelRect.bottom - pillRect.top) + 2
       }
-      desired += meta ? meta.offsetHeight : 0
-      if (empty) desired += empty.offsetHeight + 12
-      else desired += (head ? head.offsetHeight : 0) + Math.max(listHeight, note ? note.offsetHeight + 16 : 0) + 6
-      window.float.resize(Math.ceil(desired))
+      if (lastSizeRef.current.width === width && lastSizeRef.current.height === height) return
+      lastSizeRef.current = { width, height }
+      window.float.resize({ width, height })
     }
     const schedule = () => {
       clearTimeout(timer)
-      timer = setTimeout(measure, 50)
+      timer = setTimeout(measure, 40)
     }
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
     if (observer) observer.observe(root)

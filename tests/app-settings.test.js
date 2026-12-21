@@ -64,7 +64,7 @@ test('app settings normalize invalid and out-of-range values', () => {
   assert.equal(cfg.autoPickBan.mode, 'just-show')
   assert.deepEqual(cfg.autoPickBan.picks.top, [266, 103])
   assert.deepEqual(cfg.autoPickBan.picks.jungle, [])
-  assert.deepEqual(cfg.autoPickBan.bans, [1, 2, 3])
+  assert.deepEqual(cfg.autoPickBan.bans, [1, 2, 3, 4])
   assert.equal(cfg.automation.autoAccept, true)
   assert.equal(cfg.automation.autoStartMatchmaking, true)
   assert.equal(cfg.automation.autoReturnToLobby, false)

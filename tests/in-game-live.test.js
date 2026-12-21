@@ -200,3 +200,64 @@ test('进入对局时自动收起之前展开的选人面板，对局中保留�
   assert.equal(state.visible, false, '关闭「对局中保留胶囊」后对局中不显示')
   second.service.stop()
 })
+
+test('对局中面板沿用选人阶段的分路并透传敌方梯度数据', async () => {
+  const positions = ['MIDDLE', 'BOTTOM', 'JUNGLE', 'UTILITY', 'TOP']
+  let phase = 'ChampSelect'
+  const selectSession = {
+    localPlayerCellId: 1,
+    myTeam: CHAMPS_MY.map(([, ], index) => ({
+      cellId: index + 1,
+      puuid: `my-${index}`,
+      team: 100,
+      championId: 0,
+      assignedPosition: positions[index],
+    })),
+    theirTeam: CHAMPS_ENEMY.map(([id], index) => ({
+      cellId: index + 6,
+      puuid: `enemy-${index}`,
+      team: 200,
+      championId: id,
+      assignedPosition: '',
+    })),
+  }
+  const gameFlow = {
+    phase: 'InProgress',
+    gameData: {
+      gameId: 999,
+      queue: { id: 420, gameMode: 'CLASSIC' },
+      gameMode: 'CLASSIC',
+      teamOne: CHAMPS_MY.map(([id], index) => ({ puuid: `my-${index}`, championId: id, team: 100 })),
+      teamTwo: CHAMPS_ENEMY.map(([id], index) => ({ puuid: `enemy-${index}`, championId: id, team: 200 })),
+      playerChampionSelections: [],
+    },
+  }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-champ-select/v1/session') return phase === 'ChampSelect' ? { status: 200, json: selectSession } : { status: 404, json: null }
+    if (apiPath === '/lol-gameflow/v1/session') {
+      return { status: 200, json: phase === 'ChampSelect' ? { phase: 'ChampSelect', gameData: { queue: { id: 420 }, gameMode: 'CLASSIC' } } : gameFlow }
+    }
+    return { status: 404, json: null }
+  }
+  const { service } = buildService({ request })
+  service.start()
+  await delay(80)
+  phase = 'InProgress'
+  await service.tick()
+  service.setExpanded(true)
+  await service.tick()
+  await delay(160)
+  const panel = service.getPanel()
+  assert.ok(panel)
+  const selfRow = panel.myTeam.find((row) => row.isSelf)
+  assert.equal(selfRow.assignedPosition, 'MIDDLE')
+  assert.equal(selfRow.assignedPositionLabel, '中路')
+  assert.equal(selfRow.roleKey, 'mid')
+  assert.equal(panel.myTeam.find((row) => row.puuid === 'my-1').roleKey, 'bottom')
+  assert.equal(panel.myTeam.find((row) => row.puuid === 'my-4').roleKey, 'top')
+  const enemyRow = panel.theirTeam.find((row) => row.championId === 119)
+  assert.equal(enemyRow.roleKey, '')
+  assert.equal('opgg' in enemyRow, true)
+  service.stop()
+})

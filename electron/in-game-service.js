@@ -23,6 +23,22 @@ const {
 
 const FALLBACK_MS = 4000
 const OPGG_MODE_BY_QUEUE = (queueId) => (modeForQueue(queueId) === 'aram' ? 'aram' : 'ranked')
+const SELECT_POSITION_ALIASES = { top: 'TOP', jungle: 'JUNGLE', middle: 'MIDDLE', mid: 'MIDDLE', bottom: 'BOTTOM', adc: 'BOTTOM', bot: 'BOTTOM', utility: 'UTILITY', support: 'UTILITY', sup: 'UTILITY' }
+const SELECT_POSITION_LABELS = { TOP: '上路', JUNGLE: '打野', MIDDLE: '中路', BOTTOM: '下路', UTILITY: '辅助' }
+const SELECT_POSITION_ROLE_KEYS = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'bottom', UTILITY: 'utility' }
+
+function normalizeSelectPosition(value) {
+  const raw = String(value || '').trim().toLowerCase()
+  return SELECT_POSITION_ALIASES[raw] || ''
+}
+
+function selectMemberPositionLabel(position) {
+  return SELECT_POSITION_LABELS[position] || ''
+}
+
+function selectMemberRoleKey(position) {
+  return SELECT_POSITION_ROLE_KEYS[position] || ''
+}
 const STORE_TTL_MS = 30 * 60 * 1000
 const NAME_TTL_MS = 10 * 60 * 1000
 const RANK_TTL_MS = 5 * 60 * 1000
@@ -323,7 +339,21 @@ function createInGameService(options = {}) {
     const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
     const live = liveSnapshot
     const allyKey = roster.allyKey || 'TEAM-100'
-    const makeRow = (member) => {
+    const selectMembers = []
+    const selectState = lastSelectRoster && lastSelectRoster.state
+    if (selectState) {
+      for (const row of [...(Array.isArray(selectState.myTeam) ? selectState.myTeam : []), ...(Array.isArray(selectState.theirTeam) ? selectState.theirTeam : [])]) {
+        if (row) selectMembers.push(row)
+      }
+    }
+    const findSelectMember = (member) => {
+      if (!member || !selectMembers.length) return null
+      return selectMembers.find((row) => (
+        (member.puuid && row.puuid && row.puuid === member.puuid) ||
+        (member.cellId != null && row.cellId != null && Number(row.cellId) === Number(member.cellId))
+      )) || null
+    }
+    const makeRow = (member, isEnemy) => {
       const puuid = member.puuid || ''
       const nameEntry = puuid ? nameCache.get(puuid) : null
       const nameValue = (nameEntry && nameEntry.value) || null
@@ -340,6 +370,14 @@ function createInGameService(options = {}) {
         })
       }
       const rankEntry = puuid ? rankCache.get(puuid) : null
+      const selectMember = findSelectMember(member)
+      const assignedPosition = normalizeSelectPosition(
+        member.assignedPosition ||
+        (selectMember && selectMember.assignedPosition) ||
+        (livePlayer && livePlayer.position) ||
+        ''
+      )
+      const opggHit = isEnemy && member.championId ? opggByChampion.get(member.championId) : null
       return {
         cellId: member.cellId,
         puuid,
@@ -348,14 +386,22 @@ function createInGameService(options = {}) {
         championName: championName(member.championId, names) || (livePlayer && livePlayer.championName) || '',
         playerName: (nameValue && (nameValue.gameName || '')) || (livePlayer && (livePlayer.riotIdGameName || livePlayer.summonerName)) || '',
         rankText: (rankEntry && rankEntry.value) || '',
+        assignedPosition,
+        assignedPositionLabel: selectMemberPositionLabel(assignedPosition),
+        roleKey: selectMemberRoleKey(assignedPosition),
         sample,
+        opgg: opggHit ? { roles: opggHit.roles, stale: !!opggHit.stale } : null,
+        suggestionReady: !!(opggHit && Array.isArray(opggHit.roles) && opggHit.roles.length),
         live: livePlayer
           ? { kills: livePlayer.kills, deaths: livePlayer.deaths, assists: livePlayer.assists, cs: livePlayer.cs, level: livePlayer.level, dead: livePlayer.dead }
           : null,
         loading: !sample && !!puuid,
       }
     }
-    const rows = roster.members.map((member) => ({ row: makeRow(member), teamKey: member.teamKey || '' }))
+    const rows = roster.members.map((member) => ({
+      row: makeRow(member, (member.teamKey || '') !== allyKey),
+      teamKey: member.teamKey || '',
+    }))
     const myTeam = rows.filter((item) => item.teamKey === allyKey).map((item) => item.row)
     const theirTeam = rows.filter((item) => item.teamKey !== allyKey).map((item) => item.row)
     const enemyKey = allyKey === 'TEAM-100' ? 'TEAM-200' : 'TEAM-100'
@@ -402,6 +448,9 @@ function createInGameService(options = {}) {
       isSelf: !!member.isSelf,
       teamKey,
       championId: championOf(member),
+      assignedPosition: member.assignedPosition || '',
+      assignedPositionLabel: member.assignedPositionLabel || '',
+      roleKey: member.roleKey || '',
     }))
     const members = [
       ...mapMembers(state.myTeam, allyKey, (member) => member.championId || member.pickIntentId || 0),
