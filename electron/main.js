@@ -96,6 +96,7 @@ function createWindow() {
 
   win.on('closed', () => {
     win = null
+    if (process.platform !== 'darwin') app.quit()
   })
 
   // renderer 错误/警告转发到主进程控制台（便于后台启动时诊断首屏问题）
@@ -702,7 +703,10 @@ if (!gotSingleInstanceLock) {
   app.quit()
 } else {
   app.on('second-instance', () => {
-    if (!win) return
+    if (!win) {
+      if (app.isReady()) createWindow()
+      return
+    }
     if (win.isMinimized()) win.restore()
     win.show()
     win.focus()

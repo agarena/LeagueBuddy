@@ -358,3 +358,14 @@ test('main process wires test auto-exit only when launched with the explicit fla
   assert.match(source, /require\('\.\/test-auto-exit'\)/)
   assert.match(source, /scheduleTestAutoExit\(process\.argv, \(\) => app\.quit\(\)\)/)
 })
+
+test('closing the main window quits even when the capsule window stays alive', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  const closedHandler = source.match(/win\.on\('closed', \(\) => \{[\s\S]*?\n  \}\)/)
+  assert.ok(closedHandler, 'main window closed handler must exist')
+  assert.match(closedHandler[0], /win = null/)
+  assert.match(closedHandler[0], /app\.quit\(\)/)
+  const second = source.match(/app\.on\('second-instance', \(\) => \{[\s\S]*?\n  \}\)/)
+  assert.ok(second, 'second-instance handler must exist')
+  assert.match(second[0], /if \(!win\)[\s\S]*createWindow\(\)/)
+})
