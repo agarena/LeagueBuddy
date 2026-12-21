@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-21T02:36:26.384Z",
+ "generated_at": "2026-12-21T02:42:36.376Z",
  "scope": {
   "mode": "aram-mayhem",
   "label": "海克斯大乱斗",
@@ -42,10 +42,10 @@
    "resolved": {
     "champion": 1067,
     "item": 224,
-    "hextech": 1340
+    "hextech": 1384
    },
    "unresolved": {
-    "hextech": 119,
+    "hextech": 75,
     "champion": 12,
     "item": 10
    }
@@ -54,7 +54,7 @@
    "hextech->item": 23
   },
   "unresolved_unique": {
-   "hextech": 52,
+   "hextech": 46,
    "champion": 8,
    "item": 7
   }
@@ -1309,10 +1309,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -1365,10 +1365,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -1411,10 +1411,10 @@
      "role": "subject",
      "name": "电涌立场",
      "name_raw": "电涌立场海克斯",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "mode",
@@ -1457,10 +1457,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "mode",
@@ -4218,10 +4218,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -15511,10 +15511,10 @@
      "role": "subject",
      "name": "电涌立场",
      "name_raw": "电涌立场 / 电泳立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -15685,10 +15685,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -15793,10 +15793,10 @@
      "role": "subject",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -16499,10 +16499,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电泳立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -17809,10 +17809,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -18811,10 +18811,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -20061,10 +20061,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -20301,10 +20301,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "champion",
@@ -22425,10 +22425,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -22859,10 +22859,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -24421,10 +24421,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     }
    ]
   },
@@ -27355,10 +27355,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -28155,10 +28155,10 @@
      "role": "object",
      "name": "电涌立场",
      "name_raw": "电涌立场 / 立场",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "电涌力场",
+     "riot_id": 2134,
+     "id_key": "hextech:2134",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -28757,10 +28757,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -30103,10 +30103,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     }
    ]
   },
@@ -30293,10 +30293,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "champion",
@@ -30329,10 +30329,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     }
    ]
   },
@@ -30355,10 +30355,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "item",
@@ -30391,10 +30391,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     }
    ]
   },
@@ -34501,10 +34501,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "other",
@@ -34971,10 +34971,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "map_mechanic",
@@ -35425,10 +35425,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "大招的回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -35629,10 +35629,10 @@
      "role": "object",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -35665,10 +35665,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "other",
@@ -38761,10 +38761,10 @@
      "role": "subject",
      "name": "回响释放",
      "name_raw": "回响释放",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "回响施放",
+     "riot_id": 2062,
+     "id_key": "hextech:2062",
+     "id_status": "matched"
     },
     {
      "type": "mode",
@@ -39421,10 +39421,10 @@
      "role": "subject",
      "name": "砸开你的蛋",
      "name_raw": "砸开那颗蛋 / 砸开你的蛋",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "砸开那颗蛋",
+     "riot_id": 1418,
+     "id_key": "hextech:1418",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -39467,10 +39467,10 @@
      "role": "object",
      "name": "砸开你的蛋",
      "name_raw": "砸开那颗蛋 / 砸开你的蛋",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "砸开那颗蛋",
+     "riot_id": 1418,
+     "id_key": "hextech:1418",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -39513,10 +39513,10 @@
      "role": "object",
      "name": "砸开你的蛋",
      "name_raw": "砸开那颗蛋 / 砸开你的蛋",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "砸开那颗蛋",
+     "riot_id": 1418,
+     "id_key": "hextech:1418",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -39549,10 +39549,10 @@
      "role": "subject",
      "name": "红包海克斯",
      "name_raw": "红包 / 小红包",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "红包",
+     "riot_id": 1391,
+     "id_key": "hextech:1391",
+     "id_status": "matched"
     }
    ]
   },
@@ -43081,10 +43081,10 @@
      "role": "context",
      "name": "升级金身",
      "name_raw": "升级金身",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "升级：中娅",
+     "riot_id": 1318,
+     "id_key": "hextech:1318",
+     "id_status": "matched"
     }
    ]
   },
@@ -44293,10 +44293,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -45219,10 +45219,10 @@
      "role": "subject",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "hextech",
@@ -47971,10 +47971,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -53056,10 +53056,10 @@
      "role": "subject",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     }
    ]
   },
@@ -56522,10 +56522,10 @@
      "role": "subject",
      "name": "红包海克斯",
      "name_raw": "红包",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "红包",
+     "riot_id": 1391,
+     "id_key": "hextech:1391",
+     "id_status": "matched"
     },
     {
      "type": "other",
@@ -58726,10 +58726,10 @@
      "role": "object",
      "name": "升级金身",
      "name_raw": "升级金身",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "升级：中娅",
+     "riot_id": 1318,
+     "id_key": "hextech:1318",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -59643,10 +59643,10 @@
      "role": "object",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     },
     {
      "type": "ability",
@@ -61367,10 +61367,10 @@
      "role": "context",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     }
    ]
   },
@@ -61852,10 +61852,10 @@
      "role": "context",
      "name": "连波击锤",
      "name_raw": "连波击锤",
-     "canonical_name": null,
-     "riot_id": null,
-     "id_key": null,
-     "id_status": "unresolved"
+     "canonical_name": "连拨击锤",
+     "riot_id": 1220,
+     "id_key": "hextech:1220",
+     "id_status": "matched"
     }
    ]
   },

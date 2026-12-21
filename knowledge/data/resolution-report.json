@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T02:36:26.384Z",
+ "generated_at": "2026-12-21T02:42:36.376Z",
  "summary": {
   "facts": 1302,
   "entity_refs": {
@@ -11,10 +11,10 @@
    "resolved": {
     "champion": 1067,
     "item": 224,
-    "hextech": 1340
+    "hextech": 1384
    },
    "unresolved": {
-    "hextech": 119,
+    "hextech": 75,
     "champion": 12,
     "item": 10
    }
@@ -23,33 +23,12 @@
    "hextech->item": 23
   },
   "unresolved_unique": {
-   "hextech": 52,
+   "hextech": 46,
    "champion": 8,
    "item": 7
   }
  },
  "unresolved": [
-  {
-   "type": "hextech",
-   "name": "回响释放",
-   "aliasTarget": null,
-   "refs": 17,
-   "sample_claim": "琴女带回响释放时，释放 E 技能后看似没有任何效果，但按住 CTRL 键就可以控制琴女的分身去探草丛"
-  },
-  {
-   "type": "hextech",
-   "name": "连波击锤",
-   "aliasTarget": null,
-   "refs": 11,
-   "sample_claim": "连波击锤可以被大师铸就增伤"
-  },
-  {
-   "type": "hextech",
-   "name": "电涌立场",
-   "aliasTarget": null,
-   "refs": 9,
-   "sample_claim": "新版本龙王同时有电涌立场和大法师时可以无 CD 无限放大招：龙王能无限刷新电涌立场，释放电涌立场又会触发大法师减技能 CD，电涌立场随之无限刷新龙王的大招"
-  },
   {
    "type": "hextech",
    "name": "鲨鱼雪球",
@@ -101,13 +80,6 @@
   },
   {
    "type": "hextech",
-   "name": "砸开你的蛋",
-   "aliasTarget": null,
-   "refs": 3,
-   "sample_claim": "同时拥有砸开你的蛋和毁灭仪式时，毁灭仪式提供的护盾会被砸开你的蛋转成等量伤害，并且在护盾消失前用技能续上护盾，伤害可以一直叠加"
-  },
-  {
-   "type": "hextech",
    "name": "助力钢臂",
    "aliasTarget": null,
    "refs": 3,
@@ -126,13 +98,6 @@
    "aliasTarget": null,
    "refs": 2,
    "sample_claim": "彩色日炎可以被大师铸就增伤"
-  },
-  {
-   "type": "hextech",
-   "name": "红包海克斯",
-   "aliasTarget": null,
-   "refs": 2,
-   "sample_claim": "红包海克斯前期给的金币少、后期给的金币多，开局掉落的红包攒到后面再捡确实可行：一分多钟掉在塔附近的两个红包到 19 分钟并没有消失，此时介绍上给 15~46 金币，实测吃到的是 34 和 43 金币（开局时介绍给 9~25 金币）"
   },
   {
    "type": "hextech",
@@ -161,13 +126,6 @@
    "aliasTarget": null,
    "refs": 2,
    "sample_claim": "神龙烈焰的爆竹可以触发全能吸血"
-  },
-  {
-   "type": "hextech",
-   "name": "升级金身",
-   "aliasTarget": null,
-   "refs": 2,
-   "sample_claim": "更新后巫师帽有 bug：主动金身的 CD 说明是 60 秒，实际使用后却是 120 秒；升级金身的 CD 没有任何问题"
   },
   {
    "type": "hextech",
