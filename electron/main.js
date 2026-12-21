@@ -47,7 +47,7 @@ async function getCollectionCached(_conn, { force = false } = {}) {
 }
 
 function createWindow() {
-  win = new BrowserWindow({
+  const thisWin = new BrowserWindow({
     width: demo4x3 ? 1440 : 1360,
     height: demo4x3 ? 1080 : 880,
     minWidth: demo4x3 ? 1200 : 1100,
@@ -65,42 +65,66 @@ function createWindow() {
       spellcheck: false,
     },
   })
+  win = thisWin
 
   if (demo4x3) {
-    win.setAspectRatio(4 / 3)
-    win.setMinimumSize(1200, 900)
+    thisWin.setAspectRatio(4 / 3)
+    thisWin.setMinimumSize(1200, 900)
   }
 
-  win.once('ready-to-show', () => {
-    if (!demo4x3) win.maximize()
-    win.center()
-    win.show()
-    if (demo4x3) win.setBounds({ width: 1440, height: 1080 })
-  })
+  const showWindow = () => {
+    if (!thisWin || thisWin.isDestroyed() || thisWin.isVisible()) return
+    if (!demo4x3) thisWin.maximize()
+    thisWin.center()
+    thisWin.show()
+    if (demo4x3) thisWin.setBounds({ width: 1440, height: 1080 })
+  }
+
+  thisWin.once('ready-to-show', showWindow)
+  // ready-to-show 依赖首帧渲染；渲染异常或显卡驱动卡住时兜底显示窗口，避免进程在后台隐形运行
+  const showFallback = setTimeout(() => {
+    if (thisWin.isDestroyed() || thisWin.isVisible()) return
+    console.warn('[startup] ready-to-show 超时，强制显示主窗口')
+    showWindow()
+  }, 8000)
 
   if (isDev) {
-    win.loadURL(DEV_URL)
+    thisWin.loadURL(DEV_URL).catch((error) => console.error('[startup] 开发页加载失败', error))
   } else {
     const idxPath = path.join(__dirname, '..', 'dist', 'index.html')
     const { pathToFileURL } = require('node:url')
     const u = new URL(pathToFileURL(idxPath).href)
     u.searchParams.set('_v', String(Date.now()))
     if (process.argv.includes('--tab=stats')) u.searchParams.set('tab', 'stats')
-    win.loadURL(u.href)
+    thisWin.loadURL(u.href).catch((error) => {
+      console.error('[startup] 主界面加载失败', error)
+      showWindow()
+    })
   }
 
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  thisWin.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
 
+  thisWin.webContents.on('did-finish-load', showWindow)
+  thisWin.webContents.on('did-fail-load', (_event, code, description, url, isMainFrame) => {
+    if (!isMainFrame) return
+    console.error('[startup] 主界面加载失败', code, description, url)
+    showWindow()
+  })
+  thisWin.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[startup] 渲染进程异常退出', details && details.reason)
+  })
+
   win.on('closed', () => {
-    win = null
+    clearTimeout(showFallback)
+    if (win === thisWin) win = null
     if (process.platform !== 'darwin') app.quit()
   })
 
   // renderer 错误/警告转发到主进程控制台（便于后台启动时诊断首屏问题）
-  win.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+  thisWin.webContents.on('console-message', (_event, level, message, line, sourceId) => {
     if (level >= 2) console.log('[renderer:%s] %s (%s:%s)', level >= 3 ? 'error' : 'warn', message, sourceId, line)
   })
 }
@@ -740,7 +764,12 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       currentVersion: app.getVersion(),
     })
-    settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
+    try {
+      settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
+    } catch (error) {
+      console.error('[startup] 用户数据目录不可写，改用临时目录', error)
+      settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('temp'), 'leaguebuddy') })
+    }
 
     setTimeout(() => {
       core.videoMap
@@ -812,7 +841,11 @@ if (!gotSingleInstanceLock) {
       }
     })
 
-    registerIpc()
+    try {
+      registerIpc()
+    } catch (error) {
+      console.error('[startup] 初始化部分功能失败，仍显示主窗口', error)
+    }
     createWindow()
     inGameService?.start()
     try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }

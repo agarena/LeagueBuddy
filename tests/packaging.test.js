@@ -369,3 +369,12 @@ test('closing the main window quits even when the capsule window stays alive', (
   assert.ok(second, 'second-instance handler must exist')
   assert.match(second[0], /if \(!win\)[\s\S]*createWindow\(\)/)
 })
+
+test('主窗口首帧异常或初始化报错时仍能显示窗口，避免双击 exe 没反应', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /ready-to-show 超时，强制显示主窗口/)
+  assert.match(source, /thisWin\.webContents\.on\('did-finish-load', showWindow\)/)
+  assert.match(source, /thisWin\.webContents\.on\('did-fail-load'/)
+  assert.match(source, /try \{\s*registerIpc\(\)\s*\} catch \(error\)/)
+  assert.match(source, /createSettingsStore\(\{ dataDir: path\.join\(app\.getPath\('temp'\), 'leaguebuddy'\) \}\)/)
+})
