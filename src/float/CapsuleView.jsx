@@ -306,6 +306,8 @@ function TeammateRow({ member, settings }) {
 }
 
 function EnemyRow({ member, pending, onSend, settings }) {
+  const partyId = partyIdOf(member)
+  const partyClass = partyId ? ` is-party-${partyId}` : ''
   if (!member.championId) {
     return (
       <article className="fl-enemy is-empty">
@@ -323,12 +325,34 @@ function EnemyRow({ member, pending, onSend, settings }) {
       ? roles.slice(0, 2).map((r) => `${r.roleLabel}${r.tier ? ` ${r.tier}` : ''} ${pct(r.roleRate)}`).join(' · ')
       : `常用 ${primary.roleLabel} ${pct(primary.roleRate)}`)
     : ''
+  let recordNode = null
+  const sample = member.sample
+  if (sample && Number(sample.games) > 0) {
+    const limit = Number(sample.limit) || 50
+    const wins = Number(sample.wins) || 0
+    const losses = Number(sample.losses) || 0
+    const kda = Number(sample.avgKda) || 0
+    recordNode = (
+      <div className="fl-eline fl-enemy-sample">
+        <span>近 {limit} 场</span>
+        <b className={wins >= losses ? 'up' : 'down'}>{wins}胜{losses}负</b>
+        {kda > 0 ? <><span className="fl-sep">·</span><span>KDA {kda.toFixed(1)}</span></> : null}
+      </div>
+    )
+  } else if (sample && Number(sample.games) === 0) {
+    recordNode = <div className="fl-eline fl-enemy-sample fl-note">近 {Number(sample.limit) || 50} 场暂无记录</div>
+  } else if (member.puuid && member.loading !== false) {
+    recordNode = <div className="fl-eline fl-enemy-sample fl-note">读取近期战绩…</div>
+  } else if (member.puuid && member.sampleError) {
+    recordNode = <div className="fl-eline fl-enemy-sample fl-note" title={member.sampleError}>近期战绩读取失败</div>
+  }
   return (
-    <article className="fl-enemy">
+    <article className={'fl-enemy' + partyClass}>
       <div className="fl-enemy-head">
         <ChampImg id={member.championId} size={20} />
         <b title={member.championName}>{member.championName}</b>
         {primary && primary.tier ? <span className={'fl-tier ' + tierClass(primary.tier)}>{primary.tier}</span> : null}
+        <PartyTag member={member} />
         <span className="fl-grow" />
         {showSend ? (
           <button
@@ -359,6 +383,7 @@ function EnemyRow({ member, pending, onSend, settings }) {
       ) : (
         <div className="fl-eline fl-note">暂无韩服数据</div>
       )}
+      {recordNode}
     </article>
   )
 }

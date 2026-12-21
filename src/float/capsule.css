@@ -413,10 +413,21 @@
 .fl-mate.is-empty::before { background: rgba(255, 255, 255, .22); }
 
 /* 组队描边：同队开黑用同一种颜色，单人无描边 */
-.fl-mate.is-party-1 { --fl-party: #7ab0ff; }
-.fl-mate.is-party-2 { --fl-party: #ffcf66; }
-.fl-mate.is-party-3 { --fl-party: #c99bff; }
-.fl-mate.is-party-4 { --fl-party: #ff94bd; }
+.fl-mate.is-party-1, .fl-enemy.is-party-1 { --fl-party: #7ab0ff; }
+.fl-mate.is-party-2, .fl-enemy.is-party-2 { --fl-party: #ffcf66; }
+.fl-mate.is-party-3, .fl-enemy.is-party-3 { --fl-party: #c99bff; }
+.fl-mate.is-party-4, .fl-enemy.is-party-4 { --fl-party: #ff94bd; }
+.fl-enemy[class*="is-party-"] {
+  outline: 1.5px solid var(--fl-party);
+  outline-offset: 3px;
+  border-radius: 8px;
+  background: linear-gradient(270deg, color-mix(in srgb, var(--fl-party) 9%, transparent), transparent 78%);
+}
+.fl-enemy-sample { color: var(--fl-muted); }
+.fl-enemy-sample > span:first-child { margin-right: 5px; }
+.fl-enemy-sample b { font-weight: 700; }
+.fl-enemy-sample b.up { color: var(--fl-teal); }
+.fl-enemy-sample b.down { color: var(--fl-coral); }
 .fl-mate[class*="is-party-"] {
   outline: 1.5px solid var(--fl-party);
   outline-offset: 3px;

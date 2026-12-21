@@ -67,7 +67,9 @@ function createInGameService(options = {}) {
 
   let stopped = true
   let ticking = false
+  let pendingTick = false
   let tickTimer = null
+  let heartbeatTimer = null
   let currentPhase = ''
   let connected = false
   let overlayState = null
@@ -586,19 +588,19 @@ function createInGameService(options = {}) {
     const storesByPuuid = {}
     const playerNames = {}
     const loadErrors = {}
-    for (const member of state.myTeam) {
-      if (!member.puuid) continue
+    const collectMember = (member) => {
+      if (!member || !member.puuid) return
       const nameEntry = nameCache.get(member.puuid)
       const nameValue = nameEntry && nameEntry.value
       if (nameValue && nameValue.gameName) playerNames[member.puuid] = nameValue.gameName
       const entry = storeCache.get(storeKey(member.puuid, mode, limit))
       if (!entry || !entry.store) {
         if (entry && entry.loading === false) loadErrors[member.puuid] = entry.error || '读取失败'
-        continue
+        return
       }
       if (entry.at && now() - entry.at > STORE_TTL_MS) {
         storeCache.delete(storeKey(member.puuid, mode, limit))
-        continue
+        return
       }
       storesByPuuid[member.puuid] = entry.store
       samplesByPuuid[member.puuid] = summarizeTeammateSample({
@@ -606,9 +608,11 @@ function createInGameService(options = {}) {
         puuid: member.puuid,
         mode,
         limit,
-        currentChampionId: member.championForStats || 0,
+        currentChampionId: member.championForStats || member.championId || 0,
       })
     }
+    for (const member of state.myTeam) collectMember(member)
+    for (const member of state.theirTeam) collectMember(member)
     const partyGroups = computePartyGroups({
       myTeam: state.myTeam,
       partyPuids: currentPartyPuids,
@@ -617,7 +621,15 @@ function createInGameService(options = {}) {
       limit,
       queueId: state.queueId,
     })
-    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s, playerNames, partyGroups, loadErrors })
+    const enemyPartyGroups = computePartyGroups({
+      myTeam: state.theirTeam,
+      partyPuids: [],
+      storesByPuuid,
+      mode,
+      limit,
+      queueId: state.queueId,
+    })
+    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s, playerNames, partyGroups, enemyPartyGroups, loadErrors })
   }
 
   function publishPanel(force = false) {
@@ -925,12 +937,17 @@ function createInGameService(options = {}) {
           try { await handleAutoPickBan(conn, session) } catch { /* ignore */ }
           await handleSideHint(conn, next)
           if (prefetchTeammates) {
-            // 进入选人立即预热 5 名队友的昵称与近期战绩，展开面板时直接就有数据
+            // 进入选人立即预热：自己队伍 5 人 + 能拿到 puuid 的敌方；拿不到敌方 puuid 时只拉我方
             const mode = modeForQueue(next.queueId)
             const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
             for (const member of next.myTeam) {
               ensureTeammateStore(member, mode, limit)
               if (member.puuid) ensureName(conn, member.puuid)
+            }
+            for (const member of next.theirTeam) {
+              if (!member.puuid) continue
+              ensureTeammateStore(member, mode, limit)
+              ensureName(conn, member.puuid)
             }
           }
           if (panelExpanded) ensureOpgg(OPGG_MODE_BY_QUEUE(next.queueId))
@@ -953,7 +970,7 @@ function createInGameService(options = {}) {
           if (roster) inGameQueueId = Number(roster.gameInfo && roster.gameInfo.queueId) || inGameQueueId
         }
         if (roster) inGameRoster = roster
-        if (panelExpanded && inGameRoster) {
+        if (prefetchTeammates && inGameRoster) {
           const mode = modeForQueue(inGameQueueId || (lastSelectRoster && lastSelectRoster.state && lastSelectRoster.state.queueId) || 0)
           const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
           for (const member of inGameRoster.members) {
@@ -966,6 +983,7 @@ function createInGameService(options = {}) {
         }
       }
 
+      if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck' || phase === 'ChampSelect') scheduleHeartbeat()
       publishCapsule({ phase, readyCheck, lobby, searching })
       const hasLobbyPanel = (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') && !!(lobby && Array.isArray(lobby.members) && lobby.members.length)
       const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active) || hasLobbyPanel
@@ -975,17 +993,38 @@ function createInGameService(options = {}) {
       /* 轮询失败不中断监听 */
     } finally {
       ticking = false
+      if (pendingTick && !stopped) {
+        pendingTick = false
+        scheduleTick(10)
+      }
     }
   }
 
   function scheduleTick(delay = 80) {
     if (stopped) return
+    if (ticking) {
+      pendingTick = true
+      return
+    }
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = setTimeout(() => {
       tickTimer = null
+      if (ticking) {
+        pendingTick = true
+        return
+      }
       tick()
     }, Math.max(0, delay))
     if (tickTimer && typeof tickTimer.unref === 'function') tickTimer.unref()
+  }
+
+  function scheduleHeartbeat() {
+    if (stopped || heartbeatTimer) return
+    heartbeatTimer = setTimeout(() => {
+      heartbeatTimer = null
+      scheduleTick(0)
+    }, 1000)
+    if (heartbeatTimer && typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref()
   }
 
   const watch = options.watch || createLcuWatch({
@@ -1012,8 +1051,11 @@ function createInGameService(options = {}) {
 
   function stop() {
     stopped = true
+    pendingTick = false
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = null
+    if (heartbeatTimer) clearTimeout(heartbeatTimer)
+    heartbeatTimer = null
     if (pendingPickBanTimer) clearTimeout(pendingPickBanTimer)
     if (playAgainTimer) clearTimeout(playAgainTimer)
     pendingPickBanTimer = null

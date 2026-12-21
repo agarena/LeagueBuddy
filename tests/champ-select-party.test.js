@@ -157,7 +157,11 @@ test('选人面板：返回玩家昵称、亮出英雄与组队标记', async ()
       { cellId: 4, puuid: 'mate3', team: 1, championId: 0, championPickIntent: 0, assignedPosition: 'BOTTOM' },
       { cellId: 5, puuid: 'mate4', team: 1, championId: 0, championPickIntent: 0, assignedPosition: 'UTILITY' },
     ],
-    theirTeam: [],
+    theirTeam: [
+      { cellId: 6, puuid: 'enemy-a', team: 2, championId: 119, assignedPosition: '' },
+      { cellId: 7, puuid: 'enemy-b', team: 2, championId: 777, assignedPosition: '' },
+      { cellId: 8, puuid: '', team: 2, championId: 412, assignedPosition: '' },
+    ],
     actions: [[{ actorCellId: 3, type: 'pick', championId: 61, isInProgress: true, completed: false }]],
   }
   const lobby = {
@@ -172,7 +176,7 @@ test('选人面板：返回玩家昵称、亮出英雄与组队标记', async ()
     if (apiPath === '/lol-lobby/v2/lobby') return { status: 200, json: lobby }
     if (apiPath.startsWith('/lol-summoner/v2/summoners/puuid/')) {
       const puuid = decodeURIComponent(apiPath.split('/').pop())
-      const names = { self: '剑吼西风', mate1: '玫瑰与海', mate2: '夜航船', mate3: '十四行诗', mate4: '一拳开天门' }
+      const names = { self: '剑吼西风', mate1: '玫瑰与海', mate2: '夜航船', mate3: '十四行诗', mate4: '一拳开天门', 'enemy-a': '敌方A', 'enemy-b': '敌方B' }
       return { status: 200, json: { gameName: names[puuid] || puuid, tagLine: '0001', summonerLevel: 200 } }
     }
     return { status: 404, json: null }
@@ -197,7 +201,10 @@ test('选人面板：返回玩家昵称、亮出英雄与组队标记', async ()
     settingsStore,
     broadcast: () => {},
     floatWindow,
-    loadTeammateStore: async ({ puuid }) => ({ store: gameStore(puuid, [{ partner: 'mate2', games: [1, 2, 3, 4] }]) }),
+    loadTeammateStore: async ({ puuid }) => {
+      const partner = puuid === 'enemy-a' ? 'enemy-b' : (puuid === 'enemy-b' ? 'enemy-a' : 'mate2')
+      return { store: gameStore(puuid, [{ partner, games: [1, 2, 3, 4] }]) }
+    },
     watch: { start() {}, stop() {}, setPhase() {} },
     now: () => 1000000,
   })
@@ -228,6 +235,14 @@ test('选人面板：返回玩家昵称、亮出英雄与组队标记', async ()
   assert.equal(rows.mate2.partyGroup.kind, 'inferred')
   assert.equal(rows.mate3.partyGroup.id, 2)
   assert.equal(rows.mate4.partyGroup, null)
+  const enemies = Object.fromEntries(panel.theirTeam.map((row) => [row.cellId, row]))
+  assert.equal(enemies[6].sample.games, 50, '能拿到 puuid 的敌人也一并拉取')
+  assert.equal(enemies[6].playerName, '敌方A')
+  assert.equal(enemies[6].partyGroup.id, 1)
+  assert.equal(enemies[6].partyGroup.kind, 'inferred')
+  assert.equal(enemies[7].partyGroup.id, 1)
+  assert.equal(enemies[8].sample, null, '拿不到 puuid 的敌人不拉取也不报错')
+  assert.equal(enemies[8].partyGroup, null)
   service.stop()
 })
 
@@ -241,7 +256,10 @@ test('进入选人即提前拉取全队战绩（不点开胶囊也会开始加�
       { cellId: 4, puuid: 'mate3', team: 1, championId: 0, assignedPosition: 'BOTTOM' },
       { cellId: 5, puuid: 'mate4', team: 1, championId: 0, assignedPosition: 'UTILITY' },
     ],
-    theirTeam: [],
+    theirTeam: [
+      { cellId: 6, puuid: 'enemy-visible', team: 2, championId: 119 },
+      { cellId: 7, puuid: '', team: 2, championId: 777 },
+    ],
     actions: [],
   }
   const request = async (_conn, apiPath) => {
@@ -285,7 +303,8 @@ test('进入选人即提前拉取全队战绩（不点开胶囊也会开始加�
   service.start()
   await delay(160)
   assert.equal(service.getExpanded(), false, '胶囊未展开')
-  assert.deepEqual([...loaded].sort(), ['mate1', 'mate2', 'mate3', 'mate4', 'self'])
+  assert.deepEqual([...loaded].sort(), ['enemy-visible', 'mate1', 'mate2', 'mate3', 'mate4', 'self'])
+  assert.equal(loaded.includes(''), false, '拿不到 puuid 的敌人跳过')
   service.stop()
 })
 

@@ -175,7 +175,7 @@ function parseChampSelectState({ session, gameflow = null, phase = '', selfPuuid
   }
 }
 
-function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null, playerNames = {}, partyGroups = {}, loadErrors = {} } = {}) {
+function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null, playerNames = {}, partyGroups = {}, enemyPartyGroups = {}, loadErrors = {} } = {}) {
   const cs = settings && settings.champSelect ? settings.champSelect : {}
   const nameOf = (id) => {
     const key = String(Number(id) || 0)
@@ -206,9 +206,15 @@ function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByC
   const theirTeam = (state && state.theirTeam ? state.theirTeam : []).map((member) => {
     const opgg = member.championId ? opggByChampion[member.championId] || null : null
     const roleRows = opgg && Array.isArray(opgg.roles) ? opgg.roles : []
+    const sample = member.puuid ? samplesByPuuid[member.puuid] : null
     return {
       ...member,
       championName: member.championId ? nameOf(member.championId) : '',
+      playerName: playerNames[member.puuid] || member.playerName || '',
+      partyGroup: enemyPartyGroups[member.puuid] || member.partyGroup || null,
+      sample: sample || null,
+      loading: !sample && !!member.puuid && !loadErrors[member.puuid],
+      sampleError: loadErrors[member.puuid] || '',
       opgg: opgg
         ? {
             roles: roleRows,

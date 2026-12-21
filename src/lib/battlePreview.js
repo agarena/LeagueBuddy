@@ -53,7 +53,7 @@ const MY_TEAM_BASE = [
 
 const THEIR_TEAM_BASE = [
   {
-    cellId: 6, championId: 119, championName: '德莱文', playerName: 'DistanceR1', rank: '大师 312', winRate: 0.6,
+    cellId: 6, championId: 119, championName: '德莱文', playerName: 'DistanceR1', rank: '大师 312', winRate: 0.6, kda: 6.1,
     live: { kills: 4, deaths: 1, assists: 2, cs: 151, level: 10, dead: false },
     roles: [{
       role: 'ADC', roleLabel: '下路', tier: 'T5', roleRate: 0.93,
@@ -61,7 +61,7 @@ const THEIR_TEAM_BASE = [
     }],
   },
   {
-    cellId: 7, championId: 777, championName: '永恩', playerName: '这个德莱文不太奶', rank: '钻石 I', winRate: 0.48,
+    cellId: 7, championId: 777, championName: '永恩', playerName: '这个德莱文不太奶', rank: '钻石 I', winRate: 0.48, kda: 4.2,
     live: { kills: 1, deaths: 2, assists: 3, cs: 88, level: 9, dead: false },
     roles: [
       { role: 'TOP', roleLabel: '上路', tier: 'T3', roleRate: 0.5, counters: [{ championId: 17, name: '提莫' }, { championId: 164, name: '卡蜜尔' }, { championId: 62, name: '孙悟空' }] },
@@ -69,7 +69,7 @@ const THEIR_TEAM_BASE = [
     ],
   },
   {
-    cellId: 8, championId: 412, championName: '魂锁典狱长', playerName: '我只玩辅助', rank: '翡翠 III', winRate: 0.54,
+    cellId: 8, championId: 412, championName: '魂锁典狱长', playerName: '我只玩辅助', rank: '翡翠 III', winRate: 0.54, kda: 5.5,
     live: { kills: 0, deaths: 1, assists: 5, cs: 18, level: 7, dead: false },
     roles: [{
       role: 'SUPPORT', roleLabel: '辅助', tier: 'T2', roleRate: 0.91,
@@ -77,7 +77,7 @@ const THEIR_TEAM_BASE = [
     }],
   },
   {
-    cellId: 9, championId: 61, championName: '发条魔灵', playerName: 'midlane', rank: '钻石 II', winRate: 0.58,
+    cellId: 9, championId: 61, championName: '发条魔灵', playerName: 'midlane', rank: '钻石 II', winRate: 0.58, kda: 4.8,
     live: { kills: 3, deaths: 0, assists: 4, cs: 176, level: 11, dead: false },
     roles: [{
       role: 'MID', roleLabel: '中路', tier: 'T1', roleRate: 0.87,
@@ -85,7 +85,7 @@ const THEIR_TEAM_BASE = [
     }],
   },
   {
-    cellId: 10, championId: 86, championName: '德玛西亚之力', playerName: '提莫队长', rank: '铂金 III', winRate: 0.5,
+    cellId: 10, championId: 86, championName: '德玛西亚之力', playerName: '提莫队长', rank: '铂金 III', winRate: 0.5, kda: 3.9,
     live: { kills: 2, deaths: 2, assists: 1, cs: 112, level: 9, dead: false },
     roles: [{
       role: 'TOP', roleLabel: '上路', tier: 'T4', roleRate: 0.79,
@@ -156,6 +156,11 @@ const PREVIEW_PARTY = {
   'preview-p5': { id: 2, kind: 'inferred', size: 2 },
 }
 
+const PREVIEW_ENEMY_PARTY = {
+  8: { id: 1, kind: 'inferred', size: 2 },
+  9: { id: 1, kind: 'inferred', size: 2 },
+}
+
 function selectPanel(settings, limit) {
   const myTeam = MY_TEAM_BASE.map((base, index) => ({
     cellId: index + 1,
@@ -177,12 +182,17 @@ function selectPanel(settings, limit) {
   }))
   const theirTeam = THEIR_TEAM_BASE.map((base) => ({
     cellId: base.cellId,
+    puuid: `preview-enemy-${base.cellId}`,
     championId: base.championId,
     championName: base.championName,
+    playerName: base.playerName || '',
+    partyGroup: PREVIEW_ENEMY_PARTY[base.cellId] || null,
     assignedPosition: '',
     assignedPositionLabel: '',
     roleKey: '',
     suggestionReady: true,
+    sample: buildSample({ championId: base.championId, winRate: base.winRate, kda: base.kda, positions: [], current: null, build: null, common: [] }, limit),
+    loading: false,
     opgg: { roles: base.roles.map((role) => ({ ...role, counters: role.counters.map((c) => ({ ...c })) })) },
   }))
   return {
