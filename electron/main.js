@@ -508,59 +508,80 @@ function registerIpc() {
 
   handle('app:relaunchElevated', async () => {
     if (core.connection.isElevated()) {
-      return {
-        ok: false,
-        error:
-          '当前已经是管理员权限，重启不会改变结果。请按提示重启游戏客户端后再点右上角刷新。',
-      }
+      throw new Error('当前已经是管理员权限，重启不会改变结果。请按提示重启游戏客户端后再点右上角刷新。')
     }
 
     const { execFile } = require('node:child_process')
     const fsx = require('node:fs')
     const exe = process.execPath
-
     const appPath = app.getAppPath()
-    let workdir = appPath
-    try {
-      if (!fsx.statSync(appPath).isDirectory()) workdir = path.dirname(appPath)
-    } catch {
-      workdir = path.dirname(appPath)
+    let workdir = path.dirname(exe)
+    if (!app.isPackaged) {
+      workdir = appPath
+      try {
+        if (!fsx.statSync(appPath).isDirectory()) workdir = path.dirname(appPath)
+      } catch {
+        workdir = path.dirname(appPath)
+      }
     }
 
+    const psQuote = (value) => "'" + String(value).replace(/'/g, "''") + "'"
     const launch = app.isPackaged
-      ? `Start-Process -FilePath "${exe}" -WorkingDirectory "${workdir}" -Verb RunAs -PassThru`
-      : `Start-Process -FilePath "${exe}" -ArgumentList '"${appPath}"' -WorkingDirectory "${workdir}" -Verb RunAs -PassThru`
-    const cmd = `$ErrorActionPreference='Stop'; $p = ${launch}; if ($p) { $p.Id }`
+      ? `Start-Process -FilePath ${psQuote(exe)} -WorkingDirectory ${psQuote(workdir)} -Verb RunAs -PassThru`
+      : `Start-Process -FilePath ${psQuote(exe)} -ArgumentList ${psQuote('"' + appPath + '"')} -WorkingDirectory ${psQuote(workdir)} -Verb RunAs -PassThru`
+    const cmd = `[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; $p = ${launch}; if ($p) { $p.Id }`
+    const encoded = Buffer.from(cmd, 'utf16le').toString('base64')
     const logPath = path.join(app.getPath('userData'), 'relaunch.log')
 
-    return new Promise((resolve) => {
+    // 先释放单实例锁，避免提权后的新进程启动时被旧进程挡住
+    try { app.releaseSingleInstanceLock() } catch { /* ignore */ }
+    const reacquireLock = () => {
       try {
-        fsx.appendFileSync(logPath, `\n[${new Date().toISOString()}] ${cmd}\n`)
+        if (!app.requestSingleInstanceLock()) {
+          // 已有其他实例接管（例如新进程已启动），当前实例退出即可
+          setTimeout(() => app.exit(0), 50)
+        }
       } catch {
         /* ignore */
       }
-      execFile(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cmd],
-        { windowsHide: true, timeout: 120000 },
-        (err, out, errOut) => {
-          try {
-            fsx.appendFileSync(
-              logPath,
-              `  err=${(err && err.message) || 'none'} stderr=${(errOut || '').trim()} out=${(out || '').trim()}\n`
-            )
-          } catch {
-            /* ignore */
-          }
-          if (err) {
-            resolve({ ok: false, error: (errOut || '').trim() || err.message || '提权重启失败' })
-            return
-          }
-          resolve({ ok: true })
+    }
 
-          setTimeout(() => app.exit(0), 50)
-        }
-      )
+    return new Promise((resolve, reject) => {
+      try {
+        fsx.appendFileSync(logPath, `
+[${new Date().toISOString()}] ${cmd}
+`)
+      } catch {
+        /* ignore */
+      }
+      try {
+        execFile(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-OutputFormat', 'Text', '-EncodedCommand', encoded],
+          { windowsHide: true, timeout: 120000, encoding: 'utf8' },
+          (err, out, errOut) => {
+            try {
+              fsx.appendFileSync(
+                logPath,
+                `  err=${(err && err.message) || 'none'} stderr=${(errOut || '').trim()} out=${(out || '').trim()}
+`
+              )
+            } catch {
+              /* ignore */
+            }
+            if (err) {
+              reacquireLock()
+              reject(new Error((errOut || '').trim() || err.message || '提权重启失败'))
+              return
+            }
+            resolve(true)
+            setTimeout(() => app.exit(0), 50)
+          }
+        )
+      } catch (error) {
+        reacquireLock()
+        reject(error)
+      }
     })
   })
 

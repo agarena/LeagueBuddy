@@ -1,7 +1,7 @@
 {
   "name": "leaguebuddy",
   "private": true,
-  "version": "1.1.13",
+  "version": "1.1.14",
   "description": "英雄联盟藏品分析与一键代办工具",
   "author": "YG",
   "main": "electron/main.js",
@@ -98,7 +98,7 @@
           ]
         }
       ],
-      "requestedExecutionLevel": "requireAdministrator",
+      "requestedExecutionLevel": "asInvoker",
       "artifactName": "LeagueBuddy-${version}-${arch}.${ext}"
     }
   },

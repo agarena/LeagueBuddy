@@ -211,9 +211,12 @@ test('vendored Akari source contains no GPL-licensed code', () => {
   assert.match(fs.readFileSync(path.join(vendorRoot, 'LICENSE'), 'utf8'), /MIT License/)
 })
 
-test('Windows x64 packaging keeps the existing administrator execution level', () => {
+test('Windows x64 packaging opens without forced administrator elevation', () => {
   assert.ok(pkg.build.win.target.some((entry) => entry.arch.includes('x64')))
-  assert.equal(pkg.build.win.requestedExecutionLevel, 'requireAdministrator')
+  assert.equal(pkg.build.win.requestedExecutionLevel, 'asInvoker')
+  const manifest = fs.readFileSync(path.join(ROOT, 'tools', 'launcher', 'launcher.manifest'), 'utf8')
+  assert.match(manifest, /requestedExecutionLevel level="asInvoker"/)
+  assert.doesNotMatch(manifest, /requireAdministrator/)
 })
 
 function loadMainShutdownHarness() {
@@ -387,4 +390,18 @@ test('启动初始化失败会提示并记录日志，第二次启动在未就�
   assert.match(source, /\}\)\.catch\(\(error\) => \{\s*console\.error\('\[startup\] 应用启动失败'/)
   assert.match(source, /if \(!win\) \{\s*if \(app\.isReady\(\)\) createWindow\(\)\s*else app\.whenReady\(\)\.then\(\(\) => \{ if \(!win\) createWindow\(\) \}\)\.catch\(\(\) => \{\}\)/)
   assert.match(source, /try \{ inGameService\?\.start\(\) \} catch/)
+})
+
+test('提权重启前释放单实例锁，取消 UAC 后能恢复原实例', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  const start = source.indexOf("handle('app:relaunchElevated'")
+  const end = source.indexOf("handle('lcu:collection'", start)
+  assert.ok(start > 0 && end > start, 'app:relaunchElevated handler must exist')
+  const block = source.slice(start, end)
+  assert.match(block, /app\.releaseSingleInstanceLock\(\)/)
+  assert.match(block, /reacquireLock\(\)/)
+  assert.match(block, /app\.requestSingleInstanceLock\(\)/)
+  assert.match(block, /'-EncodedCommand', encoded/)
+  assert.doesNotMatch(block, /'-Command', cmd/)
+  assert.match(block, /let workdir = path\.dirname\(exe\)/)
 })
