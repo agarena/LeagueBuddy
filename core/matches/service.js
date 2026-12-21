@@ -215,20 +215,39 @@ function isRetryableSummaryError(error) {
   return false
 }
 
-// 同一进程内所有 SGP SUMMARY 请求串行排队并保持最小间隔，避免面板同步与队友同步并发触发 503 限流
-let summaryQueue = Promise.resolve()
+// 同一进程内所有 SGP SUMMARY 请求共用一个并发闸门：最多 5 个同时进行，
+// 相邻请求的启动时间保持最小间隔；既能让选人 5 名队友并发出结果，又避免瞬时突发被 503 限流。
+const SUMMARY_MAX_CONCURRENT = 5
+let summarySlots = SUMMARY_MAX_CONCURRENT
+const summarySlotWaiters = []
+function acquireSummarySlot() {
+  if (summarySlots > 0) {
+    summarySlots -= 1
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => summarySlotWaiters.push(resolve))
+}
+function releaseSummarySlot() {
+  const next = summarySlotWaiters.shift()
+  if (next) next()
+  else summarySlots += 1
+}
 let summaryLastStartedAt = 0
-function scheduleSummaryCall(task, minIntervalMs = 120) {
-  const run = summaryQueue.then(async () => {
+async function scheduleSummaryCall(task, minIntervalMs = 50) {
+  await acquireSummarySlot()
+  try {
     if (minIntervalMs > 0) {
-      const wait = minIntervalMs - (Date.now() - summaryLastStartedAt)
+      const nowMs = Date.now()
+      const wait = minIntervalMs - (nowMs - summaryLastStartedAt)
+      summaryLastStartedAt = Math.max(nowMs, summaryLastStartedAt + minIntervalMs)
       if (wait > 0) await sleep(wait)
+    } else {
+      summaryLastStartedAt = Date.now()
     }
-    summaryLastStartedAt = Date.now()
-    return task()
-  })
-  summaryQueue = run.then(() => undefined, () => undefined)
-  return run
+    return await task()
+  } finally {
+    releaseSummarySlot()
+  }
 }
 
 async function fetchMatchSummaryPage(params, retryOptions = {}) {
@@ -237,7 +256,7 @@ async function fetchMatchSummaryPage(params, retryOptions = {}) {
   const maxRetries = Number.isInteger(opts.maxRetries) && opts.maxRetries >= 0 ? opts.maxRetries : 3
   const baseDelayMs = Number.isFinite(opts.baseDelayMs) ? opts.baseDelayMs : 400
   const maxDelayMs = Number.isFinite(opts.maxDelayMs) ? opts.maxDelayMs : 3000
-  const minIntervalMs = Number.isFinite(opts.minIntervalMs) ? opts.minIntervalMs : 120
+  const minIntervalMs = Number.isFinite(opts.minIntervalMs) ? opts.minIntervalMs : 50
   const api = new MatchHistoryQueryHttpApi(http)
   const options = { startIndex, count, __sgpServerId: serverId }
   if (tag) {

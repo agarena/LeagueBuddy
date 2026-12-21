@@ -178,6 +178,7 @@ function makeArchive({
   exhausted = true,
   cacheDir,
   writeCache = false,
+  remember = true,
 }) {
   const games = Array.isArray(wrapped) ? wrapped : []
   const store = buildStoreFromWrapped(games, puuid)
@@ -205,7 +206,7 @@ function makeArchive({
       cacheDir,
     })
   }
-  rememberArchive(puuid, archive)
+  if (remember) rememberArchive(puuid, archive)
   return archive
 }
 
@@ -248,10 +249,11 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
   const currentTime = now()
   const ttlMs = options.ttlMs == null ? CACHE_TTL_MS : options.ttlMs
   const force = options.force === true
+  const persist = options.persist !== false
 
   // 先找可复用的数据：同进程内存（10 分钟）→ 磁盘缓存（10 分钟）
   let base = null
-  if (!force) {
+  if (!force && persist) {
     const mem = memory.get(puuid)
     if (mem && currentTime - mem.fetchedAt < ttlMs) {
       if (mem.wrapped.length >= count || mem.exhausted) {
@@ -286,7 +288,7 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
     }
   }
 
-  const staleCache = force ? null : cache.readPlayerCache({ puuid, cacheDir: options.cacheDir, now: currentTime, ttlMs: Number.MAX_SAFE_INTEGER })
+  const staleCache = force || !persist ? null : cache.readPlayerCache({ puuid, cacheDir: options.cacheDir, now: currentTime, ttlMs: Number.MAX_SAFE_INTEGER })
   const fallback = (serverIdHint) => {
     if (base) {
       return makeArchive({
@@ -353,7 +355,8 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
         stale: false,
         exhausted: fetched.exhausted,
         cacheDir: options.cacheDir,
-        writeCache: true,
+        writeCache: persist,
+        remember: persist,
       })
     } catch (error) {
       const found = fallback(serverId)

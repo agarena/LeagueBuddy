@@ -542,7 +542,7 @@ function createInGameService(options = {}) {
         roleKey: selectMemberRoleKey(assignedPosition),
         sample,
         commonChampions,
-        loading: !sample && !!puuid,
+        loading: !sample && !!puuid && !(entry && entry.loading === false),
       }
     })
     const cs = s.champSelect || {}
@@ -585,13 +585,17 @@ function createInGameService(options = {}) {
     const samplesByPuuid = {}
     const storesByPuuid = {}
     const playerNames = {}
+    const loadErrors = {}
     for (const member of state.myTeam) {
       if (!member.puuid) continue
       const nameEntry = nameCache.get(member.puuid)
       const nameValue = nameEntry && nameEntry.value
       if (nameValue && nameValue.gameName) playerNames[member.puuid] = nameValue.gameName
       const entry = storeCache.get(storeKey(member.puuid, mode, limit))
-      if (!entry || !entry.store) continue
+      if (!entry || !entry.store) {
+        if (entry && entry.loading === false) loadErrors[member.puuid] = entry.error || '读取失败'
+        continue
+      }
       if (entry.at && now() - entry.at > STORE_TTL_MS) {
         storeCache.delete(storeKey(member.puuid, mode, limit))
         continue
@@ -613,7 +617,7 @@ function createInGameService(options = {}) {
       limit,
       queueId: state.queueId,
     })
-    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s, playerNames, partyGroups })
+    return mergeOverlayPayload({ state, samplesByPuuid, names, opggByChampion: opggMap, settings: s, playerNames, partyGroups, loadErrors })
   }
 
   function publishPanel(force = false) {
@@ -848,8 +852,9 @@ function createInGameService(options = {}) {
       lastLobby = lobby
       lastSearching = searching
 
-      // 大厅 / 匹配中展开面板：准备队伍成员的昵称、段位与近期战绩
-      if (panelExpanded && lobby && Array.isArray(lobby.members) && (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck')) {
+      // 大厅 / 匹配中：不等展开就先准备队伍成员的昵称、段位与近期战绩
+      const prefetchTeammates = !!s.champSelect && s.champSelect.overlayEnabled !== false && s.champSelect.showTeammates !== false
+      if (prefetchTeammates && lobby && Array.isArray(lobby.members) && (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck')) {
         const lobbyQueueId = Number(lobby.gameConfig && lobby.gameConfig.queueId) || 0
         const lobbyMode = modeForQueue(lobbyQueueId)
         const lobbyLimit = Math.max(1, Number(s.defaultLoadCount) || 50)
@@ -919,15 +924,16 @@ function createInGameService(options = {}) {
           if (selfMember && selfMember.championForStats) lastSelfChampionId = Number(selfMember.championForStats) || 0
           try { await handleAutoPickBan(conn, session) } catch { /* ignore */ }
           await handleSideHint(conn, next)
-          if (panelExpanded) {
+          if (prefetchTeammates) {
+            // 进入选人立即预热 5 名队友的昵称与近期战绩，展开面板时直接就有数据
             const mode = modeForQueue(next.queueId)
             const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
             for (const member of next.myTeam) {
               ensureTeammateStore(member, mode, limit)
               if (member.puuid) ensureName(conn, member.puuid)
             }
-            ensureOpgg(OPGG_MODE_BY_QUEUE(next.queueId))
           }
+          if (panelExpanded) ensureOpgg(OPGG_MODE_BY_QUEUE(next.queueId))
         } else if (overlayState && overlayState.active) {
           resetChampSelectState()
         }

@@ -83,6 +83,10 @@ test('选人会话：亮出英雄优先取已锁定，其次当前选人动作�
   assert.equal(payload.myTeam[2].revealedChampionName, '发条魔灵')
   assert.equal(payload.myTeam[3].playerName, '')
   assert.equal(payload.myTeam[3].partyGroup, null)
+  assert.equal(payload.myTeam[3].loading, true)
+  const failed = mergeOverlayPayload({ state, names, loadErrors: { mate3: 'SGP 403' } })
+  assert.equal(failed.myTeam[3].loading, false, '读取失败后不再一直显示加载中')
+  assert.equal(failed.myTeam[3].sampleError, 'SGP 403')
 })
 
 test('组队判断：大厅确认自己的组队，其他人按近期多次同队推断，异队不算', () => {
@@ -225,4 +229,93 @@ test('选人面板：返回玩家昵称、亮出英雄与组队标记', async ()
   assert.equal(rows.mate3.partyGroup.id, 2)
   assert.equal(rows.mate4.partyGroup, null)
   service.stop()
+})
+
+test('进入选人即提前拉取全队战绩（不点开胶囊也会开始加载）', async () => {
+  const session = {
+    localPlayerCellId: 1,
+    myTeam: [
+      { cellId: 1, puuid: 'self', team: 1, championId: 103, assignedPosition: 'MIDDLE' },
+      { cellId: 2, puuid: 'mate1', team: 1, championId: 0, assignedPosition: 'JUNGLE' },
+      { cellId: 3, puuid: 'mate2', team: 1, championId: 0, assignedPosition: 'TOP' },
+      { cellId: 4, puuid: 'mate3', team: 1, championId: 0, assignedPosition: 'BOTTOM' },
+      { cellId: 5, puuid: 'mate4', team: 1, championId: 0, assignedPosition: 'UTILITY' },
+    ],
+    theirTeam: [],
+    actions: [],
+  }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: '"ChampSelect"' }
+    if (apiPath === '/lol-champ-select/v1/session') return { status: 200, json: session }
+    if (apiPath === '/lol-gameflow/v1/session') return { status: 200, json: { phase: 'ChampSelect', gameData: { queue: { id: 420 }, gameMode: 'CLASSIC' } } }
+    if (apiPath.startsWith('/lol-summoner/v2/summoners/puuid/')) {
+      const puuid = decodeURIComponent(apiPath.split('/').pop())
+      return { status: 200, json: { gameName: `玩家${puuid}`, tagLine: '0001', summonerLevel: 200 } }
+    }
+    return { status: 404, json: null }
+  }
+  const settings = {
+    defaultLoadCount: 50,
+    champSelect: {
+      overlayEnabled: true, floatExpanded: false, showTeammates: true, showEnemies: true, showSide: true,
+      showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true,
+    },
+    automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false },
+    autoPickBan: { enabled: false, mode: 'just-show', picks: {}, bans: [] },
+  }
+  const settingsStore = { get: () => settings, save: (patch) => Object.assign(settings, patch) }
+  const loaded = []
+  const floatWindow = {
+    states: [], panels: [],
+    show() {}, hide() {}, sendState(s) { this.states.push(s) }, sendPanel(p) { this.panels.push(p) }, setExpanded() {},
+  }
+  const service = createInGameService({
+    request,
+    discover: async () => ({ port: 1, token: 't', summoner: { puuid: 'self', summonerId: 1 } }),
+    settingsStore,
+    broadcast: () => {},
+    floatWindow,
+    loadTeammateStore: async ({ puuid }) => {
+      loaded.push(puuid)
+      return { store: gameStore(puuid, []) }
+    },
+    watch: { start() {}, stop() {}, setPhase() {} },
+    now: () => 1000000,
+  })
+  service.start()
+  await delay(160)
+  assert.equal(service.getExpanded(), false, '胶囊未展开')
+  assert.deepEqual([...loaded].sort(), ['mate1', 'mate2', 'mate3', 'mate4', 'self'])
+  service.stop()
+})
+
+test('队友战绩加载：一次拉满 200 场且不写巨型原始缓存，第二次直接命中紧凑缓存', async () => {
+  const { loadTeammateStore } = require('../core/in-game/teammate-sample')
+  const store = gameStore('p1', [])
+  const calls = []
+  const saved = {}
+  const fakeCache = {
+    DEFAULT_TTL_MS: 600000,
+    readTeammateStoreCache: ({ puuid }) => saved[puuid] || null,
+    writeTeammateStoreCache: (payload) => { saved[payload.puuid] = { ...payload, fetchedAt: 1000 } },
+  }
+  const loadArchive = async (opts) => {
+    calls.push(opts)
+    return { store, exhausted: true, loaded: 200 }
+  }
+  const first = await loadTeammateStore({ puuid: 'p1', mode: 'solo', limit: 50 }, { loadArchive, cache: fakeCache, now: () => 1000 })
+  assert.equal(first.count, 200)
+  assert.equal(first.cached, undefined)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].count, 200, '一次直接请求 200 场，避免 100→200 两轮网络')
+  assert.equal(calls[0].persist, false, '不落盘 20MB 级原始摘要缓存')
+  assert.equal(saved.p1.count, 200)
+
+  const second = await loadTeammateStore({ puuid: 'p1', mode: 'solo', limit: 50 }, { loadArchive, cache: fakeCache, now: () => 1000 })
+  assert.equal(second.cached, true)
+  assert.equal(calls.length, 1, '命中缓存后不再请求网络')
+
+  const forced = await loadTeammateStore({ puuid: 'p1', mode: 'solo', limit: 50, force: true }, { loadArchive, cache: fakeCache, now: () => 1000 })
+  assert.equal(forced.cached, undefined)
+  assert.equal(calls.length, 2)
 })

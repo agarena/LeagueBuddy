@@ -110,6 +110,44 @@ function writeCache({ games, fetchedAt, ...options }) {
   }
 }
 
+function teammateStoreFileFor(options) {
+  return path.join(options.cacheDir || cacheDir, `teammate-store-${playerKeyFor(options)}.json`)
+}
+
+function readTeammateStoreCache(options = {}) {
+  try {
+    const file = teammateStoreFileFor(options)
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'))
+    const now = options.now == null ? Date.now() : options.now
+    const ttlMs = options.ttlMs == null ? DEFAULT_TTL_MS : options.ttlMs
+    if (!data || data.version !== VERSION || data.puuid !== options.puuid || !data.store) return null
+    if (now - Number(data.fetchedAt || 0) >= ttlMs) return null
+    return data
+  } catch {
+    return null
+  }
+}
+
+function writeTeammateStoreCache({ puuid, store, count, exhausted, fetchedAt, ...options } = {}) {
+  try {
+    const file = teammateStoreFileFor({ ...options, puuid })
+    const text = JSON.stringify({
+      version: VERSION,
+      puuid,
+      fetchedAt: fetchedAt == null ? Date.now() : fetchedAt,
+      count: Number(count) || Object.keys((store && store.games) || {}).length,
+      exhausted: exhausted !== false,
+      store,
+    })
+    const dir = path.dirname(file)
+    fs.promises.mkdir(dir, { recursive: true })
+      .then(() => fs.promises.writeFile(file, text, 'utf8'))
+      .catch(() => {})
+  } catch {
+    // 队友面板缓存：写失败不影响本次返回。
+  }
+}
+
 module.exports = {
   VERSION,
   DEFAULT_TTL_MS,
@@ -119,4 +157,6 @@ module.exports = {
   writeCache,
   readPlayerCache,
   writePlayerCache,
+  readTeammateStoreCache,
+  writeTeammateStoreCache,
 }

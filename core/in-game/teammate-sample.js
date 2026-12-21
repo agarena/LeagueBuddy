@@ -167,21 +167,43 @@ async function loadTeammateStore(options = {}, dependencies = {}) {
   const limit = Math.max(1, Number(options.limit) || 50)
   if (!puuid) throw Object.assign(new Error('缺少玩家标识'), { code: 'BAD_PUUID' })
   const loadArchive = dependencies.loadArchive || require('../matches/player').loadPlayerArchive
-  const maxFetch = Math.max(limit, Math.min(400, Number(options.maxFetch) || 200))
-  const stages = [...new Set([Math.min(maxFetch, Math.max(limit * 2, 40)), Math.min(maxFetch, 100), maxFetch])]
-    .filter((n) => n >= limit)
-  let lastError = null
-  for (const count of stages) {
-    try {
-      const archive = await loadArchive({ ...options, puuid, count, mode: 'all' })
-      const store = archive && archive.store
-      const valid = collectValidGames(store, puuid, { mode })
-      if (valid.length >= limit || archive.exhausted || count === stages[stages.length - 1]) {
-        return { store, count, mode, limit }
+  const cacheMod = dependencies.cache || require('../matches/cache')
+  const now = dependencies.now || Date.now
+  const ttlMs = options.ttlMs != null ? Number(options.ttlMs) : cacheMod.DEFAULT_TTL_MS
+
+  if (!options.force) {
+    const cached = cacheMod.readTeammateStoreCache({ puuid, cacheDir: options.cacheDir, now: now(), ttlMs })
+    if (cached && cached.store) {
+      const valid = collectValidGames(cached.store, puuid, { mode })
+      if (valid.length >= limit || cached.exhausted) {
+        return { store: cached.store, count: cached.count || Object.keys(cached.store.games || {}).length, mode, limit, cached: true }
       }
-    } catch (error) {
-      lastError = error
     }
+  }
+
+  // 队友面板只保留归一化后的紧凑 store；直接一次拉够（默认 200 场），避免分阶段多跑一轮网络与重复写大缓存
+  const targetCount = Math.max(limit, Math.min(400, Number(options.maxFetch) || 200))
+  let lastError = null
+  try {
+    const archive = await loadArchive({ ...options, puuid, count: targetCount, mode: 'all', persist: false })
+    const store = archive && archive.store
+    cacheMod.writeTeammateStoreCache({
+      puuid,
+      store,
+      count: targetCount,
+      exhausted: archive.exhausted,
+      cacheDir: options.cacheDir,
+      fetchedAt: now(),
+    })
+    return { store, count: targetCount, mode, limit }
+  } catch (error) {
+    lastError = error
+  }
+  const stale = !options.force
+    ? cacheMod.readTeammateStoreCache({ puuid, cacheDir: options.cacheDir, now: now(), ttlMs: Number.MAX_SAFE_INTEGER })
+    : null
+  if (stale && stale.store) {
+    return { store: stale.store, count: stale.count || Object.keys(stale.store.games || {}).length, mode, limit, cached: true, stale: true }
   }
   throw lastError || Error('公开战绩读取失败')
 }

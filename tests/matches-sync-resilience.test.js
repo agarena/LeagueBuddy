@@ -231,3 +231,26 @@ test('v1 扫描状态升级后会解除一次性 exhausted 标记并从原游标
   assert.equal(loaded.scanExhausted, false)
   assert.equal(loaded.headGameId, '401235749051')
 })
+
+test('SGP SUMMARY 支持并发请求，5 名队友不再逐个排队', async () => {
+  let active = 0
+  let maxActive = 0
+  const http = {
+    get: async () => {
+      active += 1
+      if (active > maxActive) maxActive = active
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      active -= 1
+      return { data: { games: [] } }
+    }
+  }
+  const started = Date.now()
+  const results = await Promise.all([1, 2, 3, 4, 5].map((i) => fetchMatchSummaryPage(
+    { puuid: `p${i}`, serverId: 'TENCENT_HN1', startIndex: 0, count: 20, http },
+    { maxRetries: 0, minIntervalMs: 0 }
+  )))
+  assert.equal(results.length, 5)
+  assert.ok(maxActive >= 3, `应并发发起 SUMMARY 请求，实际最多同时 ${maxActive} 个`)
+  assert.ok(maxActive <= 5, `并发不超过 5 个，实际 ${maxActive}`)
+  assert.ok(Date.now() - started < 500)
+})

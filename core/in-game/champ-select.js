@@ -175,7 +175,7 @@ function parseChampSelectState({ session, gameflow = null, phase = '', selfPuuid
   }
 }
 
-function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null, playerNames = {}, partyGroups = {} } = {}) {
+function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByChampion = {}, settings = null, playerNames = {}, partyGroups = {}, loadErrors = {} } = {}) {
   const cs = settings && settings.champSelect ? settings.champSelect : {}
   const nameOf = (id) => {
     const key = String(Number(id) || 0)
@@ -199,7 +199,8 @@ function mergeOverlayPayload({ state, samplesByPuuid = {}, names = null, opggByC
       partyGroup: partyGroups[member.puuid] || member.partyGroup || null,
       sample: sample || null,
       commonChampions: common,
-      loading: !sample && !!member.puuid,
+      loading: !sample && !!member.puuid && !loadErrors[member.puuid],
+      sampleError: loadErrors[member.puuid] || '',
     }
   })
   const theirTeam = (state && state.theirTeam ? state.theirTeam : []).map((member) => {

@@ -214,10 +214,13 @@ function TeammateRow({ member, settings }) {
   )
 
   if (!sample) {
+    const failed = member.loading === false
     return (
-      <article className={'fl-mate is-loading' + partyClass}>
-        {header(<span className="fl-scope">读取近期战绩…</span>)}
-        <div className="fl-champ"><span className="fl-note">正在读取近期战绩…</span></div>
+      <article className={'fl-mate ' + (failed ? 'is-empty' : 'is-loading') + partyClass}>
+        {header(<span className="fl-scope">{failed ? '暂无近期战绩' : '读取近期战绩…'}</span>)}
+        <div className="fl-champ" title={member.sampleError || ''}>
+          <span className="fl-note">{failed ? '近期战绩读取失败' : '正在读取近期战绩…'}</span>
+        </div>
       </article>
     )
   }
