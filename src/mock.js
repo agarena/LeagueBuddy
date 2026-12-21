@@ -1,4 +1,7 @@
 import lootPlan from '../core/lcu/loot-plan.js'
+import mockKnowledgeData from './mock-knowledge.json'
+
+const { meta: MOCK_KB_META, facts: MOCK_KB_FACTS, entities: MOCK_KB_ENTITIES } = mockKnowledgeData
 
 
 
@@ -819,7 +822,7 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
-  info: async () => ({ ok: true, data: { version: '1.1.6', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.7', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
     data: {
@@ -1324,6 +1327,261 @@ export const mockApi = {
     mockSyncProgressHandler = listener
     return () => { if (mockSyncProgressHandler === listener) mockSyncProgressHandler = null }
   },
+  knowledgeMeta: async () => ({ ok: true, data: MOCK_KB_META }),
+  knowledgeQuery: async (payload = {}) => ({ ok: true, data: mockKnowledgeQuery(payload) }),
+  knowledgeSearch: async (payload = {}) => ({ ok: true, data: mockKnowledgeSearch(payload) }),
+  knowledgeSearchEntities: async (payload = {}) => ({ ok: true, data: mockKnowledgeSearchEntities(payload) }),
+  knowledgeRoster: async () => ({ ok: true, data: mockKnowledgeRoster() }),
+  knowledgeLiveState: async () => ({ ok: true, data: mockKnowledgeState() }),
+  knowledgeSetAugments: async (input) => {
+    const ids = []
+    const list = Array.isArray(input) ? input : [input]
+    for (const raw of list) {
+      const id = mockKnowledgeResolveId('hextech', raw)
+      if (id != null && !ids.includes(id)) ids.push(id)
+    }
+    mockKnowledgeLive.self.augmentIds = ids
+    mockKnowledgeLive.fetchedAt = Date.now()
+    mockKnowledgeLive = mockKnowledgeRefreshRules(mockKnowledgeLive)
+    const state = JSON.parse(JSON.stringify(mockKnowledgeLive))
+    for (const listener of [...mockKnowledgeListeners]) {
+      try { listener(state) } catch {}
+    }
+    return { ok: true, data: { augmentIds: ids, state } }
+  },
+  onKnowledgeLive: (listener) => {
+    if (typeof listener !== 'function') return () => {}
+    mockKnowledgeListeners.add(listener)
+    return () => { mockKnowledgeListeners.delete(listener) }
+  },
+}
+
+// ---------- 海克斯大乱斗知识库 mock（结构对齐 electron/live-game-service.js） ----------
+
+const mockKnowledgeListeners = new Set()
+const MOCK_KB_CHAMPION_BY_ID = new Map(MOCK_KB_ENTITIES.champions.map((c) => [c.id, c]))
+const MOCK_KB_ITEM_BY_ID = new Map(MOCK_KB_ENTITIES.items.map((i) => [i.id, i]))
+const MOCK_KB_HEXTECH_BY_ID = new Map(MOCK_KB_ENTITIES.hextech.map((h) => [h.id, h]))
+
+function mockKnowledgeResolveId(kind, raw) {
+  if (raw == null || raw === '') return null
+  const list = kind === 'champion' ? MOCK_KB_ENTITIES.champions : kind === 'item' ? MOCK_KB_ENTITIES.items : MOCK_KB_ENTITIES.hextech
+  if (typeof raw === 'number' || /^\d+$/.test(String(raw).trim())) {
+    const id = Number(raw)
+    return list.some((e) => e.id === id) ? id : null
+  }
+  const text = String(raw).trim().toLowerCase()
+  const hit = list.find((e) => String(e.name).toLowerCase() === text || (e.aliases || []).some((a) => String(a).toLowerCase() === text))
+  return hit ? hit.id : null
+}
+
+function mockKnowledgeRoles(payload = {}) {
+  if (payload.includeContext) return ['subject', 'object', 'context']
+  if (Array.isArray(payload.roles) && payload.roles.length) return payload.roles
+  return ['subject', 'object']
+}
+
+function mockKnowledgeTypeOf(entity) {
+  if (entity.type === 'hextech' || entity.type === 'augment') return 'hextech'
+  return entity.type
+}
+
+function mockKnowledgeSortFacts(list) {
+  return list.slice().sort((a, b) => {
+    const countDiff = (b.matched_count || 0) - (a.matched_count || 0)
+    if (countDiff) return countDiff
+    if (a.upload_date !== b.upload_date) return a.upload_date < b.upload_date ? 1 : -1
+    return (a.t_start || 0) - (b.t_start || 0)
+  })
+}
+
+function mockKnowledgeQuery(payload = {}) {
+  const roles = mockKnowledgeRoles(payload)
+  const championIds = new Set()
+  const itemIds = new Set()
+  const augmentIds = new Set()
+  const pushIds = (target, raw) => {
+    for (const value of Array.isArray(raw) ? raw : [raw]) {
+      if (value == null || value === '') continue
+      const id = Number(value)
+      if (Number.isFinite(id)) target.add(id)
+    }
+  }
+  pushIds(championIds, payload.championId)
+  pushIds(championIds, payload.championIds)
+  pushIds(itemIds, payload.itemId)
+  pushIds(itemIds, payload.itemIds)
+  pushIds(augmentIds, payload.augmentId)
+  pushIds(augmentIds, payload.augmentIds)
+  for (const item of Array.isArray(payload.entities) ? payload.entities : []) {
+    if (!item) continue
+    if (item.type === 'champion') pushIds(championIds, item.id)
+    else if (item.type === 'item') pushIds(itemIds, item.id)
+    else if (item.type === 'hextech' || item.type === 'augment') pushIds(augmentIds, item.id)
+  }
+  const keySet = new Set([
+    ...[...championIds].map((id) => `champion:${id}`),
+    ...[...itemIds].map((id) => `item:${id}`),
+    ...[...augmentIds].map((id) => `hextech:${id}`),
+  ])
+  const context = { championIds: [...championIds], augmentIds: [...augmentIds], itemIds: [...itemIds], roles }
+  if (!keySet.size) return { context, total: 0, facts: [] }
+  const facts = []
+  for (const fact of MOCK_KB_FACTS) {
+    const matched = (fact.entities || []).filter((e) => roles.includes(e.role) && e.id_key && keySet.has(e.id_key))
+    if (!matched.length) continue
+    facts.push({
+      ...fact,
+      matched_count: matched.length,
+      matched_entities: matched.map((e) => ({
+        type: mockKnowledgeTypeOf(e), riot_id: e.riot_id, id_key: e.id_key, role: e.role,
+        name: e.name, canonical_name: e.canonical_name,
+      })),
+    })
+  }
+  return { context, total: facts.length, facts: mockKnowledgeSortFacts(facts) }
+}
+
+function mockKnowledgeSearchEntities(payload = {}) {
+  const query = String(payload.query == null ? '' : payload.query).trim().toLowerCase()
+  const type = payload.type === 'augment' ? 'hextech' : (payload.type || 'all')
+  const groups = { champion: MOCK_KB_ENTITIES.champions, item: MOCK_KB_ENTITIES.items, hextech: MOCK_KB_ENTITIES.hextech }
+  const matches = (entity) => {
+    if (!query) return true
+    const fields = [entity.name, entity.title, ...(entity.aliases || [])].filter(Boolean)
+    return fields.some((text) => String(text).toLowerCase().includes(query))
+  }
+  const pick = (kind) => groups[kind].filter(matches).map((entity) => ({ ...entity }))
+  const champions = (type === 'all' || type === 'champion') ? pick('champion') : []
+  const items = (type === 'all' || type === 'item') ? pick('item') : []
+  const hextech = (type === 'all' || type === 'hextech') ? pick('hextech') : []
+  return {
+    query: String(payload.query == null ? '' : payload.query),
+    type,
+    total: champions.length + items.length + hextech.length,
+    counts: { champion: MOCK_KB_ENTITIES.champions.length, item: MOCK_KB_ENTITIES.items.length, hextech: MOCK_KB_ENTITIES.hextech.length },
+    roster: [],
+    entities: { champions, items, hextech },
+  }
+}
+
+function mockKnowledgeSearch(payload = {}) {
+  const roles = mockKnowledgeRoles(payload)
+  const resolveSet = (kind, names, ids) => {
+    const set = new Set()
+    let used = false
+    const pushName = (raw) => {
+      if (raw == null || raw === '') return
+      used = true
+      const id = mockKnowledgeResolveId(kind, raw)
+      if (id != null) set.add(id)
+    }
+    for (const value of Array.isArray(names) ? names : [names]) pushName(value)
+    for (const value of Array.isArray(ids) ? ids : [ids]) {
+      if (value == null || value === '') continue
+      used = true
+      const id = Number(value)
+      if (Number.isFinite(id)) set.add(id)
+    }
+    return { used, set }
+  }
+  const champ = resolveSet('champion', [payload.championName, ...(payload.championNames || [])], [payload.championId, ...(payload.championIds || [])])
+  const item = resolveSet('item', [payload.itemName, ...(payload.itemNames || [])], [payload.itemId, ...(payload.itemIds || [])])
+  const hex = resolveSet('hextech', [payload.augmentName, payload.hextechName, ...(payload.augmentNames || []), ...(payload.hextechNames || [])], [payload.augmentId, payload.hextechId, ...(payload.augmentIds || []), ...(payload.hextechIds || [])])
+  const verdict = payload.verdict ? String(payload.verdict) : ''
+  const tokens = String(payload.query == null ? '' : payload.query).trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const hasCategoryFilter = champ.used || item.used || hex.used
+  const filterKeys = new Set([
+    ...[...champ.set].map((id) => `champion:${id}`),
+    ...[...item.set].map((id) => `item:${id}`),
+    ...[...hex.set].map((id) => `hextech:${id}`),
+  ])
+  const facts = []
+  for (const fact of MOCK_KB_FACTS) {
+    if (verdict && fact.verdict !== verdict) continue
+    const inRole = (fact.entities || []).filter((e) => roles.includes(e.role))
+    const matched = hasCategoryFilter ? inRole.filter((e) => e.id_key && filterKeys.has(e.id_key)) : []
+    if (champ.used && !matched.some((e) => e.type === 'champion')) continue
+    if (item.used && !matched.some((e) => e.type === 'item')) continue
+    if (hex.used && !matched.some((e) => e.type === 'hextech' || e.type === 'augment')) continue
+    if (tokens.length) {
+      const haystack = [
+        fact.claim, fact.detail, fact.numbers, fact.verdict, fact.upload_date,
+        ...(fact.entities || []).flatMap((e) => [e.name, e.name_raw, e.canonical_name]),
+      ].filter(Boolean).join(' ').toLowerCase()
+      if (!tokens.every((token) => haystack.includes(token))) continue
+    }
+    facts.push({
+      ...fact,
+      matched_count: matched.length,
+      matched_entities: matched.map((e) => ({
+        type: mockKnowledgeTypeOf(e), riot_id: e.riot_id, id_key: e.id_key, role: e.role,
+        name: e.name, canonical_name: e.canonical_name,
+      })),
+    })
+  }
+  const sorted = mockKnowledgeSortFacts(facts)
+  const offset = Math.max(0, Number(payload.offset) || 0)
+  const limit = Number(payload.limit) > 0 ? Number(payload.limit) : sorted.length
+  return {
+    query: String(payload.query == null ? '' : payload.query),
+    filters: {
+      championIds: [...champ.set], itemIds: [...item.set], augmentIds: [...hex.set],
+      roles, verdict: verdict || null,
+    },
+    total: sorted.length,
+    offset,
+    limit: Number(payload.limit) > 0 ? limit : null,
+    facts: sorted.slice(offset, offset + limit),
+  }
+}
+
+function mockKnowledgeRoster() {
+  return { active: false, at: 0, phase: '', queueId: 0, entries: [] }
+}
+
+let mockKnowledgeLive = {
+  connected: true,
+  inGame: true,
+  inScope: true,
+  fetchedAt: Date.now(),
+  game: { mode: 'KIWI', time: 433, mapName: 'Map12', mapNumber: 12 },
+  self: {
+    summonerName: '测试召唤师#0823',
+    championId: 105,
+    championName: '菲兹',
+    championNameRaw: 'Fizz',
+    rawChampionKey: 'game_character_displayname_Fizz',
+    level: 9,
+    currentGold: 900,
+    items: [
+      { itemId: 223084, canonical_item_id: 3084, name: '心之钢', count: 1, slot: 0, id_key: 'item:3084' },
+    ],
+    augmentIds: [1019],
+  },
+  rules: [],
+  ruleCount: 0,
+  changes: null,
+}
+
+function mockKnowledgeRefreshRules(state) {
+  const self = state && state.self
+  if (!state || !state.connected || !state.inGame || !state.inScope || !self) {
+    return { ...state, rules: [], ruleCount: 0, changes: null }
+  }
+  const itemIds = (self.items || []).map((item) => Number(item.canonical_item_id || item.itemId)).filter(Number.isFinite)
+  const result = mockKnowledgeQuery({
+    championId: self.championId || undefined,
+    augmentIds: Array.isArray(self.augmentIds) ? self.augmentIds : [],
+    itemIds,
+  })
+  return { ...state, rules: result.facts, ruleCount: result.facts.length }
+}
+
+mockKnowledgeLive = mockKnowledgeRefreshRules(mockKnowledgeLive)
+
+function mockKnowledgeState() {
+  return JSON.parse(JSON.stringify({ ...mockKnowledgeLive, fetchedAt: Date.now() }))
 }
 
 // ---------- M2 战绩 mock 数据集 ----------

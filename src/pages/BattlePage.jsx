@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ChatPage from './ChatPage.jsx'
 import VoicePanel from './VoicePanel.jsx'
 import CapsuleView from '../float/CapsuleView.jsx'
+import HextechAssistant from './HextechAssistant.jsx'
 import { useAppSettings, AUTO_PICK_BAN_MODES, DEFAULT_APP_SETTINGS, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { buildBattlePreview } from '../lib/battlePreview.js'
 import namesDoc from '../../data/champion-names.json'
@@ -132,6 +133,7 @@ export default function BattlePage({ visible = true }) {
   const [stage, setStage] = useState('select')
   const [previewExpanded, setPreviewExpanded] = useState(true)
   const [toolboxTab, setToolboxTab] = useState('presets')
+  const [mode, setMode] = useState('assistant')
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
@@ -245,6 +247,12 @@ export default function BattlePage({ visible = true }) {
 
   return (
     <section className="battle-page" aria-label="对局助手配置">
+      <div className="btx-modebar" role="tablist" aria-label="对局页模式">
+        <button type="button" role="tab" aria-selected={mode === 'assistant'} className={mode === 'assistant' ? 'is-active' : ''} onClick={() => setMode('assistant')}>对局助手</button>
+        <button type="button" role="tab" aria-selected={mode === 'hextech'} className={mode === 'hextech' ? 'is-active' : ''} onClick={() => setMode('hextech')}>海克斯大乱斗</button>
+      </div>
+
+      {mode === 'hextech' ? <HextechAssistant visible={visible} /> : (<>
       <header className="btx-head">
         <div className="btx-head-main">
           <div className="btx-eyebrow"><i /> MATCH ASSISTANT <em>//</em> CAPSULE CONFIG</div>
@@ -483,6 +491,7 @@ export default function BattlePage({ visible = true }) {
       </section>
 
       {toast ? <div className="btx-toast" role="status">{toast}</div> : null}
+      </>)}
     </section>
   )
 }
