@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.18**（内部更新，尚未发布到下载页） |
-| 本地最新提交 | `pending`（分支 `echo/t20`） |
-| 本地测试版产物 | `release/current/LeagueBuddy/`（待重新打包为 `LeagueBuddy-1.1.18-<YYYYMMDDHHMM>-x64.zip`） |
+| 本地最新版本（源码 / 测试版） | **1.1.19**（内部更新，尚未发布到下载页） |
+| 本地最新提交 | `ba4f1d4`（分支 `echo/t20`） |
+| 本地测试版产物 | `release/current/LeagueBuddy/`（待重新打包为 `LeagueBuddy-1.1.19-<YYYYMMDDHHMM>-x64.zip`） |
 | 对外发布版（下载页当前版本） | **1.1.1**（2026-12-20 17:58 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.1-202612201758-x64.zip`，126,726,271 B，SHA256 `7BD292D0E2EBE8B1E5E785A94D91AD852617998E5A1FDD480931191BDD6C3A99` |
 | 线上版本信息来源 | `site/api/latest.json`（`version` / `publishedAt` / `downloadUrl` / `sha256` / `size`） |

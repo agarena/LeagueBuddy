@@ -99,6 +99,9 @@ export default function App() {
   const [updateInfo, setUpdateInfo] = useState(null)
   const [updateOpen, setUpdateOpen] = useState(false)
   const [checkBusy, setCheckBusy] = useState(false)
+  const [updateState, setUpdateState] = useState({ status: 'idle' })
+  const [updateActionError, setUpdateActionError] = useState(null)
+  const [updateResult, setUpdateResult] = useState(null)
   const [gameInfo, setGameInfo] = useState(null)
   const [gameBusy, setGameBusy] = useState(false)
   const statusRef = useRef(null)
@@ -192,6 +195,7 @@ export default function App() {
         }
         const d = r.data
         setUpdateInfo(d)
+        if (d.updateState && typeof d.updateState === 'object') setUpdateState(d.updateState)
         if (d.error) {
           if (force) notify('检查更新失败：' + d.error)
           return d
@@ -209,6 +213,127 @@ export default function App() {
     },
     [notify]
   )
+
+  const startUpdateDownload = useCallback(
+    async () => {
+      const latest = updateInfo && updateInfo.latest
+      if (!latest || !api || typeof api.updateDownload !== 'function') return null
+      setUpdateActionError(null)
+      try {
+        const r = await api.updateDownload(latest.version)
+        if (!r || !r.ok) {
+          if (r && r.code === 'UPDATE_CANCELED') {
+            setUpdateActionError(null)
+            setUpdateState((prev) => ({
+              ...(prev || {}),
+              status: 'canceled',
+              error: '已取消下载',
+              errorCode: 'UPDATE_CANCELED',
+              known: null,
+            }))
+            return r
+          }
+          const err = {
+            error: (r && r.error) || '下载更新包失败',
+            code: (r && r.code) || 'UPDATE_DOWNLOAD_FAILED',
+            known: (r && r.known) || null,
+            diagnostic: (r && r.diagnostic) || '',
+          }
+          setUpdateActionError(err)
+          return r
+        }
+        if (r.data && typeof r.data === 'object') setUpdateState(r.data)
+        return r
+      } catch (e) {
+        setUpdateActionError({ error: (e && e.message) || String(e), code: 'UPDATE_DOWNLOAD_FAILED', known: null, diagnostic: '' })
+        return { ok: false, error: (e && e.message) || String(e), code: 'UPDATE_DOWNLOAD_FAILED', known: null }
+      }
+    },
+    [updateInfo]
+  )
+
+  const cancelUpdateDownload = useCallback(async () => {
+    try {
+      if (api && typeof api.updateCancel === 'function') await api.updateCancel()
+    } catch {
+      /* 取消失败由状态事件体现 */
+    }
+  }, [])
+
+  const applyUpdate = useCallback(
+    async () => {
+      const version = (updateInfo && updateInfo.latest && updateInfo.latest.version) || updateState.version
+      if (!version || !api || typeof api.updateApply !== 'function') return null
+      setUpdateActionError(null)
+      try {
+        const r = await api.updateApply(version)
+        if (!r || !r.ok) {
+          const err = {
+            error: (r && r.error) || '安装更新失败',
+            code: (r && r.code) || 'UPDATE_APPLY_FAILED',
+            known: (r && r.known) || null,
+            diagnostic: (r && r.diagnostic) || '',
+          }
+          setUpdateActionError(err)
+          return r
+        }
+        notify('正在重启并安装更新…')
+        return r
+      } catch (e) {
+        setUpdateActionError({ error: (e && e.message) || String(e), code: 'UPDATE_APPLY_FAILED', known: null, diagnostic: '' })
+        return { ok: false, error: (e && e.message) || String(e), code: 'UPDATE_APPLY_FAILED', known: null }
+      }
+    },
+    [updateInfo, updateState.version, notify]
+  )
+
+  const openUpdateLog = useCallback(async () => {
+    try {
+      if (!api || typeof api.updateOpenLog !== 'function') return
+      const r = await api.updateOpenLog()
+      if (r && !r.ok) notify('打开更新日志失败：' + (r.error || ''))
+    } catch (e) {
+      notify('打开更新日志失败：' + ((e && e.message) || e))
+    }
+  }, [notify])
+
+  const manualDownloadUpdate = useCallback(() => {
+    const url = updateInfo && updateInfo.latest && updateInfo.latest.downloadUrl
+    if (url && api && typeof api.openExternal === 'function') api.openExternal(url)
+  }, [updateInfo])
+
+  useEffect(() => {
+    let canceled = false
+    const consume = (data) => {
+      if (!data || canceled) return
+      setUpdateState(data)
+      if (data.lastResult) {
+        setUpdateResult(data.lastResult)
+        if (data.lastResult.status === 'failed') {
+          const tail = data.lastResult.message || data.lastResult.code || '请查看更新日志'
+          notify('上次自动更新未完成：' + tail)
+        } else if (data.lastResult.status === 'installed') {
+          notify('已更新到 v' + (data.lastResult.version || ''))
+        }
+        if (api && typeof api.updateAckResult === 'function') api.updateAckResult().catch(() => {})
+      }
+    }
+    if (api && typeof api.updateState === 'function') {
+      api.updateState().then((r) => {
+        if (r && r.ok && r.data) consume(r.data)
+      }).catch(() => {})
+    }
+    const off = api && typeof api.onUpdateState === 'function'
+      ? api.onUpdateState((next) => {
+          if (!next || canceled) return
+          setUpdateState(next)
+        })
+      : null
+    return () => {
+      canceled = true
+      if (typeof off === 'function') off()
+    }
+  }, [notify])
 
   useEffect(() => {
     api.info().then((r) => r.ok && setInfo(r.data))
@@ -681,8 +806,16 @@ export default function App() {
                 busy={busy}
                 updateInfo={updateInfo}
                 checkBusy={checkBusy}
+                updateState={updateState}
+                updateActionError={updateActionError}
+                updateResult={updateResult}
                 onCheckUpdate={() => checkAppUpdate(true)}
                 onShowUpdate={() => setUpdateOpen(true)}
+                onDownloadUpdate={startUpdateDownload}
+                onCancelUpdate={cancelUpdateDownload}
+                onApplyUpdate={applyUpdate}
+                onManualDownloadUpdate={manualDownloadUpdate}
+                onOpenUpdateLog={openUpdateLog}
               />
             </div>
           </div>
@@ -710,11 +843,19 @@ export default function App() {
       {updateOpen && updateInfo && updateInfo.latest ? (
         <UpdateModal
           info={updateInfo}
+          state={updateState}
+          actionError={updateActionError}
+          appInfo={info}
           onClose={() => setUpdateOpen(false)}
           onIgnore={() => {
             localStorage.setItem('lol-ignore-update', updateInfo.latest.version)
             setUpdateOpen(false)
           }}
+          onDownload={startUpdateDownload}
+          onCancel={cancelUpdateDownload}
+          onApply={applyUpdate}
+          onManualDownload={manualDownloadUpdate}
+          onOpenUpdateLog={openUpdateLog}
         />
       ) : null}
 

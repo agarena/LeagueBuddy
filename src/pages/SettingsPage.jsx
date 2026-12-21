@@ -3,6 +3,7 @@ import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { useClientLink } from '../lib/clientLink.js'
+import { buildUpdateDiagnostic, copyDiagnosticText, formatUpdateBytes } from '../lib/update.js'
 
 export default function SettingsPage({
   api,
@@ -19,13 +20,59 @@ export default function SettingsPage({
   busy,
   updateInfo,
   checkBusy,
+  updateState,
+  updateActionError,
+  updateResult,
   onCheckUpdate,
   onShowUpdate,
+  onDownloadUpdate,
+  onCancelUpdate,
+  onOpenUpdateLog,
 }) {
   const { settings, updateSettings } = useAppSettings()
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath, onRefreshGameInfo } = useClientLink()
   const [loadNotice, setLoadNotice] = useState('')
+  const [copiedUpdateError, setCopiedUpdateError] = useState(false)
   const loadCount = settings.defaultLoadCount || 50
+  const upState = updateState || { status: 'idle' }
+  const upDownloading = upState.status === 'downloading' || upState.status === 'verifying'
+  const latest = updateInfo && updateInfo.latest
+  const upReady = upState.status === 'ready' && latest && (!upState.version || upState.version === latest.version)
+  const upError = updateActionError || (upState.status === 'error' ? {
+    error: upState.error || '更新失败',
+    code: upState.errorCode || 'UPDATE_DOWNLOAD_FAILED',
+    known: upState.known || null,
+    diagnostic: '',
+  } : null)
+  const checkErrorCode = updateInfo && updateInfo.error ? (updateInfo.errorCode || 'UPDATE_CHECK_FAILED') : ''
+  const hasAnyError = !!(upError || (updateInfo && updateInfo.error) || (updateResult && updateResult.status === 'failed'))
+  const errorCode = upError
+    ? (upError.code || 'UPDATE_DOWNLOAD_FAILED')
+    : (updateInfo && updateInfo.error ? checkErrorCode : ((updateResult && updateResult.code) || 'UPDATE_APPLY_FAILED'))
+  const errorMessage = upError
+    ? (upError.error || '更新失败')
+    : ((updateInfo && updateInfo.error) || (updateResult && updateResult.message) || '更新失败')
+  const errorKnown = upError && upError.known ? upError.known : null
+  const copyUpdateError = async () => {
+    const text = buildUpdateDiagnostic({
+      currentVersion: info && info.version,
+      targetVersion: latest && latest.version,
+      downloadUrl: latest && latest.downloadUrl,
+      code: errorCode,
+      title: errorKnown && errorKnown.title,
+      reason: errorKnown && errorKnown.reason,
+      message: errorMessage,
+      diagnostic: upError && upError.diagnostic,
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      href: typeof location !== 'undefined' ? location.href : '',
+      logFile: info && info.userData ? info.userData + '\\update.log' : '',
+    })
+    const ok = await copyDiagnosticText(text)
+    if (ok) {
+      setCopiedUpdateError(true)
+      setTimeout(() => setCopiedUpdateError(false), 2000)
+    }
+  }
   const changeLoadCount = async (value) => {
     setLoadNotice('')
     const result = await updateSettings({ defaultLoadCount: Number(value) })
@@ -182,27 +229,88 @@ export default function SettingsPage({
               {checkBusy ? <span className="spin" /> : null} 检查更新
             </button>
           </div>
-          {updateInfo?.hasUpdate ? (
+          {upDownloading ? (
+            <div className="upd-progress-box" style={{ marginTop: 10 }}>
+              <div className="upd-progress-head">
+                <span>{upState.status === 'verifying' ? '正在校验更新包…' : '正在下载更新包…'}</span>
+                <span>{Math.max(0, Math.min(100, Math.round(Number(upState.progress) || 0)))}%</span>
+              </div>
+              <div className="upd-progress-track">
+                <div className="upd-progress-bar" style={{ width: Math.max(0, Math.min(100, Math.round(Number(upState.progress) || 0))) + '%' }} />
+              </div>
+              <div className="row" style={{ marginTop: 8, gap: 8 }}>
+                <span className="upd-progress-meta">
+                  {Number(upState.received) > 0 ? `${formatUpdateBytes(upState.received)} / ${formatUpdateBytes(upState.total) || '未知大小'}` : '准备中…'}
+                </span>
+                <div className="spacer" />
+                {typeof onCancelUpdate === 'function' ? (
+                  <button className="btn ghost" onClick={onCancelUpdate}>取消下载</button>
+                ) : null}
+              </div>
+            </div>
+          ) : upReady ? (
+            <div className="row" style={{ marginTop: 10, gap: 10 }}>
+              <span style={{ color: 'var(--green)' }}>更新包已下载并通过校验（v{upState.version}）</span>
+              <div className="spacer" />
+              <button className="btn ghost" onClick={onShowUpdate}>查看并重启更新</button>
+            </div>
+          ) : updateInfo?.hasUpdate ? (
             <div className="row" style={{ marginTop: 10, gap: 10 }}>
               <span style={{ color: 'var(--gold)' }}>发现新版本 v{updateInfo.latest.version}</span>
               <div className="spacer" />
               <button className="btn ghost" onClick={onShowUpdate}>
                 查看更新内容
               </button>
+              <button className="btn primary" onClick={() => onDownloadUpdate && onDownloadUpdate()}>
+                立即更新
+              </button>
             </div>
-          ) : updateInfo?.error ? (
-            <div className="hint" style={{ marginTop: 8 }}>
-              检查失败：{updateInfo.error}。不影响正常使用，可稍后重试。
-            </div>
-          ) : updateInfo ? (
+          ) : updateInfo?.error ? null : updateInfo ? (
             <div className="hint" style={{ marginTop: 8 }}>
               已是最新版本
             </div>
           ) : (
             <div className="hint" style={{ marginTop: 8 }}>
-              启动时自动检查一次，24 小时内不重复请求。发现新版本会提示下载地址和更新内容，不会自动安装。
+              启动时自动检查一次，24 小时内不重复请求。发现新版本会提示更新内容，可在程序内下载校验后重启安装，不会静默强制重启。
             </div>
           )}
+          {updateResult && updateResult.status === 'installed' && !hasAnyError ? (
+            <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>
+              上次已自动安装更新 v{updateResult.version}。
+            </div>
+          ) : null}
+          {hasAnyError ? (
+            <div className="upd-error-box" style={{ marginTop: 10 }}>
+              {errorKnown ? (
+                <>
+                  <div className="upd-error-title">{errorKnown.title}</div>
+                  <div className="upd-error-reason">{errorKnown.reason}</div>
+                  {errorKnown.solutions && errorKnown.solutions.length ? (
+                    <ol className="upd-error-solutions">
+                      {errorKnown.solutions.map((s, i) => <li key={i}>{s}</li>)}
+                    </ol>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="upd-error-title">{updateResult && updateResult.status === 'failed' && !upError && !updateInfo?.error ? '上次自动更新未完成' : '更新失败'}</div>
+                  <div className="upd-error-reason">{errorMessage}。不影响正常使用，可重试或复制错误信息发给开发者。</div>
+                </>
+              )}
+              <div className="upd-error-code mono">错误码 {errorCode}</div>
+              <div className="upd-error-actions">
+                <button className="btn ghost" onClick={copyUpdateError}>
+                  {copiedUpdateError ? '已复制错误信息' : '复制错误信息'}
+                </button>
+                <button className="btn ghost" onClick={() => onOpenUpdateLog && onOpenUpdateLog()}>
+                  打开更新日志
+                </button>
+                <button className="btn ghost" onClick={() => onCheckUpdate && onCheckUpdate()} disabled={checkBusy}>
+                  重试检查
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* 说明 */}

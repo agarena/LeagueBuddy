@@ -136,6 +136,14 @@ const ERRORS = Object.freeze({
     ],
     actions: ['retryUpdate', 'manualDownload'],
   },
+  UPDATE_BUSY: {
+    title: '已有更新任务在进行',
+    reason: '当前正在下载或校验更新包，请等待完成或先取消。',
+    solutions: [
+      '等待当前下载完成，或点击「取消」后再重试。',
+    ],
+    actions: ['retryUpdate'],
+  },
   UPDATE_DOWNLOAD_FAILED: {
     title: '更新包下载失败',
     reason: '下载更新包时网络中断、被拦截或服务器返回异常。',
@@ -208,6 +216,7 @@ const CODE_ALIASES = Object.freeze({
   ELEVATION_CANCELED: 'ELEVATE_CANCELED',
   ELEVATION_FAILED: 'ELEVATE_FAILED',
   UPDATE_CANCELED: 'UPDATE_DOWNLOAD_FAILED',
+  UPDATE_BUSY: 'UPDATE_BUSY',
   UPDATE_NETWORK: 'UPDATE_DOWNLOAD_FAILED',
   UPDATE_HTTP_403: 'UPDATE_DOWNLOAD_FAILED',
   UPDATE_HTTP_404: 'UPDATE_DOWNLOAD_FAILED',

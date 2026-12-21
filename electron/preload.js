@@ -113,6 +113,17 @@ contextBridge.exposeInMainWorld('lol', {
   videoMap: () => ipcRenderer.invoke('video:map'),
   videoRefresh: () => ipcRenderer.invoke('video:refresh'),
   checkUpdate: (force) => ipcRenderer.invoke('app:checkUpdate', force),
+  updateState: () => ipcRenderer.invoke('app:updateState'),
+  updateDownload: (version) => ipcRenderer.invoke('app:updateDownload', version),
+  updateCancel: () => ipcRenderer.invoke('app:updateCancel'),
+  updateApply: (version) => ipcRenderer.invoke('app:updateApply', { version }),
+  updateOpenLog: () => ipcRenderer.invoke('app:updateOpenLog'),
+  updateAckResult: () => ipcRenderer.invoke('app:updateAckResult'),
+  onUpdateState: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('update:state', handler)
+    return () => ipcRenderer.removeListener('update:state', handler)
+  },
   listPlans: () => ipcRenderer.invoke('plans:list'),
   savePlan: (payload) => ipcRenderer.invoke('plans:save', payload),
   deletePlan: (id) => ipcRenderer.invoke('plans:delete', id),

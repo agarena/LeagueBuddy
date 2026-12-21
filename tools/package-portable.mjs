@@ -82,6 +82,26 @@ cscArgs.push(
 )
 execFileSync(csc, cscArgs, { stdio: 'inherit' })
 
+console.log('[pack] 编译更新程序')
+const updaterOut = path.join(appDir, 'LeagueBuddyUpdater.exe')
+const updaterSrc = path.join(ROOT, 'tools', 'updater', 'Updater.cs')
+if (!fs.existsSync(updaterSrc)) fail('找不到 tools/updater/Updater.cs')
+const updaterArgs = [
+  '/nologo',
+  '/target:winexe',
+  '/platform:anycpu',
+  '/codepage:65001',
+  '/r:System.IO.Compression.dll',
+  '/win32manifest:' + path.join(launcherSrc, 'launcher.manifest'),
+  '/out:' + updaterOut,
+  updaterSrc,
+]
+if (fs.existsSync(icon)) updaterArgs.splice(updaterArgs.length - 1, 0, '/win32icon:' + icon)
+execFileSync(csc, updaterArgs, { stdio: 'inherit' })
+if (!fs.existsSync(updaterOut)) fail('更新程序编译失败：' + updaterOut)
+if (!fs.existsSync(path.join(stage, `${productName}.exe`))) fail('启动器编译失败')
+if (!fs.existsSync(path.join(appDir, `${productName}.exe`))) fail('主程序缺失：' + path.join(appDir, `${productName}.exe`))
+
 console.log('[pack] 生成 zip → ' + path.relative(ROOT, zipPath))
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })
 const zipScript = [

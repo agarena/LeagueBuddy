@@ -49,6 +49,7 @@ let inGameHotkeys = null
 let chatContext = null
 let connectionManager = null
 let weGameService = null
+let updateDownloader = null
 let startupErrorShown = false
 let firstIpcLogged = false
 let startupHeaderLogged = false
@@ -301,12 +302,24 @@ function handle(channel, fn) {
     } catch (e) {
       const code = (e && e.code) || 'ERROR'
       const known = getKnownError(code)
+      let diagnostic = ''
+      try {
+        diagnostic = formatDiagnostic({
+          code,
+          title: known && known.title,
+          reason: known && known.reason,
+          error: e,
+          app,
+          isElevated: isElevatedSafe,
+        })
+      } catch { /* 诊断生成失败不影响错误返回 */ }
       return {
         ok: false,
         error: redactSensitive((e && e.message) || String(e)),
         code,
         status: (e && e.status) || 0,
         known,
+        diagnostic,
       }
     }
   })
@@ -846,7 +859,110 @@ function registerIpc() {
     return { generatedAt: m.generatedAt, sourceMid: m.sourceMid, count: m.count, items: m.items }
   })
   handle('video:refresh', async () => core.videoMap.refresh(true))
-  handle('app:checkUpdate', async (force) => core.appUpdate.check(!!force))
+  handle('app:checkUpdate', async (force) => {
+    const result = await core.appUpdate.check(!!force)
+    return { ...result, updateState: updateDownloader ? updateDownloader.getState() : null }
+  })
+  handle('app:updateState', async () => {
+    const state = updateDownloader ? updateDownloader.getState() : { status: 'idle' }
+    return { ...state, lastResult: updateDownloader ? updateDownloader.readLastResult() : null }
+  })
+  handle('app:updateAckResult', async () => (updateDownloader ? updateDownloader.clearLastResult() : true))
+  handle('app:updateDownload', async (version) => {
+    if (!updateDownloader) throw Object.assign(new Error('更新组件未初始化'), { code: 'UPDATE_DOWNLOAD_FAILED' })
+    const latest = core.appUpdate.getCachedLatest()
+    if (!latest) throw Object.assign(new Error('请先检查更新'), { code: 'UPDATE_CHECK_FAILED' })
+    if (version && String(version) !== String(latest.version)) {
+      throw Object.assign(new Error('线上版本已变化，请重新检查更新'), { code: 'UPDATE_CHECK_FAILED' })
+    }
+    return updateDownloader.download(latest)
+  })
+  handle('app:updateCancel', async () => (updateDownloader ? updateDownloader.cancel() : false))
+  handle('app:updateApply', async (payload) => {
+    if (!updateDownloader) throw Object.assign(new Error('更新组件未初始化'), { code: 'UPDATE_APPLY_FAILED' })
+    const version = typeof payload === 'string' ? payload : (payload && payload.version) || ''
+    const staged = await updateDownloader.verifyStaged(version)
+    if (!app.isPackaged) {
+      throw Object.assign(new Error('开发模式下不执行自动覆盖安装，请使用打包后的便携版'), { code: 'UPDATE_APPLY_FAILED' })
+    }
+    const exe = app.getPath('exe')
+    const exeDir = path.dirname(exe)
+    const targetRoot = path.dirname(exeDir)
+    const outerExe = path.join(targetRoot, 'LeagueBuddy.exe')
+    const innerExe = path.join(exeDir, 'LeagueBuddy.exe')
+    if (path.basename(exeDir) !== '程序文件' || !fs.existsSync(outerExe) || !fs.existsSync(innerExe)) {
+      throw Object.assign(new Error('当前运行目录不是便携版布局，无法自动安装更新'), { code: 'UPDATE_APPLY_FAILED' })
+    }
+    const updaterSource = path.join(exeDir, 'LeagueBuddyUpdater.exe')
+    if (!fs.existsSync(updaterSource)) {
+      throw Object.assign(new Error('更新程序 LeagueBuddyUpdater.exe 缺失，请重新解压完整安装包'), { code: 'UPDATE_APPLY_FAILED' })
+    }
+    const updatesDir = updateDownloader.getUpdatesDir()
+    const updaterCopy = path.join(updatesDir, 'updater.exe')
+    try {
+      fs.mkdirSync(updatesDir, { recursive: true })
+      fs.copyFileSync(updaterSource, updaterCopy)
+    } catch (e) {
+      throw Object.assign(new Error('无法准备更新程序：' + ((e && e.message) || e)), { code: 'UPDATE_APPLY_PERMISSION' })
+    }
+    const args = [
+      '--zip', staged.path,
+      '--target', targetRoot,
+      '--wait-pid', String(process.pid),
+      '--log', updateDownloader.getLogFile(),
+      '--result', updateDownloader.getResultFile(),
+      '--version', staged.version,
+      '--from-version', String(app.getVersion() || ''),
+      '--relaunch', outerExe,
+    ]
+    const { spawn } = require('node:child_process')
+    await new Promise((resolve, reject) => {
+      let child
+      try {
+        child = spawn(updaterCopy, args, { detached: true, stdio: 'ignore', windowsHide: true, shell: false, cwd: targetRoot })
+      } catch (e) {
+        reject(Object.assign(new Error('启动更新程序失败：' + ((e && e.message) || e)), { code: 'UPDATE_APPLY_FAILED' }))
+        return
+      }
+      let done = false
+      const timer = setTimeout(() => {
+        if (done) return
+        done = true
+        resolve()
+      }, 1500)
+      child.once('error', (e) => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        const code = e && (e.code === 'EACCES' || e.code === 'EPERM') ? 'UPDATE_APPLY_PERMISSION' : 'UPDATE_APPLY_FAILED'
+        reject(Object.assign(new Error('启动更新程序失败：' + ((e && e.message) || e)), { code }))
+      })
+      child.once('spawn', () => {
+        if (done) return
+        done = true
+        clearTimeout(timer)
+        try { child.unref() } catch { /* ignore */ }
+        resolve()
+      })
+    })
+    appendStartupLog(`已启动更新程序，准备退出并安装 v${staged.version}`)
+    setTimeout(() => {
+      try { app.quit() } catch { /* ignore */ }
+    }, 450)
+    return { started: true, version: staged.version }
+  })
+  handle('app:updateOpenLog', async () => {
+    const file = updateDownloader ? updateDownloader.getLogFile() : path.join(app.getPath('userData'), 'update.log')
+    if (!fs.existsSync(file)) {
+      const dir = path.dirname(file)
+      const err = await shell.openPath(dir)
+      if (err) throw Object.assign(new Error(err), { code: 'OPEN_LOG_FAILED' })
+      return { opened: 'folder', path: dir }
+    }
+    const err = await shell.openPath(file)
+    if (err) throw Object.assign(new Error(err), { code: 'OPEN_LOG_FAILED' })
+    return { opened: 'file', path: file }
+  })
   handle('plans:share', async (id) => {
     const all = await allSkinIds()
     return core.plans.sharePlan(id, all)
@@ -1021,6 +1137,17 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       currentVersion: app.getVersion(),
     })
+    try {
+      const { createUpdateDownloader } = require('../core/update-downloader')
+      updateDownloader = createUpdateDownloader({
+        userDataDir: app.getPath('userData'),
+        logger: (line) => appendStartupLog(String(line)),
+        onState: (state) => broadcast('update:state', state),
+      })
+      updateDownloader.init().catch(() => {})
+    } catch (error) {
+      appendStartupLog('更新组件初始化失败', error)
+    }
     connection.configure({ userDataDir: app.getPath('userData') })
     require('../core/prestige').configure({ userDataDir: app.getPath('userData') })
     require('../core/release').configure({ userDataDir: app.getPath('userData') })

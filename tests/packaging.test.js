@@ -389,6 +389,24 @@ test('closing the main window quits even when the capsule window stays alive', (
   assert.match(second[0], /if \(!win\)[\s\S]*createWindow\(\)/)
 })
 
+
+test('便携版打包包含安全更新程序且主进程接入更新下载与安装 IPC', () => {
+  const pack = fs.readFileSync(path.join(ROOT, 'tools', 'package-portable.mjs'), 'utf8')
+  assert.match(pack, /LeagueBuddyUpdater\.exe/)
+  assert.match(pack, /tools', 'updater', 'Updater\.cs'/)
+  assert.match(pack, /System\.IO\.Compression\.dll/)
+  assert.ok(fs.existsSync(path.join(ROOT, 'tools', 'updater', 'Updater.cs')))
+  const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(main, /createUpdateDownloader/)
+  for (const channel of ['app:updateState', 'app:updateDownload', 'app:updateCancel', 'app:updateApply', 'app:updateOpenLog']) {
+    assert.ok(main.includes(`handle('${channel}'`), `missing IPC ${channel}`)
+  }
+  const preload = fs.readFileSync(path.join(ROOT, 'electron', 'preload.js'), 'utf8')
+  for (const method of ['updateState', 'updateDownload', 'updateCancel', 'updateApply', 'updateOpenLog', 'onUpdateState']) {
+    assert.ok(preload.includes(`${method}:`), `missing preload api ${method}`)
+  }
+})
+
 test('启动先显示窗口和启动页，再初始化，加载失败显示错误页', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   const readyStart = source.indexOf('app.whenReady().then(')
