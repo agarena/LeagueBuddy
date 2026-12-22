@@ -230,6 +230,11 @@ Object.entries(runes).forEach(([key, r]) => {
   if (!['keystone', 'minor', 'shard'].includes(r.kind)) fail(`runes.${key}.kind 无效`);
   checkAsset(r.icon, `runes.${key}.icon`);
 });
+const runeTreeIcons = D.runeTreeIcons || {};
+['精密', '主宰', '巫术', '坚决', '启迪'].forEach((t) => {
+  if (!runeTreeIcons[t]) fail(`runeTreeIcons 缺少符文系图标：${t}`);
+  else checkAsset(runeTreeIcons[t], `runeTreeIcons.${t}`);
+});
 const runeTrees = new Set(Object.values(runes).map((r) => r.tree));
 if (Object.values(runes).filter((r) => r.kind === 'keystone').length < 5) fail('runes 至少需要 5 个基石符文');
 if (!Object.values(runes).some((r) => r.kind === 'minor') || !Object.values(runes).some((r) => r.kind === 'shard')) fail('runes 缺少小符文或属性碎片');

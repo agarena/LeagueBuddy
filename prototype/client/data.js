@@ -1197,6 +1197,14 @@
     shard_health: { name: '成长生命值', tree: '属性碎片', kind: 'shard', icon: `${A}/runes/shard_health.png` },
   };
 
+  const runeTreeIcons = {
+    '精密': `${A}/runes/tree_precision.png`,
+    '主宰': `${A}/runes/tree_domination.png`,
+    '巫术': `${A}/runes/tree_sorcery.png`,
+    '坚决': `${A}/runes/tree_resolve.png`,
+    '启迪': `${A}/runes/tree_whimsy.png`,
+  };
+
   const itemNames = {
     1001: '速度之靴',
     1028: '红水晶',
@@ -2274,6 +2282,7 @@
       4401: `${A}/items/4401.png`,
     },
     runes,
+    runeTreeIcons,
     itemNames,
     spellNames: {
       flash: '闪现',

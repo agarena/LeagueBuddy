@@ -10,6 +10,16 @@
   --rd-line-soft: rgba(155, 191, 209, 0.08);
   --rd-teal: var(--teal);
   --rd-red: var(--danger);
+  --cd-teal: #4fe3c1;
+  --cd-red: #ff6f6b;
+  --cd-text: #e9f2f5;
+  --cd-muted: #93a8b5;
+  --cd-dim: #6c8291;
+  --cd-line: rgba(124, 160, 180, 0.18);
+  --cd-line-soft: rgba(124, 160, 180, 0.1);
+  --cd-teal-line: rgba(79, 227, 193, 0.42);
+  --cd-sans: var(--font-sans);
+  --cd-mono: var(--font-mono);
   height: 100%;
   min-height: 0;
   display: flex;
@@ -147,73 +157,297 @@
 .rd-mono { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; }
 .rd-log-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-4); font-size: 9px; white-space: nowrap; }
 
-/* ---------- 对局卡片（mc-*） ---------- */
+/* ---------- 对局卡片（移植应用「详细战绩」页的 MatchListCard：mc-*） ----------
+   基础样式与应用 src/styles.css 的 .mc-* 一致，配色覆盖与 .rd-archive-list 名单行
+   照 src/styles/deck/matches.css；响应式断点从窗口宽度改成按卡片所在区域宽度。 */
+.mc-item { width: 100%; }
 .mc-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 9px 8px 11px;
-  border: 1px solid var(--rd-line);
-  border-left: 2px solid var(--teal);
-  background: linear-gradient(100deg, rgba(10, 25, 34, 0.92), rgba(5, 13, 20, 0.94));
+  width: 100%;
+  height: 116px;
+  box-sizing: border-box;
+  display: flex;
   overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 22, 0.95);
+  color: rgba(255, 255, 255, 0.86);
+  user-select: none;
+  container-type: inline-size;
+  font-size: 12px;
 }
-.mc-card.is-loss { border-left-color: var(--danger); background: linear-gradient(100deg, rgba(28, 20, 24, 0.92), rgba(5, 13, 20, 0.94)); }
-.mc-main { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.mc-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.mc-champ-wrap { display: flex; align-items: center; gap: 6px; flex: none; }
-.mc-champ { position: relative; flex: none; width: 40px; height: 40px; border: 1px solid rgba(155, 191, 209, 0.34); overflow: hidden; background: rgba(4, 9, 13, 0.8); }
-.mc-champ img { width: 100%; height: 100%; object-fit: cover; }
-.mc-pos { position: absolute; right: 1px; bottom: 1px; width: 15px; height: 15px; padding: 1px; background: rgba(4, 9, 13, 0.82); }
-.mc-loadout { display: flex; flex-direction: column; gap: 3px; }
-.mc-spells { display: flex; gap: 2px; }
-.mc-spells img { width: 17px; height: 17px; border: 1px solid var(--rd-line); object-fit: cover; }
-.mc-rune { display: flex; align-items: center; gap: 2px; }
-.mc-rune img { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; }
-.mc-numbers { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
-.mc-kda { display: flex; align-items: baseline; gap: 2px; font-family: var(--font-mono); font-weight: 700; font-size: 15px; line-height: 1; white-space: nowrap; }
-.mc-kda b { color: var(--text-1); }
-.mc-kda i { color: var(--text-4); font-style: normal; font-weight: 400; margin: 0 1px; }
-.mc-card.is-win .mc-kda b:first-child { color: var(--teal-bright); }
-.mc-kda-sub { flex-basis: 100%; margin-top: -3px; color: var(--text-3); font-family: var(--font-mono); font-size: 9.5px; white-space: nowrap; }
-.mc-mini { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
-.mc-mini b { color: var(--text-1); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; }
-.mc-mini span { color: var(--text-3); font-size: 9px; }
-.mc-tags { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
-.mc-tag { display: inline-flex; align-items: center; height: 17px; padding: 0 5px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); color: var(--text-2); font-size: 8.5px; white-space: nowrap; }
-.mc-tag.is-dmg { color: #ffb07a; border-color: rgba(255, 140, 90, 0.42); background: rgba(255, 120, 70, 0.1); }
-.mc-tag.is-cc { color: #ffe08a; border-color: rgba(232, 200, 90, 0.42); background: rgba(232, 200, 90, 0.09); }
-.mc-tag.is-heal { color: var(--teal-bright); border-color: var(--line-teal); background: var(--teal-wash); }
-.mc-tag.is-tank { color: #9dc6ff; border-color: rgba(100, 150, 255, 0.42); background: rgba(100, 150, 255, 0.1); }
-.mc-tag.is-kill, .mc-tag.is-multi { color: #ffadb2; border-color: rgba(255, 95, 109, 0.46); background: rgba(255, 95, 109, 0.11); }
-.mc-tag.is-gold { color: var(--gold-bright); border-color: var(--line-gold); background: var(--gold-wash); }
-.mc-tag.is-pt { color: #c9b1ff; border-color: rgba(177, 140, 255, 0.44); background: rgba(177, 140, 255, 0.1); }
-.mc-bottom { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
-.mc-result { flex: none; color: var(--teal-bright); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
-.mc-card.is-loss .mc-result { color: #ffb3bb; }
-.mc-items { display: flex; align-items: center; gap: 3px; }
-.mc-items img { width: 21px; height: 21px; border: 1px solid var(--rd-line); object-fit: cover; }
-.mc-info { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; color: var(--text-3); font-size: 9.5px; white-space: nowrap; }
-.mc-info i { color: var(--text-4); font-style: normal; }
-.mc-info span:first-child { color: var(--text-2); }
-.mc-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; min-width: 0; padding-top: 6px; border-top: 1px solid var(--rd-line-soft); }
-.mc-roster-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.mc-player { display: grid; grid-template-columns: 17px minmax(0, 1fr) auto auto; align-items: center; gap: 4px; height: 19px; padding: 0 3px; color: var(--text-2); font-size: 9.5px; white-space: nowrap; border-left: 2px solid transparent; }
-.mc-player-icon { width: 16px; height: 16px; object-fit: cover; border: 1px solid rgba(155, 191, 209, 0.26); }
-.mc-player-name { overflow: hidden; text-overflow: ellipsis; }
-.mc-player-name em { margin-left: 3px; color: var(--teal-bright); font-style: normal; font-size: 8.5px; }
-.mc-player-kda { color: var(--text-2); font-family: var(--font-mono); font-size: 8.5px; }
-.mc-player-dmg { color: var(--text-3); font-family: var(--font-mono); font-size: 8.5px; text-align: right; min-width: 32px; }
-.mc-player.is-self { border-left-color: var(--teal); background: rgba(66, 230, 196, 0.09); }
-.mc-player.is-self .mc-player-name, .mc-player.is-self .mc-player-kda { color: var(--text-1); font-weight: 600; }
-.mc-player.is-mate { border-left-color: var(--gold); background: rgba(217, 168, 92, 0.07); }
-.mc-player.is-mate .mc-player-name { color: var(--gold-bright); }
+.mc-card.mc-win { border-color: rgba(147, 197, 253, 0.2); }
+.mc-card.mc-loss { border-color: rgba(252, 165, 165, 0.2); }
+.mc-bgtint { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.mc-win .mc-bgtint { background: rgba(37, 99, 235, 0.16); }
+.mc-loss .mc-bgtint { background: rgba(190, 18, 60, 0.16); }
+.mc-neutral .mc-bgtint { background: rgba(148, 163, 184, 0.12); }
+.mc-main { position: relative; z-index: 1; display: flex; min-width: 0; flex: 1; gap: 8px; padding: 4px 16px; }
+.mc-content { z-index: 2; margin: 4px 0; display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; }
+.mc-top { display: flex; height: 48px; gap: 8px; }
+.mc-champ-wrap { display: flex; width: 70px; flex-shrink: 0; align-items: center; }
+.mc-champ {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-left: -2px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+.mc-win .mc-champ { border-color: rgba(147, 197, 253, 0.8); }
+.mc-loss .mc-champ { border-color: rgba(252, 165, 165, 0.8); }
+.mc-neutral .mc-champ { border-color: rgba(255, 255, 255, 0.8); }
+.mc-champ-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+}
+.mc-position {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.8);
+  padding: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 12px;
+}
+.mc-pos-svg { display: block; width: 14px; height: 14px; }
+.mc-stats { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; }
+.mc-icons { display: flex; gap: 2px; }
+.mc-icon-col { display: flex; flex-direction: column; gap: 2px; }
+.mc-lcu-image { display: block; object-fit: cover; flex: 0 0 auto; }
+.mc-empty-icon { display: inline-block; flex: 0 0 auto; background: rgba(255, 255, 255, 0.15); border-radius: 2px; }
+.mc-spacer { width: 0; }
+.mc-numbers { display: flex; gap: 8px; }
+.mc-kda { min-width: 88px; }
+.mc-kda-line { display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 16px; font-weight: 700; line-height: 24px; }
+.mc-slash { margin: 0 1px; font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.6); }
+.mc-kills, .mc-assists { color: rgba(255, 255, 255, 0.86); }
+.mc-deaths { color: #fca5a5; }
+.mc-kda-sub { display: flex; justify-content: center; gap: 4px; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, 0.8); }
+.mc-kda-perfect { color: #fef08a; }
+.mc-mini { min-width: 88px; }
+.mc-mini-top { text-align: center; font-size: 16px; font-weight: 700; line-height: 24px; }
+.mc-mini-suffix { font-size: 11px; font-weight: 400; color: rgba(255, 255, 255, 0.6); margin-left: 2px; }
+.mc-mini-sub { display: flex; justify-content: center; gap: 4px; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, 0.8); }
+.mc-dim { color: rgba(255, 255, 255, 0.6); }
+.mc-bottom { display: flex; align-items: center; gap: 8px; }
+.mc-result-wrap { min-width: 70px; flex-shrink: 0; }
+.mc-result { font-size: 14px; font-weight: 700; line-height: 1; }
+.mc-result-win { color: #93c5fd; }
+.mc-result-loss { color: #fca5a5; }
+.mc-result-neutral { color: rgba(255, 255, 255, 0.8); }
+.mc-items { display: flex; gap: 2px; }
+.mc-tags-wrap { min-width: 0; flex: 1; }
+.mc-tags { position: relative; display: flex; gap: 4px; overflow: hidden; }
+.mc-tag { position: relative; flex-shrink: 0; border-radius: 12px; padding: 2px 8px; font-size: 12px; line-height: 16px; white-space: nowrap; }
+.mc-tag-more {
+  position: absolute;
+  top: 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.86);
+}
+.mc-info { display: flex; align-items: center; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; }
+.mc-info-queue { color: rgba(255, 255, 255, 0.86); }
+.mc-info > span:not(.mc-info-queue):not(.mc-dot):not(.mc-map) { color: rgba(255, 255, 255, 0.6); }
+.mc-dot { margin: 0 4px; color: rgba(255, 255, 255, 0.4); }
+.mc-map { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, 0.6); }
+.mc-roster {
+  width: clamp(168px, calc(100cqw - 584px), 280px);
+  flex-shrink: 0;
+  z-index: 2;
+  margin: 4px 0;
+  display: flex;
+  gap: 8px;
+}
+.mc-roster-col { display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; gap: 2px; }
+.mc-player { display: flex; min-width: 0; align-items: center; gap: 4px; height: 16px; }
+.mc-player-empty { height: 16px; }
+.mc-player-icon { width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px; object-fit: cover; }
+.mc-player-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, 0.8); }
+.mc-player-name.self { color: rgba(255, 255, 255, 0.9); font-weight: 700; }
+.mc-expand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 32px;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0;
+  transition: background-color 0.15s;
+}
+.mc-expand:hover { background: rgba(255, 255, 255, 0.1); }
+.mc-arrow { transition: transform 0.15s; color: rgba(255, 255, 255, 0.6); transform: rotate(-90deg); }
+.mc-arrow.open { transform: rotate(90deg); }
 
-/* 宽容器（弹窗大屏）：十人名单放到卡片右侧 */
-@container (min-width: 760px) {
-  .mc-card { grid-template-columns: minmax(0, 286px) minmax(0, 1fr); align-items: center; gap: 10px; }
-  .mc-roster { border-top: 0; border-left: 1px solid var(--rd-line-soft); padding-top: 0; padding-left: 10px; }
+/* 深墨 / 冷青配色（照「详细战绩」页的 .rd-page 覆盖） */
+.record-root .mc-card {
+  background: linear-gradient(180deg, rgba(13, 23, 33, 0.96), rgba(8, 15, 22, 0.96));
+  border-color: var(--cd-line);
+  color: var(--cd-text);
+  font-family: var(--cd-sans);
+}
+.record-root .mc-card.mc-win { border-color: rgba(79, 227, 193, 0.3); }
+.record-root .mc-card.mc-loss { border-color: rgba(255, 111, 107, 0.28); }
+.record-root .mc-win .mc-bgtint { background: linear-gradient(90deg, rgba(79, 227, 193, 0.1), transparent 55%); }
+.record-root .mc-loss .mc-bgtint { background: linear-gradient(90deg, rgba(255, 111, 107, 0.09), transparent 55%); }
+.record-root .mc-win .mc-champ { border-color: var(--cd-teal); }
+.record-root .mc-loss .mc-champ { border-color: var(--cd-red); }
+.record-root .mc-result-win { color: var(--cd-teal); }
+.record-root .mc-result-loss { color: var(--cd-red); }
+.record-root .mc-expand { background: rgba(79, 227, 193, 0.04); border-left-color: var(--cd-line); color: var(--cd-muted); }
+.record-root .mc-expand:hover { background: rgba(79, 227, 193, 0.14); color: var(--cd-teal); }
+.record-root .mc-info-queue { color: var(--cd-teal); }
+.record-root .mc-kda-line,
+.record-root .mc-mini-top { font-family: var(--cd-mono); }
+
+/* 对局名单：每名玩家一行（图标 + 名字/标识 + KDA + 伤害 + 热度条），列宽固定保证跨行跨局对齐 */
+.rd-archive-list .mc-card { height: auto; min-height: 140px; }
+.rd-archive-list .mc-roster { width: 400px; flex: 0 0 400px; gap: 8px; margin: 2px 0; }
+.rd-archive-list .mc-roster-col { gap: 4px; }
+.mc-player .mc-player-name { flex: 0 1 auto; min-width: 0; }
+.rd-archive-list .mc-player {
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 3px;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  min-width: 0;
+}
+.rd-archive-list .mc-player-icon { width: 15px; height: 15px; }
+.rd-archive-list .mc-player-name { flex: 0 1 auto; min-width: 0; font-size: 11px; line-height: 14px; }
+.mc-player-id { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.mc-stat-badge {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+.mc-stat-badge svg { width: 9px; height: 9px; display: block; }
+.mc-stat-badge.is-damage { color: #ff8256; border-color: rgba(255, 130, 86, 0.55); background: rgba(255, 130, 86, 0.16); }
+.mc-stat-badge.is-taken { color: #5fe08e; border-color: rgba(95, 224, 142, 0.52); background: rgba(95, 224, 142, 0.15); }
+.rd-archive-list .mc-player-kda,
+.rd-archive-list .mc-player-dmg {
+  flex: 0 0 auto;
+  text-align: right;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rd-archive-list .mc-player-kda { width: 50px; min-width: 50px; color: var(--cd-muted); }
+.rd-archive-list .mc-player-dmg {
+  width: 48px;
+  min-width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.mc-player-dmg-num {
+  display: inline-block;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  line-height: 11px;
+  color: var(--cd-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mc-player-dmg-num.is-hot {
+  background-image: var(--dmg-ramp);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 4px var(--dmg-glow));
+}
+.mc-player-dmg-bar {
+  display: flex;
+  justify-content: flex-end;
+  width: 36px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(124, 160, 180, 0.15);
+}
+.mc-player-dmg-bar i { display: block; flex: 0 0 auto; height: 2px; border-radius: 2px; }
+.rd-archive-list .mc-player.is-friend { border-color: rgba(79, 227, 193, 0.55); background: rgba(79, 227, 193, 0.08); }
+.rd-archive-list .mc-player.is-self { border-color: rgba(79, 227, 193, 0.92); background: rgba(79, 227, 193, 0.16); }
+.rd-archive-list .mc-player.is-self .mc-player-name,
+.rd-archive-list .mc-player-name.self { font-weight: 800; color: #f4fcfa; }
+.rd-archive-list .mc-player[data-summoner] { cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease; }
+.rd-archive-list .mc-player[data-summoner]:hover { background: rgba(79, 227, 193, 0.08); border-color: var(--cd-teal-line); }
+.rd-archive-list .mc-player[data-summoner]:focus-visible { outline: 1px solid var(--cd-teal); outline-offset: -1px; }
+.rd-archive-list .mc-player.is-focus { border-color: rgba(232, 184, 106, 0.85); background: rgba(232, 184, 106, 0.16); }
+.rd-archive-list .mc-player.is-focus:hover { border-color: rgba(232, 184, 106, 0.95); background: rgba(232, 184, 106, 0.22); }
+.rd-archive-list .mc-player.is-focus .mc-player-name { font-weight: 800; color: #fff4e0; }
+
+/* 区域宽度自适应（替代应用里按窗口宽度的断点）：
+   宽（弹窗大屏）→ 名单在卡片右侧；窄（BP 内嵌等）→ 名单换到卡片下方两列 */
+@container (max-width: 887px) {
+  .rd-archive-list .mc-card { min-height: 0; }
+}
+@container (max-width: 879px) {
+  .rd-archive-list .mc-main { flex-wrap: wrap; row-gap: 8px; padding: 8px 8px 8px 12px; }
+  .rd-archive-list .mc-content { flex: 1 1 100%; min-width: 0; }
+  .rd-archive-list .mc-roster { width: auto; flex: 1 1 100%; margin: 0; }
+  .rd-archive-list .mc-expand { align-self: center; }
+}
+@container (max-width: 720px) {
+  .rd-archive-list .mc-roster { gap: 6px; }
+}
+@container (max-width: 540px) {
+  .rd-archive-list .mc-main { padding: 6px 6px 6px 9px; gap: 6px; }
+  .rd-archive-list .mc-champ-wrap { width: 50px; }
+  .rd-archive-list .mc-champ { width: 38px; height: 38px; }
+  .rd-archive-list .mc-top { height: 44px; gap: 6px; }
+  .rd-archive-list .mc-stats { gap: 5px; }
+  .rd-archive-list .mc-numbers { gap: 4px; }
+  .rd-archive-list .mc-kda,
+  .rd-archive-list .mc-mini { min-width: 62px; }
+  .rd-archive-list .mc-kda-line,
+  .rd-archive-list .mc-mini-top { font-size: 14px; line-height: 20px; }
+  .rd-archive-list .mc-kda-sub,
+  .rd-archive-list .mc-mini-sub { font-size: 11px; line-height: 14px; }
+  .rd-archive-list .mc-mini-suffix { font-size: 10px; }
+  .rd-archive-list .mc-result-wrap { min-width: 56px; }
+  .rd-archive-list .mc-result { font-size: 13px; }
+  .rd-archive-list .mc-items { gap: 1px; }
+  .rd-archive-list .mc-tag { padding: 1px 6px; font-size: 11px; line-height: 15px; }
+  .rd-archive-list .mc-player-name { font-size: 10.5px; }
+  .rd-archive-list .mc-player-kda { width: 44px; min-width: 44px; font-size: 10.5px; }
+  .rd-archive-list .mc-player-dmg { width: 40px; min-width: 40px; }
+  .rd-archive-list .mc-player-dmg-num { font-size: 10.5px; line-height: 10.5px; }
+  .rd-archive-list .mc-player-dmg-bar { width: 30px; }
+  .rd-archive-list .mc-expand { width: 26px; }
+}
+@container (max-width: 380px) {
+  .rd-archive-list .mc-roster { display: none; }
 }
 
 /* BP 内嵌的紧凑版 */
@@ -245,15 +479,9 @@
   .rd-select select, .rd-load select { height: 24px; font-size: 10px; }
   .rd-search { height: 24px; }
   .rd-archive-legend { font-size: 9px; }
-  .mc-card { padding: 7px 8px 7px 9px; gap: 6px; }
-  .mc-champ { width: 34px; height: 34px; }
-  .mc-spells img { width: 15px; height: 15px; }
-  .mc-rune img { width: 13px; height: 13px; }
-  .mc-kda { font-size: 13px; }
-  .mc-items img { width: 18px; height: 18px; }
-  .mc-player { height: 17px; font-size: 9px; }
-  .mc-player-icon { width: 14px; height: 14px; }
-  .mc-roster { padding-top: 5px; }
+  .record-root.is-compact .rd-archive-list .mc-main { row-gap: 6px; }
+  .record-root.is-compact .rd-archive-list .mc-player { height: 19px; }
+  .record-root.is-compact .rd-archive-list .mc-player-icon { width: 14px; height: 14px; }
   #summonerModalBody .rd-archive-shell { grid-template-columns: 196px minmax(0, 1fr); }
 }
 
@@ -269,6 +497,5 @@
   .record-root.is-compact .rd-archive-pager { display: none; }
   .record-root.is-compact .rd-archive-bar { gap: 4px; }
   .record-root.is-compact .rd-archive-meta { display: none; }
-  .record-root.is-compact .mc-player { height: 16px; }
-  .record-root.is-compact .mc-tags { display: none; }
+  .record-root.is-compact .rd-archive-list .mc-player { height: 17px; }
 }

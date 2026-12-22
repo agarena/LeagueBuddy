@@ -182,6 +182,10 @@ def build_cdn(out, force):
         total += 1
         if download(url, out / "runes" / f"{rune}.png", force):
             ok += 1
+    for tree, url in MANIFEST.get("runeTrees", {}).items():
+        total += 1
+        if download(url, out / "runes" / f"{tree}.png", force):
+            ok += 1
     log(f"  CDN 图标：本次下载 {ok} 个（共 {total} 个）")
 
 

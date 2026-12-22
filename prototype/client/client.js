@@ -1204,11 +1204,103 @@
     { key: 'normal', label: '匹配' },
     { key: 'flex', label: '灵活组排' },
   ];
-  const RECORD_TAG_CLASS = {
-    '伤害': 'is-dmg', '伤害率': 'is-dmg', '控制': 'is-cc', '治疗': 'is-heal', '承伤': 'is-tank',
-    '击杀': 'is-kill', '五杀': 'is-multi', '四杀': 'is-multi', '三杀': 'is-multi', '双杀': 'is-multi',
-    '金币': 'is-gold', '参团': 'is-pt',
+  /* 对局卡片：照应用里「详细战绩」页的 MatchListCard 组件移植（同样的结构、类名与配色） */
+  const RECORD_TAG_COLORS = {
+    '五杀': '#9f1239', '四杀': '#9f1239', '三杀': '#9f1239', '双杀': '#9f1239',
+    '★ 伤害': '#991b1b', '伤害': '#b91c1c', '伤害率': '#b91c1c',
+    '★ 承伤': '#334155', '承伤': '#475569',
+    '★ 治疗': '#065f46', '治疗': '#047857',
+    '★ 拆塔': '#57534e', '拆塔': '#78716c',
+    '单杀': '#3730a3',
+    '★ 金币': '#92400e', '金币': '#b45309',
+    '★ 伤转率': '#3f6212', '伤转率': '#4d7c0f',
+    '★ 补兵': '#9a3412', '补兵': '#9a3412',
+    '★ 击杀': '#5b21b6', '击杀': '#6d28d9',
+    '★ 参团': '#155e75', '参团': '#0e7490',
+    '★ 控制': '#86198f', '控制': '#a21caf',
   };
+
+  const CARD_POSITION_PATHS = {
+    TOP: [
+      { d: 'M19 3l-4 4H7v8l-4 4V3h16z', transform: 'translate(-72 -2030) translate(64 2022) translate(8 8)' },
+      { d: 'M21 5l-4 4H9v8l-4 4V5h16z', opacity: '.2', transform: 'translate(-72 -2030) translate(64 2022) translate(8 8) rotate(-180 13 13)' },
+      { d: 'M10 10H14V14H10z', opacity: '.2', transform: 'translate(-72 -2030) translate(64 2022) translate(8 8)' },
+    ],
+    MIDDLE: [
+      { d: 'M15 3l-4 4H7v4l-4 4V3h12z', opacity: '.2', transform: 'translate(-506, -104) translate(0, 88) translate(420, 8) translate(86, 8)' },
+      { d: 'M21 9l-4 4h-4v4l-4 4V9h12z', opacity: '.2', transform: 'translate(-506, -104) translate(0, 88) translate(420, 8) translate(86, 8) translate(15, 15) rotate(-180) translate(-15, -15)' },
+      { d: 'M18 3L21 3 21 6 6 21 3 21 3 18z', transform: 'translate(-506, -104) translate(0, 88) translate(420, 8) translate(86, 8)' },
+    ],
+    BOTTOM: [
+      { d: 'M19 3l-4 4H7v8l-4 4V3h16z', opacity: '.2', transform: 'translate(-545, -104) translate(0, 88) translate(420, 8) translate(125, 8)' },
+      { d: 'M21 5l-4 4H9v8l-4 4V5h16z', transform: 'translate(-545, -104) translate(0, 88) translate(420, 8) translate(125, 8) translate(13, 13) rotate(-180) translate(-13, -13)' },
+      { d: 'M10 10H14V14H10z', opacity: '.2', transform: 'translate(-545, -104) translate(0, 88) translate(420, 8) translate(125, 8)' },
+    ],
+    JUNGLE: [
+      { d: 'M5.14 2c1.58 1.21 5.58 5.023 6.976 9.953s0 10.047 0 10.047c-2.749-3.164-5.893-5.2-6.18-5.382l-.02-.013C5.45 13.814 3 8.79 3 8.79c3.536.867 4.93 4.279 4.93 4.279C7.558 8.698 5.14 2 5.14 2zm14.976 5.907s-1.243 2.471-1.814 4.604c-.235.878-.285 2.2-.29 3.058v.282c.003.347.01.568.01.568s-1.738 2.397-3.38 3.678c.088-1.601.062-3.435-.208-5.334.928-2.023 2.846-5.454 5.682-6.856zm-2.124-5.331s-2.325 3.052-2.836 6.029c-.11.636-.201 1.194-.284 1.695-.379.584-.73 1.166-1.05 1.733-.033-.125-.06-.25-.095-.375-.302-1.07-.704-2.095-1.16-3.08.053-.146.103-.29.17-.438 0 0 1.814-3.78 5.255-5.564z', transform: 'translate(-467 -104) translate(0 88) translate(420 8) translate(47 8)' },
+    ],
+    UTILITY: [
+      { d: 'M12.833 10.833L14.5 17.53v.804L12.833 20h-1.666L9.5 18.333v-.804l1.667-6.696h1.666zM7 7.5L9.5 10l-1.667 4.167-2.5-2.5L6.167 10h-2.5L2 7.5h5zm15 0L20.333 10h-2.5l.834 1.667-2.5 2.5L14.5 10 17 7.5h5zM13.743 5l.757.833v.834l-1.667 2.5h-1.666L9.5 6.667v-.834L10.257 5h3.486z', transform: 'translate(-584, -104) translate(0, 88) translate(420, 8) translate(164, 8)' },
+    ],
+  };
+
+  function cardPositionIcon(role) {
+    const key = String(role || '').toLowerCase();
+    const mapped = { top: 'TOP', jungle: 'JUNGLE', jug: 'JUNGLE', mid: 'MIDDLE', middle: 'MIDDLE', adc: 'BOTTOM', bot: 'BOTTOM', bottom: 'BOTTOM', support: 'UTILITY', utility: 'UTILITY' }[key] || 'TOP';
+    const paths = CARD_POSITION_PATHS[mapped] || CARD_POSITION_PATHS.TOP;
+    const inner = paths.map((p) => `<path d="${p.d}"${p.opacity ? ` opacity="${p.opacity}"` : ''} transform="${p.transform}" fill="currentColor"/>`).join('');
+    return `<svg class="mc-pos-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" fill-rule="evenodd"><g fill="currentColor" fill-rule="nonzero">${inner}</g></g></svg>`;
+  }
+
+  const DAMAGE_TOP_RAMP = 'linear-gradient(180deg,#ffe3a0 0%,#ff8155 52%,#ff3d3d 100%)';
+  const DAMAGE_TOP_GLOW = 'rgba(255, 92, 66, 0.62)';
+  const DAMAGE_TOP_BAR = 'linear-gradient(90deg,#ffd27a,#ff4d4d)';
+  const DAMAGE_TOP_BAR_GLOW = 'rgba(255, 90, 60, 0.6)';
+  const DAMAGE_STOPS = [
+    [0, [166, 107, 104]], [0.25, [210, 115, 102]], [0.5, [245, 122, 99]], [0.75, [255, 154, 88]], [1, [255, 90, 69]],
+  ];
+  const DAMAGE_WEIGHTS = [500, 600, 600, 700, 800];
+
+  function mixDamageColor(t) {
+    const pos = Math.max(0, Math.min(1, Number.isFinite(Number(t)) ? Number(t) : 0));
+    let from = DAMAGE_STOPS[0];
+    let to = DAMAGE_STOPS[DAMAGE_STOPS.length - 1];
+    for (let i = 0; i < DAMAGE_STOPS.length - 1; i += 1) {
+      if (pos >= DAMAGE_STOPS[i][0] && pos <= DAMAGE_STOPS[i + 1][0]) { from = DAMAGE_STOPS[i]; to = DAMAGE_STOPS[i + 1]; break; }
+    }
+    const span = to[0] - from[0] || 1;
+    const k = (pos - from[0]) / span;
+    const ch = (i) => Math.round(from[1][i] + (to[1][i] - from[1][i]) * k);
+    return `rgb(${ch(0)}, ${ch(1)}, ${ch(2)})`;
+  }
+
+  function buildDamageScale(values) {
+    const unique = Array.from(new Set((values || []).map((v) => Number(v)).filter((v) => Number.isFinite(v) && v > 0))).sort((a, b) => a - b);
+    const map = new Map();
+    if (!unique.length) return map;
+    const min = unique[0];
+    const max = unique[unique.length - 1];
+    const n = unique.length;
+    unique.forEach((value, tier) => {
+      const t = n === 1 ? 1 : (value - min) / (max - min);
+      const top = tier === n - 1;
+      const step = n <= 1 ? DAMAGE_WEIGHTS.length - 1 : Math.round((tier / (n - 1)) * (DAMAGE_WEIGHTS.length - 1));
+      const color = mixDamageColor(top ? 1 : t);
+      map.set(value, {
+        color, top, weight: DAMAGE_WEIGHTS[step], ratio: max > 0 ? value / max : 0,
+        ramp: top ? DAMAGE_TOP_RAMP : null, glow: top ? DAMAGE_TOP_GLOW : null,
+        barFill: top ? DAMAGE_TOP_BAR : color, barGlow: top ? DAMAGE_TOP_BAR_GLOW : null,
+      });
+    });
+    return map;
+  }
+
+  function cardSwordIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>';
+  }
+  function cardShieldIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+  }
 
   function resetRecordFilter() {
     state.record = { mode: 'all', result: 'all', champ: 'all', query: '' };
@@ -1216,33 +1308,92 @@
 
   function recordRosterFor(pid, match, mi) {
     const me = PLAYER[pid];
+    if (!me) return [];
+    const selfParty = PLAYER[LOCAL_ID] && PLAYER[LOCAL_ID].party;
     const rosterIds = BLUE_ROSTER.concat(RED_ROSTER);
-    const others = rosterIds.filter((id) => id !== pid && PLAYER[id]);
-    Object.keys(PLAYER).forEach((id) => { if (id !== pid && !others.includes(id) && others.length < 9) others.push(id); });
+    const partyMates = Object.keys(PLAYER).filter((id) => id !== LOCAL_ID && selfParty && PLAYER[id].party === selfParty);
+    const pool = rosterIds.filter((id) => id !== pid && PLAYER[id]);
+    Object.keys(PLAYER).forEach((id) => { if (id !== pid && PLAYER[id] && !pool.includes(id)) pool.push(id); });
+    const used = [pid];
+    const take = (id) => {
+      if (!id || used.includes(id) || !PLAYER[id]) return false;
+      used.push(id);
+      return true;
+    };
+    const fill = (arr, cap, offset) => {
+      for (let i = 0; arr.length < cap && i < pool.length * 2; i += 1) {
+        const id = pool[(offset + i) % pool.length];
+        if (!used.includes(id)) { take(id); arr.push(id); }
+      }
+    };
     const start = Math.max(0, rosterIds.indexOf(pid));
-    const picked = [];
-    for (let i = 0; picked.length < 9 && i < others.length * 2; i += 1) {
-      const cand = others[(start + mi + i) % others.length];
-      if (cand !== pid && !picked.includes(cand)) picked.push(cand);
+    const teamA = [];
+    const teamB = [];
+    if (pid === LOCAL_ID) {
+      partyMates.forEach((id) => { if (teamA.length < 4 && take(id)) teamA.push(id); });
+      fill(teamA, 4, start + mi * 3);
+      fill(teamB, 5, start + mi * 3 + 3);
+    } else if (rosterSide(pid) === 'red') {
+      if (take(LOCAL_ID)) teamB.push(LOCAL_ID);
+      partyMates.forEach((id) => { if (teamB.length < 5 && take(id)) teamB.push(id); });
+      fill(teamA, 4, start + mi * 3);
+      fill(teamB, 5, start + mi * 3 + 2);
+    } else {
+      if (take(LOCAL_ID)) teamA.push(LOCAL_ID);
+      partyMates.forEach((id) => { if (teamA.length < 4 && take(id)) teamA.push(id); });
+      fill(teamA, 4, start + mi * 3);
+      fill(teamB, 5, start + mi * 3 + 3);
     }
-    const seats = [pid].concat(picked.slice(0, 4), picked.slice(4, 9));
-    const party = me && me.party;
+    fill(teamA, 4, 0);
+    fill(teamB, 5, 0);
+    const seats = [pid].concat(teamA.slice(0, 4), teamB.slice(0, 5));
     return seats.map((sid, seat) => {
       const pl = PLAYER[sid];
+      const base = {
+        id: sid, name: pl.name, tag: pl.tag, side: seat < 5 ? 'blue' : 'red',
+        isSelf: sid === LOCAL_ID,
+        isFriend: sid !== LOCAL_ID && sid !== pid && !!selfParty && pl.party === selfParty,
+        isFocus: sid === pid && pid !== LOCAL_ID,
+      };
       if (sid === pid) {
-        return { id: sid, name: pl.name, tag: pl.tag, isSelf: true, isMate: false, championId: match.championId, kda: match.kda, damage: match.damage, side: 'blue' };
+        const seedT = (Number(match.cs) || 0) * 17 + ((Number(match.damage) || 0) % 997);
+        return Object.assign(base, { championId: match.championId, kda: match.kda.slice(), damage: match.damage, damageTaken: 11000 + (seedT % 19000) });
       }
-      const pool = (pl.champions && pl.champions.length ? pl.champions : [86]);
-      const championId = pool[(mi + seat) % pool.length];
+      const cpool = (pl.champions && pl.champions.length ? pl.champions : [86]);
+      const championId = cpool[(mi + seat) % cpool.length];
       const seed = (mi + 1) * 37 + seat * 13 + (sid.charCodeAt(0) || 3) + (sid.charCodeAt(sid.length - 1) || 5);
-      return {
-        id: sid, name: pl.name, tag: pl.tag, isSelf: false,
-        isMate: !!(party && pl.party === party),
+      return Object.assign(base, {
         championId,
         kda: [seed % 13, (seed * 3) % 9, (seed * 5) % 17],
         damage: 6200 + ((seed * 977) % 29500),
-        side: seat < 5 ? 'blue' : 'red',
-      };
+        damageTaken: 14000 + ((seed * 613) % 21000),
+      });
+    });
+  }
+
+  function applyManyTags(root) {
+    const scope = root || document;
+    $$('.mc-tags', scope).forEach((container) => {
+      const old = container.querySelector('.mc-tag-more');
+      if (old) old.remove();
+      const tags = $$('.mc-tag', container);
+      tags.forEach((t) => { t.style.visibility = ''; });
+      if (!tags.length) return;
+      const cw = container.clientWidth;
+      if (!cw) return;
+      const last = tags[tags.length - 1];
+      if (last.offsetLeft + last.offsetWidth <= cw) return;
+      let firstHidden = tags.length - 1;
+      for (let i = 0; i < tags.length; i += 1) {
+        if (tags[i].offsetLeft + tags[i].offsetWidth + 44 > cw) { firstHidden = i; break; }
+      }
+      for (let i = firstHidden; i < tags.length; i += 1) tags[i].style.visibility = 'hidden';
+      const el = document.createElement('span');
+      el.className = 'mc-tag-more';
+      el.style.left = `${tags[firstHidden].offsetLeft}px`;
+      el.title = tags.slice(firstHidden).map((t) => t.textContent).join('、');
+      el.textContent = `+${Math.min(tags.length - firstHidden, 99)}`;
+      container.appendChild(el);
     });
   }
 
@@ -1251,62 +1402,133 @@
     const champ = CHAMP.get(match.championId);
     if (!p || !champ) return '';
     const roster = recordRosterFor(pid, match, mi);
-    const side = roster.filter((r) => r.side === 'blue');
-    const foe = roster.filter((r) => r.side === 'red');
-    const teamKills = Math.max(1, side.reduce((n, r) => n + r.kda[0], 0));
-    const teamDamage = Math.max(1, side.reduce((n, r) => n + r.damage, 0));
-    const kdaRatio = ((match.kda[0] + match.kda[2]) / Math.max(1, match.kda[1])).toFixed(2);
-    const kp = Math.min(100, Math.round(((match.kda[0] + match.kda[2]) / teamKills) * 100));
+    const blue = roster.filter((r) => r.side === 'blue');
+    const red = roster.filter((r) => r.side === 'red');
+    const teamKills = Math.max(1, blue.reduce((n, r) => n + r.kda[0], 0));
+    const teamDamage = Math.max(1, blue.reduce((n, r) => n + r.damage, 0));
+    const kda = match.kda;
+    const kdaRatio = ((kda[0] + kda[2]) / Math.max(1, kda[1])).toFixed(2);
+    const kp = Math.min(100, Math.round(((kda[0] + kda[2]) / teamKills) * 100));
     const dmgShare = Math.min(100, Math.round((match.damage / teamDamage) * 100));
     const parts = String(match.duration).split(':');
     const minutes = Math.max(1, Number(parts[0]) + Number(parts[1] || 0) / 60);
-    const csPerMin = (match.cs / minutes).toFixed(1);
+    const csPerMin = ((Number(match.cs) || 0) / minutes).toFixed(1);
+    const perfect = Number(kda[1]) === 0 && (Number(kda[0]) > 0 || Number(kda[2]) > 0);
+    const isAram = match.queue === 'aram';
+    const winStyle = match.win ? 'win' : 'loss';
+    const resultName = match.win ? '胜利' : '失败';
+
     const build = getChampionBuild(champ.id);
     const runeKey = build && build.plans && build.plans[0] ? build.plans[0].rune : 'conqueror';
-    const rune = DATA.runes[runeKey];
-    const items = match.items.map((id) => (DATA.items[id] ? `<img src="${DATA.items[id]}" alt="" title="${esc((DATA.itemNames && DATA.itemNames[id]) || ('装备 ' + id))}">` : '')).join('');
-    const spells = match.spells.map((k) => { const nm = (DATA.spellNames && DATA.spellNames[k]) || k; return DATA.spells[k] ? `<img src="${DATA.spells[k]}" alt="${esc(nm)}" title="${esc(nm)}">` : ''; }).join('');
-    const tags = match.tags.map((t) => `<span class="mc-tag ${RECORD_TAG_CLASS[t] || ''}">${esc(t)}</span>`).join('');
-    const playerRow = (r) => {
-      const pc = CHAMP.get(r.championId) || champ;
-      return `<div class="mc-player${r.isSelf ? ' is-self' : ''}${r.isMate ? ' is-mate' : ''}" title="${esc(r.name)}#${esc(r.tag)} · ${r.kda.join(' / ')}">
-        <img class="mc-player-icon" src="${pc.icon}" alt="">
-        <span class="mc-player-name">${esc(r.name)}${r.isSelf ? '<em>我</em>' : ''}</span>
-        <span class="mc-player-kda">${r.kda[0]}/${r.kda[1]}/${r.kda[2]}</span>
-        <span class="mc-player-dmg">${(r.damage / 1000).toFixed(1)}k</span>
-      </div>`;
+    const keystone = DATA.runes && DATA.runes[runeKey];
+    const subTreeMap = { '精密': '坚决', '主宰': '精密', '巫术': '启迪', '坚决': '精密', '启迪': '巫术' };
+    const subTreeKey = keystone ? subTreeMap[keystone.tree] || '精密' : '精密';
+    const treeIcons = DATA.runeTreeIcons || {};
+
+    const lcuImg = (src, title, size) => (src
+      ? `<img class="mc-lcu-image" src="${esc(src)}" style="width:${size}px;height:${size}px;border-radius:2px" alt="" title="${esc(title || '')}" draggable="false" loading="lazy">`
+      : `<span class="mc-empty-icon" style="width:${size}px;height:${size}px;border-radius:2px"></span>`);
+    const spellImgs = (match.spells || []).map((k) => lcuImg(DATA.spells[k], (DATA.spellNames && DATA.spellNames[k]) || k, 20)).join('');
+    const runeImgs = lcuImg(keystone && keystone.icon, keystone ? keystone.name : '', 20) + lcuImg(treeIcons[subTreeKey], subTreeKey, 20);
+    const itemImgs = (match.items || []).slice(0, 6).map((id) => lcuImg(DATA.items[id], (DATA.itemNames && DATA.itemNames[id]) || ('装备 ' + id), 20)).join('')
+      + '<span class="mc-empty-icon" style="width:20px;height:20px;border-radius:2px"></span>';
+    const tagsHtml = (match.tags || []).map((label, index) => `<span class="mc-tag" style="background-color:${RECORD_TAG_COLORS[label] || '#475569'};color:#fff" data-tag-index="${index}">${esc(label)}</span>`).join('');
+
+    const renderTeam = (team) => {
+      const maxDamage = Math.max(0, ...team.map((r) => Number(r.damage) || 0));
+      const maxTaken = Math.max(0, ...team.map((r) => Number(r.damageTaken) || 0));
+      const scale = buildDamageScale(team.map((r) => r.damage));
+      return team.map((r) => {
+        const pc = CHAMP.get(r.championId) || champ;
+        const isSelf = r.isSelf;
+        const isFriend = !isSelf && r.isFriend;
+        const isFocus = !!r.isFocus;
+        const cls = 'mc-player' + (isSelf ? ' is-self' : isFriend ? ' is-friend' : '') + (isFocus ? ' is-focus' : '');
+        const clickable = r.id !== pid && !!PLAYER[r.id];
+        const attr = clickable ? ` data-summoner="${esc(r.id)}" role="button" tabindex="0"` : '';
+        const dmgText = `${(Math.max(0, Number(r.damage) || 0) / 1000).toFixed(1)}k`;
+        const takenText = `${(Math.max(0, Number(r.damageTaken) || 0) / 1000).toFixed(1)}k`;
+        const topDamage = maxDamage > 0 && r.damage > 0 && r.damage === maxDamage;
+        const topTaken = maxTaken > 0 && r.damageTaken > 0 && r.damageTaken === maxTaken;
+        const info = scale.get(Number(r.damage)) || null;
+        const numCls = 'mc-player-dmg-num' + (info && info.top ? ' is-hot' : '');
+        const numStyle = info
+          ? (info.top ? `--dmg-ramp:${info.ramp};--dmg-glow:${info.glow};font-weight:${info.weight}` : `color:${info.color};font-weight:${info.weight}`)
+          : '';
+        const barStyle = info
+          ? `width:${Math.round(info.ratio * 100)}%;background:${info.barFill};${info.barGlow ? `box-shadow:0 0 6px ${info.barGlow}` : ''}`
+          : 'width:0;background:transparent';
+        const nameTitle = `${r.name}${r.tag ? '#' + r.tag : ''}${isSelf ? ' · 当前账号' : isFriend ? ' · 同队队友' : isFocus ? ' · 当前查看的玩家' : ''}${clickable ? ' · 点击查看战绩' : ''}`;
+        return `<span class="${cls}"${attr} title="${esc(nameTitle)}">
+          <img class="mc-player-icon" src="${esc(pc.icon)}" alt="" draggable="false" loading="lazy">
+          <span class="mc-player-id">
+            <span class="mc-player-name${isSelf ? ' self' : ''}">${esc(r.name)}</span>
+            ${topDamage ? `<span class="mc-stat-badge is-damage" title="全队最高伤害 ${dmgText}" aria-label="全队最高伤害">${cardSwordIcon()}</span>` : ''}
+            ${topTaken ? `<span class="mc-stat-badge is-taken" title="全队最高承伤 ${takenText}" aria-label="全队最高承伤">${cardShieldIcon()}</span>` : ''}
+          </span>
+          <span class="mc-player-kda" title="KDA ${r.kda.join('/')}">${r.kda.join('/')}</span>
+          <span class="mc-player-dmg" title="本场伤害 ${dmgText}">
+            <span class="${numCls}" style="${numStyle}">${dmgText}</span>
+            <span class="mc-player-dmg-bar" aria-hidden="true"><i style="${barStyle}"></i></span>
+          </span>
+        </span>`;
+      }).join('');
     };
-    const roleSrc = DATA.roleIcons && DATA.roleIcons[p.role];
-    return `<article class="mc-card ${match.win ? 'is-win' : 'is-loss'}">
-      <div class="mc-main">
-        <div class="mc-top">
-          <div class="mc-champ-wrap">
-            <div class="mc-champ"><img src="${champ.icon}" alt="${esc(champ.name)}">${roleSrc ? `<img class="mc-pos" src="${roleSrc}" alt="" title="${esc(p.roleLabel)}">` : ''}</div>
-            <div class="mc-loadout">
-              <div class="mc-spells">${spells}</div>
-              <div class="mc-rune">${rune ? `<img src="${rune.icon}" alt="" title="${esc(rune.tree)} · ${esc(rune.name)}">` : ''}</div>
+
+    const roleKey = (champ.roles && champ.roles[0]) || p.role || 'mid';
+    return `<div class="mc-item" role="listitem">
+      <div class="mc-card mc-${winStyle}" data-result="${winStyle}">
+        <div class="mc-bgtint" aria-hidden="true"></div>
+        <div class="mc-main">
+          <div class="mc-content">
+            <div class="mc-top">
+              <div class="mc-champ-wrap">
+                <div class="mc-champ">
+                  <img class="mc-champ-img" src="${esc(champ.icon)}" alt="" title="${esc(champ.name)}" draggable="false" loading="lazy">
+                  <span class="mc-position">${cardPositionIcon(roleKey)}</span>
+                </div>
+              </div>
+              <div class="mc-stats">
+                <div class="mc-icons">
+                  <div class="mc-icon-col">${spellImgs}</div>
+                  <div class="mc-icon-col">${runeImgs}</div>
+                </div>
+                <div class="mc-spacer"></div>
+                <div class="mc-numbers">
+                  <div class="mc-kda">
+                    <div class="mc-kda-line"><span class="mc-kills">${kda[0]}</span><span class="mc-slash">/</span><span class="mc-deaths">${kda[1]}</span><span class="mc-slash">/</span><span class="mc-assists">${kda[2]}</span></div>
+                    ${perfect ? `<div class="mc-kda-sub mc-kda-perfect">完美 (${kp}%)</div>` : `<div class="mc-kda-sub"><span>${kdaRatio}</span><span>(${kp}%)</span></div>`}
+                  </div>
+                  <div class="mc-mini">
+                    <div class="mc-mini-top">${dmgShare}%</div>
+                    <div class="mc-mini-sub"><span>${Number(match.damage).toLocaleString('en-US')}</span><span class="mc-dim">伤害</span></div>
+                  </div>
+                  ${isAram ? '' : `<div class="mc-mini">
+                    <div class="mc-mini-top">${Number(match.cs).toLocaleString('en-US')}<span class="mc-mini-suffix">补兵</span></div>
+                    <div class="mc-mini-sub"><span>${csPerMin}</span><span class="mc-dim">/ 分钟</span></div>
+                  </div>`}
+                </div>
+              </div>
+            </div>
+            <div class="mc-bottom">
+              <div class="mc-result-wrap"><div class="mc-result mc-result-${winStyle}">${resultName}</div></div>
+              <div class="mc-items">${itemImgs}</div>
+              <div class="mc-tags-wrap"><div class="mc-tags">${tagsHtml}</div></div>
+            </div>
+            <div class="mc-info">
+              <span class="mc-info-queue">${esc(RECORD_QUEUES[match.queue] || '对局')}</span><span class="mc-dot">·</span><span>${esc(match.duration)}</span><span class="mc-dot">·</span><span>${esc(match.when)}</span><span class="mc-dot">·</span><span class="mc-map">${esc(match.map)}</span>
             </div>
           </div>
-          <div class="mc-numbers">
-            <div class="mc-kda"><b>${match.kda[0]}</b><i>/</i><b>${match.kda[1]}</b><i>/</i><b>${match.kda[2]}</b></div>
-            <div class="mc-kda-sub">${kdaRatio} (${kp}%)</div>
-            <div class="mc-mini"><b>${dmgShare}%</b><span>${Math.round(match.damage).toLocaleString('en-US')} 伤害</span></div>
-            <div class="mc-mini"><b>${csPerMin}</b><span>补刀 / 分钟</span></div>
-            <div class="mc-mini"><b>${match.cs}</b><span>补刀</span></div>
+          <div class="mc-roster">
+            <div class="mc-roster-col">${renderTeam(blue)}</div>
+            <div class="mc-roster-col">${renderTeam(red)}</div>
           </div>
         </div>
-        <div class="mc-tags">${tags}</div>
-        <div class="mc-bottom">
-          <span class="mc-result">${match.win ? '胜利' : '失败'}</span>
-          <div class="mc-items">${items}</div>
-        </div>
-        <div class="mc-info"><span>${esc(RECORD_QUEUES[match.queue] || '对局')}</span><i>·</i><span>${esc(match.duration)}</span><i>·</i><span>${esc(match.when)}</span><i>·</i><span>${esc(match.map)}</span></div>
+        <button type="button" class="mc-expand" data-record-expand aria-expanded="false" aria-label="展开对局详情">
+          <svg class="mc-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.7 3.3a1 1 0 0 1 0 1.4L8.4 12l7.3 7.3a1 1 0 1 1-1.4 1.4l-8-8a1 1 0 0 1 0-1.4l8-8a1 1 0 0 1 1.4 0z"/></svg>
+        </button>
       </div>
-      <div class="mc-roster" aria-label="本局十人名单">
-        <div class="mc-roster-col">${side.map(playerRow).join('')}</div>
-        <div class="mc-roster-col">${foe.map(playerRow).join('')}</div>
-      </div>
-    </article>`;
+    </div>`;
   }
 
   function recordSidebarMarkup(p, pid) {
@@ -1438,9 +1660,9 @@
             <label class="rd-load"><span>拉取场数</span><select id="archiveLoad" aria-label="拉取场数">${loadOptions}</select></label>
             <span class="rd-archive-meta">筛选结果 <b>${list.length}</b> / ${base.length} 场 · 模式 ${esc(modeLabel)} · 每页 ${pageSize} 场</span>
           </div>
-          <div class="rd-archive-legend"><span><i class="teal"></i>绿框 = ${isSelf ? '当前玩家（你）' : '当前查看的玩家'}<i class="gold"></i>金框 = 同队队友</span><span>${list.length} 场符合条件</span></div>
+          <div class="rd-archive-legend"><span><i class="teal"></i>绿框 = 我（加粗）/ 同队队友${isSelf ? '' : '<i class="gold"></i>金框 = 当前查看的玩家'}</span><span>${list.length} 场符合条件</span></div>
           <div class="rd-log-scroll">
-            <div class="rd-log-list">${cards || '<div class="rd-empty-log">没有符合筛选条件的对局，换个筛选或搜索词试试。</div>'}</div>
+            <div class="rd-log-list rd-archive-list">${cards || '<div class="rd-empty-log">没有符合筛选条件的对局，换个筛选或搜索词试试。</div>'}</div>
           </div>
           <div class="rd-archive-pager"><span>第 1 / ${pages} 页 · 共 ${list.length} 场</span><span class="rd-mono">PAGE 01 / ${String(pages).padStart(2, '0')}</span></div>
           <div class="rd-log-foot"><span>默认按时间从新到旧 · 每页 ${pageSize} 场</span><span>当前加载最近 ${state.loadCount} 场</span></div>
@@ -1484,6 +1706,7 @@
       const sideTop = sd ? sd.scrollTop : 0;
       body.innerHTML = `<div class="summoner-modal-head"><b>召唤师战绩详情</b><span>${modalSideText(pid)} · 近 ${state.loadCount} 场口径 · 演示数据</span></div>${archiveMarkup(pid, { compact: false, showTabs: true })}`;
       restore(body.querySelector('.record-root'), listTop, sideTop);
+      applyManyTags(body);
       return;
     }
     const d = state.draft;
@@ -1496,6 +1719,7 @@
       const sideTop = sd ? sd.scrollTop : 0;
       body.innerHTML = `<div class="stats-detail record-host">${archiveMarkup(d.statsPlayerId, { compact: true, showTabs: false })}</div>`;
       restore(body.querySelector('.record-root'), listTop, sideTop);
+      applyManyTags(body);
     }
   }
 
@@ -1591,6 +1815,7 @@
       if (pagerText) pagerText.textContent = `${list.indexOf(d.statsPlayerId) + 1} / ${list.length}`;
       body.classList.add('is-record');
       body.innerHTML = `<div class="stats-detail record-host">${archiveMarkup(d.statsPlayerId, { compact: true, showTabs: false })}</div>`;
+      applyManyTags(body);
     } else {
       body.classList.remove('is-record');
       const roster = d.statsSide === 'red' ? RED_ROSTER : BLUE_ROSTER;
@@ -1613,6 +1838,7 @@
     resetRecordFilter();
     body.innerHTML = `<div class="summoner-modal-head"><b>召唤师战绩详情</b><span>${modalSideText(pid)} · 近 ${state.loadCount} 场口径 · 演示数据</span></div>${archiveMarkup(pid, { compact: false, showTabs: true })}`;
     modal.hidden = false;
+    applyManyTags(body);
     const closeBtn = $('#summonerModalClose');
     if (closeBtn) closeBtn.focus({ preventScroll: true });
     audio.play('select', { volume: 0.22 });
@@ -3414,6 +3640,12 @@
       openSummoner(link.dataset.summoner);
     });
     document.addEventListener('click', (event) => {
+      const expandBtn = event.target.closest('[data-record-expand]');
+      if (expandBtn) {
+        audio.play('click', { volume: 0.2 });
+        toast('对局复盘详情：正式版像「详细战绩」页一样展开这局双方 10 人完整数据（样张占位）');
+        return;
+      }
       const modeBtn = event.target.closest('[data-archive-mode]');
       if (modeBtn) {
         const next = modeBtn.dataset.archiveMode;
@@ -3476,6 +3708,7 @@
           syncPoolHeight();
           syncBuildFit();
         }
+        applyManyTags();
       });
     });
 
