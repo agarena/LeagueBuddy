@@ -191,3 +191,10 @@ export const IconList = ({ size }) => (
     <line x1="3" y1="18" x2="3.01" y2="18" />
   </S>
 )
+
+export const IconPin = ({ size }) => (
+  <S size={size}>
+    <path d="M12 17v5" />
+    <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z" />
+  </S>
+)

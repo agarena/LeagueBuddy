@@ -6,6 +6,7 @@ import PlanPage from './pages/PlanPage.jsx'
 import ClaimPage from './pages/ClaimPage.jsx'
 import BattlePage from './pages/BattlePage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
+import ClientPage from './pages/ClientPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import LootPage from './pages/LootPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
@@ -29,10 +30,11 @@ import {
   IconDownload,
   IconChevronLeft,
   IconChevronRight,
+  IconPin,
 } from './components/Icon.jsx'
 
 const MOCK = typeof location !== 'undefined' && /[?&]mock=1/.test(location.search)
-const INIT_TAB = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab')) || 'overview'
+const INIT_TAB = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tab')) || 'client'
 
 if (MOCK) {
   try {
@@ -46,6 +48,7 @@ const api = MOCK ? mockApi : (typeof window !== 'undefined' ? window.lol : undef
 const RELEASES_URL = 'https://github.com/agarena/LeagueBuddy/releases/latest'
 
 export const TABS = [
+  { key: 'client', label: '客户端' },
   { key: 'overview', label: '总览' },
   { key: 'skins', label: '皮肤' },
   { key: 'loot', label: '战利品' },
@@ -104,6 +107,7 @@ export default function App() {
   const [updateResult, setUpdateResult] = useState(null)
   const [gameInfo, setGameInfo] = useState(null)
   const [gameBusy, setGameBusy] = useState(false)
+  const [pinned, setPinned] = useState(false)
   const statusRef = useRef(null)
 
   const pricesRef = useRef({})
@@ -117,6 +121,27 @@ export default function App() {
     clearTimeout(toastTimer.current)
     toastTimer.current = setTimeout(() => setToast(null), 2600)
   }, [])
+
+  const togglePin = useCallback(async () => {
+    if (!api || typeof api.winTogglePin !== 'function') return
+    try {
+      const res = await api.winTogglePin()
+      const result = res && res.data !== undefined ? res.data : res
+      if (result && typeof result.pinned === 'boolean') {
+        setPinned(result.pinned)
+        notify(result.pinned ? '主窗口已置顶' : '已取消置顶')
+      }
+    } catch (error) {
+      notify((error && error.message) || '置顶切换失败')
+    }
+  }, [api, notify])
+  useEffect(() => {
+    if (!api || typeof api.winGetPin !== 'function') return
+    Promise.resolve(api.winGetPin()).then((res) => {
+      const value = res && res.data !== undefined ? res.data : res
+      setPinned(!!value)
+    }).catch(() => {})
+  }, [api])
 
   const refreshCatalog = useCallback(async (force) => {
     const r = await api.catalogLoad(!!force)
@@ -696,6 +721,9 @@ export default function App() {
           </div>
 
           <div className="cd-top-actions">
+            <button type="button" className={'cd-icon-btn cl-pin-btn' + (pinned ? ' is-on' : '')} title={pinned ? '取消主窗口置顶' : '主窗口置顶'} aria-label="主窗口置顶" aria-pressed={pinned} onClick={togglePin}>
+              <IconPin size={15} />
+            </button>
             {connected ? (
               <button type="button" className="cd-icon-btn" title="刷新数据" aria-label="刷新数据" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
                 {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
@@ -738,6 +766,17 @@ export default function App() {
 
       <main className="main cd-main">
         {/* 页面常驻挂载，切 tab 只切 display —— 避免来回切换重新拉数据 */}
+        <div className="tab-pane" style={{ display: tab === 'client' ? 'flex' : 'none' }}>
+          <ClientPage
+            api={api}
+            visible={tab === 'client'}
+            connected={connected}
+            status={status}
+            collection={collection}
+            notify={notify}
+            onOpenStats={() => setTab('stats')}
+          />
+        </div>
         <div className="tab-pane" style={{ display: tab === 'overview' ? 'flex' : 'none' }}>
           <OverviewPage
             status={status}

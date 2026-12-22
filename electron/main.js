@@ -41,6 +41,7 @@ let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
 let inGameService = null
+let clientService = null
 let knowledgeStore = null
 let liveGameService = null
 let floatWindow = null
@@ -444,6 +445,37 @@ function registerIpc() {
     knowledge: knowledgeStore,
     emit: broadcast,
     log: (msg) => console.log(msg),
+  })
+  const { createClientService } = require('./client-service')
+  clientService = createClientService({
+    discover: (opts) => connection.discover(opts),
+    broadcast,
+  })
+  handle('client:getState', async () => clientService.getState())
+  handle('client:action', async (payload) => clientService.runAction(payload || {}))
+  handle('client:opgg', async (payload) => {
+    const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
+    try {
+      const opgg = require('../core/in-game/opgg-kr')
+      const data = await opgg.getModeData(mode, { force: !!(payload && payload.force) })
+      return {
+        region: data.region || 'kr',
+        mode: data.mode || mode,
+        fetchedAt: data.fetchedAt || 0,
+        list: Array.isArray(data.list) ? data.list : [],
+        stale: !!data.stale,
+        error: data.error || null,
+      }
+    } catch (error) {
+      return { region: 'kr', mode, fetchedAt: 0, list: [], stale: true, error: (error && error.message) || 'OP.GG 读取失败' }
+    }
+  })
+  handle('win:getPin', async () => (win ? win.isAlwaysOnTop() : false))
+  handle('win:togglePin', async () => {
+    if (!win) return { ok: false, pinned: false }
+    const next = !win.isAlwaysOnTop()
+    win.setAlwaysOnTop(next)
+    return { ok: true, pinned: next }
   })
   handle('knowledge:meta', async () => knowledgeStore.getMeta())
   handle('knowledge:query', async (payload) => knowledgeStore.query(payload || {}))
@@ -1163,7 +1195,10 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       logger: (msg) => appendStartupLog(String(msg)),
     })
-    connectionManager.subscribe((status) => broadcast('lcu:status', status))
+    connectionManager.subscribe((status) => {
+      broadcast('lcu:status', status)
+      try { clientService?.refresh?.() } catch { /* ignore */ }
+    })
 
     setTimeout(() => {
       core.videoMap
@@ -1246,6 +1281,7 @@ if (!gotSingleInstanceLock) {
     try { connectionManager?.start() } catch (error) { console.error('[startup] 连接服务启动失败', error) }
     setTimeout(() => {
       try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
+      try { clientService?.start() } catch (error) { console.error('[client] 启动客户端页面服务失败', error) }
       try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
       try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
       startLiveBridge()
@@ -1270,6 +1306,8 @@ app.on('before-quit', async (event) => {
   inGameHotkeys = null
   chatContext = null
   try { inGameService?.stop() } catch { /* ignore */ }
+  try { clientService?.stop() } catch { /* ignore */ }
+  clientService = null
   try { liveGameService?.stop() } catch { /* ignore */ }
   liveGameService = null
   try { floatWindow?.destroy?.() } catch { /* ignore */ }

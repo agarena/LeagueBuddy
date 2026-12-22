@@ -1,0 +1,147 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const Module = require('node:module')
+const { buildSync } = require('esbuild')
+
+const ROOT = path.resolve(__dirname, '..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+function loadBundled(relativePath) {
+  const filename = path.join(ROOT, relativePath)
+  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', loader: { '.css': 'empty' }, external: ['react', 'react-dom'], write: false, logLevel: 'silent' })
+  const loaded = new Module(filename, module)
+  loaded.filename = filename
+  loaded.paths = Module._nodeModulePaths(path.dirname(filename))
+  loaded._compile(out.outputFiles[0].text, filename)
+  return loaded.exports
+}
+
+test('客户端页面：主进程与 preload 暴露房间 / 匹配 / BP / 置顶能力', () => {
+  const main = read('electron/main.js')
+  for (const text of ["handle('client:getState'", "handle('client:action'", "handle('client:opgg'", "handle('win:getPin'", "handle('win:togglePin'", 'clientService?.start()', 'clientService?.stop()']) {
+    assert.ok(main.includes(text), `main.js missing ${text}`)
+  }
+  assert.match(main, /win\.setAlwaysOnTop\(next\)/, '置顶通过 BrowserWindow.setAlwaysOnTop 实现')
+  const preload = read('electron/preload.js')
+  for (const text of ['clientGetState', 'clientAction', 'clientOpgg', 'onClientState', 'winGetPin', 'winTogglePin']) {
+    assert.ok(preload.includes(text), `preload.js missing ${text}`)
+  }
+  const mock = read('src/mock.js')
+  for (const text of ['clientGetState:', 'clientAction:', 'clientOpgg:', 'onClientState:', 'winGetPin:', 'winTogglePin:']) {
+    assert.ok(mock.includes(text), `mock.js missing ${text}`)
+  }
+  const service = read('electron/client-service.js')
+  for (const text of ['/lol-gameflow/v1/gameflow-phase', '/lol-lobby/v2/lobby', '/lol-lobby/v2/lobby/matchmaking/search', '/lol-matchmaking/v1/ready-check', '/lol-champ-select/v1/session', '/lol-chat/v1/friends', 'scheduleHeartbeat']) {
+    assert.ok(service.includes(text), `client-service.js missing ${text}`)
+  }
+})
+
+test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏、战绩查询、OP.GG 与结算', () => {
+  const page = read('src/pages/ClientPage.jsx')
+  for (const text of [
+    '连接英雄联盟客户端后开始',
+    '重新检测连接',
+    'cl-queue-cards',
+    '邀请好友加入',
+    '开始匹配 →',
+    '取消匹配',
+    '接受对局',
+    '拒绝',
+    'cl-bans',
+    'cl-bp-clock',
+    '英雄选择',
+    '战绩查询',
+    'OP.GG',
+    'cl-pool-grid',
+    'cl-commit-btn',
+    'cl-confirm',
+    '退出并回房间',
+    '返回房间 / 再来一局',
+    '对局进行中',
+    'ClientStatsTab',
+    'ClientOpggTab',
+    'champSelect:hover',
+    'champSelect:commit',
+    'champSelect:exit',
+    'queue:start',
+    'queue:cancel',
+    'ready:accept',
+    'lobby:invite',
+    'playAgain',
+  ]) {
+    assert.ok(page.includes(text), `ClientPage missing ${text}`)
+  }
+  assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
+  assert.match(page, /role="tablist" aria-label="BP 视图"/)
+  const stats = read('src/components/client/ClientStatsTab.jsx')
+  for (const text of ['PlayerProfilePanel', 'MatchLogPanel', 'MatchListCard', 'buildDashboard', 'loadPlayerStats', 'loadPlayerGames', 'cl-record-modal', 'rd-archive-shell']) {
+    assert.ok(stats.includes(text), `ClientStatsTab missing ${text}`)
+  }
+  const opgg = read('src/components/client/ClientOpggTab.jsx')
+  for (const text of ['clientOpgg', 'cl-opgg-table', '按梯队', '按胜率', '按登场率', 'championIconUrl']) {
+    assert.ok(opgg.includes(text), `ClientOpggTab missing ${text}`)
+  }
+  const app = read('src/App.jsx')
+  assert.match(app, /import ClientPage from '\.\/pages\/ClientPage\.jsx'/)
+  assert.match(app, /\{ key: 'client', label: '客户端' \}/)
+  assert.match(app, /get\('tab'\)\) \|\| 'client'/, '默认首页为客户端页')
+  assert.match(app, /winTogglePin/)
+  assert.match(app, /IconPin/)
+  const css = read('src/styles/deck/client.css')
+  for (const selector of ['.cl-page', '.cl-lobby', '.cl-queue-card', '.cl-search', '.cl-found-panel', '.cl-page.cl-bp', '.cl-team-card', '.cl-bans', '.cl-pool-grid', '.cl-champ', '.cl-record-modal', '.cl-opgg-table', '.cl-confirm-mask', '@media (max-width: 1280px)', '@media (max-height: 760px)']) {
+    assert.ok(css.includes(selector), `client.css missing ${selector}`)
+  }
+  assert.ok(read('src/styles/deck/index.css').includes("@import './client.css'"))
+})
+
+test('客户端页面辅助函数：阶段判断、倒计时、房间准备、英雄池与 OP.GG 分路', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  assert.equal(lib.stageOf(null), 'disconnected')
+  assert.equal(lib.stageOf({ connected: false }), 'disconnected')
+  assert.equal(lib.stageOf({ connected: true, phase: 'Lobby' }), 'lobby')
+  assert.equal(lib.stageOf({ connected: true, phase: 'Matchmaking' }), 'searching')
+  assert.equal(lib.stageOf({ connected: true, phase: 'ReadyCheck' }), 'found')
+  assert.equal(lib.stageOf({ connected: true, phase: 'ChampSelect' }), 'bp')
+  assert.equal(lib.stageOf({ connected: true, phase: 'InProgress' }), 'ingame')
+  assert.equal(lib.stageOf({ connected: true, phase: 'PreEndOfGame' }), 'result')
+  assert.equal(lib.formatClock(0), '00:00')
+  assert.equal(lib.formatClock(43), '00:43')
+  assert.equal(lib.formatClock(125), '02:05')
+  assert.equal(lib.remainingSeconds(1000 + 8500, 1000), 9)
+  assert.equal(lib.remainingSeconds(1000, 2000), 0)
+  assert.deepEqual(lib.partyReadySummary({ members: [{ ready: true }, { ready: false }] }), { ready: 1, total: 2, allReady: false })
+  assert.deepEqual(lib.partyReadySummary({ members: [{ ready: true }, { ready: true }] }), { ready: 2, total: 2, allReady: true })
+
+  assert.equal(lib.turnText({ turn: { active: true, isLocal: true, type: 'ban' } }), '轮到你禁用')
+  assert.equal(lib.turnText({ turn: { active: true, isLocal: true, type: 'pick' } }), '轮到你选择')
+  assert.equal(lib.turnText({ turn: { active: true, isLocal: false, side: 'enemy', type: 'pick' } }), '敌方正在选择')
+  assert.equal(lib.turnText({ turn: { active: false } }), '等待其他玩家操作')
+  assert.equal(lib.timerRatio({ leftMs: 15000, totalMs: 30000 }), 0.5)
+  assert.equal(lib.timerRatio({ leftMs: 1000, totalMs: 0 }), 0)
+  assert.equal(lib.timerRatio({ leftMs: 1000, totalMs: 30000, isInfinite: true }), 0)
+
+  const rows = lib.friendRows([{ summonerId: 1, puuid: 'a', name: 'A' }, { summonerId: 2, puuid: 'b', name: 'B' }], { members: [{ puuid: 'a' }] })
+  assert.equal(rows.find((r) => r.puuid === 'a').inLobby, true)
+  assert.equal(rows.find((r) => r.puuid === 'b').inLobby, false)
+
+  const pool = lib.buildChampionPool(
+    { champions: [{ id: 103, name: '九尾妖狐', roles: ['MAGE'], owned: true }, { id: 64, name: '盲僧', roles: [], owned: false }] },
+    { champions: { 103: { name: '九尾妖狐', alias: 'Ahri' }, 84: { name: '离群之刺', alias: 'Akali' } } }
+  )
+  assert.deepEqual(pool.map((c) => c.id).sort((a, b) => a - b), [64, 84, 103])
+  assert.equal(pool.find((c) => c.id === 84).name, '离群之刺')
+  assert.equal(pool.find((c) => c.id === 84).alias, 'Akali')
+  const roleMap = lib.buildOpggRoleMap({ list: [{ championId: 84, positions: [{ role: 'MIDDLE', roleRate: 80 }, { role: 'TOP', roleRate: 18 }] }, { championId: 64, positions: [{ role: 'JUNGLE', roleRate: 99 }] }] })
+  assert.deepEqual(roleMap[84], ['mid', 'top'])
+  assert.deepEqual(roleMap[64], ['jungle'])
+  assert.deepEqual(lib.filterChampions(pool, { role: 'mid', roleMap }).map((c) => c.id), [84])
+  assert.deepEqual(lib.filterChampions(pool, { query: 'akali', roleMap }).map((c) => c.id), [84])
+  assert.equal(lib.filterChampions(pool, { role: 'all', roleMap }).length, 3)
+  assert.equal(lib.championIconUrl(84), 'lcu://lol-game-data/assets/v1/champion-icons/84.png')
+  assert.equal(lib.profileIconUrl(7), 'lcu://lol-game-data/assets/v1/profile-icons/7.jpg')
+  assert.equal(lib.championIconUrl(0), '')
+})

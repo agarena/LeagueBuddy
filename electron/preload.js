@@ -34,6 +34,16 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('ingame:suggest:result', handler)
     return () => ipcRenderer.removeListener('ingame:suggest:result', handler)
   },
+  clientGetState: () => ipcRenderer.invoke('client:getState'),
+  clientAction: (payload) => ipcRenderer.invoke('client:action', payload),
+  clientOpgg: (payload) => ipcRenderer.invoke('client:opgg', payload),
+  onClientState: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('client:state', handler)
+    return () => ipcRenderer.removeListener('client:state', handler)
+  },
+  winGetPin: () => ipcRenderer.invoke('win:getPin'),
+  winTogglePin: () => ipcRenderer.invoke('win:togglePin'),
   onSettingsChanged: (listener) => {
     const handler = (_event, settings) => listener(settings)
     ipcRenderer.on('settings:changed', handler)

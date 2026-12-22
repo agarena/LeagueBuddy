@@ -20,6 +20,12 @@ export default defineConfig({
         if (/core[\\/]lcu[\\/]loot-plan\.js$/.test(id)) {
           return { code: code.replace(/module\.exports\s*=/, 'const lootPlanExports = ') + '\nexport default lootPlanExports\n', map: null }
         }
+        if (/core[\\/]chat[\\/]hotkeys\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const hotkeyExports = ') + '\nexport default hotkeyExports\n', map: null }
+        }
+        if (/core[\\/]chat[\\/]template\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const templateExports = ') + '\nexport default templateExports\n', map: null }
+        }
         return null
       },
     },

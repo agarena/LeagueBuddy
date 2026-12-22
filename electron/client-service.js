@@ -1,0 +1,384 @@
+'use strict'
+
+// 主窗口「客户端」页面的数据服务：监听 LCU 阶段事件并整理房间 / 匹配 / BP / 结算状态，
+// 同时提供页面按钮对应的 LCU 操作（建房、邀请、准备、排队、接受对局、选人禁用等）。
+
+const { lcuRequest } = require('../core/lcu/api')
+const connection = require('../core/lcu/connection')
+const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
+const {
+  QUEUES,
+  stageForPhase,
+  normalizeLobby,
+  normalizeFriends,
+  normalizeReadyCheck,
+  normalizeSearch,
+  buildChampSelectView,
+  planAction,
+} = require('../core/client/room')
+
+const FRIENDS_TTL_MS = 15 * 1000
+const SUMMONER_TTL_MS = 60 * 1000
+const REJOIN_TTL_MS = 12 * 1000
+const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
+
+function createClientService(options = {}) {
+  const request = options.request || lcuRequest
+  const discover = options.discover || connection.discover
+  const broadcast = typeof options.broadcast === 'function' ? options.broadcast : () => {}
+  const now = typeof options.now === 'function' ? options.now : Date.now
+
+  let stopped = true
+  let ticking = false
+  let pendingTick = false
+  let tickTimer = null
+  let heartbeatTimer = null
+  let watch = null
+  let ownsWatch = false
+
+  let state = null
+  let lastJson = ''
+  let summonerCache = { at: 0, value: null }
+  let friendsCache = { at: 0, value: [] }
+  let lobbyCache = { at: 0, value: null }
+  let searchStartedAt = 0
+  let readyDeadlineAt = 0
+  let pendingRejoin = null
+
+  async function lcu(conn, apiPath, reqOptions = {}) {
+    try {
+      const res = await request(conn, apiPath, { timeout: 4500, ...reqOptions })
+      if (!res || res.status < 200 || res.status >= 300) return null
+      return res.json
+    } catch {
+      return null
+    }
+  }
+
+  function scheduleHeartbeat() {
+    if (stopped || heartbeatTimer) return
+    heartbeatTimer = setTimeout(() => {
+      heartbeatTimer = null
+      scheduleTick(0)
+    }, 1000)
+    if (heartbeatTimer && typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref()
+  }
+
+  function scheduleTick(delay = 60) {
+    if (stopped) return
+    if (ticking) {
+      pendingTick = true
+      return
+    }
+    if (tickTimer) clearTimeout(tickTimer)
+    tickTimer = setTimeout(() => {
+      tickTimer = null
+      tick().catch(() => {})
+    }, Math.max(0, delay))
+    if (tickTimer && typeof tickTimer.unref === 'function') tickTimer.unref()
+  }
+
+  function publish(next) {
+    state = next
+    const json = JSON.stringify(next)
+    if (json === lastJson) return
+    lastJson = json
+    broadcast('client:state', next)
+  }
+
+  function disconnectedState() {
+    return {
+      connected: false,
+      phase: '',
+      stage: 'lobby',
+      summoner: null,
+      lobby: { exists: false },
+      search: { searching: false, state: '', startedAt: 0 },
+      readyCheck: { active: false, state: '', playerResponse: 'None', accepted: false, declined: false, deadlineAt: 0, declinerIds: [] },
+      champSelect: null,
+      friends: [],
+      queues: QUEUES,
+      pendingRejoin: false,
+    }
+  }
+
+  async function fetchSummoner(conn) {
+    if (summonerCache.value && now() - summonerCache.at < SUMMONER_TTL_MS) return summonerCache.value
+    const json = await lcu(conn, '/lol-summoner/v1/current-summoner')
+    if (json && typeof json === 'object') {
+      const value = {
+        summonerId: Number(json.summonerId) || null,
+        puuid: String(json.puuid || ''),
+        gameName: String(json.gameName || json.displayName || ''),
+        tagLine: String(json.tagLine || ''),
+        displayName: String(json.displayName || ''),
+        level: Number(json.summonerLevel) || null,
+        iconId: Number(json.profileIconId) || 0,
+      }
+      summonerCache = { at: now(), value }
+      return value
+    }
+    return summonerCache.value
+  }
+
+  async function fetchFriends(conn, force = false) {
+    if (!force && now() - friendsCache.at < FRIENDS_TTL_MS) return friendsCache.value
+    const list = await lcu(conn, '/lol-chat/v1/friends')
+    if (Array.isArray(list)) {
+      friendsCache = { at: now(), value: normalizeFriends(list) }
+      return friendsCache.value
+    }
+    if (!friendsCache.value.length) friendsCache = { at: now(), value: [] }
+    return friendsCache.value
+  }
+
+  function selfInfo(conn) {
+    return {
+      selfSummonerId: (summonerCache.value && summonerCache.value.summonerId) || (conn && conn.summoner && conn.summoner.summonerId) || 0,
+      selfPuuid: (summonerCache.value && summonerCache.value.puuid) || (conn && conn.summoner && conn.summoner.puuid) || (conn && conn.puuid) || '',
+    }
+  }
+
+  async function fetchLobby(conn) {
+    const raw = await lcu(conn, '/lol-lobby/v2/lobby')
+    if (!raw) {
+      lobbyCache = { at: now(), value: { exists: false } }
+      return lobbyCache.value
+    }
+    const lobby = normalizeLobby(raw, selfInfo(conn))
+    lobbyCache = { at: now(), value: lobby }
+    return lobby
+  }
+
+  async function handlePendingRejoin(conn, phase, lobby) {
+    if (!pendingRejoin) return
+    if (now() > pendingRejoin.expireAt) {
+      pendingRejoin = null
+      return
+    }
+    if (phase === 'ChampSelect') return
+    if (phase === 'Lobby' && lobby && lobby.exists) {
+      pendingRejoin = null
+      return
+    }
+    if (phase === 'Lobby' || phase === 'None' || phase === 'Matchmaking' || phase === 'ReadyCheck' || !phase) {
+      if (lobby && lobby.exists) {
+        pendingRejoin = null
+        return
+      }
+      const target = pendingRejoin
+      pendingRejoin = null
+      const created = await lcu(conn, '/lol-lobby/v2/lobby', { method: 'POST', body: { queueId: target.queueId } })
+      if (created && typeof created === 'object') {
+        lobbyCache = { at: now(), value: normalizeLobby(created, selfInfo(conn)) }
+      } else {
+        lobbyCache = { at: 0, value: null }
+      }
+      scheduleTick(300)
+    }
+  }
+
+  async function tick() {
+    if (ticking || stopped) return state
+    ticking = true
+    try {
+      const conn = await discover({ force: false })
+      if (!conn) {
+        summonerCache = { at: 0, value: null }
+        lobbyCache = { at: 0, value: null }
+        pendingRejoin = null
+        publish(disconnectedState())
+        return state
+      }
+
+      const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+      const phase = typeof phaseRaw === 'string' ? phaseRaw : (phaseRaw && phaseRaw.phase) || ''
+      const summoner = await fetchSummoner(conn)
+      const stage = stageForPhase(phase)
+
+      if (phase === 'Matchmaking') {
+        if (!searchStartedAt) searchStartedAt = now()
+      } else {
+        searchStartedAt = 0
+      }
+
+      let lobby = { exists: false }
+      let searchRaw = ''
+      let readyRaw = null
+      if (ACTIVE_PHASES.has(phase) || pendingRejoin) {
+        const [lobbyValue, searchValue, readyValue] = await Promise.all([
+          fetchLobby(conn),
+          (phase === 'Matchmaking' || phase === 'ReadyCheck') ? lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state') : Promise.resolve(''),
+          phase === 'ReadyCheck' ? lcu(conn, '/lol-matchmaking/v1/ready-check') : Promise.resolve(null),
+        ])
+        lobby = lobbyValue
+        searchRaw = searchValue || ''
+        readyRaw = readyValue
+      }
+      if (pendingRejoin) {
+        await handlePendingRejoin(conn, phase, lobby)
+        if (lobbyCache.value) lobby = lobbyCache.value
+      }
+
+      const readyCheck = normalizeReadyCheck(readyRaw, phase, now())
+      if (readyCheck.active) {
+        if (readyDeadlineAt && readyCheck.deadlineAt) {
+          // 客户端没给剩余时间时沿用上次的截止时间，避免每次轮询都刷新
+          readyCheck.deadlineAt = readyRaw && Number(readyRaw.timer) > 0 ? readyCheck.deadlineAt : readyDeadlineAt
+        }
+        readyDeadlineAt = readyCheck.deadlineAt
+      } else {
+        readyDeadlineAt = 0
+      }
+
+      let champSelect = null
+      if (phase === 'ChampSelect') {
+        const [session, gameflow] = await Promise.all([
+          lcu(conn, '/lol-champ-select/v1/session'),
+          lcu(conn, '/lol-gameflow/v1/session'),
+        ])
+        if (session) {
+          const selfPuuid = (summoner && summoner.puuid) || (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
+          champSelect = buildChampSelectView({ session, gameflow, selfPuuid, phase })
+        }
+      }
+
+      let friends = friendsCache.value
+      if (stage === 'lobby' || stage === 'searching' || stage === 'found') {
+        friends = await fetchFriends(conn)
+      }
+
+      publish({
+        connected: true,
+        phase,
+        stage,
+        summoner,
+        lobby,
+        search: { ...normalizeSearch(searchRaw, phase), startedAt: searchStartedAt },
+        readyCheck,
+        champSelect,
+        friends,
+        queues: QUEUES,
+        pendingRejoin: !!pendingRejoin,
+      })
+
+      if (ACTIVE_PHASES.has(phase)) scheduleHeartbeat()
+    } finally {
+      ticking = false
+      if (pendingTick && !stopped) {
+        pendingTick = false
+        scheduleTick(30)
+      }
+    }
+    return state
+  }
+
+  async function runAction(payload) {
+    const p = payload && typeof payload === 'object' ? payload : {}
+    const type = String(p.type || '')
+    const plan = planAction(p)
+    if (plan.error) return { ok: false, error: plan.error }
+    const conn = await discover({ force: false })
+    if (!conn) return { ok: false, error: '客户端未连接' }
+
+    if (type === 'champSelect:exit' && p.returnToRoom !== false) {
+      const prev = state && state.champSelect
+      const queueId = Number(prev && prev.queueId) || Number(state && state.lobby && state.lobby.queueId) || 0
+      if (queueId) pendingRejoin = { queueId, at: now(), expireAt: now() + REJOIN_TTL_MS }
+    }
+
+    const outcomes = []
+    for (const step of plan.requests) {
+      let res = null
+      try {
+        res = await request(conn, step.path, {
+          method: step.method,
+          body: step.body == null ? null : step.body,
+          timeout: 5000,
+        })
+      } catch (error) {
+        return { ok: false, error: (error && error.message) || '请求失败' }
+      }
+      const ok = !!res && res.status >= 200 && res.status < 300
+      outcomes.push({ method: step.method, path: step.path, status: res ? res.status : 0, ok })
+      if (!ok) {
+        const status = res ? res.status : 0
+        let message = ''
+        try {
+          if (res && res.json && (res.json.message || res.json.errorCode)) message = String(res.json.message || res.json.errorCode)
+          else if (res && typeof res.text === 'string' && res.text) message = res.text.slice(0, 120)
+        } catch {
+          message = ''
+        }
+        return { ok: false, error: message || `客户端返回 ${status || '无响应'}`, status, outcomes, type }
+      }
+    }
+
+    if (p.refresh !== false) {
+      await tick().catch(() => {})
+      scheduleTick(type === 'champSelect:exit' ? 300 : 80)
+    }
+    return { ok: true, type, outcomes }
+  }
+
+  function start() {
+    if (!stopped) return
+    stopped = false
+    if (options.watch !== false) {
+      if (options.watch) {
+        watch = options.watch
+      } else {
+        watch = createLcuWatch({
+          discover,
+          request,
+          fallbackMs: 2500,
+          subscriptions: DEFAULT_SUBSCRIPTIONS,
+          onEvent: () => scheduleTick(90),
+          onPhase: () => scheduleTick(60),
+          onFallback: () => scheduleTick(0),
+          onConnected: () => {
+            summonerCache = { at: 0, value: null }
+            friendsCache = { at: 0, value: [] }
+            scheduleTick(0)
+          },
+          log: () => {},
+        })
+        ownsWatch = true
+      }
+      if (typeof watch.start === 'function') {
+        try { watch.start() } catch { /* ignore */ }
+      }
+    }
+    scheduleTick(0)
+  }
+
+  function stop() {
+    stopped = true
+    pendingTick = false
+    if (tickTimer) clearTimeout(tickTimer)
+    tickTimer = null
+    if (heartbeatTimer) clearTimeout(heartbeatTimer)
+    heartbeatTimer = null
+    if (watch && ownsWatch && typeof watch.stop === 'function') {
+      try { watch.stop() } catch { /* ignore */ }
+    }
+    watch = null
+    ownsWatch = false
+  }
+
+  function refresh() {
+    summonerCache = { at: 0, value: summonerCache.value }
+    scheduleTick(0)
+  }
+
+  return {
+    start,
+    stop,
+    refresh,
+    tick,
+    getState: () => state || disconnectedState(),
+    runAction,
+  }
+}
+
+module.exports = { createClientService, ACTIVE_PHASES, FRIENDS_TTL_MS }

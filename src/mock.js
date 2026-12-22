@@ -823,6 +823,18 @@ export const mockApi = {
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
   onIngameSuggestResult: () => () => {},
+  clientGetState: async () => ({ ok: true, data: ensureMockClientState() }),
+  clientAction: async (payload) => ({ ok: true, data: mockClientApplyAction(payload || {}) }),
+  clientOpgg: async ({ mode = 'ranked' } = {}) => ({ ok: true, data: mockClientOpggData(mode) }),
+  onClientState: (listener) => {
+    mockClientListeners.add(listener)
+    return () => mockClientListeners.delete(listener)
+  },
+  winGetPin: async () => ({ ok: true, data: !!mockPinned }),
+  winTogglePin: async () => {
+    mockPinned = !mockPinned
+    return { ok: true, data: { ok: true, pinned: mockPinned } }
+  },
   info: async () => ({ ok: true, data: { version: '1.1.24', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => ({
     ok: true,
@@ -1662,6 +1674,7 @@ function mockLevelFor(puuid) {
   return 40 + (mockHash(puuid) % 380)
 }
 
+const MOCK_PUBLIC_CHAMPION_IDS = new Set([1, 11, 15, 17, 22, 38, 40, 51, 53, 61, 62, 64, 69, 81, 85, 86, 89, 92, 103, 105, 115, 119, 120, 145, 150, 157, 161, 164, 202, 222, 234, 236, 238, 350, 360, 412, 429, 497, 517, 518, 711, 777, 875])
 const MOCK_CHAMPION_NAMES = {
   103: '九尾妖狐', 157: '疾风剑豪', 99: '光辉女郎', 64: '盲僧', 51: '赏金猎人',
   86: '德玛西亚之力', 67: '暗夜猎手', 92: '放逐之刃', 53: '蒸汽机器人', 17: '迅捷斥候',
@@ -1706,7 +1719,7 @@ const MOCK_MATCH_ASSETS = {
   champions: Object.fromEntries(Object.entries(MOCK_CHAMPION_NAMES).map(([id, name]) => [Number(id), {
     name,
     alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
-    icon: `https://cdn.communitydragon.org/latest/champion/${id}/square`,
+    icon: MOCK_PUBLIC_CHAMPION_IDS.has(Number(id)) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,
   }])),
   perks: {
     8005: { name: '强攻', icon: `${PERK}/7204_Precision/PressTheAttack/PressTheAttack.png` },
@@ -2789,4 +2802,446 @@ function mockLiveGame() {
     },
     mock: true,
   }
+}
+
+// ---------- 客户端页面（房间 / 匹配 / BP / 结算）mock ----------
+let mockPinned = false
+let mockClientCache = null
+let mockClientTimers = []
+const mockClientListeners = new Set()
+
+const MOCK_CLIENT_QUEUES = [
+  { key: 'flex', queueId: 440, name: '灵活组排', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队，按段位匹配', maxParty: 5, estimate: '约 1:40' },
+  { key: 'solo', queueId: 420, name: '单双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', maxParty: 2, estimate: '约 2:10' },
+  { key: 'normal', queueId: 400, name: '匹配模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '轻松组队，不计算排位胜点', maxParty: 5, estimate: '约 1:20' },
+  { key: 'aram', queueId: 450, name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，快速开团', maxParty: 5, estimate: '约 0:50' },
+]
+
+function mockClientSummoner() {
+  return { summonerId: 1001, puuid: MOCK_SELF_PUUID, gameName: '晚风不渡', tagLine: '0520', displayName: '晚风不渡#0520', level: 214, iconId: 4568 }
+}
+
+function mockClientFriends() {
+  const extra = [
+    { summonerId: 2004, puuid: 'mock-friend-jungle', gameName: '暗影猎手', tagLine: '7501', availability: 'chat', iconId: 9 },
+    { summonerId: 2005, puuid: 'mock-friend-adc', gameName: '峡谷冲分怪', tagLine: '9902', availability: 'offline', iconId: 12 },
+    { summonerId: 2006, puuid: 'mock-friend-sup', gameName: '辅助只跟ADC', tagLine: '1188', availability: 'dnd', iconId: 16, inGame: true },
+  ]
+  const base = MOCK_FRIENDS.map((friend, index) => ({
+    summonerId: 2001 + index,
+    puuid: friend.puuid,
+    gameName: friend.gameName,
+    tagLine: friend.tagLine,
+    name: `${friend.gameName}#${friend.tagLine}`,
+    availability: 'chat',
+    online: true,
+    inGame: false,
+    status: 'outOfGame',
+    iconId: [5, 13, 21][index],
+    groupName: '我的好友',
+  }))
+  return [...base, ...extra.map((f) => ({ ...f, name: `${f.gameName}#${f.tagLine}`, online: f.availability !== 'offline', inGame: !!f.inGame, status: f.inGame ? 'inGame' : '', groupName: '我的好友' }))]
+}
+
+function mockClientMember(index, { self = false, leader = false, ready = true } = {}) {
+  const friends = mockClientFriends()
+  if (self) {
+    const sm = mockClientSummoner()
+    return { summonerId: sm.summonerId, puuid: sm.puuid, name: sm.displayName, gameName: sm.gameName, tagLine: sm.tagLine, level: sm.level, iconId: sm.iconId, isSelf: true, isLeader: leader, ready, allowedStartActivity: leader, teamId: 0, position: 'middle' }
+  }
+  const f = friends[(index - 1) % friends.length]
+  const positions = ['top', 'jungle', 'bottom', 'utility', 'top', 'mid']
+  return { summonerId: f.summonerId, puuid: f.puuid, name: f.name, gameName: f.gameName, tagLine: f.tagLine, level: 180 + (index * 37) % 220, iconId: f.iconId, isSelf: false, isLeader: leader, ready, allowedStartActivity: true, teamId: 0, position: positions[index % positions.length] }
+}
+
+function mockClientLobby(queueKey, members) {
+  const queue = MOCK_CLIENT_QUEUES.find((q) => q.key === queueKey) || MOCK_CLIENT_QUEUES[0]
+  const list = (members || []).slice(0, queue.maxParty)
+  const local = list.find((m) => m.isSelf)
+  const leader = list.some((m) => m.isLeader)
+  const allReady = list.every((m) => m.ready !== false)
+  return {
+    exists: true,
+    lobbyId: `mock-lobby-${queue.key}`,
+    partyId: `mock-party-${queue.key}`,
+    queueId: queue.queueId,
+    queueKey: queue.key,
+    queueName: queue.name,
+    isCustom: false,
+    gameMode: 'CLASSIC',
+    maxLobbySize: queue.maxParty,
+    isLeader: !!(local && local.isLeader),
+    canStartActivity: leader && allReady,
+    localReady: local ? local.ready !== false : false,
+    members: list,
+    invitations: [],
+  }
+}
+
+function mockClientEmptyReadyCheck() {
+  return { active: false, state: '', playerResponse: 'None', accepted: false, declined: false, deadlineAt: 0, declinerIds: [] }
+}
+
+function mockClientTeamMember(cellId, roleKey, opts = {}) {
+  const positions = { top: 'top', jungle: 'jungle', mid: 'middle', bottom: 'bottom', utility: 'utility' }
+  const labels = { top: '上路', jungle: '打野', middle: '中路', bottom: '下路', utility: '辅助' }
+  return {
+    cellId,
+    puuid: opts.puuid || '',
+    isSelf: !!opts.isSelf,
+    team: opts.enemy ? 2 : 1,
+    championId: opts.championId || 0,
+    pickIntentId: opts.pickIntentId || 0,
+    pickActionChampionId: 0,
+    revealedChampionId: opts.championId || 0,
+    revealedSource: opts.championId ? 'locked' : '',
+    championForStats: opts.championId || opts.pickIntentId || 0,
+    isLocked: !!opts.championId,
+    assignedPosition: positions[roleKey],
+    assignedPositionLabel: labels[positions[roleKey]],
+    roleKey,
+    summonerId: opts.summonerId || null,
+    selectedSkinId: 0,
+    isActing: !!opts.isActing,
+  }
+}
+
+function mockClientChampSelect() {
+  const friends = mockClientFriends()
+  const teamPuuids = [MOCK_SELF_PUUID, friends[0].puuid, friends[1].puuid, friends[2].puuid, 'mock-friend-jungle']
+  const myTeam = [
+    mockClientTeamMember(1, 'top', { puuid: teamPuuids[1] }),
+    mockClientTeamMember(3, 'jungle', { puuid: teamPuuids[4], pickIntentId: 64 }),
+    mockClientTeamMember(2, 'mid', { puuid: teamPuuids[0], isSelf: true, isActing: true }),
+    mockClientTeamMember(4, 'bottom', { puuid: teamPuuids[2], pickIntentId: 51 }),
+    mockClientTeamMember(5, 'utility', { puuid: teamPuuids[3] }),
+  ]
+  const theirTeam = [
+    mockClientTeamMember(6, 'top', { enemy: true, championId: 86 }),
+    mockClientTeamMember(7, 'jungle', { enemy: true, championId: 64 }),
+    mockClientTeamMember(8, 'mid', { enemy: true, championId: 103 }),
+    mockClientTeamMember(9, 'bottom', { enemy: true, championId: 67 }),
+    mockClientTeamMember(10, 'utility', { enemy: true, championId: 53 }),
+  ]
+  const action = { id: 11, actorCellId: 2, type: 'ban', championId: 0, completed: false, isInProgress: true, isAlly: true, isLocal: true }
+  return {
+    active: true,
+    queueId: 420,
+    gameMode: 'CLASSIC',
+    side: 'blue',
+    sideLabel: '蓝色方（左下侧）',
+    localCellId: 2,
+    myTeam,
+    theirTeam,
+    localMember: myTeam.find((m) => m.isSelf),
+    bans: { myTeam: [350, 157], theirTeam: [238, 22] },
+    actions: [action],
+    currentAction: action,
+    localAction: action,
+    turn: { active: true, type: 'ban', side: 'ally', actorCellId: 2, isLocal: true, championId: 0 },
+    timer: { phase: 'BAN_PICK', leftMs: 23000, totalMs: 30000, isInfinite: false },
+    chatRoom: 'mock-champ-room',
+    isAram: false,
+  }
+}
+
+function buildMockClientState(stageKey) {
+  const summoner = mockClientSummoner()
+  const base = {
+    connected: true,
+    phase: 'Lobby',
+    stage: 'lobby',
+    summoner,
+    lobby: { exists: false },
+    search: { searching: false, state: '', startedAt: 0 },
+    readyCheck: mockClientEmptyReadyCheck(),
+    champSelect: null,
+    friends: mockClientFriends(),
+    queues: MOCK_CLIENT_QUEUES,
+    pendingRejoin: false,
+  }
+  const key = String(stageKey || 'party').toLowerCase()
+  if (key === 'disconnected') return { ...base, connected: false, phase: '', summoner: null, friends: [] }
+  if (key === 'lobby') return base
+  const self = mockClientMember(0, { self: true, leader: true })
+  const mate1 = mockClientMember(1, { ready: true })
+  const mate2 = mockClientMember(2, { ready: true })
+  if (key === 'party' || key === 'room') {
+    return { ...base, lobby: mockClientLobby('flex', [self, mate1, mate2]) }
+  }
+  if (key === 'solo') {
+    return { ...base, lobby: mockClientLobby('solo', [self]), phase: 'Lobby' }
+  }
+  if (key === 'searching' || key === 'search') {
+    const lobby = mockClientLobby('flex', [self, mate1, mate2])
+    lobby.canStartActivity = false
+    return { ...base, phase: 'Matchmaking', lobby, search: { searching: true, state: 'Searching', startedAt: Date.now() - 43000 } }
+  }
+  if (key === 'found' || key === 'ready') {
+    const lobby = mockClientLobby('flex', [self, mate1, mate2])
+    lobby.canStartActivity = false
+    return {
+      ...base,
+      phase: 'ReadyCheck',
+      lobby,
+      search: { searching: false, state: 'Found', startedAt: 0 },
+      readyCheck: { active: true, state: 'InProgress', playerResponse: 'None', accepted: false, declined: false, deadlineAt: Date.now() + 8600, declinerIds: [] },
+    }
+  }
+  if (key === 'bp' || key === 'champselect' || key === 'draft') {
+    const lobby = mockClientLobby('flex', [self, mate1, mate2, mockClientMember(3), mockClientMember(4)])
+    lobby.canStartActivity = false
+    return { ...base, phase: 'ChampSelect', lobby, champSelect: mockClientChampSelect() }
+  }
+  if (key === 'ingame') return { ...base, phase: 'InProgress', lobby: { exists: false } }
+  if (key === 'result') return { ...base, phase: 'EndOfGame', lobby: { exists: false } }
+  return { ...base, lobby: mockClientLobby('flex', [self, mate1, mate2]) }
+}
+
+function mockClientStageParam() {
+  try {
+    const params = new URLSearchParams(location.search)
+    return params.get('clientStage') || ''
+  } catch {
+    return ''
+  }
+}
+
+function ensureMockClientState() {
+  if (!mockClientCache) mockClientCache = buildMockClientState(mockClientStageParam() || 'party')
+  return mockClientCache
+}
+
+function mockClientEmit() {
+  if (!mockClientCache) return
+  const snap = JSON.parse(JSON.stringify(mockClientCache))
+  for (const listener of Array.from(mockClientListeners)) {
+    try { listener(snap) } catch { /* ignore */ }
+  }
+}
+
+function mockClientLater(ms, fn) {
+  const id = setTimeout(() => {
+    mockClientTimers = mockClientTimers.filter((t) => t !== id)
+    try { fn() } catch { /* ignore */ }
+  }, ms)
+  mockClientTimers.push(id)
+}
+
+function mockClientClearTimers() {
+  for (const id of mockClientTimers) clearTimeout(id)
+  mockClientTimers = []
+}
+
+function mockClientStartChampSelect() {
+  const state = ensureMockClientState()
+  state.phase = 'ChampSelect'
+  state.readyCheck = mockClientEmptyReadyCheck()
+  state.search = { searching: false, state: '', startedAt: 0 }
+  state.champSelect = mockClientChampSelect()
+  mockClientEmit()
+}
+
+function mockClientAdvanceTurn(state) {
+  const cs = state.champSelect
+  if (!cs) return
+  cs.turn = { active: true, type: 'pick', side: 'ally', actorCellId: 2, isLocal: true, championId: 0 }
+  const action = { id: 21, actorCellId: 2, type: 'pick', championId: 0, completed: false, isInProgress: true, isAlly: true, isLocal: true }
+  cs.actions = [action]
+  cs.currentAction = action
+  cs.localAction = action
+  cs.timer = { phase: 'BAN_PICK', leftMs: 24000, totalMs: 30000, isInfinite: false }
+  for (const m of cs.myTeam) m.isActing = m.cellId === 2
+  mockClientEmit()
+}
+
+function mockClientApplyAction(payload) {
+  const state = ensureMockClientState()
+  const type = String(payload.type || '')
+  if (type === 'lobby:create') {
+    const queue = MOCK_CLIENT_QUEUES.find((q) => q.key === payload.queueKey) || MOCK_CLIENT_QUEUES[0]
+    state.phase = 'Lobby'
+    state.champSelect = null
+    state.search = { searching: false, state: '', startedAt: 0 }
+    state.readyCheck = mockClientEmptyReadyCheck()
+    const self = mockClientMember(0, { self: true, leader: true })
+    const existing = state.lobby && state.lobby.exists ? state.lobby.members.filter((m) => !m.isSelf) : []
+    state.lobby = mockClientLobby(queue.key, [self, ...existing])
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'lobby:leave') {
+    mockClientClearTimers()
+    state.phase = 'Lobby'
+    state.lobby = { exists: false }
+    state.search = { searching: false, state: '', startedAt: 0 }
+    state.champSelect = null
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'lobby:invite') {
+    const friend = (state.friends || []).find((f) => Number(f.summonerId) === Number(payload.summonerId))
+    if (!friend) return { ok: false, error: '找不到这名好友' }
+    if (!state.lobby || !state.lobby.exists) return { ok: false, error: '还没有创建房间' }
+    if (state.lobby.members.some((m) => m.puuid === friend.puuid)) return { ok: true, type }
+    if (state.lobby.members.length >= state.lobby.maxLobbySize) return { ok: false, error: '房间已满' }
+    state.lobby.members.push({
+      summonerId: friend.summonerId, puuid: friend.puuid, name: friend.name, gameName: friend.gameName, tagLine: friend.tagLine,
+      level: 200, iconId: friend.iconId, isSelf: false, isLeader: false, ready: true, allowedStartActivity: true, teamId: 0, position: 'top',
+    })
+    state.lobby.canStartActivity = state.lobby.members.every((m) => m.ready !== false)
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'lobby:ready') {
+    if (!state.lobby || !state.lobby.exists) return { ok: false, error: '不在房间中' }
+    state.lobby.localReady = payload.ready !== false
+    const local = state.lobby.members.find((m) => m.isSelf)
+    if (local) local.ready = state.lobby.localReady
+    state.lobby.canStartActivity = state.lobby.isLeader && state.lobby.members.every((m) => m.ready !== false)
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'queue:start') {
+    if (!state.lobby || !state.lobby.exists) return { ok: false, error: '不在房间中' }
+    if (!state.lobby.isLeader) return { ok: false, error: '只有房主可以开始匹配' }
+    state.phase = 'Matchmaking'
+    state.lobby.canStartActivity = false
+    state.search = { searching: true, state: 'Searching', startedAt: Date.now() }
+    mockClientEmit()
+    mockClientClearTimers()
+    mockClientLater(6500, () => {
+      if (state.phase !== 'Matchmaking') return
+      state.phase = 'ReadyCheck'
+      state.search = { searching: false, state: 'Found', startedAt: 0 }
+      state.readyCheck = { active: true, state: 'InProgress', playerResponse: 'None', accepted: false, declined: false, deadlineAt: Date.now() + 9000, declinerIds: [] }
+      mockClientEmit()
+    })
+    return { ok: true, type }
+  }
+  if (type === 'queue:cancel') {
+    mockClientClearTimers()
+    state.phase = 'Lobby'
+    state.search = { searching: false, state: 'Invalid', startedAt: 0 }
+    if (state.lobby && state.lobby.exists) state.lobby.canStartActivity = state.lobby.isLeader
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'ready:accept') {
+    state.phase = 'ReadyCheck'
+    state.readyCheck = { ...(state.readyCheck || mockClientEmptyReadyCheck()), active: true, state: 'InProgress', playerResponse: 'Accepted', accepted: true, declined: false, deadlineAt: (state.readyCheck && state.readyCheck.deadlineAt) || Date.now() + 8000 }
+    mockClientEmit()
+    mockClientClearTimers()
+    mockClientLater(1000, () => mockClientStartChampSelect())
+    return { ok: true, type }
+  }
+  if (type === 'ready:decline') {
+    state.readyCheck = { ...(state.readyCheck || mockClientEmptyReadyCheck()), playerResponse: 'Declined', accepted: false, declined: true }
+    mockClientEmit()
+    mockClientClearTimers()
+    mockClientLater(900, () => {
+      state.phase = 'Lobby'
+      state.readyCheck = mockClientEmptyReadyCheck()
+      if (state.lobby && state.lobby.exists) state.lobby.canStartActivity = state.lobby.isLeader
+      mockClientEmit()
+    })
+    return { ok: true, type }
+  }
+  if (type === 'champSelect:hover') {
+    const cs = state.champSelect
+    if (!cs) return { ok: false, error: '当前不在选人阶段' }
+    const action = cs.localAction
+    if (action) {
+      action.championId = Number(payload.championId) || 0
+      cs.turn.championId = action.championId
+    }
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'champSelect:commit') {
+    const cs = state.champSelect
+    if (!cs) return { ok: false, error: '当前不在选人阶段' }
+    const action = cs.localAction
+    const championId = Number(payload.championId) || 0
+    if (!action || !championId) return { ok: false, error: '还没有选择英雄' }
+    const prevType = action.type
+    action.completed = true
+    action.isInProgress = false
+    action.championId = championId
+    if (prevType === 'ban') {
+      if (!cs.bans.myTeam.includes(championId)) cs.bans.myTeam.push(championId)
+    } else {
+      const self = cs.myTeam.find((m) => m.isSelf)
+      if (self) {
+        self.championId = championId
+        self.revealedChampionId = championId
+        self.isLocked = true
+        self.pickIntentId = championId
+        self.isActing = false
+      }
+    }
+    cs.turn = { active: false, type: '', side: '', actorCellId: null, isLocal: false, championId: 0 }
+    cs.currentAction = null
+    cs.localAction = null
+    for (const m of cs.myTeam) m.isActing = false
+    mockClientEmit()
+    mockClientClearTimers()
+    mockClientLater(1500, () => {
+      if (state.phase !== 'ChampSelect' || state.champSelect !== cs) return
+      if (prevType === 'ban') {
+        mockClientAdvanceTurn(state)
+      } else {
+        state.champSelect = null
+        state.phase = 'EndOfGame'
+        mockClientEmit()
+      }
+    })
+    return { ok: true, type }
+  }
+  if (type === 'champSelect:exit') {
+    mockClientClearTimers()
+    const queueKey = (state.champSelect && state.champSelect.queueKey) || (state.lobby && state.lobby.queueKey) || 'flex'
+    state.phase = 'Lobby'
+    state.champSelect = null
+    const self = mockClientMember(0, { self: true, leader: true })
+    state.lobby = mockClientLobby(queueKey === 'solo' ? 'solo' : 'flex', [self])
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'playAgain') {
+    mockClientClearTimers()
+    state.phase = 'Lobby'
+    state.champSelect = null
+    const self = mockClientMember(0, { self: true, leader: true })
+    state.lobby = mockClientLobby('flex', [self])
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  return { ok: false, error: '不支持的操作' }
+}
+
+const MOCK_CLIENT_OPGG_ROLES = {
+  103: ['MIDDLE', 'TOP'], 157: ['MIDDLE', 'TOP'], 99: ['MIDDLE', 'UTILITY'], 64: ['JUNGLE'], 51: ['BOTTOM', 'UTILITY'],
+  86: ['TOP'], 67: ['BOTTOM'], 92: ['TOP', 'MIDDLE'], 53: ['UTILITY'], 17: ['TOP', 'MIDDLE'],
+  22: ['TOP', 'JUNGLE'], 412: ['UTILITY'], 238: ['MIDDLE', 'JUNGLE'], 145: ['MIDDLE', 'JUNGLE'], 498: ['BOTTOM'],
+  350: ['BOTTOM', 'UTILITY'], 110: ['JUNGLE'], 236: ['TOP', 'MIDDLE'],
+}
+
+function mockClientOpggData(mode) {
+  const ids = Object.keys(MOCK_CHAMPION_NAMES).map(Number)
+  const list = ids.map((id) => {
+    const seed = mockHash(`${mode}:${id}`)
+    const roles = MOCK_CLIENT_OPGG_ROLES[id] || ['MIDDLE']
+    const positions = roles.map((role, index) => ({
+      role,
+      play: 1800 + ((seed + index * 97) % 16000),
+      winRate: 47.5 + ((seed + index * 31) % 70) / 10,
+      pickRate: 3 + ((seed + index * 53) % 110) / 10,
+      roleRate: index === 0 ? 78 + (seed % 16) : 16 + (seed % 12),
+      tier: `T${1 + ((seed + index * 7) % 5)}`,
+      counters: [ids[(ids.indexOf(id) + 3) % ids.length], ids[(ids.indexOf(id) + 7) % ids.length]].map((cid, ci) => ({ championId: cid, play: 400 + ((seed + ci * 17) % 900), win: 180 + ((seed + ci * 29) % 300) })),
+    }))
+    return { championId: id, positions }
+  })
+  return { region: 'kr', mode: mode === 'aram' ? 'aram' : 'ranked', fetchedAt: Date.now(), list, stale: false, error: null }
 }

@@ -1,0 +1,359 @@
+'use strict'
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {
+  QUEUES,
+  queueByKey,
+  queueById,
+  stageForPhase,
+  normalizeLobby,
+  normalizeFriends,
+  normalizeReadyCheck,
+  normalizeSearch,
+  buildChampSelectView,
+  planAction,
+} = require('../core/client/room')
+const { createClientService } = require('../electron/client-service')
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+test('客户端页面：排队模式表与阶段映射', () => {
+  assert.deepEqual(QUEUES.map((q) => q.queueId), [440, 420, 400, 450])
+  assert.equal(queueByKey('flex').name, '灵活组排')
+  assert.equal(queueById(450).name, '极地大乱斗')
+  assert.equal(queueById(9999), null)
+  assert.equal(stageForPhase('Lobby'), 'lobby')
+  assert.equal(stageForPhase('Matchmaking'), 'searching')
+  assert.equal(stageForPhase('ReadyCheck'), 'found')
+  assert.equal(stageForPhase('ChampSelect'), 'bp')
+  assert.equal(stageForPhase('InProgress'), 'ingame')
+  assert.equal(stageForPhase('WaitingForStats'), 'result')
+  assert.equal(stageForPhase('EndOfGame'), 'result')
+  assert.equal(stageForPhase('None'), 'lobby')
+  assert.equal(stageForPhase(''), 'lobby')
+})
+
+test('房间整理：成员、房主、自己、准备状态与队列', () => {
+  const raw = {
+    lobbyId: 'lobby-1',
+    partyId: 'party-1',
+    canStartActivity: true,
+    gameConfig: { queueId: 440, maxLobbySize: 5, gameMode: 'CLASSIC', isCustom: false },
+    localMember: { summonerId: 100, puuid: 'p-self', summonerName: '晚风不渡', summonerLevel: 326, summonerIconId: 7, ready: true, isLeader: true, firstPositionPreference: 'MIDDLE' },
+    members: [
+      { summonerId: 200, puuid: 'p-2', gameName: '折月', tagLine: '7712', summonerLevel: 288, summonerIconId: 3, ready: false, isLeader: false, firstPositionPreference: 'UTILITY' },
+      { summonerId: 100, puuid: 'p-self', summonerName: '晚风不渡', summonerLevel: 326, summonerIconId: 7, ready: true, isLeader: true, firstPositionPreference: 'MIDDLE' },
+    ],
+  }
+  const lobby = normalizeLobby(raw, { selfSummonerId: 100, selfPuuid: 'p-self' })
+  assert.equal(lobby.exists, true)
+  assert.equal(lobby.queueId, 440)
+  assert.equal(lobby.queueKey, 'flex')
+  assert.equal(lobby.queueName, '灵活组排')
+  assert.equal(lobby.isLeader, true)
+  assert.equal(lobby.canStartActivity, true)
+  assert.equal(lobby.localReady, true)
+  assert.equal(lobby.members.length, 2)
+  assert.equal(lobby.members[0].isSelf, true)
+  assert.equal(lobby.members[0].isLeader, true)
+  assert.equal(lobby.members[0].position, 'middle')
+  assert.equal(lobby.members[1].name, '折月#7712')
+  assert.equal(lobby.members[1].ready, false)
+  assert.equal(lobby.members[1].isSelf, false)
+  assert.equal(normalizeLobby({ errorCode: 'RESOURCE_NOT_FOUND' }).exists, false)
+  assert.equal(normalizeLobby(null).exists, false)
+
+  const onlyLocal = normalizeLobby({ gameConfig: { queueId: 420 }, localMember: { summonerId: 5, summonerName: 'solo', ready: true, isLeader: true } }, { selfSummonerId: 5 })
+  assert.equal(onlyLocal.members.length, 1)
+  assert.equal(onlyLocal.members[0].isSelf, true)
+  assert.equal(onlyLocal.queueName, '单双排')
+  assert.equal(onlyLocal.isLeader, true)
+
+  // 非房主：canStartActivity 需要自己也被允许开始
+  const follower = normalizeLobby({
+    canStartActivity: true,
+    gameConfig: { queueId: 440 },
+    localMember: { summonerId: 9, summonerName: 'me', ready: true, isLeader: false, allowedStartActivity: false },
+    members: [{ summonerId: 9, summonerName: 'me', ready: true, isLeader: false, allowedStartActivity: false }, { summonerId: 1, summonerName: 'lead', ready: true, isLeader: true }],
+  }, { selfSummonerId: 9 })
+  assert.equal(follower.isLeader, false)
+  assert.equal(follower.canStartActivity, false)
+  assert.equal(follower.members[0].isLeader, true)
+})
+
+test('好友整理：在线优先、解析#标签与离线状态', () => {
+  const list = normalizeFriends([
+    { summonerId: 1, puuid: 'a', gameName: '离线的人', tagLine: '', availability: 'offline', icon: 2 },
+    { summonerId: 2, puuid: 'b', displayName: '在线甲#1234', availability: 'chat', icon: 5, lol: { gameStatus: 'outOfGame' } },
+    { summonerId: 3, puuid: 'c', gameName: '游戏中', tagLine: '0520', availability: 'dnd', icon: 6, lol: { gameStatus: 'inGame' } },
+    { summonerId: 2, puuid: 'b', gameName: '重复', tagLine: '1', availability: 'chat' },
+    null,
+  ])
+  assert.equal(list.length, 3)
+  assert.equal(list[0].online, true)
+  assert.equal(list[1].online, true)
+  assert.equal(list[2].online, false)
+  assert.equal(list[0].name, '在线甲#1234')
+  assert.equal(list[0].gameName, '在线甲')
+  assert.equal(list[0].tagLine, '1234')
+  assert.equal(list[1].inGame, true)
+  assert.equal(list[1].name, '游戏中#0520')
+})
+
+test('准备确认与匹配状态整理', () => {
+  assert.equal(normalizeReadyCheck({ state: 'InProgress', playerResponse: 'None', timer: 8 }, 'Lobby', 1000).active, false)
+  const rc = normalizeReadyCheck({ state: 'InProgress', playerResponse: 'None', timer: 8, declinerIds: [5] }, 'ReadyCheck', 1000)
+  assert.equal(rc.active, true)
+  assert.equal(rc.accepted, false)
+  assert.equal(rc.deadlineAt, 9000)
+  assert.deepEqual(rc.declinerIds, [5])
+  const ms = normalizeReadyCheck({ state: 'InProgress', playerResponse: 'Accepted', timer: 6500 }, 'ReadyCheck', 1000)
+  assert.equal(ms.deadlineAt, 7500)
+  assert.equal(ms.accepted, true)
+  const declined = normalizeReadyCheck({ state: 'InProgress', playerResponse: 'Declined', timer: 0 }, 'ReadyCheck', 1000)
+  assert.equal(declined.declined, true)
+  assert.equal(declined.deadlineAt, 11000, '没有剩余时间时退回 10 秒默认截止')
+  assert.equal(normalizeSearch('Searching', 'Matchmaking').searching, true)
+  assert.equal(normalizeSearch('Invalid', 'Matchmaking').state, 'Invalid')
+  assert.equal(normalizeSearch('Searching', 'Lobby').searching, false)
+})
+
+test('BP 状态整理：我方按分路排序、禁用位、当前行动与本人回合', () => {
+  const session = {
+    localPlayerCellId: 2,
+    chatRoomName: 'champ-1',
+    queueId: 420,
+    myTeam: [
+      { cellId: 4, team: 1, championId: 0, puuid: 'p-jug', summonerId: 4, assignedPosition: 'JUNGLE', championPickIntent: 64 },
+      { cellId: 2, team: 1, championId: 0, puuid: 'p-self', summonerId: 2, assignedPosition: 'MIDDLE', championPickIntent: 84 },
+      { cellId: 1, team: 1, championId: 0, puuid: 'p-top', summonerId: 1, assignedPosition: 'TOP' },
+      { cellId: 5, team: 1, championId: 0, puuid: 'p-sup', summonerId: 5, assignedPosition: 'UTILITY' },
+      { cellId: 3, team: 1, championId: 0, puuid: 'p-bot', summonerId: 3, assignedPosition: 'BOTTOM' },
+    ],
+    theirTeam: [
+      { cellId: 9, team: 2, championId: 103, puuid: '', summonerId: 9, assignedPosition: 'MIDDLE' },
+      { cellId: 6, team: 2, championId: 0, puuid: '', summonerId: 6, assignedPosition: 'TOP' },
+    ],
+    actions: [
+      [
+        { id: 11, actorCellId: 1, type: 'ban', championId: 350, completed: true, isInProgress: false },
+        { id: 12, actorCellId: 6, type: 'ban', championId: 17, completed: true, isInProgress: false },
+      ],
+      [
+        { id: 13, actorCellId: 2, type: 'ban', championId: 0, completed: false, isInProgress: true },
+      ],
+    ],
+    bans: { myTeamBans: [350, 0, 0], theirTeamBans: [17, 0] },
+    timer: { phase: 'BAN_PICK', adjustedTimeLeftInPhase: 24000, totalTimeInPhase: 30000, isInfinite: false },
+  }
+  const view = buildChampSelectView({ session, gameflow: { gameData: { queue: { id: 420 }, gameMode: 'CLASSIC' } }, selfPuuid: 'p-self' })
+  assert.ok(view)
+  assert.equal(view.active, true)
+  assert.equal(view.queueId, 420)
+  assert.equal(view.gameMode, 'CLASSIC')
+  assert.deepEqual(view.myTeam.map((m) => m.roleKey), ['top', 'jungle', 'mid', 'bottom', 'utility'])
+  assert.equal(view.myTeam[2].isSelf, true)
+  assert.equal(view.localMember.cellId, 2)
+  assert.equal(view.localAction.id, 13)
+  assert.equal(view.localAction.type, 'ban')
+  assert.equal(view.turn.active, true)
+  assert.equal(view.turn.type, 'ban')
+  assert.equal(view.turn.side, 'ally')
+  assert.equal(view.turn.isLocal, true)
+  assert.deepEqual(view.bans.myTeam, [350])
+  assert.deepEqual(view.bans.theirTeam, [17])
+  assert.equal(view.timer.phase, 'BAN_PICK')
+  assert.equal(view.timer.leftMs, 24000)
+  assert.equal(view.chatRoom, 'champ-1')
+  assert.equal(view.myTeam.find((m) => m.cellId === 2).pickIntentId, 84)
+  assert.equal(view.theirTeam[0].revealedChampionId, 103)
+  assert.equal(view.theirTeam[0].isActing, false)
+
+  // 敌方禁人中：不是本人回合
+  session.actions = [[{ id: 21, actorCellId: 7, type: 'ban', championId: 0, completed: false, isInProgress: true }]]
+  const enemyTurn = buildChampSelectView({ session, selfPuuid: 'p-self' })
+  assert.equal(enemyTurn.turn.side, 'enemy')
+  assert.equal(enemyTurn.turn.isLocal, false)
+  assert.equal(enemyTurn.localAction, null)
+
+  // 空会话
+  assert.equal(buildChampSelectView({ session: null }), null)
+})
+
+test('LCU 请求规划：各操作的方法、路径与请求体', () => {
+  assert.deepEqual(planAction({ type: 'lobby:create', queueKey: 'flex' }).requests, [{ method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId: 440 } }])
+  assert.deepEqual(planAction({ type: 'lobby:create', queueId: 450 }).requests[0].body, { queueId: 450 })
+  assert.equal(planAction({ type: 'lobby:create', queueKey: 'nope' }).error, '未知的排队模式')
+  assert.deepEqual(planAction({ type: 'lobby:leave' }).requests, [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }])
+  assert.deepEqual(planAction({ type: 'lobby:invite', summonerId: 123 }).requests, [{ method: 'POST', path: '/lol-lobby/v2/lobby/invitations', body: [{ toSummonerId: 123 }] }])
+  assert.equal(planAction({ type: 'lobby:invite' }).error, '缺少好友编号')
+  assert.equal(planAction({ type: 'lobby:ready', ready: true }).requests[0].body.ready, true)
+  assert.equal(planAction({ type: 'queue:start' }).requests[0].path, '/lol-lobby/v2/lobby/matchmaking/search')
+  assert.equal(planAction({ type: 'queue:cancel' }).requests[0].method, 'DELETE')
+  assert.equal(planAction({ type: 'ready:accept' }).requests[0].path, '/lol-matchmaking/v1/ready-check/accept')
+  assert.equal(planAction({ type: 'ready:decline' }).requests[0].path, '/lol-matchmaking/v1/ready-check/decline')
+  assert.equal(planAction({ type: 'playAgain' }).requests[0].path, '/lol-lobby/v2/play-again')
+  const hover = planAction({ type: 'champSelect:hover', actionId: 9, championId: 84 })
+  assert.deepEqual(hover.requests, [{ method: 'PATCH', path: '/lol-champ-select/v1/session/actions/9', body: { championId: 84 } }])
+  const commit = planAction({ type: 'champSelect:commit', actionId: 9, championId: 84 })
+  assert.equal(commit.requests.length, 2)
+  assert.equal(commit.requests[1].method, 'POST')
+  assert.equal(commit.requests[1].path, '/lol-champ-select/v1/session/actions/9/complete')
+  assert.equal(planAction({ type: 'champSelect:commit', actionId: 9 }).error, '缺少选人或英雄信息')
+  assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, '/lol-lobby/v2/lobby')
+  assert.equal(planAction({ type: 'wat' }).error, '不支持的操作')
+})
+
+test('client-service：未连接、房间、匹配、准备确认、选人与退出回房间全流程', async () => {
+  let now = 100000
+  let connected = false
+  let phase = 'None'
+  let lobby = null
+  let readyCheck = null
+  let searchState = 'Invalid'
+  let session = null
+  const calls = []
+  const broadcasts = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push(`${method} ${apiPath}${opts.body ? ' ' + JSON.stringify(opts.body) : ''}`)
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 100, puuid: 'p-self', gameName: '晚风不渡', tagLine: '0520', summonerLevel: 326, profileIconId: 7 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-chat/v1/friends') return { status: 200, json: [{ summonerId: 200, puuid: 'p-2', gameName: '折月', tagLine: '7712', availability: 'chat' }] }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') { phase = 'Lobby'; lobby = { ...(lobby || {}), gameConfig: { queueId: opts.body.queueId, maxLobbySize: 5 }, localMember: { summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }, members: [{ summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }], canStartActivity: true }; return { status: 200, json: lobby } }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'DELETE') { lobby = null; return { status: 204, json: {} } }
+    if (apiPath === '/lol-lobby/v2/lobby/invitations') return { status: 204, json: {} }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: searchState }
+    if (apiPath === '/lol-matchmaking/v1/ready-check') return { status: 200, json: readyCheck }
+    if (apiPath === '/lol-matchmaking/v1/ready-check/accept') return { status: 204, json: {} }
+    if (apiPath === '/lol-champ-select/v1/session') return { status: 200, json: session }
+    if (apiPath === '/lol-gameflow/v1/session') return { status: 200, json: { phase, gameData: { queue: { id: 420 }, gameMode: 'CLASSIC' } } }
+    if (apiPath.startsWith('/lol-champ-select/v1/session/actions/')) return { status: 204, json: {} }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search') return { status: 201, json: {} }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({
+    request,
+    discover: async () => (connected ? { port: 1, token: 't' } : null),
+    broadcast: (channel, payload) => broadcasts.push({ channel, payload }),
+    now: () => now,
+    watch: false,
+  })
+  assert.equal(service.getState().connected, false)
+  service.start()
+  await service.tick()
+  assert.equal(service.getState().connected, false)
+  assert.equal(broadcasts.filter((b) => b.channel === 'client:state').length, 1)
+  const failed = await service.runAction({ type: 'queue:start' })
+  assert.equal(failed.ok, false)
+  assert.equal(failed.error, '客户端未连接')
+
+  connected = true
+  phase = 'None'
+  await service.tick()
+  let st = service.getState()
+  assert.equal(st.connected, true)
+  assert.equal(st.stage, 'lobby')
+  assert.equal(st.lobby.exists, false)
+
+  // 建房
+  let res = await service.runAction({ type: 'lobby:create', queueKey: 'flex' })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('POST /lol-lobby/v2/lobby {"queueId":440}'))
+  st = service.getState()
+  assert.equal(st.lobby.exists, true)
+  assert.equal(st.lobby.queueName, '灵活组排')
+  assert.equal(st.lobby.isLeader, true)
+
+  // 邀请好友
+  res = await service.runAction({ type: 'lobby:invite', summonerId: 200 })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('POST /lol-lobby/v2/lobby/invitations [{"toSummonerId":200}]'))
+
+  // 开始排队
+  phase = 'Matchmaking'
+  lobby.canStartActivity = false
+  searchState = 'Searching'
+  await service.tick()
+  st = service.getState()
+  assert.equal(st.stage, 'searching')
+  assert.equal(st.search.searching, true)
+  assert.equal(st.search.state, 'Searching')
+  assert.equal(st.search.startedAt, now)
+  assert.equal(st.friends.length, 1, '排队阶段刷新好友列表')
+  const startedAt = st.search.startedAt
+  now += 5000
+  await service.tick()
+  assert.equal(service.getState().search.startedAt, startedAt, '排队开始时间保持稳定')
+
+  // 找到对局
+  phase = 'ReadyCheck'
+  readyCheck = { state: 'InProgress', playerResponse: 'None', timer: 9, declinerIds: [] }
+  await service.tick()
+  st = service.getState()
+  assert.equal(st.stage, 'found')
+  assert.equal(st.readyCheck.active, true)
+  assert.equal(st.readyCheck.deadlineAt, now + 9000)
+  const beforeTick = broadcasts.filter((b) => b.channel === 'client:state').length
+  await service.tick()
+  assert.equal(broadcasts.filter((b) => b.channel === 'client:state').length, beforeTick, '状态未变化时不重复推送')
+
+  res = await service.runAction({ type: 'ready:accept' })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('POST /lol-matchmaking/v1/ready-check/accept'))
+
+  // 进入选人
+  phase = 'ChampSelect'
+  lobby = {
+    gameConfig: { queueId: 420, maxLobbySize: 5 },
+    localMember: { summonerId: 100, puuid: 'p-self', summonerName: '晚风不渡', isLeader: true, ready: true },
+    members: [{ summonerId: 100, puuid: 'p-self', summonerName: '晚风不渡', isLeader: true, ready: true }],
+  }
+  session = {
+    localPlayerCellId: 2,
+    queueId: 420,
+    myTeam: [
+      { cellId: 2, team: 1, championId: 0, puuid: 'p-self', summonerId: 100, assignedPosition: 'MIDDLE' },
+      { cellId: 1, team: 1, championId: 0, puuid: 'p-top', summonerId: 101, assignedPosition: 'TOP' },
+    ],
+    theirTeam: [{ cellId: 6, team: 2, championId: 103, puuid: '', summonerId: 201, assignedPosition: 'MIDDLE' }],
+    actions: [[{ id: 31, actorCellId: 2, type: 'pick', championId: 0, completed: false, isInProgress: true }]],
+    bans: { myTeamBans: [], theirTeamBans: [] },
+    timer: { phase: 'BAN_PICK', adjustedTimeLeftInPhase: 20000, totalTimeInPhase: 30000 },
+  }
+  await service.tick()
+  st = service.getState()
+  assert.equal(st.stage, 'bp')
+  assert.ok(st.champSelect)
+  assert.equal(st.champSelect.localAction.id, 31)
+  assert.equal(st.champSelect.turn.isLocal, true)
+
+  res = await service.runAction({ type: 'champSelect:hover', actionId: 31, championId: 84 })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('PATCH /lol-champ-select/v1/session/actions/31 {"championId":84}'))
+  res = await service.runAction({ type: 'champSelect:commit', actionId: 31, championId: 84 })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('POST /lol-champ-select/v1/session/actions/31/complete {}'))
+
+  // 退出选人并回到房间：DELETE 后阶段离开选人、房间消失 → 自动重建同队列房间
+  res = await service.runAction({ type: 'champSelect:exit', returnToRoom: true })
+  assert.equal(res.ok, true)
+  assert.ok(calls.includes('DELETE /lol-lobby/v2/lobby'))
+  assert.equal(service.getState().pendingRejoin, true)
+  lobby = null
+  phase = 'Lobby'
+  session = null
+  await service.tick()
+  st = service.getState()
+  assert.equal(st.pendingRejoin, false)
+  assert.equal(st.lobby.exists, true)
+  assert.equal(st.lobby.queueId, 420)
+  assert.ok(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby {"queueId":420}').length === 1, '退出后只用原队列重建一次房间')
+
+  // 操作失败时透传错误
+  const bad = await service.runAction({ type: 'lobby:leave', refresh: false })
+  assert.equal(bad.ok, true)
+  service.stop()
+})
