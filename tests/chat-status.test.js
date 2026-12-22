@@ -59,8 +59,9 @@ function makeService({ availability = 'chat', connected = true, respond } = {}) 
 }
 
 test('chat status exposes six unique options and folds legacy online into chat', () => {
-  assert.deepEqual(CHAT_STATUS_OPTIONS.map((item) => item.key), ['chat', 'mobile', 'away', 'offline', 'dnd', 'spectating'])
-  assert.deepEqual(CHAT_STATUS_OPTIONS.map((item) => item.label), ['在线', '在线分组', '离开', '离线', '游戏中', '观战中'])
+  assert.deepEqual(CHAT_STATUS_OPTIONS.map((item) => item.key), ['chat', 'away', 'offline', 'dnd', 'spectating'])
+  assert.deepEqual(CHAT_STATUS_OPTIONS.map((item) => item.label), ['在线', '离开', '离线', '游戏中', '观战中'])
+  assert.equal(normalizeAvailability('mobile'), '')
   assert.equal(normalizeAvailability('online'), 'chat')
   assert.equal(normalizeAvailability('OFFLINE'), 'offline')
   assert.equal(normalizeAvailability('bogus'), '')

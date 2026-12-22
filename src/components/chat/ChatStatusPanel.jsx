@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 const FALLBACK_OPTIONS = [
   { key: 'chat', label: '在线' },
-  { key: 'mobile', label: '在线分组' },
   { key: 'away', label: '离开' },
   { key: 'offline', label: '离线' },
   { key: 'dnd', label: '游戏中' },

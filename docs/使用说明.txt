@@ -1,4 +1,4 @@
-LeagueBuddy 1.1.37 · 便携版
+LeagueBuddy 1.1.38 · 便携版
 
 数据目录：默认在「程序文件\userdata」，若该目录不可写会自动回退到 %LOCALAPPDATA%\LeagueBuddy。
 
