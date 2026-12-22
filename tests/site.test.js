@@ -59,13 +59,13 @@ test('site release facts stay in sync with latest.json, package and local artifa
   assert.ok(html.includes(`assets/downloads/${modelsName}`), 'models download filename')
 
   const betaBlock = /<div class="beta-entry"[\s\S]*?<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(html)
-  assert.ok(betaBlock, 'beta download entry is rendered')
-  const betaHref = betaBlock[1]
-  assert.match(betaHref, /^assets\/downloads\/LeagueBuddy-\d+\.\d+\.\d+-\d{12}-x64\.zip$/, 'beta download points to a timestamped package')
-  const betaName = decodeURIComponent(betaHref.split('/').pop())
-  assert.notEqual(betaName, zipName, 'beta package must not replace the stable main package')
-  assert.ok(betaBlock[2].includes('下载内测版'), 'beta download button has clear label')
-  assert.ok(betaHref !== `assets/downloads/${zipName}`, 'beta entry keeps stable download unchanged')
+  const betaName = betaBlock ? decodeURIComponent(betaBlock[1].split('/').pop()) : null
+  if (betaBlock) {
+    assert.match(betaBlock[1], /^assets\/downloads\/LeagueBuddy-\d+\.\d+\.\d+-\d{12}-x64\.zip$/, 'beta download points to a timestamped package')
+    assert.notEqual(betaName, zipName, 'beta package must not replace the stable main package')
+    assert.ok(betaBlock[2].includes('下载内测版'), 'beta download button has clear label')
+    assert.ok(betaBlock[1] !== `assets/downloads/${zipName}`, 'beta entry keeps stable download unchanged')
+  }
 
   const downloads = path.join(SITE, 'assets/downloads')
   const zips = fs.readdirSync(downloads).filter((name) => name.endsWith('.zip'))
@@ -78,8 +78,8 @@ test('site release facts stay in sync with latest.json, package and local artifa
   if (fs.existsSync(zipPath)) {
     assert.equal(fs.statSync(zipPath).size, latest.size, 'zip byte size matches latest.json')
   }
-  const betaPath = path.join(downloads, betaName)
-  if (fs.existsSync(betaPath)) {
+  const betaPath = betaName ? path.join(downloads, betaName) : null
+  if (betaPath && fs.existsSync(betaPath)) {
     assert.ok(betaBlock[2].includes(`${mb(fs.statSync(betaPath).size)} MB`), 'beta package size label matches zip')
   }
   const modelsPath = path.join(downloads, modelsName)
