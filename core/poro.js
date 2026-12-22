@@ -913,7 +913,7 @@ async function claimFreeChest(conn, { dry = false } = {}) {
   }
 }
 
-async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false, stopOnFailure = true } = {}) {
+async function exchangeGoods(conn, { items = null, goodsIds = [], dry = false, stopOnFailure = false } = {}) {
   const cred = await getCredential(conn)
   const targets =
     Array.isArray(items) && items.length

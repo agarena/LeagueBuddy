@@ -32,6 +32,25 @@ export const CUSTOM_PRESETS = [
   { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ]
 
+export const STATS_MODE_LABELS = {
+  all: '全部模式',
+  normal: '匹配',
+  solo: '单排/双排',
+  flex: '灵活排位',
+  aram: '大乱斗',
+}
+
+// 房间角色卡按大厅当前模式取对应本地/SGP 归档（本地只归档 单双/灵活/匹配/大乱斗 四个模式）
+export function statsModeForQueue(queue) {
+  const id = Number(queue && queue.queueId) || 0
+  const group = String(queue && queue.group || '')
+  if (id === 420) return 'solo'
+  if (id === 440) return 'flex'
+  if (id === 430 || id === 480) return 'normal'
+  if (id === 450 || id === 2400 || group === 'aram') return 'aram'
+  return 'all'
+}
+
 export const ROLE_LABELS = {
   top: '上单',
   jungle: '打野',

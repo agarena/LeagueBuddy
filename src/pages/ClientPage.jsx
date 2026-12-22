@@ -127,6 +127,7 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const [friendIndex, setFriendIndex] = useState(null)
   const [names, setNames] = useState({})
   const [confirmExit, setConfirmExit] = useState(false)
+  const [roomRefreshNonce, setRoomRefreshNonce] = useState(0)
   const [loadCount, setLoadCount] = useState(() => {
     const n = Number(settings.defaultLoadCount)
     return CLIENT_LOAD_OPTIONS.includes(n) ? n : CLIENT_DEFAULT_LOAD
@@ -180,6 +181,15 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     const id = setInterval(() => setTickNow(Date.now()), 500)
     return () => clearInterval(id)
   }, [visible])
+
+  // 每局结束自动同步完成后通知房间角色卡刷新（自己本地立即更新，队友增量拉最新一页）
+  useEffect(() => {
+    if (!api || typeof api.onMatchAuto !== 'function') return undefined
+    const off = api.onMatchAuto((payload) => {
+      if (payload && payload.stage === 'auto-sync-done') setRoomRefreshNonce((value) => value + 1)
+    })
+    return typeof off === 'function' ? off : undefined
+  }, [api])
 
   useEffect(() => {
     if (!visible) return
@@ -546,6 +556,8 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         automation={automation}
         onAutomationChange={onAutomationChange}
         loadCount={loadCount}
+        refreshNonce={roomRefreshNonce}
+        onOpenStats={onOpenStats}
         onCreateCustom={onCreateCustom}
         onListCustomGames={onListCustomGames}
         onJoinCustom={onJoinCustom}

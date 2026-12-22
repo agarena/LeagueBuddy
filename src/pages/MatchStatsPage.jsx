@@ -36,7 +36,7 @@ import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1 }
 
-export default function MatchStatsPage({ api, visible = true, connected = false, collection = null }) {
+export default function MatchStatsPage({ api, visible = true, connected = false, collection = null, focusRequest = null }) {
   const showName = useShowSummonerName()
   const { settings } = useAppSettings()
   const [view, setView] = useState('dashboard')
@@ -56,6 +56,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [notice, setNotice] = useState('')
   const [reportBusy, setReportBusy] = useState(false)
   const [expandedGameId, setExpandedGameId] = useState(null)
+  const [pendingGame, setPendingGame] = useState(null)
   const [detailStates, setDetailStates] = useState({})
   const [soloState, setSoloState] = useState({ busy: false, progress: null, error: '' })
   const [version, setVersion] = useState(0)
@@ -168,9 +169,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         setData(statsResult)
         setGameList(listResult || { games: [] })
         setTeammatesDoc(teammatesResult)
-        setDetailStates({})
-        detailCache.current.clear()
-        setExpandedGameId(null)
         setStatus('success')
         setSwitching(false)
         lastModeRef.current = mode
@@ -519,6 +517,33 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setActiveKey(player.puuid)
   }, [selectTab])
 
+  // 从房间角色卡或对局卡片跳转过来：切到该玩家的详细战绩（按来源模式），并展开指定对局
+  useEffect(() => {
+    const req = focusRequest
+    if (!req || !req.puuid) return
+    const target = String(req.puuid)
+    const targetMode = ['all', 'normal', 'solo', 'flex', 'aram'].includes(req.mode) ? req.mode : 'all'
+    if (req.isSelf) {
+      setActiveKey('self')
+    } else {
+      setTabs((prev) => (prev.some((tab) => tab.key === target)
+        ? prev
+        : [...prev, {
+            key: target,
+            puuid: target,
+            gameName: req.gameName || '',
+            tagLine: req.tagLine || '',
+            profileIconId: Number(req.profileIconId) || 0,
+          }]))
+      setActiveKey(target)
+    }
+    setMode(targetMode)
+    setView('archive')
+    setPendingGame(req.gameId
+      ? { gameId: Number(req.gameId), targetKey: req.isSelf ? 'self' : target, mode: targetMode }
+      : null)
+  }, [focusRequest && focusRequest.nonce])
+
   const closeTab = useCallback((key) => {
     if (!key || key === 'self') return
     const prev = tabsRef.current
@@ -612,6 +637,28 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       />
     )
   }, [assets, viewerPuuid, subjectPuuid, friendIndex, detailStates, expandedGameId, retryDetail, toggleGame, openPlayer])
+
+  useEffect(() => {
+    if (!pendingGame || view !== 'archive') return undefined
+    if (activeStatus !== 'success' || !activeStats || !activeGamesDoc) return undefined
+    if (pendingGame.targetKey === 'self' && isOther) return undefined
+    if (pendingGame.targetKey !== 'self' && (!isOther || activeKey !== pendingGame.targetKey)) return undefined
+    const statsMode = activeStats.mode || ''
+    if (statsMode && statsMode !== pendingGame.mode) return undefined
+    const gameId = pendingGame.gameId
+    const found = (activeGamesDoc.games || []).some((row) => Number(row.gameId) === gameId)
+    setPendingGame(null)
+    if (!found) return undefined
+    if (!detailCache.current.has(gameId)) loadDetail(gameId)
+    setExpandedGameId(gameId)
+    const timer = setTimeout(() => {
+      try {
+        const el = document.querySelector(`[data-game-id="${gameId}"]`)
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      } catch { /* ignore */ }
+    }, 180)
+    return () => clearTimeout(timer)
+  }, [pendingGame, view, activeStatus, activeStats, activeGamesDoc, activeKey, isOther, mode, loadCount, loadDetail])
 
   const loadingFirst = activeStatus === 'loading' && !activeStats
   const errorFirst = activeStatus === 'error' && !activeStats && activeError

@@ -6,7 +6,7 @@
 const fs = require('node:fs')
 const legacyStore = require('./store')
 const modeStore = require('./mode-store')
-const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore } = require('./analysis')
+const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore, recentGamesFromStore } = require('./analysis')
 const { primaryModeOf, PRIMARY_MODES } = require('./duo')
 const { buildOverviewFromStore } = require('./overview')
 
@@ -210,6 +210,17 @@ function computeModeStatsData(options = {}) {
   })
   const ordering = computeModeOrder({ dataDir: options.dataDir, puuid: puuid || options.puuid, serverId: options.serverId, now: options.now })
   const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: count })
+  const selfPuuid = puuid || store.puuid
+  const recentGames = recentGamesFromStore(store, { selfPuuid, mode: 'all', count: 50 })
+  let recentGamesAll = recentGames
+  if (mode !== 'all') {
+    try {
+      const union = loadUnionModeStore({ dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+      recentGamesAll = recentGamesFromStore(union.store, { selfPuuid: selfPuuid || union.puuid, mode: 'all', count: 50 })
+    } catch {
+      recentGamesAll = recentGames
+    }
+  }
   return {
     ...base,
     source: 'mode-store',
@@ -221,6 +232,8 @@ function computeModeStatsData(options = {}) {
     modeCounts7d: ordering.modeCounts7d,
     modeOverview: ordering.overview,
     overview,
+    recentGames,
+    recentGamesAll,
     minimumSample: base.minimumSample || options.minimumSample || 5
   }
 }
@@ -264,6 +277,7 @@ function computeAllModeStatsData(options = {}) {
     now: options.now
   })
   const overview = buildOverviewFromStore(store, puuid || store.puuid, { mode: 'all', limit: count })
+  const recentGames = recentGamesFromStore(store, { selfPuuid: puuid || store.puuid, mode: 'all', count: 50 })
   return {
     ...base,
     source: 'mode-store-all',
@@ -275,6 +289,8 @@ function computeAllModeStatsData(options = {}) {
     modeCounts7d: ordering.modeCounts7d,
     modeOverview: ordering.overview,
     overview,
+    recentGames,
+    recentGamesAll: recentGames,
     minimumSample: base.minimumSample || options.minimumSample || 5
   }
 }

@@ -1,16 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconCheck, IconChevronDown, IconGamepad, IconList, IconPlus, IconSearch, IconX } from '../Icon.jsx'
-import { formatRelativeTime, loadPlayerGames, loadPlayerStats } from '../../lib/matchStats.js'
+import {
+  IconCheck,
+  IconChevronDown,
+  IconChevronRight,
+  IconGamepad,
+  IconList,
+  IconPlus,
+  IconSearch,
+  IconX,
+} from '../Icon.jsx'
+import {
+  formatExtremeNumber,
+  formatGameClock,
+  formatRelativeTime,
+  itemIconUrls,
+  loadGameList,
+  loadLocalStats,
+  loadPlayerGames,
+  loadPlayerStats,
+  queueLabel,
+} from '../../lib/matchStats.js'
 import {
   CUSTOM_PRESETS,
   MODE_GROUPS,
   QUEUE_CATEGORIES,
   ROLE_LABELS,
+  STATS_MODE_LABELS,
   championIconUrl,
   championSplashUrl,
   normalizeRoleKey,
   pctText,
   profileIconUrl,
+  statsModeForQueue,
 } from '../../lib/clientRoom.js'
 
 const GROUP_GLYPHS = {
@@ -55,7 +76,88 @@ const GROUP_GLYPHS = {
 }
 
 const ROOM_STATS_COUNT = 1000
+const ROOM_HISTORY_COUNT = 50
 // 卡片比例参考 LoL 加载界面卡片（官方皮肤加载图 308 × 560）
+const roomCardCache = new Map()
+
+function compactFallbackGame(game) {
+  return {
+    gameId: game.gameId,
+    creation: game.creation,
+    durationSec: game.durationSec,
+    queueId: game.queueId,
+    gameMode: game.gameMode,
+    mapId: game.mapId ?? null,
+    championId: game.championId,
+    position: game.position || '',
+    side: game.side || '',
+    kills: game.kills,
+    deaths: game.deaths,
+    assists: game.assists,
+    kda: game.kda,
+    killParticipation: game.killParticipation,
+    damageShare: game.damageShare,
+    cs: game.cs,
+    goldEarned: game.goldEarned,
+    damageDealt: game.damageDealt,
+    items: Array.isArray(game.items) ? game.items : [],
+    spells: Array.isArray(game.spells) ? game.spells : [],
+    perks: game.perks || null,
+    augments: Array.isArray(game.augments) ? game.augments : [],
+    result: game.result,
+    isSurrender: game.isSurrender === true,
+    win: game.win === true,
+    isCherrySubteam: game.isCherrySubteam === true,
+    selfLp: game.selfLp || null,
+  }
+}
+
+async function loadSelfRoomStats(api, mode) {
+  const stats = await loadLocalStats(api, { mode, count: ROOM_STATS_COUNT })
+  let recentGames = Array.isArray(stats.recentGames) ? stats.recentGames : []
+  let recentGamesAll = Array.isArray(stats.recentGamesAll) ? stats.recentGamesAll : null
+  if (!recentGamesAll) {
+    if (mode === 'all') recentGamesAll = recentGames
+    else if (typeof api.matchGames === 'function') {
+      const doc = await loadGameList(api, { mode: 'all', count: ROOM_HISTORY_COUNT }).catch(() => null)
+      recentGamesAll = ((doc && doc.games) || []).slice(0, ROOM_HISTORY_COUNT).map(compactFallbackGame)
+    }
+  }
+  return {
+    ...stats,
+    recentGames: recentGames.slice(0, ROOM_HISTORY_COUNT),
+    recentGamesAll: (recentGamesAll || recentGames).slice(0, ROOM_HISTORY_COUNT),
+  }
+}
+
+async function loadOtherRoomStats(api, puuid, mode, refresh, viewerPuuid) {
+  const stats = await loadPlayerStats(api, { puuid, mode, count: ROOM_STATS_COUNT, refresh: !!refresh })
+  const recentGames = Array.isArray(stats.recentGames) ? stats.recentGames : []
+  let recentGamesAll = Array.isArray(stats.recentGamesAll) ? stats.recentGamesAll : null
+  if (!recentGamesAll) {
+    if (mode === 'all') recentGamesAll = recentGames
+    else if (typeof api.matchPlayerGames === 'function') {
+      const doc = await loadPlayerGames(api, { puuid, mode: 'all', count: ROOM_HISTORY_COUNT, viewerPuuid: viewerPuuid || null }).catch(() => null)
+      recentGamesAll = ((doc && doc.games) || []).slice(0, ROOM_HISTORY_COUNT).map(compactFallbackGame)
+    }
+  }
+  return {
+    ...stats,
+    recentGames: recentGames.slice(0, ROOM_HISTORY_COUNT),
+    recentGamesAll: (recentGamesAll || recentGames).slice(0, ROOM_HISTORY_COUNT),
+  }
+}
+
+function splashCandidatesFor(championId, assets) {
+  const n = Number(championId) || 0
+  if (!n) return []
+  const hit = assets && assets.champions && assets.champions[n]
+  const list = []
+  if (hit && hit.splash) list.push(String(hit.splash))
+  if (hit && hit.alias) list.push(`lcu://lol-game-data/assets/ASSETS/Characters/${hit.alias}/Skins/Base/${hit.alias}LoadScreen.jpg`)
+  list.push(championSplashUrl(n))
+  return [...new Set(list.filter(Boolean))]
+}
 
 function shortQueueLabel(queueId) {
   const id = Number(queueId) || 0
@@ -155,26 +257,145 @@ function fmtMetric(value, digits = 2) {
   return n.toFixed(digits)
 }
 
-function HeroCard({ member, index, stats, loading, displayName, showName, assets, isLeader }) {
-  const [splashFailed, setSplashFailed] = useState(false)
+function LcuImg({ srcs, size = 14, className = '', title = '' }) {
+  const list = (Array.isArray(srcs) ? srcs : [srcs]).filter(Boolean)
+  const listKey = list.join('|')
+  const [index, setIndex] = useState(0)
+  useEffect(() => { setIndex(0) }, [listKey])
+  if (!list.length || index >= list.length) {
+    return <span className={'cl-mi-empty ' + className} style={{ width: size, height: size }} aria-hidden="true" />
+  }
+  return (
+    <img
+      className={'cl-mi ' + className}
+      style={{ width: size, height: size }}
+      src={list[index]}
+      alt=""
+      title={title || undefined}
+      draggable={false}
+      loading="lazy"
+      onError={() => setIndex((value) => value + 1)}
+    />
+  )
+}
+
+function formatMiniDamage(value) {
+  const num = Math.max(0, Number(value) || 0)
+  if (num >= 10000) return `${(num / 1000).toFixed(1)}k`
+  if (num >= 1000) return `${(num / 1000).toFixed(1)}k`
+  return String(Math.round(num))
+}
+
+function MiniMatchCard({ game, assets, onOpen }) {
+  const spells = Array.isArray(game.spells) ? game.spells.slice(0, 2) : []
+  const items = Array.isArray(game.items) ? game.items : []
+  const styles = game.perks && Array.isArray(game.perks.styles) ? game.perks.styles : []
+  const primaryPerkId = styles[0] && Array.isArray(styles[0].selections) ? Number(styles[0].selections[0]) || 0 : 0
+  const subStyleId = styles[1] ? Number(styles[1].style) || 0 : 0
+  const isCherryLike = ['CHERRY', 'KIWI', 'KIWI_JADE'].includes(String(game.gameMode || '').toUpperCase())
+  const augments = Array.isArray(game.augments) ? game.augments.slice(0, 2) : []
+  const kills = Number(game.kills) || 0
+  const deaths = Number(game.deaths) || 0
+  const assists = Number(game.assists) || 0
+  const kdaRaw = Number(game.kda)
+  const kdaText = Number.isFinite(kdaRaw) && kdaRaw > 0
+    ? kdaRaw.toFixed(2)
+    : (((kills + assists) / Math.max(1, deaths)).toFixed(2))
+  const kp = Math.round((Number(game.killParticipation) || 0) * 100)
+  const damageShare = Math.round(Number(game.damageShare) || 0)
+  const resultText = game.isSurrender ? '投降' : game.win ? '胜利' : '失败'
+  const modeText = queueLabel(game.queueId) || game.gameMode || '对局'
+  const itemSlots = Array.from({ length: 7 }, (_, i) => items[i] || 0)
+  return (
+    <button
+      type="button"
+      className={'cl-mc ' + (game.win ? 'is-win' : 'is-loss')}
+      data-game-id={game.gameId}
+      onClick={(event) => { event.stopPropagation(); if (typeof onOpen === 'function') onOpen(game) }}
+      title={`${resultText} · ${modeText} · 点击查看这场对局的战绩详情`}
+    >
+      <span className="cl-mc-top">
+        <span className="cl-mc-champ">
+          <img
+            src={championIconUrl(game.championId) || undefined}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
+          />
+        </span>
+        <span className="cl-mc-icons">
+          <span className="cl-mc-icon-col">
+            {spells.map((id, i) => (
+              <LcuImg key={`spell-${i}`} srcs={assets && assets.spells && assets.spells[id] ? assets.spells[id].icon : ''} size={13} />
+            ))}
+            {!spells.length ? <span className="cl-mi-empty" style={{ width: 13, height: 13 }} aria-hidden="true" /> : null}
+          </span>
+          <span className="cl-mc-icon-col">
+            {isCherryLike
+              ? augments.map((id, i) => (
+                  <LcuImg key={`aug-${i}`} srcs={assets && assets.augments && assets.augments[id] ? assets.augments[id].icon : ''} size={13} />
+                ))
+              : (
+                <>
+                  {primaryPerkId ? <LcuImg srcs={assets && assets.perks && assets.perks[primaryPerkId] ? assets.perks[primaryPerkId].icon : ''} size={13} /> : null}
+                  {subStyleId ? <LcuImg srcs={assets && assets.perkStyles && assets.perkStyles[subStyleId] ? assets.perkStyles[subStyleId].icon : ''} size={13} /> : null}
+                </>
+              )}
+          </span>
+        </span>
+        <span className="cl-mc-kda">
+          <b><i>{kills}</i>/<em>{deaths}</em>/<i>{assists}</i></b>
+          <em>{kdaText} ({kp}%)</em>
+        </span>
+        <span className="cl-mc-dmg">
+          <b>{damageShare}%</b>
+          <em>{formatMiniDamage(game.damageDealt)} 伤害</em>
+        </span>
+      </span>
+      <span className="cl-mc-mid">
+        <b className="cl-mc-res">{resultText}</b>
+        <span className="cl-mc-items">
+          {itemSlots.map((itemId, i) => (
+            itemId
+              ? <LcuImg key={`item-${i}`} srcs={itemIconUrls(itemId, assets && assets.items)} size={13} />
+              : <span key={`item-empty-${i}`} className="cl-mi-empty" style={{ width: 13, height: 13 }} aria-hidden="true" />
+          ))}
+        </span>
+      </span>
+      <span className="cl-mc-info">
+        <span>{modeText}</span>
+        <em>·</em>
+        <span>{formatGameClock(game.durationSec)}</span>
+        <em>·</em>
+        <span title={formatRelativeTime(game.creation)}>{shortHistoryTime(game.creation)}</span>
+      </span>
+    </button>
+  )
+}
+
+function HeroCard({ member, index, stats, loading, displayName, showName, assets, isLeader, historyScope, modeLabel, onOpenSelf, onOpenGame }) {
   const roleKey = normalizeRoleKey(member.position)
   const data = stats && !stats.__failed ? stats : null
   const overview = data && data.overview ? data.overview : null
   const summary = data && data.summary ? data.summary : null
   const champions = data && Array.isArray(data.champions) ? data.champions : []
   const signatureId = champions.length ? Number(champions[0].championId) || 0 : 0
-  const recentGames = data && Array.isArray(data.recentGames) ? data.recentGames : []
-  const lastGame = recentGames.length ? recentGames[0] : null
+  const recentMode = data && Array.isArray(data.recentGames) ? data.recentGames : []
+  const recentAll = data && Array.isArray(data.recentGamesAll) ? data.recentGamesAll : recentMode
+  const recentGames = (historyScope === 'mode' ? recentMode : recentAll).slice(0, ROOM_HISTORY_COUNT)
+  const lastGame = recentMode.length ? recentMode[0] : (recentAll.length ? recentAll[0] : null)
   const bgChampionId = Number(lastGame && lastGame.championId) || signatureId || 0
-  const splash = bgChampionId ? championSplashUrl(bgChampionId) : ''
-  const fallbackIcon = bgChampionId && splashFailed ? championIconUrl(bgChampionId) : ''
+  const splashList = useMemo(() => splashCandidatesFor(bgChampionId, assets), [bgChampionId, assets])
+  const [splashIndex, setSplashIndex] = useState(0)
+  useEffect(() => { setSplashIndex(0) }, [bgChampionId])
+  const splash = splashList[splashIndex] || ''
   const champName = (id) => {
     const n = Number(id) || 0
     if (!n) return ''
     const hit = assets && assets.champions && assets.champions[n]
     return (hit && hit.name) || `英雄 ${n}`
   }
-  useEffect(() => { setSplashFailed(false) }, [splash])
   const wrNumRaw = overview ? Number(overview.winRate) : summary ? Number(summary.winRate) : NaN
   const wrNum = Number.isFinite(wrNumRaw) ? (wrNumRaw <= 1 ? wrNumRaw * 100 : wrNumRaw) : NaN
   const wr = Number.isFinite(wrNum) ? `${Math.round(wrNum)}%` : '—'
@@ -183,13 +404,26 @@ function HeroCard({ member, index, stats, loading, displayName, showName, assets
   const losses = overview ? Number(overview.losses) || 0 : summary ? Number(summary.losses) || 0 : 0
   const { base: nameBase, tag: nameTag } = splitDisplayName(showName ? displayName : '●●●●●●')
   return (
-    <article className={'cl-hero-card' + (member.isSelf ? ' is-self' : '') + (member.ready === false ? ' is-unready' : '')} data-player-index={index} style={{ '--i': index }}>
+    <article
+      className={'cl-hero-card' + (member.isSelf ? ' is-self' : '') + (member.ready === false ? ' is-unready' : '')}
+      data-player-index={index}
+      style={{ '--i': index }}
+      tabIndex={0}
+      onClick={() => { if (typeof onOpenSelf === 'function') onOpenSelf(member) }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          if (typeof onOpenSelf === 'function') onOpenSelf(member)
+        }
+      }}
+      title="点击查看该玩家的详细战绩"
+    >
       <div className="cl-hero-fallback" aria-hidden="true">
         <PositionGlyph role={roleKey} />
       </div>
-      {fallbackIcon ? <img className="cl-hero-fallback-img" src={fallbackIcon} alt="" draggable={false} onError={(event) => { event.currentTarget.style.display = 'none' }} /> : null}
-      {splash && !splashFailed ? (
-        <img className="cl-hero-splash" src={splash} alt="" draggable={false} onError={() => setSplashFailed(true)} />
+      {splash ? (
+        <img className="cl-hero-splash" src={splash} alt="" draggable={false} onError={() => setSplashIndex((value) => value + 1)} />
       ) : null}
       <div className="cl-hero-shade" aria-hidden="true" />
       <header className="cl-hero-head">
@@ -215,14 +449,14 @@ function HeroCard({ member, index, stats, loading, displayName, showName, assets
           </span>
         ) : null}
       </div>
-      <section className="cl-hero-overview" aria-label="近 1000 场总览">
+      <section className="cl-hero-overview" aria-label="当前模式近 1000 场总览">
         {loading ? (
           <div className="cl-hero-loading"><span className="spin" /> 正在分析近 1000 场…</div>
         ) : overview ? (
           <>
             <div className="cl-hero-ov-top">
               <div className="cl-hero-ov-win">
-                <em>近 {totalGames} 场胜率</em>
+                <em>近 {totalGames} 场 · {modeLabel}</em>
                 <b className={Number.isFinite(wrNum) && wrNum >= 50 ? 'is-win' : 'is-loss'}>{wr}</b>
               </div>
               <div className="cl-hero-ov-rec">
@@ -244,23 +478,17 @@ function HeroCard({ member, index, stats, loading, displayName, showName, assets
       <section className="cl-hero-history" aria-label="最近战绩">
         <div className="cl-hero-history-head">
           <b>最近战绩</b>
-          <span>{recentGames.length ? `${recentGames.length} 场 · 可滚动` : ''}</span>
+          <span>{recentGames.length ? `${historyScope === 'mode' ? modeLabel : '全部模式'} ${recentGames.length} 场 · 可滚动` : ''}</span>
         </div>
         <div className="cl-hero-history-list" tabIndex={0}>
-          {recentGames.map((game) => {
-            const cid = Number(game.championId) || 0
-            return (
-              <div key={game.gameId} className={'cl-hist-row ' + (game.win ? 'is-win' : 'is-loss')} title={formatRelativeTime(game.creation)}>
-                <span className="cl-hist-champ">
-                  {cid ? <img src={championIconUrl(cid)} alt="" loading="lazy" draggable={false} onError={(event) => { event.currentTarget.style.visibility = 'hidden' }} /> : null}
-                </span>
-                <b className="cl-hist-res">{game.win ? '胜' : '负'}</b>
-                <span className="cl-hist-kda">{Number(game.kills) || 0}/{Number(game.deaths) || 0}/{Number(game.assists) || 0}</span>
-                <span className="cl-hist-queue">{shortQueueLabel(game.queueId)}</span>
-                <span className="cl-hist-time">{shortHistoryTime(game.creation)}</span>
-              </div>
-            )
-          })}
+          {recentGames.map((game) => (
+            <MiniMatchCard
+              key={game.gameId}
+              game={game}
+              assets={assets}
+              onOpen={(row) => { if (typeof onOpenGame === 'function') onOpenGame(member, row) }}
+            />
+          ))}
           {!recentGames.length && !loading ? <div className="cl-hero-history-empty">暂无历史战绩</div> : null}
         </div>
       </section>
@@ -294,12 +522,18 @@ export default function ClientLobby({
   automation,
   onAutomationChange,
   loadCount,
+  refreshNonce = 0,
+  onOpenStats,
   onCreateCustom,
   onListCustomGames,
   onJoinCustom,
 }) {
   const groupList = Array.isArray(groups) && groups.length ? groups : MODE_GROUPS
   const isCustomLobby = !!(lobby.exists && lobby.isCustom)
+  const activeMode = useMemo(() => statsModeForQueue(activeQueue), [activeQueue && activeQueue.queueId, activeQueue && activeQueue.key])
+  const modeLabel = STATS_MODE_LABELS[activeMode] || '全部模式'
+  const [historyScope, setHistoryScope] = useState('all')
+  const lastRefreshRef = useRef(refreshNonce)
   const fallbackCategory = activeQueue && activeQueue.category ? activeQueue.category : (isCustomLobby ? 'custom' : 'pvp')
   const [categoryKey, setCategoryKey] = useState(fallbackCategory)
   const [customPanel, setCustomPanel] = useState('create')
@@ -317,7 +551,6 @@ export default function ClientLobby({
   const [drawerOpen, setDrawerOpen] = useState(() => !lobby.exists)
   const [friendQuery, setFriendQuery] = useState('')
   const [memberStats, setMemberStats] = useState({})
-  const statsLoadedRef = useRef(new Map())
   const friendSearchRef = useRef(null)
   const prevLobbyExistsRef = useRef(!!lobby.exists)
 
@@ -438,53 +671,45 @@ export default function ClientLobby({
     }
   }, [onJoinCustom, customBusy, joinPassword, lobby.exists])
 
-  // 队伍成员：房间里的好友固定按最近最多 1000 场分析（总览 / 历史战绩 / 上一把英雄背景）
+  // 队伍成员：总览固定按当前模式最多 1000 场；历史列表按右上角切换（最近 50 场 / 当前模式 50 场）
+  // 自己走本地归档（立即返回），队友走玩家公开战绩（支持 refresh 增量拉最新一页）；每局结束后由 refreshNonce 触发刷新
   const puuidKey = useMemo(() => (members || []).map((m) => m.puuid || '').join('|'), [members])
   useEffect(() => {
     if (!visible || !api || !lobby.exists) return undefined
     let alive = true
-    const claimed = []
+    const needsRefresh = refreshNonce !== lastRefreshRef.current
+    lastRefreshRef.current = refreshNonce
+    const viewerPuuid = (summoner && summoner.puuid) || null
     for (const member of members || []) {
       const puuid = member.puuid
-      if (!puuid || typeof api.matchPlayerStats !== 'function') continue
-      const cacheKey = `${puuid}|${ROOM_STATS_COUNT}`
-      if (statsLoadedRef.current.get(puuid) === cacheKey) continue
-      statsLoadedRef.current.set(puuid, cacheKey)
-      claimed.push([puuid, cacheKey])
-      Promise.resolve()
-        .then(() => loadPlayerStats(api, { puuid, mode: 'all', count: ROOM_STATS_COUNT }))
-        .then(async (stats) => {
-          let next = stats || null
-          if (next && !Array.isArray(next.recentGames) && typeof api.matchPlayerGames === 'function') {
-            const games = await loadPlayerGames(api, {
-              puuid,
-              mode: 'all',
-              count: 40,
-              viewerPuuid: (summoner && summoner.puuid) || null,
-            }).catch(() => null)
-            next = { ...next, recentGames: (games && games.games) || [] }
-          }
-          return next
-        })
+      if (!puuid) continue
+      const isSelf = !!member.isSelf || (!!viewerPuuid && puuid === viewerPuuid)
+      const cacheKey = `${puuid}|${activeMode}`
+      const cached = roomCardCache.get(cacheKey)
+      if (cached) setMemberStats((prev) => (prev[puuid] === cached ? prev : { ...prev, [puuid]: cached }))
+      if (cached && !needsRefresh) continue
+      const canLocal = isSelf && typeof api.matchLocal === 'function'
+      const canRemote = !isSelf && typeof api.matchPlayerStats === 'function'
+      if (!canLocal && !canRemote) continue
+      const task = canLocal
+        ? loadSelfRoomStats(api, activeMode)
+        : loadOtherRoomStats(api, puuid, activeMode, needsRefresh, viewerPuuid)
+      Promise.resolve(task)
         .then((stats) => {
-          if (!alive) return
-          if (statsLoadedRef.current.get(puuid) !== cacheKey) return
-          setMemberStats((prev) => ({ ...prev, [puuid]: stats || { __failed: true } }))
+          if (!alive || !stats) return
+          roomCardCache.set(cacheKey, stats)
+          setMemberStats((prev) => ({ ...prev, [puuid]: stats }))
         })
         .catch(() => {
           if (!alive) return
-          if (statsLoadedRef.current.get(puuid) !== cacheKey) return
-          setMemberStats((prev) => ({ ...prev, [puuid]: { __failed: true } }))
+          if (!roomCardCache.has(cacheKey)) {
+            setMemberStats((prev) => (prev[puuid] ? prev : { ...prev, [puuid]: { __failed: true } }))
+          }
         })
     }
-    return () => {
-      alive = false
-      for (const [puuid, key] of claimed) {
-        if (statsLoadedRef.current.get(puuid) === key) statsLoadedRef.current.delete(puuid)
-      }
-    }
+    return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, api, lobby.exists, puuidKey])
+  }, [visible, api, lobby.exists, puuidKey, activeMode, refreshNonce])
 
   const filteredFriends = useMemo(() => {
     const q = friendQuery.trim().toLowerCase()
@@ -503,6 +728,19 @@ export default function ClientLobby({
 
   const emptySlots = Math.max(0, maxMembers - members.length)
   const leaderMember = members.find((m) => m.isLeader) || null
+  const openPlayerStats = useCallback((member, game) => {
+    if (typeof onOpenStats !== 'function' || !member || !member.puuid) return
+    const isSelf = !!member.isSelf || (!!summoner && summoner.puuid === member.puuid)
+    onOpenStats({
+      puuid: member.puuid,
+      isSelf,
+      gameName: member.gameName || '',
+      tagLine: member.tagLine || '',
+      profileIconId: Number(member.iconId) || 0,
+      mode: historyScope === 'mode' ? activeMode : 'all',
+      gameId: game ? game.gameId : null,
+    })
+  }, [onOpenStats, historyScope, activeMode, summoner])
 
   return (
     <section className="cl-page cl-lobby">
@@ -517,6 +755,27 @@ export default function ClientLobby({
           </p>
         </div>
         <div className="cl-lobby-head-side">
+          {lobby.exists ? (
+            <div className="cl-history-scope" role="tablist" aria-label="历史战绩范围">
+              <span className="cl-scope-label">历史战绩</span>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={historyScope === 'all'}
+                className={'cl-scope-btn' + (historyScope === 'all' ? ' is-active' : '')}
+                onClick={() => setHistoryScope('all')}
+              >最近 50 场</button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={historyScope === 'mode'}
+                className={'cl-scope-btn' + (historyScope === 'mode' ? ' is-active' : '')}
+                disabled={activeMode === 'all'}
+                title={activeMode === 'all' ? '该模式没有独立的战绩归档，历史列表按全部模式展示' : `只看当前模式（${modeLabel}）最近的 50 场`}
+                onClick={() => setHistoryScope('mode')}
+              >当前模式 50 场</button>
+            </div>
+          ) : null}
           <AutoPanel automation={automation} onChange={onAutomationChange} />
           {summoner ? (
             <div className="cl-me-chip">
@@ -762,6 +1021,10 @@ export default function ClientLobby({
                         showName={showName}
                         assets={assets}
                         isLeader={!!member.isLeader}
+                        historyScope={historyScope}
+                        modeLabel={modeLabel}
+                        onOpenSelf={(target) => openPlayerStats(target, null)}
+                        onOpenGame={(target, game) => openPlayerStats(target, game)}
                       />
                     )
                   })}

@@ -133,11 +133,47 @@ function createClaimService(options = {}) {
     }
   }
 
+  function shopPlaceholders(jobId, payload, startIndex) {
+    const items = Array.isArray(payload && payload.shopItems)
+      ? payload.shopItems.filter((item) => item && Number(item.goodsId))
+      : []
+    if (!items.length) return null
+    return items.map((item, i) => {
+      const goodsId = Number(item.goodsId)
+      const name = String(item.name || `商品 ${goodsId}`).trim() || `商品 ${goodsId}`
+      return {
+        id: `${jobId}-shop-${goodsId}-${startIndex + i}`,
+        action: 'shop',
+        key: `shop-${goodsId}`,
+        label: `赏金魄罗商店·${name}`,
+        category: 'shop',
+        status: 'queued',
+        ok: true,
+        skipped: false,
+        summary: '排队中',
+        startedAt: null,
+        finishedAt: null,
+        shopItem: { goodsId, name, quantity: Math.max(1, Number(item.quantity) || 1) },
+      }
+    })
+  }
+
   function enqueueJob({ actions, payload, source, manual = false }) {
     const requested = Array.isArray(actions) ? actions.filter((a) => ACTION_ORDER.includes(a)) : []
     const ordered = ACTION_ORDER.filter((a) => requested.includes(a))
     if (!ordered.length) return null
     const id = `job-${Date.now()}-${++jobSeq}`
+    const tasks = []
+    for (const action of ordered) {
+      if (action === 'shop') {
+        const rows = shopPlaceholders(id, payload, tasks.length)
+        if (rows) {
+          tasks.push(...rows)
+          continue
+        }
+      }
+      tasks.push(makePlaceholder(id, action, tasks.length))
+    }
     const job = {
       id,
       source,
@@ -148,7 +184,7 @@ function createClaimService(options = {}) {
       status: 'queued',
       ok: null,
       actions: ordered,
-      tasks: ordered.map((action, index) => makePlaceholder(id, action, index)),
+      tasks,
       payload: { ...payload },
       dry: !!payload.dry,
     }
@@ -210,12 +246,14 @@ function createClaimService(options = {}) {
       task.startedAt = Date.now()
       emitQueue()
       try {
-        const result = await center.run(conn, {
+        const stepPayload = {
           ...job.payload,
           actions: [task.action],
           startedAt: Date.now(),
           dry: job.dry,
-        })
+        }
+        if (task.action === 'shop' && task.shopItem) stepPayload.shopItems = [task.shopItem]
+        const result = await center.run(conn, stepPayload)
         const subtasks = Array.isArray(result && result.tasks) ? result.tasks : []
         if (!subtasks.length) {
           task.status = 'ok'
@@ -225,6 +263,7 @@ function createClaimService(options = {}) {
         } else if (subtasks.length === 1) {
           const next = taskFromResult(job, task.action, subtasks[0], index)
           next.id = task.id
+          next.label = subtasks[0].label || task.label
           next.startedAt = task.startedAt
           job.tasks[index] = next
         } else {

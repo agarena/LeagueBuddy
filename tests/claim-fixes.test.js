@@ -73,13 +73,13 @@ test('signin tier state follows official received semantics and reveals only the
   assert.deepEqual(locked.map((t) => t.claimable), [true, false, false, false])
 })
 
-test('batch exchange stops at first failure and skips remaining items', () => {
+test('batch exchange keeps going after individual failures and still lists every item', () => {
   const source = read('core/poro.js')
-  assert.match(source, /stopOnFailure = true/)
-  assert.match(source, /const skipRemaining = \(fromIndex, reason\)/)
-  assert.match(source, /未执行：\$\{reason\}/)
-  assert.match(source, /if \(failed && stopOnFailure && !dry\)/)
-  assert.match(source, /skipRemaining\(index \+ 1, `\$\{failureReason\}，已停止`\)/)
+  assert.match(source, /stopOnFailure = false/, '单个商品失败后继续兑换后续商品')
+  assert.equal(/stopOnFailure = true/.test(source), false)
+  const service = read('electron/claim-service.js')
+  assert.match(service, /function shopPlaceholders/)
+  assert.match(service, /stepPayload\.shopItems = \[task\.shopItem\]/, '每个勾选的商品都作为独立任务执行')
 })
 
 test('saved exchange config keeps drag order and quantities', () => {

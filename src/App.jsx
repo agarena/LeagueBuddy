@@ -97,7 +97,12 @@ export default function App() {
   const [appSettings, setAppSettings] = useState(DEFAULT_APP_SETTINGS)
   const [planFilter, setPlanFilter] = useState(null)
   const [analysisPlanId, setAnalysisPlanId] = useState(null)
+  const [statsFocus, setStatsFocus] = useState(null)
   const [updateInfo, setUpdateInfo] = useState(null)
+  const openStats = useCallback((payload) => {
+    if (payload && payload.puuid) setStatsFocus({ ...payload, nonce: Date.now() + Math.random() })
+    setTab('stats')
+  }, [])
   const [updateOpen, setUpdateOpen] = useState(false)
   const [checkBusy, setCheckBusy] = useState(false)
   const [updateState, setUpdateState] = useState({ status: 'idle' })
@@ -755,7 +760,7 @@ export default function App() {
             status={status}
             collection={collection}
             notify={notify}
-            onOpenStats={() => setTab('stats')}
+            onOpenStats={openStats}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'overview' ? 'flex' : 'none' }}>
@@ -791,7 +796,7 @@ export default function App() {
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
-          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} />
+          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
           <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />

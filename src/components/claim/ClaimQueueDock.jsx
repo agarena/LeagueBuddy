@@ -88,15 +88,22 @@ export default function ClaimQueueDock({ queue, collapsed, refreshing = false, o
               ) : null}
             </div>
             <div className="cq-task-list">
-              {(job.tasks || []).map((task) => (
-                <div key={task.id} className={`cq-task is-${task.status}`}>
-                  <TaskMark status={task.status} />
-                  <div className="cq-task-body">
-                    <b>{task.label}</b>
-                    <span>{task.summary || STATUS_LABELS[task.status] || ''}</span>
+              {(job.tasks || []).map((task) => {
+                const shortLabel = String(task.label || '').replace(/^赏金[魄瑰]罗商店·/, '')
+                const rawSummary = String(task.summary || STATUS_LABELS[task.status] || '')
+                const summary = shortLabel && rawSummary.startsWith(shortLabel)
+                  ? rawSummary.slice(shortLabel.length).replace(/^[:：]\s*/, '')
+                  : rawSummary
+                return (
+                  <div key={task.id} className={`cq-task is-${task.status}`}>
+                    <TaskMark status={task.status} />
+                    <div className="cq-task-body">
+                      <b>{task.label}</b>
+                      <span>{summary}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </section>
         ))}

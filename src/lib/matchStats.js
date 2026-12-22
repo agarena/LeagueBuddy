@@ -418,8 +418,11 @@ export async function loadGameDetail(api, gameId) {
   return response.data
 }
 
-export async function loadPlayerStats(api, { puuid, mode = 'all', count = PLAYER_DEFAULT_LOAD } = {}) {
-  const response = await api.matchPlayerStats({ puuid, mode, count })
+export async function loadPlayerStats(api, { puuid, mode = 'all', count = PLAYER_DEFAULT_LOAD, force = false, refresh = false } = {}) {
+  const payload = { puuid, mode, count }
+  if (force) payload.force = true
+  if (refresh) payload.refresh = true
+  const response = await api.matchPlayerStats(payload)
   if (!response?.ok) throw new Error(response?.error || '玩家公开战绩读取失败')
   return response.data
 }

@@ -354,6 +354,44 @@ function listGamesFromStore(store, options = {}) {
   }
 }
 
+// 房间角色卡里的迷你战绩卡只需要单场摘要字段，不带 10 人名单，避免 50 场列表 IPC 过重
+function compactRecentGame(game) {
+  return {
+    gameId: game.gameId,
+    creation: game.creation,
+    durationSec: game.durationSec,
+    queueId: game.queueId,
+    gameMode: game.gameMode,
+    mapId: game.mapId ?? null,
+    championId: game.championId,
+    position: game.position || '',
+    side: game.side || '',
+    kills: game.kills,
+    deaths: game.deaths,
+    assists: game.assists,
+    kda: game.kda,
+    killParticipation: game.killParticipation,
+    damageShare: game.damageShare,
+    cs: game.cs,
+    goldEarned: game.goldEarned,
+    damageDealt: game.damageDealt,
+    items: Array.isArray(game.items) ? game.items : [],
+    spells: Array.isArray(game.spells) ? game.spells : [],
+    perks: game.perks || null,
+    augments: Array.isArray(game.augments) ? game.augments : [],
+    result: game.result,
+    isSurrender: game.isSurrender === true,
+    win: game.win === true,
+    isCherrySubteam: game.isCherrySubteam === true,
+    selfLp: game.selfLp || null,
+  }
+}
+
+function recentGamesFromStore(store, { selfPuuid, mode = 'all', count = 50 } = {}) {
+  const listed = listGamesFromStore(store, { selfPuuid, mode, count, viewerPuuid: selfPuuid })
+  return (listed.games || []).map(compactRecentGame)
+}
+
 // 单局详情：双方全部参与者原始行（渲染层结合素材接口补名称/图标）
 function gameDetailFromStore(store, options = {}) {
   const selfPuuid = options.selfPuuid || store.puuid
@@ -372,4 +410,4 @@ function gameDetailFromStore(store, options = {}) {
   }
 }
 
-module.exports = { computeStatsFromStore, buildTeammateRows, listGamesFromStore, gameDetailFromStore, RANKED_QUEUES }
+module.exports = { computeStatsFromStore, buildTeammateRows, listGamesFromStore, gameDetailFromStore, compactRecentGame, recentGamesFromStore, RANKED_QUEUES }

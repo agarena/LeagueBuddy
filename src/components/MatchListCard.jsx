@@ -244,7 +244,7 @@ export default function MatchListCard({
   const championName = getChampionName(assets, row.championId)
 
   return (
-    <div className="mc-item" role="listitem">
+    <div className="mc-item" role="listitem" data-game-id={row.gameId}>
       <div className={`mc-card mc-${winStyleType}`} data-result={winStyleType}>
         <div className="mc-bgtint" aria-hidden="true" />
         <div className="mc-main">

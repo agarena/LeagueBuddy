@@ -10,7 +10,7 @@ const masteryMod = require('../lcu/mastery')
 const { getSgpServerId, BUILTIN_SGP_LEAGUE_SERVERS_CONFIG } = require('../vendor/akari/sgp')
 const { createMatchContext, fetchMatchSummaryPage } = require('./service')
 const { normalizeSummary } = require('./normalize')
-const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore } = require('./analysis')
+const { computeStatsFromStore, listGamesFromStore, gameDetailFromStore, recentGamesFromStore } = require('./analysis')
 const {
   collectValidGames,
   buildOverviewFromStore,
@@ -249,40 +249,59 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
   const currentTime = now()
   const ttlMs = options.ttlMs == null ? CACHE_TTL_MS : options.ttlMs
   const force = options.force === true
+  const refresh = options.refresh === true && !force
   const persist = options.persist !== false
 
   // 先找可复用的数据：同进程内存（10 分钟）→ 磁盘缓存（10 分钟）
   let base = null
   if (!force && persist) {
     const mem = memory.get(puuid)
-    if (mem && currentTime - mem.fetchedAt < ttlMs) {
-      if (mem.wrapped.length >= count || mem.exhausted) {
+    if (mem && (refresh || currentTime - mem.fetchedAt < ttlMs)) {
+      if (mem.wrapped.length >= count || mem.exhausted || refresh) {
         rememberArchive(puuid, mem)
-        return { ...mem, count, cached: true, stale: false, fromMemory: true }
-      }
-      base = {
-        wrapped: mem.wrapped,
-        fetchedAt: mem.fetchedAt,
-        serverId: mem.serverId || null,
-        exhausted: false,
+        if (!refresh) return { ...mem, count, cached: true, stale: false, fromMemory: true }
+        base = {
+          wrapped: mem.wrapped,
+          fetchedAt: mem.fetchedAt,
+          serverId: mem.serverId || null,
+          exhausted: !!mem.exhausted,
+          refreshing: true,
+        }
+      } else {
+        base = {
+          wrapped: mem.wrapped,
+          fetchedAt: mem.fetchedAt,
+          serverId: mem.serverId || null,
+          exhausted: false,
+        }
       }
     } else {
       const fresh = cache.readPlayerCache({ puuid, cacheDir: options.cacheDir, now: currentTime, ttlMs })
       if (fresh) {
         if (fresh.games.length >= count || fresh.exhausted !== false) {
-          return archiveFromCacheData({ ...fresh, puuid }, {
-            count,
-            cached: true,
-            stale: false,
-            cacheDir: options.cacheDir,
-            nowValue: currentTime,
-          })
-        }
-        base = {
-          wrapped: fresh.games,
-          fetchedAt: Number(fresh.fetchedAt) || currentTime,
-          serverId: fresh.serverId || null,
-          exhausted: false,
+          if (!refresh) {
+            return archiveFromCacheData({ ...fresh, puuid }, {
+              count,
+              cached: true,
+              stale: false,
+              cacheDir: options.cacheDir,
+              nowValue: currentTime,
+            })
+          }
+          base = {
+            wrapped: fresh.games,
+            fetchedAt: Number(fresh.fetchedAt) || currentTime,
+            serverId: fresh.serverId || null,
+            exhausted: fresh.exhausted !== false,
+            refreshing: true,
+          }
+        } else {
+          base = {
+            wrapped: fresh.games,
+            fetchedAt: Number(fresh.fetchedAt) || currentTime,
+            serverId: fresh.serverId || null,
+            exhausted: false,
+          }
         }
       }
     }
@@ -334,17 +353,18 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
       serverId = resolveServerId(conn, options.serverId)
       const ctx = await createContext({ conn, serverId, request, createHttpClient })
       const existing = base ? base.wrapped : []
+      const refreshing = !!(base && base.refreshing)
       const fetched = await fetchPlayerSummaries({
         puuid,
         serverId: ctx.serverId || serverId,
         http: ctx.http,
-        startIndex: existing.length,
-        count: Math.max(1, count - existing.length),
-        pageSize: options.pageSize,
-        maxPages: options.maxPages,
+        startIndex: refreshing ? 0 : existing.length,
+        count: refreshing ? Math.min(100, count) : Math.max(1, count - existing.length),
+        pageSize: refreshing ? Math.min(100, count) : options.pageSize,
+        maxPages: refreshing ? 1 : options.maxPages,
         fetchPage: dependencies.fetchPage || fetchMatchSummaryPage,
       })
-      const merged = mergeGames(existing, fetched.wrapped)
+      const merged = refreshing ? mergeGames(fetched.wrapped, existing).slice(0, count) : mergeGames(existing, fetched.wrapped)
       return makeArchive({
         puuid,
         serverId: ctx.serverId || serverId,
@@ -353,7 +373,7 @@ async function loadPlayerArchiveInner(options = {}, dependencies = {}) {
         fetchedAt: now(),
         cached: false,
         stale: false,
-        exhausted: fetched.exhausted,
+        exhausted: refreshing ? !!(base && base.exhausted) : fetched.exhausted,
         cacheDir: options.cacheDir,
         writeCache: persist,
         remember: persist,
@@ -396,21 +416,8 @@ async function getPlayerStats(options = {}, dependencies = {}) {
     now: dependencies.now ? dependencies.now() : options.now,
   })
   const overview = buildOverviewFromStore(archive.store, puuid, { mode, limit: count })
-  const recent = listGamesFromStore(archive.store, { selfPuuid: puuid, mode, count: 40, viewerPuuid: puuid })
-  const recentGames = (recent.games || []).map((game) => ({
-    gameId: game.gameId,
-    creation: game.creation,
-    durationSec: game.durationSec,
-    queueId: game.queueId,
-    gameMode: game.gameMode,
-    championId: game.championId,
-    win: game.win === true,
-    kills: game.kills,
-    deaths: game.deaths,
-    assists: game.assists,
-    kda: game.kda,
-    position: game.position || '',
-  }))
+  const recentGames = recentGamesFromStore(archive.store, { selfPuuid: puuid, mode, count: 50 })
+  const recentGamesAll = mode === 'all' ? recentGames : recentGamesFromStore(archive.store, { selfPuuid: puuid, mode: 'all', count: 50 })
   const modeOverview = buildModeOverviewFromStore(archive.store, puuid, {
     count,
     syncedAt: archive.fetchedAt,
@@ -424,6 +431,7 @@ async function getPlayerStats(options = {}, dependencies = {}) {
     window: statsWindow(archive, puuid, mode, count),
     overview,
     recentGames,
+    recentGamesAll,
     modeOverview,
     isOther: true,
     cached: !!archive.cached,

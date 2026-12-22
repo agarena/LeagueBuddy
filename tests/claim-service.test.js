@@ -235,3 +235,57 @@ test('claim queue isolates failures, expands multi-step results and pushes progr
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('manual shop purchase lists every selected item separately and keeps going after a failure', async () => {
+  const dir = tempDir()
+  try {
+    const shopCalls = []
+    const center = fakeCenter({
+      run: async (conn, payload) => {
+        if (payload.actions[0] !== 'shop') return { ok: true, tasks: [] }
+        const item = payload.shopItems[0]
+        shopCalls.push(item)
+        if (item.goodsId === 101) throw new Error('皮肤碎片-圣诞开心鬼 提莫：已达兑换上限')
+        return {
+          ok: true,
+          tasks: [{
+            key: `shop-${item.goodsId}`,
+            label: `赏金魄罗商店·${item.name}`,
+            category: 'shop',
+            ok: true,
+            summary: `${item.name}：已兑换 1 件`,
+          }],
+        }
+      },
+    })
+    const service = createClaimService({
+      dataDir: dir,
+      discover: async () => ({ port: 1234 }),
+      center,
+    })
+    service.run({
+      actions: ['shop'],
+      shopItems: [
+        { goodsId: 101, name: '皮肤碎片-圣诞开心鬼 提莫', quantity: 1 },
+        { goodsId: 102, name: '皮肤碎片-雪装 奈德丽', quantity: 1 },
+        { goodsId: 103, name: '召唤师图标-魄罗国王', quantity: 1 },
+      ],
+    })
+    await waitFor(() => service.queueState().jobs[0] && ['partial', 'completed', 'failed'].includes(service.queueState().jobs[0].status))
+    const job = service.queueState().jobs[0]
+    assert.equal(job.status, 'partial')
+    assert.equal(job.tasks.length, 3)
+    assert.deepEqual(job.tasks.map((task) => task.label), [
+      '赏金魄罗商店·皮肤碎片-圣诞开心鬼 提莫',
+      '赏金魄罗商店·皮肤碎片-雪装 奈德丽',
+      '赏金魄罗商店·召唤师图标-魄罗国王',
+    ])
+    assert.deepEqual(job.tasks.map((task) => task.status), ['failed', 'ok', 'ok'])
+    assert.equal(job.counts.failed, 1)
+    assert.equal(job.counts.succeeded, 2)
+    assert.deepEqual(shopCalls.map((item) => item.goodsId), [101, 102, 103])
+    assert.ok(shopCalls.every((item) => item && typeof item === 'object'), '每项单独调用且带完整商品信息')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
