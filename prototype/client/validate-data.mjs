@@ -167,9 +167,9 @@ rosterRed.forEach((id) => { if (!players[id]) fail(`roster.red 含未知玩家�
 rosterBlue.forEach((id) => { if (rosterRed.includes(id)) fail(`roster 中玩家 ${id} 同时出现在两边`); });
 if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue 必须包含自己');
 
-/* ---------- 近期战绩（BP 玩家战绩面板） ---------- */
-[...rosterBlue, ...rosterRed].forEach((pid) => {
-  const recent = players[pid].recent;
+/* ---------- 近期战绩（召唤师详情） ---------- */
+Object.entries(players).forEach(([pid, p]) => {
+  const recent = p.recent;
   if (!Array.isArray(recent) || recent.length < 3) { fail(`players.${pid}.recent 至少需要 3 条近期战绩`); return; }
   recent.forEach((m, i) => {
     if (!isObj(m) || !champMap.has(m.championId)) fail(`players.${pid}.recent[${i}].championId 不在英雄表中`);
@@ -178,6 +178,24 @@ if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue �
     if (!isNonEmptyString(m.when)) fail(`players.${pid}.recent[${i}].when 缺失`);
   });
 });
+
+/* ---------- 官方分路图标 / 符文 / 装备名称 ---------- */
+const roleIcons = D.roleIcons || {};
+Object.keys(roles).forEach((r) => {
+  if (!roleIcons[r]) fail(`roleIcons 缺少分路图标：${r}`);
+  else checkAsset(roleIcons[r], `roleIcons.${r}`);
+});
+const runes = D.runes || {};
+if (Object.keys(runes).length < 5) fail('runes 至少需要 5 个符文基石');
+Object.entries(runes).forEach(([key, r]) => {
+  ['name', 'tree'].forEach((f) => { if (!isNonEmptyString(r[f])) fail(`runes.${key}.${f} 缺失`); });
+  checkAsset(r.icon, `runes.${key}.icon`);
+});
+const spellNames = D.spellNames || {};
+Object.keys(D.spells || {}).forEach((k) => { if (!isNonEmptyString(spellNames[k])) fail(`spellNames 缺少召唤师技能名称：${k}`); });
+const itemNames = D.itemNames || {};
+Object.keys(D.items || {}).forEach((k) => { if (!isNonEmptyString(itemNames[k])) fail(`itemNames 缺少装备名称：${k}`); });
+Object.keys(itemNames).forEach((k) => { if (!(D.items || {})[k]) fail(`itemNames 含未定义装备：${k}`); });
 
 /* ---------- BP 顺序 ---------- */
 const draft = D.draft || {};
@@ -236,6 +254,46 @@ else chat.seed.forEach((m, i) => validChatMsg(m, i, 'draft.chat.seed'));
   chat[key].forEach((m, i) => validChatMsg(m, i, `draft.chat.${key}`));
 });
 if (!Array.isArray(chat.replies) || !chat.replies.length || chat.replies.some((t) => !isNonEmptyString(t))) fail('draft.chat.replies 需要非空文本数组');
+
+/* ---------- OP.GG 梯队与出装 ---------- */
+const opgg = D.opgg || {};
+['source', 'patch', 'note'].forEach((f) => { if (!isNonEmptyString(opgg[f])) fail(`opgg.${f} 缺失`); });
+const opggFilters = opgg.filters || {};
+['modes', 'regions', 'tiers', 'roles'].forEach((f) => {
+  if (!Array.isArray(opggFilters[f]) || opggFilters[f].length < 2) fail(`opgg.filters.${f} 至少需要 2 个选项`);
+  else opggFilters[f].forEach((o, i) => { if (!isObj(o) || !isNonEmptyString(o.key) || !isNonEmptyString(o.label)) fail(`opgg.filters.${f}[${i}] 无效`); });
+});
+const opggRows = Array.isArray(opgg.rows) ? opgg.rows : [];
+if (opggRows.length < 30) fail(`opgg.rows 至少需要 30 名英雄（当前 ${opggRows.length}）`);
+else {
+  const seen = new Set();
+  opggRows.forEach((r, i) => {
+    if (!champMap.has(r.championId)) fail(`opgg.rows[${i}].championId 不在英雄表中`);
+    if (seen.has(r.championId)) fail(`opgg.rows[${i}].championId 重复：${r.championId}`);
+    seen.add(r.championId);
+    if (!isInt(r.tier) || r.tier < 1 || r.tier > 5) fail(`opgg.rows[${i}].tier 应为 1–5`);
+    if (typeof r.winRate !== 'number' || r.winRate < 40 || r.winRate > 65) fail(`opgg.rows[${i}].winRate 超出合理范围`);
+    if (typeof r.pickRate !== 'number' || r.pickRate < 0 || r.pickRate > 60) fail(`opgg.rows[${i}].pickRate 超出合理范围`);
+    if (r.banRate !== null && (typeof r.banRate !== 'number' || r.banRate < 0 || r.banRate > 60)) fail(`opgg.rows[${i}].banRate 应为 null 或 0–60`);
+    if (!Array.isArray(r.counters) || r.counters.some((c) => !champMap.has(c) || c === r.championId)) fail(`opgg.rows[${i}].counters 含无效英雄`);
+  });
+  const builds = opgg.builds || {};
+  opggRows.forEach((r) => {
+    const b = builds[r.championId];
+    if (!isObj(b) || !Array.isArray(b.plans) || b.plans.length < 2) { fail(`opgg.builds.${r.championId} 至少需要 2 套出装方案`); return; }
+    const ids = new Set();
+    b.plans.forEach((p, i) => {
+      if (!['popular', 'alt'].includes(p.id)) fail(`opgg.builds.${r.championId}.plans[${i}].id 无效`);
+      if (ids.has(p.id)) fail(`opgg.builds.${r.championId}.plans id 重复：${p.id}`);
+      ids.add(p.id);
+      if (!isNonEmptyString(p.name)) fail(`opgg.builds.${r.championId}.plans[${i}].name 缺失`);
+      if (typeof p.winRate !== 'number' || typeof p.pickRate !== 'number') fail(`opgg.builds.${r.championId}.plans[${i}] 缺少胜率/登场率`);
+      if (!Array.isArray(p.items) || p.items.length !== 6 || p.items.some((id) => !(D.items || {})[id])) fail(`opgg.builds.${r.championId}.plans[${i}].items 需要 6 件已定义装备`);
+      if (!Array.isArray(p.spells) || p.spells.length !== 2 || p.spells[0] === p.spells[1] || p.spells.some((k) => !(D.spells || {})[k])) fail(`opgg.builds.${r.championId}.plans[${i}].spells 无效`);
+      if (!runes[p.rune]) fail(`opgg.builds.${r.championId}.plans[${i}].rune 未定义：${p.rune}`);
+    });
+  });
+}
 
 /* ---------- 结算 ---------- */
 const st = D.settlement || {};
@@ -336,6 +394,8 @@ const localAssetCount = (() => {
   walk(dir);
   return n;
 })();
-const recentCount = [...rosterBlue, ...rosterRed].reduce((n, pid) => n + ((players[pid].recent && players[pid].recent.length) || 0), 0);
+const recentCount = Object.values(players).reduce((n, p) => n + ((p.recent && p.recent.length) || 0), 0);
 const chatCount = [chat.seed, chat.onLocalBan, chat.onLocalPick, chat.onDone, chat.replies].reduce((n, arr) => n + ((arr && arr.length) || 0), 0);
-console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家（BP 10 人近期战绩 ${recentCount} 条） · ${D.friends.length} 名好友 · 20 手 BP · 聊天文案 ${chatCount} 条 · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);
+const opggRowCount = (opgg.rows || []).length;
+const opggBuildCount = Object.keys(opgg.builds || {}).length;
+console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家（近期战绩 ${recentCount} 条） · ${D.friends.length} 名好友 · 20 手 BP · 聊天文案 ${chatCount} 条 · OP.GG 梯队 ${opggRowCount} 行 / 出装 ${opggBuildCount} 套 · ${rows.length} 行结算 · ${Object.keys(runes).length} 个符文 · ${Object.keys(D.items).length} 件装备 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);

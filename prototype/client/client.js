@@ -14,6 +14,10 @@
   const QUEUE = new Map(DATA.queues.map((q) => [q.key, q]));
   const PLAYER = DATA.players;
   const LOCAL_ID = DATA.draft.localPlayerId;
+  const BLUE_ROSTER = DATA.draft.blueRoster;
+  const RED_ROSTER = DATA.draft.redRoster;
+  const DEFAULT_BUILD_CHAMPION = 84;
+  const OPGG_SORT_DIR = { tier: 'asc', name: 'asc', win: 'desc', pick: 'desc', ban: 'desc', counter: 'asc' };
   const FIND_DELAY_MS = 3200;
   const FOUND_LIMIT_MS = 10000;
   const SELF_PIP_INDEX = 2;
@@ -26,6 +30,8 @@
   const LS = {
     pin: 'lb.clientDemo.pin',
     load: 'lb.clientDemo.loadCount',
+    buildPlans: 'lb.clientDemo.buildPlans',
+    buildCustom: 'lb.clientDemo.buildCustom',
   };
 
   function readLocal(key, fallback) {
@@ -60,11 +66,32 @@
     freshMember: null,
     search: null,
     draft: null,
+    builds: { plans: {}, custom: {} },
+    modalPlayerId: null,
+    modalLastFocus: null,
     result: {
       chosenChampionId: 84,
       honors: new Set(),
     },
   };
+
+  function readJsonObject(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+  function loadBuildStorage() {
+    state.builds = { plans: readJsonObject(LS.buildPlans), custom: readJsonObject(LS.buildCustom) };
+  }
+  function saveBuildStorage() {
+    writeLocal(LS.buildPlans, JSON.stringify(state.builds.plans));
+    writeLocal(LS.buildCustom, JSON.stringify(state.builds.custom));
+  }
 
   const timers = {
     searchInterval: null,
@@ -123,6 +150,20 @@
   function rankText(player) {
     return player.rank.lp ? `${player.rank.name} · ${player.rank.lp} LP` : player.rank.name;
   }
+  function roleIcon(role, cls) {
+    const src = DATA.roleIcons && DATA.roleIcons[role];
+    if (!src) return '';
+    const label = (DATA.roles && DATA.roles[role]) || '';
+    return `<img class="${cls || 'role-ico'}" src="${src}" alt="" title="${esc(label)}" draggable="false">`;
+  }
+  function summonerLink(pid, label, extraCls) {
+    return `<button type="button" class="summoner-link${extraCls ? ' ' + extraCls : ''}" data-summoner="${esc(pid)}" title="查看 ${esc(label)} 的战绩详情">${esc(label)}</button>`;
+  }
+  function rosterSide(pid) {
+    if (BLUE_ROSTER.includes(pid)) return 'blue';
+    if (RED_ROSTER.includes(pid)) return 'red';
+    return null;
+  }
 
   function toast(text, options) {
     const opts = options || {};
@@ -150,7 +191,7 @@
     if (state.draft) {
       renderDraftRoster();
       renderDraftHeader();
-      renderDossier();
+      renderStatsTab();
     }
     renderLobbyArtStats();
     if (!(options && options.silent)) toast(`已切换为近 ${count} 场统计口径`);
@@ -264,7 +305,7 @@
           <span class="pr-avatar"><img src="${p.profile}" alt="${esc(p.name)} 的头像"></span>
           <div class="pr-main">
             <div class="pr-name">
-              <b>${esc(p.name)}</b><i>#${esc(p.tag)}</i>
+              <b>${summonerLink(pid, p.name)}</b><i>#${esc(p.tag)}</i>
               ${isSelf ? `<span class="pr-chip is-leader">${icon('crown')}房主</span>` : ''}
             </div>
             <div class="pr-sub">
@@ -452,7 +493,7 @@
           return `<div class="friend-row is-${st}" data-friend="${f.id}">
             <span class="fr-avatar"><img src="${f.profile}" alt=""><i class="fr-dot"></i></span>
             <div class="fr-copy">
-              <div class="fr-name"><b>${esc(f.name)}</b><i>#${esc(f.tag)}</i></div>
+              <div class="fr-name"><b>${summonerLink(f.id, f.name)}</b><i>#${esc(f.tag)}</i></div>
               <div class="fr-sub"><img src="${DATA.ranks[f.rank.tier]}" alt="">${esc(f.rank.name)} · ${esc(f.roleLabel)} · ${esc(f.note)}</div>
             </div>
             ${friendActionMarkup(f)}
@@ -502,7 +543,7 @@
       const p = PLAYER[pid];
       return `<div class="sp-member">
         <span class="sp-avatar"><img src="${p.profile}" alt="">${pid === LOCAL_ID ? `<span class="crown">${icon('crown')}</span>` : ''}</span>
-        <span class="sp-copy"><b>${esc(p.name)}</b><span>${esc(p.roleLabel)} · ${esc(p.rank.name)}</span></span>
+        <span class="sp-copy"><b>${summonerLink(pid, p.name)}</b><span>${esc(p.roleLabel)} · ${esc(p.rank.name)}</span></span>
       </div>`;
     }).join('');
   }
@@ -712,6 +753,7 @@
     clearSearchRuntime();
     clearDraftRuntime();
     audio.stopVoice();
+    hideSummonerModal();
     state.search = {
       phase: 'searching',
       elapsed: 0,
@@ -756,7 +798,14 @@
       completed: false,
       selectedChampionId: null,
       hoverChampionId: null,
-      inspectId: null,
+      tab: 'pick',
+      statsSide: 'blue',
+      statsPlayerId: null,
+      opgg: { mode: 'ranked', region: 'kr', tier: 'emerald', role: 'all', query: '', sort: 'tier', dir: 'asc', pinnedChampionId: null },
+      buildEditorOpen: false,
+      buildEditorChampId: null,
+      buildEditorTarget: 'item',
+      buildEditorIndex: 0,
       chat: [],
       chatCursor: 0,
       roleFilter: 'all',
@@ -831,20 +880,20 @@
 
     $('#draftPhaseLabel').textContent = phaseLabelFor(d.step);
     const turnEl = $('#draftTurnLabel');
-    let label = '等待开始';
+    let labelHtml = '等待开始';
     let localTurn = false;
     if (turn && d.resolving && d.lastAction) {
       const lastActor = PLAYER[d.lastAction.actorId];
       const lastChamp = CHAMP.get(d.lastAction.championId);
-      label = `${lastActor.name} 已${d.lastAction.type === 'ban' ? '禁用' : '锁定'} ${lastChamp.name}`;
+      labelHtml = `${summonerLink(lastActor.id, lastActor.name)} 已${d.lastAction.type === 'ban' ? '禁用' : '锁定'} ${esc(lastChamp.name)}`;
       localTurn = d.lastAction.actorId === LOCAL_ID;
     } else if (turn) {
       localTurn = turn.actorId === LOCAL_ID;
-      label = localTurn ? (turn.type === 'ban' ? '轮到你禁用' : '轮到你选择') : `${actor.name} 正在${turn.type === 'ban' ? '禁用' : '选择'}`;
+      labelHtml = localTurn ? (turn.type === 'ban' ? '轮到你禁用' : '轮到你选择') : `${summonerLink(actor.id, actor.name)} 正在${turn.type === 'ban' ? '禁用' : '选择'}`;
     } else if (d.completed) {
-      label = '阵容已锁定';
+      labelHtml = '阵容已锁定';
     }
-    turnEl.textContent = label;
+    turnEl.innerHTML = labelHtml;
     turnEl.classList.toggle('is-local', localTurn);
     updateDraftClockText();
   }
@@ -893,7 +942,7 @@
     const st = championStats(pid, state.loadCount);
     const wr = winRate(st);
     const partyKind = p.partyKind;
-    const inspecting = d.inspectId === pid;
+    const inspecting = d.tab === 'stats' && d.statsPlayerId === pid;
     const cls = ['player-card'];
     if (pickId) cls.push('is-picked');
     if (previewId) cls.push('is-preview');
@@ -914,10 +963,10 @@
       return c ? `<img src="${c.icon}" alt="${esc(c.name)}" title="${esc(c.name)}">` : '';
     }).join('');
 
-    return `<article class="${cls.join(' ')}" data-player="${pid}" data-side="${side}" role="button" tabindex="0" aria-pressed="${inspecting}" title="点击查看 ${esc(p.name)} 的近期战绩">
+    return `<article class="${cls.join(' ')}" data-player="${pid}" data-side="${side}" data-summoner="${pid}" role="button" tabindex="0" aria-pressed="${inspecting}" title="点击查看 ${esc(p.name)} 的战绩详情">
       <span class="pc-state">${stateText}</span>
       <div class="pc-portrait${champ ? '' : ' is-empty'}">
-        ${champ ? `<img src="${champ.icon}" alt="${esc(champ.name)}">` : icon(`role-${p.role}`, 'pc-role-icon')}
+        ${champ ? `<img src="${champ.icon}" alt="${esc(champ.name)}">` : roleIcon(p.role, 'pc-role-icon')}
         ${pickId ? '' : `<span class="pc-order">${pad2(index + 1)}</span>`}
       </div>
       <div class="pc-info">
@@ -945,105 +994,790 @@
     $('#redRoster').innerHTML = DATA.draft.redRoster.map((pid, i) => rosterCardMarkup(pid, i, 'red', turn && turn.side === 'red' ? turn : null)).join('');
   }
 
-  /* 玩家近期战绩面板：点击队伍卡片在中央舞台展开 */
-  function toggleInspect(pid, options) {
-    const d = state.draft;
-    if (!d || !PLAYER[pid]) return;
-    d.inspectId = d.inspectId === pid ? null : pid;
-    d.hoverChampionId = null;
-    audio.play(d.inspectId ? 'select' : 'click', { volume: 0.24 });
-    renderDraftRoster();
-    renderDossier();
-    renderDraftPreviewBg();
-    if (options && options.focus) {
-      const card = $(`.player-card[data-player="${pid}"]`);
-      if (card) card.focus();
-    }
-  }
-
-  function closeInspect(options) {
-    const d = state.draft;
-    if (!d || !d.inspectId) return;
-    const pid = d.inspectId;
-    d.inspectId = null;
-    if (!(options && options.silent)) audio.play('click', { volume: 0.2 });
-    renderDraftRoster();
-    renderDossier();
-    renderDraftPreviewBg();
-    if (options && options.restoreFocus) {
-      const card = $(`.player-card[data-player="${pid}"]`);
-      if (card) card.focus();
-    }
-  }
-
-  function renderDossier() {
-    const d = state.draft;
-    const box = $('#bpDossier');
-    const stage = $('.bp-stage');
-    if (!d || !box) return;
-    const pid = d.inspectId;
-    const p = pid ? PLAYER[pid] : null;
-    if (!p) {
-      box.hidden = true;
-      box.innerHTML = '';
-      box.classList.remove('is-red');
-      if (stage) stage.classList.remove('has-dossier');
-      return;
-    }
-    const side = DATA.draft.redRoster.includes(pid) ? 'red' : 'blue';
+  /* ============================================================
+     战绩查询 / 召唤师详情 / 全局弹窗
+     ============================================================ */
+  function statCardMarkup(pid, index, side) {
+    const p = PLAYER[pid];
+    if (!p) return '';
     const isSelf = pid === LOCAL_ID;
     const st = championStats(pid, state.loadCount);
     const wr = winRate(st);
     const partyKind = p.partyKind;
     const recent = p.recent || [];
-    const pool = (p.champions || []).slice(0, 3).map((cid) => {
+    const rw = recent.filter((m) => m.win).length;
+    const champs = (p.champions || []).slice(0, 3).map((cid) => {
       const c = CHAMP.get(cid);
-      return c ? `<span class="bd-champ"><img src="${c.icon}" alt="">${esc(c.name)}</span>` : '';
+      return c ? `<img src="${c.icon}" alt="${esc(c.name)}" title="${esc(c.name)} · ${esc(c.title)}" draggable="false">` : '';
+    }).join('');
+    const matches = recent.slice(0, 4).map((m) => {
+      const c = CHAMP.get(m.championId);
+      if (!c) return '';
+      return `<li class="sc-match ${m.win ? 'is-win' : 'is-loss'}">
+        <img src="${c.icon}" alt="">
+        <span class="sc-mname">${esc(c.name)}</span>
+        <span class="sc-mkda">${m.kda[0]}/${m.kda[1]}/${m.kda[2]}</span>
+        <em class="sc-mres">${m.win ? '胜' : '负'}</em>
+      </li>`;
+    }).join('');
+    return `<article class="bp-stat-card${side === 'red' ? ' is-red' : ''}${isSelf ? ' is-self' : ''}" data-summoner="${esc(pid)}" role="button" tabindex="0" style="--i:${index}" title="点击查看 ${esc(p.name)} 的详细战绩">
+      <header class="sc-head">
+        <div class="sc-avatar"><img src="${esc(p.profile)}" alt=""><span class="sc-level">${esc(p.level)}</span></div>
+        <div class="sc-id">
+          <div class="sc-name"><b>${esc(p.name)}</b>${isSelf ? '<span class="pc-you">你</span>' : ''}</div>
+          <div class="sc-rank">
+            <img src="${rankImg(p)}" alt=""><span>${esc(p.rank.name)}</span>${roleIcon(p.role, 'sc-role')}
+          </div>
+        </div>
+      </header>
+      <div class="sc-main">
+        <div class="sc-wr"><b>${wr}%</b><span>近 ${state.loadCount} 场胜率</span></div>
+        <div class="sc-duo">
+          <div><span>KDA</span><b>${st.kda.toFixed(2)}</b></div>
+          <div><span>胜 / 负</span><b>${st.w} / ${st.l}</b></div>
+        </div>
+      </div>
+      <div class="sc-pool">
+        <span class="sc-label">常用英雄</span>
+        <div class="sc-champs">${champs}</div>
+      </div>
+      <div class="sc-recent">
+        <div class="sc-recent-head"><b>近期战绩</b><span>${recent.length} 场 ${rw} 胜 ${recent.length - rw} 负</span></div>
+        <ul class="sc-matches">${matches}</ul>
+      </div>
+      <footer class="sc-foot">
+        ${partyKind ? `<span class="party-chip party-${partyKind}">${partyLabel(partyKind)}</span>` : '<span class="sc-note">单排</span>'}
+        <span class="sc-more">查看详情${icon('arrow-right')}</span>
+      </footer>
+    </article>`;
+  }
+
+  function playerDetailMarkup(pid) {
+    const p = PLAYER[pid];
+    if (!p) return '';
+    const side = rosterSide(pid);
+    const isSelf = pid === LOCAL_ID;
+    const st = championStats(pid, state.loadCount);
+    const wr = winRate(st);
+    const partyKind = p.partyKind;
+    const recent = p.recent || [];
+    const rw = recent.filter((m) => m.win).length;
+    const tiers = DATA.loadCounts.map((n) => {
+      const s = championStats(pid, n);
+      const cur = n === state.loadCount;
+      return `<tr class="${cur ? 'is-current' : ''}"><td>近 ${n} 场</td><td>${winRate(s)}%</td><td>${s.w} / ${s.l}</td><td>${s.kda.toFixed(2)}</td></tr>`;
     }).join('');
     const matches = recent.map((m) => {
       const c = CHAMP.get(m.championId);
       if (!c) return '';
-      return `<li class="bd-match ${m.win ? 'is-win' : 'is-loss'}">
+      return `<li class="sd-match ${m.win ? 'is-win' : 'is-loss'}">
         <img src="${c.icon}" alt="">
-        <span class="bd-mchamp">${esc(c.name)}</span>
-        <span class="bd-mkda">${m.kda[0]} / ${m.kda[1]} / ${m.kda[2]}</span>
-        <span class="bd-mres">${m.win ? '胜' : '负'}</span>
-        <span class="bd-mwhen">${esc(m.when)}</span>
+        <div class="sd-mcopy"><b>${esc(c.name)}</b><span>${esc(c.title)}</span></div>
+        <span class="sd-mkda">${m.kda[0]} / ${m.kda[1]} / ${m.kda[2]}</span>
+        <em class="sd-mres">${m.win ? '胜利' : '失败'}</em>
+        <span class="sd-mwhen">${esc(m.when)}</span>
       </li>`;
     }).join('');
-    box.hidden = false;
-    box.classList.toggle('is-red', side === 'red');
-    if (stage) stage.classList.add('has-dossier');
-    box.innerHTML = `
-      <header class="bd-head">
-        <div class="bd-avatar"><img src="${esc(p.profile)}" alt=""><span class="bd-level">${esc(p.level)}</span></div>
-        <div class="bd-id">
-          <div class="bd-name">
+    const champs = (p.champions || []).map((cid) => {
+      const c = CHAMP.get(cid);
+      if (!c) return '';
+      const roles = c.roles.map((r) => DATA.roles[r]).join(' / ');
+      return `<span class="sd-champ"><img src="${c.icon}" alt=""><span>${esc(c.name)}</span><i>${esc(roles)}</i></span>`;
+    }).join('');
+    return `<div class="sd${side === 'red' ? ' is-red' : ''}">
+      <header class="sd-head">
+        <div class="sd-avatar"><img src="${esc(p.profile)}" alt=""><span class="sd-level">${esc(p.level)}</span></div>
+        <div class="sd-id">
+          <div class="sd-name">
             <b>${esc(p.name)}</b><i>#${esc(p.tag)}</i>
             ${isSelf ? '<span class="pc-you">你</span>' : ''}
             ${partyKind ? `<span class="party-chip party-${partyKind}">${partyLabel(partyKind)}</span>` : ''}
+            ${side ? `<span class="sd-side${side === 'red' ? ' is-red' : ''}">${side === 'blue' ? '我方' : '敌方'}</span>` : ''}
           </div>
-          <div class="bd-meta">
-            <img src="${rankImg(p)}" alt=""><span>${esc(rankText(p))}</span><span class="bd-role">${esc(p.roleLabel)}</span>
+          <div class="sd-meta">
+            <img src="${rankImg(p)}" alt=""><span class="sd-rank-name">${esc(rankText(p))}</span>
+            ${roleIcon(p.role, 'sd-role-ico')}<span class="sd-role-name">${esc(p.roleLabel)}</span>
+            <span class="sd-note">${esc(p.note || '')}</span>
           </div>
         </div>
-        <span class="bd-side-tag">${side === 'blue' ? '我方' : '敌方'}</span>
-        <button type="button" class="bd-close" id="dossierClose" aria-label="关闭战绩面板" title="关闭（Esc）">${icon('x')}</button>
+        <div class="sd-bigwr"><b>${wr}%</b><span>近 ${state.loadCount} 场胜率</span></div>
       </header>
-      <div class="bd-body">
-        <div class="bd-left">
-          <dl class="bd-stats">
-            <div><dt>KDA</dt><dd>${st.kda.toFixed(2)}</dd></div>
-            <div><dt title="跟随默认加载局数">近 ${state.loadCount} 场胜率</dt><dd class="is-wr">${wr}%</dd></div>
-            <div><dt>胜 / 负</dt><dd>${st.w} / ${st.l}</dd></div>
-          </dl>
-          ${pool ? `<div class="bd-pool"><span class="bd-label">常用英雄</span><span class="bd-champs">${pool}</span></div>` : ''}
-        </div>
-        <div class="bd-right">
-          <div class="bd-recent-head"><b>近期战绩</b><i>模拟对局 · 最近 ${recent.length} 场</i></div>
-          <ul class="bd-matches">${matches}</ul>
-        </div>
+      <dl class="sd-tiles">
+        <div><dt>KDA</dt><dd>${st.kda.toFixed(2)}</dd></div>
+        <div><dt>近 ${state.loadCount} 场胜率</dt><dd class="is-wr">${wr}%</dd></div>
+        <div><dt>胜 / 负</dt><dd>${st.w} / ${st.l}</dd></div>
+        <div><dt>最近 ${recent.length} 场</dt><dd>${rw} 胜 ${recent.length - rw} 负</dd></div>
+      </dl>
+      <div class="sd-grid">
+        <section class="sd-block">
+          <h3 class="sd-block-title"><span>分口径战绩</span><i>跟随默认加载局数 · 近 ${state.loadCount} 场</i></h3>
+          <table class="sd-tiers">
+            <thead><tr><th>口径</th><th>胜率</th><th>胜 / 负</th><th>KDA</th></tr></thead>
+            <tbody>${tiers}</tbody>
+          </table>
+        </section>
+        <section class="sd-block">
+          <h3 class="sd-block-title"><span>最近 ${recent.length} 场对局</span><i>演示数据</i></h3>
+          <ul class="sd-matches">${matches}</ul>
+        </section>
+      </div>
+      <section class="sd-block sd-champs-block">
+        <h3 class="sd-block-title"><span>常用英雄</span><i>${esc(p.roleLabel)}</i></h3>
+        <div class="sd-champs">${champs}</div>
+      </section>
+    </div>`;
+  }
+
+  function openStatsFor(pid) {
+    const d = state.draft;
+    if (!d || !PLAYER[pid]) return;
+    const same = d.tab === 'stats' && d.statsPlayerId === pid;
+    if (same) {
+      d.statsPlayerId = null;
+    } else {
+      d.tab = 'stats';
+      d.statsPlayerId = pid;
+      d.statsSide = rosterSide(pid) || d.statsSide;
+      d.hoverChampionId = null;
+      d.buildEditorOpen = false;
+    }
+    audio.play(same ? 'click' : 'select', { volume: 0.22 });
+    renderDraftRoster();
+    renderDraftTabs();
+    renderStatsTab();
+    renderDraftPreviewBg();
+    renderBuildEditor();
+    const body = $('#bpStatsBody');
+    if (body) body.scrollTop = 0;
+  }
+
+  function closeStatsDetail() {
+    const d = state.draft;
+    if (!d || !d.statsPlayerId) return;
+    d.statsPlayerId = null;
+    audio.play('click', { volume: 0.2 });
+    renderDraftRoster();
+    renderStatsTab();
+    const body = $('#bpStatsBody');
+    if (body) body.scrollTop = 0;
+  }
+
+  function stepStatsPlayer(step) {
+    const d = state.draft;
+    if (!d || !d.statsPlayerId) return;
+    const list = BLUE_ROSTER.concat(RED_ROSTER);
+    const idx = list.indexOf(d.statsPlayerId);
+    if (idx < 0) return;
+    const next = list[(idx + step + list.length) % list.length];
+    d.statsPlayerId = next;
+    d.statsSide = rosterSide(next) || d.statsSide;
+    audio.play('select', { volume: 0.2 });
+    renderDraftRoster();
+    renderStatsTab();
+    const body = $('#bpStatsBody');
+    if (body) body.scrollTop = 0;
+  }
+
+  function setStatsSide(side) {
+    const d = state.draft;
+    if (!d || !['blue', 'red'].includes(side)) return;
+    if (d.statsSide === side && !d.statsPlayerId) return;
+    d.statsSide = side;
+    d.statsPlayerId = null;
+    audio.play('click', { volume: 0.2 });
+    renderDraftRoster();
+    renderStatsTab();
+    const body = $('#bpStatsBody');
+    if (body) body.scrollTop = 0;
+  }
+
+  function renderStatsTab() {
+    const d = state.draft;
+    if (!d) return;
+    const bar = $('.stats-bar');
+    const heading = $('#statsHeading');
+    const back = $('#statsBack');
+    const pager = $('#statsPager');
+    const pagerText = $('#statsPagerText');
+    const body = $('#bpStatsBody');
+    const sideBtns = $$('#statsSideSwitch [data-stats-side]');
+    if (!body) return;
+    const inDetail = !!d.statsPlayerId && !!PLAYER[d.statsPlayerId];
+    if (bar) bar.classList.toggle('is-detail', inDetail);
+    if (back) back.hidden = !inDetail;
+    if (pager) pager.hidden = !inDetail;
+    sideBtns.forEach((btn) => {
+      const active = !inDetail && btn.dataset.statsSide === d.statsSide;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (inDetail) {
+      const p = PLAYER[d.statsPlayerId];
+      const list = BLUE_ROSTER.concat(RED_ROSTER);
+      if (heading) heading.textContent = `${p.name} · 战绩详情`;
+      if (pagerText) pagerText.textContent = `${list.indexOf(d.statsPlayerId) + 1} / ${list.length}`;
+      body.innerHTML = `<div class="stats-detail">${playerDetailMarkup(d.statsPlayerId)}</div>`;
+    } else {
+      const roster = d.statsSide === 'red' ? RED_ROSTER : BLUE_ROSTER;
+      const sideLabel = d.statsSide === 'red' ? '敌方' : '我方';
+      if (heading) heading.textContent = `${sideLabel} 5 人`;
+      body.innerHTML = `<div class="stats-overview"><div class="stat-cards">${roster.map((pid, i) => statCardMarkup(pid, i, d.statsSide)).join('')}</div>
+        <div class="stats-foot"><span>${icon('shield')}点击任意召唤师卡片查看详细战绩；左侧或右侧队伍卡片、聊天里的队友名字也都可以点</span><span>统计口径：近 ${state.loadCount} 场</span></div></div>`;
+    }
+  }
+
+  /* 全局召唤师详情弹窗（大厅 / 好友 / 匹配 / 结算里点名字时打开） */
+  function openSummonerModal(pid) {
+    const p = PLAYER[pid];
+    if (!p) return;
+    const modal = $('#summonerModal');
+    const body = $('#summonerModalBody');
+    if (!modal || !body) return;
+    state.modalPlayerId = pid;
+    state.modalLastFocus = document.activeElement;
+    const side = rosterSide(pid);
+    const sideText = side === 'blue' ? '本局我方' : side === 'red' ? '本局敌方' : (p.status === 'inGame' ? '游戏中' : '召唤师档案');
+    body.innerHTML = `<div class="summoner-modal-head"><b>召唤师战绩详情</b><span>${sideText} · 近 ${state.loadCount} 场口径</span></div>${playerDetailMarkup(pid)}`;
+    modal.hidden = false;
+    const closeBtn = $('#summonerModalClose');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    audio.play('select', { volume: 0.22 });
+  }
+
+  function closeSummonerModal(options) {
+    const modal = $('#summonerModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    const body = $('#summonerModalBody');
+    if (body) body.innerHTML = '';
+    state.modalPlayerId = null;
+    const last = state.modalLastFocus;
+    state.modalLastFocus = null;
+    if (last && typeof last.focus === 'function') {
+      try { last.focus({ preventScroll: true }); } catch (err) { /* 忽略 */ }
+    }
+    if (!(options && options.silent)) audio.play('click', { volume: 0.2 });
+  }
+
+  function hideSummonerModal() {
+    const modal = $('#summonerModal');
+    if (modal) modal.hidden = true;
+    const body = $('#summonerModalBody');
+    if (body) body.innerHTML = '';
+    state.modalPlayerId = null;
+    state.modalLastFocus = null;
+  }
+
+  function openSummoner(pid) {
+    if (!PLAYER[pid]) return;
+    if (state.stage === 'draft' && state.draft) {
+      openStatsFor(pid);
+      return;
+    }
+    openSummonerModal(pid);
+  }
+
+  /* ============================================================
+     BP 中间三页签
+     ============================================================ */
+  function renderDraftTabs() {
+    const d = state.draft;
+    if (!d) return;
+    $$('#bpTabs .bp-tab').forEach((btn) => {
+      const active = btn.dataset.tab === d.tab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+    });
+    $$('.bp-panel').forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== d.tab;
+    });
+  }
+
+  function setDraftTab(tab, options) {
+    const d = state.draft;
+    if (!d || !['pick', 'stats', 'opgg'].includes(tab)) return;
+    if (d.tab === tab) return;
+    d.tab = tab;
+    d.hoverChampionId = null;
+    d.buildEditorOpen = false;
+    if (tab === 'stats') d.statsPlayerId = null;
+    if (!(options && options.silent)) audio.play('click', { volume: 0.22 });
+    renderDraftTabs();
+    renderStatsTab();
+    renderOpgg();
+    renderBuildPanel();
+    renderDraftPreviewBg();
+    renderBuildEditor();
+    if (tab === 'pick') {
+      renderPool();
+      if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
+      timers.poolRaf = requestAnimationFrame(() => {
+        timers.poolRaf = 0;
+        if (state.stage === 'draft' && state.draft === d) syncPoolHeight();
+      });
+    }
+  }
+
+  /* ============================================================
+     OP.GG 梯队页
+     ============================================================ */
+  function opggRowsFor(d) {
+    const o = d.opgg;
+    const regionDelta = { kr: [0, 1], global: [-0.32, 1.04], cn: [0.41, 0.96] }[o.region] || [0, 1];
+    const tierDelta = { emerald: [0, 1], diamond: [0.26, 0.94], master: [0.55, 0.86], all: [-0.72, 1.38] }[o.tier] || [0, 1];
+    const keyword = o.query.trim().toLowerCase();
+    const aram = o.mode === 'aram';
+    const list = [];
+    DATA.opgg.rows.forEach((r) => {
+      const champ = CHAMP.get(r.championId);
+      if (!champ) return;
+      if (o.role !== 'all' && !champ.roles.includes(o.role)) return;
+      if (keyword && !`${champ.name} ${champ.title}`.toLowerCase().includes(keyword)) return;
+      let win = r.winRate;
+      let pick = r.pickRate;
+      if (aram) {
+        win = r.winRate - 1.4 + (r.championId % 7) * 0.38;
+        pick = r.pickRate * 0.72;
+      }
+      win = Number((win + regionDelta[0] + tierDelta[0]).toFixed(2));
+      pick = Number((pick * regionDelta[1] * tierDelta[1]).toFixed(2));
+      const ban = aram || r.banRate == null ? null : Number((r.banRate * (o.tier === 'master' ? 0.82 : o.tier === 'all' ? 1.12 : 1)).toFixed(1));
+      list.push({
+        championId: r.championId,
+        name: champ.name,
+        tier: r.tier,
+        winRate: win,
+        pickRate: pick,
+        banRate: ban,
+        counters: aram ? [] : r.counters.slice(),
+      });
+    });
+    const dir = o.dir === 'asc' ? 1 : -1;
+    const sortKey = o.sort;
+    list.sort((a, b) => {
+      let diff = 0;
+      if (sortKey === 'name') diff = a.name.localeCompare(b.name, 'zh-Hans-CN') * dir;
+      else if (sortKey === 'tier') diff = (a.tier - b.tier) * dir;
+      else if (sortKey === 'win') diff = (a.winRate - b.winRate) * dir;
+      else if (sortKey === 'pick') diff = (a.pickRate - b.pickRate) * dir;
+      else if (sortKey === 'ban') {
+        if (a.banRate == null && b.banRate == null) diff = 0;
+        else if (a.banRate == null) return 1;
+        else if (b.banRate == null) return -1;
+        else diff = (a.banRate - b.banRate) * dir;
+      } else if (sortKey === 'counter') {
+        diff = ((a.counters[0] || 999) - (b.counters[0] || 999)) * dir;
+      }
+      if (diff !== 0) return diff;
+      return a.tier - b.tier || b.winRate - a.winRate || a.name.localeCompare(b.name, 'zh-Hans-CN');
+    });
+    return list;
+  }
+
+  const OPGG_HEADERS = [
+    { key: null, label: '#' },
+    { key: 'name', label: '英雄', cls: 'opgg-th-champ' },
+    { key: 'tier', label: '梯队' },
+    { key: 'win', label: '胜率' },
+    { key: 'pick', label: '登场率' },
+    { key: 'ban', label: '禁用率' },
+    { key: 'counter', label: '劣势对位' },
+  ];
+
+  function renderOpggControls(d) {
+    const box = $('#opggFilters');
+    if (!box) return;
+    if (!box.querySelector('select[data-opgg-filter="mode"]')) {
+      const f = DATA.opgg.filters;
+      const selectMarkup = (name, items, label) => `<select data-opgg-filter="${name}" aria-label="${label}">${items.map((it) => `<option value="${esc(it.key)}">${esc(it.label)}</option>`).join('')}</select>`;
+      box.innerHTML = [
+        selectMarkup('mode', f.modes, '模式'),
+        selectMarkup('region', f.regions, '地区'),
+        selectMarkup('tier', f.tiers, '段位'),
+        selectMarkup('role', f.roles, '位置'),
+        `<select disabled aria-label="版本"><option>${esc(DATA.opgg.patch)}</option></select>`,
+      ].join('');
+    }
+    const o = d.opgg;
+    ['mode', 'region', 'tier', 'role'].forEach((key) => {
+      const sel = box.querySelector(`select[data-opgg-filter="${key}"]`);
+      if (sel && sel.value !== o[key]) sel.value = o[key];
+    });
+    const search = $('#opggSearch');
+    if (search && search.value !== o.query) search.value = o.query;
+    const note = $('#opggNote');
+    if (note) note.textContent = DATA.opgg.note;
+  }
+
+  function renderOpgg() {
+    const d = state.draft;
+    if (!d) return;
+    renderOpggControls(d);
+    const head = $('#opggHead');
+    const rowsBox = $('#opggRows');
+    const empty = $('#opggEmpty');
+    if (!head || !rowsBox) return;
+    const o = d.opgg;
+    head.innerHTML = OPGG_HEADERS.map((h) => {
+      if (!h.key) return `<span aria-hidden="true">${h.label}</span>`;
+      const sorted = o.sort === h.key;
+      const cls = [h.cls || '', sorted ? 'is-sorted' : '', sorted ? `is-${o.dir}` : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-sort="${h.key}" title="按${h.label}排序">${h.label}<i class="sort" aria-hidden="true"></i></button>`;
+    }).join('');
+    const list = opggRowsFor(d);
+    rowsBox.innerHTML = list.map((r, i) => {
+      const champ = CHAMP.get(r.championId);
+      const pinned = o.pinnedChampionId === r.championId;
+      const counters = r.counters.length
+        ? r.counters.map((cid) => { const c = CHAMP.get(cid); return c ? `<img src="${c.icon}" alt="" title="劣势对位：${esc(c.name)}">` : ''; }).join('')
+        : '-';
+      return `<div class="opgg-row${pinned ? ' is-active' : ''}" role="listitem" tabindex="0" data-opgg-row="${r.championId}" title="点击后右侧出装方案切换到 ${esc(r.name)}">
+        <span class="opgg-rank">${i + 1}</span>
+        <span class="opgg-champ"><img src="${champ.icon}" alt="" draggable="false"><b>${esc(r.name)}</b></span>
+        <span class="opgg-tier is-t${r.tier}">${r.tier}</span>
+        <span class="opgg-num opgg-win">${r.winRate.toFixed(2)}%</span>
+        <span class="opgg-num">${r.pickRate.toFixed(2)}%</span>
+        <span class="opgg-num">${r.banRate == null ? '-' : `${r.banRate.toFixed(1)}%`}</span>
+        <span class="opgg-counters">${counters}</span>
       </div>`;
+    }).join('');
+    rowsBox.hidden = list.length === 0;
+    if (empty) empty.hidden = list.length !== 0;
+    renderOpggChip();
+  }
+
+  function renderOpggChip() {
+    const d = state.draft;
+    const chip = $('#opggChampChip');
+    if (!d || !chip) return;
+    const target = buildTarget(d);
+    const champ = CHAMP.get(target.champId);
+    if (!champ) return;
+    chip.innerHTML = `<img src="${champ.icon}" alt=""><span>${esc(champ.name)}</span>`;
+    chip.classList.toggle('is-pinned', target.pinned);
+    chip.title = target.pinned ? '已锁定梯队表英雄：点击取消，恢复跟随当前选择' : '当前出装方案英雄：点击梯队表任意一行可锁定';
+    $$('#opggRows .opgg-row').forEach((row) => {
+      row.classList.toggle('is-active', target.pinned && Number(row.dataset.opggRow) === target.champId);
+    });
+  }
+
+  function toggleOpggPin(champId) {
+    const d = state.draft;
+    if (!d || !CHAMP.has(champId)) return;
+    const next = d.opgg.pinnedChampionId === champId ? null : champId;
+    d.opgg.pinnedChampionId = next;
+    d.buildEditorOpen = false;
+    d.buildEditorChampId = null;
+    audio.play(next ? 'select' : 'click', { volume: 0.22 });
+    renderOpgg();
+    renderBuildPanel();
+    renderBuildEditor();
+  }
+
+  function unpinBuild() {
+    const d = state.draft;
+    if (!d || !d.opgg.pinnedChampionId) return;
+    d.opgg.pinnedChampionId = null;
+    audio.play('click', { volume: 0.22 });
+    renderOpgg();
+    renderBuildPanel();
+    renderBuildEditor();
+  }
+
+  /* ============================================================
+     右侧 OP.GG 出装方案 + 本地调整
+     ============================================================ */
+  function clonePlan(plan) {
+    return { items: plan.items.slice(), spells: plan.spells.slice(), rune: plan.rune };
+  }
+
+  function getChampionBuild(champId) {
+    return (DATA.opgg.builds && DATA.opgg.builds[champId]) || (DATA.opgg.builds && DATA.opgg.builds[DEFAULT_BUILD_CHAMPION]) || null;
+  }
+
+  function buildTarget(d) {
+    if (!d) return { champId: DEFAULT_BUILD_CHAMPION, pinned: false };
+    if (d.buildEditorOpen && d.buildEditorChampId && CHAMP.has(d.buildEditorChampId)) {
+      return { champId: d.buildEditorChampId, pinned: d.opgg.pinnedChampionId === d.buildEditorChampId };
+    }
+    if (d.opgg.pinnedChampionId && CHAMP.has(d.opgg.pinnedChampionId)) {
+      return { champId: d.opgg.pinnedChampionId, pinned: true };
+    }
+    const pv = previewChampion();
+    if (pv) return { champId: pv.id, pinned: false };
+    return { champId: DEFAULT_BUILD_CHAMPION, pinned: false };
+  }
+
+  function getLocalBuild(champId) {
+    const entry = getChampionBuild(champId);
+    if (!entry) return null;
+    const popular = entry.plans.find((p) => p.id === 'popular') || entry.plans[0];
+    const saved = state.builds.custom[champId];
+    if (saved && Array.isArray(saved.items) && saved.items.length === 6 && Array.isArray(saved.spells) && saved.spells.length === 2 && DATA.runes[saved.rune]) {
+      const items = saved.items.map((id) => (DATA.items[id] ? Number(id) : popular.items[0]));
+      const spells = saved.spells.map((k) => (DATA.spells[k] ? k : 'flash'));
+      return { items, spells, rune: saved.rune };
+    }
+    return clonePlan(popular);
+  }
+
+  function buildPlanId(champId) {
+    const id = state.builds.plans[champId] || 'popular';
+    return ['popular', 'alt', 'local'].includes(id) ? id : 'popular';
+  }
+
+  function resolveBuild(champId) {
+    const entry = getChampionBuild(champId);
+    if (!entry) return null;
+    const planId = buildPlanId(champId);
+    if (planId === 'local') {
+      const local = getLocalBuild(champId);
+      return { id: 'local', name: '本地方案', local: true, winRate: null, pickRate: null, items: local.items, spells: local.spells, rune: local.rune };
+    }
+    const plan = entry.plans.find((p) => p.id === planId) || entry.plans[0];
+    return Object.assign({ local: false }, clonePlan(plan), { id: plan.id, name: plan.name, winRate: plan.winRate, pickRate: plan.pickRate });
+  }
+
+  function ensureLocalBuild(champId) {
+    const current = buildPlanId(champId);
+    if (!state.builds.custom[champId]) {
+      const entry = getChampionBuild(champId);
+      if (!entry) return;
+      const base = entry.plans.find((p) => p.id === (current === 'alt' ? 'alt' : 'popular')) || entry.plans[0];
+      state.builds.custom[champId] = clonePlan(base);
+    }
+    state.builds.plans[champId] = 'local';
+    saveBuildStorage();
+  }
+
+  function setBuildPlan(champId, planId) {
+    if (!['popular', 'alt', 'local'].includes(planId)) return;
+    if (planId === 'local') ensureLocalBuild(champId);
+    state.builds.plans[champId] = planId;
+    saveBuildStorage();
+    audio.play('click', { volume: 0.2 });
+  }
+
+  function syncBuildFit() {
+    const build = $('#bpBuild');
+    if (!build || !build.offsetParent) return;
+    build.classList.remove('is-squeezed');
+    if (build.scrollHeight > build.clientHeight + 1) build.classList.add('is-squeezed');
+  }
+
+  function renderBuildPanel() {
+    const d = state.draft;
+    const box = $('#bpBuild');
+    if (!d || !box) return;
+    const target = buildTarget(d);
+    const champ = CHAMP.get(target.champId);
+    const build = resolveBuild(target.champId);
+    if (!champ || !build) return;
+    const champBox = $('#buildChamp');
+    const plansBox = $('#buildPlans');
+    const bodyBox = $('#buildBody');
+    const footBox = $('#buildFoot');
+    const srcBox = $('#buildSource');
+    if (srcBox) srcBox.textContent = build.local ? '本地' : (DATA.opgg.source || 'OP.GG');
+    if (champBox) {
+      champBox.innerHTML = `<img class="bb-face" src="${champ.icon}" alt=""><b>${esc(champ.name)}</b>${roleIcon(champ.roles[0], 'bb-role')}
+        <span class="bb-ctx">${target.pinned ? '梯队表锁定 <button type="button" data-build-unpin title="取消锁定，跟随当前选择" aria-label="取消锁定">×</button>' : (build.local ? '本地方案' : '跟随当前选择')}</span>`;
+    }
+    if (plansBox) {
+      const options = [{ id: 'popular', name: '主流出装' }, { id: 'alt', name: '高胜率' }, { id: 'local', name: '本地方案' }];
+      plansBox.innerHTML = options.map((opt) => {
+        const active = build.id === opt.id;
+        const cls = ['bb-plan', active ? 'is-active' : '', opt.id === 'local' ? 'is-local' : ''].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" role="tab" aria-selected="${active}" data-build-plan="${opt.id}" title="切换到${opt.name}">${opt.name}</button>`;
+      }).join('');
+    }
+    if (bodyBox) {
+      const items = build.items.map((id, i) => {
+        const name = (DATA.itemNames && DATA.itemNames[id]) || ('装备 ' + id);
+        return `<span class="bb-item" title="${esc(name)}" data-item-index="${i}"><img src="${DATA.items[id]}" alt="${esc(name)}" draggable="false"></span>`;
+      }).join('');
+      const spells = build.spells.map((k) => {
+        const name = (DATA.spellNames && DATA.spellNames[k]) || k;
+        return `<img src="${DATA.spells[k]}" alt="${esc(name)}" title="${esc(name)}" draggable="false">`;
+      }).join('');
+      const rune = DATA.runes[build.rune] || { name: '', tree: '', icon: '' };
+      bodyBox.innerHTML = `<div class="bb-items">${items}</div>
+        <div class="bb-meta">
+          <span class="bb-spells">${spells}</span>
+          <span class="bb-rune" title="${esc(rune.tree)} · ${esc(rune.name)}"><img src="${rune.icon}" alt=""><span>${esc(rune.tree)} · ${esc(rune.name)}</span></span>
+        </div>`;
+    }
+    if (footBox) {
+      if (build.local) {
+        footBox.innerHTML = `<span class="bb-win">本地方案</span><span class="bb-context">自动保存到本机</span>`;
+      } else {
+        footBox.innerHTML = `<span class="bb-win">胜率 <b>${build.winRate.toFixed(2)}%</b> · 登场 <b>${build.pickRate.toFixed(2)}%</b></span><span class="bb-context">${target.pinned ? '梯队表' : 'OP.GG 16.24'}</span>`;
+      }
+    }
+    renderOpggChip();
+    syncBuildFit();
+  }
+
+  function openBuildEditor() {
+    const d = state.draft;
+    if (!d) return;
+    const target = buildTarget(d);
+    d.buildEditorChampId = target.champId;
+    ensureLocalBuild(target.champId);
+    d.buildEditorOpen = true;
+    d.buildEditorTarget = 'item';
+    d.buildEditorIndex = 0;
+    audio.play('click', { volume: 0.22 });
+    renderBuildPanel();
+    renderBuildEditor();
+  }
+
+  function closeBuildEditor() {
+    const d = state.draft;
+    if (!d || !d.buildEditorOpen) return;
+    d.buildEditorOpen = false;
+    d.buildEditorChampId = null;
+    audio.play('click', { volume: 0.2 });
+    renderBuildPanel();
+    renderBuildEditor();
+  }
+
+  function saveLocalBuild(champId, local) {
+    state.builds.custom[champId] = { items: local.items.slice(), spells: local.spells.slice(), rune: local.rune };
+    saveBuildStorage();
+  }
+
+  function renderBuildEditor() {
+    const d = state.draft;
+    const box = $('#buildEditor');
+    if (!d || !box) return;
+    if (!d.buildEditorOpen || !d.buildEditorChampId) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    const champId = d.buildEditorChampId;
+    const champ = CHAMP.get(champId);
+    const local = getLocalBuild(champId);
+    if (!champ || !local) { box.hidden = true; return; }
+    const target = d.buildEditorTarget || 'item';
+    const index = d.buildEditorIndex || 0;
+    const itemIds = Object.keys(DATA.items).map((id) => Number(id));
+    const itemSlots = local.items.map((id, i) => {
+      const name = (DATA.itemNames && DATA.itemNames[id]) || ('装备 ' + id);
+      const active = target === 'item' && index === i;
+      return `<button type="button" class="be-slot${active ? ' is-active' : ''}" data-be-slot="item" data-index="${i}" title="第 ${i + 1} 件：${esc(name)}"><img src="${DATA.items[id]}" alt=""><em>${i + 1}</em></button>`;
+    }).join('');
+    const itemPalette = itemIds.map((id) => {
+      const name = (DATA.itemNames && DATA.itemNames[id]) || ('装备 ' + id);
+      const used = local.items.includes(id);
+      return `<button type="button" class="be-pick${used ? ' is-used' : ''}" data-be-item="${id}" title="${esc(name)}"><img src="${DATA.items[id]}" alt="${esc(name)}" draggable="false"></button>`;
+    }).join('');
+    const spellSlots = local.spells.map((k, i) => {
+      const name = (DATA.spellNames && DATA.spellNames[k]) || k;
+      const active = target === 'spell' && index === i;
+      return `<button type="button" class="be-slot be-slot-spell${active ? ' is-active' : ''}" data-be-slot="spell" data-index="${i}" title="技能 ${i + 1}：${esc(name)}"><img src="${DATA.spells[k]}" alt="${esc(name)}"></button>`;
+    }).join('');
+    const spellPalette = Object.keys(DATA.spells).map((k) => {
+      const name = (DATA.spellNames && DATA.spellNames[k]) || k;
+      const used = local.spells.includes(k);
+      return `<button type="button" class="be-pick${used ? ' is-used' : ''}" data-be-spell="${k}" title="${esc(name)}"><img src="${DATA.spells[k]}" alt="${esc(name)}" draggable="false"></button>`;
+    }).join('');
+    const runeOptions = Object.entries(DATA.runes).map(([key, r]) => `<option value="${key}"${key === local.rune ? ' selected' : ''}>${esc(r.tree)} · ${esc(r.name)}</option>`).join('');
+    box.hidden = false;
+    box.innerHTML = `
+      <header class="be-head">
+        <div><b>本地出装调整 · ${esc(champ.name)}</b><i>修改会保存为「本地方案」，下次打开仍然保留</i></div>
+        <button type="button" class="be-close" data-build-editor-close aria-label="关闭出装调整">${icon('x')}</button>
+      </header>
+      <section class="be-sec">
+        <div class="be-label"><span>装备（6 件）</span><i>先选槽位，再点下方图标替换</i></div>
+        <div class="be-slots">${itemSlots}</div>
+        <div class="be-palette">${itemPalette}</div>
+      </section>
+      <section class="be-sec">
+        <div class="be-label"><span>召唤师技能</span><i>先选槽位，再点下方图标替换</i></div>
+        <div class="be-spells">${spellSlots}<div class="be-spell-palette">${spellPalette}</div></div>
+      </section>
+      <section class="be-sec be-rune-row">
+        <label class="be-label" for="beRune"><span>符文基石</span></label>
+        <select id="beRune" data-be-rune aria-label="符文基石">${runeOptions}</select>
+      </section>
+      <footer class="be-foot">
+        <button type="button" class="be-reset" data-be-reset>恢复 OP.GG 默认</button>
+        <button type="button" class="be-done" data-build-editor-close>完成</button>
+      </footer>`;
+  }
+
+  function handleBuildEditorClick(event) {
+    const d = state.draft;
+    if (!d || !d.buildEditorOpen || !d.buildEditorChampId) return;
+    const champId = d.buildEditorChampId;
+    const local = getLocalBuild(champId);
+    if (!local) return;
+    if (event.target.closest('[data-build-editor-close]')) { closeBuildEditor(); return; }
+    const slot = event.target.closest('[data-be-slot]');
+    if (slot) {
+      d.buildEditorTarget = slot.dataset.beSlot;
+      d.buildEditorIndex = Number(slot.dataset.index) || 0;
+      audio.play('click', { volume: 0.18 });
+      renderBuildEditor();
+      return;
+    }
+    const itemPick = event.target.closest('[data-be-item]');
+    if (itemPick) {
+      const id = Number(itemPick.dataset.beItem);
+      if (!DATA.items[id]) return;
+      const idx = d.buildEditorTarget === 'item' ? Math.min(d.buildEditorIndex, 5) : 0;
+      const existing = local.items.indexOf(id);
+      if (existing >= 0 && existing !== idx) {
+        const tmp = local.items[idx];
+        local.items[idx] = id;
+        local.items[existing] = tmp;
+      } else {
+        local.items[idx] = id;
+      }
+      saveLocalBuild(champId, local);
+      audio.play('select', { volume: 0.2 });
+      d.buildEditorIndex = (idx + 1) % local.items.length;
+      renderBuildPanel();
+      renderBuildEditor();
+      return;
+    }
+    const spellPick = event.target.closest('[data-be-spell]');
+    if (spellPick) {
+      const key = spellPick.dataset.beSpell;
+      if (!DATA.spells[key]) return;
+      const idx = d.buildEditorTarget === 'spell' ? Math.min(d.buildEditorIndex, 1) : 0;
+      const existing = local.spells.indexOf(key);
+      if (existing >= 0 && existing !== idx) {
+        const tmp = local.spells[idx];
+        local.spells[idx] = key;
+        local.spells[existing] = tmp;
+      } else {
+        local.spells[idx] = key;
+      }
+      saveLocalBuild(champId, local);
+      audio.play('select', { volume: 0.2 });
+      d.buildEditorIndex = (idx + 1) % 2;
+      renderBuildPanel();
+      renderBuildEditor();
+      return;
+    }
+    if (event.target.closest('[data-be-reset]')) {
+      const entry = getChampionBuild(champId);
+      const popular = entry && entry.plans.find((p) => p.id === 'popular');
+      if (popular) {
+        state.builds.custom[champId] = clonePlan(popular);
+        state.builds.plans[champId] = 'local';
+        saveBuildStorage();
+        audio.play('click', { volume: 0.22 });
+        renderBuildPanel();
+        renderBuildEditor();
+        toast('本地方案已恢复为 OP.GG 主流出装');
+      }
+    }
   }
 
   /* 左下队伍聊天：样张内模拟收发，正式版接入客户端聊天通道 */
@@ -1054,8 +1788,12 @@
     log.innerHTML = d.chat.map((m) => {
       if (m.kind === 'system') return `<div class="bp-chat-sys"><span>${esc(m.text)}</span></div>`;
       const self = m.kind === 'self';
+      const pid = self ? LOCAL_ID : m.playerId;
       const who = self ? '你' : ((PLAYER[m.playerId] && PLAYER[m.playerId].name) || '队友');
-      return `<div class="bp-chat-msg ${self ? 'is-self' : 'is-ally'}"><span class="bp-chat-name">${esc(who)}</span><span class="bp-chat-text">${esc(m.text)}</span></div>`;
+      const nameEl = PLAYER[pid]
+        ? `<button type="button" class="summoner-link bp-chat-name" data-summoner="${esc(pid)}" title="查看 ${esc(who)} 的战绩详情">${esc(who)}</button>`
+        : `<span class="bp-chat-name">${esc(who)}</span>`;
+      return `<div class="bp-chat-msg ${self ? 'is-self' : 'is-ally'}">${nameEl}<span class="bp-chat-text">${esc(m.text)}</span></div>`;
     }).join('');
     log.scrollTop = log.scrollHeight;
   }
@@ -1118,7 +1856,8 @@
     if (!d) return;
     $('#roleTabs').innerHTML = DATA.roleOptions.map((opt) => {
       const active = opt.key === d.roleFilter;
-      return `<button type="button" class="role-tab${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" data-role="${opt.key}">${esc(opt.label)}</button>`;
+      const ico = opt.key === 'all' ? '' : roleIcon(opt.key, 'role-tab-ico');
+      return `<button type="button" class="role-tab${active ? ' is-active' : ''}" role="tab" aria-selected="${active}" data-role="${opt.key}">${ico}<span>${esc(opt.label)}</span></button>`;
     }).join('');
     const sel = $('#loadSelect');
     if (sel.options.length !== DATA.loadCounts.length) {
@@ -1165,7 +1904,7 @@
         <div class="df-copy">
           <div class="df-kicker">${d.lastAction.actorId === LOCAL_ID ? '你的操作已确认' : '行动已确认'}</div>
           <div class="df-name"><b>${esc(actChamp.name)}</b><span>${esc(actChamp.title)}</span></div>
-          <div class="df-hint">${esc(actor.name)} ${d.lastAction.type === 'ban' ? '已禁用' : '已锁定'} · 即将进入下一手</div>
+          <div class="df-hint">${summonerLink(actor.id, actor.name)} ${d.lastAction.type === 'ban' ? '已禁用' : '已锁定'} · 即将进入下一手</div>
         </div>
         <div class="df-actions"><span class="df-wait"><i></i>同步中</span></div>`;
       return;
@@ -1188,7 +1927,7 @@
           </div>`;
       } else {
         box.innerHTML = `
-          <div class="df-portrait is-empty">${icon(`role-${actor.role}`, 'df-role-icon')}</div>
+          <div class="df-portrait is-empty">${roleIcon(actor.role, 'df-role-icon')}</div>
           <div class="df-copy">
             <div class="df-kicker">轮到你${turn.type === 'ban' ? '禁用' : '选择'}</div>
             <div class="df-name"><b>${turn.type === 'ban' ? '选择一名英雄禁用' : '选择本局要使用的英雄'}</b></div>
@@ -1203,10 +1942,10 @@
 
     box.className = `draft-focus${turn.side === 'red' ? ' is-red-local' : ''}`;
     box.innerHTML = `
-      <div class="df-portrait is-empty">${icon(`role-${actor.role}`, 'df-role-icon')}</div>
+      <div class="df-portrait is-empty">${roleIcon(actor.role, 'df-role-icon')}</div>
       <div class="df-copy">
         <div class="df-kicker">当前行动 · ${turn.side === 'blue' ? '我方' : '敌方'}</div>
-        <div class="df-name"><b>${esc(actor.name)} 正在${turn.type === 'ban' ? '禁用' : '选择'}</b><span>${esc(actor.rank.name)} · ${esc(actor.roleLabel)}</span></div>
+        <div class="df-name"><b>${summonerLink(actor.id, actor.name)} 正在${turn.type === 'ban' ? '禁用' : '选择'}</b><span>${esc(actor.rank.name)} · ${esc(actor.roleLabel)}</span></div>
         <div class="df-hint">等待客户端返回结果，你可以先查看双方近期战绩</div>
       </div>
       <div class="df-actions"><span class="df-wait"><i></i>等待结果</span></div>`;
@@ -1216,7 +1955,7 @@
     const d = state.draft;
     if (!d) return null;
     if (d.selectedChampionId && CHAMP.has(d.selectedChampionId)) return CHAMP.get(d.selectedChampionId);
-    if (!d.inspectId && d.hoverChampionId && CHAMP.has(d.hoverChampionId) && !d.used.has(d.hoverChampionId)) return CHAMP.get(d.hoverChampionId);
+    if (d.tab === 'pick' && d.hoverChampionId && CHAMP.has(d.hoverChampionId) && !d.used.has(d.hoverChampionId)) return CHAMP.get(d.hoverChampionId);
     const ownPickId = d.picks.blue[LOCAL_ID];
     if (ownPickId && CHAMP.has(ownPickId)) return CHAMP.get(ownPickId);
     if (d.resolving && d.lastAction && d.lastAction.actorId === LOCAL_ID && CHAMP.has(d.lastAction.championId)) {
@@ -1230,7 +1969,7 @@
     const plate = $('#bpPlate');
     if (!d || !plate) return;
     const hoverId = d.hoverChampionId;
-    const valid = hoverId && !d.inspectId && d.selectedChampionId !== hoverId && !d.used.has(hoverId);
+    const valid = d.tab === 'pick' && hoverId && d.selectedChampionId !== hoverId && !d.used.has(hoverId);
     const champ = valid ? CHAMP.get(hoverId) : null;
     if (!champ) {
       plate.hidden = true;
@@ -1299,7 +2038,8 @@
   function syncPoolHeight() {
     const pool = $('#champPool');
     const center = $('.bp-center');
-    if (!pool || !center || pool.hidden) return;
+    const panel = $('#bpPanelPick');
+    if (!pool || !center || !panel || !pool.offsetParent || pool.hidden) return;
     const tile = pool.querySelector('.champ-tile');
     if (!tile) return;
     const poolStyle = getComputedStyle(pool);
@@ -1311,18 +2051,10 @@
     if (!tileH) return;
     const count = pool.querySelectorAll('.champ-tile').length;
     const needed = Math.ceil(count / cols);
-    const top = $('.draft-top');
     const tools = $('.draft-tools');
-    const loadout = $('#bpLoadout');
-    const topH = top ? top.getBoundingClientRect().height : 0;
     const toolsH = tools ? tools.getBoundingClientRect().height : 0;
-    let loadoutH = 0;
-    if (loadout) {
-      const ls = getComputedStyle(loadout);
-      loadoutH = loadout.getBoundingClientRect().height + (parseFloat(ls.marginTop) || 0);
-    }
-    const minHero = parseFloat(getComputedStyle(center).getPropertyValue('--bp-min-hero')) || 200;
-    const avail = center.clientHeight - topH - toolsH - loadoutH - 2 - minHero;
+    const minHero = parseFloat(getComputedStyle(center).getPropertyValue('--bp-min-hero')) || 100;
+    const avail = panel.clientHeight - toolsH - 2 - minHero;
     const capacity = Math.floor((avail - padT - rowGap) / (tileH + rowGap));
     const rows = Math.max(2, Math.min(4, capacity, Math.max(needed, 2)));
     const height = Math.ceil(padT + rows * tileH + Math.max(0, rows - 1) * rowGap) + 1;
@@ -1336,9 +2068,13 @@
     renderDraftRoster();
     renderDraftTools();
     renderDraftFocus();
-    renderDossier();
+    renderDraftTabs();
+    if (state.draft.tab === 'stats') renderStatsTab();
+    if (state.draft.tab === 'opgg') renderOpgg();
+    renderBuildPanel();
     renderDraftPreviewBg();
     renderPool();
+    renderBuildEditor();
   }
 
   function selectChampion(id) {
@@ -1351,6 +2087,7 @@
     renderDraftRoster();
     renderDraftFocus();
     renderDraftPreviewBg();
+    renderBuildPanel();
     renderPool();
   }
 
@@ -1362,6 +2099,7 @@
     renderDraftRoster();
     renderDraftFocus();
     renderDraftPreviewBg();
+    renderBuildPanel();
     renderPool();
   }
 
@@ -1487,6 +2225,10 @@
     d.localActed = false;
     d.selectedChampionId = null;
     d.hoverChampionId = null;
+    if (turn.manual) {
+      d.tab = 'pick';
+      d.buildEditorOpen = false;
+    }
     d.lastAction = null;
     d.lastBan = null;
     d.lastPicked = null;
@@ -1515,6 +2257,7 @@
     clearSearchRuntime();
     clearDraftRuntime();
     audio.stopVoice();
+    hideSummonerModal();
     state.draft = createDraft();
     const input = $('#chatInput');
     if (input) input.value = '';
@@ -1526,7 +2269,10 @@
     if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
     timers.poolRaf = requestAnimationFrame(() => {
       timers.poolRaf = 0;
-      if (state.stage === 'draft') syncPoolHeight();
+      if (state.stage === 'draft') {
+        syncPoolHeight();
+        syncBuildFit();
+      }
     });
   }
 
@@ -1580,7 +2326,7 @@
         <div class="sr-player">
           <img src="${p.profile}" alt="">
           <div>
-            <b class="sr-pname">${esc(p.name)} <i>#${esc(p.tag)}</i></b>
+            <b class="sr-pname">${summonerLink(row.playerId, p.name)} <i>#${esc(p.tag)}</i></b>
             ${partyKind ? `<span class="sr-party party-${partyKind}">${partyLabel(partyKind)}</span>` : ''}
           </div>
         </div>
@@ -1641,6 +2387,7 @@
     clearSearchRuntime();
     clearDraftRuntime();
     audio.stopVoice();
+    hideSummonerModal();
     const fromDraft = !!(options && options.fromDraft);
     if (fromDraft && state.draft) {
       state.result.chosenChampionId = state.draft.localChampionId || 84;
@@ -1677,6 +2424,7 @@
     clearSearchRuntime();
     clearDraftRuntime();
     audio.stopVoice();
+    hideSummonerModal();
     state.search = null;
     state.draft = null;
     state.friendsOpen = false;
@@ -1710,6 +2458,7 @@
   function resetDemo() {
     clearSearchRuntime();
     clearDraftRuntime();
+    hideSummonerModal();
     clearTimeout(timers.toast);
     clearTimeout(timers.fresh);
     state.queueKey = 'flex';
@@ -1842,12 +2591,14 @@
       if (id === d.hoverChampionId) return;
       d.hoverChampionId = id;
       renderDraftPreviewBg();
+      renderBuildPanel();
     });
     poolEl.addEventListener('mouseleave', () => {
       const d = state.draft;
       if (!d || d.hoverChampionId == null) return;
       d.hoverChampionId = null;
       renderDraftPreviewBg();
+      renderBuildPanel();
     });
 
     $('#draftFocus').addEventListener('click', (event) => {
@@ -1861,23 +2612,127 @@
       }
     });
 
-    ['#blueRoster', '#redRoster'].forEach((selector) => {
-      const box = $(selector);
-      box.addEventListener('click', (event) => {
-        const card = event.target.closest('.player-card');
-        if (card) toggleInspect(card.dataset.player);
-      });
-      box.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        const card = event.target.closest('.player-card');
-        if (!card) return;
-        event.preventDefault();
-        toggleInspect(card.dataset.player, { focus: true });
-      });
+    $('#bpTabs').addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-tab]');
+      if (tab) setDraftTab(tab.dataset.tab);
+    });
+    $('#bpTabs').addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const tabs = $$('#bpTabs .bp-tab');
+      const cur = tabs.findIndex((t) => t.classList.contains('is-active'));
+      if (cur < 0) return;
+      let next = cur;
+      if (event.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+      if (event.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      event.preventDefault();
+      setDraftTab(tabs[next].dataset.tab);
+      tabs[next].focus();
     });
 
-    $('#bpDossier').addEventListener('click', (event) => {
-      if (event.target.closest('#dossierClose')) closeInspect({ restoreFocus: true });
+    $('#bpPanelStats').addEventListener('click', (event) => {
+      const sideBtn = event.target.closest('[data-stats-side]');
+      if (sideBtn) { setStatsSide(sideBtn.dataset.statsSide); return; }
+      if (event.target.closest('#statsBack')) { closeStatsDetail(); return; }
+      const stepBtn = event.target.closest('[data-stats-step]');
+      if (stepBtn) stepStatsPlayer(Number(stepBtn.dataset.statsStep) || 1);
+    });
+
+    $('#opggFilters').addEventListener('change', (event) => {
+      const sel = event.target.closest('select[data-opgg-filter]');
+      const d = state.draft;
+      if (!sel || !d) return;
+      const key = sel.dataset.opggFilter;
+      if (!['mode', 'region', 'tier', 'role'].includes(key)) return;
+      d.opgg[key] = sel.value;
+      audio.play('click', { volume: 0.2 });
+      renderOpgg();
+    });
+    $('#opggSearch').addEventListener('input', (event) => {
+      const d = state.draft;
+      if (!d) return;
+      d.opgg.query = event.target.value;
+      renderOpgg();
+    });
+    $('#opggHead').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-sort]');
+      const d = state.draft;
+      if (!btn || !d) return;
+      const key = btn.dataset.sort;
+      if (d.opgg.sort === key) d.opgg.dir = d.opgg.dir === 'asc' ? 'desc' : 'asc';
+      else { d.opgg.sort = key; d.opgg.dir = OPGG_SORT_DIR[key] || 'desc'; }
+      audio.play('click', { volume: 0.2 });
+      renderOpgg();
+    });
+    const opggRowsEl = $('#opggRows');
+    opggRowsEl.addEventListener('click', (event) => {
+      const row = event.target.closest('[data-opgg-row]');
+      if (row) toggleOpggPin(Number(row.dataset.opggRow));
+    });
+    opggRowsEl.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const row = event.target.closest('[data-opgg-row]');
+      if (!row) return;
+      event.preventDefault();
+      const id = Number(row.dataset.opggRow);
+      toggleOpggPin(id);
+      const again = $(`#opggRows .opgg-row[data-opgg-row="${id}"]`);
+      if (again) again.focus();
+    });
+    $('#opggRefresh').addEventListener('click', () => {
+      const btn = $('#opggRefresh');
+      btn.classList.remove('is-spin');
+      void btn.offsetWidth;
+      btn.classList.add('is-spin');
+      audio.play('click', { volume: 0.22 });
+      renderOpgg();
+      toast('OP.GG 数据已刷新（演示快照 16.24）');
+    });
+    $('#opggSettings').addEventListener('click', openBuildEditor);
+    $('#opggChampChip').addEventListener('click', () => {
+      const d = state.draft;
+      if (d && d.opgg.pinnedChampionId) unpinBuild();
+    });
+
+    $('#buildPlans').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-build-plan]');
+      const d = state.draft;
+      if (!btn || !d) return;
+      const target = buildTarget(d);
+      if (buildPlanId(target.champId) === btn.dataset.buildPlan) return;
+      setBuildPlan(target.champId, btn.dataset.buildPlan);
+      renderBuildPanel();
+      renderBuildEditor();
+    });
+    $('#buildEditBtn').addEventListener('click', openBuildEditor);
+    $('#bpBuild').addEventListener('click', (event) => {
+      if (event.target.closest('[data-build-unpin]')) unpinBuild();
+    });
+    const buildEditorEl = $('#buildEditor');
+    buildEditorEl.addEventListener('click', handleBuildEditorClick);
+    buildEditorEl.addEventListener('change', (event) => {
+      const sel = event.target.closest('[data-be-rune]');
+      const d = state.draft;
+      if (!sel || !d || !d.buildEditorChampId) return;
+      const champId = d.buildEditorChampId;
+      const local = getLocalBuild(champId);
+      if (!local || !DATA.runes[sel.value]) return;
+      local.rune = sel.value;
+      saveLocalBuild(champId, local);
+      audio.play('click', { volume: 0.2 });
+      renderBuildPanel();
+    });
+
+    $('#summonerModalClose').addEventListener('click', () => closeSummonerModal());
+    $('#summonerModalBackdrop').addEventListener('click', () => closeSummonerModal());
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-summoner]');
+      if (!link) return;
+      if (event.target.closest('.bp-placeholder')) return;
+      event.preventDefault();
+      openSummoner(link.dataset.summoner);
     });
 
     $('#chatForm').addEventListener('submit', (event) => {
@@ -1898,7 +2753,10 @@
       if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
       timers.poolRaf = requestAnimationFrame(() => {
         timers.poolRaf = 0;
-        if (state.stage === 'draft') syncPoolHeight();
+        if (state.stage === 'draft') {
+          syncPoolHeight();
+          syncBuildFit();
+        }
       });
     });
 
@@ -1908,8 +2766,8 @@
     });
 
     $('#openStats').addEventListener('click', () => {
-      audio.play('click');
-      toast('样张演示：正式版会打开这名玩家的详细战绩');
+      audio.play('click', { volume: 0.22 });
+      openSummonerModal(LOCAL_ID);
     });
 
     $('#backToLobby').addEventListener('click', () => {
@@ -1924,15 +2782,34 @@
 
     // 键盘与焦点
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.modalPlayerId != null) {
+        event.preventDefault();
+        closeSummonerModal();
+        return;
+      }
       if (event.key === 'Escape' && state.friendsOpen) {
         event.preventDefault();
         closeFriends();
         return;
       }
-      if (event.key === 'Escape' && state.stage === 'draft' && state.draft && state.draft.inspectId) {
-        event.preventDefault();
-        closeInspect();
-        return;
+      if (event.key === 'Escape' && state.stage === 'draft' && state.draft) {
+        const d = state.draft;
+        if (d.buildEditorOpen) { event.preventDefault(); closeBuildEditor(); return; }
+        if (d.tab === 'stats' && d.statsPlayerId) { event.preventDefault(); closeStatsDetail(); return; }
+      }
+      if ((event.key === 'Enter' || event.key === ' ') && event.target && event.target.closest) {
+        const el = event.target.closest('[data-summoner]');
+        if (el && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
+          event.preventDefault();
+          const pid = el.dataset.summoner;
+          openSummoner(pid);
+          let refocus = null;
+          if (state.stage === 'draft' && state.draft && state.draft.tab === 'stats' && state.draft.statsPlayerId) refocus = $('#statsBack');
+          else if (state.stage === 'draft') refocus = $(`.player-card[data-player="${pid}"]`);
+          else refocus = $('#summonerModalClose');
+          if (refocus) refocus.focus({ preventScroll: true });
+          return;
+        }
       }
       if (state.friendsOpen && event.key === 'Tab') {
         const drawer = $('.friends-drawer');
@@ -1951,15 +2828,21 @@
         return;
       }
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || '');
-      if (event.key === '/' && !typing && state.stage === 'draft') {
-        event.preventDefault();
-        $('#champSearch').focus();
+      if (event.key === '/' && !typing && state.stage === 'draft' && state.draft) {
+        if (state.draft.tab === 'opgg') {
+          event.preventDefault();
+          $('#opggSearch').focus();
+        } else if (state.draft.tab === 'pick') {
+          event.preventDefault();
+          $('#champSearch').focus();
+        }
       }
     });
   }
 
   function init() {
     state.queueKey = 'flex';
+    loadBuildStorage();
     bindEvents();
     syncToolButtons();
     const sel = $('#loadSelect');

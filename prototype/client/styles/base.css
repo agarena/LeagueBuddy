@@ -205,6 +205,8 @@ i, em { font-style: normal; }
 .account-text b { font-size: var(--fs-2); font-weight: 600; white-space: nowrap; }
 .account-text b i { margin-left: 3px; color: var(--text-3); font-weight: 400; font-size: 10.5px; }
 .account-text span { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); font-size: 10.5px; white-space: nowrap; }
+.account-text .summoner-link { text-decoration-color: transparent; }
+.account-text .summoner-link:hover { text-decoration-color: var(--teal); }
 .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(66, 230, 196, 0.12); flex: none; }
 
 /* ============ 阶段轨道（样张导航） ============ */

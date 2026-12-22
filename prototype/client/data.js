@@ -389,6 +389,12 @@
       note: '正在游戏中',
       status: 'inGame',
       champions: [222, 22, 145],
+      recent: [
+        { championId: 222, kda: [8, 4, 9], win: true, when: '1 小时前' },
+        { championId: 22, kda: [4, 5, 11], win: true, when: '3 小时前' },
+        { championId: 145, kda: [3, 7, 5], win: false, when: '昨天 23:20' },
+        { championId: 222, kda: [11, 2, 10], win: true, when: '昨天 21:35' },
+      ],
       stats: {
         50: { w: 26, l: 24, kda: 3.12 },
         100: { w: 53, l: 47, kda: 3.04 },
@@ -409,6 +415,12 @@
       note: '正在游戏中',
       status: 'inGame',
       champions: [103, 84, 157],
+      recent: [
+        { championId: 103, kda: [9, 3, 8], win: true, when: '55 分钟前' },
+        { championId: 84, kda: [7, 2, 6], win: true, when: '2 小时前' },
+        { championId: 157, kda: [2, 8, 4], win: false, when: '昨天 22:50' },
+        { championId: 103, kda: [6, 4, 12], win: true, when: '昨天 21:12' },
+      ],
       stats: {
         50: { w: 27, l: 23, kda: 3.74 },
         100: { w: 54, l: 46, kda: 3.66 },
@@ -429,6 +441,12 @@
       note: '2 小时前在线',
       status: 'offline',
       champions: [86, 62, 92],
+      recent: [
+        { championId: 86, kda: [5, 4, 8], win: true, when: '2 小时前' },
+        { championId: 62, kda: [1, 6, 5], win: false, when: '4 小时前' },
+        { championId: 92, kda: [6, 5, 7], win: true, when: '昨天 23:30' },
+        { championId: 86, kda: [3, 7, 6], win: false, when: '昨天 20:55' },
+      ],
       stats: {
         50: { w: 24, l: 26, kda: 2.58 },
         100: { w: 47, l: 53, kda: 2.52 },
@@ -449,6 +467,12 @@
       note: '昨天在线',
       status: 'offline',
       champions: [89, 350, 53],
+      recent: [
+        { championId: 89, kda: [0, 3, 14], win: true, when: '2 小时前' },
+        { championId: 53, kda: [2, 5, 16], win: true, when: '3 小时前' },
+        { championId: 350, kda: [0, 6, 9], win: false, when: '昨天 22:10' },
+        { championId: 89, kda: [1, 4, 12], win: true, when: '昨天 20:40' },
+      ],
       stats: {
         50: { w: 25, l: 25, kda: 3.36 },
         100: { w: 51, l: 49, kda: 3.3 },
@@ -550,6 +574,404 @@
     ],
   };
 
+  const opggRows = [
+    { championId: 1, tier: 3, winRate: 51.24, pickRate: 4.12, banRate: 1.7, counters: [84, 157] },
+    { championId: 11, tier: 3, winRate: 50.64, pickRate: 6.18, banRate: 9.4, counters: [64, 62] },
+    { championId: 15, tier: 3, winRate: 50.86, pickRate: 5.62, banRate: 1.0, counters: [202, 360] },
+    { championId: 17, tier: 4, winRate: 49.18, pickRate: 3.26, banRate: 5.8, counters: [85, 150] },
+    { championId: 22, tier: 2, winRate: 52.46, pickRate: 9.34, banRate: 3.2, counters: [236, 360] },
+    { championId: 38, tier: 4, winRate: 49.86, pickRate: 2.94, banRate: 1.1, counters: [157, 238] },
+    { championId: 40, tier: 2, winRate: 52.06, pickRate: 7.68, banRate: 2.1, counters: [89, 53] },
+    { championId: 51, tier: 2, winRate: 52.08, pickRate: 10.68, banRate: 5.2, counters: [145, 360] },
+    { championId: 53, tier: 3, winRate: 50.74, pickRate: 8.34, banRate: 6.7, counters: [89, 350] },
+    { championId: 61, tier: 3, winRate: 50.92, pickRate: 5.46, banRate: 1.6, counters: [84, 238] },
+    { championId: 62, tier: 2, winRate: 52.36, pickRate: 5.18, banRate: 2.6, counters: [164, 150] },
+    { championId: 64, tier: 1, winRate: 52.74, pickRate: 18.26, banRate: 24.6, counters: [120, 234] },
+    { championId: 69, tier: 3, winRate: 51.08, pickRate: 3.68, banRate: 1.4, counters: [84, 105] },
+    { championId: 81, tier: 3, winRate: 50.32, pickRate: 7.84, banRate: 1.6, counters: [145, 222] },
+    { championId: 84, tier: 1, winRate: 53.26, pickRate: 11.42, banRate: 19.8, counters: [61, 711] },
+    { championId: 85, tier: 3, winRate: 50.86, pickRate: 3.94, banRate: 1.2, counters: [164, 62] },
+    { championId: 86, tier: 2, winRate: 51.84, pickRate: 6.42, banRate: 1.8, counters: [92, 164] },
+    { championId: 89, tier: 1, winRate: 53.36, pickRate: 13.42, banRate: 8.6, counters: [40, 350] },
+    { championId: 92, tier: 1, winRate: 53.48, pickRate: 9.64, banRate: 8.9, counters: [86, 875] },
+    { championId: 103, tier: 2, winRate: 52.18, pickRate: 9.86, banRate: 5.6, counters: [84, 711] },
+    { championId: 105, tier: 2, winRate: 52.44, pickRate: 6.58, banRate: 7.9, counters: [61, 84] },
+    { championId: 115, tier: 4, winRate: 49.42, pickRate: 2.36, banRate: 0.6, counters: [84, 238] },
+    { championId: 119, tier: 4, winRate: 49.64, pickRate: 3.18, banRate: 2.8, counters: [51, 202] },
+    { championId: 120, tier: 2, winRate: 51.92, pickRate: 8.12, banRate: 3.8, counters: [234, 64] },
+    { championId: 145, tier: 1, winRate: 53.04, pickRate: 16.28, banRate: 13.6, counters: [51, 22] },
+    { championId: 150, tier: 3, winRate: 50.42, pickRate: 4.85, banRate: 0.9, counters: [92, 86] },
+    { championId: 157, tier: 1, winRate: 52.64, pickRate: 12.34, banRate: 22.7, counters: [86, 875] },
+    { championId: 161, tier: 3, winRate: 50.78, pickRate: 2.86, banRate: 0.5, counters: [84, 157] },
+    { championId: 164, tier: 1, winRate: 53.12, pickRate: 8.76, banRate: 12.4, counters: [86, 875] },
+    { championId: 202, tier: 1, winRate: 53.58, pickRate: 14.62, banRate: 9.8, counters: [145, 222] },
+    { championId: 222, tier: 2, winRate: 52.72, pickRate: 11.86, banRate: 6.4, counters: [429, 236] },
+    { championId: 234, tier: 2, winRate: 51.36, pickRate: 9.45, banRate: 4.7, counters: [11, 120] },
+    { championId: 236, tier: 2, winRate: 51.94, pickRate: 10.24, banRate: 4.1, counters: [22, 51] },
+    { championId: 238, tier: 2, winRate: 51.78, pickRate: 6.90, banRate: 7.4, counters: [64, 517] },
+    { championId: 350, tier: 2, winRate: 52.24, pickRate: 9.12, banRate: 11.8, counters: [89, 53] },
+    { championId: 360, tier: 2, winRate: 52.36, pickRate: 8.48, banRate: 4.6, counters: [22, 429] },
+    { championId: 412, tier: 2, winRate: 51.88, pickRate: 11.26, banRate: 3.6, counters: [89, 40] },
+    { championId: 429, tier: 3, winRate: 50.92, pickRate: 4.76, banRate: 2.2, counters: [22, 51] },
+    { championId: 497, tier: 1, winRate: 52.86, pickRate: 10.58, banRate: 4.9, counters: [89, 412] },
+    { championId: 517, tier: 3, winRate: 50.55, pickRate: 5.30, banRate: 2.4, counters: [64, 120] },
+    { championId: 518, tier: 3, winRate: 50.66, pickRate: 3.42, banRate: 0.8, counters: [84, 711] },
+    { championId: 711, tier: 1, winRate: 53.62, pickRate: 8.24, banRate: 11.3, counters: [84, 157] },
+    { championId: 777, tier: 2, winRate: 51.52, pickRate: 7.80, banRate: 6.2, counters: [86, 875] },
+    { championId: 875, tier: 2, winRate: 51.96, pickRate: 7.32, banRate: 3.1, counters: [150, 85] },
+  ];
+
+  const opggBuilds = {
+    1: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.98, pickRate: 4.12, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'electrocute' },
+        { id: 'alt', name: '高胜率', winRate: 52.41, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'summonaery' },
+      ],
+    },
+    11: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.38, pickRate: 6.18, items: [1055, 3006, 6673, 3031, 3036, 6333], spells: ['flash', 'smite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 52.05, pickRate: 2.22, items: [1055, 3047, 6672, 3031, 6333, 3053], spells: ['ghost', 'smite'], rune: 'pressattack' },
+      ],
+    },
+    15: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.51, pickRate: 5.62, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 52.27, pickRate: 2.20, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    17: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 49.01, pickRate: 3.26, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'summonaery' },
+        { id: 'alt', name: '高胜率', winRate: 50.35, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'fleetfootwork' },
+      ],
+    },
+    22: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.29, pickRate: 9.34, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 53.75, pickRate: 3.08, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    38: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 49.78, pickRate: 2.94, items: [1056, 3020, 4636, 3157, 3089, 4633], spells: ['flash', 'ignite'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 51.15, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 3100, 3089], spells: ['flash', 'teleport'], rune: 'electrocute' },
+      ],
+    },
+    40: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.71, pickRate: 7.68, items: [4005, 3158, 3504, 6617, 3222, 2055], spells: ['flash', 'exhaust'], rune: 'summonaery' },
+        { id: 'alt', name: '高胜率', winRate: 53.11, pickRate: 2.53, items: [6617, 3158, 3504, 4005, 3222, 2055], spells: ['flash', 'heal'], rune: 'arcanecomet' },
+      ],
+    },
+    51: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.82, pickRate: 10.68, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 53.49, pickRate: 3.20, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    53: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.66, pickRate: 8.34, items: [1054, 3158, 3190, 3110, 4401, 2055], spells: ['flash', 'ignite'], rune: 'grasp' },
+        { id: 'alt', name: '高胜率', winRate: 51.91, pickRate: 3.00, items: [1054, 3111, 3222, 3190, 3075, 2055], spells: ['flash', 'exhaust'], rune: 'guardian' },
+      ],
+    },
+    61: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.66, pickRate: 5.46, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'arcanecomet' },
+        { id: 'alt', name: '高胜率', winRate: 52.09, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'summonaery' },
+      ],
+    },
+    62: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.19, pickRate: 5.18, items: [1054, 3047, 3078, 3071, 6333, 3053], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.65, pickRate: 2.20, items: [1054, 3111, 3067, 3078, 3075, 3053], spells: ['flash', 'ignite'], rune: 'pressattack' },
+      ],
+    },
+    64: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.75, pickRate: 18.26, items: [1055, 3047, 6692, 3071, 6333, 3053], spells: ['flash', 'smite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.79, pickRate: 6.03, items: [1055, 3111, 3142, 3071, 3053, 4401], spells: ['ghost', 'smite'], rune: 'pressattack' },
+      ],
+    },
+    69: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.09, pickRate: 3.68, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 52.25, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'fleetfootwork' },
+      ],
+    },
+    81: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.06, pickRate: 7.84, items: [1055, 3047, 3078, 3004, 6694, 3036], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 51.49, pickRate: 2.35, items: [1055, 3158, 3078, 3004, 4628, 3031], spells: ['flash', 'barrier'], rune: 'conqueror' },
+      ],
+    },
+    84: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.27, pickRate: 11.42, items: [1056, 3020, 4636, 3157, 3089, 4633], spells: ['flash', 'ignite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 54.31, pickRate: 3.43, items: [1056, 3020, 3802, 3157, 3100, 3089], spells: ['flash', 'teleport'], rune: 'fleetfootwork' },
+      ],
+    },
+    85: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.51, pickRate: 3.94, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'summonaery' },
+        { id: 'alt', name: '高胜率', winRate: 52.03, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'electrocute' },
+      ],
+    },
+    86: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.58, pickRate: 6.42, items: [1054, 3047, 3078, 3071, 6333, 3053], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.13, pickRate: 2.31, items: [1054, 3111, 3067, 3078, 3075, 3053], spells: ['flash', 'ignite'], rune: 'pressattack' },
+      ],
+    },
+    89: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.37, pickRate: 13.42, items: [1054, 3158, 3190, 3110, 4401, 2055], spells: ['flash', 'ignite'], rune: 'grasp' },
+        { id: 'alt', name: '高胜率', winRate: 54.53, pickRate: 4.83, items: [1054, 3111, 3222, 3190, 3075, 2055], spells: ['flash', 'exhaust'], rune: 'guardian' },
+      ],
+    },
+    92: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.31, pickRate: 9.64, items: [1055, 3047, 6692, 3071, 6333, 6694], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 54.53, pickRate: 3.47, items: [1055, 3111, 3078, 3053, 3071, 6333], spells: ['flash', 'ignite'], rune: 'pressattack' },
+      ],
+    },
+    103: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.10, pickRate: 9.86, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'arcanecomet' },
+        { id: 'alt', name: '高胜率', winRate: 53.59, pickRate: 3.25, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'electrocute' },
+      ],
+    },
+    105: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.09, pickRate: 6.58, items: [1056, 3020, 4636, 3157, 3089, 4633], spells: ['flash', 'ignite'], rune: 'electrocute' },
+        { id: 'alt', name: '高胜率', winRate: 53.61, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 3100, 3089], spells: ['flash', 'teleport'], rune: 'firststrike' },
+      ],
+    },
+    115: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 49.07, pickRate: 2.36, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'arcanecomet' },
+        { id: 'alt', name: '高胜率', winRate: 50.83, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'firststrike' },
+      ],
+    },
+    119: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 49.65, pickRate: 3.18, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'pressattack' },
+        { id: 'alt', name: '高胜率', winRate: 51.05, pickRate: 2.20, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'fleetfootwork' },
+      ],
+    },
+    120: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.57, pickRate: 8.12, items: [1055, 3047, 6692, 3071, 6333, 3053], spells: ['flash', 'smite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 52.97, pickRate: 2.44, items: [1055, 3111, 3142, 3071, 3053, 4401], spells: ['ghost', 'smite'], rune: 'pressattack' },
+      ],
+    },
+    145: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.69, pickRate: 16.28, items: [1055, 3006, 6673, 3115, 3089, 3157], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 54.21, pickRate: 5.37, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    150: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.07, pickRate: 4.85, items: [1055, 3047, 6692, 3071, 6333, 6694], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 51.71, pickRate: 2.20, items: [1055, 3111, 3078, 3053, 3071, 6333], spells: ['flash', 'ignite'], rune: 'fleetfootwork' },
+      ],
+    },
+    157: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.47, pickRate: 12.34, items: [1055, 3006, 6673, 3031, 3036, 6333], spells: ['flash', 'ignite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.81, pickRate: 4.07, items: [1055, 3047, 6672, 3031, 6333, 3053], spells: ['flash', 'teleport'], rune: 'fleetfootwork' },
+      ],
+    },
+    161: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.52, pickRate: 2.86, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'arcanecomet' },
+        { id: 'alt', name: '高胜率', winRate: 51.95, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'summonaery' },
+      ],
+    },
+    164: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.13, pickRate: 8.76, items: [1055, 3047, 6692, 3071, 6333, 6694], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 54.17, pickRate: 3.15, items: [1055, 3111, 3078, 3053, 3071, 6333], spells: ['flash', 'ignite'], rune: 'pressattack' },
+      ],
+    },
+    202: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.41, pickRate: 14.62, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'fleetfootwork' },
+        { id: 'alt', name: '高胜率', winRate: 54.87, pickRate: 4.82, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'ghost'], rune: 'pressattack' },
+      ],
+    },
+    222: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.55, pickRate: 11.86, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 54.01, pickRate: 3.56, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    234: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.37, pickRate: 9.45, items: [1055, 3047, 6692, 3071, 6333, 6694], spells: ['flash', 'smite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 52.65, pickRate: 2.83, items: [1055, 3111, 3078, 3053, 3071, 6333], spells: ['flash', 'smite'], rune: 'pressattack' },
+      ],
+    },
+    236: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.68, pickRate: 10.24, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'pressattack' },
+        { id: 'alt', name: '高胜率', winRate: 52.99, pickRate: 3.69, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'fleetfootwork' },
+      ],
+    },
+    238: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.70, pickRate: 6.90, items: [1055, 3111, 3142, 6692, 6694, 6333], spells: ['flash', 'ignite'], rune: 'electrocute' },
+        { id: 'alt', name: '高胜率', winRate: 53.07, pickRate: 2.28, items: [1055, 3158, 3142, 6694, 3071, 3053], spells: ['flash', 'teleport'], rune: 'firststrike' },
+      ],
+    },
+    350: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.89, pickRate: 9.12, items: [4005, 3158, 3504, 6617, 3222, 2055], spells: ['flash', 'heal'], rune: 'summonaery' },
+        { id: 'alt', name: '高胜率', winRate: 53.53, pickRate: 3.28, items: [6617, 3158, 3504, 4005, 3222, 2055], spells: ['exhaust', 'heal'], rune: 'arcanecomet' },
+      ],
+    },
+    360: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.01, pickRate: 8.48, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.41, pickRate: 2.54, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'pressattack' },
+      ],
+    },
+    412: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.71, pickRate: 11.26, items: [1054, 3158, 3190, 3110, 4401, 2055], spells: ['flash', 'ignite'], rune: 'guardian' },
+        { id: 'alt', name: '高胜率', winRate: 52.93, pickRate: 3.72, items: [1054, 3111, 3222, 3190, 3075, 2055], spells: ['flash', 'exhaust'], rune: 'grasp' },
+      ],
+    },
+    429: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.93, pickRate: 4.76, items: [1055, 3006, 6672, 3031, 3036, 6676], spells: ['flash', 'heal'], rune: 'pressattack' },
+        { id: 'alt', name: '高胜率', winRate: 52.09, pickRate: 2.20, items: [1055, 3047, 6673, 3031, 6333, 3036], spells: ['flash', 'barrier'], rune: 'fleetfootwork' },
+      ],
+    },
+    497: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 52.69, pickRate: 10.58, items: [1054, 3158, 3190, 3110, 4401, 2055], spells: ['flash', 'ignite'], rune: 'guardian' },
+        { id: 'alt', name: '高胜率', winRate: 54.03, pickRate: 3.81, items: [1054, 3111, 3222, 3190, 3075, 2055], spells: ['flash', 'heal'], rune: 'summonaery' },
+      ],
+    },
+    517: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.38, pickRate: 5.30, items: [1056, 3020, 4636, 3157, 3089, 4633], spells: ['flash', 'ignite'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 51.72, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 3100, 3089], spells: ['flash', 'teleport'], rune: 'fleetfootwork' },
+      ],
+    },
+    518: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 50.58, pickRate: 3.42, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'electrocute' },
+        { id: 'alt', name: '高胜率', winRate: 51.95, pickRate: 2.20, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'arcanecomet' },
+      ],
+    },
+    711: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 53.36, pickRate: 8.24, items: [1056, 3020, 4633, 4636, 3089, 3157], spells: ['flash', 'teleport'], rune: 'electrocute' },
+        { id: 'alt', name: '高胜率', winRate: 55.03, pickRate: 2.47, items: [1056, 3020, 3802, 3157, 4628, 3165], spells: ['flash', 'ignite'], rune: 'arcanecomet' },
+      ],
+    },
+    777: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.35, pickRate: 7.80, items: [1055, 3006, 6673, 3031, 3036, 6333], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 52.69, pickRate: 2.34, items: [1055, 3047, 6672, 3031, 6333, 3053], spells: ['flash', 'ignite'], rune: 'fleetfootwork' },
+      ],
+    },
+    875: {
+      plans: [
+        { id: 'popular', name: '主流出装', winRate: 51.61, pickRate: 7.32, items: [1054, 3047, 3078, 3071, 6333, 3053], spells: ['flash', 'teleport'], rune: 'conqueror' },
+        { id: 'alt', name: '高胜率', winRate: 53.37, pickRate: 2.64, items: [1054, 3111, 3067, 3078, 3075, 3053], spells: ['flash', 'ignite'], rune: 'grasp' },
+      ],
+    },
+  };
+
+  const runes = {
+    conqueror: { name: '征服者', tree: '精密', icon: `${A}/runes/conqueror.png` },
+    pressattack: { name: '强攻', tree: '精密', icon: `${A}/runes/pressattack.png` },
+    fleetfootwork: { name: '迅捷步法', tree: '精密', icon: `${A}/runes/fleetfootwork.png` },
+    electrocute: { name: '电刑', tree: '主宰', icon: `${A}/runes/electrocute.png` },
+    arcanecomet: { name: '奥术彗星', tree: '巫术', icon: `${A}/runes/arcanecomet.png` },
+    summonaery: { name: '召唤：艾黎', tree: '巫术', icon: `${A}/runes/summonaery.png` },
+    grasp: { name: '不灭之握', tree: '坚决', icon: `${A}/runes/grasp.png` },
+    guardian: { name: '守护者', tree: '坚决', icon: `${A}/runes/guardian.png` },
+    firststrike: { name: '先攻', tree: '启迪', icon: `${A}/runes/firststrike.png` },
+  };
+
+  const itemNames = {
+    1001: '速度之靴',
+    1028: '红水晶',
+    1031: '锁子甲',
+    1054: '多兰之盾',
+    1055: '多兰之刃',
+    1056: '多兰之戒',
+    2003: '生命药水',
+    2031: '复用型药水',
+    2033: '腐败药水',
+    2055: '控制守卫',
+    3004: '魔切',
+    3006: '狂战士胫甲',
+    3009: '轻灵之靴',
+    3020: '法师之靴',
+    3031: '无尽之刃',
+    3036: '多米尼克领主的致意',
+    3047: '铁板靴',
+    3053: '斯特拉克的挑战护手',
+    3067: '净蚀',
+    3068: '日炎圣盾',
+    3071: '黑色切割者',
+    3075: '荆棘之甲',
+    3078: '三相之力',
+    3089: '灭世者的死亡之帽',
+    3100: '巫妖之祸',
+    3110: '冰霜之心',
+    3111: '水银之靴',
+    3115: '纳什之牙',
+    3116: '瑞莱的冰晶节杖',
+    3133: '考尔菲德的战锤',
+    3142: '幽梦之灵',
+    3157: '中娅沙漏',
+    3158: '明朗之靴',
+    3165: '莫雷洛秘典',
+    3190: '钢铁烈阳之匣',
+    3222: '米凯尔的祝福',
+    3504: '炽热香炉',
+    3802: '遗失的章节',
+    4005: '帝国指令',
+    4401: '自然之力',
+    4628: '视界专注',
+    4633: '卢登的伙伴',
+    4636: '影焰',
+    6333: '死亡之舞',
+    6617: '月石再生器',
+    6665: '冰脉护手',
+    6670: '正午箭袋',
+    6672: '海妖杀手',
+    6673: '不朽盾弓',
+    6676: '收集者',
+    6692: '星蚀',
+    6694: '赛瑞尔达的怨恨',
+  };
+
+  const opgg = {
+    source: 'OP.GG',
+    patch: '16.24',
+    note: 'OP.GG 16.24 演示快照 · 正式版实时读取 OP.GG 数据',
+    filters: {
+      modes: [{ key: 'ranked', label: '排位' }, { key: 'aram', label: '极地大乱斗' }],
+      regions: [{ key: 'kr', label: '韩国' }, { key: 'global', label: '全球' }, { key: 'cn', label: '中国' }],
+      tiers: [{ key: 'emerald', label: '翡翠+' }, { key: 'diamond', label: '钻石+' }, { key: 'master', label: '大师+' }, { key: 'all', label: '全部段位' }],
+      roles: [
+        { key: 'all', label: '无' }, { key: 'top', label: '上单' }, { key: 'jungle', label: '打野' },
+        { key: 'mid', label: '中单' }, { key: 'adc', label: '下路' }, { key: 'support', label: '辅助' },
+      ],
+    },
+    rows: opggRows,
+    builds: opggBuilds,
+  };
+
   window.CLIENT_DEMO = {
     meta: {
       title: '客户端 · 比赛日作战台',
@@ -583,6 +1005,13 @@
     roster: { blue: blueRoster, red: redRoster },
     roleOptions,
     roles: { top: '上单', jungle: '打野', mid: '中单', adc: '下路', support: '辅助' },
+    roleIcons: {
+      top: `${A}/roles/top.svg`,
+      jungle: `${A}/roles/jungle.svg`,
+      mid: `${A}/roles/mid.svg`,
+      adc: `${A}/roles/adc.svg`,
+      support: `${A}/roles/support.svg`,
+    },
     ranks: {
       iron: `assets/local/ranks/iron.png`,
       gold: `assets/local/ranks/gold.png`,
@@ -610,6 +1039,8 @@
       1054: `${A}/items/1054.png`,
       1055: `${A}/items/1055.png`,
       1056: `${A}/items/1056.png`,
+      1001: `${A}/items/1001.png`,
+      3115: `${A}/items/3115.png`,
       1028: `${A}/items/1028.png`,
       1031: `${A}/items/1031.png`,
       2031: `${A}/items/2031.png`,
@@ -627,7 +1058,50 @@
       6670: `${A}/items/6670.png`,
       6672: `${A}/items/6672.png`,
       6673: `${A}/items/6673.png`,
+      2003: `${A}/items/2003.png`,
+      2033: `${A}/items/2033.png`,
+      2055: `${A}/items/2055.png`,
+      3020: `${A}/items/3020.png`,
+      3100: `${A}/items/3100.png`,
+      3110: `${A}/items/3110.png`,
+      3116: `${A}/items/3116.png`,
+      3142: `${A}/items/3142.png`,
+      3165: `${A}/items/3165.png`,
+      3075: `${A}/items/3075.png`,
+      3068: `${A}/items/3068.png`,
+      3190: `${A}/items/3190.png`,
+      3222: `${A}/items/3222.png`,
+      3504: `${A}/items/3504.png`,
+      4628: `${A}/items/4628.png`,
+      6617: `${A}/items/6617.png`,
+      6692: `${A}/items/6692.png`,
+      6694: `${A}/items/6694.png`,
+      6676: `${A}/items/6676.png`,
+      4633: `${A}/items/4633.png`,
+      4636: `${A}/items/4636.png`,
+      3158: `${A}/items/3158.png`,
+      3009: `${A}/items/3009.png`,
+      3111: `${A}/items/3111.png`,
+      3071: `${A}/items/3071.png`,
+      6333: `${A}/items/6333.png`,
+      3053: `${A}/items/3053.png`,
+      6665: `${A}/items/6665.png`,
+      4005: `${A}/items/4005.png`,
+      4401: `${A}/items/4401.png`,
     },
+    runes,
+    itemNames,
+    spellNames: {
+      flash: '闪现',
+      ignite: '引燃',
+      teleport: '传送',
+      heal: '治疗术',
+      barrier: '屏障',
+      smite: '惩戒',
+      exhaust: '虚弱',
+      ghost: '疾跑',
+    },
+    opgg,
     audio: {
       cues: {
         click: { file: `${A}/audio/click.mp3`, volume: 0.32, gap: 70 },

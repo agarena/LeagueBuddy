@@ -20,7 +20,7 @@
     - 英雄头像：43 个来自仓库 public/champion-icons，阿卡丽(84) 来自本机缓存。
     - 玩家头像：12 个直接复制本机缓存，3 个由缓存 JPG 转 PNG。
     - 英雄原画：20 张来自本机缓存（JPG 重新压缩为 720p 比例宽图）。
-    - 段位/技能/装备图标：来自官方 CDN（CommunityDragon / Data Dragon 16.24.1）。
+    - 段位/技能/装备/分路/符文图标：来自官方 CDN（CommunityDragon / Data Dragon 16.24.1）。
     - 音效与英雄语音：从本机客户端 WAD 提取 OGG，经 ffmpeg 响度归一后转成 MP3。
 """
 import argparse
@@ -174,6 +174,14 @@ def build_cdn(out, force):
         total += 1
         if download(url, out / "items" / f"{item_id}.png", force):
             ok += 1
+    for role, url in MANIFEST.get("roles", {}).items():
+        total += 1
+        if download(url, out / "roles" / f"{role}.svg", force):
+            ok += 1
+    for rune, url in MANIFEST.get("runes", {}).items():
+        total += 1
+        if download(url, out / "runes" / f"{rune}.png", force):
+            ok += 1
     log(f"  CDN 图标：本次下载 {ok} 个（共 {total} 个）")
 
 
@@ -241,7 +249,7 @@ def build_audio(out, client_dir, force):
 
 def count_files(out):
     total = 0
-    for sub in ("champions", "profiles", "splashes", "ranks", "spells", "items", "audio"):
+    for sub in ("champions", "profiles", "splashes", "ranks", "spells", "items", "roles", "runes", "audio"):
         d = out / sub
         if d.exists():
             total += sum(1 for p in d.iterdir() if p.is_file())

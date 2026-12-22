@@ -33,11 +33,10 @@
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></symbol>
-    <symbol id="i-role-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 10V4h6" stroke-width="4"/></symbol>
-    <symbol id="i-role-jungle" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14Z"/><path d="M5 19c3-4 6-7 10-9.5"/></symbol>
-    <symbol id="i-role-mid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M6.5 17.5 17.5 6.5" stroke-width="3.4"/></symbol>
-    <symbol id="i-role-adc" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="m14 14 6 6M20 14v6h-6" stroke-width="4"/></symbol>
-    <symbol id="i-role-support" viewBox="0 0 24 24"><path d="M12 3.5 5.5 6.2v5.6c0 4.2 2.6 7 6.5 8.7 3.9-1.7 6.5-4.5 6.5-8.7V6.2L12 3.5Z"/><path d="M12 8.5v6M9 11.5h6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10.5L6 19.5V16H4V5.5Z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
     <symbol id="i-whisper" viewBox="0 0 24 24"><path d="M3.5 5.5h12v8H8.5L5.5 16v-2.5h-2V5.5Z"/><path d="M16 9.5h4.5v8h-2V20l-2.5-2.5H12v-3"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
@@ -81,7 +80,7 @@
         <div class="account-chip" title="已连接英雄联盟客户端">
           <img src="assets/local/profiles/self.png" alt="">
           <div class="account-text">
-            <b>晚风不渡 <i>#0520</i></b>
+            <b><button type="button" class="summoner-link" data-summoner="self" title="查看我的战绩详情">晚风不渡</button> <i>#0520</i></b>
             <span><i class="status-dot"></i>客户端已连接</span>
           </div>
         </div>
@@ -270,32 +269,89 @@
               <div class="ban-row ban-row-red" id="banRed" aria-label="敌方禁用"></div>
             </div>
 
-            <div class="bp-stage">
-              <div class="bp-plate" id="bpPlate" hidden></div>
-              <div class="bp-dossier" id="bpDossier" hidden></div>
-              <div class="draft-focus" id="draftFocus"></div>
+            <div class="bp-tabs" id="bpTabs" role="tablist" aria-label="BP 视图">
+              <button type="button" class="bp-tab is-active" role="tab" id="bpTabPick" data-tab="pick" aria-selected="true" aria-controls="bpPanelPick">
+                <svg class="icon"><use href="#i-swords"></use></svg><span>英雄选择</span>
+              </button>
+              <button type="button" class="bp-tab" role="tab" id="bpTabStats" data-tab="stats" aria-selected="false" aria-controls="bpPanelStats" tabindex="-1">
+                <svg class="icon"><use href="#i-chart"></use></svg><span>战绩查询</span>
+              </button>
+              <button type="button" class="bp-tab" role="tab" id="bpTabOpgg" data-tab="opgg" aria-selected="false" aria-controls="bpPanelOpgg" tabindex="-1">
+                <svg class="icon"><use href="#i-grid"></use></svg><span>OP.GG</span>
+              </button>
             </div>
 
-            <section class="bp-picker" aria-label="英雄池">
-              <header class="draft-tools">
-                <div class="role-tabs" id="roleTabs" role="tablist" aria-label="按位置筛选英雄"></div>
-                <label class="pool-search" for="champSearch">
+            <div class="bp-panels">
+              <section class="bp-panel bp-panel-pick" id="bpPanelPick" data-panel="pick" role="tabpanel" aria-labelledby="bpTabPick">
+                <div class="bp-stage">
+                  <div class="bp-plate" id="bpPlate" hidden></div>
+                  <div class="draft-focus" id="draftFocus"></div>
+                </div>
+
+                <section class="bp-picker" aria-label="英雄池">
+                  <header class="draft-tools">
+                    <div class="role-tabs" id="roleTabs" role="tablist" aria-label="按位置筛选英雄"></div>
+                    <label class="pool-search" for="champSearch">
+                      <svg class="icon"><use href="#i-search"></use></svg>
+                      <input id="champSearch" type="search" placeholder="搜索英雄" autocomplete="off" spellcheck="false">
+                    </label>
+                    <label class="load-pick" for="loadSelect">
+                      <span>近</span>
+                      <select id="loadSelect" aria-label="默认加载局数"></select>
+                      <span>场</span>
+                    </label>
+                  </header>
+                  <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
+                  <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
+                </section>
+              </section>
+
+              <section class="bp-panel bp-panel-stats" id="bpPanelStats" data-panel="stats" role="tabpanel" aria-labelledby="bpTabStats" hidden>
+                <header class="stats-bar">
+                  <div class="stats-bar-left">
+                    <button type="button" class="stats-back" id="statsBack" hidden><svg class="icon"><use href="#i-arrow-left"></use></svg><span>返回五人并排</span></button>
+                    <div class="stats-heading" id="statsHeading">我方 5 人</div>
+                    <div class="stats-pager" id="statsPager" hidden>
+                      <button type="button" class="stats-page-btn" data-stats-step="-1" aria-label="上一位召唤师"><svg class="icon"><use href="#i-arrow-left"></use></svg></button>
+                      <span id="statsPagerText">1 / 10</span>
+                      <button type="button" class="stats-page-btn" data-stats-step="1" aria-label="下一位召唤师"><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+                    </div>
+                  </div>
+                  <div class="stats-side-switch" id="statsSideSwitch" role="tablist" aria-label="切换查看我方或敌方">
+                    <button type="button" class="stats-side-btn is-active" data-stats-side="blue" role="tab" aria-selected="true">我方 5 人</button>
+                    <button type="button" class="stats-side-btn" data-stats-side="red" role="tab" aria-selected="false">敌方 5 人</button>
+                  </div>
+                  <p class="stats-hint" id="statsHint">点击任意召唤师查看详细战绩</p>
+                </header>
+                <div class="stats-body" id="bpStatsBody"></div>
+              </section>
+
+              <section class="bp-panel bp-panel-opgg" id="bpPanelOpgg" data-panel="opgg" role="tabpanel" aria-labelledby="bpTabOpgg" hidden>
+                <div class="opgg-top">
+                  <div class="opgg-tools">
+                    <button type="button" class="opgg-icon-btn" id="opggRefresh" title="刷新 OP.GG 数据" aria-label="刷新 OP.GG 数据"><svg class="icon"><use href="#i-reset"></use></svg></button>
+                    <button type="button" class="opgg-icon-btn" id="opggSettings" title="本地出装调整" aria-label="本地出装调整"><svg class="icon"><use href="#i-sliders"></use></svg></button>
+                  </div>
+                  <div class="opgg-title-pill">梯队</div>
+                  <button type="button" class="opgg-champ-chip" id="opggChampChip" title="当前出装方案的英雄"></button>
+                </div>
+                <div class="opgg-filters" id="opggFilters"></div>
+                <label class="opgg-search" for="opggSearch">
                   <svg class="icon"><use href="#i-search"></use></svg>
-                  <input id="champSearch" type="search" placeholder="搜索英雄" autocomplete="off" spellcheck="false">
+                  <input id="opggSearch" type="search" placeholder="查找英雄" autocomplete="off" spellcheck="false" aria-label="查找英雄">
                 </label>
-                <label class="load-pick" for="loadSelect">
-                  <span>近</span>
-                  <select id="loadSelect" aria-label="默认加载局数"></select>
-                  <span>场</span>
-                </label>
-              </header>
-              <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
-              <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
-            </section>
+                <div class="opgg-table" id="opggTable">
+                  <div class="opgg-head" id="opggHead"></div>
+                  <div class="opgg-rows" id="opggRows" role="list"></div>
+                  <p class="opgg-empty" id="opggEmpty" hidden>没有找到符合条件的英雄</p>
+                </div>
+                <footer class="opgg-foot"><span id="opggNote">OP.GG 16.24 演示快照 · 正式版实时读取 OP.GG 数据</span></footer>
+              </section>
+            </div>
 
             <div class="bp-loadout" id="bpLoadout" aria-label="符文与召唤师技能（占位）">
               <button type="button" class="loadout-pill bp-placeholder" data-placeholder="符文页" title="符文页（占位）">
-                <svg class="icon"><use href="#i-shield"></use></svg><span>精密 · 征服者</span><svg class="icon chev"><use href="#i-chevron"></use></svg>
+                <img class="loadout-rune" src="assets/local/runes/conqueror.png" alt=""><span>精密 · 征服者</span><svg class="icon chev"><use href="#i-chevron"></use></svg>
               </button>
               <button type="button" class="loadout-spells bp-placeholder" data-placeholder="召唤师技能" title="召唤师技能（占位）">
                 <span class="loadout-spell"><img src="assets/local/spells/flash.png" alt="闪现"></span>
@@ -313,6 +369,20 @@
               <span class="team-badge team-badge-red">疑似组队 2 组</span>
             </header>
             <div class="team-roster" id="redRoster"></div>
+
+            <aside class="bp-build" id="bpBuild" aria-label="OP.GG 出装方案">
+              <header class="bb-head">
+                <span class="bb-title">出装方案</span>
+                <span class="bb-src" id="buildSource">OP.GG</span>
+                <button type="button" class="bb-edit" id="buildEditBtn" title="本地调整出装方案"><svg class="icon"><use href="#i-edit"></use></svg><span>调整</span></button>
+              </header>
+              <div class="bb-champ" id="buildChamp"></div>
+              <div class="bb-plans" id="buildPlans" role="tablist" aria-label="出装方案切换"></div>
+              <div class="bb-body" id="buildBody"></div>
+              <footer class="bb-foot" id="buildFoot"></footer>
+              <div class="build-editor" id="buildEditor" hidden aria-label="本地出装调整"></div>
+            </aside>
+
             <div class="bp-corner">
               <button type="button" class="bp-exit" id="bpExit" title="退出 BP，回到房间">
                 <svg class="icon"><use href="#i-arrow-left"></use></svg><span>退出</span>
@@ -354,7 +424,7 @@
                   <span class="self-level">326</span>
                 </div>
                 <div class="self-copy">
-                  <div class="self-name"><b>晚风不渡</b><span>#0520</span><em class="mvp-chip" id="resultMvpChip">MVP</em></div>
+                  <div class="self-name"><b><button type="button" class="summoner-link" data-summoner="self">晚风不渡</button></b><span>#0520</span><em class="mvp-chip" id="resultMvpChip">MVP</em></div>
                   <p class="self-champ"><img id="resultChampIcon" src="assets/local/champions/84.png" alt=""><span id="resultChampLine">阿卡丽 · 离群之刺</span></p>
                 </div>
               </div>
@@ -402,6 +472,14 @@
           <span id="friendOnlineCount"></span>
         </footer>
       </aside>
+    </div>
+
+    <div class="summoner-modal" id="summonerModal" hidden>
+      <button type="button" class="summoner-modal-backdrop" id="summonerModalBackdrop" aria-label="关闭召唤师详情"></button>
+      <section class="summoner-modal-panel" role="dialog" aria-modal="true" aria-label="召唤师战绩详情">
+        <button type="button" class="summoner-modal-close" id="summonerModalClose" aria-label="关闭"><svg class="icon"><use href="#i-x"></use></svg></button>
+        <div id="summonerModalBody"></div>
+      </section>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite">
