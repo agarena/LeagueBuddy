@@ -50,7 +50,7 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     const n = Number(settings.defaultLoadCount)
     return CLIENT_LOAD_OPTIONS.includes(n) ? n : CLIENT_DEFAULT_LOAD
   })
-  const gameRef = useRef({ snapshot: null, startedAt: 0, stage: '', notifiedTurn: '', notifiedFound: false })
+  const gameRef = useRef({ snapshot: null, startedAt: 0, queueId: 0, stage: '', notifiedTurn: '', notifiedFound: false })
 
   const notifySafe = useCallback((text) => { if (text && typeof notify === 'function') notify(text) }, [notify])
 
@@ -251,7 +251,9 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         }
       }
       if (stage === 'bp' && champSelect) ref.snapshot = { myTeam: champSelect.myTeam || [], theirTeam: champSelect.theirTeam || [] }
+      if ((stage === 'bp' && champSelect && champSelect.queueId) || (stage === 'searching' && queueId)) ref.queueId = Number(champSelect && champSelect.queueId) || queueId
       if (stage !== 'found') ref.notifiedFound = false
+      if (stage === 'lobby' && !lobby.exists) ref.queueId = 0
       ref.stage = stage
       const session = SESSION_LABELS[stage]
       if (typeof onSession === 'function') onSession(session ? { label: session[0], tone: session[1], stage } : null)
@@ -508,6 +510,7 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         visible={visible}
         phase={String(state.phase || '')}
         startedAt={gameRef.current.startedAt}
+        queueId={gameRef.current.queueId || 0}
         summoner={summoner}
         showName={showName}
         assets={assets}

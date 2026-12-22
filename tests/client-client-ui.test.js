@@ -293,6 +293,19 @@ test('选人队伍聊天：消息整理与发送请求', () => {
 
   assert.equal(planAction({ type: 'chat:send', text: '   ' }).error, '消息不能为空')
   assert.equal(planAction({ type: 'chat:send', text: 'hi' }).error, '当前没有可发言的聊天房间')
+  // 成员表里拿不到名字时，退回消息自带的发言人字段，再退回编号
+  const tolerant = normalizeChampChat(
+    [{ body: 'hi', summonerId: 33, summonerName: '丙' }, { body: 'yo', fromId: 44, name: '丁' }],
+    [{ summonerId: 44, name: '丁' }],
+    1
+  )
+  assert.equal(tolerant[0].fromName, '丙')
+  assert.equal(tolerant[0].fromSummonerId, 33)
+  assert.equal(tolerant[1].fromName, '丁')
+  assert.equal(normalizeChampChat([{ body: 'x', fromId: 5 }], [{ id: 'champ-select|room-1' }], 1)[0].fromName, '玩家 5', '会话 id 不是玩家编号')
+  // 选人会话里没带聊天房间时，从会话列表里找选人聊天会话
+  assert.match(read('electron/client-service.js'), /\/lol-chat\/v1\/conversations'\)/)
+  assert.match(read('electron/client-service.js'), /item\.type === 'championSelect'/)
   const plan = planAction({ type: 'chat:send', text: ' 稳住 ', chatRoom: 'champ-select-1', summonerId: 22 })
   assert.equal(plan.requests.length, 1)
   assert.equal(plan.requests[0].method, 'POST')
@@ -315,4 +328,17 @@ test('房间开始按钮：人数规则与准备状态前置判断', () => {
   assert.equal(startBlockReason({ lobby: { exists: true, canStartActivity: false }, activeQueue: flex, members: ready, readyInfo: { allReady: true } }), '客户端暂不允许开始，请稍候')
   assert.equal(startBlockReason({ lobby: { exists: true, isCustom: true, canStartActivity: true }, activeQueue: null, members: [{ name: '甲', ready: true }], readyInfo: { allReady: true } }), '', '自定义对局人数不够也能开始')
   assert.equal(startBlockReason({ lobby: { exists: true, isCustom: true, canStartActivity: false }, activeQueue: null, members: [{ name: '甲', ready: false }], readyInfo: { allReady: false } }), '客户端暂不允许开始，请稍候')
+})
+
+test('结算明细：本机归档只收录四个模式，其它模式直接说明而不是空等', () => {
+  const { isArchivedQueue, ARCHIVED_QUEUES } = loadBundled('src/client/game/ResultScreen.jsx')
+  for (const id of [420, 440, 430, 480, 450, 2400]) assert.equal(isArchivedQueue(id), true, `queue ${id}`)
+  for (const id of [1750, 1090, 1100, 870, 2000, 490]) assert.equal(isArchivedQueue(id), false, `queue ${id}`)
+  assert.equal(isArchivedQueue(0), true, '拿不到队列时按可能收录处理')
+  assert.equal(isArchivedQueue(null), true)
+  const sync = read('core/matches/mode-sync.js')
+  const block = /const MODE_QUEUES = \{[\s\S]*?\n\}/.exec(sync)
+  assert.ok(block, '找不到归档队列定义')
+  for (const id of ARCHIVED_QUEUES) assert.ok(block[0].includes(String(id)), `归档队列定义里缺少 ${id}`)
+  assert.match(read('src/client/game/ResultScreen.jsx'), /status === 'unsupported'/, '未收录模式有明确说明')
 })

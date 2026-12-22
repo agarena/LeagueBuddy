@@ -4,6 +4,14 @@ import { formatGameClock, itemIconUrls, loadGameDetail, loadGameList, queueLabel
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { AssetIcon, Avatar, Backdrop, ChampIcon, PositionIcon, artChampionFor } from '../ui.jsx'
 
+// 本机战绩归档只收录这些队列（与 core/matches/mode-sync.js 的 MODE_QUEUES 一致）；其它模式不提供结算明细
+export const ARCHIVED_QUEUES = [420, 440, 430, 480, 450, 2400, 2410, 2450]
+export function isArchivedQueue(queueId) {
+  const id = Number(queueId) || 0
+  // 拿不到当前队列时按「可能收录」处理，交给轮询与超时说明
+  return id === 0 || ARCHIVED_QUEUES.includes(id)
+}
+
 const MAX_TRIES = 15
 const RETRY_MS = 4000
 // 对局创建时间不会早于进入「对局中」的时刻太多；窗口留小一点，避免把上一局认成这一局
@@ -35,7 +43,7 @@ function Row({ row, isSelf, assets, maxDamage }) {
   )
 }
 
-export default function ResultScreen({ api, visible, phase, startedAt, summoner, showName, assets, queue, busy, onPlayAgain, onOpenStats }) {
+export default function ResultScreen({ api, visible, phase, startedAt, summoner, showName, assets, queue, queueId, busy, onPlayAgain, onOpenStats }) {
   const [game, setGame] = useState(null)
   const [participants, setParticipants] = useState([])
   const [status, setStatus] = useState('waiting')
@@ -43,6 +51,7 @@ export default function ResultScreen({ api, visible, phase, startedAt, summoner,
   const [reloadNonce, setReloadNonce] = useState(0)
   const selfPuuid = (summoner && summoner.puuid) || ''
   const finished = phase === 'EndOfGame'
+  const archived = isArchivedQueue(queueId != null ? queueId : (queue && queue.queueId))
 
   const findGame = useCallback(async () => {
     const doc = await loadGameList(api, { mode: 'all', count: 5 })
@@ -59,6 +68,7 @@ export default function ResultScreen({ api, visible, phase, startedAt, summoner,
 
   useEffect(() => {
     if (!visible || !api || !finished || typeof api.matchGames !== 'function') return undefined
+    if (!archived) { setStatus('unsupported'); return undefined }
     let alive = true
     let timer = null
     setStatus('loading')
@@ -80,7 +90,7 @@ export default function ResultScreen({ api, visible, phase, startedAt, summoner,
     }
     attempt()
     return () => { alive = false; if (timer) clearTimeout(timer) }
-  }, [visible, api, finished, findGame, reloadNonce])
+  }, [visible, api, finished, archived, findGame, reloadNonce])
 
   const view = useMemo(() => {
     if (!game) return null
@@ -161,7 +171,9 @@ export default function ResultScreen({ api, visible, phase, startedAt, summoner,
           </>
         ) : (
           <div className="lb-pool-empty">
-            {status === 'missing'
+            {status === 'unsupported'
+              ? '本机战绩归档只收录 单排/双排、灵活排位、匹配和大乱斗，这个模式的对局没有结算明细；可以到客户端里查看战绩。'
+              : status === 'missing'
               ? <>暂时没在本机战绩里找到这一局。<button type="button" className="lb-btn" style={{ marginLeft: 10 }} onClick={() => { setTries(0); setReloadNonce((n) => n + 1) }}>重新读取</button></>
               : status === 'error' ? '结算数据读取失败，可以到「战绩」页查看。'
                 : <span className="lb-sk"><i /> {finished ? '对局已结束，正在等待本机战绩写入…' : '对局结束后自动读取结算数据…'}</span>}

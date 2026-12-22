@@ -602,23 +602,23 @@ const CHAT_HISTORY_MAX = 60
 function normalizeChampChat(messagesRaw, participantsRaw, selfSummonerId = 0) {
   const people = new Map()
   for (const row of Array.isArray(participantsRaw) ? participantsRaw : []) {
-    const id = Number(row && (row.summonerId != null ? row.summonerId : row.id)) || 0
+    const id = Number(row && (row.summonerId != null ? row.summonerId : (row.id != null && !String(row.id).includes('|') ? row.id : 0))) || 0
     if (!id) continue
     people.set(id, {
-      name: String((row && (row.summonerName || row.gameName)) || ''),
+      name: String((row && (row.summonerName || row.gameName || row.name)) || ''),
       iconId: Number(row && row.icon) || 0,
       puuid: String((row && row.puuid) || ''),
     })
   }
   const list = Array.isArray(messagesRaw) ? messagesRaw : []
   return list.slice(-CHAT_HISTORY_MAX).map((message, index) => {
-    const from = Number(message && (message.fromSummonerId != null ? message.fromSummonerId : message.fromId)) || 0
+    const from = Number(message && (message.fromSummonerId != null ? message.fromSummonerId : (message.fromId != null ? message.fromId : message.summonerId))) || 0
     const type = String((message && message.type) || 'chat')
     const person = people.get(from) || null
     return {
       id: String((message && message.id != null ? message.id : index)),
       fromSummonerId: from,
-      fromName: person && person.name ? person.name : (from ? `玩家 ${from}` : '系统'),
+      fromName: (person && person.name) || String((message && (message.summonerName || message.name)) || '') || (from ? `玩家 ${from}` : '系统'),
       fromIconId: person ? person.iconId : 0,
       fromPuuid: person ? person.puuid : '',
       isSelf: !!from && Number(selfSummonerId) > 0 && from === Number(selfSummonerId),
@@ -734,7 +734,8 @@ function planAction(payload) {
       return {
         requests: [{
           method: 'POST',
-          path: `/lol-chat/v1/conversations/${encodeURIComponent(room)}/messages`,
+          // 会话 id 原样放进路径，与聊天功能里已在使用的发送方式一致
+          path: `/lol-chat/v1/conversations/${room}/messages`,
           body: { body: text, fromId: summonerId, fromPid: '', fromSummonerId: summonerId, id: room, isHistorical: false, timestamp: '', type: 'chat' },
         }],
       }

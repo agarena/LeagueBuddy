@@ -55,6 +55,9 @@ function createClientService(options = {}) {
   // 选人聊天的房间成员表：同一个房间 60 秒内不重复读取
   const CHAT_PARTICIPANTS_TTL_MS = 60 * 1000
   let chatPeopleCache = { room: '', at: 0, value: null }
+  // 选人会话里没带聊天房间时，从会话列表里找；5 秒内不重复找
+  const CHAT_ROOM_PROBE_MS = 5 * 1000
+  let chatRoomProbe = { at: 0, room: '' }
 
   async function lcu(conn, apiPath, reqOptions = {}) {
     try {
@@ -293,9 +296,18 @@ function createClientService(options = {}) {
 
       // 选人阶段读取队伍聊天（消息 + 房间成员，用来标出每句话是谁说的）
       let chat = []
-      const chatRoom = champSelect && champSelect.chatRoom ? String(champSelect.chatRoom) : ''
+      let chatRoom = champSelect && champSelect.chatRoom ? String(champSelect.chatRoom) : ''
+      if (champSelect && !chatRoom) {
+        if (now() - chatRoomProbe.at > CHAT_ROOM_PROBE_MS) {
+          const conversations = await lcu(conn, '/lol-chat/v1/conversations')
+          const hit = (Array.isArray(conversations) ? conversations : []).find((item) => item && item.type === 'championSelect' && item.id) || null
+          chatRoomProbe = { at: now(), room: hit ? String(hit.id) : '' }
+        }
+        chatRoom = chatRoomProbe.room
+        if (chatRoom) champSelect = { ...champSelect, chatRoom }
+      }
       if (chatRoom) {
-        const roomPath = `/lol-chat/v1/conversations/${encodeURIComponent(chatRoom)}`
+        const roomPath = `/lol-chat/v1/conversations/${chatRoom}`
         const peopleFresh = chatPeopleCache.room === chatRoom && now() - chatPeopleCache.at < CHAT_PARTICIPANTS_TTL_MS
         const [messagesRaw, peopleRaw] = await Promise.all([
           lcu(conn, `${roomPath}/messages`),
