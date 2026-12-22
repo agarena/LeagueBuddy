@@ -171,7 +171,7 @@ test('site is self-contained: no remote resources, no module scripts, no iframes
   const anchors = htmlAttrValues(html, 'href').filter((h) => /^https?:\/\//i.test(h))
   const outboundAllowlist = [
     'https://github.com/agarena/LeagueBuddy',
-    'https://github.com/LeagueAkari/LeagueAkari',
+    'https://akari.yuru-yuri.com/',
     'https://gametool.huya.com/',
     'https://www.wegame.com.cn/'
   ]
