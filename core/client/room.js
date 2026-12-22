@@ -81,8 +81,29 @@ function catalogEntry(queueId, extra = {}) {
   }
 }
 
+// 训练模式走自定义对局通道，不依赖客户端队列列表：无论列表来自哪里都提供
+function practiceQueue() {
+  return {
+    key: 'practice',
+    queueId: 0,
+    name: '训练模式',
+    mode: '召唤师峡谷 · 单人练习房',
+    detail: '单人训练房，自由练习英雄、技能与连招',
+    category: 'training',
+    group: 'training',
+    maxParty: 1,
+    premadeSizes: [1],
+    ranked: false,
+    available: true,
+    curated: true,
+    action: 'custom',
+    preset: 'practice',
+  }
+}
+
+// 内置目录：读不到客户端队列列表时使用
 function fallbackQueues() {
-  return FALLBACK_QUEUE_IDS.map((id) => catalogEntry(id))
+  return [...FALLBACK_QUEUE_IDS.map((id) => catalogEntry(id)), practiceQueue()]
 }
 
 function availabilityOk(value) {
@@ -139,9 +160,14 @@ function groupForRawQueue(raw, category) {
   return category === 'ai' ? 'ai-other' : (category === 'pvp' ? 'other' : 'training')
 }
 
+// 客户端列表为空或全部被过滤时退回内置目录；需要区分来源时用 queueCatalogFromClient
 function buildQueueCatalog(rawList) {
-  const rawItems = Array.isArray(rawList) ? rawList : []
-  if (!rawItems.length) return fallbackQueues()
+  const built = buildCatalogItems(Array.isArray(rawList) ? rawList : [])
+  return built.fromClient > 0 ? built.items : fallbackQueues()
+}
+
+// 只用客户端列表构建，不带回退；fromClient 是来自客户端的条目数（训练模式是补上的，不计入）
+function buildCatalogItems(rawItems) {
   const byId = new Map()
   for (const raw of rawItems) {
     if (!raw || typeof raw !== 'object') continue
@@ -187,25 +213,9 @@ function buildQueueCatalog(rawList) {
     })
     seen.add(id)
   }
+  const fromClient = result.length
   const hasTraining = result.some((q) => q.category === 'training')
-  if (!hasTraining) {
-    result.push({
-      key: 'practice',
-      queueId: 0,
-      name: '训练模式',
-      mode: '召唤师峡谷 · 单人练习房',
-      detail: '单人训练房，自由练习英雄、技能与连招',
-      category: 'training',
-      group: 'training',
-      maxParty: 1,
-      premadeSizes: [1],
-      ranked: false,
-      available: true,
-      curated: true,
-      action: 'custom',
-      preset: 'practice',
-    })
-  }
+  if (!hasTraining) result.push(practiceQueue())
   const categoryRank = { pvp: 0, ai: 1, training: 2 }
   const groupRank = new Map(MODE_GROUPS.map((g, index) => [g.key, index]))
   const queueRank = new Map(QUEUE_ORDER.map((id, index) => [id, index]))
@@ -216,7 +226,21 @@ function buildQueueCatalog(rawList) {
     (b.priority || 0) - (a.priority || 0) ||
     a.queueId - b.queueId
   )
-  return result.length ? result : fallbackQueues()
+  return { items: result, fromClient }
+}
+
+// 供主进程读取客户端列表时使用：把来源一并返回。
+// 列表为空或里面没有可用模式时 source 为 fallback，页面据此明示「当前显示的是内置模式」。
+function queueCatalogFromClient(rawList) {
+  const rawItems = Array.isArray(rawList) ? rawList : []
+  const built = buildCatalogItems(rawItems)
+  if (built.fromClient > 0) return { catalog: built.items, source: 'client', rawCount: rawItems.length, reason: '' }
+  return {
+    catalog: fallbackQueues(),
+    source: 'fallback',
+    rawCount: rawItems.length,
+    reason: rawItems.length ? '客户端列表里没有可用的模式' : '客户端返回的模式列表为空',
+  }
 }
 
 function normalizeCustomGames(rawList) {
@@ -755,6 +779,8 @@ module.exports = {
   CUSTOM_PRESETS,
   STAGE_BY_PHASE,
   buildQueueCatalog,
+  queueCatalogFromClient,
+  practiceQueue,
   fallbackQueues,
   setQueueCatalog,
   resetQueueCatalog,

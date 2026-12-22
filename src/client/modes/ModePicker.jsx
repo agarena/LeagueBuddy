@@ -1,11 +1,43 @@
 // 选模式（独占一屏）：左侧大类导航，右侧当前大类的玩法卡；大卡里直接列出可点的队列。
 // 人数规则前置：当前队伍人数不能排的队列直接禁用并写明原因，不等到点了开始才报错。
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { IconArrowLeft, IconBot, IconLock, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
+import { IconArrowLeft, IconBot, IconInfo, IconLock, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
 import { CUSTOM_PRESETS, MODE_GROUPS, QUEUE_CATEGORIES, premadeBlockReason, premadeSizesOf, premadeText } from '../../lib/clientRoom.js'
 import { Splash, artChampionFor } from '../ui.jsx'
 
 const CATEGORY_ICONS = { pvp: IconSwords, ai: IconBot, training: IconTarget, custom: IconSliders }
+
+// 模式目录的读取提示：读不到客户端列表时页面显示的是内置模式，必须明示，不能让人把它当成客户端的全部模式
+export function catalogNoticeOf(catalog) {
+  if (!catalog || typeof catalog !== 'object') return null
+  if (catalog.loading && catalog.source !== 'client') return { tone: 'loading', text: '正在读取客户端的模式列表…' }
+  if (!catalog.error) return null
+  if (catalog.source === 'client') {
+    const at = Number(catalog.at) > 0 ? new Date(Number(catalog.at)) : null
+    const when = at && !Number.isNaN(at.getTime())
+      ? `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
+      : '之前'
+    return { tone: 'warn', text: `更新模式列表失败：${catalog.error}。当前显示的是 ${when} 读取的列表，可能与客户端现在开放的模式不一致。` }
+  }
+  return {
+    tone: 'warn',
+    text: `没能读到客户端的模式列表：${catalog.error}。下面是内置的常用模式，客户端实际开放的模式可能比这里多。`,
+  }
+}
+
+function QueueNotice({ catalog, onRefresh }) {
+  const notice = catalogNoticeOf(catalog)
+  if (!notice) return null
+  return (
+    <div className={'lb-catalog-note ' + notice.tone} role="status">
+      <IconInfo size={16} />
+      <span>{notice.text}</span>
+      {notice.tone !== 'loading' && typeof onRefresh === 'function' ? (
+        <button type="button" className="lb-catalog-retry" onClick={onRefresh}>重新读取</button>
+      ) : null}
+    </div>
+  )
+}
 
 function QueueRow({ queue, current, partySize, onPick }) {
   const unavailable = queue.available === false
@@ -34,7 +66,8 @@ function QueueRow({ queue, current, partySize, onPick }) {
 }
 
 export default function ModePicker({
-  assets, queues, groups, activeQueue, lobby, members, maxMembers, busy, onPickQueue, onBack, onCreateCustom, onListCustomGames, onJoinCustom,
+  assets, queues, groups, queueCatalog, activeQueue, lobby, members, maxMembers, busy, onPickQueue, onBack, onCreateCustom, onListCustomGames, onJoinCustom,
+  onRefreshQueues,
 }) {
   const list = Array.isArray(queues) ? queues : []
   const groupList = Array.isArray(groups) && groups.length ? groups : MODE_GROUPS
@@ -205,6 +238,8 @@ export default function ModePicker({
           <button type="button" className="lb-btn" disabled={!!busy} onClick={onBack}><IconArrowLeft size={14} />返回房间</button>
         ) : null}
       </header>
+
+      <QueueNotice catalog={queueCatalog} onRefresh={onRefreshQueues} />
 
       <div className="lb-modes-body">
         <nav className="lb-rail" aria-label="模式大类">

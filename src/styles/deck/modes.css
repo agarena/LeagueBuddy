@@ -3,6 +3,16 @@
 /* ---------- 选模式 ---------- */
 .lb-modes-head { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .lb-modes-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 16px; }
+/* 模式目录读取提示：读不到客户端列表时明示当前显示的是内置模式 */
+@keyframes lb-spin { to { transform: rotate(360deg); } }
+.lb-catalog-note { flex: none; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 9px 12px; border: 1px solid rgb(var(--cd-hx-gold-rgb) / 38%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-gold-rgb) / 8%); color: rgb(var(--cd-hx-text-rgb)); font-size: var(--cd-fs-2); line-height: 1.5; }
+.lb-catalog-note svg { flex: none; color: rgb(var(--cd-hx-gold-rgb)); }
+.lb-catalog-note > span { flex: 1; min-width: 0; }
+.lb-catalog-note.loading { border-color: rgb(var(--cd-white-rgb) / 12%); background: rgb(var(--cd-white-rgb) / 4%); color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-catalog-note.loading svg { color: rgb(var(--cd-hx-text-3-rgb)); animation: lb-spin 1.2s linear infinite; }
+.lb-catalog-retry { flex: none; height: 28px; padding: 0 12px; border: 1px solid rgb(var(--cd-hx-gold-rgb) / 55%); border-radius: var(--cd-hx-r-s); background: transparent; color: rgb(var(--cd-hx-gold-rgb)); font: 700 var(--cd-fs-2) var(--cd-display); cursor: pointer; }
+.lb-catalog-retry:hover { background: rgb(var(--cd-hx-gold-rgb) / 14%); }
+.lb-catalog-retry:active { transform: translateY(1px); }
 .lb-rail { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .lb-rail button { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 14px; border: 1px solid transparent; border-radius: 4px; background: none; color: rgb(var(--cd-hx-text-2-rgb)); font: 600 var(--cd-fs-3) var(--cd-sans); cursor: pointer; text-align: left; transition: background .15s, color .15s, border-color .15s, box-shadow .15s; }
 .lb-rail button svg { width: 22px; height: 22px; opacity: .8; }

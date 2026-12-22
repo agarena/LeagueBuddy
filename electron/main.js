@@ -447,6 +447,8 @@ function registerIpc() {
   clientService = createClientService({
     discover: (opts) => connection.discover(opts),
     broadcast,
+    // 模式目录读取成功 / 失败及原因写进启动日志，便于排查「模式比客户端少」的反馈
+    log: (msg) => appendStartupLog(String(msg)),
   })
   handle('client:getState', async () => clientService.getState())
   handle('client:action', async (payload) => clientService.runAction(payload || {}))

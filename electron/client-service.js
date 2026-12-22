@@ -9,7 +9,8 @@ const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-w
 const {
   MODE_GROUPS,
   getQueueCatalog,
-  buildQueueCatalog,
+  setQueueCatalog,
+  queueCatalogFromClient,
   resetQueueCatalog,
   describeLcuError,
   normalizeCustomGames,
@@ -25,6 +26,9 @@ const {
 
 const FRIENDS_TTL_MS = 15 * 1000
 const QUEUE_CATALOG_TTL_MS = 5 * 60 * 1000
+// 模式目录单独在后台读取：这个接口一次返回几百个队列，客户端繁忙时要好几秒，不能卡住状态刷新
+const QUEUE_CATALOG_TIMEOUT_MS = 15 * 1000
+const QUEUE_CATALOG_RETRY_MS = 20 * 1000
 const SUMMONER_TTL_MS = 60 * 1000
 const REJOIN_TTL_MS = 12 * 1000
 const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
@@ -34,6 +38,7 @@ function createClientService(options = {}) {
   const discover = options.discover || connection.discover
   const broadcast = typeof options.broadcast === 'function' ? options.broadcast : () => {}
   const now = typeof options.now === 'function' ? options.now : Date.now
+  const log = typeof options.log === 'function' ? options.log : () => {}
 
   let stopped = true
   let ticking = false
@@ -52,6 +57,13 @@ function createClientService(options = {}) {
   let readyDeadlineAt = 0
   let pendingRejoin = null
   let queueCatalogAt = 0
+  let queueCatalogRetryAt = 0
+  let queueCatalogTask = null
+  let queueGeneration = 0
+  let queueFailures = 0
+  let lastQueueLogKey = ''
+  // 模式目录的来源与最近一次读取结果：读不到客户端列表时页面必须能看出当前显示的是内置列表
+  let queueStatus = { source: 'fallback', loading: false, error: '', status: 0, ms: 0, at: 0, rawCount: 0 }
   // 选人聊天的房间成员表：同一个房间 60 秒内不重复读取
   const CHAT_PARTICIPANTS_TTL_MS = 60 * 1000
   let chatPeopleCache = { room: '', at: 0, value: null }
@@ -114,22 +126,96 @@ function createClientService(options = {}) {
       friends: [],
       queues: getQueueCatalog(),
       queueGroups: MODE_GROUPS,
+      queueCatalog: { ...queueStatus },
       pendingRejoin: false,
     }
   }
 
-  async function refreshQueueCatalog(conn, force = false) {
-    if (!force && queueCatalogAt && now() - queueCatalogAt < QUEUE_CATALOG_TTL_MS) return
-    const raw = await lcu(conn, '/lol-game-queues/v1/queues')
-    if (Array.isArray(raw) && raw.length) {
-      const catalog = buildQueueCatalog(raw)
-      if (catalog.length) {
-        setQueueCatalog(catalog)
-        queueCatalogAt = now()
-      }
-    } else if (!queueCatalogAt) {
-      setQueueCatalog(null)
+  function markDisconnected() {
+    summonerCache = { at: 0, value: null }
+    lobbyCache = { at: 0, value: null }
+    pendingRejoin = null
+    // 断开后模式目录作废：下次连上重新读取，进行中的读取结果不再采用
+    queueGeneration += 1
+    resetQueueCatalog()
+    queueCatalogAt = 0
+    queueCatalogRetryAt = 0
+    queueStatus = { source: 'fallback', loading: false, error: '', status: 0, ms: 0, at: 0, rawCount: 0 }
+  }
+
+  function describeQueueFailure(res) {
+    if (res && res.error === 'timeout') return `客户端 ${Math.round(QUEUE_CATALOG_TIMEOUT_MS / 1000)} 秒内没有响应`
+    if (res && res.error) return `连接客户端失败（${res.error}）`
+    return `客户端返回 HTTP ${res ? res.status : 0}`
+  }
+
+  // 在后台读取客户端模式目录，不阻塞状态刷新；读到的来源与失败原因写进状态并发布。
+  // 返回进行中的任务，或者 null（缓存有效 / 还在重试间隔内）。
+  function requestQueueCatalog(conn, force = false) {
+    if (queueCatalogTask) return queueCatalogTask
+    const t = now()
+    if (!force) {
+      if (queueCatalogAt && t - queueCatalogAt < QUEUE_CATALOG_TTL_MS) return null
+      if (t < queueCatalogRetryAt) return null
     }
+    queueStatus = { ...queueStatus, loading: true }
+    const generation = queueGeneration
+    queueCatalogTask = (async () => {
+      const startedAt = now()
+      let outcome
+      try {
+        const res = await request(conn, '/lol-game-queues/v1/queues', { timeout: QUEUE_CATALOG_TIMEOUT_MS })
+        if (!res || res.status < 200 || res.status >= 300) {
+          outcome = { ok: false, status: res ? res.status : 0, error: describeQueueFailure(res) }
+        } else if (!Array.isArray(res.json)) {
+          outcome = { ok: false, status: res.status, error: '客户端返回的内容不是模式列表' }
+        } else {
+          const built = queueCatalogFromClient(res.json)
+          outcome = built.source === 'client'
+            ? { ok: true, status: res.status, rawCount: built.rawCount, catalog: built.catalog }
+            : { ok: false, status: res.status, rawCount: built.rawCount, error: built.reason }
+        }
+      } catch (error) {
+        outcome = { ok: false, status: 0, error: `读取失败（${(error && error.message) || '未知错误'}）` }
+      }
+      queueCatalogTask = null
+      if (generation !== queueGeneration) return { ...outcome, discarded: true }
+      const ms = now() - startedAt
+      const fresh = !outcome.ok && queueCatalogAt > 0
+      if (outcome.ok) {
+        setQueueCatalog(outcome.catalog)
+        queueCatalogAt = now()
+        queueFailures = 0
+        queueStatus = { source: 'client', loading: false, error: '', status: outcome.status, ms, at: now(), rawCount: outcome.rawCount }
+      } else {
+        // 读不到就过一阵再试；之前读到过客户端列表时继续用它，但要标出这是旧列表
+        queueCatalogRetryAt = now() + QUEUE_CATALOG_RETRY_MS
+        if (!queueCatalogAt) setQueueCatalog(null)
+        queueFailures += 1
+        queueStatus = {
+          source: queueCatalogAt ? 'client' : 'fallback',
+          loading: false,
+          error: outcome.error,
+          status: outcome.status,
+          ms,
+          at: now(),
+          rawCount: outcome.rawCount || 0,
+          stale: fresh,
+        }
+      }
+      const line = outcome.ok
+        ? `模式目录：已读取客户端列表（${outcome.rawCount} 个队列，${ms}ms）`
+        : `模式目录：读取客户端列表失败，${queueCatalogAt ? '沿用上次读到的列表' : '显示内置模式'}（${outcome.error}，HTTP ${outcome.status}，${ms}ms，连续第 ${queueFailures} 次）`
+      // 同一个原因不反复刷日志：原因变了、第 1 次、之后每 10 次记一条
+      const key = outcome.ok ? 'ok' : `fail|${outcome.error}`
+      if (key !== lastQueueLogKey || (!outcome.ok && (queueFailures === 1 || queueFailures % 10 === 0))) {
+        lastQueueLogKey = key
+        log(line)
+      }
+      if (!stopped) scheduleTick(0)
+      return outcome
+    })()
+    return queueCatalogTask
   }
 
   async function fetchSummoner(conn) {
@@ -214,30 +300,26 @@ function createClientService(options = {}) {
     try {
       let conn = await discover({ force: false })
       if (!conn) {
-        summonerCache = { at: 0, value: null }
-        lobbyCache = { at: 0, value: null }
-        pendingRejoin = null
+        markDisconnected()
         publish(disconnectedState())
         return state
       }
 
-      await refreshQueueCatalog(conn).catch(() => {})
+      // 模式目录在后台读，不在这里等它
+      const queueLoad = requestQueueCatalog(conn)
+      if (queueLoad) queueLoad.catch(() => {})
       let phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       if (phaseRaw == null) {
         // 可能是缓存里的旧连接（客户端刚关闭）：强制重新探测一次，拿不到就直接切未连接
         const fresh = await discover({ force: true }).catch(() => null)
         if (!fresh) {
-          summonerCache = { at: 0, value: null }
-          lobbyCache = { at: 0, value: null }
-          pendingRejoin = null
+          markDisconnected()
           publish(disconnectedState())
           return state
         }
         phaseRaw = await lcu(fresh, '/lol-gameflow/v1/gameflow-phase')
         if (phaseRaw == null) {
-          summonerCache = { at: 0, value: null }
-          lobbyCache = { at: 0, value: null }
-          pendingRejoin = null
+          markDisconnected()
           publish(disconnectedState())
           return state
         }
@@ -339,6 +421,7 @@ function createClientService(options = {}) {
         friends,
         queues: getQueueCatalog(),
         queueGroups: MODE_GROUPS,
+        queueCatalog: { ...queueStatus },
         pendingRejoin: !!pendingRejoin,
       })
 
@@ -361,10 +444,19 @@ function createClientService(options = {}) {
       p.chatRoom = String((state && state.champSelect && state.champSelect.chatRoom) || p.chatRoom || '')
       p.summonerId = Number((state && state.summoner && state.summoner.summonerId)) || Number(p.summonerId) || 0
     }
-    const plan = planAction(p)
-    if (plan.error) return { ok: false, error: plan.error }
     const conn = await discover({ force: false })
     if (!conn) return { ok: false, error: '客户端未连接' }
+
+    // 页面「重新读取」：不等结果，读取状态随 client:state 下发
+    if (type === 'queues:refresh') {
+      queueCatalogRetryAt = 0
+      const queueLoad = requestQueueCatalog(conn, true)
+      if (queueLoad) queueLoad.catch(() => {})
+      publish({ ...(state || disconnectedState()), queueCatalog: { ...queueStatus } })
+      return { ok: true, type }
+    }
+    const plan = planAction(p)
+    if (plan.error) return { ok: false, error: plan.error }
 
     if (type === 'champSelect:exit' && p.returnToRoom !== false) {
       const prev = state && state.champSelect
@@ -402,8 +494,11 @@ function createClientService(options = {}) {
         if (type === 'lobby:create' || type === 'lobby:createCustom' || type === 'customGames:join') {
           // 模式或自定义房间可能刚变化 / 房间目录过期：清掉缓存并尽快重新拉取
           if (type === 'lobby:create') {
+            // 模式可能刚变化：清掉缓存，紧接着的状态刷新会重新读取
             resetQueueCatalog()
             queueCatalogAt = 0
+            queueCatalogRetryAt = 0
+            queueStatus = { source: 'fallback', loading: true, error: '', status: 0, ms: 0, at: 0, rawCount: 0 }
           }
           scheduleTick(200)
         }
@@ -442,6 +537,12 @@ function createClientService(options = {}) {
           onConnected: () => {
             summonerCache = { at: 0, value: null }
             friendsCache = { at: 0, value: [] }
+            // 新连接：模式目录重新读取
+            queueGeneration += 1
+            resetQueueCatalog()
+            queueCatalogAt = 0
+            queueCatalogRetryAt = 0
+            queueStatus = { source: 'fallback', loading: false, error: '', status: 0, ms: 0, at: 0, rawCount: 0 }
             scheduleTick(0)
           },
           log: () => {},
@@ -458,6 +559,7 @@ function createClientService(options = {}) {
   function stop() {
     stopped = true
     pendingTick = false
+    queueGeneration += 1
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = null
     if (heartbeatTimer) clearTimeout(heartbeatTimer)
@@ -484,4 +586,4 @@ function createClientService(options = {}) {
   }
 }
 
-module.exports = { createClientService, ACTIVE_PHASES, FRIENDS_TTL_MS }
+module.exports = { createClientService, ACTIVE_PHASES, FRIENDS_TTL_MS, QUEUE_CATALOG_TTL_MS, QUEUE_CATALOG_TIMEOUT_MS, QUEUE_CATALOG_RETRY_MS }

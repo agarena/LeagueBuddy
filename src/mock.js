@@ -3118,8 +3118,9 @@ function buildMockClientState(stageKey) {
     champSelect: null,
     chat: [],
     friends: mockClientFriends(),
-    queues: MOCK_CLIENT_QUEUES,
+    queues: mockClientQueueList(),
     queueGroups: MOCK_CLIENT_GROUPS,
+    queueCatalog: mockClientQueueCatalog(),
     pendingRejoin: false,
   }
   const key = String(stageKey || 'party').toLowerCase()
@@ -3180,6 +3181,24 @@ function mockClientStageParam() {
   }
 }
 
+// 模式目录的读取状态。?clientQueues=fallback 演示「读不到客户端列表」：只显示内置的常用模式 + 训练模式，页面明示原因
+const MOCK_FALLBACK_QUEUE_IDS = [430, 480, 420, 440, 4310, 450, 2400, 1750, 1090, 1100, 4320, 0]
+function mockClientQueuesFailed() {
+  try {
+    return new URLSearchParams(location.search).get('clientQueues') === 'fallback'
+  } catch {
+    return false
+  }
+}
+function mockClientQueueList() {
+  return mockClientQueuesFailed() ? MOCK_CLIENT_QUEUES.filter((q) => MOCK_FALLBACK_QUEUE_IDS.includes(q.queueId)) : MOCK_CLIENT_QUEUES
+}
+function mockClientQueueCatalog() {
+  return mockClientQueuesFailed()
+    ? { source: 'fallback', loading: false, error: '客户端 15 秒内没有响应', status: 0, ms: 15000, at: Date.now(), rawCount: 0 }
+    : { source: 'client', loading: false, error: '', status: 200, ms: 0, at: 0, rawCount: MOCK_CLIENT_QUEUES.length }
+}
+
 function ensureMockClientState() {
   if (!mockClientCache) mockClientCache = buildMockClientState(mockClientStageParam() || 'party')
   return mockClientCache
@@ -3231,6 +3250,18 @@ function mockClientAdvanceTurn(state) {
 function mockClientApplyAction(payload) {
   const state = ensureMockClientState()
   const type = String(payload.type || '')
+  if (type === 'queues:refresh') {
+    // 与主进程一致：先标出读取中，读到后再换成客户端列表
+    state.queueCatalog = { ...state.queueCatalog, loading: true }
+    mockClientEmit()
+    setTimeout(() => {
+      const current = ensureMockClientState()
+      current.queues = MOCK_CLIENT_QUEUES
+      current.queueCatalog = { source: 'client', loading: false, error: '', status: 200, ms: 0, at: Date.now(), rawCount: MOCK_CLIENT_QUEUES.length }
+      mockClientEmit()
+    }, 900)
+    return { ok: true, type }
+  }
   if (type === 'chat:send') {
     const text = String(payload.text || '').trim().slice(0, 200)
     if (!text) return { ok: false, error: '消息不能为空' }

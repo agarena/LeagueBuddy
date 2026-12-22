@@ -364,6 +364,8 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   if (stage === 'lobby') {
     const queues = Array.isArray(state.queues) && state.queues.length ? state.queues : []
     const groups = Array.isArray(state.queueGroups) && state.queueGroups.length ? state.queueGroups : []
+    // 模式目录的来源与读取结果：读不到客户端列表时选模式页要明示当前显示的是内置模式
+    const queueCatalog = state.queueCatalog && typeof state.queueCatalog === 'object' ? state.queueCatalog : null
     const members = Array.isArray(lobby.members) ? lobby.members : []
     const localMember = members.find((m) => m.isSelf) || null
     const friends = Array.isArray(state.friends) ? state.friends : []
@@ -412,12 +414,14 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         assets={assets}
         queues={queues}
         groups={groups}
+        queueCatalog={queueCatalog}
         activeQueue={activeQueue}
         lobby={lobby}
         members={members}
         maxMembers={maxMembers}
         busy={busy}
         onPickQueue={onPickQueue}
+        onRefreshQueues={() => act({ type: 'queues:refresh' })}
         onBack={() => setPickerOpen(false)}
         onCreateCustom={onCreateCustom}
         onListCustomGames={onListCustomGames}
