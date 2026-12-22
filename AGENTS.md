@@ -74,6 +74,7 @@
   - 站点由 WorkBuddy 托管（站点名「皮肤决策助手官网」，domainPrefix `skin-advisor-58797`），同目录覆盖发布，链接与 sharecode 不变。
   - 平台有分享码门禁：不带 `?sharecode=2SLFJLFSPC` 会 403；软件内置请求（`core/app-update.js`、`core/bili-map.js`、`site/api/latest.json` 的 `downloadUrl`）必须带 sharecode。
   - **发布上线使用 HC 调用 workbuddy 1 执行发布任务**，账号使用 **workbuddy1**（站点由 workbuddy 托管）。调用时整目录上传 `site/`，参数：`directory=site/`、`language=static`、`entryHtml=index.html`、`domainPrefix=skin-advisor-58797`、`userAskedToPublish=true`。
+  - **2026-12-22 起 HC 发布通道不可用（发布任务执行失败），暂不修复**：发布上线一律由用户手动操作（把 `site/` 目录交给 WorkBuddy 按上述参数覆盖发布）；AI 不得再尝试 HC 自动发布，自动通道恢复须等用户明确通知。发布前仍须完成 mtime 对齐等本节准备工作，并在用户发布后运行 `npm run verify:online` 验证。
   - 当前发布工具的整目录覆盖只做覆盖/新增，**不会删除远端已存在但本地缺失的旧文件/旧安装包**；发布后若发现旧包仍可访问，如实告知用户，不要谎报已删除。
   - **未经用户明确同意，不得执行发布上线或 `git push`。**
 
