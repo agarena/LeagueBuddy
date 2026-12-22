@@ -33,6 +33,11 @@
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></symbol>
+    <symbol id="i-role-top" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 10V4h6" stroke-width="4"/></symbol>
+    <symbol id="i-role-jungle" viewBox="0 0 24 24"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14Z"/><path d="M5 19c3-4 6-7 10-9.5"/></symbol>
+    <symbol id="i-role-mid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M6.5 17.5 17.5 6.5" stroke-width="3.4"/></symbol>
+    <symbol id="i-role-adc" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="m14 14 6 6M20 14v6h-6" stroke-width="4"/></symbol>
+    <symbol id="i-role-support" viewBox="0 0 24 24"><path d="M12 3.5 5.5 6.2v5.6c0 4.2 2.6 7 6.5 8.7 3.9-1.7 6.5-4.5 6.5-8.7V6.2L12 3.5Z"/><path d="M12 8.5v6M9 11.5h6"/></symbol>
   </svg>
 
   <div class="app" id="app" data-stage="lobby">
@@ -86,7 +91,7 @@
       <ol class="steps" id="stageSteps" aria-label="客户端阶段">
         <li><button type="button" class="step is-active" data-stage-jump="lobby"><i>01</i><span>大厅</span></button></li>
         <li><button type="button" class="step" data-stage-jump="search"><i>02</i><span>匹配</span></button></li>
-        <li><button type="button" class="step" data-stage-jump="draft"><i>03</i><span>征召</span></button></li>
+        <li><button type="button" class="step" data-stage-jump="draft"><i>03</i><span>BP</span></button></li>
         <li><button type="button" class="step" data-stage-jump="result"><i>04</i><span>结算</span></button></li>
       </ol>
       <div class="rail-actions">
@@ -102,7 +107,7 @@
           <header class="lobby-head">
             <div class="overline"><span class="overline-idx">01</span><span>房间 · 等待队伍</span></div>
             <h1 class="lobby-title" id="queueTitle">灵活组排</h1>
-            <p class="lobby-sub"><span id="queueMode">召唤师峡谷 · 5v5 征召</span><i class="sep-dot"></i><span id="queueEstimate">预计 1:40</span></p>
+            <p class="lobby-sub"><span id="queueMode">召唤师峡谷 · 5v5 · 排位</span><i class="sep-dot"></i><span id="queueEstimate">预计 1:40</span></p>
           </header>
 
           <div class="queue-tabs" id="queueTabs" role="tablist" aria-label="选择模式"></div>
@@ -162,7 +167,7 @@
             <div class="overline"><span class="overline-idx">02</span><span>匹配 · 队列中</span></div>
             <div class="search-title">
               <h1 id="searchQueueName">灵活组排</h1>
-              <p><span id="searchQueueMode">召唤师峡谷 · 5v5 征召</span><i class="sep-dot"></i><span>预计 <span id="searchEstimate">1:40</span></span></p>
+              <p><span id="searchQueueMode">召唤师峡谷 · 5v5 · 排位</span><i class="sep-dot"></i><span>预计 <span id="searchEstimate">1:40</span></span></p>
             </div>
             <div class="search-clock">
               <span class="clock-label">已等待</span>
@@ -180,7 +185,7 @@
           <div class="search-state found" data-search-state="found" hidden>
             <div class="found-copy">
               <div class="overline"><span class="overline-idx">02</span><span>匹配 · 对局已找到</span></div>
-              <h1>准备进入征召</h1>
+              <h1>准备进入 BP</h1>
               <p>请在倒计时结束前接受对局，未接受会返回队列。</p>
             </div>
             <div class="found-stage">
@@ -221,57 +226,68 @@
         </div>
       </section>
 
-      <!-- 03 征召 -->
-      <section class="stage-view stage-draft" data-view="draft" aria-label="征召" hidden>
-        <div class="draft-top">
-          <div class="ban-row ban-row-blue" id="banBlue" aria-label="蓝色方禁用"></div>
-          <div class="draft-status">
-            <div class="draft-phase" id="draftPhaseLabel">禁用阶段 · 1 / 2</div>
-            <div class="draft-clock" id="draftClock">
-              <b id="draftSeconds">27</b><span>秒</span>
-              <i class="draft-clock-bar"><em id="draftTimerBar"></em></i>
-            </div>
-            <div class="draft-turn" id="draftTurnLabel">等待开始</div>
-          </div>
-          <div class="ban-row ban-row-red" id="banRed" aria-label="红色方禁用"></div>
+      <!-- 03 BP -->
+      <section class="stage-view stage-draft" data-view="draft" aria-label="BP" hidden>
+        <div class="bp-bg" aria-hidden="true">
+          <img id="bpBackdrop" src="assets/local/splashes/rift.jpg" alt="">
+          <div class="bp-bg-veil"></div>
         </div>
+        <div class="draft-preview-bg" id="draftPreviewBg" aria-hidden="true"></div>
+        <div class="bp-veil" aria-hidden="true"></div>
 
-        <div class="draft-body">
-          <section class="team-col team-blue" aria-label="我方阵容">
+        <div class="bp-layout">
+          <aside class="bp-side bp-side-blue" aria-label="我方阵容">
             <header class="team-head">
               <div><span class="team-side">我方 · 蓝色方</span><span class="team-cn">BLUE SIDE</span></div>
               <span class="team-badge">组队 3 人</span>
             </header>
             <div class="team-roster" id="blueRoster"></div>
+          </aside>
+
+          <section class="bp-center" aria-label="BP 操作区">
+            <div class="draft-top">
+              <div class="ban-row ban-row-blue" id="banBlue" aria-label="我方禁用"></div>
+              <div class="draft-status">
+                <div class="draft-phase" id="draftPhaseLabel">禁用阶段 · 1 / 2</div>
+                <div class="draft-clock" id="draftClock">
+                  <b id="draftSeconds">27</b><span>秒</span>
+                  <i class="draft-clock-bar"><em id="draftTimerBar"></em></i>
+                </div>
+                <div class="draft-turn" id="draftTurnLabel">等待开始</div>
+              </div>
+              <div class="ban-row ban-row-red" id="banRed" aria-label="敌方禁用"></div>
+            </div>
+
+            <div class="bp-stage">
+              <div class="bp-plate" id="bpPlate" hidden></div>
+              <div class="draft-focus" id="draftFocus"></div>
+            </div>
+
+            <section class="bp-picker" aria-label="英雄池">
+              <header class="draft-tools">
+                <div class="role-tabs" id="roleTabs" role="tablist" aria-label="按位置筛选英雄"></div>
+                <label class="pool-search" for="champSearch">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input id="champSearch" type="search" placeholder="搜索英雄" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="load-pick" for="loadSelect">
+                  <span>近</span>
+                  <select id="loadSelect" aria-label="默认加载局数"></select>
+                  <span>场</span>
+                </label>
+              </header>
+              <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
+              <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
+            </section>
           </section>
 
-          <section class="draft-center" aria-label="英雄池与当前操作">
-            <div class="draft-preview-bg" id="draftPreviewBg" aria-hidden="true"></div>
-            <header class="draft-tools">
-              <div class="role-tabs" id="roleTabs" role="tablist" aria-label="按位置筛选英雄"></div>
-              <label class="pool-search" for="champSearch">
-                <svg class="icon"><use href="#i-search"></use></svg>
-                <input id="champSearch" type="search" placeholder="搜索英雄" autocomplete="off" spellcheck="false">
-              </label>
-              <label class="load-pick" for="loadSelect">
-                <span>近</span>
-                <select id="loadSelect" aria-label="默认加载局数"></select>
-                <span>场</span>
-              </label>
-            </header>
-
-            <div class="draft-focus" id="draftFocus"></div>
-            <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
-            <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
-          </section>
-
-          <section class="team-col team-red" aria-label="敌方阵容">
+          <aside class="bp-side bp-side-red" aria-label="敌方阵容">
             <header class="team-head">
               <div><span class="team-side">敌方 · 红色方</span><span class="team-cn">RED SIDE</span></div>
               <span class="team-badge team-badge-red">疑似组队 2 组</span>
             </header>
             <div class="team-roster" id="redRoster"></div>
-          </section>
+          </aside>
         </div>
       </section>
 
@@ -292,7 +308,7 @@
               <div class="result-meta">
                 <span><svg class="icon"><use href="#i-clock"></use></svg><span id="resultDuration">28:14</span></span>
                 <span id="resultTime">今天 21:46</span>
-                <span>召唤师峡谷 · 征召</span>
+                <span>召唤师峡谷 · 排位</span>
               </div>
             </div>
 

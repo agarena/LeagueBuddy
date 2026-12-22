@@ -77,7 +77,7 @@
       id: 440,
       key: 'flex',
       name: '灵活组排',
-      mode: '召唤师峡谷 · 5v5 征召',
+      mode: '召唤师峡谷 · 5v5 · 排位',
       detail: '与 1–5 名好友组队，按段位匹配',
       maxParty: 5,
       estimate: '约 1:40',
@@ -87,7 +87,7 @@
       id: 420,
       key: 'solo',
       name: '单双排',
-      mode: '召唤师峡谷 · 竞技征召',
+      mode: '召唤师峡谷 · 5v5 · 竞技',
       detail: '单人或双人排队，最多 2 人',
       maxParty: 2,
       estimate: '约 2:10',
@@ -97,7 +97,7 @@
       id: 400,
       key: 'normal',
       name: '匹配模式',
-      mode: '召唤师峡谷 · 征召',
+      mode: '召唤师峡谷 · 5v5 · 匹配',
       detail: '轻松组队，不计算排位胜点',
       maxParty: 5,
       estimate: '约 1:20',
@@ -418,7 +418,7 @@
   const redRoster = ['shanhai', 'mist', 'baizhou', 'xinghe', 'naifu'];
   const initialParty = ['self', 'zheyue', 'wudao'];
 
-  // 完整 20 手征召顺序：6 禁 → 6 选 → 4 禁 → 4 选；self 的禁用与选择由玩家亲自完成。
+  // 完整 20 手 BP 顺序：6 禁 → 6 选 → 4 禁 → 4 选；self 的禁用与选择由玩家亲自完成。
   const draftOrder = [
     { side: 'blue', type: 'ban', actorId: 'koi', autoChampion: 350 },
     { side: 'red', type: 'ban', actorId: 'shanhai', autoChampion: 17 },
@@ -480,7 +480,7 @@
       updatedAt: '2026-12-22',
       note: '虚构玩家数据 · 本机客户端真实素材',
       stageOrder: ['lobby', 'search', 'draft', 'result'],
-      stageNames: { lobby: '大厅', search: '匹配', draft: '征召', result: '结算' },
+      stageNames: { lobby: '大厅', search: '匹配', draft: 'BP', result: '结算' },
     },
     assets: { base: A },
     loadCounts,

@@ -1,5 +1,5 @@
 /* 客户端样张 · 页面状态机与交互
- * 状态驱动：大厅 → 匹配（搜索 / 找到 / 未接受）→ 征召（完整 20 手）→ 结算
+ * 状态驱动：大厅 → 匹配（搜索 / 找到 / 未接受）→ BP（完整 20 手）→ 结算
  * 所有玩家内容来自 data.js，所有声音来自音频导演；页面不访问网络。
  */
 (function () {
@@ -536,7 +536,7 @@
       btn.querySelector('.accept-btn-idle span').textContent = s.allAccepted ? '全部已接受' : '已接受 · 等待其他玩家';
       btn.querySelector('use').setAttribute('href', '#i-check');
       btn.style.pointerEvents = 'none';
-      note.textContent = s.allAccepted ? '10 人已全部接受，正在进入征召…' : '你已接受，正在同步其余玩家…';
+      note.textContent = s.allAccepted ? '10 人已全部接受，正在进入 BP…' : '你已接受，正在同步其余玩家…';
       note.classList.add('is-ok');
     } else {
       btn.disabled = false;
@@ -735,7 +735,7 @@
   }
 
   /* ============================================================
-     征召 / BP
+     BP（禁用 / 选择）
      ============================================================ */
   function createDraft() {
     return {
@@ -745,6 +745,7 @@
       resolving: false,
       completed: false,
       selectedChampionId: null,
+      hoverChampionId: null,
       roleFilter: 'all',
       query: '',
       picks: { blue: {}, red: {} },
@@ -871,14 +872,17 @@
     const d = state.draft;
     const p = PLAYER[pid];
     const pickId = d.picks[side][pid] || null;
-    const champ = pickId ? CHAMP.get(pickId) : null;
     const isSelf = pid === LOCAL_ID;
     const isActive = !!turn && turn.actorId === pid && !d.completed;
+    const previewId = isActive && isSelf && !pickId && d.selectedChampionId ? d.selectedChampionId : null;
+    const shownId = pickId || previewId;
+    const champ = shownId ? CHAMP.get(shownId) : null;
     const st = championStats(pid, state.loadCount);
     const wr = winRate(st);
     const partyKind = p.partyKind;
     const cls = ['player-card'];
     if (pickId) cls.push('is-picked');
+    if (previewId) cls.push('is-preview');
     if (isActive) cls.push('is-active');
     if (isSelf) cls.push('is-local');
     if (partyKind) cls.push(`party-${partyKind}`);
@@ -897,24 +901,21 @@
 
     return `<article class="${cls.join(' ')}" data-player="${pid}" data-side="${side}">
       <span class="pc-state">${stateText}</span>
-      <div class="pc-rail">
-        <span class="pc-idx">${pad2(index + 1)}</span>
-        <span class="pc-role">${esc(p.roleLabel)}</span>
-      </div>
       <div class="pc-portrait${champ ? '' : ' is-empty'}">
-        ${champ ? `<img src="${champ.icon}" alt="${esc(champ.name)}">` : `<span class="pc-role-mark">${esc(p.roleLabel)}</span>`}
+        ${champ ? `<img src="${champ.icon}" alt="${esc(champ.name)}">` : icon(`role-${p.role}`, 'pc-role-icon')}
+        ${pickId ? '' : `<span class="pc-order">${pad2(index + 1)}</span>`}
       </div>
       <div class="pc-info">
         <div class="pc-line pc-name"><b>${esc(p.name)}</b><i>#${esc(p.tag)}</i>${isSelf ? '<span class="pc-you">你</span>' : ''}</div>
         <div class="pc-line pc-rank">
-          <img src="${rankImg(p)}" alt=""><span>${esc(p.rank.name)}</span>
+          <img src="${rankImg(p)}" alt=""><span>${esc(p.rank.name)}</span><span class="pc-role-txt">${esc(p.roleLabel)}</span>
           <span class="kda">KDA ${st.kda.toFixed(2)}</span>
         </div>
         <div class="pc-line pc-stats">
           <span>近 ${state.loadCount} 场</span><b class="wr">${wr}%</b><span class="wl">${st.w}胜 ${st.l}负</span>
         </div>
         <div class="pc-line pc-pool">
-          <span>常用</span><span class="mini-champs">${miniChamps}</span>
+          <span class="mini-champs">${miniChamps}</span>
           ${partyKind ? `<span class="party-chip party-${partyKind}">${partyLabel(partyKind)}</span>` : ''}
         </div>
       </div>
@@ -962,7 +963,7 @@
       box.innerHTML = `
         <div class="df-portrait is-empty">${icon('swords')}</div>
         <div class="df-copy">
-          <div class="df-kicker">${d.completed ? '阵容已锁定' : '征召准备'}</div>
+          <div class="df-kicker">${d.completed ? '阵容已锁定' : 'BP 准备'}</div>
           <div class="df-name"><b>${d.completed ? '双方阵容已确认' : '即将开始禁用'}</b></div>
           <div class="df-hint">${d.completed ? '正在进入结算画面…' : '读取客户端选人状态…'}</div>
         </div>`;
@@ -1004,7 +1005,7 @@
           </div>`;
       } else {
         box.innerHTML = `
-          <div class="df-portrait is-empty">${icon('swords')}</div>
+          <div class="df-portrait is-empty">${icon(`role-${actor.role}`, 'df-role-icon')}</div>
           <div class="df-copy">
             <div class="df-kicker">轮到你${turn.type === 'ban' ? '禁用' : '选择'}</div>
             <div class="df-name"><b>${turn.type === 'ban' ? '选择一名英雄禁用' : '选择本局要使用的英雄'}</b></div>
@@ -1019,27 +1020,61 @@
 
     box.className = `draft-focus${turn.side === 'red' ? ' is-red-local' : ''}`;
     box.innerHTML = `
-      <div class="df-portrait is-empty">${icon('swords')}</div>
+      <div class="df-portrait is-empty">${icon(`role-${actor.role}`, 'df-role-icon')}</div>
       <div class="df-copy">
         <div class="df-kicker">当前行动 · ${turn.side === 'blue' ? '我方' : '敌方'}</div>
         <div class="df-name"><b>${esc(actor.name)} 正在${turn.type === 'ban' ? '禁用' : '选择'}</b><span>${esc(actor.rank.name)} · ${esc(actor.roleLabel)}</span></div>
         <div class="df-hint">等待客户端返回结果，你可以先查看双方近期战绩</div>
       </div>
-      <div class="df-actions"><span class="df-wait"><i></i>自动演示中</span></div>`;
+      <div class="df-actions"><span class="df-wait"><i></i>等待结果</span></div>`;
+  }
+
+  function previewChampion() {
+    const d = state.draft;
+    if (!d) return null;
+    if (d.selectedChampionId && CHAMP.has(d.selectedChampionId)) return CHAMP.get(d.selectedChampionId);
+    if (d.hoverChampionId && CHAMP.has(d.hoverChampionId) && !d.used.has(d.hoverChampionId)) return CHAMP.get(d.hoverChampionId);
+    const ownPickId = d.picks.blue[LOCAL_ID];
+    if (ownPickId && CHAMP.has(ownPickId)) return CHAMP.get(ownPickId);
+    if (d.resolving && d.lastAction && d.lastAction.actorId === LOCAL_ID && CHAMP.has(d.lastAction.championId)) {
+      return CHAMP.get(d.lastAction.championId);
+    }
+    return null;
+  }
+
+  function renderBpHoverPlate() {
+    const d = state.draft;
+    const plate = $('#bpPlate');
+    if (!d || !plate) return;
+    const hoverId = d.hoverChampionId;
+    const valid = hoverId && d.selectedChampionId !== hoverId && !d.used.has(hoverId);
+    const champ = valid ? CHAMP.get(hoverId) : null;
+    if (!champ) {
+      plate.hidden = true;
+      plate.innerHTML = '';
+      return;
+    }
+    plate.hidden = false;
+    plate.innerHTML = `<span class="bp-plate-kicker">英雄预览</span><b>${esc(champ.name)}</b><span class="bp-plate-title">${esc(champ.title)}</span><span class="bp-plate-roles">${champ.roles.map((r) => DATA.roles[r]).join(' / ')}</span>`;
   }
 
   function renderDraftPreviewBg() {
     const d = state.draft;
     const bg = $('#draftPreviewBg');
     if (!d || !bg) return;
-    const champ = d.selectedChampionId ? CHAMP.get(d.selectedChampionId) : null;
+    const champ = previewChampion();
     if (champ) {
-      bg.style.backgroundImage = `url("${champ.splash || champ.icon}")`;
-      bg.classList.toggle('is-visible', true);
+      const url = `url("${champ.splash || champ.icon}")`;
+      if (bg.dataset.bg !== url) {
+        bg.style.backgroundImage = url;
+        bg.dataset.bg = url;
+      }
+      bg.classList.add('is-visible');
       bg.classList.toggle('is-icon-fallback', !champ.splash);
     } else {
       bg.classList.remove('is-visible', 'is-icon-fallback');
     }
+    renderBpHoverPlate();
   }
 
   function renderPool() {
@@ -1093,6 +1128,7 @@
     if (d.selectedChampionId === id) return;
     d.selectedChampionId = id;
     audio.play('select');
+    renderDraftRoster();
     renderDraftFocus();
     renderDraftPreviewBg();
     renderPool();
@@ -1103,6 +1139,7 @@
     if (!d || !d.selectedChampionId) return;
     d.selectedChampionId = null;
     audio.play('click');
+    renderDraftRoster();
     renderDraftFocus();
     renderDraftPreviewBg();
     renderPool();
@@ -1116,6 +1153,7 @@
     d.resolving = true;
     d.localActed = turn.manual;
     d.selectedChampionId = null;
+    d.hoverChampionId = null;
     d.lastAction = { type: turn.type, side: turn.side, actorId: turn.actorId, championId };
     clearTimeout(timers.draftAuto);
     timers.draftAuto = null;
@@ -1218,6 +1256,7 @@
     d.resolving = false;
     d.localActed = false;
     d.selectedChampionId = null;
+    d.hoverChampionId = null;
     d.lastAction = null;
     d.lastBan = null;
     d.lastPicked = null;
@@ -1544,6 +1583,23 @@
       const tile = event.target.closest('.champ-tile');
       if (!tile || tile.disabled) return;
       selectChampion(Number(tile.dataset.champ));
+    });
+
+    const poolEl = $('#champPool');
+    poolEl.addEventListener('mouseover', (event) => {
+      const d = state.draft;
+      if (!d) return;
+      const tile = event.target.closest('.champ-tile');
+      const id = tile && !tile.disabled ? Number(tile.dataset.champ) : null;
+      if (id === d.hoverChampionId) return;
+      d.hoverChampionId = id;
+      renderDraftPreviewBg();
+    });
+    poolEl.addEventListener('mouseleave', () => {
+      const d = state.draft;
+      if (!d || d.hoverChampionId == null) return;
+      d.hoverChampionId = null;
+      renderDraftPreviewBg();
     });
 
     $('#draftFocus').addEventListener('click', (event) => {

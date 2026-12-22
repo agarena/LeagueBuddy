@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 样张数据校验：检查演示数据结构、征召顺序、资源文件是否完整
+/* 样张数据校验：检查演示数据结构、BP 顺序、资源文件是否完整
  * 用法：node prototype/client/validate-data.mjs
  */
 import fs from 'node:fs';
@@ -167,7 +167,7 @@ rosterRed.forEach((id) => { if (!players[id]) fail(`roster.red 含未知玩家�
 rosterBlue.forEach((id) => { if (rosterRed.includes(id)) fail(`roster 中玩家 ${id} 同时出现在两边`); });
 if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue 必须包含自己');
 
-/* ---------- 征召顺序 ---------- */
+/* ---------- BP 顺序 ---------- */
 const draft = D.draft || {};
 const order = draft.order || [];
 const localId = D.party && D.party.localPlayerId;
@@ -308,4 +308,4 @@ const localAssetCount = (() => {
   walk(dir);
   return n;
 })();
-console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家 · ${D.friends.length} 名好友 · 20 手征召 · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);
+console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家 · ${D.friends.length} 名好友 · 20 手 BP · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);
