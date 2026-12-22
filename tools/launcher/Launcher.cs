@@ -129,7 +129,18 @@ static class Program
 
         try
         {
-            Process.Start(psi);
+            Process proc = Process.Start(psi);
+            if (proc != null && proc.WaitForExit(5000) && proc.ExitCode != 0)
+            {
+                string codeText = "0x" + proc.ExitCode.ToString("X8");
+                string logPath = Path.Combine(appDir, "userdata", "startup.log");
+                MessageBox.Show(
+                    "LeagueBuddy 主程序启动后立即退出（退出码 " + codeText + "）。\n\n" +
+                    "启动器已清除文件网络锁定并使用 --no-sandbox 启动；仍无法打开时，请把下面的启动日志发给开发者：\n" + logPath,
+                    "LeagueBuddy 启动失败",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
         catch (Exception e)
         {

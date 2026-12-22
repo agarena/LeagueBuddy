@@ -226,6 +226,8 @@ test('portable launcher clears Mark-of-the-Web and disables Electron sandbox on 
   assert.match(launcher, /UnblockDirectory\(baseDir\)/)
   assert.match(launcher, /--no-sandbox/)
   assert.match(launcher, /Arguments = BuildArguments\(args\)/)
+  assert.match(launcher, /WaitForExit\(5000\)/)
+  assert.match(launcher, /退出码/)
   const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(main, /appendSwitch\('no-sandbox'\)/)
   assert.match(main, /relaunchArgs[\s\S]{0,160}'--no-sandbox'/)
