@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import claimText from '../../../core/claim-text.js'
 
 const ACTIONS = [
   { key: 'signin', label: '喜庆魄罗的礼物', hint: '签到并领取当前可领的累计档位' },
@@ -211,13 +212,16 @@ export default function AutoClaimPanel({ api }) {
         </div>
         {log.length ? (
           <div className="claim-auto-log">
-            {log.map((task, index) => (
-              <div key={`${task.key || task.label}-${index}`} className={`claim-auto-log-row ${task.ok ? 'is-ok' : 'is-fail'}`}>
-                <span>{!task.ok ? '×' : task.skipped ? '－' : '✓'}</span>
-                <b>{task.label}</b>
-                <em>{task.summary}</em>
-              </div>
-            ))}
+            {log.map((task, index) => {
+              const text = claimText.taskDisplay(task)
+              return (
+                <div key={`${task.key || task.label}-${index}`} className={`claim-auto-log-row ${task.ok ? 'is-ok' : 'is-fail'}`}>
+                  <span>{!task.ok ? '×' : task.skipped ? '－' : '✓'}</span>
+                  <b>{text.label}</b>
+                  <em>{text.detail}</em>
+                </div>
+              )
+            })}
           </div>
         ) : (
           <div className="claim-auto-empty">勾选项目后点「立即执行一次」可以先试跑，结果会显示在这里。</div>

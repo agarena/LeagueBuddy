@@ -1,3 +1,5 @@
+import claimText from '../../../core/claim-text.js'
+
 const SOURCE_LABELS = {
   manual: '手动领取',
   auto: '启动自动领取',
@@ -89,16 +91,13 @@ export default function ClaimQueueDock({ queue, collapsed, refreshing = false, o
             </div>
             <div className="cq-task-list">
               {(job.tasks || []).map((task) => {
-                const shortLabel = String(task.label || '').replace(/^赏金[魄瑰]罗商店·/, '')
-                const rawSummary = String(task.summary || STATUS_LABELS[task.status] || '')
-                const summary = shortLabel && rawSummary.startsWith(shortLabel)
-                  ? rawSummary.slice(shortLabel.length).replace(/^[:：]\s*/, '')
-                  : rawSummary
+                const text = claimText.taskDisplay(task)
+                const summary = text.detail || STATUS_LABELS[task.status] || ''
                 return (
                   <div key={task.id} className={`cq-task is-${task.status}`}>
                     <TaskMark status={task.status} />
                     <div className="cq-task-body">
-                      <b>{task.label}</b>
+                      <b>{text.label}</b>
                       <span>{summary}</span>
                     </div>
                   </div>

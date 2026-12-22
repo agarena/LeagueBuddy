@@ -20,6 +20,9 @@ export default defineConfig({
         if (/core[\\/]lcu[\\/]loot-plan\.js$/.test(id)) {
           return { code: code.replace(/module\.exports\s*=/, 'const lootPlanExports = ') + '\nexport default lootPlanExports\n', map: null }
         }
+        if (/core[\\/]claim-text\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const claimTextExports = ') + '\nexport default claimTextExports\n', map: null }
+        }
         if (/core[\\/]chat[\\/]hotkeys\.js$/.test(id)) {
           return { code: code.replace(/module\.exports\s*=/, 'const hotkeyExports = ') + '\nexport default hotkeyExports\n', map: null }
         }
@@ -35,7 +38,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1500,
-    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/] },
+    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/, /core\/claim-text\.js/] },
     rollupOptions: {
       input: {
         main: path.resolve(ROOT, 'index.html'),

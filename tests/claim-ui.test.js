@@ -95,6 +95,13 @@ test('fragment progress and claimable counts stay readable for missing data', ()
   assert.deepEqual(groups.free.map((t) => t.key), ['signin', 'chest'])
   assert.deepEqual(groups.game.map((t) => t.key), ['missions-m1'])
   assert.deepEqual(groups.shop.map((t) => t.key), ['shop-402'])
+
+  const displayed = lib.taskDisplay({
+    label: '赏金魄罗商店·皮肤碎片-雪装 奈德丽',
+    summary: '皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换',
+  })
+  assert.equal(displayed.name, '皮肤碎片-雪装 奈德丽')
+  assert.equal(displayed.detail, '已达兑换上限，无法兑换')
 })
 
 test('claim page renders the reward center shell and uses real fragment images', () => {
@@ -149,6 +156,11 @@ test('claim page renders the reward center shell and uses real fragment images',
   assert.match(source, /key: 'missions', label: '任务'/)
   assert.match(source, /key: 'events', label: '事件中心'/)
   assert.match(source, /ClaimQueueDock/)
+  assert.match(source, /taskDisplay\(task\)/, '领取结果弹窗去重标签与说明')
+  assert.match(read('src/components/claim/AutoClaimPanel.jsx'), /taskDisplay\(task\)/, '设置页最近结果去重')
+  assert.match(read('src/components/claim/ClaimQueueDock.jsx'), /taskDisplay\(task\)/, '领取队列去重')
+  assert.match(read('vite.config.mjs'), /claim-text/, '前端共用 core/claim-text.js')
+  assert.match(read('core/claim-notify.js'), /taskDisplay/, '系统通知共用同一套文案整理')
   assert.match(source, /client\.claimQueueGet/)
   assert.match(source, /onClaimQueueUpdate/)
   assert.match(source, /has-queue/)

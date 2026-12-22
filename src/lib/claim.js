@@ -1,3 +1,5 @@
+import claimText from '../../core/claim-text.js'
+
 export function formatNumber(value) {
   const n = Number(value)
   return Number.isFinite(n) ? n.toLocaleString('zh-CN') : '—'
@@ -136,4 +138,8 @@ export function splitTasksByCategory(tasks = []) {
     else groups.game.push(task)
   }
   return groups
+}
+
+export function taskDisplay(task) {
+  return claimText.taskDisplay(task)
 }

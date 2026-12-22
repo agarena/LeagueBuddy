@@ -100,6 +100,39 @@ test('notification summarizes all success and lists failures with the rest succe
   assert.equal(buildClaimNotification({ tasks: [] }).body, '本次没有需要领取的项目')
 })
 
+test('notification drops duplicated item names and keeps each failure on its own line', () => {
+  const result = buildClaimNotification({
+    tasks: [
+      { label: '喜庆魄罗签到', ok: true, summary: '签到成功（本月第 13 天）' },
+      { label: '赏金魄罗商店·皮肤碎片-圣诞开心鬼 提莫', ok: false, summary: '皮肤碎片-圣诞开心鬼 提莫：已达兑换上限，无法兑换' },
+      { label: '赏金魄罗商店·皮肤碎片-雪装 奈德丽', ok: false, summary: '皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换' },
+      { label: '赏金魄罗商店·皮肤碎片-圣诞驯鹿 赫卡里姆', ok: false, summary: '皮肤碎片-圣诞驯鹿 赫卡里姆：已达兑换上限，无法兑换' },
+    ],
+  })
+  assert.equal(result.title, '自动领取完成：1 项成功，3 项失败')
+  const lines = result.body.split('\n')
+  assert.equal(lines[0], '赏金魄罗商店：')
+  assert.equal(lines[1], '· 皮肤碎片-圣诞开心鬼 提莫：已达兑换上限，无法兑换')
+  assert.equal(lines[2], '· 皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换')
+  assert.equal(lines[3], '· 皮肤碎片-圣诞驯鹿 赫卡里姆：已达兑换上限，无法兑换')
+  assert.equal(lines[4], '其余 1 项已完成')
+  assert.equal(/提莫：皮肤碎片|奈德丽：皮肤碎片|赫卡里姆：皮肤碎片/.test(result.body), false)
+
+  const single = buildClaimNotification({
+    tasks: [{ label: '赏金魄罗商店·皮肤碎片-雪装 奈德丽', ok: false, summary: '皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换' }],
+  })
+  assert.equal(single.body, '赏金魄罗商店·皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换')
+
+  const mixed = buildClaimNotification({
+    tasks: [
+      { label: '商城每日宝箱', ok: false, summary: '请求超时' },
+      { label: '赏金魄罗商店·皮肤碎片-雪装 奈德丽', ok: false, summary: '皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换' },
+    ],
+  })
+  assert.equal(mixed.body.split('\n')[0], '商城每日宝箱：请求超时')
+  assert.equal(mixed.body.split('\n')[1], '赏金魄罗商店·皮肤碎片-雪装 奈德丽：已达兑换上限，无法兑换')
+})
+
 test('fragment list maps official names to shop goods and every fragment image is bundled', () => {
   assert.equal(FRAGMENTS.items.length, 12)
   assert.equal(FRAGMENTS.items.filter((item) => item.type === 'champion').length, 4)

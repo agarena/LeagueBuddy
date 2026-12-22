@@ -426,11 +426,11 @@ async function mockClaimRun(payload = {}) {
         const goods = s.shopItems.find((g) => Number(g.goodsId) === Number(target.goodsId))
         const qty = Math.max(1, Number(target.quantity) || 1)
         if (!goods) {
-          push({ key: `shop-${target.goodsId}`, label: `赏金魄罗商店·商品 ${target.goodsId}`, category: 'shop', ok: false, summary: '商品不在当前商店目录中' })
+          push({ key: `shop-${target.goodsId}`, label: `赏金魄罗商店·商品 ${target.goodsId}`, category: 'shop', ok: false, summary: `商品 ${target.goodsId} 不在当前商店目录中` })
           continue
         }
         if (!goods.exchangeable) {
-          push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, skipped: true, summary: `${goods.reason}，跳过` })
+          push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, skipped: true, summary: `${goods.name}：${goods.reason}，跳过` })
           continue
         }
         const buy = Math.min(qty, goods.limitLeft)
@@ -440,7 +440,7 @@ async function mockClaimRun(payload = {}) {
           if (goods.currency === 'gold') s.wallet.gold -= goods.price * buy
           else s.wallet.silver -= goods.price * buy
         }
-        push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, summary: dry ? `[dry] 将兑换 ×${buy}` : `已兑换 ${buy} 件，逐件核对通过` })
+        push({ key: `shop-${goods.goodsId}`, label: `赏金魄罗商店·${goods.name}`, category: 'shop', ok: true, summary: `${goods.name}：${dry ? `[dry] 将兑换 ×${buy}` : `已兑换 ${buy} 件，逐件核对通过`}` })
       }
     }
   }
@@ -835,7 +835,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.31', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.32', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -905,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.31' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.32' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1247,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.31', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.32', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.31', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.32', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),

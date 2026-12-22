@@ -19,6 +19,7 @@ import {
   goodsQuantityLimit,
   moveListItem,
   splitTasksByCategory,
+  taskDisplay,
 } from '../lib/claim.js'
 
 const FREE_ACTIONS = ['signin', 'tiers', 'chest']
@@ -107,19 +108,22 @@ function ResultDialog({ result, onClose }) {
   const groups = splitTasksByCategory(result.tasks || [])
   const failed = result.failed || []
   const title = result.ok ? '领取完成' : `领取完成：${result.counts.succeeded} 项成功，${result.counts.failed} 项失败`
-  const renderGroup = (label, tasks) => {
+  const renderGroup = (label, tasks, shortLabel = false) => {
     if (!tasks.length) return null
     return (
       <section className="claim-result-group">
         <div className="claim-result-group-title">{label}<span>{tasks.length}</span></div>
         <div className="claim-result-list">
-          {tasks.map((task, index) => (
-            <div key={`${task.key}-${index}`} className={`claim-result-row ${task.ok ? 'is-ok' : 'is-fail'}`}>
-              <TaskMark task={task} />
-              <span className="claim-result-label">{task.label}</span>
-              <span className="claim-result-summary">{task.summary}</span>
-            </div>
-          ))}
+          {tasks.map((task, index) => {
+            const text = taskDisplay(task)
+            return (
+              <div key={`${task.key}-${index}`} className={`claim-result-row ${task.ok ? 'is-ok' : 'is-fail'}`}>
+                <TaskMark task={task} />
+                <span className="claim-result-label">{shortLabel ? text.name : text.label}</span>
+                <span className="claim-result-summary">{text.detail}</span>
+              </div>
+            )
+          })}
         </div>
       </section>
     )
@@ -133,7 +137,7 @@ function ResultDialog({ result, onClose }) {
       </div>
       {renderGroup('每日领取', groups.free)}
       {renderGroup('游戏内奖励', groups.game)}
-      {renderGroup('赏金魄罗商店', groups.shop)}
+      {renderGroup('赏金魄罗商店', groups.shop, true)}
       <footer className="claim-modal-foot">
         <button type="button" className="claim-primary" onClick={onClose}>完成</button>
       </footer>
