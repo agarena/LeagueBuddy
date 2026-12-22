@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconCheck, IconInfo, IconPlus, IconSearch, IconX } from '../components/Icon.jsx'
 import ClientStatsTab from '../components/client/ClientStatsTab.jsx'
 import ClientOpggTab from '../components/client/ClientOpggTab.jsx'
+import ClientLobby, { AutoPanel } from '../components/client/ClientLobby.jsx'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
 import { useClientLink } from '../lib/clientLink.js'
 import { useAppSettings } from '../lib/settings.js'
@@ -109,13 +110,13 @@ function banishIcon(list) {
 
 export default function ClientPage({ api, visible = true, connected = false, status = null, collection = null, notify, onOpenStats }) {
   const showName = useShowSummonerName()
-  const { settings } = useAppSettings()
+  const { settings, updateSettings } = useAppSettings()
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const [state, setState] = useState(null)
   const [elevateBusy, setElevateBusy] = useState(false)
   const [busy, setBusy] = useState('')
   const [tickNow, setTickNow] = useState(() => Date.now())
-  const [queueKey, setQueueKey] = useState('flex')
+  const [queueKey, setQueueKey] = useState('blind')
   const [invited, setInvited] = useState([])
   const [draftTab, setDraftTab] = useState('pick')
   const [selectedChampionId, setSelectedChampionId] = useState(0)
@@ -133,6 +134,13 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const timerRef = useRef({ leftMs: 0, at: 0 })
 
   const notifySafe = useCallback((text) => { if (text && typeof notify === 'function') notify(text) }, [notify])
+
+  const automation = (settings && settings.automation) || {}
+  const onAutomationChange = useCallback((patch) => {
+    if (typeof updateSettings !== 'function' || !patch) return
+    const current = (settings && settings.automation) || {}
+    updateSettings({ automation: { ...current, ...patch } })
+  }, [updateSettings, settings])
 
   const handleElevate = useCallback(async () => {
     if (!api || typeof api.relaunchElevated !== 'function' || elevateBusy) return
@@ -459,188 +467,61 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     )
   }
 
-  /* ---------------- 房间 ---------------- */
+  /* ---------------- 房间（模式选择 + 竖版角色卡 + 右侧好友列表 + 赛前自动化） ---------------- */
   if (stage === 'lobby') {
     const queues = Array.isArray(state.queues) && state.queues.length ? state.queues : []
-    const activeKey = lobby.exists ? (lobby.queueKey || queueKey) : queueKey
-    const activeQueue = queues.find((q) => q.key === activeKey) || queues[0] || { key: 'flex', name: '灵活组排', mode: '', detail: '', estimate: '' }
+    const groups = Array.isArray(state.queueGroups) && state.queueGroups.length ? state.queueGroups : []
     const members = Array.isArray(lobby.members) ? lobby.members : []
-    const maxMembers = lobby.exists ? Math.max(1, Number(lobby.maxLobbySize) || 5) : Number(activeQueue.maxParty) || 5
     const localMember = members.find((m) => m.isSelf) || null
     const readyInfo = partyReadySummary(lobby)
     const friends = friendRows(state.friends, lobby)
-    const emptySlots = Math.max(0, maxMembers - members.length)
-
+    const findQueue = (predicate) => queues.find(predicate) || null
+    const activeQueue = lobby.exists
+      ? (findQueue((q) => Number(q.queueId) === Number(lobby.queueId)) || findQueue((q) => q.key === lobby.queueKey) || null)
+      : (findQueue((q) => q.key === queueKey) || findQueue((q) => q.available !== false && q.group === 'sr') || queues[0] || null)
+    const maxMembers = lobby.exists
+      ? Math.max(1, Number(lobby.maxLobbySize) || (activeQueue ? Number(activeQueue.maxParty) || 5 : 5))
+      : Math.max(1, Number(activeQueue && activeQueue.maxParty) || 5)
     const onPickQueue = (q) => {
-      if (busy) return
-      if (lobby.exists && lobby.queueKey === q.key) return
+      if (busy || !q || q.available === false) return
       setQueueKey(q.key)
-      if (!lobby.exists) { act({ type: 'lobby:create', queueKey: q.key }, `已在客户端创建${q.name}房间`); return }
-      act({ type: 'lobby:create', queueKey: q.key }, `已切换为${q.name}`)
+      if (lobby.exists && Number(lobby.queueId) === Number(q.queueId)) return
+      if (!lobby.exists) { act({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId }, `已在客户端创建「${q.name}」房间`); return }
+      act({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId }, `已切换为「${q.name}」`)
     }
     const onInvite = (friend) => {
       if (busy || !friend || !friend.summonerId) return
       act({ type: 'lobby:invite', summonerId: friend.summonerId }, `已邀请 ${friend.name}`)
         .then((res) => { if (res && res.ok !== false) setInvited((prev) => (prev.includes(friend.summonerId) ? prev : [...prev, friend.summonerId])) })
     }
-
     return (
-      <section className="cl-page cl-lobby">
-        <div className="cl-lobby-main">
-          <div className="cl-head">
-            <div className="cl-eyebrow"><em>01</em> 房间 · {lobby.exists ? '等待队伍' : '选择模式'}</div>
-            <h1>{activeQueue.name}</h1>
-            <p>{activeQueue.mode}{activeQueue.estimate ? ` · 预计 ${activeQueue.estimate}` : ''}</p>
-          </div>
-
-          <div className="cl-queue-cards" role="tablist" aria-label="选择排队模式">
-            {queues.map((q, index) => (
-              <button
-                key={q.key}
-                type="button"
-                role="tab"
-                aria-selected={activeKey === q.key}
-                className={'cl-queue-card' + (activeKey === q.key ? ' is-active' : '')}
-                disabled={!!busy}
-                onClick={() => onPickQueue(q)}
-              >
-                <span className="cl-queue-index mono">{String(index + 1).padStart(2, '0')}</span>
-                <b>{q.name}</b>
-                <span>{q.detail}</span>
-                <em>{(() => {
-                  const list = String(q.detail || '').match(/\d+–\d+|\d+ 人|最多 \d+ 人/)
-                  return q.maxParty ? `1–${q.maxParty} 人${q.estimate ? ` · 预计 ${q.estimate}` : ''}` : (list ? list[0] : '')
-                })()}</em>
-              </button>
-            ))}
-          </div>
-          <p className="cl-queue-note">{activeQueue.detail}{lobby.exists ? (members.length < maxMembers ? ' · 未满员时，匹配开始后会由系统补齐队友' : ' · 队伍已满员') : ' · 选择模式即可在客户端创建房间'}</p>
-
-          {lobby.exists ? (
-            <>
-              <div className="cl-party-head">
-                <b>队伍阵列 <span className="mono">{members.length} / {maxMembers}</span></b>
-                <span className="cl-party-ready">{readyInfo.allReady ? '全员已准备' : `${readyInfo.ready} / ${readyInfo.total} 已准备`}</span>
-              </div>
-              <div className="cl-party-list">
-                {members.map((member, index) => {
-                  const sm = member.puuid && names[member.puuid] ? names[member.puuid] : null
-                  const displayName = member.name || (sm ? `${sm.gameName || ''}${sm.tagLine ? `#${sm.tagLine}` : ''}` : '') || (member.puuid && summoner && member.puuid === summoner.puuid ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : `玩家 ${index + 1}`)
-                  return (
-                    <div key={(member.puuid || member.summonerId || index) + ''} className={'cl-party-row' + (member.isSelf ? ' is-self' : '')}>
-                      <span className="cl-party-idx mono">{String(index + 1).padStart(2, '0')}</span>
-                      <Avatar iconId={member.iconId} name={displayName} size={34} />
-                      <span className="cl-party-info">
-                        <b>{showName ? displayName : '●●●●●●'}{member.isLeader ? <em className="cl-chip is-gold">房主</em> : null}{member.isSelf ? <em className="cl-chip">你</em> : null}</b>
-                        <span>{ROLE_LABELS[normalizeRoleKey(member.position)] || '可玩任意位置'}{member.level ? ` · Lv.${member.level}` : ''}</span>
-                      </span>
-                      <span className={'cl-party-state' + (member.ready !== false ? ' is-ready' : '')}>
-                        {member.ready !== false ? <><IconCheck size={11} />已准备</> : '未准备'}
-                      </span>
-                    </div>
-                  )
-                })}
-                {Array.from({ length: Math.min(emptySlots, 5) }).map((_, i) => (
-                  <button key={'slot-' + i} type="button" className="cl-party-row cl-party-empty" onClick={() => { if (!busy) document.getElementById('cl-friends-head')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }} title="在下方好友列表里邀请">
-                    <span className="cl-party-idx mono">{String(members.length + i + 1).padStart(2, '0')}</span>
-                    <span className="cl-party-invite-ico"><IconPlus size={13} /></span>
-                    <span className="cl-party-info">
-                      <b>邀请好友加入</b>
-                      <span>空位 · 可从下方好友列表邀请在线好友</span>
-                    </span>
-                    <span className="cl-party-state">邀请</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="cl-no-lobby">
-              <IconInfo size={14} />
-              <span>当前客户端不在房间里。点上方任意模式即可创建对应房间；创建后可以在下方邀请好友。</span>
-            </div>
-          )}
-
-          <div className="cl-friends-block">
-            <div className="cl-party-head" id="cl-friends-head">
-              <b>好友列表 <span className="mono">{friends.filter((f) => f.online).length} 在线 / {friends.length}</span></b>
-              <span className="cl-party-ready">在线好友可以直接拉进房间</span>
-            </div>
-            <div className="cl-friends-list">
-              {friends.length ? friends.map((friend) => {
-                const canInvite = lobby.exists && friend.online && !friend.inLobby && friend.summonerId && !invited.includes(friend.summonerId) && friend.availability !== 'dnd' && friend.availability !== 'away'
-                const label = friend.inLobby ? '已在房间' : invited.includes(friend.summonerId) ? '已邀请' : (!lobby.exists ? '先创建房间' : !friend.online ? '离线' : (friend.availability === 'dnd' || friend.availability === 'away') ? '对局中' : (members.length >= maxMembers ? '房间已满' : '邀请'))
-                return (
-                  <div key={(friend.puuid || friend.summonerId) + ''} className={'cl-friend-row' + (friend.online ? '' : ' is-offline')}>
-                    <Avatar iconId={friend.iconId} name={friend.name} size={30} />
-                    <span className="cl-friend-info">
-                      <b>{showName ? friend.name : '●●●●●●'}</b>
-                      <span>{friend.inLobby ? '已在当前房间' : friend.online ? (friend.inGame ? '对局中' : '在线') : '离线'}</span>
-                    </span>
-                    <span className={'cl-friend-dot' + (friend.online ? (friend.inGame ? ' is-busy' : ' is-on') : '')} />
-                    <button
-                      type="button"
-                      className="btn ghost cl-friend-invite"
-                      disabled={!canInvite || !!busy}
-                      onClick={() => onInvite(friend)}
-                      title={canInvite ? `邀请 ${friend.name}` : label}
-                    >
-                      {label}
-                    </button>
-                  </div>
-                )
-              }) : <div className="cl-friends-empty">客户端还没有好友列表，或好友列表暂不可用</div>}
-            </div>
-          </div>
-        </div>
-
-        <aside className="cl-lobby-side" aria-label="房间操作">
-          <div className="cl-side-art">
-            <div className="cl-side-art-glow" aria-hidden="true" />
-            <span className="cl-side-art-tag">ROOM · {activeQueue.name}</span>
-            <b className="cl-side-art-title">{activeQueue.name}</b>
-            <span className="cl-side-art-mode">{activeQueue.mode}</span>
-            {summoner ? (
-              <div className="cl-side-account">
-                <Avatar iconId={summoner.iconId} name={summoner.gameName} size={36} />
-                <span>
-                  <b>{showName ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '●●●●●●'}</b>
-                  <em>{summoner.level ? `Lv.${summoner.level} · ` : ''}{lobby.exists ? `${members.length} / ${maxMembers} 人` : '尚未创建房间'}</em>
-                </span>
-              </div>
-            ) : null}
-          </div>
-          <div className="cl-side-actions">
-            {lobby.exists ? (
-              <>
-                {!lobby.isLeader ? (
-                  <button type="button" className="btn cl-btn-ready" disabled={!!busy} onClick={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}>
-                    {(localMember && localMember.ready !== false) ? '取消准备' : '准备'}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className="cl-btn-start"
-                  disabled={!!busy || !lobby.isLeader || !lobby.canStartActivity}
-                  title={!lobby.isLeader ? '只有房主可以开始匹配' : (!lobby.canStartActivity ? '还有队友没有准备好，暂时不能开始' : '开始匹配')}
-                  onClick={() => act({ type: 'queue:start' }, `已开始匹配 · ${activeQueue.name}`)}
-                >
-                  {busy === 'queue:start' ? '正在开始…' : '开始匹配 →'}
-                </button>
-                {!lobby.isLeader ? (
-                  <button type="button" className="btn ghost" disabled={!!busy} onClick={() => act({ type: 'lobby:leave' }, '已离开房间')}>离开房间</button>
-                ) : null}
-                <p className="cl-side-hint">
-                  {lobby.isLeader
-                    ? (lobby.canStartActivity ? '你是房主 · 队伍就绪后由你开始匹配' : '等待队伍准备完成（房主离开房间会解散队伍）')
-                    : '等待房主开始匹配 · 你可以随时离开房间'}
-                </p>
-              </>
-            ) : (
-              <p className="cl-side-hint">选择模式创建房间后，可以邀请好友一起排队。</p>
-            )}
-          </div>
-        </aside>
-      </section>
+      <ClientLobby
+        api={api}
+        visible={visible}
+        state={state}
+        lobby={lobby}
+        summoner={summoner}
+        showName={showName}
+        assets={assets}
+        queues={queues}
+        groups={groups}
+        activeQueue={activeQueue}
+        members={members}
+        maxMembers={maxMembers}
+        readyInfo={readyInfo}
+        localMember={localMember}
+        busy={busy}
+        onPickQueue={onPickQueue}
+        onLeave={() => act({ type: 'lobby:leave' }, '已离开房间')}
+        onReady={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}
+        onStart={() => act({ type: 'queue:start' }, `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
+        friends={friends}
+        invited={invited}
+        onInvite={onInvite}
+        automation={automation}
+        onAutomationChange={onAutomationChange}
+        loadCount={loadCount}
+      />
     )
   }
 
@@ -725,10 +606,13 @@ export default function ClientPage({ api, visible = true, connected = false, sta
                 <button type="button" className="cl-btn-accept" disabled={!!busy || accepted || declined} onClick={() => act({ type: 'ready:accept' }, '已接受对局')}>
                   <IconCheck size={15} />{accepted ? '已接受' : (busy === 'ready:accept' ? '正在接受…' : '接受对局')}
                 </button>
-                <button type="button" className="btn ghost" disabled={!!busy || declined} onClick={() => act({ type: 'ready:decline' }, '已拒绝对局')}>拒绝</button>
+                <button type="button" className="btn cl-found-decline" disabled={!!busy || declined} onClick={() => act({ type: 'ready:decline' }, accepted ? '已取消接受并拒绝对局' : '已拒绝对局')}>{accepted ? '拒绝（取消接受）' : '拒绝'}</button>
               </div>
-              <p className="cl-found-note">{accepted ? '接受成功，客户端会自动进入 BP 选人。' : '倒计时结束后将视为未接受。'}</p>
+              <p className="cl-found-note">{accepted ? '接受成功，客户端会自动进入 BP 选人；倒计时结束前仍可点「拒绝」取消接受。' : (declined ? '已拒绝本局，稍后回到房间。' : '倒计时结束后将视为未接受。')}</p>
             </div>
+          </div>
+          <div className="cl-found-auto">
+            <AutoPanel compact automation={automation} onChange={onAutomationChange} />
           </div>
         </div>
       </section>

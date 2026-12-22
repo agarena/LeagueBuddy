@@ -19,8 +19,8 @@ const { createClientService } = require('../electron/client-service')
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 test('客户端页面：排队模式表与阶段映射', () => {
-  assert.deepEqual(QUEUES.map((q) => q.queueId), [440, 420, 400, 450])
-  assert.equal(queueByKey('flex').name, '灵活组排')
+  assert.deepEqual(QUEUES.map((q) => q.queueId), [430, 480, 420, 440, 450, 1700, 1090, 1100])
+  assert.equal(queueByKey('flex').name, '排位赛 灵活排位')
   assert.equal(queueById(450).name, '极地大乱斗')
   assert.equal(queueById(9999), null)
   assert.equal(stageForPhase('Lobby'), 'lobby')
@@ -32,6 +32,49 @@ test('客户端页面：排队模式表与阶段映射', () => {
   assert.equal(stageForPhase('EndOfGame'), 'result')
   assert.equal(stageForPhase('None'), 'lobby')
   assert.equal(stageForPhase(''), 'lobby')
+})
+
+test('模式目录：按客户端队列列表生成全部可用模式，标注未开放模式', () => {
+  const { resetQueueCatalog, setQueueCatalog, getQueueCatalog, buildQueueCatalog, MODE_GROUPS } = require('../core/client/room')
+  assert.deepEqual(MODE_GROUPS.map((g) => g.key), ['sr', 'aram', 'arena', 'tft'])
+  const raw = [
+    { id: 430, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 4, 5] },
+    { id: 480, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 4, 5] },
+    { id: 420, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2] },
+    { id: 440, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 5] },
+    { id: 450, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available' },
+    { id: 2400, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available', name: '海克斯大乱斗' },
+    { id: 1700, gameMode: 'CHERRY', mapId: 30, queueAvailability: 'Available' },
+    { id: 1090, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available' },
+    { id: 1160, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available', name: '双人作战' },
+    { id: 830, gameMode: 'BOT', mapId: 11, queueAvailability: 'Available' },
+    { id: 900, gameMode: 'URF', mapId: 11, queueAvailability: 'Available' },
+    { id: 490, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Unavailable' },
+  ]
+  const catalog = buildQueueCatalog(raw)
+  const ids = catalog.map((q) => q.queueId)
+  assert.ok(ids.includes(430) && ids.includes(480) && ids.includes(420) && ids.includes(440), '峡谷模式齐全')
+  assert.ok(ids.includes(1700) && ids.includes(1090) && ids.includes(1160), '斗魂竞技场 / 云顶之弈及其额外队列')
+  assert.equal(ids.includes(830), false, '人机队列不进入模式选择')
+  assert.equal(ids.includes(900), false, '非经典 / 大乱斗 / 斗魂 / 云顶的限时模式先不进入列表')
+  const normal = catalog.find((q) => q.queueId === 400)
+  assert.equal(normal.available, false, '客户端未返回的模式标为暂未开放')
+  assert.equal(catalog.find((q) => q.queueId === 490).available, false, '客户端标记 Unavailable 的模式不可点')
+  const hex = catalog.find((q) => q.queueId === 2400)
+  assert.equal(hex.group, 'aram')
+  assert.equal(hex.curated, true)
+  const duo = catalog.find((q) => q.queueId === 1160)
+  assert.equal(duo.group, 'tft')
+  assert.equal(duo.name, '双人作战')
+  assert.equal(duo.curated, false)
+  assert.equal(catalog.find((q) => q.queueId === 420).maxParty, 2)
+  assert.equal(buildQueueCatalog([]).length, 8, '拿不到客户端队列时退回默认目录')
+  setQueueCatalog(catalog)
+  assert.equal(getQueueCatalog().length, catalog.length)
+  assert.equal(getQueueCatalog().find((q) => q.queueId === 430).name, '自选模式')
+  resetQueueCatalog()
+  assert.equal(getQueueCatalog().find((q) => q.queueId === 430).available, true)
+  assert.equal(require('../core/client/room').describeLcuError('INVALID_LOBBY'), '客户端当前不支持这个模式或房间设置，请先选一个显示为可用的模式')
 })
 
 test('房间整理：成员、房主、自己、准备状态与队列', () => {
@@ -50,7 +93,7 @@ test('房间整理：成员、房主、自己、准备状态与队列', () => {
   assert.equal(lobby.exists, true)
   assert.equal(lobby.queueId, 440)
   assert.equal(lobby.queueKey, 'flex')
-  assert.equal(lobby.queueName, '灵活组排')
+  assert.equal(lobby.queueName, '排位赛 灵活排位')
   assert.equal(lobby.isLeader, true)
   assert.equal(lobby.canStartActivity, true)
   assert.equal(lobby.localReady, true)
@@ -67,7 +110,7 @@ test('房间整理：成员、房主、自己、准备状态与队列', () => {
   const onlyLocal = normalizeLobby({ gameConfig: { queueId: 420 }, localMember: { summonerId: 5, summonerName: 'solo', ready: true, isLeader: true } }, { selfSummonerId: 5 })
   assert.equal(onlyLocal.members.length, 1)
   assert.equal(onlyLocal.members[0].isSelf, true)
-  assert.equal(onlyLocal.queueName, '单双排')
+  assert.equal(onlyLocal.queueName, '排位赛 单排/双排')
   assert.equal(onlyLocal.isLeader, true)
 
   // 非房主：canStartActivity 需要自己也被允许开始
@@ -264,7 +307,7 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   assert.ok(calls.includes('POST /lol-lobby/v2/lobby {"queueId":440}'))
   st = service.getState()
   assert.equal(st.lobby.exists, true)
-  assert.equal(st.lobby.queueName, '灵活组排')
+  assert.equal(st.lobby.queueName, '排位赛 灵活排位')
   assert.equal(st.lobby.isLeader, true)
 
   // 邀请好友

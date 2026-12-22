@@ -49,9 +49,6 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
     '选择 WeGame 位置',
     '还差两步，完成后自动进入房间',
     '正在自动检测客户端',
-    'cl-queue-cards',
-    '邀请好友加入',
-    '开始匹配 →',
     '取消匹配',
     '接受对局',
     '拒绝',
@@ -83,6 +80,31 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
     assert.equal(page.includes(forbidden), false, `ClientPage 不能出现手动重连入口：${forbidden}`)
   }
   assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
+  assert.match(page, /拒绝（取消接受）/, '接受对局后仍可点拒绝')
+  const lobby = read('src/components/client/ClientLobby.jsx')
+  for (const text of ['cl-mode-groups', 'cl-mode-group', 'cl-queue-row', 'cl-hero-row', 'cl-hero-card', 'cl-hero-empty', 'cl-friends-panel', 'cl-friend-invite', 'cl-auto-panel', '自动接受对局', '自动开始匹配', '延迟', '邀请好友', '开始匹配 →', '招牌', '上把']) {
+    assert.ok(lobby.includes(text), `ClientLobby missing ${text}`)
+  }
+  assert.match(lobby, /loadPlayerStats/, '房间角色卡读取近 N 场总览')
+  assert.match(lobby, /loadPlayerGames/, '房间角色卡读取上一把战绩')
+  assert.match(lobby, /championSplashUrl/, '角色卡背景使用英雄原画')
+  const mainSrc = read('electron/main.js')
+  assert.equal(mainSrc.includes('createFloatWindow({'), false, '桌面胶囊窗口不再创建')
+  assert.match(mainSrc, /floatWindow = null/)
+  const appSettings = read('core/app-settings.js')
+  assert.match(appSettings, /autoAcceptDelaySec/)
+  assert.match(appSettings, /autoStartDelaySec/)
+  const automation = read('core/in-game/lobby-automation.js')
+  assert.match(automation, /autoAcceptDelaySec/, '自动接受支持延迟')
+  const inGame = read('electron/in-game-service.js')
+  assert.match(inGame, /autoStartDelaySec/, '自动开始匹配支持延迟')
+  const room = read('core/client/room.js')
+  for (const text of ['buildQueueCatalog', 'MODE_GROUPS', 'INVALID_LOBBY', '/lol-game-queues']) {
+    if (text === '/lol-game-queues') continue
+    assert.ok(room.includes(text), `room.js missing ${text}`)
+  }
+  assert.ok(read('electron/client-service.js').includes('/lol-game-queues/v1/queues'), '从客户端读取真实队列开放情况')
+  assert.ok(read('src/components/client/ClientLobby.jsx').includes('暂未开放'), '未开放模式显示为不可用')
   assert.match(page, /li className="is-admin"/, '管理员权限步骤使用独立配色')
   assert.match(page, /li className="is-launch"/, '启动客户端步骤使用独立配色')
   assert.match(page, /cl-step-btn/, '步骤按钮使用步骤配色')

@@ -3,6 +3,13 @@
 export const CLIENT_LOAD_OPTIONS = [50, 100, 200, 500, 1000]
 export const CLIENT_DEFAULT_LOAD = 50
 
+export const MODE_GROUPS = [
+  { key: 'sr', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
+  { key: 'aram', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
+  { key: 'arena', name: '斗魂竞技场', en: 'ARENA', badge: '2v2v2v2', desc: '双人小队多轮对决，用强化符文搭配出最强组合。' },
+  { key: 'tft', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+]
+
 export const ROLE_LABELS = {
   top: '上单',
   jungle: '打野',
@@ -48,6 +55,21 @@ export function championIconUrl(id) {
   const hit = iconAssets && iconAssets.champions && iconAssets.champions[n]
   if (hit && hit.icon) return String(hit.icon)
   return `lcu://lol-game-data/assets/v1/champion-icons/${n}.png`
+}
+
+export function championSplashUrl(id) {
+  const n = Number(id) || 0
+  if (!n) return ''
+  const hit = iconAssets && iconAssets.champions && iconAssets.champions[n]
+  if (hit && hit.splash) return String(hit.splash)
+  return `lcu://lol-game-data/assets/v1/champion-splashes/${n}/${n * 1000}.jpg`
+}
+
+export function pctText(value) {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '—'
+  const pct = num > 0 && num <= 1 ? num * 100 : num
+  return `${Math.round(pct)}%`
 }
 
 export function profileIconUrl(iconId) {

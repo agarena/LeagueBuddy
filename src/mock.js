@@ -801,7 +801,7 @@ let mockAppSettings = {
   defaultLoadCount: 50,
   champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
-  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false },
+  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
   inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65, tauntEnabled: false },
   voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
   game: { weGamePath: '' },
@@ -835,7 +835,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.27', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.28', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -905,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.27' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.28' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1247,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.27', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.28', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.27', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.28', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -1751,6 +1751,7 @@ const MOCK_MATCH_ASSETS = {
     name,
     alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
     icon: MOCK_PUBLIC_CHAMPION_IDS.has(Number(id)) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,
+    splash: `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`,
   }])),
   perks: {
     8005: { name: '强攻', icon: `${PERK}/7204_Precision/PressTheAttack/PressTheAttack.png` },
@@ -2841,11 +2842,24 @@ let mockClientCache = null
 let mockClientTimers = []
 const mockClientListeners = new Set()
 
+const MOCK_CLIENT_GROUPS = [
+  { key: 'sr', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
+  { key: 'aram', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
+  { key: 'arena', name: '斗魂竞技场', en: 'ARENA', badge: '2v2v2v2', desc: '双人小队多轮对决，用强化符文搭配出最强组合。' },
+  { key: 'tft', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+]
+
 const MOCK_CLIENT_QUEUES = [
-  { key: 'flex', queueId: 440, name: '灵活组排', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队，按段位匹配', maxParty: 5, estimate: '约 1:40' },
-  { key: 'solo', queueId: 420, name: '单双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', maxParty: 2, estimate: '约 2:10' },
-  { key: 'normal', queueId: 400, name: '匹配模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '轻松组队，不计算排位胜点', maxParty: 5, estimate: '约 1:20' },
-  { key: 'aram', queueId: 450, name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，快速开团', maxParty: 5, estimate: '约 0:50' },
+  { key: 'blind', queueId: 430, name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', group: 'sr', maxParty: 5, estimate: '约 1:10', available: true },
+  { key: 'swift', queueId: 480, name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', group: 'sr', maxParty: 5, estimate: '约 1:00', available: true },
+  { key: 'normal', queueId: 400, name: '匹配模式（征召）', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '带禁用与轮选的人机/匹配征召模式（当前客户端暂未开放）', group: 'sr', maxParty: 5, estimate: '约 1:20', available: false },
+  { key: 'solo', queueId: 420, name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', group: 'sr', maxParty: 2, estimate: '约 2:10', available: true },
+  { key: 'flex', queueId: 440, name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', group: 'sr', maxParty: 5, estimate: '约 1:40', available: true },
+  { key: 'aram', queueId: 450, name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
+  { key: 'hx-aram', queueId: 2400, name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
+  { key: 'arena', queueId: 1700, name: '斗魂竞技场', mode: '斗魂竞技场 · 2v2v2v2 · 轮换', detail: '双人小队多轮对决，强化符文搭配', group: 'arena', maxParty: 2, estimate: '约 1:30', available: true },
+  { key: 'tft-normal', queueId: 1090, name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
+  { key: 'tft-ranked', queueId: 1100, name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
 ]
 
 function mockClientSummoner() {
@@ -2989,6 +3003,7 @@ function buildMockClientState(stageKey) {
     champSelect: null,
     friends: mockClientFriends(),
     queues: MOCK_CLIENT_QUEUES,
+    queueGroups: MOCK_CLIENT_GROUPS,
     pendingRejoin: false,
   }
   const key = String(stageKey || 'party').toLowerCase()
@@ -3090,7 +3105,8 @@ function mockClientApplyAction(payload) {
   const state = ensureMockClientState()
   const type = String(payload.type || '')
   if (type === 'lobby:create') {
-    const queue = MOCK_CLIENT_QUEUES.find((q) => q.key === payload.queueKey) || MOCK_CLIENT_QUEUES[0]
+    const queue = MOCK_CLIENT_QUEUES.find((q) => (payload.queueId && Number(q.queueId) === Number(payload.queueId)) || (payload.queueKey && q.key === payload.queueKey)) || MOCK_CLIENT_QUEUES[0]
+    if (queue.available === false) return { ok: false, error: '客户端当前不支持这个模式或房间设置，请先选一个显示为可用的模式' }
     state.phase = 'Lobby'
     state.champSelect = null
     state.search = { searching: false, state: '', startedAt: 0 }

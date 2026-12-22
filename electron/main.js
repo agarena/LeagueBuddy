@@ -416,17 +416,9 @@ function registerIpc() {
       try { inGameHotkeys?.refresh() } catch { /* ignore */ }
     },
   })
-  const { createFloatWindow } = require('./float-window')
   const { createInGameService } = require('./in-game-service')
-  floatWindow = createFloatWindow({
-    devUrl: DEV_URL,
-    getPrefs: () => settingsStore.get().champSelect || {},
-    onMove: (pos) => {
-      try {
-        settingsStore.save({ champSelect: { floatX: Math.round(pos.x), floatY: Math.round(pos.y) } })
-      } catch { /* ignore */ }
-    },
-  })
+  // 桌面胶囊已移除：房间 / 匹配 / 自动接受 / 自动开始等都在主窗口「客户端」页面里
+  floatWindow = null
   inGameService = createInGameService({
     dataDir: path.join(app.getPath('userData'), 'data'),
     probeLogPath: path.join(app.getPath('userData'), 'surrender-probe.log'),

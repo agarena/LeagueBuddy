@@ -92,6 +92,7 @@ function createInGameService(options = {}) {
   let pendingPickBanKey = null
   let pendingPickBanTimer = null
   let readyCheckAcceptedKey = null
+  let pendingAutoAccept = null
   let lobbyEnteredAt = 0
   let lobbyPhaseActive = false
   let startedLobbyKey = null
@@ -190,6 +191,8 @@ function createInGameService(options = {}) {
     pendingPickBanKey = null
     if (pendingPickBanTimer) clearTimeout(pendingPickBanTimer)
     pendingPickBanTimer = null
+    if (pendingAutoAccept && pendingAutoAccept.timer) clearTimeout(pendingAutoAccept.timer)
+    pendingAutoAccept = null
     lastPanelJson = ''
   }
 
@@ -815,18 +818,52 @@ function createInGameService(options = {}) {
       if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') {
         readyCheck = await lcu(conn, '/lol-matchmaking/v1/ready-check')
         const accept = readyCheckDecision({ readyCheck, settings: s, acceptedKey: readyCheckAcceptedKey })
+        const responded = readyCheck && readyCheck.playerResponse && !['None', 'Pending'].includes(readyCheck.playerResponse)
         if (accept) {
-          const res = await request(conn, '/lol-matchmaking/v1/ready-check/accept', { method: 'POST' })
-          if (res && res.status >= 200 && res.status < 300) {
-            readyCheckAcceptedKey = accept.key
-            broadcast('ingame:notice', { type: 'auto-accept', ok: true, text: '已自动接受对局' })
-            scheduleTick(150)
+          if (accept.delayMs > 0) {
+            if (!pendingAutoAccept || pendingAutoAccept.key !== accept.key) {
+              if (pendingAutoAccept && pendingAutoAccept.timer) clearTimeout(pendingAutoAccept.timer)
+              const key = accept.key
+              const timer = setTimeout(async () => {
+                if (!pendingAutoAccept || pendingAutoAccept.key !== key) return
+                pendingAutoAccept = null
+                if (stopped) return
+                try {
+                  const curConn = await discover({ force: false })
+                  if (!curConn) return
+                  const cur = await lcu(curConn, '/lol-matchmaking/v1/ready-check')
+                  if (!cur || cur.state !== 'InProgress') return
+                  if (cur.playerResponse && !['None', 'Pending'].includes(cur.playerResponse)) return
+                  const res = await request(curConn, '/lol-matchmaking/v1/ready-check/accept', { method: 'POST' })
+                  if (res && res.status >= 200 && res.status < 300) {
+                    readyCheckAcceptedKey = key
+                    broadcast('ingame:notice', { type: 'auto-accept', ok: true, text: '已自动接受对局' })
+                    scheduleTick(150)
+                  }
+                } catch { /* ignore */ }
+              }, accept.delayMs)
+              if (timer && typeof timer.unref === 'function') timer.unref()
+              pendingAutoAccept = { key, timer }
+            }
+          } else {
+            if (pendingAutoAccept && pendingAutoAccept.timer) clearTimeout(pendingAutoAccept.timer)
+            pendingAutoAccept = null
+            const res = await request(conn, '/lol-matchmaking/v1/ready-check/accept', { method: 'POST' })
+            if (res && res.status >= 200 && res.status < 300) {
+              readyCheckAcceptedKey = accept.key
+              broadcast('ingame:notice', { type: 'auto-accept', ok: true, text: '已自动接受对局' })
+              scheduleTick(150)
+            }
           }
-        } else if (!readyCheck || readyCheck.state !== 'InProgress') {
-          readyCheckAcceptedKey = null
+        } else if (!readyCheck || readyCheck.state !== 'InProgress' || responded) {
+          if (!readyCheck || readyCheck.state !== 'InProgress') readyCheckAcceptedKey = null
+          if (pendingAutoAccept && pendingAutoAccept.timer) clearTimeout(pendingAutoAccept.timer)
+          pendingAutoAccept = null
         }
       } else {
         readyCheckAcceptedKey = null
+        if (pendingAutoAccept && pendingAutoAccept.timer) clearTimeout(pendingAutoAccept.timer)
+        pendingAutoAccept = null
       }
       lastReadyCheck = readyCheck
 
@@ -845,7 +882,8 @@ function createInGameService(options = {}) {
         searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
         if (searching && !queueStartedAt) queueStartedAt = now()
         if (!searching && phase === 'Lobby') queueStartedAt = 0
-        if (now() - lobbyEnteredAt >= 1500) {
+        const autoStartDelayMs = 1500 + Math.max(0, Math.min(60, Number(s.automation && s.automation.autoStartDelaySec) || 0)) * 1000
+        if (now() - lobbyEnteredAt >= autoStartDelayMs) {
           const decision = autoStartDecision({ phase, lobby, settings: s, searching, startedLobbyKey })
           if (decision) {
             const res = await request(conn, '/lol-lobby/v2/lobby/matchmaking/search', { method: 'POST' })

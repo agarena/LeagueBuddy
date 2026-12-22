@@ -19,6 +19,8 @@ function readyCheckDecision({ readyCheck, settings, acceptedKey = null } = {}) {
   if (response && response !== 'None' && response !== 'Pending') return null
   const key = String(readyCheck.id || readyCheck.declinerId || readyCheck.startedAt || `${state}:${response || ''}`)
   if (acceptedKey === key) return null
+  const delaySec = Math.max(0, Math.min(30, Number(settings.automation.autoAcceptDelaySec) || 0))
+  if (delaySec > 0) return { action: 'accept', key, delayMs: Math.round(delaySec * 1000) }
   return { action: 'accept', key }
 }
 

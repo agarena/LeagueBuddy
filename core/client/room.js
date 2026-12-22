@@ -5,47 +5,159 @@
 
 const { parseChampSelectState } = require('../in-game/champ-select')
 
-const QUEUES = Object.freeze([
-  {
-    key: 'flex',
-    queueId: 440,
-    name: '灵活组排',
-    mode: '召唤师峡谷 · 5v5 · 排位',
-    detail: '与 1–5 名好友组队，按段位匹配',
-    maxParty: 5,
-    estimate: '约 1:40',
-  },
-  {
-    key: 'solo',
-    queueId: 420,
-    name: '单双排',
-    mode: '召唤师峡谷 · 5v5 · 竞技',
-    detail: '单人或双人排队，最多 2 人',
-    maxParty: 2,
-    estimate: '约 2:10',
-  },
-  {
-    key: 'normal',
-    queueId: 400,
-    name: '匹配模式',
-    mode: '召唤师峡谷 · 5v5 · 匹配',
-    detail: '轻松组队，不计算排位胜点',
-    maxParty: 5,
-    estimate: '约 1:20',
-  },
-  {
-    key: 'aram',
-    queueId: 450,
-    name: '极地大乱斗',
-    mode: '嚎哭深渊 · 5v5 · 娱乐',
-    detail: '随机英雄，快速开团',
-    maxParty: 5,
-    estimate: '约 0:50',
-  },
+const MODE_GROUPS = Object.freeze([
+  { key: 'sr', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
+  { key: 'aram', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
+  { key: 'arena', name: '斗魂竞技场', en: 'ARENA', badge: '2v2v2v2', desc: '双人小队多轮对决，用强化符文搭配出最强组合。' },
+  { key: 'tft', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
 ])
 
-const QUEUE_BY_KEY = new Map(QUEUES.map((item) => [item.key, item]))
-const QUEUE_BY_ID = new Map(QUEUES.map((item) => [item.queueId, item]))
+// 常用模式的展示资料（真实开放情况以客户端 /lol-game-queues/v1/queues 返回为准）
+const QUEUE_META = {
+  430: { key: 'blind', name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', group: 'sr', maxParty: 5, estimate: '约 1:10' },
+  480: { key: 'swift', name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', group: 'sr', maxParty: 5, estimate: '约 1:00' },
+  490: { key: 'quick', name: '快速游戏', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '开局前预设英雄与分路，跳过选人阶段', group: 'sr', maxParty: 5, estimate: '约 1:00' },
+  400: { key: 'normal', name: '匹配模式（征召）', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '带禁用与轮选的人机/匹配征召模式', group: 'sr', maxParty: 5, estimate: '约 1:20' },
+  420: { key: 'solo', name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', group: 'sr', maxParty: 2, estimate: '约 2:10' },
+  440: { key: 'flex', name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', group: 'sr', maxParty: 5, estimate: '约 1:40' },
+  450: { key: 'aram', name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', group: 'aram', maxParty: 5, estimate: '约 0:50' },
+  2400: { key: 'hx-aram', name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', group: 'aram', maxParty: 5, estimate: '约 0:50' },
+  1700: { key: 'arena', name: '斗魂竞技场', mode: '斗魂竞技场 · 2v2v2v2 · 轮换', detail: '双人小队多轮对决，强化符文搭配', group: 'arena', maxParty: 2, estimate: '约 1:30' },
+  1090: { key: 'tft-normal', name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40' },
+  1100: { key: 'tft-ranked', name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40' },
+}
+const QUEUE_ORDER = [430, 480, 490, 400, 420, 440, 450, 2400, 1700, 1090, 1100]
+const FALLBACK_QUEUE_IDS = [430, 480, 420, 440, 450, 1700, 1090, 1100]
+
+function catalogEntry(queueId, extra = {}) {
+  const meta = QUEUE_META[queueId]
+  return {
+    key: meta.key,
+    queueId,
+    name: meta.name,
+    mode: meta.mode,
+    detail: meta.detail,
+    group: meta.group,
+    maxParty: meta.maxParty,
+    estimate: meta.estimate,
+    available: true,
+    curated: true,
+    ...extra,
+  }
+}
+
+function fallbackQueues() {
+  return FALLBACK_QUEUE_IDS.map((id) => catalogEntry(id))
+}
+
+function availabilityOk(value) {
+  const text = String(value == null ? 'Available' : value).trim()
+  if (!text) return true
+  return /^(available|upcoming)$/i.test(text)
+}
+
+function groupForRawQueue(raw) {
+  const gameMode = String((raw && raw.gameMode) || '').toUpperCase()
+  const mapId = Number(raw && raw.mapId) || 0
+  const type = String((raw && (raw.type || raw.queueType)) || '').toUpperCase()
+  if (/BOT|TUTORIAL|PRACTICETOOL|CLASH/i.test(`${gameMode} ${type}`)) return ''
+  if (gameMode === 'TFT' || mapId === 22) return 'tft'
+  if (gameMode === 'CHERRY' || mapId === 30) return 'arena'
+  if (gameMode === 'ARAM' || mapId === 12) return 'aram'
+  if (gameMode === 'CLASSIC' && mapId === 11) return 'sr'
+  return ''
+}
+
+function buildQueueCatalog(rawList) {
+  const rawItems = Array.isArray(rawList) ? rawList : []
+  if (!rawItems.length) return fallbackQueues()
+  const byId = new Map()
+  for (const raw of rawItems) {
+    if (!raw || typeof raw !== 'object') continue
+    const id = Number(raw.id != null ? raw.id : raw.queueId) || 0
+    if (!id || byId.has(id)) continue
+    byId.set(id, raw)
+  }
+  const curated = QUEUE_ORDER.map((id) => {
+    const raw = byId.get(id) || null
+    const available = raw ? availabilityOk(raw.queueAvailability || raw.availability) : false
+    const meta = QUEUE_META[id]
+    const name = meta.name
+    return catalogEntry(id, {
+      available,
+      name,
+      detail: available ? meta.detail : `${meta.detail}（当前客户端暂未开放）`,
+    })
+  })
+  const extras = []
+  const curatedIds = new Set(QUEUE_ORDER)
+  for (const [id, raw] of byId) {
+    if (curatedIds.has(id)) continue
+    const group = groupForRawQueue(raw)
+    if (!group) continue
+    if (!availabilityOk(raw.queueAvailability || raw.availability)) continue
+    const groupMeta = MODE_GROUPS.find((g) => g.key === group)
+    const sizes = Array.isArray(raw.allowablePremadeSizes) ? raw.allowablePremadeSizes.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0) : []
+    const maxParty = sizes.length ? Math.max(...sizes) : (group === 'tft' ? 8 : group === 'arena' ? 2 : 5)
+    let name = String(raw.name || raw.shortName || '').trim()
+    if (!name || /^(game_queues_|lol_)/i.test(name)) name = `队列 ${id}`
+    extras.push({
+      key: `q-${id}`,
+      queueId: id,
+      name,
+      mode: `${groupMeta ? groupMeta.name : ''} · ${maxParty} 人`,
+      detail: String(raw.description || '').trim() || '客户端当前开放的限时 / 轮换模式',
+      group,
+      maxParty,
+      estimate: '',
+      available: true,
+      curated: false,
+    })
+  }
+  extras.sort((a, b) => a.queueId - b.queueId)
+  return curated.concat(extras)
+}
+
+let activeCatalog = null
+
+function setQueueCatalog(list) {
+  activeCatalog = Array.isArray(list) && list.length ? list.map((item) => ({ ...item })) : null
+  return activeCatalog || fallbackQueues()
+}
+
+function resetQueueCatalog() {
+  activeCatalog = null
+}
+
+function getQueueCatalog() {
+  return activeCatalog || fallbackQueues()
+}
+
+const QUEUES = fallbackQueues()
+
+function queueByKey(key) {
+  const target = String(key || '')
+  return getQueueCatalog().find((item) => item.key === target) || null
+}
+
+function queueById(id) {
+  const target = Number(id) || 0
+  if (!target) return null
+  return getQueueCatalog().find((item) => Number(item.queueId) === target) || null
+}
+
+function queueNameOf(id) {
+  const hit = queueById(id)
+  return hit ? hit.name : (id ? `队列 ${id}` : '')
+}
+
+function describeLcuError(code, fallback) {
+  const text = String(code || '').trim()
+  if (/^INVALID_LOBBY$/i.test(text)) return '客户端当前不支持这个模式或房间设置，请先选一个显示为可用的模式'
+  if (/^NOT_LOBBY_LEADER$/i.test(text)) return '只有房主可以开始匹配或切换模式'
+  if (/^RPC_ERROR$/i.test(text)) return fallback || '客户端暂时无法完成这个操作，请稍后再试'
+  return fallback || text || '操作失败'
+}
 
 const ROLE_ORDER = { top: 0, jungle: 1, mid: 2, bottom: 3, utility: 4 }
 
@@ -61,19 +173,6 @@ const STAGE_BY_PHASE = Object.freeze({
   PreEndOfGame: 'result',
   EndOfGame: 'result',
 })
-
-function queueByKey(key) {
-  return QUEUE_BY_KEY.get(String(key || '')) || null
-}
-
-function queueById(id) {
-  return QUEUE_BY_ID.get(Number(id)) || null
-}
-
-function queueNameOf(id) {
-  const hit = queueById(id)
-  return hit ? hit.name : (id ? `队列 ${id}` : '')
-}
 
 function stageForPhase(phase) {
   return STAGE_BY_PHASE[String(phase || '')] || 'lobby'
@@ -354,9 +453,11 @@ function planAction(payload) {
   const type = String(p.type || '')
   switch (type) {
     case 'lobby:create': {
-      const queue = queueByKey(p.queueKey) || queueById(p.queueId)
-      if (!queue) return { error: '未知的排队模式' }
-      return { requests: [{ method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId: queue.queueId } }] }
+      const queue = (p.queueId != null && queueById(p.queueId)) || queueByKey(p.queueKey)
+      const queueId = Number(p.queueId) || (queue ? Number(queue.queueId) : 0) || 0
+      if (!queueId) return { error: '未知的排队模式' }
+      if (queue && queue.available === false) return { error: '这个模式当前客户端暂未开放，请换一个可用的模式' }
+      return { requests: [{ method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId } }] }
     }
     case 'lobby:leave':
       return { requests: [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }] }
@@ -403,10 +504,18 @@ function planAction(payload) {
 
 module.exports = {
   QUEUES,
+  MODE_GROUPS,
+  QUEUE_META,
   STAGE_BY_PHASE,
+  buildQueueCatalog,
+  fallbackQueues,
+  setQueueCatalog,
+  resetQueueCatalog,
+  getQueueCatalog,
   queueByKey,
   queueById,
   queueNameOf,
+  describeLcuError,
   stageForPhase,
   normalizeLobby,
   normalizeFriends,

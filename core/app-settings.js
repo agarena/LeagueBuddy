@@ -44,6 +44,8 @@ const DEFAULT_SETTINGS = Object.freeze({
     autoAccept: false,
     autoStartMatchmaking: false,
     autoReturnToLobby: false,
+    autoAcceptDelaySec: 0,
+    autoStartDelaySec: 0,
   }),
   inGameSend: Object.freeze({
     openChatKey: 'Enter',
@@ -163,6 +165,8 @@ function normalizeSettings(input) {
       autoAccept: !!automation.autoAccept,
       autoStartMatchmaking: !!automation.autoStartMatchmaking,
       autoReturnToLobby: !!automation.autoReturnToLobby,
+      autoAcceptDelaySec: clampInt(automation.autoAcceptDelaySec, 0, 0, 30),
+      autoStartDelaySec: clampInt(automation.autoStartDelaySec, 0, 0, 60),
     },
     inGameSend: {
       openChatKey: typeof send.openChatKey === 'string' && send.openChatKey.trim() ? send.openChatKey.trim().slice(0, 40) : 'Enter',

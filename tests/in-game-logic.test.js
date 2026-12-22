@@ -274,6 +274,16 @@ test('lobby automation decisions: ready check, auto start and play again timings
   assert.equal(readyCheckDecision({ readyCheck: { state: 'InProgress', playerResponse: 'Accepted' }, settings }), null)
   assert.equal(readyCheckDecision({ readyCheck: { state: 'InProgress', playerResponse: 'None' }, settings, acceptedKey: 'InProgress:None' }), null)
   assert.equal(readyCheckDecision({ readyCheck: { state: 'InProgress', playerResponse: 'None' }, settings: { automation: {} } }), null)
+  assert.deepEqual(
+    readyCheckDecision({ readyCheck: { state: 'InProgress', playerResponse: 'None' }, settings: { automation: { autoAccept: true, autoAcceptDelaySec: 3 } }, acceptedKey: null }),
+    { action: 'accept', key: 'InProgress:None', delayMs: 3000 },
+    '自动接受支持延迟秒数'
+  )
+  assert.equal(
+    readyCheckDecision({ readyCheck: { state: 'InProgress', playerResponse: 'None' }, settings: { automation: { autoAccept: true, autoAcceptDelaySec: 99 } }, acceptedKey: null }).delayMs,
+    30000,
+    '自动接受延迟上限 30 秒'
+  )
 
   const lobby = { partyId: 'p1', isLeader: true, canStartActivity: true }
   assert.deepEqual(autoStartDecision({ phase: 'Lobby', lobby, settings }), { action: 'search', key: 'p1' })

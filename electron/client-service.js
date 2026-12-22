@@ -7,7 +7,11 @@ const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const {
-  QUEUES,
+  MODE_GROUPS,
+  getQueueCatalog,
+  buildQueueCatalog,
+  resetQueueCatalog,
+  describeLcuError,
   stageForPhase,
   normalizeLobby,
   normalizeFriends,
@@ -18,6 +22,7 @@ const {
 } = require('../core/client/room')
 
 const FRIENDS_TTL_MS = 15 * 1000
+const QUEUE_CATALOG_TTL_MS = 5 * 60 * 1000
 const SUMMONER_TTL_MS = 60 * 1000
 const REJOIN_TTL_MS = 12 * 1000
 const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
@@ -44,6 +49,7 @@ function createClientService(options = {}) {
   let searchStartedAt = 0
   let readyDeadlineAt = 0
   let pendingRejoin = null
+  let queueCatalogAt = 0
 
   async function lcu(conn, apiPath, reqOptions = {}) {
     try {
@@ -97,8 +103,23 @@ function createClientService(options = {}) {
       readyCheck: { active: false, state: '', playerResponse: 'None', accepted: false, declined: false, deadlineAt: 0, declinerIds: [] },
       champSelect: null,
       friends: [],
-      queues: QUEUES,
+      queues: getQueueCatalog(),
+      queueGroups: MODE_GROUPS,
       pendingRejoin: false,
+    }
+  }
+
+  async function refreshQueueCatalog(conn, force = false) {
+    if (!force && queueCatalogAt && now() - queueCatalogAt < QUEUE_CATALOG_TTL_MS) return
+    const raw = await lcu(conn, '/lol-game-queues/v1/queues')
+    if (Array.isArray(raw) && raw.length) {
+      const catalog = buildQueueCatalog(raw)
+      if (catalog.length) {
+        setQueueCatalog(catalog)
+        queueCatalogAt = now()
+      }
+    } else if (!queueCatalogAt) {
+      setQueueCatalog(null)
     }
   }
 
@@ -191,6 +212,7 @@ function createClientService(options = {}) {
         return state
       }
 
+      await refreshQueueCatalog(conn).catch(() => {})
       let phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       if (phaseRaw == null) {
         // 可能是缓存里的旧连接（客户端刚关闭）：强制重新探测一次，拿不到就直接切未连接
@@ -278,7 +300,8 @@ function createClientService(options = {}) {
         readyCheck,
         champSelect,
         friends,
-        queues: QUEUES,
+        queues: getQueueCatalog(),
+        queueGroups: MODE_GROUPS,
         pendingRejoin: !!pendingRejoin,
       })
 
@@ -330,7 +353,13 @@ function createClientService(options = {}) {
         } catch {
           message = ''
         }
-        return { ok: false, error: message || `客户端返回 ${status || '无响应'}`, status, outcomes, type }
+        if (type === 'lobby:create') {
+          // 模式可能刚下线 / 队列目录过期：清掉缓存，下次拉最新目录
+          resetQueueCatalog()
+          queueCatalogAt = 0
+          scheduleTick(200)
+        }
+        return { ok: false, error: describeLcuError(message, message || `客户端返回 ${status || '无响应'}`), code: message, status, outcomes, type }
       }
     }
 
