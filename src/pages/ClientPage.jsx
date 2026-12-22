@@ -10,6 +10,7 @@ import { loadPlayerSummoners } from '../lib/matchStats.js'
 import {
   CLIENT_LOAD_OPTIONS,
   CLIENT_DEFAULT_LOAD,
+  CUSTOM_PRESETS,
   ROLE_LABELS,
   ROLE_KEYS,
   formatClock,
@@ -277,19 +278,22 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     try {
       const res = await api.clientAction(payload)
       if (res && res.ok === false) {
-        notifySafe(res.error || '操作失败')
-        return null
+        const message = res.error || '操作失败'
+        notifySafe(message)
+        return { ok: false, error: message }
       }
       const result = res && res.data ? res.data : res
       if (result && result.ok === false) {
-        notifySafe(result.error || '操作失败')
-        return null
+        const message = result.error || '操作失败'
+        notifySafe(message)
+        return { ok: false, error: message }
       }
       if (okText) notifySafe(okText)
       return result || { ok: true }
     } catch (error) {
-      notifySafe((error && error.message) || '操作失败')
-      return null
+      const message = (error && error.message) || '操作失败'
+      notifySafe(message)
+      return { ok: false, error: message }
     } finally {
       setBusy('')
     }
@@ -485,9 +489,30 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     const onPickQueue = (q) => {
       if (busy || !q || q.available === false) return
       setQueueKey(q.key)
-      if (lobby.exists && Number(lobby.queueId) === Number(q.queueId)) return
+      if (q.action === 'custom') {
+        const preset = q.preset || 'practice'
+        act({ type: 'lobby:createCustom', preset, name: q.name || '训练模式', replace: !!lobby.exists }, `已在客户端创建「${q.name || '训练模式'}」`)
+        return
+      }
+      if (lobby.exists && !lobby.isCustom && Number(lobby.queueId) === Number(q.queueId)) return
       if (!lobby.exists) { act({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId }, `已在客户端创建「${q.name}」房间`); return }
-      act({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId }, `已切换为「${q.name}」`)
+      act({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId, replace: true }, `已切换为「${q.name}」`)
+    }
+    const onCreateCustom = async (payload) => {
+      const p = payload || {}
+      const preset = CUSTOM_PRESETS.find((item) => item.key === p.preset) || CUSTOM_PRESETS[0]
+      return act(
+        { type: 'lobby:createCustom', preset: preset.key, name: p.name || preset.name, password: p.password || '', replace: !!lobby.exists },
+        `已创建自定义对局「${p.name || preset.name}」`
+      )
+    }
+    const onListCustomGames = () => act({ type: 'customGames:list' })
+    const onJoinCustom = (payload) => {
+      const p = payload || {}
+      return act(
+        { type: 'customGames:join', partyId: p.partyId, password: p.password || '', replace: !!lobby.exists },
+        `正在加入「${p.name || '自定义对局'}」`
+      )
     }
     const onInvite = (friend) => {
       if (busy || !friend || !friend.summonerId) return
@@ -521,6 +546,9 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         automation={automation}
         onAutomationChange={onAutomationChange}
         loadCount={loadCount}
+        onCreateCustom={onCreateCustom}
+        onListCustomGames={onListCustomGames}
+        onJoinCustom={onJoinCustom}
       />
     )
   }

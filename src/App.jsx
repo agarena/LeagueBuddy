@@ -4,7 +4,6 @@ import SettingsPage from './pages/SettingsPage.jsx'
 import OverviewPage from './pages/OverviewPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import ClaimPage from './pages/ClaimPage.jsx'
-import BattlePage from './pages/BattlePage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
 import ClientPage from './pages/ClientPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
@@ -55,7 +54,6 @@ export const TABS = [
   { key: 'stats', label: '战绩' },
   { key: 'poro', label: '领取' },
   { key: 'plans', label: '方案' },
-  { key: 'battle', label: '对局' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
 ]
 
@@ -800,9 +798,6 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'plans' ? 'flex' : 'none' }}>
           <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
-        </div>
-        <div className="tab-pane" style={{ display: tab === 'battle' ? 'flex' : 'none' }}>
-          <BattlePage visible={tab === 'battle'} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />

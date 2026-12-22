@@ -70,6 +70,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [otherError, setOtherError] = useState('')
   const [otherLoadingMore, setOtherLoadingMore] = useState(false)
   const [loadCount, setLoadCount] = useState(() => Number(settings.defaultLoadCount) || 50)
+  // 战绩指挥台固定按最多 1000 场统计；详细战绩才按「默认加载局数」拉取并允许切换
+  const statsCount = view === 'dashboard' ? MATCH_SAMPLE_COUNT : loadCount
   const [selfCompare, setSelfCompare] = useState(null)
   const loadOptions = useMemo(
     () => [...new Set([...LOAD_COUNT_OPTIONS, ...PLAYER_LOAD_OPTIONS, Number(settings.defaultLoadCount) || 50, loadCount])].sort((a, b) => a - b),
@@ -79,7 +81,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   useEffect(() => {
     const next = Number(settings.defaultLoadCount) || 50
     setLoadCount((prev) => (prev === next ? prev : next))
-  }, [settings.defaultLoadCount])
+  }, [settings.defaultLoadCount, activeKey])
 
   const detailCache = useRef(new Map())
   const requestRef = useRef(0)
@@ -149,8 +151,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     let cancelled = false
     const startedAt = Date.now()
     const loadOnce = () => Promise.all([
-      loadLocalStats(client, { mode, count: loadCount }),
-      loadGameList(client, { mode, count: loadCount }).catch(() => null),
+      loadLocalStats(client, { mode, count: statsCount }),
+      loadGameList(client, { mode, count: statsCount }).catch(() => null),
       loadTeammates(client, { mode }).catch(() => null)
     ]).then(async (results) => {
       const elapsed = Date.now() - startedAt
@@ -181,7 +183,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       })
 
     return () => { cancelled = true; requestRef.current += 1 }
-  }, [client, mode, version, connected, loadCount])
+  }, [client, mode, version, connected, statsCount])
 
   useEffect(() => {
     if (connected) setSyncError('')
@@ -213,8 +215,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     let cancelled = false
     setSelfCompare(null)
     Promise.all([
-      loadLocalStats(client, { mode, count: loadCount }),
-      loadGameList(client, { mode, count: loadCount }).catch(() => null)
+      loadLocalStats(client, { mode, count: statsCount }),
+      loadGameList(client, { mode, count: statsCount }).catch(() => null)
     ])
       .then(([stats, games]) => {
         if (cancelled) return
@@ -224,7 +226,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         if (!cancelled) setSelfCompare(null)
       })
     return () => { cancelled = true }
-  }, [client, visible, isOther, mode, version, connected, loadCount])
+  }, [client, visible, isOther, mode, version, connected, statsCount])
 
   // 查看他人：按 puuid 拉公开战绩（默认读「默认加载局数」，可在详细战绩里临时切换 50/100/200/500/1000）
   useEffect(() => {
@@ -240,8 +242,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     }
     if (!client) return undefined
     const target = activeKey
-    const dataKey = `${target}|${mode}`
-    const cacheKey = `${dataKey}|${loadCount}`
+    const dataKey = `${target}|${mode}|${view}`
+    const cacheKey = `${dataKey}|${statsCount}`
     const cached = otherCacheRef.current.get(cacheKey)
     if (cached) {
       otherDataKeyRef.current = dataKey
@@ -266,11 +268,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     const cachedProfile = profileCacheRef.current.get(target)
     const previousHistory = soft && otherData ? otherData.history : null
     Promise.all([
-      loadPlayerStats(client, { puuid: target, mode, count: loadCount }),
+      loadPlayerStats(client, { puuid: target, mode, count: statsCount }),
       loadPlayerGames(client, {
         puuid: target,
         mode,
-        count: loadCount,
+        count: statsCount,
         viewerPuuid: dataRef.current?.puuid || null
       }),
       cachedProfile ? Promise.resolve(cachedProfile) : loadPlayerProfile(client, { puuid: target }).catch(() => null),
@@ -307,7 +309,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         setSwitching(false)
       })
     return () => { cancelled = true }
-  }, [client, activeKey, isOther, mode, loadCount, version])
+  }, [client, activeKey, isOther, mode, view, statsCount, version])
 
   useEffect(() => {
     detailCache.current.clear()
@@ -620,10 +622,10 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   const retryActive = useCallback(() => {
     if (isOther) {
-      otherCacheRef.current.delete(`${activeKey}|${mode}|${loadCount}`)
+      otherCacheRef.current.delete(`${activeKey}|${mode}|${view}|${statsCount}`)
     }
     setVersion((value) => value + 1)
-  }, [isOther, activeKey, mode, loadCount])
+  }, [isOther, activeKey, mode, view, statsCount])
 
   const backToSelf = useCallback(() => {
     if (activeKeyRef.current !== 'self') selectTab('self')
@@ -634,7 +636,13 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       {loadingFirst ? (
         <StateView
           title={isOther ? '正在读取他的公开战绩' : '正在读取当前模式的战绩窗口'}
-          hint={isOther ? `先读取最近 ${Number(settings.defaultLoadCount) || 50} 场公开战绩；可在详细战绩里调整拉取场数。` : `首次加载会同时准备模式历史窗口、统计与常驻队友数据；当前按最近 ${loadCount} 场展示。`}
+          hint={isOther
+            ? (view === 'dashboard'
+              ? '战绩指挥台固定读取最近最多 1000 场公开战绩汇总；详细战绩默认只拉取「默认加载局数」场，可在详细战绩里切换。'
+              : `先读取最近 ${loadCount} 场公开战绩（默认加载局数）；可在上方把拉取场数切换到更多场次。`)
+            : (view === 'dashboard'
+              ? '首次加载会同时准备四个模式的历史窗口与常驻队友数据；战绩指挥台固定按最近最多 1000 场统计。'
+              : `正在读取最近 ${loadCount} 场详细战绩；可在上方把拉取场数切换到更多场次。`)}
         />
       ) : null}
       {errorFirst ? (

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconCheck, IconPlus, IconSearch } from '../Icon.jsx'
 import { loadPlayerGames, loadPlayerStats } from '../../lib/matchStats.js'
 import {
+  CUSTOM_PRESETS,
   MODE_GROUPS,
+  QUEUE_CATEGORIES,
   ROLE_LABELS,
   championIconUrl,
   championSplashUrl,
@@ -73,6 +75,16 @@ function splitDisplayName(full) {
   const cut = text.lastIndexOf('#')
   if (cut > 0) return { base: text.slice(0, cut), tag: text.slice(cut + 1) }
   return { base: text, tag: '' }
+}
+
+function customModeLabel(gameMode) {
+  const mode = String(gameMode || '').toUpperCase()
+  if (mode === 'CLASSIC') return '召唤师峡谷'
+  if (mode === 'ARAM' || mode === 'KIWI') return '极地大乱斗'
+  if (mode === 'CHERRY') return '斗魂竞技场'
+  if (mode === 'TFT') return '云顶之弈'
+  if (mode === 'PRACTICETOOL') return '训练模式'
+  return gameMode || ''
 }
 
 export function AutoPanel({ automation, onChange, compact = false }) {
@@ -243,8 +255,24 @@ export default function ClientLobby({
   automation,
   onAutomationChange,
   loadCount,
+  onCreateCustom,
+  onListCustomGames,
+  onJoinCustom,
 }) {
   const groupList = Array.isArray(groups) && groups.length ? groups : MODE_GROUPS
+  const isCustomLobby = !!(lobby.exists && lobby.isCustom)
+  const fallbackCategory = activeQueue && activeQueue.category ? activeQueue.category : (isCustomLobby ? 'custom' : 'pvp')
+  const [categoryKey, setCategoryKey] = useState(fallbackCategory)
+  const [customPanel, setCustomPanel] = useState('create')
+  const [customPreset, setCustomPreset] = useState(CUSTOM_PRESETS[0].key)
+  const [customName, setCustomName] = useState('')
+  const [customPassword, setCustomPassword] = useState('')
+  const [joinPassword, setJoinPassword] = useState('')
+  const [customGames, setCustomGames] = useState([])
+  const [customLoaded, setCustomLoaded] = useState(false)
+  const [customListBusy, setCustomListBusy] = useState(false)
+  const [customError, setCustomError] = useState('')
+  const [customBusy, setCustomBusy] = useState('')
   const [groupKey, setGroupKey] = useState(() => (activeQueue && activeQueue.group) || 'sr')
   const [friendQuery, setFriendQuery] = useState('')
   const [memberStats, setMemberStats] = useState({})
@@ -253,15 +281,87 @@ export default function ClientLobby({
   const friendSearchRef = useRef(null)
 
   useEffect(() => {
-    if (activeQueue && activeQueue.group) setGroupKey(activeQueue.group)
-  }, [activeQueue && activeQueue.key, activeQueue && activeQueue.group])
+    if (activeQueue && activeQueue.key) {
+      if (activeQueue.category) setCategoryKey(activeQueue.category)
+      if (activeQueue.group) setGroupKey(activeQueue.group)
+    }
+  }, [activeQueue && activeQueue.key])
 
-  const activeGroup = groupList.find((g) => g.key === groupKey) || groupList[0]
+  useEffect(() => {
+    if (isCustomLobby) setCategoryKey('custom')
+  }, [isCustomLobby])
+
+  const activeCategory = QUEUE_CATEGORIES.find((c) => c.key === categoryKey) || QUEUE_CATEGORIES[0]
+  const categoryGroups = useMemo(
+    () => groupList.filter((g) => (g.category || 'pvp') === categoryKey && (Array.isArray(queues) ? queues : []).some((q) => (q.category || 'pvp') === categoryKey && q.group === g.key)),
+    [groupList, queues, categoryKey]
+  )
+  const activeGroup = categoryGroups.find((g) => g.key === groupKey) || categoryGroups[0] || MODE_GROUPS[0]
   const groupQueues = useMemo(
-    () => (Array.isArray(queues) ? queues : []).filter((q) => (q.group || 'sr') === groupKey),
-    [queues, groupKey]
+    () => (Array.isArray(queues) ? queues : []).filter((q) => (q.category || 'pvp') === categoryKey && q.group === activeGroup.key),
+    [queues, categoryKey, activeGroup.key]
   )
   const hasAvailableInGroup = groupQueues.some((q) => q.available !== false)
+
+  const pickCategory = useCallback((key) => {
+    setCategoryKey(key)
+    setCustomError('')
+    if (key === 'custom') return
+    const nextGroups = groupList.filter((g) => (g.category || 'pvp') === key)
+    const firstWithQueue = nextGroups.find((g) => (queues || []).some((q) => (q.category || 'pvp') === key && q.group === g.key && q.available !== false))
+    const target = firstWithQueue || nextGroups[0]
+    if (target) setGroupKey(target.key)
+  }, [groupList, queues])
+
+  const loadCustomGames = useCallback(async () => {
+    if (!onListCustomGames || customListBusy) return
+    setCustomListBusy(true)
+    setCustomError('')
+    try {
+      const res = await onListCustomGames()
+      const list = res && (Array.isArray(res.customGames) ? res.customGames : (res.data && Array.isArray(res.data.customGames) ? res.data.customGames : null))
+      if (list) setCustomGames(list)
+      else if (res && res.ok === false) setCustomError(res.error || '读取自定义房间失败')
+    } catch (err) {
+      setCustomError((err && err.message) || '读取自定义房间失败')
+    } finally {
+      setCustomListBusy(false)
+      setCustomLoaded(true)
+    }
+  }, [onListCustomGames, customListBusy])
+
+  useEffect(() => {
+    if (categoryKey === 'custom' && customPanel === 'join' && !customLoaded && !customListBusy) loadCustomGames()
+  }, [categoryKey, customPanel, customLoaded, customListBusy, loadCustomGames])
+
+  const submitCreateCustom = useCallback(async () => {
+    if (!onCreateCustom || customBusy) return
+    setCustomError('')
+    const preset = CUSTOM_PRESETS.find((p) => p.key === customPreset) || CUSTOM_PRESETS[0]
+    setCustomBusy('create')
+    try {
+      const res = await onCreateCustom({ preset: preset.key, name: customName.trim(), password: customPassword.trim() })
+      if (res && res.ok === false) setCustomError(res.error || '创建自定义对局失败')
+    } catch (err) {
+      setCustomError((err && err.message) || '创建自定义对局失败')
+    } finally {
+      setCustomBusy('')
+    }
+  }, [onCreateCustom, customBusy, customPreset, customName, customPassword])
+
+  const submitJoinCustom = useCallback(async (game) => {
+    if (!onJoinCustom || customBusy || !game || game.full) return
+    setCustomError('')
+    setCustomBusy('join:' + game.partyId)
+    try {
+      const res = await onJoinCustom({ partyId: game.partyId, name: game.lobbyName, password: joinPassword, replace: !!lobby.exists })
+      if (res && res.ok === false) setCustomError(res.error || '加入自定义对局失败')
+    } catch (err) {
+      setCustomError((err && err.message) || '加入自定义对局失败')
+    } finally {
+      setCustomBusy('')
+    }
+  }, [onJoinCustom, customBusy, joinPassword, lobby.exists])
 
   // 队伍成员：近 N 场胜率 / KDA / 招牌英雄 / 上把战绩
   const puuidKey = useMemo(() => (members || []).map((m) => m.puuid || '').join('|'), [members])
@@ -312,7 +412,6 @@ export default function ClientLobby({
     }
   }, [])
 
-  const activeKey = lobby.exists ? (activeQueue && activeQueue.key) : (activeQueue && activeQueue.key)
   const emptySlots = Math.max(0, maxMembers - members.length)
   const leaderMember = members.find((m) => m.isLeader) || null
 
@@ -320,9 +419,13 @@ export default function ClientLobby({
     <section className="cl-page cl-lobby">
       <div className="cl-head cl-lobby-head">
         <div>
-          <div className="cl-eyebrow"><em>01</em> 房间 · {lobby.exists ? '等待队伍' : '选择模式'}</div>
-          <h1>{activeQueue ? activeQueue.name : (activeGroup ? activeGroup.name : '选择模式')}</h1>
-          <p>{activeQueue ? `${activeQueue.mode || (activeGroup && activeGroup.name) || ''}${activeQueue.estimate ? ` · 预计等待 ${activeQueue.estimate.replace(/^约\s*/, '')}` : ''}` : (activeGroup ? activeGroup.desc : '')}</p>
+          <div className="cl-eyebrow"><em>01</em> {isCustomLobby ? '自定义对局' : `房间 · ${lobby.exists ? '等待队伍' : '选择模式'}`}</div>
+          <h1>{isCustomLobby ? (lobby.lobbyName || '自定义对局') : (activeQueue ? activeQueue.name : (activeGroup ? activeGroup.name : '选择模式'))}</h1>
+          <p>
+            {isCustomLobby
+              ? `自定义对局 · ${lobby.maxLobbySize || 10} 人房${lobby.gameMode ? ` · ${customModeLabel(lobby.gameMode)}` : ''}`
+              : (activeQueue ? `${activeQueue.mode || (activeGroup && activeGroup.name) || ''}${activeQueue.estimate ? ` · 预计等待 ${activeQueue.estimate.replace(/^约\s*/, '')}` : ''}` : (activeGroup ? activeGroup.desc : ''))}
+          </p>
         </div>
         <div className="cl-lobby-head-side">
           {summoner ? (
@@ -342,57 +445,136 @@ export default function ClientLobby({
           <section className="cl-panel cl-modes-panel">
             <div className="cl-panel-title">
               <b>选择模式</b>
-              <span>以客户端当前实际开放为准</span>
+              <span>与客户端一致的完整模式分类</span>
             </div>
-            <div className="cl-mode-groups" role="tablist" aria-label="模式大类">
-              {groupList.map((g) => {
-                const count = (Array.isArray(queues) ? queues : []).filter((q) => (q.group || 'sr') === g.key).length
-                const active = groupKey === g.key
-                return (
-                  <button
-                    key={g.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={'cl-mode-group' + (active ? ' is-active' : '')}
-                    onClick={() => setGroupKey(g.key)}
-                  >
-                    <span className="cl-mode-glyph">{GROUP_GLYPHS[g.key] || GROUP_GLYPHS.sr}</span>
-                    <b>{g.name}</b>
-                    <em>{g.badge}{count ? ` · ${count} 项` : ''}</em>
-                  </button>
-                )
-              })}
+            <div className="cl-category-tabs" role="tablist" aria-label="模式大类">
+              {QUEUE_CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={categoryKey === c.key}
+                  className={'cl-category-tab' + (categoryKey === c.key ? ' is-active' : '')}
+                  onClick={() => pickCategory(c.key)}
+                >
+                  {c.name}
+                </button>
+              ))}
             </div>
-            <p className="cl-mode-desc">{activeGroup ? activeGroup.desc : ''}</p>
-            <div className="cl-mode-queues">
-              {groupQueues.map((q) => {
-                const active = lobby.exists ? activeKey === q.key : false
-                const unavailable = q.available === false
-                return (
-                  <button
-                    key={q.key}
-                    type="button"
-                    className={'cl-queue-row' + (active ? ' is-active' : '') + (unavailable ? ' is-unavailable' : '')}
-                    disabled={!!busy || unavailable}
-                    onClick={() => onPickQueue(q)}
-                    title={unavailable ? '当前客户端暂未开放这个模式' : `选择 ${q.name}`}
-                  >
-                    <span className="cl-queue-row-main">
-                      <b>{q.name}</b>
-                      {active ? (
-                        <em className="cl-queue-row-current">当前{q.estimate ? ` · ${q.estimate}` : ''}</em>
-                      ) : (
-                        <em>{unavailable ? '暂未开放' : (q.estimate || (q.maxParty ? `1–${q.maxParty} 人` : ''))}</em>
-                      )}
-                    </span>
-                    <span className="cl-queue-row-sub">{unavailable ? '当前客户端暂未开放，无法选择' : q.detail}</span>
-                  </button>
-                )
-              })}
-              {!groupQueues.length ? <div className="cl-mode-empty">这个大类暂时没有可选模式</div> : null}
-              {groupQueues.length && !hasAvailableInGroup ? <div className="cl-mode-empty">当前客户端暂未开放这一类的模式</div> : null}
-            </div>
+            {categoryKey === 'custom' ? (
+              <div className="cl-custom-panel">
+                <div className="cl-custom-switch" role="tablist" aria-label="自定义对局操作">
+                  <button type="button" role="tab" aria-selected={customPanel === 'create'} className={customPanel === 'create' ? 'is-active' : ''} onClick={() => { setCustomPanel('create'); setCustomError('') }}>创建自定义对局</button>
+                  <button type="button" role="tab" aria-selected={customPanel === 'join'} className={customPanel === 'join' ? 'is-active' : ''} onClick={() => { setCustomPanel('join'); setCustomError('') }}>加入自定义对局</button>
+                </div>
+                {customError ? <div className="cl-custom-error" role="alert">{customError}</div> : null}
+                {customPanel === 'create' ? (
+                  <div className="cl-custom-form">
+                    <label className="cl-custom-field">
+                      <span>对局类型</span>
+                      <select className="select cl-custom-select" value={customPreset} onChange={(event) => setCustomPreset(event.target.value)} aria-label="自定义对局类型">
+                        {CUSTOM_PRESETS.map((preset) => <option key={preset.key} value={preset.key}>{preset.name}</option>)}
+                      </select>
+                    </label>
+                    <label className="cl-custom-field">
+                      <span>房间名称</span>
+                      <input className="input" type="text" maxLength={40} value={customName} onChange={(event) => setCustomName(event.target.value)} placeholder={(CUSTOM_PRESETS.find((p) => p.key === customPreset) || CUSTOM_PRESETS[0]).name} aria-label="房间名称" />
+                    </label>
+                    <label className="cl-custom-field">
+                      <span>房间密码（可选）</span>
+                      <input className="input" type="text" maxLength={20} value={customPassword} onChange={(event) => setCustomPassword(event.target.value)} placeholder="留空表示不设密码" aria-label="房间密码" />
+                    </label>
+                    <p className="cl-custom-desc">{(CUSTOM_PRESETS.find((p) => p.key === customPreset) || CUSTOM_PRESETS[0]).desc} · 创建后会直接进入客户端房间，右侧好友列表可以拉人。</p>
+                    <button type="button" className="cl-btn-start cl-custom-submit" disabled={!!busy || !!customBusy} onClick={submitCreateCustom}>
+                      {customBusy === 'create' ? '正在创建…' : '创建自定义对局 →'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="cl-custom-form">
+                    <div className="cl-custom-join-bar">
+                      <label className="cl-custom-field">
+                        <span>房间密码（有密码的房间填写）</span>
+                        <input className="input" type="text" maxLength={20} value={joinPassword} onChange={(event) => setJoinPassword(event.target.value)} placeholder="没有密码留空" aria-label="要加入房间的密码" />
+                      </label>
+                      <button type="button" className="btn cl-custom-refresh" disabled={customListBusy} onClick={() => { setCustomLoaded(false); loadCustomGames() }}>{customListBusy ? '刷新中…' : '刷新列表'}</button>
+                    </div>
+                    <div className="cl-custom-list">
+                      {customListBusy && !customGames.length ? <div className="cl-mode-empty">正在读取公开的自定义房间…</div> : null}
+                      {!customListBusy && customLoaded && !customGames.length ? <div className="cl-mode-empty">暂时没有找到可加入的自定义房间，点击右上角刷新试试。</div> : null}
+                      {customGames.map((game) => (
+                        <div key={game.partyId} className={'cl-custom-row' + (game.full ? ' is-full' : '')}>
+                          <div className="cl-custom-row-main">
+                            <b title={game.lobbyName}>{game.hasPassword ? '🔒 ' : ''}{game.lobbyName}</b>
+                            <span>{game.modeLabel}{game.ownerName ? ` · 房主 ${game.ownerName}` : ''}</span>
+                          </div>
+                          <em className="cl-custom-slot">{game.filled}/{game.max || '?'}</em>
+                          <button
+                            type="button"
+                            className="cl-custom-join"
+                            disabled={game.full || !!customBusy}
+                            onClick={() => submitJoinCustom(game)}
+                          >
+                            {game.full ? '已满' : (customBusy === 'join:' + game.partyId ? '加入中…' : '加入')}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="cl-mode-groups" role="tablist" aria-label="模式分组">
+                  {categoryGroups.map((g) => {
+                    const count = (Array.isArray(queues) ? queues : []).filter((q) => (q.category || 'pvp') === categoryKey && q.group === g.key).length
+                    const active = activeGroup && activeGroup.key === g.key
+                    return (
+                      <button
+                        key={g.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={'cl-mode-group' + (active ? ' is-active' : '')}
+                        onClick={() => setGroupKey(g.key)}
+                      >
+                        <span className="cl-mode-glyph">{GROUP_GLYPHS[g.key] || GROUP_GLYPHS[categoryKey === 'ai' ? 'sr' : categoryKey] || GROUP_GLYPHS.sr}</span>
+                        <b>{g.name}</b>
+                        <em>{g.badge}{count ? ` · ${count} 项` : ''}</em>
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="cl-mode-desc">{activeGroup ? activeGroup.desc : activeCategory.desc}</p>
+                <div className="cl-mode-queues">
+                  {groupQueues.map((q) => {
+                    const active = lobby.exists && !isCustomLobby ? activeQueue && activeQueue.key === q.key : false
+                    const unavailable = q.available === false
+                    return (
+                      <button
+                        key={q.key}
+                        type="button"
+                        className={'cl-queue-row' + (active ? ' is-active' : '') + (unavailable ? ' is-unavailable' : '')}
+                        disabled={!!busy || unavailable}
+                        onClick={() => onPickQueue(q)}
+                        title={unavailable ? '当前客户端暂未开放这个模式' : `选择 ${q.name}`}
+                      >
+                        <span className="cl-queue-row-main">
+                          <b>{q.name}</b>
+                          {active ? (
+                            <em className="cl-queue-row-current">当前{q.estimate ? ` · ${q.estimate}` : ''}</em>
+                          ) : (
+                            <em>{unavailable ? '暂未开放' : (q.estimate || (q.maxParty ? `1–${q.maxParty} 人` : ''))}</em>
+                          )}
+                        </span>
+                        <span className="cl-queue-row-sub">{unavailable ? '当前客户端暂未开放，无法选择' : q.detail}</span>
+                      </button>
+                    )
+                  })}
+                  {!groupQueues.length ? <div className="cl-mode-empty">这个分组当前客户端没有可选模式</div> : null}
+                  {groupQueues.length && !hasAvailableInGroup ? <div className="cl-mode-empty">当前客户端暂未开放这一组的模式</div> : null}
+                </div>
+              </>
+            )}
           </section>
 
           <AutoPanel automation={automation} onChange={onAutomationChange} />
@@ -421,7 +603,7 @@ export default function ClientLobby({
                       title={!lobby.canStartActivity ? '还有队友没有准备好，暂时不能开始' : '开始匹配'}
                       onClick={onStart}
                     >
-                      {busy === 'queue:start' ? '正在开始…' : '开始匹配 →'}
+                      {busy === 'queue:start' ? '正在开始…' : (isCustomLobby ? '开始游戏 →' : '开始匹配 →')}
                     </button>
                   ) : (
                     <span className="cl-wait-leader">等待房主开始匹配</span>
@@ -429,7 +611,7 @@ export default function ClientLobby({
                   <button type="button" className="btn ghost" disabled={!!busy} onClick={onLeave}>离开房间</button>
                 </div>
               </div>
-              <div className="cl-hero-row" data-slots={maxMembers}>
+            <div className="cl-hero-row" data-slots={maxMembers}>
                 {members.map((member, index) => {
                   const displayName = member.name || (member.isSelf && summoner ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '') || `玩家 ${index + 1}`
                   return (
@@ -446,7 +628,7 @@ export default function ClientLobby({
                     />
                   )
                 })}
-                {Array.from({ length: Math.min(emptySlots, 5) }).map((_, i) => (
+                {Array.from({ length: Math.min(emptySlots, 10) }).map((_, i) => (
                   <button key={'empty-' + i} type="button" className="cl-hero-empty" onClick={focusFriends} title="在右侧好友列表里邀请">
                     <span className="cl-hero-empty-ico"><IconPlus size={19} /></span>
                     <b>邀请好友</b>
@@ -456,8 +638,10 @@ export default function ClientLobby({
               </div>
               <p className="cl-party-hint">
                 {lobby.isLeader
-                  ? (lobby.canStartActivity ? '你是房主 · 队伍就绪后即可开始匹配；未满员时系统会自动补齐队友' : '等待队友准备完成；房主离开房间会解散队伍')
-                  : `等待房主${leaderMember && leaderMember.name ? ` ${showName ? leaderMember.name : ''}` : ''}开始匹配 · 你可以随时离开房间`}
+                  ? (isCustomLobby
+                    ? '你是房主 · 右侧好友列表可以邀请队友，人齐后点「开始游戏」由客户端开始自定义对局'
+                    : (lobby.canStartActivity ? '你是房主 · 队伍就绪后即可开始匹配；未满员时系统会自动补齐队友' : '等待队友准备完成；房主离开房间会解散队伍'))
+                  : `等待房主${leaderMember && leaderMember.name ? ` ${showName ? leaderMember.name : ''}` : ''}开始游戏 · 你可以随时离开房间`}
               </p>
             </>
           ) : (

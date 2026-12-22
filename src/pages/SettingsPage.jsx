@@ -76,7 +76,7 @@ export default function SettingsPage({
   const changeLoadCount = async (value) => {
     setLoadNotice('')
     const result = await updateSettings({ defaultLoadCount: Number(value) })
-    setLoadNotice(result.ok ? `已改为 ${Number(value)} 场，所有近期统计与默认加载会同步更新` : (result.error || '保存失败'))
+    setLoadNotice(result.ok ? `已改为 ${Number(value)} 场，详细战绩默认加载与查看他人默认拉取会同步更新` : (result.error || '保存失败'))
   }
   return (
     <div className="pane">
@@ -128,7 +128,7 @@ export default function SettingsPage({
             <span className="muted">当前：近 {loadCount} 场</span>
           </div>
           <div className="hint" style={{ marginTop: 8 }}>
-            统一控制选人队友卡、当前对局近期战绩、查看他人战绩默认拉取数、详细战绩默认加载数和左侧「总览」的统计场次；详细战绩里的临时「拉取场数」只影响当前查看。
+            统一控制详细战绩默认加载数（自己和他人）、查看他人战绩默认拉取数、选人队友卡/当前对局近期战绩以及左侧「总览」的统计场次；战绩指挥台固定按最近最多 1000 场统计，详细战绩里的临时「拉取场数」只影响当前查看的玩家。
           </div>
           {loadNotice ? <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>{loadNotice}</div> : null}
         </div>

@@ -3,11 +3,33 @@
 export const CLIENT_LOAD_OPTIONS = [50, 100, 200, 500, 1000]
 export const CLIENT_DEFAULT_LOAD = 50
 
+export const QUEUE_CATEGORIES = [
+  { key: 'pvp', name: '玩家对战', en: 'PVP', desc: '与真人玩家对战：匹配、排位、大乱斗与轮换模式' },
+  { key: 'ai', name: '人机对战', en: 'CO-OP VS AI', desc: '和其他玩家一起对抗电脑，练习英雄与配合' },
+  { key: 'training', name: '训练', en: 'TRAINING', desc: '新手教程与训练模式' },
+  { key: 'custom', name: '自定义', en: 'CUSTOM', desc: '创建自定义对局或加入其他人的自定义房间' },
+]
+
 export const MODE_GROUPS = [
-  { key: 'sr', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
-  { key: 'aram', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
-  { key: 'arena', name: '斗魂竞技场', en: 'ARENA', badge: '2v2v2v2', desc: '双人小队多轮对决，用强化符文搭配出最强组合。' },
-  { key: 'tft', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+  { key: 'sr', category: 'pvp', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
+  { key: 'classic', category: 'pvp', name: '经典召唤师峡谷', en: 'CLASSIC RIFT', badge: '5v5', desc: '来自《英雄联盟》初期的经典召唤师峡谷玩法，体验最初的设计。' },
+  { key: 'aram', category: 'pvp', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
+  { key: 'arena', category: 'pvp', name: '斗魂竞技场', en: 'ARENA', badge: '3x6', desc: '多支小队轮番激战，用强化符文搭配出最强组合。' },
+  { key: 'tft', category: 'pvp', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+  { key: 'other', category: 'pvp', name: '更多模式', en: 'ROTATION', badge: '轮换', desc: '客户端当前开放的限时与轮换模式。' },
+  { key: 'ai-sr', category: 'ai', name: '召唤师峡谷', en: 'CO-OP VS AI', badge: '5v5', desc: '与其他玩家一起对抗人工智能组成的队伍，练习英雄与配合。' },
+  { key: 'ai-classic', category: 'ai', name: '经典模式', en: 'CLASSIC VS AI', badge: '5v5', desc: '在经典召唤师峡谷玩法中组队与机器人进行 5v5 对战。' },
+  { key: 'ai-aram', category: 'ai', name: '极地大乱斗', en: 'ARAM VS AI', badge: '5v5', desc: '极地大乱斗人机对战。' },
+  { key: 'ai-other', category: 'ai', name: '更多模式', en: 'MORE', badge: '轮换', desc: '客户端当前开放的其他类人机模式。' },
+  { key: 'training', category: 'training', name: '训练', en: 'TRAINING', badge: '', desc: '新手教程与训练模式，用来熟悉操作和练习英雄。' },
+]
+
+export const CUSTOM_PRESETS = [
+  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
+  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
+  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
+  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
+  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ]
 
 export const ROLE_LABELS = {

@@ -1989,6 +1989,11 @@
   background: linear-gradient(180deg, rgba(13, 23, 33, 0.94), rgba(8, 16, 24, 0.94));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.22);
 }
+/* 详细战绩：左侧资料固定、右侧对局列表独立滚动（窄屏回退为整页滚动） */
+.rd-view-archive.is-active { overflow-y: hidden; }
+.rd-view-archive.is-active .rd-archive-shell { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+.rd-view-archive.is-active .rd-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.rd-view-archive.is-active .rd-archive-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .rd-archive-main {
   min-width: 0;
   padding: 12px 14px 6px;
@@ -2679,6 +2684,10 @@
   .rd-mode { height: 29px; padding: 0 8px; font-size: 11px; flex: 0 0 auto; }
   .rd-viewbar-side { flex-basis: 100%; justify-content: flex-start; }
   .rd-archive-shell { grid-template-columns: 1fr; }
+  .rd-view-archive.is-active { overflow-y: auto; }
+  .rd-view-archive.is-active .rd-archive-shell { flex: none; }
+  .rd-view-archive.is-active .rd-side,
+  .rd-view-archive.is-active .rd-archive-main { overflow: visible; }
   .rd-side { border-right: 0; border-bottom: 1px solid var(--cd-line); }
   .rd-archive-main { padding: 10px 10px 6px; }
   .rd-archive-bar .rd-archive-meta { margin-left: 0; }

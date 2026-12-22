@@ -164,9 +164,9 @@ test('recommendation and state copy distinguish insufficient samples, empty and 
 test('stats page reloads when connection state changes and clears stale sync failure', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(source, /function MatchStatsPage\(\{[^}]*connected = false/)
-  assert.match(source, /\[client, mode, version, connected, loadCount\]/)
+  assert.match(source, /\[client, mode, version, connected, statsCount\]/)
   assert.match(source, /if \(connected\) setSyncError\(''\)/)
-  assert.match(source, /loadLocalStats\(client, \{ mode, count: loadCount \}\)/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: statsCount \}\)/)
   assert.match(source, /loadTeammates\(client, \{ mode \}\)/)
 })
 
@@ -179,9 +179,20 @@ test('claim and stats pages prefetch once connected instead of waiting for tab v
 
   const stats = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
   assert.match(stats, /\[client, connected, assets\]/)
-  assert.match(stats, /\[client, mode, version, connected, loadCount\]/)
+  assert.match(stats, /\[client, mode, version, connected, statsCount\]/)
   assert.match(stats, /const requestId = \+\+requestRef\.current[\s\S]*?const firstLoad = !dataRef\.current/)
   assert.equal(/useEffect\(\(\) => \{\s*if \(!visible\) return undefined\s*const requestId/.test(stats), false)
+})
+
+test('指挥台固定按 1000 场统计，详细战绩才按默认加载局数拉取', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'pages', 'MatchStatsPage.jsx'), 'utf8')
+  assert.match(page, /const statsCount = view === 'dashboard' \? MATCH_SAMPLE_COUNT : loadCount/)
+  assert.match(page, /loadLocalStats\(client, \{ mode, count: statsCount \}\)/)
+  assert.match(page, /loadGameList\(client, \{ mode, count: statsCount \}\)/)
+  assert.match(page, /loadPlayerStats\(client, \{ puuid: target, mode, count: statsCount \}\)/)
+  assert.match(page, /loadPlayerGames\(client, \{[\s\S]*?count: statsCount/)
+  assert.match(page, /\[client, mode, version, connected, statsCount\]/)
+  assert.match(page, /view === 'dashboard'[\s\S]*?战绩指挥台固定按最近最多 1000 场统计/)
 })
 
 test('match card formatting helpers handle relative time, map and queue labels', () => {
@@ -580,7 +591,7 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
   assert.equal(/LP 净变化|LpChip|lpSummary/.test(files), false, 'LP 净变化已移除')
   assert.equal(/<select[^>]*aria-label="(样本量|同步场数)"/.test(page), false)
   assert.match(page, /defaultLoadCount|loadCount/)
-  assert.match(page, /mode, count: loadCount/)
+  assert.match(page, /mode, count: statsCount/)
 })
 
 test('mode slider includes 全部 plus four full-name modes and requests 1000 games per mode', () => {
@@ -598,7 +609,7 @@ test('mode slider includes 全部 plus four full-name modes and requests 1000 ga
   assert.match(modeSwitch, /rd-mode/)
   assert.match(scope, /rd-scope-strip/)
   assert.match(page, /count: MATCH_SAMPLE_COUNT/)
-  assert.match(page, /loadGameList\(client, \{ mode, count: loadCount \}\)/)
+  assert.match(page, /loadGameList\(client, \{ mode, count: statsCount \}\)/)
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'deck', 'matches.css'), 'utf8')
   assert.match(css, /\.rd-mode\.is-active/)
   assert.match(css, /\.rd-modes/)
@@ -609,7 +620,7 @@ test('mode switch keeps previous window under sampling overlay and reloads the s
   assert.match(source, /setSwitching\(true\)/)
   assert.match(source, /rd-dashboard' \+ \(switching \? ' is-sampling' : ''\)/)
   assert.match(source, /SAMPLING · 正在重新采样/)
-  assert.match(source, /loadLocalStats\(client, \{ mode, count: loadCount \}\)/)
+  assert.match(source, /loadLocalStats\(client, \{ mode, count: statsCount \}\)/)
   assert.match(source, /if \(!firstLoad\)|if \(firstLoad\) setStatus\('loading'\)/)
 })
 

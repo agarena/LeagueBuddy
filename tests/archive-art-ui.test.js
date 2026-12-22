@@ -43,20 +43,28 @@ test('玩家页签只在详细战绩与指挥台出现，当前对局已并入�
   assert.equal(switcher.includes('当前对局'), false, '战绩视图切换器只保留指挥台与详细战绩')
   assert.match(profile, /buildRecentPeers/)
   assert.match(profile, /他和我的历史对局/)
-  assert.match(profile, /客户端只提供本人资产数据，他人页显示为不可见/)
+  assert.equal(profile.includes('AssetsSection'), false, '详细战绩左侧不再显示资产')
+  assert.equal(/rd-asset-grid/.test(profile), false, '资产模块已从资料栏移除')
 })
 
-test('左侧资料栏展示总览、英雄点数、资产与最近同场/历史同局，并复用真实图标链', () => {
+test('左侧资料栏展示总览、英雄点数与最近同场/历史同局，并复用真实图标链', () => {
   const panel = read('src/components/match/PlayerProfilePanel.jsx')
   const css = read('src/styles/deck/matches.css')
-  for (const text of ['Akari Score', '平均 KDA', '参团率', '伤害占比', '承伤占比', '经济占比', '补刀 / 分', '常用位置', '英雄点数', '资产', '点券', '蓝色精粹', '橙色精粹', '神话精粹', '最近同场', '同队', '对手', '与我同队', '与我对手']) {
+  for (const text of ['Akari Score', '平均 KDA', '参团率', '伤害占比', '承伤占比', '经济占比', '补刀 / 分', '常用位置', '英雄点数', '最近同场', '同队', '对手', '与我同队', '与我对手']) {
     assert.ok(panel.includes(text), `PlayerProfilePanel missing ${text}`)
+  }
+  for (const text of ['点券', '蓝色精粹', '橙色精粹', '神话精粹', '资产']) {
+    assert.equal(panel.includes(text), false, `PlayerProfilePanel 不再包含 ${text}`)
   }
   assert.match(panel, /ProfileAvatar/)
   assert.match(panel, /MatchIcon/)
   assert.match(panel, /summonerNameText\(showName, rawName/)
   assert.match(css, /\.rd-archive-shell\s*\{[\s\S]*?overflow: hidden;/)
   assert.match(css, /\.rd-side\s*\{[\s\S]*?border-right: 1px solid var\(--cd-line\)/)
+  // 详细战绩左右分栏独立滚动：左侧资料栏固定，只滚动右侧对局列表
+  assert.match(css, /\.rd-view-archive\.is-active\s*\{[\s\S]*?overflow-y: hidden/)
+  assert.match(css, /\.rd-view-archive\.is-active \.rd-side\s*\{[\s\S]*?overflow-y: auto/)
+  assert.match(css, /\.rd-view-archive\.is-active \.rd-archive-main\s*\{[\s\S]*?overflow-y: auto/)
 })
 
 test('顶栏把两视图与模式切换合并为一行，模式滑块渲染全部加四个模式', () => {
@@ -261,8 +269,9 @@ test('他人战绩默认取「默认加载局数」设置（默认 50），可�
   assert.match(lib, /PLAYER_LOAD_OPTIONS = \[10, 20, 50, 100, 200, 500, 1000\]/)
   assert.match(page, /useAppSettings/)
   assert.match(page, /const \[loadCount, setLoadCount\] = useState\(\(\) => Number\(settings\.defaultLoadCount\) \|\| 50\)/)
-  assert.match(page, /loadPlayerStats\(client, \{ puuid: target, mode, count: loadCount \}\)/)
-  assert.match(page, /loadPlayerGames\(client, \{[\s\S]*?count: loadCount/)
+  assert.match(page, /view === 'dashboard' \? MATCH_SAMPLE_COUNT : loadCount/)
+  assert.match(page, /loadPlayerStats\(client, \{ puuid: target, mode, count: statsCount \}\)/)
+  assert.match(page, /loadPlayerGames\(client, \{[\s\S]*?count: statsCount/)
   assert.match(page, /loadPlayerGameDetail\(client, \{ puuid: activeKey, gameId, count: loadCount \}\)/)
   assert.match(page, /loadCount=\{loadCount\}/)
   assert.match(page, /loadOptions=\{loadOptions\}/)

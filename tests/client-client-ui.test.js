@@ -178,3 +178,31 @@ test('客户端页面辅助函数：阶段判断、倒计时、房间准备、�
   assert.equal(lib.profileIconUrl(7), 'lcu://lol-game-data/assets/v1/profile-icons/7.jpg')
   assert.equal(lib.championIconUrl(0), '')
 })
+
+test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入自定义对局', () => {
+  const app = read('src/App.jsx')
+  assert.equal(app.includes('BattlePage'), false, 'App 不再挂载对局页')
+  assert.equal(app.includes("{ key: 'battle'"), false, '顶栏不再有对局页签')
+  const lobby = read('src/components/client/ClientLobby.jsx')
+  for (const text of ['QUEUE_CATEGORIES', 'cl-category-tab', 'cl-category-tabs', 'cl-custom-panel', '创建自定义对局', '加入自定义对局', 'cl-custom-row', 'CUSTOM_PRESETS', 'cl-custom-submit', '开始游戏 →']) {
+    assert.ok(lobby.includes(text), `ClientLobby missing ${text}`)
+  }
+  assert.match(lobby, /onCreateCustom/)
+  assert.match(lobby, /onListCustomGames/)
+  assert.match(lobby, /onJoinCustom/)
+  const page = read('src/pages/ClientPage.jsx')
+  for (const text of ['CUSTOM_PRESETS', 'lobby:createCustom', 'customGames:list', 'customGames:join', 'replace: true']) {
+    assert.ok(page.includes(text), `ClientPage missing ${text}`)
+  }
+  const room = read('core/client/room.js')
+  for (const text of ['QUEUE_CATEGORIES', 'CUSTOM_PRESETS', 'customGameLobby', 'customGames:list', 'customGames:join', '/lol-lobby/v1/custom-games', '/lol-lobby/v2/party/', 'normalizeCustomGames']) {
+    assert.ok(room.includes(text), `room.js missing ${text}`)
+  }
+  const service = read('electron/client-service.js')
+  assert.match(service, /normalizeCustomGames/)
+  assert.match(service, /customGames: normalizeCustomGames\(captured\)/)
+  const lib = loadBundled('src/lib/clientRoom.js')
+  assert.deepEqual(lib.QUEUE_CATEGORIES.map((c) => c.key), ['pvp', 'ai', 'training', 'custom'])
+  assert.ok(lib.MODE_GROUPS.some((g) => g.key === 'classic' && g.category === 'pvp'))
+  assert.ok(lib.CUSTOM_PRESETS.some((p) => p.key === 'practice' && p.gameMode === 'PRACTICETOOL'))
+})

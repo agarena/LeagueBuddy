@@ -32,7 +32,7 @@ export default function ScopeBar({
   const subjectText = summonerNameText(showName, subjectName, '该玩家')
   const windowStatus = windowInfo
     ? windowInfo.source === 'sgp-player'
-      ? `公开战绩 ${windowInfo.count}/${windowInfo.limit} 场 · 可在详细战绩里调整拉取场数`
+      ? `公开战绩 ${windowInfo.count}/${windowInfo.limit} 场 · 指挥台按最多 1000 场汇总`
       : mode === 'all'
         ? `全部模式 ${windowInfo.count}/${windowInfo.limit} 场 · 四模式合并最近 ${windowInfo.limit} 场`
         : windowInfo.capped || windowInfo.count >= windowInfo.limit
@@ -53,8 +53,8 @@ export default function ScopeBar({
             <div className="rd-page-title-block">
               <p className="cd-page-sub rd-scope-desc">
                 {isOther
-                  ? `正在查看 ${subjectText} 的战绩指挥台：按当前已拉取的公开战绩（可在详细战绩里调整到最多 1000 场）汇总，模块口径与本人一致。`
-                  : '四个模式各自归档最近最多 1000 场历史，当前按所选场数与模式统计；可切到「全部」合并查看，也可在详细战绩里调整拉取场数；每局结束后会自动增量刷新。'}
+                  ? `正在查看 ${subjectText} 的战绩指挥台：固定按最近最多 1000 场公开战绩汇总，模块口径与本人一致；详细战绩默认按「默认加载局数」拉取，可在那里切换更多场次。`
+                  : '四个模式各自归档最近最多 1000 场历史；战绩指挥台固定按最近最多 1000 场统计（可切到「全部」合并查看，每局结束后自动增量刷新）；详细战绩默认按「默认加载局数」拉取，可在详细战绩里切换场数。'}
               </p>
             </div>
             <div className="rd-scope-actions">
@@ -101,7 +101,7 @@ export default function ScopeBar({
             <details className="rd-excluded">
               <summary>口径与排除</summary>
               <span>
-                口径：每模式归档最近最多 1000 场历史，页面统计与「总览」跟随当前选择的场次和模式；国服接口只提供账号最近约 1000 场全局历史，按模式归档后随新对局持续累计。
+                口径：每模式归档最近最多 1000 场历史，战绩指挥台固定按每模式最多 1000 场统计；详细战绩默认按「默认加载局数」拉取并可临时切换；国服接口只提供账号最近约 1000 场全局历史，按模式归档后随新对局持续累计。
                 {excluded ? ` · ${excluded}` : ''}
               </span>
             </details>

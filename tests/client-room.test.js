@@ -19,8 +19,9 @@ const { createClientService } = require('../electron/client-service')
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 test('客户端页面：排队模式表与阶段映射', () => {
-  assert.deepEqual(QUEUES.map((q) => q.queueId), [430, 480, 420, 440, 450, 1700, 1090, 1100])
+  assert.equal(QUEUES.map((q) => q.queueId).join(','), '430,480,420,440,4310,450,2400,1750,1090,1100,4320')
   assert.equal(queueByKey('flex').name, '排位赛 灵活排位')
+  assert.equal(queueByKey('classic').name, '经典模式 5v5')
   assert.equal(queueById(450).name, '极地大乱斗')
   assert.equal(queueById(9999), null)
   assert.equal(stageForPhase('Lobby'), 'lobby')
@@ -34,46 +35,93 @@ test('客户端页面：排队模式表与阶段映射', () => {
   assert.equal(stageForPhase(''), 'lobby')
 })
 
-test('模式目录：按客户端队列列表生成全部可用模式，标注未开放模式', () => {
-  const { resetQueueCatalog, setQueueCatalog, getQueueCatalog, buildQueueCatalog, MODE_GROUPS } = require('../core/client/room')
-  assert.deepEqual(MODE_GROUPS.map((g) => g.key), ['sr', 'aram', 'arena', 'tft'])
+test('模式目录：抓取客户端全部可见队列并按玩家对战 / 人机 / 训练分组', () => {
+  const { resetQueueCatalog, setQueueCatalog, getQueueCatalog, buildQueueCatalog, MODE_GROUPS, QUEUE_CATEGORIES, CUSTOM_PRESETS, normalizeCustomGames, planAction } = require('../core/client/room')
+  assert.deepEqual(QUEUE_CATEGORIES.map((c) => c.key), ['pvp', 'ai', 'training', 'custom'])
+  assert.deepEqual(MODE_GROUPS.filter((g) => g.category === 'pvp').map((g) => g.key), ['sr', 'classic', 'aram', 'arena', 'tft', 'other'])
+  assert.ok(MODE_GROUPS.some((g) => g.key === 'ai-sr' && g.category === 'ai'))
   const raw = [
-    { id: 430, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 4, 5] },
-    { id: 480, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 4, 5] },
-    { id: 420, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2] },
-    { id: 440, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', allowablePremadeSizes: [1, 2, 3, 5] },
-    { id: 450, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available' },
-    { id: 2400, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available', name: '海克斯大乱斗' },
-    { id: 1700, gameMode: 'CHERRY', mapId: 30, queueAvailability: 'Available' },
-    { id: 1090, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available' },
-    { id: 1160, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available', name: '双人作战' },
-    { id: 830, gameMode: 'BOT', mapId: 11, queueAvailability: 'Available' },
-    { id: 900, gameMode: 'URF', mapId: 11, queueAvailability: 'Available' },
-    { id: 490, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Unavailable' },
+    { id: 430, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '自选模式', allowablePremadeSizes: [1, 2, 3, 4, 5] },
+    { id: 480, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '快速模式', allowablePremadeSizes: [1, 2, 3, 4, 5] },
+    { id: 420, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '排位赛 单排/双排', allowablePremadeSizes: [1, 2] },
+    { id: 440, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '排位赛 灵活排位', allowablePremadeSizes: [1, 2, 3, 5] },
+    { id: 4310, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kJade', isVisible: true, name: '', description: '经典模式 5v5' },
+    { id: 450, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kARAM', isVisible: true, name: '极地大乱斗' },
+    { id: 2400, gameMode: 'ARAM', mapId: 12, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kARAM', isVisible: true, name: '海克斯大乱斗' },
+    { id: 1750, gameMode: 'CHERRY', mapId: 30, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kAlternativeLeagueGameModes', isVisible: true, name: '斗魂竞技场 3x6' },
+    { id: 1090, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kTeamfightTactics', isVisible: true, name: '云顶之弈 匹配' },
+    { id: 1160, gameMode: 'TFT', mapId: 22, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kTeamfightTactics', isVisible: true, name: '双人作战' },
+    { id: 870, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kVersusAI', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '入门级' },
+    { id: 4320, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kVersusAI', gameSelectModeGroup: 'kJade', isVisible: true, name: 'Jade', description: '经典模式 人机对战' },
+    { id: 2000, gameMode: 'TUTORIAL', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kAlternativeLeagueGameModes', isVisible: true, name: '新手教程' },
+    { id: 490, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'PlatformDisabled', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '快速匹配' },
+    { id: 999, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kPvP', gameSelectModeGroup: 'kSummonersRift', isVisible: false, name: '隐藏队列' },
+    { id: 998, gameMode: 'CLASSIC', mapId: 11, queueAvailability: 'Available', gameSelectCategory: 'kCustom', gameSelectModeGroup: 'kSummonersRift', isVisible: true, name: '自定义' },
   ]
   const catalog = buildQueueCatalog(raw)
   const ids = catalog.map((q) => q.queueId)
-  assert.ok(ids.includes(430) && ids.includes(480) && ids.includes(420) && ids.includes(440), '峡谷模式齐全')
-  assert.ok(ids.includes(1700) && ids.includes(1090) && ids.includes(1160), '斗魂竞技场 / 云顶之弈及其额外队列')
-  assert.equal(ids.includes(830), false, '人机队列不进入模式选择')
-  assert.equal(ids.includes(900), false, '非经典 / 大乱斗 / 斗魂 / 云顶的限时模式先不进入列表')
-  const normal = catalog.find((q) => q.queueId === 400)
-  assert.equal(normal.available, false, '客户端未返回的模式标为暂未开放')
-  assert.equal(catalog.find((q) => q.queueId === 490).available, false, '客户端标记 Unavailable 的模式不可点')
-  const hex = catalog.find((q) => q.queueId === 2400)
-  assert.equal(hex.group, 'aram')
-  assert.equal(hex.curated, true)
+  for (const id of [430, 480, 420, 440, 4310, 450, 2400, 1750, 1090, 1160, 870, 4320, 2000, 490]) {
+    assert.ok(ids.includes(id), `missing queue ${id}`)
+  }
+  assert.equal(ids.includes(999), false, '隐藏队列不展示')
+  assert.equal(ids.includes(998), false, '自定义队列不混入匹配列表')
+  const classic = catalog.find((q) => q.queueId === 4310)
+  assert.equal(classic.category, 'pvp')
+  assert.equal(classic.group, 'classic')
+  assert.equal(classic.name, '经典模式 5v5')
+  const arena = catalog.find((q) => q.queueId === 1750)
+  assert.equal(arena.group, 'arena')
+  assert.equal(arena.name, '斗魂竞技场 3x6')
   const duo = catalog.find((q) => q.queueId === 1160)
   assert.equal(duo.group, 'tft')
   assert.equal(duo.name, '双人作战')
   assert.equal(duo.curated, false)
+  const bot = catalog.find((q) => q.queueId === 870)
+  assert.equal(bot.category, 'ai')
+  assert.equal(bot.group, 'ai-sr')
+  assert.equal(bot.name, '入门级')
+  const aiClassic = catalog.find((q) => q.queueId === 4320)
+  assert.equal(aiClassic.category, 'ai')
+  assert.equal(aiClassic.group, 'ai-classic')
+  assert.equal(aiClassic.name, '经典模式 人机对战')
+  const tutorial = catalog.find((q) => q.queueId === 2000)
+  assert.equal(tutorial.category, 'training')
+  assert.equal(catalog.find((q) => q.queueId === 490).available, false, '客户端标记不可用的队列置灰')
   assert.equal(catalog.find((q) => q.queueId === 420).maxParty, 2)
-  assert.equal(buildQueueCatalog([]).length, 8, '拿不到客户端队列时退回默认目录')
+  const withoutTraining = buildQueueCatalog(raw.filter((q) => q.id !== 2000))
+  const practice = withoutTraining.find((q) => q.key === 'practice')
+  assert.equal(practice.category, 'training')
+  assert.equal(practice.action, 'custom')
+  assert.equal(practice.preset, 'practice')
+  assert.equal(buildQueueCatalog([]).length, 11, '拿不到客户端队列时退回默认目录')
   setQueueCatalog(catalog)
   assert.equal(getQueueCatalog().length, catalog.length)
   assert.equal(getQueueCatalog().find((q) => q.queueId === 430).name, '自选模式')
   resetQueueCatalog()
   assert.equal(getQueueCatalog().find((q) => q.queueId === 430).available, true)
+
+  const replacePlan = planAction({ type: 'lobby:create', queueId: 430, replace: true })
+  assert.equal(replacePlan.requests[0].method, 'DELETE')
+  assert.equal(replacePlan.requests[0].optional, true)
+  assert.deepEqual(replacePlan.requests[1], { method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId: 430 } })
+  const customPlan = planAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试房间', password: '123' })
+  const body = customPlan.requests[0].body
+  assert.equal(body.isCustom, true)
+  assert.equal(body.customGameLobby.configuration.gameMode, 'ARAM')
+  assert.equal(body.customGameLobby.configuration.mapId, 12)
+  assert.equal(body.customGameLobby.lobbyName, '测试房间')
+  assert.equal(body.customGameLobby.lobbyPassword, '123')
+  assert.ok(CUSTOM_PRESETS.some((p) => p.key === 'practice' && p.gameMode === 'PRACTICETOOL'))
+  const listPlan = planAction({ type: 'customGames:list' })
+  assert.equal(listPlan.requests[1].path, '/lol-lobby/v1/custom-games')
+  const joinPlan = planAction({ type: 'customGames:join', partyId: 'party-1', password: 'pw' })
+  assert.equal(joinPlan.requests[0].path, '/lol-lobby/v2/party/party-1/join')
+  assert.equal(joinPlan.requests[0].body.lobbyPassword, 'pw')
+  const games = normalizeCustomGames([{ id: 7, partyId: 'p1', lobbyName: '五排', ownerDisplayName: '甲', filledPlayerSlots: 2, maxPlayerSlots: 10, hasPassword: true, gameType: 'CLASSIC', mapId: 11 }])
+  assert.equal(games.length, 1)
+  assert.equal(games[0].modeLabel, '召唤师峡谷')
+  assert.equal(games[0].hasPassword, true)
+  assert.equal(games[0].full, false)
   assert.equal(require('../core/client/room').describeLcuError('INVALID_LOBBY'), '客户端当前不支持这个模式或房间设置，请先选一个显示为可用的模式')
 })
 

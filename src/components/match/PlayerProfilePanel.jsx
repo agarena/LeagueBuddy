@@ -102,10 +102,6 @@ function RankCard({ label, entry, showPeak = false }) {
   )
 }
 
-function money(value) {
-  return value == null || !Number.isFinite(Number(value)) ? '—' : Math.round(Number(value)).toLocaleString('en-US')
-}
-
 function formatCount(value) {
   return value == null || !Number.isFinite(Number(value)) ? '—' : Math.round(Number(value)).toLocaleString('en-US')
 }
@@ -204,44 +200,6 @@ function MasterySection({ profile, assets }) {
       ) : (
         <div className="rd-side-empty">英雄点数暂不可用（需同区客户端接口）。</div>
       )}
-    </section>
-  )
-}
-
-function AssetsSection({ isSelf, collection, connected }) {
-  if (!isSelf) {
-    return (
-      <section className="rd-side-sec">
-        <SectionTitle>资产</SectionTitle>
-        <div className="rd-asset-grid">
-          {['点券', '蓝色精粹', '橙色精粹', '神话精粹'].map((label) => (
-            <div className="rd-asset-cell" key={label}><span>{label}</span><b className="masked">— —</b></div>
-          ))}
-        </div>
-        <div className="rd-asset-foot"><span>客户端只提供本人资产数据，他人页显示为不可见</span></div>
-      </section>
-    )
-  }
-  const wallet = collection && collection.summoner ? collection.summoner : null
-  const stats = collection && collection.stats ? collection.stats : null
-  const ready = !!wallet
-  const note = ready
-    ? ''
-    : connected ? '正在读取藏品与资产数据…' : '连接客户端后显示本人资产'
-  return (
-    <section className="rd-side-sec">
-      <SectionTitle small="仅本人">资产</SectionTitle>
-      <div className="rd-asset-grid">
-        <div className="rd-asset-cell"><span>点券</span><b className="gold">{ready ? money(wallet.rp) : '—'}</b></div>
-        <div className="rd-asset-cell"><span>蓝色精粹</span><b>{ready ? money(wallet.ip) : '—'}</b></div>
-        <div className="rd-asset-cell"><span>橙色精粹</span><b className="amber">{ready ? money(wallet.orange) : '—'}</b></div>
-        <div className="rd-asset-cell"><span>神话精粹</span><b className="violet">{ready ? money(wallet.mythic) : '—'}</b></div>
-      </div>
-      <div className="rd-asset-foot">
-        <span>英雄 <b>{stats ? formatCount(stats.championOwned) : '—'}</b> / {stats ? formatCount(stats.championTotal) : '—'}</span>
-        <span>皮肤 <b>{stats ? formatCount(stats.skinOwned) : '—'}</b> / {stats ? formatCount(stats.skinTotal) : '—'}</span>
-      </div>
-      {note ? <div className="rd-side-empty">{note}</div> : null}
     </section>
   )
 }
@@ -425,8 +383,6 @@ export default function PlayerProfilePanel({
       <OverviewSection overview={overviewData} modeLabel={modeLabel} />
 
       <MasterySection profile={profile} assets={assets} />
-
-      <AssetsSection isSelf={isSelf} collection={collection} connected={connected} />
 
       {isSelf ? (
         <RecentsSection

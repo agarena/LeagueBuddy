@@ -835,7 +835,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.28', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.29', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -905,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.28' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.29' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1247,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.28', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.29', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.28', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.29', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -2843,24 +2843,74 @@ let mockClientTimers = []
 const mockClientListeners = new Set()
 
 const MOCK_CLIENT_GROUPS = [
-  { key: 'sr', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
-  { key: 'aram', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
-  { key: 'arena', name: '斗魂竞技场', en: 'ARENA', badge: '2v2v2v2', desc: '双人小队多轮对决，用强化符文搭配出最强组合。' },
-  { key: 'tft', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+  { key: 'sr', category: 'pvp', name: '召唤师峡谷', en: "SUMMONER'S RIFT", badge: '5v5', desc: '五人一队，在核心竞技模式中战胜对手并摧毁敌方水晶枢纽。' },
+  { key: 'classic', category: 'pvp', name: '经典召唤师峡谷', en: 'CLASSIC RIFT', badge: '5v5', desc: '来自《英雄联盟》初期的经典召唤师峡谷玩法，体验最初的设计。' },
+  { key: 'aram', category: 'pvp', name: '极地大乱斗', en: 'ARAM', badge: '5v5', desc: '随机英雄，单线团战，节奏更快。' },
+  { key: 'arena', category: 'pvp', name: '斗魂竞技场', en: 'ARENA', badge: '3x6', desc: '多支小队轮番激战，用强化符文搭配出最强组合。' },
+  { key: 'tft', category: 'pvp', name: '云顶之弈', en: 'TEAMFIGHT TACTICS', badge: '8 人', desc: '招兵买马、组合羁绊，最后站着的人获胜。' },
+  { key: 'other', category: 'pvp', name: '更多模式', en: 'ROTATION', badge: '轮换', desc: '客户端当前开放的限时与轮换模式。' },
+  { key: 'ai-sr', category: 'ai', name: '召唤师峡谷', en: 'CO-OP VS AI', badge: '5v5', desc: '与其他玩家一起对抗人工智能组成的队伍，练习英雄与配合。' },
+  { key: 'ai-classic', category: 'ai', name: '经典模式', en: 'CLASSIC VS AI', badge: '5v5', desc: '在经典召唤师峡谷玩法中组队与机器人进行 5v5 对战。' },
+  { key: 'ai-aram', category: 'ai', name: '极地大乱斗', en: 'ARAM VS AI', badge: '5v5', desc: '极地大乱斗人机对战。' },
+  { key: 'ai-other', category: 'ai', name: '更多模式', en: 'MORE', badge: '轮换', desc: '客户端当前开放的其他类人机模式。' },
+  { key: 'training', category: 'training', name: '训练', en: 'TRAINING', badge: '', desc: '新手教程与训练模式，用来熟悉操作和练习英雄。' },
 ]
 
 const MOCK_CLIENT_QUEUES = [
-  { key: 'blind', queueId: 430, name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', group: 'sr', maxParty: 5, estimate: '约 1:10', available: true },
-  { key: 'swift', queueId: 480, name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', group: 'sr', maxParty: 5, estimate: '约 1:00', available: true },
-  { key: 'normal', queueId: 400, name: '匹配模式（征召）', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '带禁用与轮选的人机/匹配征召模式（当前客户端暂未开放）', group: 'sr', maxParty: 5, estimate: '约 1:20', available: false },
-  { key: 'solo', queueId: 420, name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', group: 'sr', maxParty: 2, estimate: '约 2:10', available: true },
-  { key: 'flex', queueId: 440, name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', group: 'sr', maxParty: 5, estimate: '约 1:40', available: true },
-  { key: 'aram', queueId: 450, name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
-  { key: 'hx-aram', queueId: 2400, name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
-  { key: 'arena', queueId: 1700, name: '斗魂竞技场', mode: '斗魂竞技场 · 2v2v2v2 · 轮换', detail: '双人小队多轮对决，强化符文搭配', group: 'arena', maxParty: 2, estimate: '约 1:30', available: true },
-  { key: 'tft-normal', queueId: 1090, name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
-  { key: 'tft-ranked', queueId: 1100, name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
+  { key: 'blind', queueId: 430, name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:10', available: true },
+  { key: 'swift', queueId: 480, name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:00', available: true },
+  { key: 'solo', queueId: 420, name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', category: 'pvp', group: 'sr', maxParty: 2, estimate: '约 2:10', available: true },
+  { key: 'flex', queueId: 440, name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:40', available: true },
+  { key: 'classic', queueId: 4310, name: '经典模式 5v5', mode: '经典召唤师峡谷 · 5v5 · 匹配', detail: '来自《英雄联盟》初期的经典召唤师峡谷玩法，5v5 对战', category: 'pvp', group: 'classic', maxParty: 5, estimate: '约 1:20', available: true },
+  { key: 'aram', queueId: 450, name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', category: 'pvp', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
+  { key: 'hx-aram', queueId: 2400, name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', category: 'pvp', group: 'aram', maxParty: 5, estimate: '约 0:50', available: true },
+  { key: 'arena', queueId: 1750, name: '斗魂竞技场 3x6', mode: '斗魂竞技场 · 3x6 · 轮换', detail: '多支小队轮番对决，用强化符文搭配出最强组合', category: 'pvp', group: 'arena', maxParty: 2, estimate: '约 1:30', available: true },
+  { key: 'tft-normal', queueId: 1090, name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
+  { key: 'tft-ranked', queueId: 1100, name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8, estimate: '约 0:40', available: true },
+  { key: 'ai-beginner', queueId: 870, name: '入门级', mode: '召唤师峡谷 · 5v5 · 人机', detail: '适合第一次接触英雄联盟的玩家', category: 'ai', group: 'ai-sr', maxParty: 5, estimate: '', available: true },
+  { key: 'ai-novice', queueId: 840, name: '新手级', mode: '召唤师峡谷 · 5v5 · 人机', detail: '适合刚熟悉基本操作的玩家', category: 'ai', group: 'ai-sr', maxParty: 5, estimate: '', available: true },
+  { key: 'ai-normal', queueId: 850, name: '一般级', mode: '召唤师峡谷 · 5v5 · 人机', detail: '更接近真人对局强度的人机模式', category: 'ai', group: 'ai-sr', maxParty: 5, estimate: '', available: true },
+  { key: 'ai-classic', queueId: 4320, name: '经典模式 人机对战', mode: '经典召唤师峡谷 · 5v5 · 人机', detail: '组队与机器人进行经典模式 5v5 对战', category: 'ai', group: 'ai-classic', maxParty: 5, estimate: '', available: true },
+  { key: 'practice', queueId: 0, name: '训练模式', mode: '召唤师峡谷 · 单人练习房', detail: '单人训练房，自由练习英雄、技能与连招', category: 'training', group: 'training', maxParty: 1, estimate: '', available: true, action: 'custom', preset: 'practice' },
 ]
+
+const MOCK_CUSTOM_PRESETS = [
+  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10 },
+  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2 },
+  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+]
+
+const MOCK_CUSTOM_GAMES = [
+  { partyId: 'mock-custom-1', lobbyName: '周末五排自定义', ownerName: '峡谷钓鱼佬', mapId: 11, gameType: 'CLASSIC', modeLabel: '召唤师峡谷', filled: 3, max: 10, full: false, hasPassword: false, spectatorPolicy: 'AllAllowed' },
+  { partyId: 'mock-custom-2', lobbyName: '嚎哭深渊娱乐局', ownerName: '午夜狐狸', mapId: 12, gameType: 'ARAM', modeLabel: '极地大乱斗', filled: 5, max: 10, full: false, hasPassword: true, spectatorPolicy: 'AllAllowed' },
+  { partyId: 'mock-custom-3', lobbyName: '1v1 单挑练英雄', ownerName: '中路法王', mapId: 11, gameType: 'CLASSIC', modeLabel: '召唤师峡谷', filled: 2, max: 2, full: true, hasPassword: false, spectatorPolicy: 'NotAllowed' },
+]
+
+function mockClientCustomLobby(presetKey, name, password, members) {
+  const preset = MOCK_CUSTOM_PRESETS.find((item) => item.key === presetKey) || MOCK_CUSTOM_PRESETS[0]
+  const self = mockClientMember(0, { self: true, leader: true })
+  const list = Array.isArray(members) && members.length ? members : [self]
+  return {
+    exists: true,
+    lobbyId: `mock-custom-${preset.key}`,
+    partyId: `mock-custom-party-${preset.key}`,
+    queueId: 0,
+    queueKey: '',
+    queueName: '自定义对局',
+    isCustom: true,
+    lobbyName: name || preset.name,
+    gameMode: preset.gameMode,
+    maxLobbySize: preset.maxParty || 10,
+    isLeader: true,
+    canStartActivity: list.every((m) => m.ready !== false),
+    localReady: true,
+    hasPassword: !!password,
+    members: list,
+    invitations: [],
+  }
+}
 
 function mockClientSummoner() {
   return { summonerId: 1001, puuid: MOCK_SELF_PUUID, gameName: '晚风不渡', tagLine: '0520', displayName: '晚风不渡#0520', level: 214, iconId: 4568 }
@@ -3114,6 +3164,42 @@ function mockClientApplyAction(payload) {
     const self = mockClientMember(0, { self: true, leader: true })
     const existing = state.lobby && state.lobby.exists ? state.lobby.members.filter((m) => !m.isSelf) : []
     state.lobby = mockClientLobby(queue.key, [self, ...existing])
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'lobby:createCustom') {
+    const preset = MOCK_CUSTOM_PRESETS.find((item) => item.key === payload.preset) || MOCK_CUSTOM_PRESETS[0]
+    state.phase = 'Lobby'
+    state.champSelect = null
+    state.search = { searching: false, state: '', startedAt: 0 }
+    state.readyCheck = mockClientEmptyReadyCheck()
+    const keep = payload.replace && state.lobby && state.lobby.exists ? state.lobby.members.filter((m) => !m.isSelf).slice(0, 2) : []
+    const self = mockClientMember(0, { self: true, leader: true })
+    state.lobby = mockClientCustomLobby(preset.key, payload.name || preset.name, payload.password, [self, ...keep])
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'customGames:list') {
+    mockClientLater(180, () => {})
+    return { ok: true, type, customGames: MOCK_CUSTOM_GAMES.map((item) => ({ ...item })) }
+  }
+  if (type === 'customGames:join') {
+    const game = MOCK_CUSTOM_GAMES.find((item) => item.partyId === String(payload.partyId || ''))
+    if (!game) return { ok: false, error: '这个自定义房间已经关闭或不存在了，刷新列表后再试' }
+    if (game.full) return { ok: false, error: '这个房间已经满了' }
+    if (game.hasPassword && !String(payload.password || '').trim()) return { ok: false, error: '这个房间需要密码，请先填写房间密码' }
+    const preset = MOCK_CUSTOM_PRESETS.find((item) => item.mapId === game.mapId && item.gameMode === game.gameType) || MOCK_CUSTOM_PRESETS[0]
+    const self = mockClientMember(0, { self: true, leader: false })
+    const mates = [mockClientMember(1), mockClientMember(2)].slice(0, Math.max(0, game.filled - 1))
+    state.phase = 'Lobby'
+    state.champSelect = null
+    state.search = { searching: false, state: '', startedAt: 0 }
+    state.readyCheck = mockClientEmptyReadyCheck()
+    const lobby = mockClientCustomLobby(preset.key, game.lobbyName, game.hasPassword ? 'mock' : '', [self, ...mates])
+    lobby.isLeader = false
+    lobby.canStartActivity = false
+    lobby.members = lobby.members.map((m) => (m.isSelf ? { ...m, isLeader: false, allowedStartActivity: false } : m))
+    state.lobby = lobby
     mockClientEmit()
     return { ok: true, type }
   }

@@ -12,6 +12,7 @@ const {
   buildQueueCatalog,
   resetQueueCatalog,
   describeLcuError,
+  normalizeCustomGames,
   stageForPhase,
   normalizeLobby,
   normalizeFriends,
@@ -331,19 +332,23 @@ function createClientService(options = {}) {
     }
 
     const outcomes = []
+    let captured = null
     for (const step of plan.requests) {
       let res = null
       try {
         res = await request(conn, step.path, {
           method: step.method,
           body: step.body == null ? null : step.body,
-          timeout: 5000,
+          timeout: step.timeout || 5000,
         })
       } catch (error) {
+        if (step.optional) { outcomes.push({ method: step.method, path: step.path, status: 0, ok: false, optional: true }); continue }
         return { ok: false, error: (error && error.message) || '请求失败' }
       }
       const ok = !!res && res.status >= 200 && res.status < 300
       outcomes.push({ method: step.method, path: step.path, status: res ? res.status : 0, ok })
+      if (step.capture && res && res.json !== undefined) captured = res.json
+      if (!ok && step.optional) continue
       if (!ok) {
         const status = res ? res.status : 0
         let message = ''
@@ -353,14 +358,20 @@ function createClientService(options = {}) {
         } catch {
           message = ''
         }
-        if (type === 'lobby:create') {
-          // 模式可能刚下线 / 队列目录过期：清掉缓存，下次拉最新目录
-          resetQueueCatalog()
-          queueCatalogAt = 0
+        if (type === 'lobby:create' || type === 'lobby:createCustom' || type === 'customGames:join') {
+          // 模式或自定义房间可能刚变化 / 房间目录过期：清掉缓存并尽快重新拉取
+          if (type === 'lobby:create') {
+            resetQueueCatalog()
+            queueCatalogAt = 0
+          }
           scheduleTick(200)
         }
         return { ok: false, error: describeLcuError(message, message || `客户端返回 ${status || '无响应'}`), code: message, status, outcomes, type }
       }
+    }
+
+    if (type === 'customGames:list') {
+      return { ok: true, type, outcomes, customGames: normalizeCustomGames(captured) }
     }
 
     if (p.refresh !== false) {
