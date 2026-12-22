@@ -1,0 +1,311 @@
+#!/usr/bin/env node
+/* 样张数据校验：检查演示数据结构、征召顺序、资源文件是否完整
+ * 用法：node prototype/client/validate-data.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const errors = [];
+const warnings = [];
+const fail = (msg) => errors.push(msg);
+const warn = (msg) => warnings.push(msg);
+
+const context = { window: {} };
+vm.createContext(context);
+try {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), context, { filename: 'data.js' });
+} catch (err) {
+  console.error('data.js 无法执行：', err.message);
+  process.exit(1);
+}
+const D = context.window.CLIENT_DEMO;
+if (!D) {
+  console.error('data.js 没有导出 window.CLIENT_DEMO');
+  process.exit(1);
+}
+
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
+const isInt = (v) => Number.isInteger(v);
+const rel = (p) => p.replace(/^\.\//, '');
+const assetExists = (p) => isNonEmptyString(p) && fs.existsSync(path.join(ROOT, p)) && fs.statSync(path.join(ROOT, p)).size > 0;
+
+function checkAsset(p, label, { minBytes = 1, localOnly = true } = {}) {
+  if (!isNonEmptyString(p)) { fail(`${label} 缺少资源路径`); return false; }
+  if (localOnly && !p.startsWith('assets/local/') && !p.startsWith('assets/vendor/')) {
+    fail(`${label} 必须是本地相对资源（当前：${p}）`);
+    return false;
+  }
+  if (p.startsWith('..') || p.startsWith('/') || /^[a-z]+:/i.test(p)) {
+    fail(`${label} 路径必须位于样张目录内（当前：${p}）`);
+    return false;
+  }
+  const full = path.join(ROOT, p);
+  if (!fs.existsSync(full)) { fail(`${label} 文件不存在：${p}`); return false; }
+  const size = fs.statSync(full).size;
+  if (size < minBytes) { fail(`${label} 文件过小（${size} 字节）：${p}`); return false; }
+  return true;
+}
+
+/* ---------- 基础 ---------- */
+const STAGES = ['lobby', 'search', 'draft', 'result'];
+if (!isObj(D.meta)) fail('meta 缺失');
+else {
+  if (JSON.stringify(D.meta.stageOrder) !== JSON.stringify(STAGES)) fail(`meta.stageOrder 应为 ${STAGES.join(' → ')}`);
+  STAGES.forEach((s) => { if (!isNonEmptyString(D.meta.stageNames && D.meta.stageNames[s])) fail(`meta.stageNames 缺少 ${s}`); });
+}
+if (!Array.isArray(D.loadCounts) || JSON.stringify(D.loadCounts) !== JSON.stringify([50, 100, 200, 500, 1000])) {
+  fail('loadCounts 必须是 [50, 100, 200, 500, 1000]');
+}
+if (D.defaultLoadCount !== 50) fail('defaultLoadCount 必须是 50');
+if (Array.isArray(D.loadCounts) && !D.loadCounts.includes(D.defaultLoadCount)) fail('defaultLoadCount 不在 loadCounts 中');
+
+/* ---------- 账号 ---------- */
+if (!isObj(D.account)) fail('account 缺失');
+else {
+  checkAsset(D.account.profile, 'account.profile');
+  if (!isNonEmptyString(D.account.name)) fail('account.name 缺失');
+  if (!(D.account.rank && D.ranks && D.ranks[D.account.rank.tier])) fail('account.rank.tier 未在 ranks 中定义');
+}
+
+/* ---------- 段位图标 ---------- */
+if (!isObj(D.ranks) || !Object.keys(D.ranks).length) fail('ranks 缺失');
+else Object.entries(D.ranks).forEach(([tier, p]) => checkAsset(p, `ranks.${tier}`));
+
+/* ---------- 模式 ---------- */
+if (!Array.isArray(D.queues) || D.queues.length < 2) fail('queues 至少需要 2 个模式');
+else {
+  const keys = new Set();
+  const ids = new Set();
+  D.queues.forEach((q, i) => {
+    ["key", "name", "mode", "detail", "estimate"].forEach((f) => { if (!isNonEmptyString(q[f])) fail(`queues[${i}].${f} 缺失`); });
+    if (!isInt(q.id)) fail(`queues[${i}].id 必须是数字`);
+    if (keys.has(q.key)) fail(`queues[${i}].key 重复：${q.key}`);
+    if (ids.has(q.id)) fail(`queues[${i}].id 重复：${q.id}`);
+    keys.add(q.key); ids.add(q.id);
+    if (!isInt(q.maxParty) || q.maxParty < 1) fail(`queues[${i}].maxParty 无效`);
+    checkAsset(q.art, `queues[${i}].art`);
+  });
+  if (!ids.has(D.defaultQueueId)) fail('defaultQueueId 未对应任何模式');
+}
+
+/* ---------- 玩家 ---------- */
+const players = D.players || {};
+if (!isObj(players) || Object.keys(players).length < 10) fail('players 至少需要 10 名玩家');
+const roles = D.roles || {};
+Object.entries(players).forEach(([id, p]) => {
+  ['name', 'tag', 'roleLabel'].forEach((f) => { if (!isNonEmptyString(p[f])) fail(`players.${id}.${f} 缺失`); });
+  if (p.id !== id) fail(`players.${id}.id 与键名不一致`);
+  if (!roles[p.role]) fail(`players.${id}.role 无效：${p.role}`);
+  checkAsset(p.profile, `players.${id}.profile`);
+  if (!p.rank || !D.ranks[p.rank.tier]) fail(`players.${id}.rank.tier 无效`);
+  if (!isObj(p.stats)) fail(`players.${id}.stats 缺失`);
+  else (D.loadCounts || []).forEach((n) => {
+    const s = p.stats[n];
+    if (!s || !isInt(s.w) || !isInt(s.l) || typeof s.kda !== 'number' || s.w < 0 || s.l < 0) fail(`players.${id}.stats[${n}] 无效`);
+  });
+  if (!Array.isArray(p.champions)) fail(`players.${id}.champions 必须是数组`);
+});
+
+/* ---------- 队伍与好友 ---------- */
+if (!isObj(D.party)) fail('party 缺失');
+else {
+  if (D.party.maxSize !== 5 || D.party.slots !== 5) fail('party.maxSize / slots 应均为 5');
+  if (!players[D.party.localPlayerId]) fail('party.localPlayerId 不在 players 中');
+  if (!Array.isArray(D.party.initial) || !D.party.initial.length) fail('party.initial 不能为空');
+  else {
+    if (new Set(D.party.initial).size !== D.party.initial.length) fail('party.initial 有重复玩家');
+    D.party.initial.forEach((pid) => { if (!players[pid]) fail(`party.initial 含未知玩家：${pid}`); });
+    if (!D.party.initial.includes(D.party.localPlayerId)) fail('party.initial 必须包含自己');
+    const flex = (D.queues || []).find((q) => q.id === D.defaultQueueId);
+    if (flex && D.party.initial.length > flex.maxParty) fail('party.initial 超过默认模式人数上限');
+  }
+}
+if (!Array.isArray(D.friends) || D.friends.length < 4) fail('friends 至少需要 4 名好友');
+else {
+  const seen = new Set();
+  const statuses = new Set(['online', 'inGame', 'offline']);
+  D.friends.forEach((f, i) => {
+    if (seen.has(f.id)) fail(`friends[${i}].id 重复：${f.id}`);
+    seen.add(f.id);
+    if (!players[f.id]) fail(`friends[${i}] 引用了未知玩家：${f.id}`);
+    if (f.id === (D.party && D.party.localPlayerId)) fail('friends 不应包含自己');
+    if (!statuses.has(f.status)) fail(`friends[${i}].status 无效：${f.status}`);
+    checkAsset(f.profile, `friends[${i}].profile`);
+    if (!f.rank || !D.ranks[f.rank.tier]) fail(`friends[${i}].rank.tier 无效`);
+  });
+  const onlineInvitable = D.friends.filter((f) => f.status === 'online' && !((D.party && D.party.initial) || []).includes(f.id));
+  if (!onlineInvitable.length) warn('初始队伍之外没有可邀请的在线好友，演示里无法测试邀请');
+}
+
+/* ---------- 英雄 ---------- */
+const champions = D.champions || [];
+const champMap = new Map();
+if (!Array.isArray(champions) || champions.length < 20) fail('champions 数量过少');
+champions.forEach((c, i) => {
+  if (!isInt(c.id)) fail(`champions[${i}].id 必须是数字`);
+  if (champMap.has(c.id)) fail(`champions[${i}].id 重复：${c.id}`);
+  champMap.set(c.id, c);
+  ['name', 'title'].forEach((f) => { if (!isNonEmptyString(c[f])) fail(`champions[${i}].${f} 缺失`); });
+  if (!Array.isArray(c.roles) || !c.roles.length || c.roles.some((r) => !roles[r])) fail(`champions[${i}](${c.name}).roles 无效`);
+  checkAsset(c.icon, `champions.${c.id}.icon`);
+  if (c.splash) checkAsset(c.splash, `champions.${c.id}.splash`);
+});
+if (!Array.isArray(D.roleOptions) || !D.roleOptions.length) fail('roleOptions 缺失');
+else D.roleOptions.forEach((o) => { if (o.key !== 'all' && !roles[o.key]) fail(`roleOptions 含未知位置：${o.key}`); });
+
+/* ---------- 阵容 ---------- */
+const rosterBlue = (D.roster && D.roster.blue) || [];
+const rosterRed = (D.roster && D.roster.red) || [];
+if (rosterBlue.length !== 5 || rosterRed.length !== 5) fail('roster.blue / roster.red 必须各 5 人');
+if (new Set(rosterBlue).size !== 5 || new Set(rosterRed).size !== 5) fail('roster 中有重复玩家');
+rosterBlue.forEach((id) => { if (!players[id]) fail(`roster.blue 含未知玩家：${id}`); });
+rosterRed.forEach((id) => { if (!players[id]) fail(`roster.red 含未知玩家：${id}`); });
+rosterBlue.forEach((id) => { if (rosterRed.includes(id)) fail(`roster 中玩家 ${id} 同时出现在两边`); });
+if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue 必须包含自己');
+
+/* ---------- 征召顺序 ---------- */
+const draft = D.draft || {};
+const order = draft.order || [];
+const localId = D.party && D.party.localPlayerId;
+if (!isInt(draft.localTimerSeconds) || draft.localTimerSeconds < 5) fail('draft.localTimerSeconds 无效');
+if (order.length !== 20) fail(`draft.order 必须正好 20 手（当前 ${order.length}）`);
+else {
+  const counts = { blue: { ban: 0, pick: 0, manual: 0 }, red: { ban: 0, pick: 0, manual: 0 } };
+  const manualSteps = [];
+  const autoPicks = [];
+  order.forEach((step, i) => {
+    if (!['blue', 'red'].includes(step.side)) fail(`draft.order[${i}].side 无效`);
+    if (!['ban', 'pick'].includes(step.type)) fail(`draft.order[${i}].type 无效`);
+    const roster = step.side === 'blue' ? rosterBlue : rosterRed;
+    if (!roster.includes(step.actorId)) fail(`draft.order[${i}] 的操作者 ${step.actorId} 不在 ${step.side} 阵容中`);
+    counts[step.side][step.type] += 1;
+    if (step.manual) {
+      counts[step.side].manual += 1;
+      manualSteps.push(i);
+      if (step.actorId !== localId) fail(`draft.order[${i}] 标记为 manual，但操作者不是自己`);
+      if (step.autoChampion != null) warn(`draft.order[${i}] 是手动步骤，autoChampion 会被忽略`);
+    } else {
+      if (!champMap.has(step.autoChampion)) fail(`draft.order[${i}] 的 autoChampion ${step.autoChampion} 不在英雄表中`);
+      autoPicks.push(step.autoChampion);
+    }
+  });
+  ['blue', 'red'].forEach((side) => {
+    if (counts[side].ban !== 5) fail(`${side} 方禁用次数应为 5（当前 ${counts[side].ban}）`);
+    if (counts[side].pick !== 5) fail(`${side} 方选择次数应为 5（当前 ${counts[side].pick}）`);
+  });
+  if (manualSteps.length !== 2) fail(`应恰好有 2 手手动操作（自己 1 禁 1 选），当前 ${manualSteps.length}`);
+  else {
+    if (order[manualSteps[0]].type !== 'ban') fail('第一手手动操作应为禁用');
+    if (order[manualSteps[1]].type !== 'pick') fail('第二手手动操作应为选择');
+  }
+  const dupAuto = autoPicks.filter((id, i) => autoPicks.indexOf(id) !== i);
+  if (dupAuto.length) fail(`draft.order 中自动步骤重复使用英雄：${[...new Set(dupAuto)].join(', ')}`);
+}
+if (order.length === 20 && order.every((s) => s.manual || champMap.has(s.autoChampion)) && Array.isArray(champions) && champions.length < order.filter((s) => !s.manual).length + 2) {
+  fail(`英雄池至少需要 ${order.filter((s) => !s.manual).length + 2} 名英雄，才能容纳 18 个自动选择 + 手动选择`);
+}
+
+/* ---------- 结算 ---------- */
+const st = D.settlement || {};
+const spells = D.spells || {};
+const items = D.items || {};
+Object.entries(spells).forEach(([k, p]) => checkAsset(p, `spells.${k}`));
+Object.entries(items).forEach(([k, p]) => checkAsset(p, `items.${k}`));
+if (!['win', 'defeat'].includes(st.outcome)) fail('settlement.outcome 必须是 win 或 defeat');
+['playedAt', 'duration'].forEach((f) => { if (!isNonEmptyString(st[f])) fail(`settlement.${f} 缺失`); });
+if (!isInt(st.scoreBlue) || !isInt(st.scoreRed)) fail('settlement 比分必须是整数');
+if (typeof st.teamGoldBlue !== 'number' || typeof st.teamGoldRed !== 'number') fail('settlement 团队经济必须是数字');
+const rows = st.rows || [];
+if (rows.length !== 10) fail(`settlement.rows 必须正好 10 行（当前 ${rows.length}）`);
+else {
+  const blues = rows.filter((r) => r.team === 'blue');
+  const reds = rows.filter((r) => r.team === 'red');
+  if (blues.length !== 5 || reds.length !== 5) fail('settlement.rows 必须蓝红各 5 行');
+  const seenPlayers = new Set();
+  rows.forEach((r, i) => {
+    if (!['blue', 'red'].includes(r.team)) fail(`settlement.rows[${i}].team 无效`);
+    const roster = r.team === 'blue' ? rosterBlue : rosterRed;
+    if (!roster.includes(r.playerId)) fail(`settlement.rows[${i}] 的玩家 ${r.playerId} 不在对应阵容中`);
+    if (seenPlayers.has(r.playerId)) fail(`settlement.rows 玩家重复：${r.playerId}`);
+    seenPlayers.add(r.playerId);
+    if (r.playerId === localId) {
+      if (r.championId !== null) warn(`settlement.rows[${i}] 是自己：championId 应为 null，由 BP 结果/默认英雄决定`);
+    } else if (!champMap.has(r.championId)) {
+      fail(`settlement.rows[${i}] 的英雄 ${r.championId} 不在英雄表中`);
+    }
+    if (!Array.isArray(r.kda) || r.kda.length !== 3 || r.kda.some((n) => !isInt(n) || n < 0)) fail(`settlement.rows[${i}].kda 无效`);
+    ['cs', 'damage', 'gold'].forEach((f) => { if (typeof r[f] !== 'number' || r[f] < 0) fail(`settlement.rows[${i}].${f} 无效`); });
+    if (!Array.isArray(r.spells) || r.spells.length !== 2 || r.spells.some((k) => !spells[k])) fail(`settlement.rows[${i}].spells 无效`);
+    if (!Array.isArray(r.items) || !r.items.length || r.items.some((id) => !items[id])) fail(`settlement.rows[${i}].items 含未定义装备：${r.items.filter((id) => !items[id]).join(', ')}`);
+    if (typeof r.mvp !== 'boolean') fail(`settlement.rows[${i}].mvp 必须是布尔值`);
+  });
+  if (rows.filter((r) => r.mvp).length !== 1) fail('settlement.rows 应恰好有 1 名 MVP');
+  const selfRow = rows.find((r) => r.playerId === localId);
+  if (!selfRow) fail('settlement.rows 缺少自己的数据');
+  const mvpRow = rows.find((r) => r.mvp);
+  if (mvpRow && mvpRow.team !== 'blue') warn('MVP 不在胜利方，请确认演示数据');
+}
+
+/* ---------- 音频 ---------- */
+const cues = (D.audio && D.audio.cues) || {};
+const cueNames = Object.keys(cues);
+if (cueNames.length < 10) fail('audio.cues 数量过少');
+cueNames.forEach((name) => {
+  const cue = cues[name];
+  if (!isObj(cue)) { fail(`audio.cues.${name} 格式错误`); return; }
+  checkAsset(cue.file, `audio.cues.${name}.file`, { minBytes: 1024 });
+  if (typeof cue.volume !== 'number' || cue.volume < 0 || cue.volume > 1) fail(`audio.cues.${name}.volume 应在 0–1`);
+  if (typeof cue.gap !== 'number' || cue.gap < 0) fail(`audio.cues.${name}.gap 应为非负数字`);
+});
+['click', 'queue-start', 'match-found', 'accept', 'decline', 'ban', 'lock', 'victory', 'defeat', 'honor'].forEach((name) => {
+  if (!cues[name]) fail(`audio.cues 缺少必需提示音：${name}`);
+});
+[84, 103, 157, 238, 412].forEach((id) => {
+  if (!cues[`voice-${id}`]) fail(`audio.cues 缺少英雄语音：voice-${id}`);
+});
+if (!cues['voice-84-ban']) fail('audio.cues 缺少 voice-84-ban');
+
+/* ---------- 页面引用的静态资源 ---------- */
+const staticRefs = [
+  'index.html',
+  'styles/tokens.css',
+  'styles/base.css',
+  'styles/stages.css',
+  'audio.js',
+  'client.js',
+];
+const assetPattern = /assets\/(?:local|vendor)\/[A-Za-z0-9_./-]+\.(?:png|jpg|jpeg|svg|webp|mp3|wav|ogg|woff2?|ttf)/g;
+staticRefs.forEach((file) => {
+  const full = path.join(ROOT, file);
+  if (!fs.existsSync(full)) { fail(`页面文件缺失：${file}`); return; }
+  const text = fs.readFileSync(full, 'utf8');
+  const refs = new Set(text.match(assetPattern) || []);
+  refs.forEach((p) => checkAsset(rel(p), `${file} 引用`));
+});
+/* HTML 的 src / href 不允许指向网络或外部目录 */
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const remote = html.match(/(?:src|href)\s*=\s*["'](?:https?:)?\/\/[^"']+/gi) || [];
+remote.forEach((m) => fail(`index.html 含外部链接：${m}`));
+const dataRemote = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8').match(/https?:\/\//g) || [];
+if (dataRemote.length) fail('data.js 不允许包含网络地址');
+
+/* ---------- 输出 ---------- */
+warnings.forEach((w) => console.log('提示：' + w));
+if (errors.length) {
+  console.error(`\n数据校验未通过（${errors.length} 项）：`);
+  errors.forEach((e, i) => console.error(`  ${i + 1}. ${e}`));
+  process.exit(1);
+}
+const localAssetCount = (() => {
+  const dir = path.join(ROOT, 'assets/local');
+  if (!fs.existsSync(dir)) return 0;
+  let n = 0;
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { if (e.isDirectory()) walk(path.join(d, e.name)); else n += 1; });
+  walk(dir);
+  return n;
+})();
+console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家 · ${D.friends.length} 名好友 · 20 手征召 · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);

@@ -1,0 +1,255 @@
+{
+  "note": "客户端样张素材清单：记录每个本机素材的来源，供 tools/prepare-client-demo-assets.py 重新生成 prototype/client/assets/local。",
+  "defaults": {
+    "lcuClient": "C:/WeGameApps/英雄联盟",
+    "lcuCache": "release/current/LeagueBuddy/程序文件/userdata/Cache/lcu-assets/icons",
+    "dataDragonVersion": "16.24.1"
+  },
+  "champions": {
+    "fromRepo": [
+      1,
+      11,
+      15,
+      17,
+      22,
+      38,
+      40,
+      51,
+      53,
+      61,
+      62,
+      64,
+      69,
+      81,
+      85,
+      86,
+      89,
+      92,
+      103,
+      105,
+      115,
+      119,
+      120,
+      145,
+      150,
+      157,
+      161,
+      164,
+      202,
+      222,
+      234,
+      236,
+      238,
+      350,
+      360,
+      412,
+      429,
+      497,
+      517,
+      518,
+      711,
+      777,
+      875
+    ],
+    "fromCache": {
+      "84": "45bff8b2f3be2ba70e57d38d1906c2421680ed14.png"
+    }
+  },
+  "profiles": {
+    "copyFromCache": {
+      "baizhou.png": "f61fb465bc91e246620f9b72bca3d48ebaecd81d.png",
+      "beidao.png": "6cde2b730e0d9813278be885627c99178229aea3.png",
+      "koi.png": "ee149796a111fa17d7b6982e6c4e7e40aee32588.png",
+      "mist.png": "dece9ab6356b169094d90755f460a91060bc7501.png",
+      "naifu.png": "efa62548ffcb6f99e72f61dd7cfc3b64508d36ae.png",
+      "qiyue.png": "e5637ead1a5c36bd23828324a4493d5d49a85ef7.png",
+      "self.png": "eba89ced9426e079b86600dbd856a6930671ffc9.png",
+      "shanhai.png": "e9651903037106bd797c6083a54bf8849504c9fc.png",
+      "wudao.png": "c2927588261d4b6074e3d21822ce61aa1fc67ef1.png",
+      "xinghe.png": "e0fe22123c3599a3fdd07bdf934f434244cb6881.png",
+      "yewan.png": "d4804acb7ad6a74698dd940fb568b0b1c6a80d44.png",
+      "yuwan.png": "fff9cbbbddfa3310481158194b7622fba530a878.png"
+    },
+    "convertJpgFromCache": {
+      "wanyin.png": "fe55597bb894713b1af077c629f46668e8b156fc.jpg",
+      "yuni.png": "d8008efed18eefd16d7df0ec0518891b43adad9c.jpg",
+      "zheyue.png": "cc794867fdc153aaf069de2c17d7546d03d29fa7.jpg"
+    }
+  },
+  "splashes": {
+    "103.jpg": "03c831b7b548a7eef71a59f5a7081a57f5440776.jpg",
+    "11.jpg": "a6303c58c3fb106216e569ab0fe7ce0b7aebd3b2.jpg",
+    "145.jpg": "eb3c18cb4f861a1b678c5e1098e6d3a02577c252.jpg",
+    "150.jpg": "44677497bc032f1437ce7bbc9fbb0a8731adbc55.jpg",
+    "157.jpg": "d49185ce98665c064be538b639e9042ae27772b8.jpg",
+    "164.jpg": "9d4e44b25b754b747950e9d10435317d26e6c92a.jpg",
+    "21.jpg": "71af708cee1de415ad3da1d4b271d09cc285e280.jpg",
+    "22.jpg": "c1b819ad081b518790e3a6ad16abe0f62e9787d2.jpg",
+    "238.jpg": "e5f2b04d24fe7555a0e0efb37cddc11f51c39095.jpg",
+    "38.jpg": "86732cb410ba601b29727675c2f65f1795e1a0ae.jpg",
+    "412.jpg": "36556f005f05a6dd0d1e8e2023dc8306c359f5d7.jpg",
+    "497.jpg": "90d38484d22b1cbb47c69b7c1b589ca2f2e1d1d4.jpg",
+    "518.jpg": "aac8381295e7dad1148230485e57c9e8117c47cb.jpg",
+    "53.jpg": "41ecb7a22ccdd519dce70882568e09a56c512541.jpg",
+    "62.jpg": "0fb422ac9a842051a46363b2c6dcc18894150199.jpg",
+    "777.jpg": "358387706c557da31b25c826bfc06763c5d52271.jpg",
+    "84.jpg": "f9b5222707186f0122d39e25d298b5896524dde8.jpg",
+    "89.jpg": "57444a736b5b1b5ece8863dc89a1aef7fc2d03a5.jpg",
+    "92.jpg": "50e9a2ce3b968191d0830b6db2a773be1a5db7cb.jpg",
+    "rift.jpg": "5e047e813cf5d781c6a90f24486d0a098793ea04.jpg"
+  },
+  "ranks": {
+    "iron.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/iron.png",
+    "gold.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/gold.png",
+    "platinum.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/platinum.png",
+    "emerald.svg": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/emerald.svg",
+    "diamond.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/diamond.png",
+    "master.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/master.png",
+    "grandmaster.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/grandmaster.png",
+    "challenger.png": "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests/challenger.png"
+  },
+  "spells": {
+    "flash": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerFlash.png",
+    "ignite": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerDot.png",
+    "teleport": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerTeleport.png",
+    "heal": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHeal.png",
+    "barrier": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerBarrier.png",
+    "smite": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerSmite.png",
+    "exhaust": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerExhaust.png",
+    "ghost": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerHaste.png"
+  },
+  "items": {
+    "1001": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1001.png",
+    "1028": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1028.png",
+    "1031": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1031.png",
+    "1054": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1054.png",
+    "1055": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1055.png",
+    "1056": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1056.png",
+    "2031": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2031.png",
+    "3004": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3004.png",
+    "3006": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3006.png",
+    "3031": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3031.png",
+    "3036": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3036.png",
+    "3047": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3047.png",
+    "3067": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3067.png",
+    "3078": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3078.png",
+    "3089": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png",
+    "3115": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3115.png",
+    "3133": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3133.png",
+    "3157": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png",
+    "3802": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3802.png",
+    "6670": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6670.png",
+    "6672": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6672.png",
+    "6673": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6673.png"
+  },
+  "audio": {
+    "click": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-buttonpress.ogg"
+    },
+    "locked": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-buttonlocked.ogg"
+    },
+    "invite": {
+      "wad": "rcp-fe-lol-parties/assets.wad",
+      "path": "plugins/rcp-fe-lol-parties/global/default/sfx-lobby-notif-invite-granted.ogg"
+    },
+    "revoke": {
+      "wad": "rcp-fe-lol-parties/assets.wad",
+      "path": "plugins/rcp-fe-lol-parties/global/default/sfx-lobby-notif-revoke.ogg"
+    },
+    "drawer": {
+      "wad": "rcp-fe-lol-parties/assets.wad",
+      "path": "plugins/rcp-fe-lol-parties/global/default/sfx-lobby-banner-intro-flare.ogg"
+    },
+    "queue-start": {
+      "wad": "rcp-fe-lol-parties/assets.wad",
+      "path": "plugins/rcp-fe-lol-parties/global/default/sfx-lobby-button-find-match-click.ogg"
+    },
+    "match-found": {
+      "wad": "rcp-be-lol-game-data/default-assets2.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/default/content/src/leagueclient/gamemodeassets/jade/sound/sfx-ui-jade-match-found.ogg"
+    },
+    "accept": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-match-accept.ogg"
+    },
+    "decline": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-match-decline.ogg"
+    },
+    "tick": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-timer-tick-small.ogg"
+    },
+    "your-turn": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-champselect-yourturn.ogg"
+    },
+    "your-ban": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-draft-notif-yourban.ogg"
+    },
+    "your-pick": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-draft-notif-yourpick.ogg"
+    },
+    "select": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-champgrid-button-open.ogg"
+    },
+    "ban": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-champselect-banchampion.ogg"
+    },
+    "lock": {
+      "wad": "rcp-fe-lol-jade/assets.wad",
+      "path": "plugins/rcp-fe-lol-jade/global/default/audio/sfx-ui-jade-champselect-lockchampion-confirmed.ogg"
+    },
+    "ban-intro": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-draft-10ban-intro.ogg"
+    },
+    "pick-intro": {
+      "wad": "rcp-fe-lol-champ-select/assets.wad",
+      "path": "plugins/rcp-fe-lol-champ-select/global/default/sounds/sfx-cs-draft-pick-intro.ogg"
+    },
+    "victory": {
+      "wad": "rcp-fe-lol-postgame/assets.wad",
+      "path": "plugins/rcp-fe-lol-postgame/global/default/sfx-ranked-ui-promo-win.ogg"
+    },
+    "defeat": {
+      "wad": "rcp-fe-lol-postgame/assets.wad",
+      "path": "plugins/rcp-fe-lol-postgame/global/default/sfx-uikit-consolation-stinger.ogg"
+    },
+    "honor": {
+      "wad": "rcp-be-lol-game-data/default-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/default/assets/rewards/honor/milestone/audio/sfx-honor-level-up-1.ogg"
+    },
+    "voice-84": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-choose-vo/84.ogg"
+    },
+    "voice-84-ban": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-ban-vo/84.ogg"
+    },
+    "voice-103": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-choose-vo/103.ogg"
+    },
+    "voice-157": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-choose-vo/157.ogg"
+    },
+    "voice-238": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-choose-vo/238.ogg"
+    },
+    "voice-412": {
+      "wad": "rcp-be-lol-game-data/zh_CN-assets.wad",
+      "path": "plugins/rcp-be-lol-game-data/global/zh_cn/v1/champion-choose-vo/412.ogg"
+    }
+  }
+}

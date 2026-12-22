@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LeagueBuddy · 客户端样张</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/stages.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3.5 3.5v1.5h-11v-1.5L10 9 9 3Z"/><path d="M12 14v7"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.6 2.8-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6.2M17.5 14.4c2.3.4 3.7 2 4.1 5.1"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.8 10H4.8L3 8Z"/><path d="M5.5 15h13"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.5 2.2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.5 8.5"/><path d="M4 4v6h6"/></symbol>
+    <symbol id="i-honor" viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3ZM7 12l4-8c1.3 0 2.2 1 2 2.2L12.4 10H19a2 2 0 0 1 1.9 2.5l-1.6 5.8A2.5 2.5 0 0 1 16.9 20H7"/></symbol>
+    <symbol id="i-swords" viewBox="0 0 24 24"><path d="m4 4 9.5 9.5M4 4l1 5 4-4-5-1ZM20 4l-9.5 9.5M20 4l-1 5-4-4 5-1Z"/><path d="m8 16 3-3M16 16l-3-3M6.5 17.5 8 19M17.5 17.5 16 19"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3 7.5 7.5 9 4.5-1.5 7.5-4.5 7.5-9V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 4L17 13H6"/></symbol>
+  </svg>
+
+  <div class="app" id="app" data-stage="lobby">
+    <header class="topbar">
+      <div class="brand" aria-label="LeagueBuddy">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#42e6c4"/><stop offset=".58" stop-color="#8cf7e4"/><stop offset="1" stop-color="#d9a85c"/>
+            </linearGradient>
+          </defs>
+          <polygon points="18,1.5 32.5,9.5 32.5,26.5 18,34.5 3.5,26.5 3.5,9.5" fill="rgba(66,230,196,.06)" stroke="url(#brandGrad)" stroke-width="1.4"/>
+          <polygon points="18,7 27,12.2 27,23.8 18,29 9,23.8 9,12.2" fill="none" stroke="rgba(217,168,92,.42)" stroke-width=".9"/>
+          <path d="M12.5 23.5V12.5h3.4v8.6h5.2v2.4h-8.6Z" fill="url(#brandGrad)"/>
+          <path d="M22.2 12.5h2.7l-2.1 4.2 2.3 6.8h-2.8l-1.3-4.2 1.2-6.8Z" fill="rgba(217,168,92,.82)"/>
+        </svg>
+        <span class="brand-word">LEAGUEBUDDY</span>
+      </div>
+      <nav class="topnav" aria-label="应用页签">
+        <button type="button" class="topnav-item nav-wide">总览</button>
+        <button type="button" class="topnav-item nav-wide">皮肤</button>
+        <button type="button" class="topnav-item nav-mid">战利品</button>
+        <button type="button" class="topnav-item">战绩</button>
+        <button type="button" class="topnav-item nav-wide">领取</button>
+        <button type="button" class="topnav-item nav-mid">方案</button>
+        <button type="button" class="topnav-item nav-mid">对局</button>
+        <button type="button" class="topnav-item is-active" aria-current="page">客户端</button>
+        <button type="button" class="topnav-item nav-wide">蓝色精粹购买</button>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="tool-toggle" id="pinToggle" aria-pressed="false" title="主窗口置顶">
+          <svg class="icon"><use href="#i-pin"></use></svg><span>置顶</span>
+        </button>
+        <button type="button" class="tool-toggle is-on" id="soundToggle" aria-pressed="true" title="音效开关">
+          <svg class="icon"><use href="#i-volume"></use></svg><span>音效</span>
+        </button>
+        <div class="account-chip" title="已连接英雄联盟客户端">
+          <img src="assets/local/profiles/self.png" alt="">
+          <div class="account-text">
+            <b>晚风不渡 <i>#0520</i></b>
+            <span><i class="status-dot"></i>客户端已连接</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage-rail">
+      <div class="rail-title">
+        <b>客户端</b><span>样张导航，可点击跳转</span>
+      </div>
+      <ol class="steps" id="stageSteps" aria-label="客户端阶段">
+        <li><button type="button" class="step is-active" data-stage-jump="lobby"><i>01</i><span>大厅</span></button></li>
+        <li><button type="button" class="step" data-stage-jump="search"><i>02</i><span>匹配</span></button></li>
+        <li><button type="button" class="step" data-stage-jump="draft"><i>03</i><span>征召</span></button></li>
+        <li><button type="button" class="step" data-stage-jump="result"><i>04</i><span>结算</span></button></li>
+      </ol>
+      <div class="rail-actions">
+        <span class="demo-flag"><i></i>演示数据 · 本机素材</span>
+        <button type="button" class="text-btn" id="resetDemo"><svg class="icon"><use href="#i-reset"></use></svg>重置演示</button>
+      </div>
+    </div>
+
+    <main class="stage-host">
+      <!-- 01 大厅 -->
+      <section class="stage-view stage-lobby" data-view="lobby" aria-label="大厅">
+        <div class="lobby-content">
+          <header class="lobby-head">
+            <div class="overline"><span class="overline-idx">01</span><span>房间 · 等待队伍</span></div>
+            <h1 class="lobby-title" id="queueTitle">灵活组排</h1>
+            <p class="lobby-sub"><span id="queueMode">召唤师峡谷 · 5v5 征召</span><i class="sep-dot"></i><span id="queueEstimate">预计 1:40</span></p>
+          </header>
+
+          <div class="queue-tabs" id="queueTabs" role="tablist" aria-label="选择模式"></div>
+          <p class="queue-hint" id="queueHint"></p>
+
+          <section class="party-block" aria-label="队伍成员">
+            <header class="section-head">
+              <div class="section-title"><h2>队伍阵列</h2><span class="count-chip" id="partyCount">3 / 5</span></div>
+              <button type="button" class="btn btn-quiet" id="openFriends">
+                <svg class="icon"><use href="#i-user-plus"></use></svg><span>邀请好友</span>
+              </button>
+            </header>
+            <ol class="party-list" id="partyList"></ol>
+          </section>
+
+          <footer class="lobby-footer">
+            <div class="leader-note">
+              <svg class="icon"><use href="#i-crown"></use></svg>
+              <div><b>你是房主</b><span>队伍就绪后由你开始匹配</span></div>
+            </div>
+            <button type="button" class="btn btn-gold btn-xl" id="startMatch" disabled>
+              <span>开始匹配</span><svg class="icon"><use href="#i-arrow-right"></use></svg>
+            </button>
+          </footer>
+        </div>
+
+        <aside class="lobby-art" aria-label="当前常用英雄">
+          <img src="assets/local/splashes/84.jpg" alt="当前常用英雄 阿卡丽 原画">
+          <div class="lobby-art-veil"></div>
+          <span class="art-corner art-corner-tl"></span>
+          <span class="art-corner art-corner-br"></span>
+          <div class="art-caption">
+            <span class="art-kicker">当前主玩 · 中单</span>
+            <div class="art-name"><b>阿卡丽</b><span>离群之刺</span></div>
+            <div class="art-stat"><span>近 <b data-load-count>50</b> 场</span><b>58%</b><span>胜率 · KDA 3.68</span></div>
+          </div>
+          <div class="art-stamp">
+            <span>Season 2026</span><b>EMERALD I</b>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 02 匹配 -->
+      <section class="stage-view stage-search" data-view="search" aria-label="匹配" hidden>
+        <div class="search-backdrop" aria-hidden="true">
+          <img id="searchBg" src="assets/local/splashes/rift.jpg" alt="">
+          <div class="search-veil"></div>
+          <svg class="search-arc" viewBox="0 0 420 420" aria-hidden="true">
+            <circle cx="210" cy="210" r="196" class="arc-base"/>
+            <circle cx="210" cy="210" r="176" class="arc-dash"/>
+            <circle cx="210" cy="210" r="150" class="arc-move"/>
+          </svg>
+        </div>
+
+        <div class="search-wrap">
+          <div class="search-state" data-search-state="searching">
+            <div class="overline"><span class="overline-idx">02</span><span>匹配 · 队列中</span></div>
+            <div class="search-title">
+              <h1 id="searchQueueName">灵活组排</h1>
+              <p><span id="searchQueueMode">召唤师峡谷 · 5v5 征召</span><i class="sep-dot"></i><span>预计 <span id="searchEstimate">1:40</span></span></p>
+            </div>
+            <div class="search-clock">
+              <span class="clock-label">已等待</span>
+              <time id="searchTimer" datetime="PT0S">00:00</time>
+            </div>
+            <div class="search-party" id="searchParty" aria-label="正在排队的队伍"></div>
+            <div class="search-foot">
+              <button type="button" class="btn btn-ghost btn-lg" id="cancelSearch">
+                <svg class="icon"><use href="#i-x"></use></svg><span>取消匹配</span>
+              </button>
+              <p class="search-note"><svg class="icon"><use href="#i-shield"></use></svg>本地监听正常 · 找到对局后会自动切换到接受界面</p>
+            </div>
+          </div>
+
+          <div class="search-state found" data-search-state="found" hidden>
+            <div class="found-copy">
+              <div class="overline"><span class="overline-idx">02</span><span>匹配 · 对局已找到</span></div>
+              <h1>准备进入征召</h1>
+              <p>请在倒计时结束前接受对局，未接受会返回队列。</p>
+            </div>
+            <div class="found-stage">
+              <div class="found-ring" id="foundRingWrap" style="--progress:1">
+                <svg viewBox="0 0 140 140" aria-hidden="true">
+                  <circle class="ring-track" cx="70" cy="70" r="62"></circle>
+                  <circle class="ring-value" cx="70" cy="70" r="62"></circle>
+                </svg>
+                <div class="ring-center"><b id="foundSeconds">10</b><span>秒</span></div>
+              </div>
+              <div class="found-actions">
+                <div class="accept-head">
+                  <span>已接受</span><b><span id="acceptedCount">0</span><i>/</i>10</b>
+                </div>
+                <div class="accept-pips" id="acceptPips" aria-label="接受进度"></div>
+                <button type="button" class="btn btn-gold btn-accept" id="acceptMatch">
+                  <span class="accept-btn-idle"><svg class="icon"><use href="#i-check"></use></svg><span>接受对局</span></span>
+                </button>
+                <p class="accept-note" id="acceptNote">倒计时结束后将视为未接受</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="search-state declined" data-search-state="declined" hidden>
+            <div class="declined-mark"><svg class="icon"><use href="#i-clock"></use></svg></div>
+            <div class="overline"><span class="overline-idx">02</span><span>匹配 · 已结束</span></div>
+            <h1 id="declineTitle">本局未能开始</h1>
+            <p id="declineReason">倒计时结束前未接受对局，已自动返回队列。可以重新排队，或回到大厅调整队伍。</p>
+            <div class="declined-actions">
+              <button type="button" class="btn btn-gold btn-lg" id="requeue">重新排队</button>
+              <button type="button" class="btn btn-ghost btn-lg" id="backLobbyFromDecline">返回大厅</button>
+            </div>
+          </div>
+        </div>
+        <div class="search-side-note">
+          <span><i></i>客户端状态：已连接</span>
+          <span>模式编号 <b id="searchQueueId">440</b></span>
+        </div>
+      </section>
+
+      <!-- 03 征召 -->
+      <section class="stage-view stage-draft" data-view="draft" aria-label="征召" hidden>
+        <div class="draft-top">
+          <div class="ban-row ban-row-blue" id="banBlue" aria-label="蓝色方禁用"></div>
+          <div class="draft-status">
+            <div class="draft-phase" id="draftPhaseLabel">禁用阶段 · 1 / 2</div>
+            <div class="draft-clock" id="draftClock">
+              <b id="draftSeconds">27</b><span>秒</span>
+              <i class="draft-clock-bar"><em id="draftTimerBar"></em></i>
+            </div>
+            <div class="draft-turn" id="draftTurnLabel">等待开始</div>
+          </div>
+          <div class="ban-row ban-row-red" id="banRed" aria-label="红色方禁用"></div>
+        </div>
+
+        <div class="draft-body">
+          <section class="team-col team-blue" aria-label="我方阵容">
+            <header class="team-head">
+              <div><span class="team-side">我方 · 蓝色方</span><span class="team-cn">BLUE SIDE</span></div>
+              <span class="team-badge">组队 3 人</span>
+            </header>
+            <div class="team-roster" id="blueRoster"></div>
+          </section>
+
+          <section class="draft-center" aria-label="英雄池与当前操作">
+            <div class="draft-preview-bg" id="draftPreviewBg" aria-hidden="true"></div>
+            <header class="draft-tools">
+              <div class="role-tabs" id="roleTabs" role="tablist" aria-label="按位置筛选英雄"></div>
+              <label class="pool-search" for="champSearch">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="champSearch" type="search" placeholder="搜索英雄" autocomplete="off" spellcheck="false">
+              </label>
+              <label class="load-pick" for="loadSelect">
+                <span>近</span>
+                <select id="loadSelect" aria-label="默认加载局数"></select>
+                <span>场</span>
+              </label>
+            </header>
+
+            <div class="draft-focus" id="draftFocus"></div>
+            <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
+            <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
+          </section>
+
+          <section class="team-col team-red" aria-label="敌方阵容">
+            <header class="team-head">
+              <div><span class="team-side">敌方 · 红色方</span><span class="team-cn">RED SIDE</span></div>
+              <span class="team-badge team-badge-red">疑似组队 2 组</span>
+            </header>
+            <div class="team-roster" id="redRoster"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 04 结算 -->
+      <section class="stage-view stage-result" data-view="result" aria-label="结算" hidden>
+        <div class="result-backdrop" aria-hidden="true">
+          <img id="resultSplash" src="assets/local/splashes/84.jpg" alt="">
+          <div class="result-veil"></div>
+        </div>
+        <div class="result-inner">
+          <header class="result-hero">
+            <div class="result-headline">
+              <div class="overline"><span class="overline-idx">04</span><span>对局结束 · <span id="resultQueue">灵活组排</span></span></div>
+              <div class="result-banner">
+                <h1 id="resultOutcome">胜利</h1>
+                <div class="result-score" aria-label="击杀比"><b id="resultBlueKills">24</b><i>:</i><b id="resultRedKills">11</b></div>
+              </div>
+              <div class="result-meta">
+                <span><svg class="icon"><use href="#i-clock"></use></svg><span id="resultDuration">28:14</span></span>
+                <span id="resultTime">今天 21:46</span>
+                <span>召唤师峡谷 · 征召</span>
+              </div>
+            </div>
+
+            <div class="result-self">
+              <div class="self-row">
+                <div class="self-avatar">
+                  <img id="resultAvatar" src="assets/local/profiles/self.png" alt="">
+                  <span class="self-level">326</span>
+                </div>
+                <div class="self-copy">
+                  <div class="self-name"><b>晚风不渡</b><span>#0520</span><em class="mvp-chip" id="resultMvpChip">MVP</em></div>
+                  <p class="self-champ"><img id="resultChampIcon" src="assets/local/champions/84.png" alt=""><span id="resultChampLine">阿卡丽 · 离群之刺</span></p>
+                </div>
+              </div>
+              <dl class="self-kpis">
+                <div><dt>KDA</dt><dd id="selfKda">9 / 2 / 11</dd></div>
+                <div><dt>参团率</dt><dd>71%</dd></div>
+                <div><dt>伤害占比</dt><dd id="selfDamageShare">28%</dd></div>
+                <div><dt>对位经济</dt><dd class="is-up">+2.4K</dd></div>
+              </dl>
+            </div>
+          </header>
+
+          <section class="scoreboard" id="scoreboard" aria-label="本局十人战绩"></section>
+
+          <footer class="result-actions">
+            <p class="result-note"><svg class="icon"><use href="#i-shield"></use></svg><span id="resultNote">对局数据已保存到本地战绩，可按默认加载局数查看</span></p>
+            <div class="result-buttons">
+              <button type="button" class="btn btn-quiet" id="openStats">查看详细战绩</button>
+              <button type="button" class="btn btn-ghost" id="backToLobby">返回大厅</button>
+              <button type="button" class="btn btn-gold btn-lg" id="playAgain"><span>再来一局</span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <div class="drawer-layer" id="friendsLayer" hidden>
+      <button type="button" class="drawer-backdrop" id="drawerBackdrop" aria-label="关闭好友列表"></button>
+      <aside class="friends-drawer" role="dialog" aria-modal="true" aria-labelledby="friendsTitle">
+        <header class="drawer-head">
+          <div>
+            <span class="overline">客户端好友</span>
+            <h2 id="friendsTitle">邀请好友</h2>
+          </div>
+          <button type="button" class="icon-btn" id="closeFriends" aria-label="关闭好友列表"><svg class="icon"><use href="#i-x"></use></svg></button>
+        </header>
+        <div class="drawer-search">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <input id="friendSearch" type="search" placeholder="搜索昵称或编号" autocomplete="off" spellcheck="false" aria-label="搜索好友">
+        </div>
+        <div class="drawer-status" id="drawerStatus"></div>
+        <div class="friend-groups" id="friendGroups"></div>
+        <footer class="drawer-foot">
+          <span><i class="status-dot"></i>已连接客户端 · 好友状态实时同步</span>
+          <span id="friendOnlineCount"></span>
+        </footer>
+      </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <svg class="icon"><use href="#i-check"></use></svg><span id="toastText"></span>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
