@@ -172,7 +172,6 @@ test('site is self-contained: no remote resources, no module scripts, no iframes
   const outboundAllowlist = [
     'https://github.com/agarena/LeagueBuddy',
     'https://github.com/LeagueAkari/LeagueAkari',
-    'https://gitee.com/Hanxven/LeagueAkari',
     'https://gametool.huya.com/',
     'https://www.wegame.com.cn/'
   ]
