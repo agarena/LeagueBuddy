@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
-  "publishedAt": "2026-12-20T17:58:00+08:00",
-  "notes": "v1.1.1 内部更新\n- 战利品：展示全部战利品类型（英雄碎片、永久英雄、宝箱、钥匙碎片、材料、货币等），已拥有永久英雄可直接分解，补齐中文名称与橙色精萃统计\n- 领取：修复喜庆魄罗礼物领取失败（老活动配置路径）与商城每日宝箱成功却显示失败；领取页改为统一后台队列，左侧队列浮窗实时显示每项状态，切页不中断\n- 战绩：首次进入默认展示全部模式，不再自动跳到最常玩模式\n- 神话商店：分组名与英雄名改为中文，改为并行 + 压缩实时拉取，加载时明确提示从外部数据源实时拉新且不使用旧缓存",
-  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-1.1.1-202612201758-x64.zip?sharecode=2SLFJLFSPC",
-  "sha256": "7BD292D0E2EBE8B1E5E785A94D91AD852617998E5A1FDD480931191BDD6C3A99",
-  "size": 126726271,
+  "version": "1.1.0",
+  "publishedAt": "2026-12-20T12:54:00+08:00",
+  "notes": "v1.1.0 对外发版\n- 战绩页改版：新增战绩指挥台 / 详细战绩 / 当前对局三视图，支持查看他人公开战绩（默认先读最近 20 场，可切换 40 / 100 / 200 / 500 / 1000 场，增量加载并本地缓存）\n- 查看他人时，总体胜率与状态走势会叠加「我」的同模式数据用于对比；时段节奏矩阵标记当前星期与时段\n- 详细战绩左侧资料栏、对局名单 KDA 与伤害热度条、最高伤害 / 承伤标记、好友口径与召唤师名隐藏开关统一\n- 新增战利品管理页（英雄碎片筛选、批量分解 / 三合一）与领取中心（喜庆魄罗礼物、每日宝箱、赏金魄罗商店 / 任务、游戏内奖励，设置里可勾选启动自动领取）\n- 修复未拥有原皮肤时，炫彩无法使用蓝色精粹购买的问题：改走客户端官方 CAP 订单入口，按蓝色精粹正常扣款到账",
+  "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LeagueBuddy-1.1.0-202612201254-x64.zip?sharecode=2SLFJLFSPC",
+  "sha256": "596B91585DDEDE724A843E7A8143A19486FFF092882081F7BBB0A5B317067C0A",
+  "size": 126716993,
   "models": {
     "name": "本地语音模型包",
     "downloadUrl": "https://skin-advisor-58797.app.workbuddy.host/assets/downloads/LOL-Skin-Advisor-0.2.0-x64-models.zip?sharecode=2SLFJLFSPC",
