@@ -68,7 +68,7 @@ async function attachDiagnostics(page, bucket) {
 
 function overflowProbe() {
   const vw = window.innerWidth
-  const selector = 'h1,h2,h3,h4,p,summary,.btn,.filter-chip,figcaption,.shelf-info h4,.chapters a,.score-card,.download-card,.install-card,.trust-card,.video-shell,.shelf-card'
+  const selector = 'h1,h2,h3,h4,p,summary,.btn,.filter-chip,figcaption,.shelf-info h4,.chapters a,.score-card,.download-card,.install-card,.trust-card,.tool-card,.video-shell,.shelf-card'
   const offenders = []
   for (const el of document.querySelectorAll(selector)) {
     if (el.closest('[hidden], .module-tabs, .mobile-nav, .cap-strip, .toast')) continue
@@ -98,7 +98,7 @@ const VIEWPORTS = [
   { w: 768, h: 1024, name: '768', mobile: false, dpr: 1 },
   { w: 390, h: 844, name: '390', mobile: true, dpr: 2 }
 ]
-const SHOTS_1440 = [['modules', '.modules'], ['shelf', '#shelf'], ['demo', '#demo'], ['compare', '#compare'], ['report', '#report'], ['local', '#local'], ['download', '#download'], ['faq', '#faq']]
+const SHOTS_1440 = [['modules', '.modules'], ['shelf', '#shelf'], ['demo', '#demo'], ['compare', '#compare'], ['report', '#report'], ['local', '#local'], ['download', '#download'], ['others', '#others'], ['faq', '#faq']]
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true })
 
@@ -147,7 +147,7 @@ for (const vp of VIEWPORTS) {
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.waitForTimeout(200)
     await page.screenshot({ path: path.join(OUT, `hero-${vp.name}-final.png`) })
-    for (const [name, selector] of [['modules', '.modules'], ['shelf', '#shelf'], ['demo', '#demo'], ['download', '#download']]) {
+    for (const [name, selector] of [['modules', '.modules'], ['shelf', '#shelf'], ['demo', '#demo'], ['download', '#download'], ['others', '#others']]) {
       await scrollToSection(page, selector, vp.mobile ? 64 : 72)
       await page.screenshot({ path: path.join(OUT, `${name}-${vp.name}.png`) })
     }

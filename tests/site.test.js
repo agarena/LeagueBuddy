@@ -169,8 +169,15 @@ test('site is self-contained: no remote resources, no module scripts, no iframes
   assert.doesNotMatch(html, /<iframe\b|type="module"|\bfetch\s*\(|XMLHttpRequest/i)
 
   const anchors = htmlAttrValues(html, 'href').filter((h) => /^https?:\/\//i.test(h))
+  const outboundAllowlist = [
+    'https://github.com/agarena/LeagueBuddy',
+    'https://github.com/LeagueAkari/LeagueAkari',
+    'https://gitee.com/Hanxven/LeagueAkari',
+    'https://gametool.huya.com/',
+    'https://www.wegame.com.cn/'
+  ]
   for (const href of anchors) {
-    assert.match(href, /^https:\/\/github\.com\/agarena\/LeagueBuddy(?:\/|$)/, `unexpected outbound link: ${href}`)
+    assert.ok(outboundAllowlist.some((prefix) => href.startsWith(prefix)), `unexpected outbound link: ${href}`)
   }
 })
 
