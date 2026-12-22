@@ -2,11 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
 static class Program
 {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool DeleteFile(string lpFileName);
+
     static string QuoteArgument(string arg)
     {
         if (arg == null) arg = "";
@@ -57,10 +62,41 @@ static class Program
 
     static string BuildArguments(string[] args)
     {
-        if (args == null || args.Length == 0) return "";
         var parts = new List<string>();
-        for (int i = 0; i < args.Length; i++) parts.Add(QuoteArgument(args[i]));
+        bool hasNoSandbox = false;
+        if (args != null)
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (string.Equals(args[i], "--no-sandbox", StringComparison.OrdinalIgnoreCase)) hasNoSandbox = true;
+                parts.Add(QuoteArgument(args[i]));
+            }
+        }
+        if (!hasNoSandbox) parts.Add("--no-sandbox");
         return string.Join(" ", parts.ToArray());
+    }
+
+    static void UnblockDirectory(string dir)
+    {
+        try
+        {
+            DeleteFile(dir.TrimEnd('\\', '/') + ":Zone.Identifier");
+        }
+        catch { }
+        try
+        {
+            if (!Directory.Exists(dir)) return;
+            string[] files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories);
+            for (int i = 0; i < files.Length; i++)
+            {
+                try
+                {
+                    DeleteFile(files[i] + ":Zone.Identifier");
+                }
+                catch { }
+            }
+        }
+        catch { }
     }
 
     [STAThread]
@@ -70,6 +106,8 @@ static class Program
         string appDir = Path.Combine(baseDir, "程序文件");
         string exeName = Path.GetFileNameWithoutExtension(Application.ExecutablePath) + ".exe";
         string exe = Path.Combine(appDir, exeName);
+
+        UnblockDirectory(baseDir);
 
         if (!File.Exists(exe))
         {

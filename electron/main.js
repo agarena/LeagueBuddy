@@ -19,6 +19,9 @@ const { createWeGameService } = require('../core/game/wegame')
 const { resolveUserDataDir } = require('./user-data')
 
 app.setAppUserModelId('com.yg.leaguebuddy')
+if (app.commandLine && typeof app.commandLine.appendSwitch === 'function') {
+  app.commandLine.appendSwitch('no-sandbox')
+}
 
 const DEV_URL = process.env.VITE_DEV_URL || ''
 const isDev = !!DEV_URL
@@ -754,7 +757,10 @@ function registerIpc() {
     }
 
     const psQuote = (value) => "'" + String(value).replace(/'/g, "''") + "'"
-    const launchArgs = app.isPackaged ? process.argv.slice(1) : [appPath, ...process.argv.slice(1)]
+    const relaunchArgs = app.isPackaged ? process.argv.slice(1) : [appPath, ...process.argv.slice(1)]
+    const launchArgs = relaunchArgs.some((arg) => String(arg).toLowerCase() === '--no-sandbox')
+      ? relaunchArgs
+      : [...relaunchArgs, '--no-sandbox']
     const argList = launchArgs.length
       ? ' -ArgumentList @(' + launchArgs.map((arg) => psQuote(arg)).join(', ') + ')'
       : ''

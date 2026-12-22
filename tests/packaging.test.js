@@ -219,6 +219,18 @@ test('Windows x64 packaging opens without forced administrator elevation', () =>
   assert.doesNotMatch(manifest, /requireAdministrator/)
 })
 
+test('portable launcher clears Mark-of-the-Web and disables Electron sandbox on first launch', () => {
+  const launcher = fs.readFileSync(path.join(ROOT, 'tools', 'launcher', 'Launcher.cs'), 'utf8')
+  assert.match(launcher, /Zone\.Identifier/)
+  assert.match(launcher, /static extern bool DeleteFile/)
+  assert.match(launcher, /UnblockDirectory\(baseDir\)/)
+  assert.match(launcher, /--no-sandbox/)
+  assert.match(launcher, /Arguments = BuildArguments\(args\)/)
+  const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(main, /appendSwitch\('no-sandbox'\)/)
+  assert.match(main, /relaunchArgs[\s\S]{0,160}'--no-sandbox'/)
+})
+
 function loadMainShutdownHarness() {
   const app = new EventEmitter()
   const quits = []
