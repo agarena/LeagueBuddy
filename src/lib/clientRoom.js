@@ -155,7 +155,6 @@ export function currentQueue(state) {
       name: lobby.queueName || `队列 ${lobby.queueId}`,
       mode: '',
       detail: '',
-      estimate: '',
     }
   }
   if (state.champSelect && state.champSelect.queueId) {
@@ -165,10 +164,37 @@ export function currentQueue(state) {
       name: `队列 ${state.champSelect.queueId}`,
       mode: '',
       detail: '',
-      estimate: '',
     }
   }
   return null
+}
+
+// 队列允许的组队人数：优先用客户端返回的 allowablePremadeSizes，没有时按 1 到最大人数
+export function premadeSizesOf(queue) {
+  const list = queue && Array.isArray(queue.premadeSizes) ? queue.premadeSizes.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0) : []
+  if (list.length) return list.slice().sort((a, b) => a - b)
+  const max = Math.max(1, Number(queue && queue.maxParty) || 1)
+  return Array.from({ length: max }, (_, i) => i + 1)
+}
+
+// 可组队人数的展示文案：连续区间写成 1–5，不连续的逐个列出
+export function premadeText(sizes) {
+  const list = (Array.isArray(sizes) ? sizes : []).slice().sort((a, b) => a - b)
+  if (!list.length) return ''
+  if (list.length === 1) return list[0] === 1 ? '单人' : `${list[0]} 人`
+  const contiguous = list.every((n, i) => i === 0 || n === list[i - 1] + 1)
+  return contiguous ? `1–${list[list.length - 1]} 人` : `${list.join(' / ')} 人`
+}
+
+// 当前队伍人数不能排这个队列时返回原因（用于按钮禁用与提示），可以排时返回空串
+export function premadeBlockReason(queue, size) {
+  const n = Number(size) || 0
+  if (!queue || n <= 0) return ''
+  const sizes = premadeSizesOf(queue)
+  if (sizes.includes(n)) return ''
+  if (sizes.length === 1) return `该模式只能 ${sizes[0]} 人`
+  if (Number(queue.queueId) === 440) return '灵活排位不能 4 人排队'
+  return `当前队伍 ${n} 人，该模式支持 ${premadeText(sizes)}`
 }
 
 export function partyReadySummary(lobby) {

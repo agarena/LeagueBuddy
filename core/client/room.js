@@ -29,20 +29,20 @@ const MODE_GROUPS = Object.freeze([
 
 // 常用模式的展示资料；真实开放情况与完整列表以客户端 /lol-game-queues/v1/queues 返回为准
 const QUEUE_META = {
-  430: { key: 'blind', name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:10' },
-  480: { key: 'swift', name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:00' },
-  490: { key: 'quick', name: '快速匹配', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '开局前预设英雄与分路，跳过选人阶段', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:00' },
-  400: { key: 'normal', name: '匹配模式（征召）', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '带禁用与轮选的人机/匹配征召模式', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:20' },
-  420: { key: 'solo', name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', category: 'pvp', group: 'sr', maxParty: 2, estimate: '约 2:10' },
-  440: { key: 'flex', name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', category: 'pvp', group: 'sr', maxParty: 5, estimate: '约 1:40' },
-  4310: { key: 'classic', name: '经典模式 5v5', mode: '经典召唤师峡谷 · 5v5 · 匹配', detail: '来自《英雄联盟》初期的经典召唤师峡谷玩法，5v5 对战', category: 'pvp', group: 'classic', maxParty: 5, estimate: '约 1:20' },
-  450: { key: 'aram', name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', category: 'pvp', group: 'aram', maxParty: 5, estimate: '约 0:50' },
-  2400: { key: 'hx-aram', name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', category: 'pvp', group: 'aram', maxParty: 5, estimate: '约 0:50' },
-  1750: { key: 'arena', name: '斗魂竞技场 3x6', mode: '斗魂竞技场 · 3x6 · 轮换', detail: '多支小队轮番对决，用强化符文搭配出最强组合', category: 'pvp', group: 'arena', maxParty: 2, estimate: '约 1:30' },
-  1700: { key: 'arena-classic', name: '斗魂竞技场', mode: '斗魂竞技场 · 2v2v2v2 · 轮换', detail: '双人小队多轮对决，强化符文搭配', category: 'pvp', group: 'arena', maxParty: 2, estimate: '约 1:30' },
-  1090: { key: 'tft-normal', name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8, estimate: '约 0:40' },
-  1100: { key: 'tft-ranked', name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8, estimate: '约 0:40' },
-  4320: { key: 'ai-classic', name: '经典模式 人机对战', mode: '经典召唤师峡谷 · 5v5 · 人机', detail: '组队与机器人进行经典模式 5v5 对战', category: 'ai', group: 'ai-classic', maxParty: 5, estimate: '' },
+  430: { key: 'blind', name: '自选模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '双方同时选择英雄，互相看不见对方阵容', category: 'pvp', group: 'sr', maxParty: 5 },
+  480: { key: 'swift', name: '快速模式', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '节奏更快，约 20 分钟一局，开局前预设英雄与分路', category: 'pvp', group: 'sr', maxParty: 5 },
+  490: { key: 'quick', name: '快速匹配', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '开局前预设英雄与分路，跳过选人阶段', category: 'pvp', group: 'sr', maxParty: 5 },
+  400: { key: 'normal', name: '匹配模式（征召）', mode: '召唤师峡谷 · 5v5 · 匹配', detail: '带禁用与轮选的人机/匹配征召模式', category: 'pvp', group: 'sr', maxParty: 5 },
+  420: { key: 'solo', name: '排位赛 单排/双排', mode: '召唤师峡谷 · 5v5 · 竞技', detail: '单人或双人排队，最多 2 人', category: 'pvp', group: 'sr', maxParty: 2 },
+  440: { key: 'flex', name: '排位赛 灵活排位', mode: '召唤师峡谷 · 5v5 · 排位', detail: '与 1–5 名好友组队（不能 4 人），按段位匹配', category: 'pvp', group: 'sr', maxParty: 5, premadeSizes: [1, 2, 3, 5] },
+  4310: { key: 'classic', name: '经典模式 5v5', mode: '经典召唤师峡谷 · 5v5 · 匹配', detail: '来自《英雄联盟》初期的经典召唤师峡谷玩法，5v5 对战', category: 'pvp', group: 'classic', maxParty: 5 },
+  450: { key: 'aram', name: '极地大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '随机英雄，单线团战', category: 'pvp', group: 'aram', maxParty: 5 },
+  2400: { key: 'hx-aram', name: '海克斯大乱斗', mode: '嚎哭深渊 · 5v5 · 娱乐', detail: '极地大乱斗 + 海克斯强化符文', category: 'pvp', group: 'aram', maxParty: 5 },
+  1750: { key: 'arena', name: '斗魂竞技场 3x6', mode: '斗魂竞技场 · 3x6 · 轮换', detail: '多支小队轮番对决，用强化符文搭配出最强组合', category: 'pvp', group: 'arena', maxParty: 2 },
+  1700: { key: 'arena-classic', name: '斗魂竞技场', mode: '斗魂竞技场 · 2v2v2v2 · 轮换', detail: '双人小队多轮对决，强化符文搭配', category: 'pvp', group: 'arena', maxParty: 2 },
+  1090: { key: 'tft-normal', name: '云顶之弈（匹配）', mode: '云顶之弈 · 8 人 · 匹配', detail: '8 人各自为战，不计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8 },
+  1100: { key: 'tft-ranked', name: '云顶之弈（排位）', mode: '云顶之弈 · 8 人 · 排位', detail: '8 人各自为战，计算排位胜点', category: 'pvp', group: 'tft', maxParty: 8 },
+  4320: { key: 'ai-classic', name: '经典模式 人机对战', mode: '经典召唤师峡谷 · 5v5 · 人机', detail: '组队与机器人进行经典模式 5v5 对战', category: 'ai', group: 'ai-classic', maxParty: 5 },
 }
 const QUEUE_ORDER = [430, 480, 490, 400, 420, 440, 4310, 450, 2400, 1750, 1700, 1090, 1100, 4320]
 const FALLBACK_QUEUE_IDS = [430, 480, 420, 440, 4310, 450, 2400, 1750, 1090, 1100, 4320]
@@ -56,6 +56,12 @@ const CUSTOM_PRESETS = Object.freeze([
   { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ])
 
+// 队列允许的组队人数：客户端没给出时按 1 到最大人数
+function premadeRange(max) {
+  const n = Math.max(1, Number(max) || 1)
+  return Array.from({ length: n }, (_, i) => i + 1)
+}
+
 function catalogEntry(queueId, extra = {}) {
   const meta = QUEUE_META[queueId]
   return {
@@ -67,7 +73,8 @@ function catalogEntry(queueId, extra = {}) {
     category: meta.category || 'pvp',
     group: meta.group,
     maxParty: meta.maxParty,
-    estimate: meta.estimate,
+    premadeSizes: meta.premadeSizes || premadeRange(meta.maxParty),
+    ranked: /排位/.test(meta.name),
     available: true,
     curated: true,
     ...extra,
@@ -155,6 +162,7 @@ function buildQueueCatalog(rawList) {
     const meta = QUEUE_META[id] || null
     const sizes = Array.isArray(raw.allowablePremadeSizes) ? raw.allowablePremadeSizes.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0) : []
     const maxParty = meta ? meta.maxParty : (sizes.length ? Math.max(...sizes) : (Number(raw.maximumParticipantListSize) || (category === 'ai' ? 5 : group === 'tft' ? 8 : 5)))
+    const premadeSizes = (meta && meta.premadeSizes) || (sizes.length ? sizes.slice().sort((a, b) => a - b) : premadeRange(maxParty))
     const rawName = rawQueueName(raw)
     const name = meta ? meta.name : (rawName || `队列 ${id}`)
     const description = String(raw.detailedDescription || raw.description || '').replace(/\s+/g, ' ').trim()
@@ -171,7 +179,8 @@ function buildQueueCatalog(rawList) {
       category,
       group,
       maxParty,
-      estimate: meta ? meta.estimate : '',
+      premadeSizes,
+      ranked: raw.isRanked === true || /排位/.test(name),
       available,
       curated: !!meta,
       priority: Number(raw.gameSelectPriority) || 0,
@@ -189,7 +198,8 @@ function buildQueueCatalog(rawList) {
       category: 'training',
       group: 'training',
       maxParty: 1,
-      estimate: '',
+      premadeSizes: [1],
+      ranked: false,
       available: true,
       curated: true,
       action: 'custom',
