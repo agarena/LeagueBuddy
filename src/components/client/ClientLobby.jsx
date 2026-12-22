@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconCheck, IconPlus, IconSearch } from '../Icon.jsx'
-import { loadPlayerGames, loadPlayerStats } from '../../lib/matchStats.js'
+import { IconCheck, IconChevronDown, IconGamepad, IconList, IconPlus, IconSearch, IconX } from '../Icon.jsx'
+import { formatRelativeTime, loadPlayerGames, loadPlayerStats } from '../../lib/matchStats.js'
 import {
   CUSTOM_PRESETS,
   MODE_GROUPS,
@@ -18,6 +18,12 @@ const GROUP_GLYPHS = {
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <path d="M24 5 41 15v18L24 43 7 33V15L24 5z" fill="none" stroke="currentColor" strokeWidth="2" />
       <path d="M24 15 32 20v9l-8 5-8-5v-9l8-5z" fill="currentColor" opacity=".55" />
+    </svg>
+  ),
+  classic: (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5 41 15v18L24 43 7 33V15L24 5z" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M24 10v28M15 18l18 12M33 18 15 30" fill="none" stroke="currentColor" strokeWidth="1.8" opacity=".6" />
     </svg>
   ),
   aram: (
@@ -40,6 +46,40 @@ const GROUP_GLYPHS = {
       <path d="M24 9v7M18 12l2 4M30 12l-2 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   ),
+  training: (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M20 7h8M24 7v13L13 37a3 3 0 0 0 2.6 4.5h16.8A3 3 0 0 0 35 37L24 20V7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M17 31h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".6" />
+    </svg>
+  ),
+}
+
+const ROOM_STATS_COUNT = 1000
+// 卡片比例参考 LoL 加载界面卡片（官方皮肤加载图 308 × 560）
+
+function shortQueueLabel(queueId) {
+  const id = Number(queueId) || 0
+  const map = {
+    420: '单双', 440: '灵活', 430: '匹配', 480: '快速', 490: '快速', 400: '征召',
+    4310: '经典', 450: '大乱斗', 2400: '海克斯', 1750: '斗魂', 1700: '斗魂',
+    1090: '云顶', 1100: '云顶',
+  }
+  return map[id] || (id ? `队列${id}` : '对局')
+}
+
+function shortHistoryTime(creation) {
+  const ts = Number(creation)
+  if (!Number.isFinite(ts)) return ''
+  const diff = Math.max(0, Date.now() - ts)
+  const minute = 60 * 1000
+  const hour = 60 * minute
+  const day = 24 * hour
+  if (diff < minute) return '刚刚'
+  if (diff < hour) return `${Math.floor(diff / minute)}分钟前`
+  if (diff < day) return `${Math.floor(diff / hour)}小时前`
+  if (diff < 3 * day) return `${Math.floor(diff / day)}天前`
+  const d = new Date(ts)
+  return `${d.getMonth() + 1}/${d.getDate()}`
 }
 
 function kdaOf(summary) {
@@ -90,75 +130,44 @@ function customModeLabel(gameMode) {
 export function AutoPanel({ automation, onChange, compact = false }) {
   const auto = automation || {}
   const setField = (key, value) => { if (typeof onChange === 'function') onChange({ [key]: value }) }
-  const clampNum = (raw, max) => {
-    const n = Math.round(Number(raw))
-    if (!Number.isFinite(n)) return 0
-    return Math.max(0, Math.min(max, n))
-  }
   return (
-    <section className={'cl-panel cl-auto-panel' + (compact ? ' is-compact' : '')}>
-      {!compact ? (
-        <div className="cl-panel-title">
-          <b>赛前自动化</b>
-          <span>勾选后按延迟自动执行 · 0 秒为立即</span>
-        </div>
-      ) : null}
-      <label className={'cl-auto-row' + (auto.autoAccept ? ' is-on' : '')}>
-        <input type="checkbox" checked={!!auto.autoAccept} onChange={(event) => setField('autoAccept', event.target.checked)} />
-        <span className="cl-check" aria-hidden="true"><IconCheck size={11} /></span>
-        <span className="cl-auto-label">
+    <section className={'cl-auto-panel' + (compact ? ' is-compact' : '')} aria-label="赛前自动化">
+      <span className="cl-auto-title">赛前自动化</span>
+      <div className="cl-auto-toggles">
+        <label className={'cl-auto-toggle' + (auto.autoAccept ? ' is-on' : '')} title="匹配成功后自动接受对局（等待时间在设置里配置）">
+          <input type="checkbox" checked={!!auto.autoAccept} onChange={(event) => setField('autoAccept', event.target.checked)} />
+          <span className="cl-auto-dot" aria-hidden="true"><IconCheck size={10} /></span>
           <b>自动接受对局</b>
-          <em>匹配成功后等待延迟再接受</em>
-        </span>
-        <span className="cl-auto-delay" onClick={(event) => event.preventDefault()}>
-          延迟
-          <input
-            type="number"
-            min="0"
-            max="30"
-            step="1"
-            value={Number(auto.autoAcceptDelaySec) || 0}
-            onChange={(event) => setField('autoAcceptDelaySec', clampNum(event.target.value, 30))}
-            aria-label="自动接受延迟秒数"
-          />
-          秒
-        </span>
-      </label>
-      <label className={'cl-auto-row' + (auto.autoStartMatchmaking ? ' is-on' : '')}>
-        <input type="checkbox" checked={!!auto.autoStartMatchmaking} onChange={(event) => setField('autoStartMatchmaking', event.target.checked)} />
-        <span className="cl-check" aria-hidden="true"><IconCheck size={11} /></span>
-        <span className="cl-auto-label">
+        </label>
+        <label className={'cl-auto-toggle' + (auto.autoStartMatchmaking ? ' is-on' : '')} title="成为房主且队伍就绪后自动开始匹配（等待时间在设置里配置）">
+          <input type="checkbox" checked={!!auto.autoStartMatchmaking} onChange={(event) => setField('autoStartMatchmaking', event.target.checked)} />
+          <span className="cl-auto-dot" aria-hidden="true"><IconCheck size={10} /></span>
           <b>自动开始匹配</b>
-          <em>成为房主且队伍就绪后自动开始</em>
-        </span>
-        <span className="cl-auto-delay" onClick={(event) => event.preventDefault()}>
-          延迟
-          <input
-            type="number"
-            min="0"
-            max="60"
-            step="1"
-            value={Number(auto.autoStartDelaySec) || 0}
-            onChange={(event) => setField('autoStartDelaySec', clampNum(event.target.value, 60))}
-            aria-label="自动开始延迟秒数"
-          />
-          秒
-        </span>
-      </label>
+        </label>
+      </div>
     </section>
   )
 }
 
-function HeroCard({ member, index, stats, gamesDoc, displayName, showName, assets, isLeader }) {
+function fmtMetric(value, digits = 2) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  return n.toFixed(digits)
+}
+
+function HeroCard({ member, index, stats, loading, displayName, showName, assets, isLeader }) {
   const [splashFailed, setSplashFailed] = useState(false)
   const roleKey = normalizeRoleKey(member.position)
-  const summary = stats && stats.stats ? stats.stats.summary : null
-  const champions = stats && stats.stats && Array.isArray(stats.stats.champions) ? stats.stats.champions : []
-  const signature = champions.length ? champions[0] : null
-  const signatureId = signature ? Number(signature.championId) || 0 : 0
-  const lastGame = gamesDoc && Array.isArray(gamesDoc.games) && gamesDoc.games.length ? gamesDoc.games[0] : null
-  const splash = signatureId ? championSplashUrl(signatureId) : ''
-  const fallbackIcon = signatureId && splashFailed ? championIconUrl(signatureId) : ''
+  const data = stats && !stats.__failed ? stats : null
+  const overview = data && data.overview ? data.overview : null
+  const summary = data && data.summary ? data.summary : null
+  const champions = data && Array.isArray(data.champions) ? data.champions : []
+  const signatureId = champions.length ? Number(champions[0].championId) || 0 : 0
+  const recentGames = data && Array.isArray(data.recentGames) ? data.recentGames : []
+  const lastGame = recentGames.length ? recentGames[0] : null
+  const bgChampionId = Number(lastGame && lastGame.championId) || signatureId || 0
+  const splash = bgChampionId ? championSplashUrl(bgChampionId) : ''
+  const fallbackIcon = bgChampionId && splashFailed ? championIconUrl(bgChampionId) : ''
   const champName = (id) => {
     const n = Number(id) || 0
     if (!n) return ''
@@ -166,12 +175,15 @@ function HeroCard({ member, index, stats, gamesDoc, displayName, showName, asset
     return (hit && hit.name) || `英雄 ${n}`
   }
   useEffect(() => { setSplashFailed(false) }, [splash])
-  const wr = summary ? pctText(summary.winRate) : '—'
-  const wrNum = summary ? (Number(summary.winRate) <= 1 ? Number(summary.winRate) * 100 : Number(summary.winRate)) : NaN
-  const loading = !!member.puuid && !stats
+  const wrNumRaw = overview ? Number(overview.winRate) : summary ? Number(summary.winRate) : NaN
+  const wrNum = Number.isFinite(wrNumRaw) ? (wrNumRaw <= 1 ? wrNumRaw * 100 : wrNumRaw) : NaN
+  const wr = Number.isFinite(wrNum) ? `${Math.round(wrNum)}%` : '—'
+  const totalGames = overview ? Number(overview.games) || 0 : summary ? Number(summary.games) || 0 : 0
+  const wins = overview ? Number(overview.wins) || 0 : summary ? Number(summary.wins) || 0 : 0
+  const losses = overview ? Number(overview.losses) || 0 : summary ? Number(summary.losses) || 0 : 0
   const { base: nameBase, tag: nameTag } = splitDisplayName(showName ? displayName : '●●●●●●')
   return (
-    <article className={'cl-hero-card' + (member.isSelf ? ' is-self' : '') + (member.ready === false ? ' is-unready' : '')} data-player-index={index}>
+    <article className={'cl-hero-card' + (member.isSelf ? ' is-self' : '') + (member.ready === false ? ' is-unready' : '')} data-player-index={index} style={{ '--i': index }}>
       <div className="cl-hero-fallback" aria-hidden="true">
         <PositionGlyph role={roleKey} />
       </div>
@@ -180,51 +192,78 @@ function HeroCard({ member, index, stats, gamesDoc, displayName, showName, asset
         <img className="cl-hero-splash" src={splash} alt="" draggable={false} onError={() => setSplashFailed(true)} />
       ) : null}
       <div className="cl-hero-shade" aria-hidden="true" />
-      <header className="cl-hero-top">
+      <header className="cl-hero-head">
+        <span className="cl-hero-ava">
+          <Avatar iconId={member.iconId} name={showName ? displayName : '?'} size={42} />
+        </span>
+        <div className="cl-hero-id">
+          <b title={showName ? displayName : '召唤师名已隐藏'}>{nameBase}{member.isSelf ? <em>你</em> : null}</b>
+          <span>{nameTag ? `#${nameTag} · ` : ''}{member.level ? `Lv.${member.level}` : '等级未知'}</span>
+        </div>
+        <span className={'cl-hero-status' + (isLeader ? ' is-leader' : member.ready === false ? ' is-unready' : ' is-ready')}>
+          {isLeader ? '房主' : member.ready === false ? '未准备' : '已准备'}
+        </span>
+      </header>
+      <div className="cl-hero-meta">
         <span className="cl-hero-role">
           <PositionGlyph role={roleKey} />
           {ROLE_LABELS[roleKey] || '任意位置'}
         </span>
-        <span className={'cl-hero-badge' + (isLeader ? ' is-leader' : member.ready === false ? ' is-unready' : ' is-ready')}>
-          {isLeader ? '房主' : member.ready === false ? '未准备' : '已准备'}
-        </span>
-      </header>
-      <footer className="cl-hero-foot">
-        <div className="cl-hero-who">
-          <Avatar iconId={member.iconId} name={showName ? displayName : '?'} size={34} />
-          <div>
-            <b>{nameBase}{member.isSelf ? <em>你</em> : null}</b>
-            <span>{nameTag ? `#${nameTag} · ` : ''}{member.level ? `Lv.${member.level}` : '等级未知'}</span>
-          </div>
-        </div>
-        {signatureId ? <span className="cl-hero-sig">招牌 · {champName(signatureId)}</span> : null}
-        <div className="cl-hero-stats">
-          {loading ? (
-            <span className="cl-hero-loading">正在读取战绩…</span>
-          ) : summary ? (
-            <>
-              <div>
-                <em>近 {Number(summary.games) || 0} 场胜率</em>
+        {bgChampionId ? (
+          <span className="cl-hero-bgchamp" title={lastGame ? '卡片背景来自该玩家上一把使用的英雄' : '暂无上一把记录，背景使用常用英雄'}>
+            <em>{lastGame ? '上把' : '招牌'}</em>{champName(bgChampionId)}
+          </span>
+        ) : null}
+      </div>
+      <section className="cl-hero-overview" aria-label="近 1000 场总览">
+        {loading ? (
+          <div className="cl-hero-loading"><span className="spin" /> 正在分析近 1000 场…</div>
+        ) : overview ? (
+          <>
+            <div className="cl-hero-ov-top">
+              <div className="cl-hero-ov-win">
+                <em>近 {totalGames} 场胜率</em>
                 <b className={Number.isFinite(wrNum) && wrNum >= 50 ? 'is-win' : 'is-loss'}>{wr}</b>
               </div>
-              <div>
-                <em>KDA</em>
-                <b>{kdaOf(summary)}</b>
+              <div className="cl-hero-ov-rec">
+                <span>胜 <b>{wins}</b></span>
+                <span>负 <b>{losses}</b></span>
               </div>
-              {lastGame ? (
-                <div className="is-last">
-                  <em>上把 · {champName(lastGame.championId)}</em>
-                  <b className={lastGame.win ? 'is-win' : 'is-loss'}>
-                    {lastGame.win ? '胜' : '负'} {lastGame.kills}/{lastGame.deaths}/{lastGame.assists}
-                  </b>
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <span className="cl-hero-loading">{member.puuid ? '暂无公开战绩' : '等待玩家加入'}</span>
-          )}
+            </div>
+            <div className="cl-hero-ov-grid">
+              <div><em>Akari</em><b>{fmtMetric(overview.akariScore, 2)}</b></div>
+              <div><em>KDA</em><b>{fmtMetric(overview.avgKda, 2)}</b></div>
+              <div><em>参团</em><b>{pctText(overview.avgKp)}</b></div>
+              <div><em>伤害</em><b>{pctText(overview.avgDamageShare)}</b></div>
+            </div>
+          </>
+        ) : (
+          <div className="cl-hero-loading">{member.puuid ? (stats && stats.__failed ? '暂无公开战绩' : '等待读取战绩…') : '等待玩家加入'}</div>
+        )}
+      </section>
+      <section className="cl-hero-history" aria-label="最近战绩">
+        <div className="cl-hero-history-head">
+          <b>最近战绩</b>
+          <span>{recentGames.length ? `${recentGames.length} 场 · 可滚动` : ''}</span>
         </div>
-      </footer>
+        <div className="cl-hero-history-list" tabIndex={0}>
+          {recentGames.map((game) => {
+            const cid = Number(game.championId) || 0
+            return (
+              <div key={game.gameId} className={'cl-hist-row ' + (game.win ? 'is-win' : 'is-loss')} title={formatRelativeTime(game.creation)}>
+                <span className="cl-hist-champ">
+                  {cid ? <img src={championIconUrl(cid)} alt="" loading="lazy" draggable={false} onError={(event) => { event.currentTarget.style.visibility = 'hidden' }} /> : null}
+                </span>
+                <b className="cl-hist-res">{game.win ? '胜' : '负'}</b>
+                <span className="cl-hist-kda">{Number(game.kills) || 0}/{Number(game.deaths) || 0}/{Number(game.assists) || 0}</span>
+                <span className="cl-hist-queue">{shortQueueLabel(game.queueId)}</span>
+                <span className="cl-hist-time">{shortHistoryTime(game.creation)}</span>
+              </div>
+            )
+          })}
+          {!recentGames.length && !loading ? <div className="cl-hero-history-empty">暂无历史战绩</div> : null}
+        </div>
+      </section>
     </article>
   )
 }
@@ -274,22 +313,35 @@ export default function ClientLobby({
   const [customError, setCustomError] = useState('')
   const [customBusy, setCustomBusy] = useState('')
   const [groupKey, setGroupKey] = useState(() => (activeQueue && activeQueue.group) || 'sr')
+  const [openGroupKey, setOpenGroupKey] = useState(() => (activeQueue && activeQueue.group) || 'sr')
+  const [drawerOpen, setDrawerOpen] = useState(() => !lobby.exists)
   const [friendQuery, setFriendQuery] = useState('')
   const [memberStats, setMemberStats] = useState({})
-  const [memberGames, setMemberGames] = useState({})
   const statsLoadedRef = useRef(new Map())
   const friendSearchRef = useRef(null)
+  const prevLobbyExistsRef = useRef(!!lobby.exists)
 
   useEffect(() => {
     if (activeQueue && activeQueue.key) {
       if (activeQueue.category) setCategoryKey(activeQueue.category)
-      if (activeQueue.group) setGroupKey(activeQueue.group)
+      if (activeQueue.group) {
+        setGroupKey(activeQueue.group)
+        setOpenGroupKey(activeQueue.group)
+      }
     }
   }, [activeQueue && activeQueue.key])
 
   useEffect(() => {
     if (isCustomLobby) setCategoryKey('custom')
   }, [isCustomLobby])
+
+  // 房间从无到有 / 从有到无时自动收起或展开模式抽屉
+  useEffect(() => {
+    const was = prevLobbyExistsRef.current
+    const exists = !!lobby.exists
+    prevLobbyExistsRef.current = exists
+    if (was !== exists) setDrawerOpen(!exists)
+  }, [lobby.exists])
 
   const activeCategory = QUEUE_CATEGORIES.find((c) => c.key === categoryKey) || QUEUE_CATEGORIES[0]
   const categoryGroups = useMemo(
@@ -303,15 +355,36 @@ export default function ClientLobby({
   )
   const hasAvailableInGroup = groupQueues.some((q) => q.available !== false)
 
+  useEffect(() => {
+    if (drawerOpen && categoryGroups.length && !categoryGroups.some((g) => g.key === openGroupKey)) {
+      setOpenGroupKey(categoryGroups[0].key)
+    }
+  }, [drawerOpen, categoryGroups, openGroupKey])
+
   const pickCategory = useCallback((key) => {
     setCategoryKey(key)
     setCustomError('')
     if (key === 'custom') return
-    const nextGroups = groupList.filter((g) => (g.category || 'pvp') === key)
+    const nextGroups = groupList.filter((g) => (g.category || 'pvp') === key && (queues || []).some((q) => (q.category || 'pvp') === key && q.group === g.key))
     const firstWithQueue = nextGroups.find((g) => (queues || []).some((q) => (q.category || 'pvp') === key && q.group === g.key && q.available !== false))
     const target = firstWithQueue || nextGroups[0]
-    if (target) setGroupKey(target.key)
+    if (target) {
+      setGroupKey(target.key)
+      setOpenGroupKey(target.key)
+    }
   }, [groupList, queues])
+
+  const toggleGroup = useCallback((g) => {
+    if (!g) return
+    setGroupKey(g.key)
+    setOpenGroupKey((prev) => (prev === g.key ? '' : g.key))
+  }, [])
+
+  const handlePickQueue = useCallback((q) => {
+    if (!q || q.available === false) return
+    if (typeof onPickQueue === 'function') onPickQueue(q)
+    setDrawerOpen(false)
+  }, [onPickQueue])
 
   const loadCustomGames = useCallback(async () => {
     if (!onListCustomGames || customListBusy) return
@@ -342,6 +415,7 @@ export default function ClientLobby({
     try {
       const res = await onCreateCustom({ preset: preset.key, name: customName.trim(), password: customPassword.trim() })
       if (res && res.ok === false) setCustomError(res.error || '创建自定义对局失败')
+      else setDrawerOpen(false)
     } catch (err) {
       setCustomError((err && err.message) || '创建自定义对局失败')
     } finally {
@@ -356,6 +430,7 @@ export default function ClientLobby({
     try {
       const res = await onJoinCustom({ partyId: game.partyId, name: game.lobbyName, password: joinPassword, replace: !!lobby.exists })
       if (res && res.ok === false) setCustomError(res.error || '加入自定义对局失败')
+      else setDrawerOpen(false)
     } catch (err) {
       setCustomError((err && err.message) || '加入自定义对局失败')
     } finally {
@@ -363,7 +438,7 @@ export default function ClientLobby({
     }
   }, [onJoinCustom, customBusy, joinPassword, lobby.exists])
 
-  // 队伍成员：近 N 场胜率 / KDA / 招牌英雄 / 上把战绩
+  // 队伍成员：房间里的好友固定按最近最多 1000 场分析（总览 / 历史战绩 / 上一把英雄背景）
   const puuidKey = useMemo(() => (members || []).map((m) => m.puuid || '').join('|'), [members])
   useEffect(() => {
     if (!visible || !api || !lobby.exists) return undefined
@@ -372,21 +447,35 @@ export default function ClientLobby({
     for (const member of members || []) {
       const puuid = member.puuid
       if (!puuid || typeof api.matchPlayerStats !== 'function') continue
-      const cacheKey = `${puuid}|${loadCount}`
+      const cacheKey = `${puuid}|${ROOM_STATS_COUNT}`
       if (statsLoadedRef.current.get(puuid) === cacheKey) continue
       statsLoadedRef.current.set(puuid, cacheKey)
       claimed.push([puuid, cacheKey])
-      Promise.all([
-        loadPlayerStats(api, { puuid, mode: 'all', count: loadCount }).catch(() => null),
-        typeof api.matchPlayerGames === 'function'
-          ? loadPlayerGames(api, { puuid, mode: 'all', count: 1, viewerPuuid: (summoner && summoner.puuid) || null }).catch(() => null)
-          : Promise.resolve(null),
-      ]).then(([stats, games]) => {
-        if (!alive) return
-        if (statsLoadedRef.current.get(puuid) !== cacheKey) return
-        if (stats) setMemberStats((prev) => ({ ...prev, [puuid]: { stats } }))
-        if (games) setMemberGames((prev) => ({ ...prev, [puuid]: games }))
-      })
+      Promise.resolve()
+        .then(() => loadPlayerStats(api, { puuid, mode: 'all', count: ROOM_STATS_COUNT }))
+        .then(async (stats) => {
+          let next = stats || null
+          if (next && !Array.isArray(next.recentGames) && typeof api.matchPlayerGames === 'function') {
+            const games = await loadPlayerGames(api, {
+              puuid,
+              mode: 'all',
+              count: 40,
+              viewerPuuid: (summoner && summoner.puuid) || null,
+            }).catch(() => null)
+            next = { ...next, recentGames: (games && games.games) || [] }
+          }
+          return next
+        })
+        .then((stats) => {
+          if (!alive) return
+          if (statsLoadedRef.current.get(puuid) !== cacheKey) return
+          setMemberStats((prev) => ({ ...prev, [puuid]: stats || { __failed: true } }))
+        })
+        .catch(() => {
+          if (!alive) return
+          if (statsLoadedRef.current.get(puuid) !== cacheKey) return
+          setMemberStats((prev) => ({ ...prev, [puuid]: { __failed: true } }))
+        })
     }
     return () => {
       alive = false
@@ -395,7 +484,7 @@ export default function ClientLobby({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, api, lobby.exists, puuidKey, loadCount])
+  }, [visible, api, lobby.exists, puuidKey])
 
   const filteredFriends = useMemo(() => {
     const q = friendQuery.trim().toLowerCase()
@@ -418,7 +507,7 @@ export default function ClientLobby({
   return (
     <section className="cl-page cl-lobby">
       <div className="cl-head cl-lobby-head">
-        <div>
+        <div className="cl-lobby-title">
           <div className="cl-eyebrow"><em>01</em> {isCustomLobby ? '自定义对局' : `房间 · ${lobby.exists ? '等待队伍' : '选择模式'}`}</div>
           <h1>{isCustomLobby ? (lobby.lobbyName || '自定义对局') : (activeQueue ? activeQueue.name : (activeGroup ? activeGroup.name : '选择模式'))}</h1>
           <p>
@@ -428,6 +517,7 @@ export default function ClientLobby({
           </p>
         </div>
         <div className="cl-lobby-head-side">
+          <AutoPanel automation={automation} onChange={onAutomationChange} />
           {summoner ? (
             <div className="cl-me-chip">
               <Avatar iconId={summoner.iconId} name={summoner.gameName} size={32} />
@@ -440,27 +530,42 @@ export default function ClientLobby({
         </div>
       </div>
 
-      <div className="cl-lobby-grid">
-        <aside className="cl-lobby-left">
-          <section className="cl-panel cl-modes-panel">
-            <div className="cl-panel-title">
+      <div className={'cl-lobby-body' + (drawerOpen ? ' is-drawer-open' : '')}>
+        <div className="cl-drawer-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
+        <aside
+          id="cl-mode-drawer"
+          className={'cl-mode-drawer' + (drawerOpen ? ' is-open' : '')}
+          aria-label="选择模式"
+          aria-hidden={!drawerOpen}
+        >
+          <header className="cl-drawer-head">
+            <div>
+              <span className="cl-drawer-kicker">MODE SELECT</span>
               <b>选择模式</b>
-              <span>与客户端一致的完整模式分类</span>
+              <em>与客户端一致的完整模式分类 · 点具体模式会在客户端创建或切换房间</em>
             </div>
-            <div className="cl-category-tabs" role="tablist" aria-label="模式大类">
-              {QUEUE_CATEGORIES.map((c) => (
-                <button
-                  key={c.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryKey === c.key}
-                  className={'cl-category-tab' + (categoryKey === c.key ? ' is-active' : '')}
-                  onClick={() => pickCategory(c.key)}
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
+            <button type="button" className="cl-drawer-close" onClick={() => setDrawerOpen(false)} aria-label="收起模式选择">
+              <IconX size={15} />
+            </button>
+          </header>
+
+          <div className="cl-category-tabs" role="tablist" aria-label="模式大类">
+            {QUEUE_CATEGORIES.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                role="tab"
+                aria-selected={categoryKey === c.key}
+                className={'cl-category-tab' + (categoryKey === c.key ? ' is-active' : '')}
+                onClick={() => pickCategory(c.key)}
+              >
+                <b>{c.name}</b>
+                <em>{c.en}</em>
+              </button>
+            ))}
+          </div>
+
+          <div className="cl-drawer-scroll" key={categoryKey}>
             {categoryKey === 'custom' ? (
               <div className="cl-custom-panel">
                 <div className="cl-custom-switch" role="tablist" aria-label="自定义对局操作">
@@ -524,70 +629,99 @@ export default function ClientLobby({
               </div>
             ) : (
               <>
-                <div className="cl-mode-groups" role="tablist" aria-label="模式分组">
+                <p className="cl-drawer-cat-desc">{activeCategory.desc}</p>
+                <div className="cl-mode-groups cl-accordion" role="tablist" aria-label="模式分组">
                   {categoryGroups.map((g) => {
-                    const count = (Array.isArray(queues) ? queues : []).filter((q) => (q.category || 'pvp') === categoryKey && q.group === g.key).length
+                    const list = (Array.isArray(queues) ? queues : []).filter((q) => (q.category || 'pvp') === categoryKey && q.group === g.key)
+                    const expanded = openGroupKey === g.key
                     const active = activeGroup && activeGroup.key === g.key
                     return (
-                      <button
-                        key={g.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={'cl-mode-group' + (active ? ' is-active' : '')}
-                        onClick={() => setGroupKey(g.key)}
-                      >
-                        <span className="cl-mode-glyph">{GROUP_GLYPHS[g.key] || GROUP_GLYPHS[categoryKey === 'ai' ? 'sr' : categoryKey] || GROUP_GLYPHS.sr}</span>
-                        <b>{g.name}</b>
-                        <em>{g.badge}{count ? ` · ${count} 项` : ''}</em>
-                      </button>
+                      <section key={g.key} className={'cl-acc' + (expanded ? ' is-open' : '') + (active ? ' is-active' : '')}>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          aria-expanded={expanded}
+                          className="cl-mode-group"
+                          onClick={() => toggleGroup(g)}
+                        >
+                          <span className="cl-mode-glyph">{GROUP_GLYPHS[g.key] || GROUP_GLYPHS[categoryKey === 'ai' ? 'sr' : categoryKey] || GROUP_GLYPHS.sr}</span>
+                          <span className="cl-acc-title">
+                            <b>{g.name}</b>
+                            <em>{g.badge}{g.badge && list.length ? ' · ' : ''}{list.length} 项</em>
+                          </span>
+                          <IconChevronDown size={15} className="cl-acc-chev" />
+                        </button>
+                        <div className="cl-acc-panel" aria-hidden={!expanded}>
+                          <div className="cl-acc-inner">
+                            <p className="cl-mode-desc">{g.desc}</p>
+                            <div className="cl-mode-queues">
+                              {list.map((q) => {
+                                const qActive = lobby.exists && !isCustomLobby ? activeQueue && activeQueue.key === q.key : false
+                                const unavailable = q.available === false
+                                return (
+                                  <button
+                                    key={q.key}
+                                    type="button"
+                                    tabIndex={expanded ? 0 : -1}
+                                    className={'cl-queue-row' + (qActive ? ' is-active' : '') + (unavailable ? ' is-unavailable' : '')}
+                                    disabled={!!busy || unavailable}
+                                    onClick={() => handlePickQueue(q)}
+                                    title={unavailable ? '当前客户端暂未开放这个模式' : `选择 ${q.name}`}
+                                  >
+                                    <span className="cl-queue-row-main">
+                                      <b>{q.name}</b>
+                                      {qActive ? (
+                                        <em className="cl-queue-row-current">当前{q.estimate ? ` · ${q.estimate}` : ''}</em>
+                                      ) : (
+                                        <em>{unavailable ? '暂未开放' : (q.estimate || (q.maxParty ? `1–${q.maxParty} 人` : ''))}</em>
+                                      )}
+                                    </span>
+                                    <span className="cl-queue-row-sub">{unavailable ? '当前客户端暂未开放，无法选择' : q.detail}</span>
+                                  </button>
+                                )
+                              })}
+                              {!list.length ? <div className="cl-mode-empty">这个分组当前客户端没有可选模式</div> : null}
+                              {list.length && !list.some((q) => q.available !== false) ? <div className="cl-mode-empty">当前客户端暂未开放这一组的模式</div> : null}
+                            </div>
+                          </div>
+                        </div>
+                      </section>
                     )
                   })}
-                </div>
-                <p className="cl-mode-desc">{activeGroup ? activeGroup.desc : activeCategory.desc}</p>
-                <div className="cl-mode-queues">
-                  {groupQueues.map((q) => {
-                    const active = lobby.exists && !isCustomLobby ? activeQueue && activeQueue.key === q.key : false
-                    const unavailable = q.available === false
-                    return (
-                      <button
-                        key={q.key}
-                        type="button"
-                        className={'cl-queue-row' + (active ? ' is-active' : '') + (unavailable ? ' is-unavailable' : '')}
-                        disabled={!!busy || unavailable}
-                        onClick={() => onPickQueue(q)}
-                        title={unavailable ? '当前客户端暂未开放这个模式' : `选择 ${q.name}`}
-                      >
-                        <span className="cl-queue-row-main">
-                          <b>{q.name}</b>
-                          {active ? (
-                            <em className="cl-queue-row-current">当前{q.estimate ? ` · ${q.estimate}` : ''}</em>
-                          ) : (
-                            <em>{unavailable ? '暂未开放' : (q.estimate || (q.maxParty ? `1–${q.maxParty} 人` : ''))}</em>
-                          )}
-                        </span>
-                        <span className="cl-queue-row-sub">{unavailable ? '当前客户端暂未开放，无法选择' : q.detail}</span>
-                      </button>
-                    )
-                  })}
-                  {!groupQueues.length ? <div className="cl-mode-empty">这个分组当前客户端没有可选模式</div> : null}
-                  {groupQueues.length && !hasAvailableInGroup ? <div className="cl-mode-empty">当前客户端暂未开放这一组的模式</div> : null}
                 </div>
               </>
             )}
-          </section>
+          </div>
 
-          <AutoPanel automation={automation} onChange={onAutomationChange} />
+          <footer className="cl-drawer-foot">
+            当前模式：<b>{isCustomLobby ? (lobby.lobbyName || '自定义对局') : (activeQueue ? activeQueue.name : '未选择')}</b>
+            <span>点击空白处或右上角收起</span>
+          </footer>
         </aside>
 
         <main className="cl-lobby-center">
           {lobby.exists ? (
             <>
               <div className="cl-party-bar">
-                <div className="cl-party-count">
-                  <b>队伍阵列</b>
-                  <span className="mono">{members.length} / {maxMembers}</span>
-                  <em className={readyInfo.allReady ? 'is-ready' : ''}>{readyInfo.allReady ? '全员已准备' : `${readyInfo.ready} / ${readyInfo.total} 已准备`}</em>
+                <div className="cl-party-left">
+                  <button
+                    type="button"
+                    className={'cl-mode-toggle' + (drawerOpen ? ' is-open' : '')}
+                    onClick={() => setDrawerOpen((open) => !open)}
+                    aria-expanded={drawerOpen}
+                    aria-controls="cl-mode-drawer"
+                  >
+                    <IconList size={14} />
+                    <span>模式</span>
+                    <b>{isCustomLobby ? '自定义对局' : (activeQueue ? activeQueue.name : '选择模式')}</b>
+                    <em>{drawerOpen ? '收起' : '切换'}</em>
+                  </button>
+                  <div className="cl-party-count">
+                    <b>队伍阵列</b>
+                    <span className="mono">{members.length} / {maxMembers}</span>
+                    <em className={readyInfo.allReady ? 'is-ready' : ''}>{readyInfo.allReady ? '全员已准备' : `${readyInfo.ready} / ${readyInfo.total} 已准备`}</em>
+                  </div>
                 </div>
                 <div className="cl-party-actions">
                   {!lobby.isLeader ? (
@@ -611,45 +745,52 @@ export default function ClientLobby({
                   <button type="button" className="btn ghost" disabled={!!busy} onClick={onLeave}>离开房间</button>
                 </div>
               </div>
-            <div className="cl-hero-row" data-slots={maxMembers}>
-                {members.map((member, index) => {
-                  const displayName = member.name || (member.isSelf && summoner ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '') || `玩家 ${index + 1}`
-                  return (
-                    <HeroCard
-                      key={(member.puuid || member.summonerId || index) + ''}
-                      member={member}
-                      index={index}
-                      stats={member.puuid ? memberStats[member.puuid] : null}
-                      gamesDoc={member.puuid ? memberGames[member.puuid] : null}
-                      displayName={displayName}
-                      showName={showName}
-                      assets={assets}
-                      isLeader={!!member.isLeader}
-                    />
-                  )
-                })}
-                {Array.from({ length: Math.min(emptySlots, 10) }).map((_, i) => (
-                  <button key={'empty-' + i} type="button" className="cl-hero-empty" onClick={focusFriends} title="在右侧好友列表里邀请">
-                    <span className="cl-hero-empty-ico"><IconPlus size={19} /></span>
-                    <b>邀请好友</b>
-                    <em>空位 · {members.length + i + 1} / {maxMembers}</em>
-                  </button>
-                ))}
+              <div className="cl-hero-stage">
+                <div className={'cl-hero-row' + (maxMembers > 5 ? ' is-multi' : '')} data-slots={maxMembers}>
+                  {members.map((member, index) => {
+                    const displayName = member.name || (member.isSelf && summoner ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '') || `玩家 ${index + 1}`
+                    const puuid = member.puuid
+                    const hasStats = !!(puuid && Object.prototype.hasOwnProperty.call(memberStats, puuid))
+                    return (
+                      <HeroCard
+                        key={(member.puuid || member.summonerId || index) + ''}
+                        member={member}
+                        index={index}
+                        stats={puuid ? memberStats[puuid] : null}
+                        loading={!!puuid && !hasStats}
+                        displayName={displayName}
+                        showName={showName}
+                        assets={assets}
+                        isLeader={!!member.isLeader}
+                      />
+                    )
+                  })}
+                  {Array.from({ length: Math.min(emptySlots, 10) }).map((_, i) => (
+                    <button key={'empty-' + i} type="button" className="cl-hero-empty" onClick={focusFriends} title="在右侧好友列表里邀请">
+                      <span className="cl-hero-empty-ico"><IconPlus size={19} /></span>
+                      <b>邀请好友</b>
+                      <em>空位 · {members.length + i + 1} / {maxMembers}</em>
+                    </button>
+                  ))}
+                </div>
+                <p className="cl-party-hint">
+                  {lobby.isLeader
+                    ? (isCustomLobby
+                      ? '你是房主 · 右侧好友列表可以邀请队友，人齐后点「开始游戏」由客户端开始自定义对局'
+                      : (lobby.canStartActivity ? '你是房主 · 队伍就绪后即可开始匹配；未满员时系统会自动补齐队友' : '等待队友准备完成；房主离开房间会解散队伍'))
+                    : `等待房主${leaderMember && leaderMember.name ? ` ${showName ? leaderMember.name : ''}` : ''}开始游戏 · 你可以随时离开房间`}
+                </p>
               </div>
-              <p className="cl-party-hint">
-                {lobby.isLeader
-                  ? (isCustomLobby
-                    ? '你是房主 · 右侧好友列表可以邀请队友，人齐后点「开始游戏」由客户端开始自定义对局'
-                    : (lobby.canStartActivity ? '你是房主 · 队伍就绪后即可开始匹配；未满员时系统会自动补齐队友' : '等待队友准备完成；房主离开房间会解散队伍'))
-                  : `等待房主${leaderMember && leaderMember.name ? ` ${showName ? leaderMember.name : ''}` : ''}开始游戏 · 你可以随时离开房间`}
-              </p>
             </>
           ) : (
             <div className="cl-no-lobby cl-no-lobby-big">
               <div className="cl-no-lobby-mark" aria-hidden="true"><IconPlus size={22} /></div>
               <b>还没有创建房间</b>
-              <p>在左边选一个当前可用的模式，LeagueBuddy 会在客户端里直接创建房间；建好后这里会显示队伍的竖版角色卡，右侧好友列表可以一键拉人。</p>
+              <p>在左边的模式抽屉里选一个当前可用的模式，LeagueBuddy 会在客户端里直接创建房间；建好后这里会显示队伍卡片，右侧好友列表可以一键拉人。</p>
               {activeQueue && activeQueue.available === false ? <em>当前选中的模式客户端暂未开放，换一个显示为可用的模式试试。</em> : null}
+              <button type="button" className="cl-btn-start cl-open-drawer-btn" onClick={() => setDrawerOpen(true)}>
+                <IconGamepad size={15} /> 打开模式选择
+              </button>
             </div>
           )}
         </main>

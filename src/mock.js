@@ -835,7 +835,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.29', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.30', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -905,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.29' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.30' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1247,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.29', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.30', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.29', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.30', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -2260,6 +2260,20 @@ function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
       ? { eligible: true, weekdayLabel: eligibleCell.weekdayLabel, timeLabel: eligibleCell.timeLabel, winRate: eligibleCell.winRate, games: eligibleCell.games, wins: eligibleCell.wins, losses: eligibleCell.losses }
       : { eligible: false },
     teammates: [...teammates.values()].map((row) => ({ ...row, winRate: row.games ? row.wins / row.games : 0, minimumSample: 5, sampleSufficient: row.games >= 5 })),
+    recentGames: rows.slice(0, 40).map(({ item, self }) => ({
+      gameId: item.game.gameId,
+      creation: item.game.creation,
+      durationSec: item.game.durationSec,
+      queueId: item.game.queueId,
+      gameMode: item.game.gameMode,
+      championId: self.championId,
+      win: self.win === true,
+      kills: self.kills,
+      deaths: self.deaths,
+      assists: self.assists,
+      kda: self.kda,
+      position: self.position || '',
+    })),
     excluded,
   }
 }

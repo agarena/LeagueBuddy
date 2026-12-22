@@ -32,8 +32,20 @@ export default function SettingsPage({
   const { settings, updateSettings } = useAppSettings()
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const [loadNotice, setLoadNotice] = useState('')
+  const [autoNotice, setAutoNotice] = useState('')
   const [copiedUpdateError, setCopiedUpdateError] = useState(false)
   const loadCount = settings.defaultLoadCount || 50
+  const automation = settings.automation || {}
+  const acceptDelay = Number(automation.autoAcceptDelaySec) || 0
+  const startDelay = Number(automation.autoStartDelaySec) || 0
+  const changeAutomationDelay = async (key, raw, max) => {
+    const value = Math.max(0, Math.min(max, Math.round(Number(raw) || 0)))
+    setAutoNotice('')
+    const result = await updateSettings({ automation: { ...automation, [key]: value } })
+    setAutoNotice(result && result.ok
+      ? `已保存：${key === 'autoAcceptDelaySec' ? '自动接受' : '自动开始'}延迟 ${value} 秒`
+      : ((result && result.error) || '保存失败'))
+  }
   const upState = updateState || { status: 'idle' }
   const upDownloading = upState.status === 'downloading' || upState.status === 'verifying'
   const latest = updateInfo && updateInfo.latest
@@ -131,6 +143,51 @@ export default function SettingsPage({
             统一控制详细战绩默认加载数（自己和他人）、查看他人战绩默认拉取数、选人队友卡/当前对局近期战绩以及左侧「总览」的统计场次；战绩指挥台固定按最近最多 1000 场统计，详细战绩里的临时「拉取场数」只影响当前查看的玩家。
           </div>
           {loadNotice ? <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>{loadNotice}</div> : null}
+        </div>
+
+        {/* 赛前自动化延迟 */}
+        <div className="card">
+          <h3>赛前自动化延迟</h3>
+          <div className="row" style={{ gap: 10, alignItems: 'center', marginTop: 4 }}>
+            <label htmlFor="auto-accept-delay" style={{ minWidth: 110 }}>自动接受对局</label>
+            <input
+              id="auto-accept-delay"
+              type="number"
+              className="input"
+              min="0"
+              max="30"
+              step="1"
+              defaultValue={acceptDelay}
+              key={`accept-${acceptDelay}`}
+              onBlur={(e) => changeAutomationDelay('autoAcceptDelaySec', e.target.value, 30)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+              style={{ width: 110 }}
+              aria-label="自动接受对局延迟秒数"
+            />
+            <span className="muted">秒（0–30，0 表示立即接受）</span>
+          </div>
+          <div className="row" style={{ gap: 10, alignItems: 'center', marginTop: 10 }}>
+            <label htmlFor="auto-start-delay" style={{ minWidth: 110 }}>自动开始匹配</label>
+            <input
+              id="auto-start-delay"
+              type="number"
+              className="input"
+              min="0"
+              max="60"
+              step="1"
+              defaultValue={startDelay}
+              key={`start-${startDelay}`}
+              onBlur={(e) => changeAutomationDelay('autoStartDelaySec', e.target.value, 60)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+              style={{ width: 110 }}
+              aria-label="自动开始匹配延迟秒数"
+            />
+            <span className="muted">秒（0–60，0 表示立即开始）</span>
+          </div>
+          <div className="hint" style={{ marginTop: 8 }}>
+            在「客户端」页右上角的「赛前自动化」里打开对应开关后生效；这里设置各自等待多少秒再执行，离开输入框或按回车即保存到本机。
+          </div>
+          {autoNotice ? <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>{autoNotice}</div> : null}
         </div>
 
         {/* 商城价格（可选模块） */}

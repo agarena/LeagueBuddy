@@ -82,12 +82,30 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
   assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
   assert.match(page, /拒绝（取消接受）/, '接受对局后仍可点拒绝')
   const lobby = read('src/components/client/ClientLobby.jsx')
-  for (const text of ['cl-mode-groups', 'cl-mode-group', 'cl-queue-row', 'cl-hero-row', 'cl-hero-card', 'cl-hero-empty', 'cl-friends-panel', 'cl-friend-invite', 'cl-auto-panel', '自动接受对局', '自动开始匹配', '延迟', '邀请好友', '开始匹配 →', '招牌', '上把']) {
+  for (const text of ['cl-mode-groups', 'cl-mode-group', 'cl-queue-row', 'cl-hero-row', 'cl-hero-card', 'cl-hero-empty', 'cl-friends-panel', 'cl-friend-invite', 'cl-auto-panel', '自动接受对局', '自动开始匹配', '邀请好友', '开始匹配 →', '招牌', '上把']) {
     assert.ok(lobby.includes(text), `ClientLobby missing ${text}`)
   }
+  const settingsSrc = read('src/pages/SettingsPage.jsx')
+  for (const text of ['赛前自动化延迟', '自动接受对局', '自动开始匹配', 'autoAcceptDelaySec', 'autoStartDelaySec']) {
+    assert.ok(settingsSrc.includes(text), `SettingsPage missing ${text}`)
+  }
+  assert.equal(lobby.includes('cl-auto-delay'), false, '房间不再配置延迟，延迟改到设置里')
   assert.match(lobby, /loadPlayerStats/, '房间角色卡读取近 N 场总览')
-  assert.match(lobby, /loadPlayerGames/, '房间角色卡读取上一把战绩')
+  assert.match(lobby, /loadPlayerGames/, '角色卡历史战绩有兜底读取')
   assert.match(lobby, /championSplashUrl/, '角色卡背景使用英雄原画')
+  assert.match(lobby, /ROOM_STATS_COUNT = 1000/, '房间角色固定按 1000 场分析')
+  assert.match(lobby, /mode: 'all', count: ROOM_STATS_COUNT/, '好友/自己都按 1000 场拉取')
+  assert.match(lobby, /lastGame && lastGame\.championId/, '角色卡背景取上一把英雄')
+  assert.match(lobby, /recentGames/, '角色卡下方展示可滚动历史战绩')
+  assert.match(lobby, /cl-mode-drawer/, '模式选择改为抽屉')
+  assert.match(lobby, /cl-mode-toggle/, '房间内可随时展开模式抽屉')
+  assert.match(lobby, /cl-acc-panel/, '模式分组折叠展开')
+  assert.match(lobby, /cl-hero-overview/, '角色卡包含战绩分析台口径的总览')
+  const clientCss = read('src/styles/deck/client.css')
+  assert.match(clientCss, /aspect-ratio: 308 \/ 560/, '角色卡比例对齐 LoL 加载界面卡片')
+  assert.match(clientCss, /\.cl-mode-drawer\.is-open/, '模式抽屉有展开状态与过渡')
+  assert.match(clientCss, /\.cl-hero-row\.is-multi \.cl-hero-card/, '多人与自定义房间使用紧凑双排卡片')
+  assert.match(read('core/matches/player.js'), /recentGames/, '玩家统计接口返回最近战绩供房间卡片使用')
   const mainSrc = read('electron/main.js')
   assert.equal(mainSrc.includes('createFloatWindow({'), false, '桌面胶囊窗口不再创建')
   assert.match(mainSrc, /floatWindow = null/)

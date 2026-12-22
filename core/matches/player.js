@@ -396,6 +396,21 @@ async function getPlayerStats(options = {}, dependencies = {}) {
     now: dependencies.now ? dependencies.now() : options.now,
   })
   const overview = buildOverviewFromStore(archive.store, puuid, { mode, limit: count })
+  const recent = listGamesFromStore(archive.store, { selfPuuid: puuid, mode, count: 40, viewerPuuid: puuid })
+  const recentGames = (recent.games || []).map((game) => ({
+    gameId: game.gameId,
+    creation: game.creation,
+    durationSec: game.durationSec,
+    queueId: game.queueId,
+    gameMode: game.gameMode,
+    championId: game.championId,
+    win: game.win === true,
+    kills: game.kills,
+    deaths: game.deaths,
+    assists: game.assists,
+    kda: game.kda,
+    position: game.position || '',
+  }))
   const modeOverview = buildModeOverviewFromStore(archive.store, puuid, {
     count,
     syncedAt: archive.fetchedAt,
@@ -408,6 +423,7 @@ async function getPlayerStats(options = {}, dependencies = {}) {
     modeLabel: mode === 'all' ? '全部' : mode,
     window: statsWindow(archive, puuid, mode, count),
     overview,
+    recentGames,
     modeOverview,
     isOther: true,
     cached: !!archive.cached,
