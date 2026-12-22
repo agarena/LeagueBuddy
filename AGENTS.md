@@ -37,7 +37,7 @@
 
 - **对外发版必须递增第二位版本号（次版本号）**，例如 `1.0.0 → 1.1.0`；**内部更新递增第三位版本号（修订号）**，例如 `1.1.0 → 1.1.1`。
 - **内部更新（本地修改，未上线）**：同步更新本地版本号 `package.json`、`package-lock.json` 根版本、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`，并更新本文件顶部「当前版本状态」中的本地版本行（打包后补上测试版产物 zip 名）。**不要改动 `site/api/latest.json`、`site/index.html`、`site/changelog.html`**，它们只描述对外发布版，提前改会导致线上版本号与线上安装包不一致。
-- **对外发版（上线）**：同步更新全部位置：`package.json`、`package-lock.json` 根版本、`site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`；`site/index.html` 还需同步下载文件名、大小、SHA256、发布日期；`site/api/latest.json` 的 `version` / `publishedAt` / `notes` / `downloadUrl` / `sha256` / `size` 必须与最终线上 zip 一致；同时更新 GitHub 上的同版本 tag、Release、更新说明与安装包（见下文「下载发布页与线上地址」）；最后同时更新本文件顶部「当前版本状态」的本地版本行与对外发布版行。
+- **对外发版（上线）**：用户明确说「更新线上版 / 更新网站 / 更新 GitHub / 发布 x.y.z」等任何表示对外发布的指令，都视为一次完整的对外发版，必须同时更新 WorkBuddy 网站与 GitHub 两端（任何一端不得单独更新）。同步更新全部位置：`package.json`、`package-lock.json` 根版本、`site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md`、`docs/使用说明.txt`、`demo/demo-data.json`、`src/mock.js`；`site/index.html` 还需同步下载文件名、大小、SHA256、发布日期；`site/api/latest.json` 的 `version` / `publishedAt` / `notes` / `downloadUrl` / `sha256` / `size` 必须与最终线上 zip 一致；同时更新 GitHub 上的同版本 tag、Release、更新说明与安装包（见下文「下载发布页与线上地址」）；最后同时更新本文件顶部「当前版本状态」的本地版本行与对外发布版行。两端必须使用同一个版本号、同一份便携版 zip（大小与 SHA256 一致）和同一份更新说明。
   `tests/release-stamp.test.js` 中的 `1.0.0` 只是包名解析用例，无需跟随。
 - 每次更新版本记录后自检：本文件顶部表格的本地版本必须等于 `package.json` 的 `version`，对外发布版必须等于 `site/api/latest.json` 的 `version`。
 
@@ -78,15 +78,17 @@
   - **2026-12-22 起 HC 发布通道不可用（发布任务执行失败），暂不修复**：发布上线一律由用户手动操作（把 `site/` 目录交给 WorkBuddy 按上述参数覆盖发布）；AI 不得再尝试 HC 自动发布，自动通道恢复须等用户明确通知。发布前仍须完成 mtime 对齐等本节准备工作，并在用户发布后运行 `npm run verify:online` 验证。
   - 当前发布工具的整目录覆盖只做覆盖/新增，**不会删除远端已存在但本地缺失的旧文件/旧安装包**；发布后若发现旧包仍可访问，如实告知用户，不要谎报已删除。
   - **未经用户明确同意，不得执行发布上线或 `git push`。**
-- **更新网站时必须同步更新 GitHub 上的版本（务必遵守）**：
-  - 每次把 `site/` 更新发布到线上时，必须在**同一发布批次**同步更新 GitHub（`agarena/LeagueBuddy`）上的版本，不能只更新 WorkBuddy 站点而让 GitHub 停留在旧版本。
+- **对外发布必须同时更新网站与 GitHub 且版本一致（务必遵守）**：
+  - 用户单独说「更新网站」或单独说「更新 GitHub」，都视为要求完整对外发版：必须在**同一发布批次**同时更新 WorkBuddy 网站与 GitHub（`agarena/LeagueBuddy`），不能只更新其中一端而让另一端停留在旧版本。
+  - 两端必须使用**同一个版本号、同一份便携版 zip（大小与 SHA256 一致）、同一份更新说明**；GitHub 开源版源码（tag 对应提交）与网站版本文件也必须一致。
   - 同步内容至少包括：
-    - 把当前 `main` 提交推送到 `origin`（`git push origin main`）；
+    - **网站端**：同步 `site/`（`api/latest.json`、`index.html`、`changelog.html`、下载目录 zip）并完成 WorkBuddy 覆盖发布与 `npm run verify:online` 校验；
+    - **GitHub 端**：把发布版本的 `main` 提交推送到 `origin`（`git push origin main`，若本地已有未发布的内部提交，按发布版本对应的提交推送，避免把未发布内部版本带到 GitHub 默认分支）；
     - 创建并推送与发布版本号一致的 tag（如 `v1.1.38`，与 `package.json`、`site/api/latest.json` 的 `version` 一致）；
-    - 创建/更新对应的 GitHub Release，Release 标题、发布日期与更新说明必须与 `site/api/latest.json` 的 `notes`、`site/changelog.html` 当前版本条目一致；
-    - 在 GitHub Release 附件中上传与站点完全相同的最终 zip（大小、SHA256 一致）；语音模型包如有更新一并同步。
-  - 同时核对 GitHub 仓库内版本文件（`package.json`、`README.md`、`site/api/latest.json` 等）已推送，GitHub 默认分支显示的版本与下载页一致。
-  - 若用户只要求本地准备站点、或尚未明确同意上线，则不要提前 `git push` 或创建 GitHub Release；一旦用户确认对外发布/更新网站，GitHub 同步属于必做步骤，随发布一并完成。
+    - 创建/更新对应的 GitHub Release，Release 标题、发布日期与更新说明必须与 `site/api/latest.json` 的 `notes`、`site/changelog.html` 当前版本条目一致，并设为 Latest；
+    - 在 GitHub Release 附件中上传与站点完全相同的最终便携版 zip（大小、SHA256 一致）；语音模型包如有更新一并同步；
+    - GitHub 仓库内版本文件（`package.json`、`README.md`、`site/api/latest.json` 等）已推送，GitHub 默认分支显示的版本与下载页一致。
+  - 若用户只要求本地准备站点/打包、尚未明确说更新网站或 GitHub，则不要提前 `git push` 或发布上线；一旦用户明确说更新网站或更新 GitHub 中的任意一个，网站发布与 GitHub 同步都属于必做步骤，不得只做一端。
   - 发布完成后除 `npm run verify:online` 外，还要核对 GitHub 上的 tag / Release / 附件版本与线上站点一致（可用 `git ls-remote --tags origin`、`gh release view v<版本>` 或在 GitHub 页面确认）。
 
 ## 打包与发布流程（务必按顺序）
@@ -112,8 +114,8 @@
    - 重排后逐文件校验内容与重排前完全一致，**重排会改变 zip 字节，必须重新计算 SHA256 和大小**，并同步回 `site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md` 等所有展示位置；
    - 文件名保持 `LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（不要加 `-main` 等后缀）。
 4. 对齐时间戳：让 `site/index.html` 与 `site/api/latest.json` 的修改时间（上传后体现为 HTTP `Last-Modified`）与包文件名时间戳相差不超过 **2 小时**（必要时发布前用 `utime` 调整文件 mtime，不改内容）。
-5. 部署：使用 HC 调用 workbuddy 1（账号 `workbuddy1`）执行发布任务，整目录上传 `site/`（见上节参数）。上传总量上限约 255MB，注意 `site/` 体积。
-6. **同步更新 GitHub 上的版本**：在用户确认对外发布后，推送 `main` 到 `origin`、推送与版本号一致的 tag（如 `v1.1.38`）、创建/更新 GitHub Release（说明与 `site/api/latest.json`、`site/changelog.html` 当前版本一致），并上传与站点相同的最终 zip 到 Release 附件；核对仓库版本文件与 Release 版本均与下载页一致（详见「下载发布页与线上地址」）。
+5. 部署网站：把更新后的 `site/` 整目录覆盖发布到 WorkBuddy 原站点（上传总量上限约 255MB，注意 `site/` 体积；HC 自动发布通道不可用时由用户手动操作，见上节参数）。
+6. **同步更新 GitHub 上的版本**：无论用户说的是「更新网站」还是「更新 GitHub」，在用户确认对外发布后都必须完成本步骤：推送发布版本的 `main` 提交到 `origin`、推送与版本号一致的 tag（如 `v1.1.38`）、创建/更新 GitHub Release 并设为 Latest（说明与 `site/api/latest.json`、`site/changelog.html` 当前版本一致），并上传与站点相同的最终便携版 zip 到 Release 附件；核对仓库版本文件与 Release 版本均与下载页一致（详见「下载发布页与线上地址」）。不得只更新网站或只更新 GitHub 其中一端。
 7. 发布后运行 **`npm run verify:online`**，必须全部通过（否则视为发布未完成）：
    - 线上首页与 `api/latest.json` 的 HTTP `Last-Modified` 与包文件名时间戳（`YYYYMMDDHHMM`，北京时间）相差不超过 2 小时；
    - 线上版本号、zip 文件名、大小、SHA256 必须与本地 `site/api/latest.json` 一致；
