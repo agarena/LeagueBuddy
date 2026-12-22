@@ -83,6 +83,10 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
     assert.equal(page.includes(forbidden), false, `ClientPage 不能出现手动重连入口：${forbidden}`)
   }
   assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
+  assert.match(page, /li className="is-admin"/, '管理员权限步骤使用独立配色')
+  assert.match(page, /li className="is-launch"/, '启动客户端步骤使用独立配色')
+  assert.match(page, /cl-step-btn/, '步骤按钮使用步骤配色')
+  assert.equal(/cl-step-actions[\s\S]{0,400}选择 WeGame 位置[\s\S]{0,80}启动客户端/.test(page), false, '已识别 WeGame 时不再显示选择 WeGame 位置')
   assert.match(page, /role="tablist" aria-label="BP 视图"/)
   const stats = read('src/components/client/ClientStatsTab.jsx')
   for (const text of ['PlayerProfilePanel', 'MatchLogPanel', 'MatchListCard', 'buildDashboard', 'loadPlayerStats', 'loadPlayerGames', 'cl-record-modal', 'rd-archive-shell']) {

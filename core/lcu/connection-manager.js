@@ -7,7 +7,7 @@ const connection = require('./connection')
 const { getKnownError } = require('../error-catalog')
 const { redactSensitive } = require('../diagnostics')
 
-const DEFAULT_DISCONNECTED_POLL_MS = 2000
+const DEFAULT_DISCONNECTED_POLL_MS = 1000
 const DEFAULT_CONNECTED_POLL_MS = 6000
 const DEFAULT_RETRY_MS = 2000
 const DEFAULT_CONNECT_TIMEOUT_MS = 8000
@@ -193,12 +193,24 @@ function createConnectionManager(options = {}) {
     }
   }
 
+  function isPidAlive(pid) {
+    const num = Number(pid) || 0
+    if (!num) return null
+    try {
+      process.kill(num, 0)
+      return true
+    } catch (error) {
+      return error && error.code === 'ESRCH' ? false : null
+    }
+  }
+
   function schedulePoll(delay = state.state === 'connected' ? connectedPollMs : disconnectedPollMs) {
     if (stopped || !started) return
     if (pollTimer) clearTimer(pollTimer)
     pollTimer = setTimer(() => {
       pollTimer = null
-      pollNow().catch((error) => log('连接轮询失败: ' + ((error && error.message) || error)))
+      // 未连接时不再吃进程探测缓存，客户端一关就能尽快发现
+      pollNow({ force: state.state !== 'connected' }).catch((error) => log('连接轮询失败: ' + ((error && error.message) || error)))
     }, Math.max(0, delay))
     if (pollTimer && typeof pollTimer.unref === 'function') pollTimer.unref()
   }
@@ -305,8 +317,21 @@ function createConnectionManager(options = {}) {
         if (socket !== currentWs) return
         socket = null
         if (stopped) return
+        const closedAuth = state.auth ? { ...state.auth } : null
+        const pidAlive = closedAuth ? isPidAlive(closedAuth.pid) : null
         log('客户端 WebSocket 已关闭，等待重新连接')
         resetConnectionState('客户端连接已断开，等待重新连接', '')
+        if (pidAlive === false) {
+          // 进程已经不在了（客户端被关闭）：立即切到未检测到客户端，不等下一轮探测
+          state.code = 'CLIENT_NOT_RUNNING'
+          state.reason = '客户端已关闭，等待重新打开。'
+          state.clientRunning = false
+          state.needsElevation = false
+          state.at = now()
+          notify()
+          schedulePoll(disconnectedPollMs)
+          return
+        }
         state.code = ''
         state.reason = '客户端连接已断开，等待重新连接'
         notify()

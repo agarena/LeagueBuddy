@@ -357,3 +357,42 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   assert.equal(bad.ok, true)
   service.stop()
 })
+
+test('client-service：客户端关闭后立即切到未连接（旧缓存连接读不到阶段就直接断开）', async () => {
+  let connected = true
+  let forceCalls = 0
+  const request = async (_conn, apiPath) => {
+    if (!connected) return { status: 0, json: null }
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-1', gameName: '晚风不渡', tagLine: '0520', summonerLevel: 100, profileIconId: 1 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'Lobby' }
+    if (apiPath === '/lol-lobby/v2/lobby') return { status: 404, json: null }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    return { status: 404, json: null }
+  }
+  const broadcasts = []
+  const service = createClientService({
+    request,
+    discover: async (opts = {}) => {
+      if (opts.force) {
+        forceCalls += 1
+        return connected ? { port: 1, token: 't' } : null
+      }
+      // 模拟连接缓存：客户端已关闭时非强制探测仍返回旧连接
+      return { port: 1, token: 't' }
+    },
+    broadcast: (channel, payload) => broadcasts.push({ channel, payload }),
+    now: () => 1000,
+    watch: false,
+  })
+  service.start()
+  await service.tick()
+  assert.equal(service.getState().connected, true)
+  assert.equal(forceCalls, 0)
+  connected = false
+  await service.tick()
+  assert.equal(forceCalls, 1, '阶段请求失败后强制重新探测')
+  assert.equal(service.getState().connected, false, '立即切到未连接')
+  assert.equal(broadcasts[broadcasts.length - 1].channel, 'client:state')
+  assert.equal(broadcasts[broadcasts.length - 1].payload.connected, false)
+  service.stop()
+})

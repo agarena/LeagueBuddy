@@ -43,6 +43,7 @@ function createLcuWatch(options = {}) {
   const onPhase = typeof options.onPhase === 'function' ? options.onPhase : () => {}
   const onFallback = typeof options.onFallback === 'function' ? options.onFallback : () => {}
   const onConnected = typeof options.onConnected === 'function' ? options.onConnected : () => {}
+  const onDisconnected = typeof options.onDisconnected === 'function' ? options.onDisconnected : () => {}
   const log = typeof options.log === 'function' ? options.log : () => {}
 
   let stopped = true
@@ -76,7 +77,10 @@ function createLcuWatch(options = {}) {
     if (socket === ws) socket = null
     connecting = false
     connected = false
-    if (!stopped) scheduleReconnect()
+    if (!stopped) {
+      try { onDisconnected() } catch { /* ignore */ }
+      scheduleReconnect()
+    }
   }
 
   async function connect() {

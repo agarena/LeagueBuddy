@@ -182,7 +182,7 @@ function createClientService(options = {}) {
     if (ticking || stopped) return state
     ticking = true
     try {
-      const conn = await discover({ force: false })
+      let conn = await discover({ force: false })
       if (!conn) {
         summonerCache = { at: 0, value: null }
         lobbyCache = { at: 0, value: null }
@@ -191,7 +191,27 @@ function createClientService(options = {}) {
         return state
       }
 
-      const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+      let phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+      if (phaseRaw == null) {
+        // 可能是缓存里的旧连接（客户端刚关闭）：强制重新探测一次，拿不到就直接切未连接
+        const fresh = await discover({ force: true }).catch(() => null)
+        if (!fresh) {
+          summonerCache = { at: 0, value: null }
+          lobbyCache = { at: 0, value: null }
+          pendingRejoin = null
+          publish(disconnectedState())
+          return state
+        }
+        phaseRaw = await lcu(fresh, '/lol-gameflow/v1/gameflow-phase')
+        if (phaseRaw == null) {
+          summonerCache = { at: 0, value: null }
+          lobbyCache = { at: 0, value: null }
+          pendingRejoin = null
+          publish(disconnectedState())
+          return state
+        }
+        conn = fresh
+      }
       const phase = typeof phaseRaw === 'string' ? phaseRaw : (phaseRaw && phaseRaw.phase) || ''
       const summoner = await fetchSummoner(conn)
       const stage = stageForPhase(phase)
@@ -332,10 +352,12 @@ function createClientService(options = {}) {
           discover,
           request,
           fallbackMs: 2500,
+          reconnectMs: 800,
           subscriptions: DEFAULT_SUBSCRIPTIONS,
           onEvent: () => scheduleTick(90),
           onPhase: () => scheduleTick(60),
           onFallback: () => scheduleTick(0),
+          onDisconnected: () => scheduleTick(0),
           onConnected: () => {
             summonerCache = { at: 0, value: null }
             friendsCache = { at: 0, value: [] }

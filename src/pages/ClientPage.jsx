@@ -421,31 +421,28 @@ export default function ClientPage({ api, visible = true, connected = false, sta
           {!checking && (noAdmin || noClient) ? (
             <ol className="cl-steps">
               {noAdmin ? (
-                <li>
+                <li className="is-admin">
                   <span className="cl-step-no mono">{nextStep()}</span>
                   <div className="cl-step-body">
                     <b>以管理员权限重启</b>
                     <span>重启后 LeagueBuddy 才有权限读取客户端连接信息，重启会自动完成。</span>
-                    <button type="button" className="btn primary" disabled={elevateBusy} onClick={handleElevate}>
+                    <button type="button" className="cl-step-btn" disabled={elevateBusy} onClick={handleElevate}>
                       {elevateBusy ? '正在重启…' : '以管理员权限重启'}
                     </button>
                   </div>
                 </li>
               ) : null}
               {noClient ? (
-                <li>
+                <li className="is-launch">
                   <span className="cl-step-no mono">{nextStep()}</span>
                   <div className="cl-step-body">
                     <b>启动客户端</b>
                     <span>{missingGame ? '还没有找到 WeGame，请先选择 WeGame 的位置，再通过它启动英雄联盟。' : '通过 WeGame 启动英雄联盟并登录到大厅，连上后这里会自动进入房间。'}</span>
                     <div className="cl-step-actions">
                       {missingGame ? (
-                        <button type="button" className="btn primary" disabled={gameBusy} onClick={onChooseWeGamePath}>{gameBusy ? '正在处理…' : '选择 WeGame 位置'}</button>
+                        <button type="button" className="cl-step-btn" disabled={gameBusy} onClick={onChooseWeGamePath}>{gameBusy ? '正在处理…' : '选择 WeGame 位置'}</button>
                       ) : (
-                        <>
-                          <button type="button" className="btn primary" disabled={gameBusy} onClick={onLaunchWeGame}>{gameBusy ? '正在启动…' : '启动客户端'}</button>
-                          <button type="button" className="btn ghost" disabled={gameBusy} onClick={onChooseWeGamePath}>选择 WeGame 位置</button>
-                        </>
+                        <button type="button" className="cl-step-btn" disabled={gameBusy} onClick={onLaunchWeGame}>{gameBusy ? '正在启动…' : '启动客户端'}</button>
                       )}
                     </div>
                   </div>
