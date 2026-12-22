@@ -13,7 +13,8 @@ const { buildCapsuleState, pickBanSummary, isInGamePhase } = require('../core/in
 const { buildInGameRoster, normalizeRankedStats } = require('../core/matches/live')
 const { normalizeLiveGame, matchLivePlayer } = require('../core/in-game/in-game-live')
 const { fetchLiveGameData } = require('../core/in-game/live-client')
-const { createLcuWatch } = require('../core/in-game/lcu-watch')
+const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
+const { createSurrenderProbe, PROBE_SUBSCRIPTIONS } = require('../core/in-game/surrender-probe')
 const {
   PLAY_AGAIN_DELAYS,
   readyCheckDecision,
@@ -799,6 +800,10 @@ function createInGameService(options = {}) {
         setLiveLoop(false)
       }
 
+      if (inGameNow) {
+        try { await probe.poll(conn) } catch { /* 探测失败不影响局内功能 */ }
+      }
+
       if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') {
         if (phase !== 'Lobby' && !queueStartedAt) queueStartedAt = now()
       } else if (!inGameNow && phase !== 'ChampSelect') {
@@ -1027,11 +1032,20 @@ function createInGameService(options = {}) {
     if (heartbeatTimer && typeof heartbeatTimer.unref === 'function') heartbeatTimer.unref()
   }
 
+  const probeEnabled = options.surrenderProbe === true || process.env.LEAGUEBUDDY_SURRENDER_PROBE === '1'
+  const probeLogPath = options.probeLogPath || (options.dataDir
+    ? path.join(options.dataDir, '..', 'surrender-probe.log')
+    : path.join(__dirname, '..', 'surrender-probe.log'))
+  const probe = createSurrenderProbe({ enabled: probeEnabled, file: probeLogPath, request, now })
   const watch = options.watch || createLcuWatch({
     discover,
     request,
     fallbackMs: FALLBACK_MS,
-    onEvent: () => scheduleTick(80),
+    subscriptions: probeEnabled ? [...DEFAULT_SUBSCRIPTIONS, ...PROBE_SUBSCRIPTIONS] : DEFAULT_SUBSCRIPTIONS,
+    onEvent: (uri, data) => {
+      if (probeEnabled && (inGamePhaseActive || /game-client-chat|gameflow/.test(uri))) probe.onEvent(uri, data)
+      scheduleTick(80)
+    },
     onPhase: (phase) => {
       currentPhase = phase
       scheduleTick(50)
@@ -1044,6 +1058,7 @@ function createInGameService(options = {}) {
   function start() {
     if (!stopped) return
     stopped = false
+    if (probeEnabled) probe.mark('service-start', { logFile: probeLogPath })
     watch.start()
     scheduleTick(0)
     broadcast('ingame:service', { running: true })
@@ -1052,6 +1067,7 @@ function createInGameService(options = {}) {
   function stop() {
     stopped = true
     pendingTick = false
+    if (probeEnabled) probe.mark('service-stop')
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = null
     if (heartbeatTimer) clearTimeout(heartbeatTimer)
