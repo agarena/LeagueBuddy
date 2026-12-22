@@ -44,7 +44,7 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
   const page = read('src/pages/ClientPage.jsx')
   for (const text of [
     '连接英雄联盟客户端后开始',
-    '重新检测连接',
+    '程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪',
     'cl-queue-cards',
     '邀请好友加入',
     '开始匹配 →',
@@ -74,6 +74,9 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
     'playAgain',
   ]) {
     assert.ok(page.includes(text), `ClientPage missing ${text}`)
+  }
+  for (const forbidden of ['重新检测连接', '重新连接', '刷新连接', '重新检测', '重新连接按钮']) {
+    assert.equal(page.includes(forbidden), false, `ClientPage 不能出现手动重连入口：${forbidden}`)
   }
   assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
   assert.match(page, /role="tablist" aria-label="BP 视图"/)

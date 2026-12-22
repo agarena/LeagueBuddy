@@ -112,7 +112,7 @@
 .cl-offline-card h1 { margin: 12px 0 8px; font-size: 26px; line-height: 1.2; color: #f2fafb; }
 .cl-offline-card p { margin: 0; color: var(--cd-muted); font-size: 13px; line-height: 1.75; }
 .cl-offline-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-.cl-offline-reason { color: var(--cd-dim); font-size: 11.5px; }
+.cl-offline-hint { margin: 14px 0 0; color: var(--cd-dim); font-size: 11.5px; }
 
 /* ---------- 房间 ---------- */
 .cl-lobby {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconCheck, IconInfo, IconPlus, IconRefresh, IconSearch, IconX } from '../components/Icon.jsx'
+import { IconCheck, IconInfo, IconPlus, IconSearch, IconX } from '../components/Icon.jsx'
 import ClientStatsTab from '../components/client/ClientStatsTab.jsx'
 import ClientOpggTab from '../components/client/ClientOpggTab.jsx'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
@@ -369,12 +369,7 @@ export default function ClientPage({ api, visible = true, connected = false, sta
           <div className="cl-eyebrow"><em>01</em> 客户端 · 未连接</div>
           <h1>连接英雄联盟客户端后开始</h1>
           <p>在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的 BP 选人禁用流程。启动并登录客户端后这里会自动就绪。</p>
-          <div className="cl-offline-actions">
-            <button type="button" className="btn" onClick={() => api && api.status && api.status(true).then(() => { notifySafe('已重新检测客户端连接') })}>
-              <IconRefresh size={13} />重新检测连接
-            </button>
-            {status && status.reason ? <span className="cl-offline-reason">{status.reason}</span> : null}
-          </div>
+          <p className="cl-offline-hint">程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪，不需要任何手动操作。</p>
         </div>
       </section>
     )
