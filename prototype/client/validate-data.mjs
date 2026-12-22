@@ -168,7 +168,44 @@ rosterBlue.forEach((id) => { if (rosterRed.includes(id)) fail(`roster 中玩家 
 if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue 必须包含自己');
 
 /* ---------- 近期战绩（召唤师详情） ---------- */
+const archiveCountHolder = { n: 0 };
 Object.entries(players).forEach(([pid, p]) => {
+  const rr = p.rankRecord;
+  if (!isObj(rr) || !isObj(rr.solo) || !isObj(rr.flex)) fail(`players.${pid}.rankRecord 缺失`);
+  else ['solo', 'flex'].forEach((k) => {
+    const e = rr[k];
+    if (!D.ranks[e.tier] || !isNonEmptyString(e.name) || !isInt(e.wins) || e.wins < 0 || !isInt(e.lp) || e.lp < 0) fail(`players.${pid}.rankRecord.${k} 无效`);
+  });
+  const de = p.detail;
+  if (!isObj(de)) fail(`players.${pid}.detail 缺失`);
+  else {
+    ['score', 'csPerMin'].forEach((f) => { if (typeof de[f] !== 'number' || de[f] <= 0) fail(`players.${pid}.detail.${f} 无效`); });
+    ['participation', 'damageShare', 'goldShare'].forEach((f) => { if (!isInt(de[f]) || de[f] < 0 || de[f] > 100) fail(`players.${pid}.detail.${f} 无效`); });
+  }
+  if (!Array.isArray(p.mastery) || p.mastery.length < 3) fail(`players.${pid}.mastery 至少需要 3 个英雄`);
+  else p.mastery.forEach((m, i) => {
+    if (!isObj(m) || !champMap.has(m.championId) || !isInt(m.level) || !isInt(m.points) || m.points < 0) fail(`players.${pid}.mastery[${i}] 无效`);
+  });
+  const w = p.wallet;
+  if (!isObj(w) || ['rp', 'blue', 'orange', 'mythic'].some((k) => !isInt(w[k]) || w[k] < 0)) fail(`players.${pid}.wallet 无效`);
+  const col = p.collection;
+  if (!isObj(col) || !isInt(col.championsOwned) || !isInt(col.skinsOwned) || col.championsOwned < 0 || col.skinsOwned < 0) fail(`players.${pid}.collection 无效`);
+  const ar = p.archive;
+  if (!Array.isArray(ar) || ar.length < 5) fail(`players.${pid}.archive 至少需要 5 场对局`);
+  else {
+    archiveCountHolder.n += ar.length;
+    ar.forEach((m, i) => {
+      if (!isObj(m) || !champMap.has(m.championId)) fail(`players.${pid}.archive[${i}].championId 不在英雄表中`);
+      if (typeof m.win !== 'boolean') fail(`players.${pid}.archive[${i}].win 必须是布尔值`);
+      if (!Array.isArray(m.kda) || m.kda.length !== 3 || m.kda.some((n) => !isInt(n) || n < 0)) fail(`players.${pid}.archive[${i}].kda 无效`);
+      ['cs', 'damage'].forEach((f) => { if (!isInt(m[f]) || m[f] < 0) fail(`players.${pid}.archive[${i}].${f} 无效`); });
+      if (!Array.isArray(m.items) || m.items.length < 4 || m.items.length > 7 || m.items.some((id) => !(D.items || {})[id])) fail(`players.${pid}.archive[${i}].items 含未定义装备`);
+      if (!Array.isArray(m.spells) || m.spells.length !== 2 || m.spells[0] === m.spells[1] || m.spells.some((k) => !(D.spells || {})[k])) fail(`players.${pid}.archive[${i}].spells 无效`);
+      if (!Array.isArray(m.tags) || !m.tags.length || m.tags.some((t) => !isNonEmptyString(t))) fail(`players.${pid}.archive[${i}].tags 无效`);
+      if (!['solo', 'flex', 'normal', 'aram'].includes(m.queue)) fail(`players.${pid}.archive[${i}].queue 无效`);
+      ['duration', 'when', 'map'].forEach((f) => { if (!isNonEmptyString(m[f])) fail(`players.${pid}.archive[${i}].${f} 缺失`); });
+    });
+  }
   const recent = p.recent;
   if (!Array.isArray(recent) || recent.length < 3) { fail(`players.${pid}.recent 至少需要 3 条近期战绩`); return; }
   recent.forEach((m, i) => {
@@ -178,6 +215,7 @@ Object.entries(players).forEach(([pid, p]) => {
     if (!isNonEmptyString(m.when)) fail(`players.${pid}.recent[${i}].when 缺失`);
   });
 });
+if (!isObj(D.collectionTotals) || !isInt(D.collectionTotals.champions) || !isInt(D.collectionTotals.skins)) fail('collectionTotals 缺失或无效');
 
 /* ---------- 官方分路图标 / 符文 / 装备名称 ---------- */
 const roleIcons = D.roleIcons || {};
@@ -189,8 +227,12 @@ const runes = D.runes || {};
 if (Object.keys(runes).length < 5) fail('runes 至少需要 5 个符文基石');
 Object.entries(runes).forEach(([key, r]) => {
   ['name', 'tree'].forEach((f) => { if (!isNonEmptyString(r[f])) fail(`runes.${key}.${f} 缺失`); });
+  if (!['keystone', 'minor', 'shard'].includes(r.kind)) fail(`runes.${key}.kind 无效`);
   checkAsset(r.icon, `runes.${key}.icon`);
 });
+const runeTrees = new Set(Object.values(runes).map((r) => r.tree));
+if (Object.values(runes).filter((r) => r.kind === 'keystone').length < 5) fail('runes 至少需要 5 个基石符文');
+if (!Object.values(runes).some((r) => r.kind === 'minor') || !Object.values(runes).some((r) => r.kind === 'shard')) fail('runes 缺少小符文或属性碎片');
 const spellNames = D.spellNames || {};
 Object.keys(D.spells || {}).forEach((k) => { if (!isNonEmptyString(spellNames[k])) fail(`spellNames 缺少召唤师技能名称：${k}`); });
 const itemNames = D.itemNames || {};
@@ -290,7 +332,42 @@ else {
       if (typeof p.winRate !== 'number' || typeof p.pickRate !== 'number') fail(`opgg.builds.${r.championId}.plans[${i}] 缺少胜率/登场率`);
       if (!Array.isArray(p.items) || p.items.length !== 6 || p.items.some((id) => !(D.items || {})[id])) fail(`opgg.builds.${r.championId}.plans[${i}].items 需要 6 件已定义装备`);
       if (!Array.isArray(p.spells) || p.spells.length !== 2 || p.spells[0] === p.spells[1] || p.spells.some((k) => !(D.spells || {})[k])) fail(`opgg.builds.${r.championId}.plans[${i}].spells 无效`);
-      if (!runes[p.rune]) fail(`opgg.builds.${r.championId}.plans[${i}].rune 未定义：${p.rune}`);
+      if (!runes[p.rune] || runes[p.rune].kind !== 'keystone') fail(`opgg.builds.${r.championId}.plans[${i}].rune 不是已定义的基石符文：${p.rune}`);
+    });
+  });
+  const pages = opgg.championPages || {};
+  opggRows.forEach((r) => {
+    const cid = r.championId;
+    const pg = pages[cid];
+    if (!isObj(pg)) { fail(`opgg.championPages.${cid} 缺失`); return; }
+    ['ranked', 'aram'].forEach((mk) => {
+      const sp = pg.spells && pg.spells[mk];
+      if (!Array.isArray(sp) || sp.length < 2) fail(`opgg.championPages.${cid}.spells.${mk} 至少需要 2 行`);
+      else sp.forEach((row, i) => {
+        if (!Array.isArray(row.spells) || row.spells.length !== 2 || row.spells[0] === row.spells[1] || row.spells.some((k) => !(D.spells || {})[k])) fail(`opgg.championPages.${cid}.spells.${mk}[${i}] 无效`);
+        if (typeof row.pickRate !== 'number' || typeof row.winRate !== 'number' || !isInt(row.games) || row.games < 1) fail(`opgg.championPages.${cid}.spells.${mk}[${i}] 数值无效`);
+      });
+      const rp = pg.runes && pg.runes[mk];
+      if (!Array.isArray(rp) || rp.length < 2) fail(`opgg.championPages.${cid}.runes.${mk} 至少需要 2 页`);
+      else rp.forEach((page, i) => {
+        const ks = runes[page.keystone];
+        if (!ks || ks.kind !== 'keystone') fail(`opgg.championPages.${cid}.runes.${mk}[${i}].keystone 无效`);
+        if (!Array.isArray(page.primary) || page.primary.length !== 3 || page.primary.some((k) => !runes[k] || runes[k].kind !== 'minor' || (ks && runes[k].tree !== ks.tree))) fail(`opgg.championPages.${cid}.runes.${mk}[${i}].primary 无效`);
+        if (!runeTrees.has(page.secondaryTree) || page.secondaryTree === '属性碎片') fail(`opgg.championPages.${cid}.runes.${mk}[${i}].secondaryTree 无效`);
+        if (!Array.isArray(page.secondary) || page.secondary.length !== 2 || page.secondary.some((k) => !runes[k] || runes[k].kind !== 'minor' || runes[k].tree !== page.secondaryTree)) fail(`opgg.championPages.${cid}.runes.${mk}[${i}].secondary 无效`);
+        if (!Array.isArray(page.shards) || page.shards.length !== 3 || page.shards.some((k) => !runes[k] || runes[k].kind !== 'shard')) fail(`opgg.championPages.${cid}.runes.${mk}[${i}].shards 无效`);
+        if (typeof page.pickRate !== 'number' || typeof page.winRate !== 'number' || !isInt(page.games) || page.games < 1) fail(`opgg.championPages.${cid}.runes.${mk}[${i}] 数值无效`);
+      });
+    });
+    if (!Array.isArray(pg.skills) || pg.skills.length < 2) fail(`opgg.championPages.${cid}.skills 至少需要 2 行`);
+    else pg.skills.forEach((sk, i) => {
+      if (!Array.isArray(sk.priority) || sk.priority.length !== 3 || new Set(sk.priority).size !== 3 || sk.priority.some((x) => !['Q', 'W', 'E'].includes(x))) fail(`opgg.championPages.${cid}.skills[${i}].priority 无效`);
+      if (typeof sk.order !== 'string' || sk.order.length !== 15 || /[^QWER]/.test(sk.order) || (sk.order.match(/R/g) || []).length !== 2) fail(`opgg.championPages.${cid}.skills[${i}].order 无效`);
+      if (typeof sk.pickRate !== 'number' || typeof sk.winRate !== 'number' || !isInt(sk.games) || sk.games < 1) fail(`opgg.championPages.${cid}.skills[${i}] 数值无效`);
+    });
+    if (!Array.isArray(pg.augments) || pg.augments.length < 2) fail(`opgg.championPages.${cid}.augments 至少需要 2 行`);
+    else pg.augments.forEach((a, i) => {
+      if (!isNonEmptyString(a.name) || typeof a.pickRate !== 'number' || typeof a.winRate !== 'number' || !isInt(a.games) || a.games < 1) fail(`opgg.championPages.${cid}.augments[${i}] 无效`);
     });
   });
 }
@@ -398,4 +475,5 @@ const recentCount = Object.values(players).reduce((n, p) => n + ((p.recent && p.
 const chatCount = [chat.seed, chat.onLocalBan, chat.onLocalPick, chat.onDone, chat.replies].reduce((n, arr) => n + ((arr && arr.length) || 0), 0);
 const opggRowCount = (opgg.rows || []).length;
 const opggBuildCount = Object.keys(opgg.builds || {}).length;
-console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家（近期战绩 ${recentCount} 条） · ${D.friends.length} 名好友 · 20 手 BP · 聊天文案 ${chatCount} 条 · OP.GG 梯队 ${opggRowCount} 行 / 出装 ${opggBuildCount} 套 · ${rows.length} 行结算 · ${Object.keys(runes).length} 个符文 · ${Object.keys(D.items).length} 件装备 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);
+const opggPageCount = Object.keys(opgg.championPages || {}).length;
+console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家（近期战绩 ${recentCount} 条 · 对局档案 ${archiveCountHolder.n} 场） · ${D.friends.length} 名好友 · 20 手 BP · 聊天文案 ${chatCount} 条 · OP.GG 梯队 ${opggRowCount} 行 / 出装 ${opggBuildCount} 套 / 英雄详情 ${opggPageCount} 个 · ${rows.length} 行结算 · ${Object.keys(runes).length} 个符文 · ${Object.keys(D.items).length} 件装备 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);

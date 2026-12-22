@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/stages.css">
+  <link rel="stylesheet" href="styles/records.css">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
@@ -333,8 +334,8 @@
                     <button type="button" class="opgg-icon-btn" id="opggRefresh" title="刷新 OP.GG 数据" aria-label="刷新 OP.GG 数据"><svg class="icon"><use href="#i-reset"></use></svg></button>
                     <button type="button" class="opgg-icon-btn" id="opggSettings" title="本地出装调整" aria-label="本地出装调整"><svg class="icon"><use href="#i-sliders"></use></svg></button>
                   </div>
-                  <div class="opgg-title-pill">梯队</div>
-                  <button type="button" class="opgg-champ-chip" id="opggChampChip" title="当前出装方案的英雄"></button>
+                  <button type="button" class="opgg-title-pill is-active" id="opggTierTab" data-opgg-view="tier" title="梯队列表">梯队</button>
+                  <button type="button" class="opgg-champ-chip" id="opggChampChip" data-opgg-view="champ" title="查看当前英雄的 OP.GG 详情"></button>
                 </div>
                 <div class="opgg-filters" id="opggFilters"></div>
                 <label class="opgg-search" for="opggSearch">
@@ -346,6 +347,7 @@
                   <div class="opgg-rows" id="opggRows" role="list"></div>
                   <p class="opgg-empty" id="opggEmpty" hidden>没有找到符合条件的英雄</p>
                 </div>
+                <div class="opgg-detail" id="opggDetail" hidden></div>
                 <footer class="opgg-foot"><span id="opggNote">OP.GG 16.24 演示快照 · 正式版实时读取 OP.GG 数据</span></footer>
               </section>
             </div>
