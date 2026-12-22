@@ -2,6 +2,7 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
+const { normalizeAvailability } = require('./chat/status')
 
 const SETTINGS_FILE = 'lol-settings.json'
 const DEFAULT_LOAD_COUNT = 50
@@ -77,6 +78,9 @@ const DEFAULT_SETTINGS = Object.freeze({
   game: Object.freeze({
     weGamePath: '',
   }),
+  chatStatus: Object.freeze({
+    availability: 'chat',
+  }),
 })
 
 function isPlainObject(value) {
@@ -127,6 +131,7 @@ function normalizeSettings(input) {
   const send = isPlainObject(src.inGameSend) ? src.inGameSend : {}
   const voice = isPlainObject(src.voiceInput) ? src.voiceInput : {}
   const game = isPlainObject(src.game) ? src.game : {}
+  const chatStatus = isPlainObject(src.chatStatus) ? src.chatStatus : {}
 
   const picks = {}
   for (const role of ['top', 'jungle', 'mid', 'bottom', 'utility']) {
@@ -198,6 +203,9 @@ function normalizeSettings(input) {
     game: {
       weGamePath: typeof game.weGamePath === 'string' ? game.weGamePath.trim().slice(0, 600) : '',
     },
+    chatStatus: {
+      availability: normalizeAvailability(chatStatus.availability) || 'chat',
+    },
   }
 }
 
@@ -205,7 +213,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game']) {
+  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount

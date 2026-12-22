@@ -835,7 +835,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.36', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.37', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -905,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.36' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.37' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1247,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.36', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.37', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.36', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.37', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -1272,6 +1272,15 @@ export const mockApi = {
   chatPresetsSave: async (presets) => { mockChatPresets = presets; return { ok: true, data: presets } },
   chatSend: async (lines) => ({ ok: true, data: { sent: lines.length, results: lines.map((line, index) => ({ index, line, status: 'sent', ok: true })) } }),
   chatStop: async () => ({ ok: true, data: true }),
+  chatStatusGet: async () => ({ ok: true, data: { connected: true, availability: 'chat', desired: 'chat', options: [
+    { key: 'chat', label: '在线' }, { key: 'mobile', label: '在线分组' }, { key: 'away', label: '离开' },
+    { key: 'offline', label: '离线' }, { key: 'dnd', label: '游戏中' }, { key: 'spectating', label: '观战中' },
+  ] } }),
+  chatStatusSet: async (availability) => ({ ok: true, data: { connected: true, availability, desired: availability, options: [
+    { key: 'chat', label: '在线' }, { key: 'mobile', label: '在线分组' }, { key: 'away', label: '离开' },
+    { key: 'offline', label: '离线' }, { key: 'dnd', label: '游戏中' }, { key: 'spectating', label: '观战中' },
+  ] } }),
+  onChatStatus: () => () => {},
 
   // ---------- M2 战绩（本地对局库） ----------
   matchStatsLoad: async () => ({ ok: true, data: mockLocalStats('normal', 1000) }),

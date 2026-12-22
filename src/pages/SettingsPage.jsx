@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
+import ChatStatusPanel from '../components/chat/ChatStatusPanel.jsx'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { useClientLink } from '../lib/clientLink.js'
 import { buildUpdateDiagnostic, copyDiagnosticText, formatUpdateBytes } from '../lib/update.js'
@@ -119,6 +120,8 @@ export default function SettingsPage({
             <div className="hint" style={{ marginTop: 8, color: 'var(--gold)' }}>{gameInfo.reason}</div>
           ) : null}
         </div>
+
+        <ChatStatusPanel api={api} connected={connected} />
 
         <AutoClaimPanel api={api} />
 

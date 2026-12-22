@@ -71,7 +71,7 @@ function createClaimCenter(options = {}) {
     } else {
       const [signinV, chestV, walletV, tasksV, fragmentsV] = await Promise.all([
         settled(poro.fetchSignin(cred), (value) => ({ ok: true, ...value })),
-        settled(poro.fetchChestFresh(cred), (value) => ({ ok: true, ...(poro.withChestLog ? poro.withChestLog(value) : value) })),
+        settled(poro.fetchChestFresh(cred), (value) => ({ ok: true, ...(poro.withChestLog ? poro.withChestLog(value, cred) : value) })),
         settled(poro.fetchWallet(cred), (value) => ({ ok: true, ...value })),
         settled(poro.fetchTasks(cred), (value) => ({ ok: true, items: value })),
         settled(poro.fetchFragments(cred, { collection }), (value) => ({ ok: true, items: value })),

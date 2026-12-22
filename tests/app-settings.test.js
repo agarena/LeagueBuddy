@@ -41,6 +41,7 @@ test('app settings default to 50 recent games and expose the unified options', (
   assert.equal(cfg.voiceInput.filter, true)
   assert.equal(cfg.voiceInput.polish, false)
   assert.equal(cfg.game.weGamePath, '')
+  assert.equal(cfg.chatStatus.availability, 'chat')
 })
 
 test('app settings normalize invalid and out-of-range values', () => {
@@ -54,6 +55,7 @@ test('app settings normalize invalid and out-of-range values', () => {
     automation: { autoAccept: true, autoStartMatchmaking: 1, autoAcceptDelaySec: 99, autoStartDelaySec: -3 },
     inGameSend: { channel: 'bogus', lineIntervalMs: -5, preferClipboardPaste: 1, tauntEnabled: 1 },
     voiceInput: { mode: 'bogus', channel: 'team', recordsMode: 'bogus', recordsMax: 0, polish: true, translate: true, autoSend: false },
+    chatStatus: { availability: 'online' },
   })
   assert.equal(cfg.defaultLoadCount, 40)
   assert.equal(cfg.champSelect.scale, 1.6)
@@ -86,6 +88,9 @@ test('app settings normalize invalid and out-of-range values', () => {
   assert.equal(cfg.voiceInput.recordsMax, 1)
   assert.equal(cfg.voiceInput.polish, false)
   assert.equal(cfg.voiceInput.translate, false)
+  assert.equal(cfg.chatStatus.availability, 'chat')
+  assert.equal(normalizeSettings({ chatStatus: { availability: 'offline' } }).chatStatus.availability, 'offline')
+  assert.equal(normalizeSettings({ chatStatus: { availability: 'bogus' } }).chatStatus.availability, 'chat')
 })
 
 test('app settings merge keeps untouched sections and persists atomically', () => {

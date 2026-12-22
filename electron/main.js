@@ -40,6 +40,7 @@ let voiceService = null
 let blueEssenceService = null
 let lootService = null
 let claimService = null
+let chatStatusService = null
 let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
@@ -640,6 +641,21 @@ function registerIpc() {
     },
   })
   registerClaimIpc(handle, claimService)
+  const { createChatStatusService } = require('../core/chat/status')
+  chatStatusService = createChatStatusService({
+    discover: (opts) => connection.discover(opts),
+    request: require('../core/lcu/api').lcuRequest,
+    getSettings: () => settingsStore.get(),
+    saveSettings: (patch) => {
+      const next = settingsStore.save(patch || {})
+      broadcast('settings:changed', next)
+      return next
+    },
+    onState: (state) => broadcast('chat:status', state),
+    log: (msg) => appendStartupLog(String(msg)),
+  })
+  handle('chat:status:get', async () => chatStatusService.getState())
+  handle('chat:status:set', async (payload) => chatStatusService.setAvailability(payload && payload.availability))
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
     try {
@@ -1193,9 +1209,18 @@ if (!gotSingleInstanceLock) {
       userDataDir: app.getPath('userData'),
       logger: (msg) => appendStartupLog(String(msg)),
     })
+    let lastConnectionIdentity = ''
     connectionManager.subscribe((status) => {
+      const identity = status.connected
+        ? `${(status.summoner && status.summoner.puuid) || ''}:${(status.summoner && status.summoner.summonerId) || ''}`
+        : ''
+      if (identity !== lastConnectionIdentity) {
+        lastConnectionIdentity = identity
+        try { require('../core/poro').invalidate() } catch { /* ignore */ }
+      }
       broadcast('lcu:status', status)
       try { clientService?.refresh?.() } catch { /* ignore */ }
+      try { chatStatusService?.onConnectionChange?.(!!status.connected) } catch (error) { appendStartupLog('聊天状态同步失败', error) }
     })
 
     setTimeout(() => {
@@ -1298,6 +1323,8 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
+  try { chatStatusService?.stop() } catch { /* ignore */ }
+  chatStatusService = null
   try { voiceHotkey?.stop() } catch { /* ignore */ }
   voiceHotkey = null
   try { inGameHotkeys?.stop() } catch { /* ignore */ }

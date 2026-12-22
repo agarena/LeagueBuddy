@@ -143,6 +143,13 @@ contextBridge.exposeInMainWorld('lol', {
   chatPresetsSave: (presets) => ipcRenderer.invoke('chat:presets:save', presets),
   chatSend: (lines) => ipcRenderer.invoke('chat:send', lines),
   chatStop: () => ipcRenderer.invoke('chat:stop'),
+  chatStatusGet: () => ipcRenderer.invoke('chat:status:get'),
+  chatStatusSet: (availability) => ipcRenderer.invoke('chat:status:set', { availability }),
+  onChatStatus: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('chat:status', handler)
+    return () => ipcRenderer.removeListener('chat:status', handler)
+  },
   voiceStatus: () => ipcRenderer.invoke('voice:status'),
   voiceStart: () => ipcRenderer.invoke('voice:start'),
   voiceStop: () => ipcRenderer.invoke('voice:stop'),

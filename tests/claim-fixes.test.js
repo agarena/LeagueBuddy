@@ -14,22 +14,37 @@ function beijingDate(offsetDays = 0) {
   return new Date(Date.now() + 8 * 3600e3 + offsetDays * 86400e3).toISOString().slice(0, 10)
 }
 
-test('today local chest submission overrides the stale server remaining count', () => {  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claim-chest-log-'))
+test('today local chest submission overrides stale server count only for the same account', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claim-chest-log-'))
   try {
     poro.configure({ dataDir: dir })
-    const fresh = poro.withChestLog({ userLeft: 1, claimable: true })
+    const qq = { kind: 'qq', roleid: 'qq-openid' }
+    const wx = { kind: 'wx', roleid: 'wx-openid' }
+    const fresh = poro.withChestLog({ userLeft: 1, claimable: true }, qq)
     assert.equal(fresh.claimable, true)
     assert.equal(fresh.claimedLocal, undefined)
 
-    fs.writeFileSync(path.join(dir, 'chest-log.json'), JSON.stringify({ date: beijingDate(-1), source: 'submit', at: new Date().toISOString(), ret: '0' }))
-    assert.equal(poro.withChestLog({ userLeft: 1, claimable: true }).claimable, true, '昨日记录不影响今天')
-
     fs.writeFileSync(path.join(dir, 'chest-log.json'), JSON.stringify({ date: beijingDate(0), source: 'submit', at: new Date().toISOString(), ret: '0' }))
-    const claimed = poro.withChestLog({ userLeft: 1, claimable: true })
+    assert.equal(poro.withChestLog({ userLeft: 1, claimable: true }, qq).claimable, true, '旧版无账号记录不再生效')
+
+    fs.writeFileSync(path.join(dir, 'chest-log.json'), JSON.stringify({
+      version: 2,
+      accounts: { [poro.chestAccountKey(qq)]: { date: beijingDate(-1), source: 'submit', at: new Date().toISOString(), ret: '0' } },
+    }))
+    assert.equal(poro.withChestLog({ userLeft: 1, claimable: true }, qq).claimable, true, '昨日记录不影响今天')
+
+    fs.writeFileSync(path.join(dir, 'chest-log.json'), JSON.stringify({
+      version: 2,
+      accounts: { [poro.chestAccountKey(qq)]: { date: beijingDate(0), source: 'submit', at: new Date().toISOString(), ret: '0' } },
+    }))
+    const claimed = poro.withChestLog({ userLeft: 1, claimable: true }, qq)
     assert.equal(claimed.claimable, false)
     assert.equal(claimed.userLeft, 0)
     assert.equal(claimed.claimedLocal, true)
-    const serverDone = poro.withChestLog({ userLeft: 0, claimable: false })
+    const otherAccount = poro.withChestLog({ userLeft: 1, claimable: true }, wx)
+    assert.equal(otherAccount.claimable, true, 'QQ 的本地记录不能影响微信账号')
+    assert.equal(otherAccount.claimedLocal, undefined)
+    const serverDone = poro.withChestLog({ userLeft: 0, claimable: false }, qq)
     assert.equal(serverDone.claimable, false)
     assert.equal(serverDone.claimedLocal, true)
   } finally {
@@ -113,7 +128,7 @@ test('task list supports JSONP callback fallback and fragment query matches offi
   assert.match(source, /`area=\$\{areas\}`/)
   assert.match(source, /任务状态读取失败（/)
   const claim = read('core/claim-center.js')
-  assert.match(claim, /poro\.withChestLog \? poro\.withChestLog\(value\) : value/)
+  assert.match(claim, /poro\.withChestLog \? poro\.withChestLog\(value, cred\) : value/)
 })
 
 test('accepted free chest request is reported as success even when mall count lags', () => {

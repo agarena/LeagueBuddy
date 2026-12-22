@@ -2,6 +2,7 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
+const crypto = require('node:crypto')
 const https = require('node:https')
 const zlib = require('node:zlib')
 const FRAGMENTS = require('../data/poro-fragments.json')
@@ -695,7 +696,7 @@ async function getPoroStatus(conn, { force = false, collection = null } = {}) {
   const warnings = []
   const signin = await fetchSignin(cred)
   const wallet = await fetchWallet(cred)
-  const chest = withChestLog(await fetchChestFresh(cred))
+  const chest = withChestLog(await fetchChestFresh(cred), cred)
 
   if (chest.claimedLocal) {
     warnings.push('免费宝箱：本地记录今天已提交领取，按今日已领取显示（以本地记录为准）')
@@ -824,28 +825,61 @@ async function claimSigninTiers(conn, { dry = false } = {}) {
   return { action: 'claimTiers', ok: steps.every((s) => s.ok), steps }
 }
 
+const CHEST_LOG_VERSION = 2
+const CHEST_LOG_MAX_ACCOUNTS = 20
 function chestLogFile() {
   if (!dataDir) throw err('NO_CONFIG', '未配置数据目录')
   return path.join(dataDir, 'chest-log.json')
 }
-function readChestLog() {
+function chestToday() {
+  return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10)
+}
+function chestAccountKey(cred) {
+  const kind = String((cred && cred.kind) || '').trim().toLowerCase()
+  const roleid = String((cred && cred.roleid) || '').trim()
+  if (!kind || !roleid) return ''
+  return crypto.createHash('sha256').update(`${kind}:${roleid}`).digest('hex')
+}
+function readChestLogBook() {
   try {
     const j = JSON.parse(fs.readFileSync(chestLogFile(), 'utf8').replace(/^\uFEFF/, ''))
-    return j && j.date === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) ? j : null
+    if (!j || j.version !== CHEST_LOG_VERSION || !j.accounts || typeof j.accounts !== 'object') {
+      return { version: CHEST_LOG_VERSION, accounts: {} }
+    }
+    return { version: CHEST_LOG_VERSION, accounts: { ...j.accounts } }
   } catch {
-    return null
+    return { version: CHEST_LOG_VERSION, accounts: {} }
   }
 }
-function writeChestLog(entry) {
+function readChestLog(cred) {
+  const key = chestAccountKey(cred)
+  if (!key) return null
+  const entry = readChestLogBook().accounts[key]
+  return entry && entry.date === chestToday() ? entry : null
+}
+function writeChestLog(cred, entry) {
+  const key = chestAccountKey(cred)
+  if (!key) return
   try {
+    const book = readChestLogBook()
+    book.accounts[key] = entry
+    const today = chestToday()
+    for (const [account, value] of Object.entries(book.accounts)) {
+      if (!value || value.date !== today) delete book.accounts[account]
+    }
+    const accounts = Object.keys(book.accounts)
+    if (accounts.length > CHEST_LOG_MAX_ACCOUNTS) {
+      accounts.sort((a, b) => String(book.accounts[b].at || '').localeCompare(String(book.accounts[a].at || '')))
+      for (const account of accounts.slice(CHEST_LOG_MAX_ACCOUNTS)) delete book.accounts[account]
+    }
     fs.mkdirSync(dataDir, { recursive: true })
-    fs.writeFileSync(chestLogFile(), JSON.stringify(entry, null, 2), 'utf8')
+    fs.writeFileSync(chestLogFile(), JSON.stringify(book, null, 2), 'utf8')
   } catch { /* 记录失败不影响主流程 */ }
 }
 
-function withChestLog(chest) {
+function withChestLog(chest, cred) {
   if (!chest) return chest
-  const log = readChestLog()
+  const log = readChestLog(cred)
   if (!log) return chest
   if (!chest.claimable) return { ...chest, claimedLocal: true }
   return {
@@ -859,13 +893,13 @@ function withChestLog(chest) {
 async function claimFreeChest(conn, { dry = false } = {}) {
   const cred = await getCredential(conn)
   const before = await fetchChestFresh(cred)
-  if (readChestLog() && before.claimable) {
+  if (readChestLog(cred) && before.claimable) {
     return {
       action: 'chest',
       ok: true,
       skipped: true,
       summary: '今日免费宝箱已领取过（本地今日已有提交记录）',
-      before: withChestLog(before),
+      before: withChestLog(before, cred),
       after: null,
     }
   }
@@ -908,13 +942,13 @@ async function claimFreeChest(conn, { dry = false } = {}) {
   if (!(res && String(res.ret) === '0')) {
 
     if (/限购|已领取|已经领取/.test(retMsg)) {
-      writeChestLog({ date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'limit-message', at: new Date().toISOString() })
+      writeChestLog(cred, { date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'limit-message', at: new Date().toISOString() })
       return { action: 'chest', ok: true, skipped: true, summary: `今日免费宝箱已领取过（服务端：${retMsg}）`, before, after: null }
     }
     throw err('CHEST_FAIL', retMsg || '商城未确认免费宝箱领取成功')
   }
 
-  writeChestLog({ date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'submit', at: new Date().toISOString(), ret: String(res.ret) })
+  writeChestLog(cred, { date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), source: 'submit', at: new Date().toISOString(), ret: String(res.ret) })
   let after = await fetchChestFresh(cred)
   let confirmed = after.userLeft < before.userLeft
   for (let attempt = 0; !confirmed && attempt < 2; attempt += 1) {
@@ -1161,6 +1195,7 @@ module.exports = {
   getCredential,
   parseTencentCredential,
   daojuQuery,
+  chestAccountKey,
   fetchSignin,
   buildSigninTiers,
   fetchWallet,
