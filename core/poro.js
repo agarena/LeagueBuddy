@@ -163,26 +163,44 @@ function enqueue(write) {
 let credCache = { at: 0, cred: null }
 const CRED_TTL = 10 * 60 * 1000
 
-async function getCredential(conn, { force = false } = {}) {
-  if (!force && credCache.cred && Date.now() - credCache.at < CRED_TTL) return credCache.cred
-  const relay = await lcuGet(conn, '/lol-tencent-cookie-relay/v1/tft-cookies')
-  const c = (relay && relay['https://lol.qq.com']) || {}
+function pickTencentRelay(relay) {
+  if (!relay || typeof relay !== 'object') return {}
+  const direct = relay['https://lol.qq.com']
+  if (direct && typeof direct === 'object') return direct
+  for (const [key, value] of Object.entries(relay)) {
+    if (value && typeof value === 'object' && /^https?:\/\/lol\.qq\.com\/?$/i.test(key)) return value
+  }
+  return {}
+}
+
+function parseTencentCredential(relay) {
+  const c = pickTencentRelay(relay)
+  const rawType = c.acctype == null ? '' : String(c.acctype).trim()
   let cookie = null
   let kind = null
   let roleid = null
-  if (c.acctype === 'wx' && c.openid && c.access_token && c.appid) {
-
-    cookie = `acctype=${c.acctype}; openid=${c.openid}; access_token=${c.access_token}; appid=${c.appid}`
-    kind = 'wx'
-    roleid = c.openid
+  if (c.openid && c.access_token && c.appid) {
+    const acctype = rawType || (c.uin ? 'qq' : 'wx')
+    cookie = `acctype=${acctype}; openid=${c.openid}; access_token=${c.access_token}; appid=${c.appid}`
+    kind = /^(wx|weixin)$/i.test(acctype) ? 'wx' : 'qq'
+    roleid = String(c.openid)
   } else if (c.uin && c.skey) {
     cookie = `uin=${c.uin}; skey=${c.skey}`
     kind = 'qq'
-    roleid = c.uin.replace(/^o/, '').replace(/^0+/, '')
+    roleid = String(c.uin).replace(/^o/i, '').replace(/^0+/, '')
   }
-  if (!cookie) {
+  if (!cookie) return null
+  return { cookie, kind, roleid }
+}
+
+async function getCredential(conn, { force = false } = {}) {
+  if (!force && credCache.cred && Date.now() - credCache.at < CRED_TTL) return credCache.cred
+  const relay = await lcuGet(conn, '/lol-tencent-cookie-relay/v1/tft-cookies')
+  const parsed = parseTencentCredential(relay)
+  if (!parsed) {
     throw err('NO_CREDENTIAL', '未取得腾讯登录态（请确认客户端已登录到大厅）')
   }
+  const { cookie, kind, roleid } = parsed
 
   const auth = await lcuGet(conn, '/lol-rso-auth/v1/authorization')
   const platform = (auth && auth.currentPlatformId) || ''
@@ -1129,6 +1147,7 @@ module.exports = {
   configure,
   getPoroStatus,
   getCredential,
+  parseTencentCredential,
   fetchSignin,
   buildSigninTiers,
   fetchWallet,
