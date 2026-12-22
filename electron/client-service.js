@@ -13,6 +13,7 @@ const {
   resetQueueCatalog,
   describeLcuError,
   normalizeCustomGames,
+  normalizeChampChat,
   stageForPhase,
   normalizeLobby,
   normalizeFriends,
@@ -51,6 +52,9 @@ function createClientService(options = {}) {
   let readyDeadlineAt = 0
   let pendingRejoin = null
   let queueCatalogAt = 0
+  // 选人聊天的房间成员表：同一个房间 60 秒内不重复读取
+  const CHAT_PARTICIPANTS_TTL_MS = 60 * 1000
+  let chatPeopleCache = { room: '', at: 0, value: null }
 
   async function lcu(conn, apiPath, reqOptions = {}) {
     try {
@@ -103,6 +107,7 @@ function createClientService(options = {}) {
       search: { searching: false, state: '', startedAt: 0 },
       readyCheck: { active: false, state: '', playerResponse: 'None', accepted: false, declined: false, deadlineAt: 0, declinerIds: [] },
       champSelect: null,
+      chat: [],
       friends: [],
       queues: getQueueCatalog(),
       queueGroups: MODE_GROUPS,
@@ -286,6 +291,24 @@ function createClientService(options = {}) {
         }
       }
 
+      // 选人阶段读取队伍聊天（消息 + 房间成员，用来标出每句话是谁说的）
+      let chat = []
+      const chatRoom = champSelect && champSelect.chatRoom ? String(champSelect.chatRoom) : ''
+      if (chatRoom) {
+        const roomPath = `/lol-chat/v1/conversations/${encodeURIComponent(chatRoom)}`
+        const peopleFresh = chatPeopleCache.room === chatRoom && now() - chatPeopleCache.at < CHAT_PARTICIPANTS_TTL_MS
+        const [messagesRaw, peopleRaw] = await Promise.all([
+          lcu(conn, `${roomPath}/messages`),
+          peopleFresh ? Promise.resolve(chatPeopleCache.value) : lcu(conn, `${roomPath}/participants`),
+        ])
+        if (!peopleFresh && peopleRaw) chatPeopleCache = { room: chatRoom, at: now(), value: peopleRaw }
+        const selfSummonerId = Number(summoner && summoner.summonerId) || 0
+        // 消息读取失败时沿用上一轮的结果，不让聊天区闪空
+        chat = messagesRaw == null
+          ? ((state && Array.isArray(state.chat)) || [])
+          : normalizeChampChat(messagesRaw, peopleFresh ? chatPeopleCache.value : peopleRaw, selfSummonerId)
+      }
+
       let friends = friendsCache.value
       if (stage === 'lobby' || stage === 'searching' || stage === 'found') {
         friends = await fetchFriends(conn)
@@ -300,6 +323,7 @@ function createClientService(options = {}) {
         search: { ...normalizeSearch(searchRaw, phase), startedAt: searchStartedAt },
         readyCheck,
         champSelect,
+        chat,
         friends,
         queues: getQueueCatalog(),
         queueGroups: MODE_GROUPS,
@@ -320,6 +344,11 @@ function createClientService(options = {}) {
   async function runAction(payload) {
     const p = payload && typeof payload === 'object' ? payload : {}
     const type = String(p.type || '')
+    // 发言需要的房间与自己的编号由服务端补齐，页面只传文本
+    if (type === 'chat:send') {
+      p.chatRoom = String((state && state.champSelect && state.champSelect.chatRoom) || p.chatRoom || '')
+      p.summonerId = Number((state && state.summoner && state.summoner.summonerId)) || Number(p.summonerId) || 0
+    }
     const plan = planAction(p)
     if (plan.error) return { ok: false, error: plan.error }
     const conn = await discover({ force: false })

@@ -1,0 +1,179 @@
+// 选人屏幕的部件：队员卡 / 队伍聊天 / OP.GG 速览 / 英雄池。
+import { useEffect, useRef, useState } from 'react'
+import { IconSearch, IconSend } from '../../components/Icon.jsx'
+import { ROLE_KEYS, ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
+import { ChampIcon, PositionIcon, championNameOf, splitDisplayName } from '../ui.jsx'
+import { opggPositionOf, pctTextOf, tierNumOf } from './useDraftData.js'
+
+const TIER_LABEL = { 1: 'T1', 2: 'T2', 3: 'T3', 4: 'T4', 5: 'T5' }
+
+// 队员卡：头像位放英雄（已锁定 / 悬停 / 预选），下面是名字、分路、近 N 场胜率与 KDA
+export function PlayerCard({ member, index, enemy, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, onClick }) {
+  const roleKey = normalizeRoleKey(member.roleKey || member.assignedPosition)
+  const picked = Number(member.revealedChampionId || member.championId) || 0
+  const acting = !!member.isActing
+  const isSelf = !!member.isSelf
+  const hover = isSelf && member.isActing ? hoveredChampionId : 0
+  const intent = !picked ? Number(member.pickIntentId || member.pickActionChampionId) || 0 : 0
+  const state = picked
+    ? ['line', '已锁定']
+    : acting
+      ? ['gold', hover ? '悬停中' : (actingType === 'ban' ? '禁用中' : '选择中')]
+      : intent
+        ? ['ally', '预选']
+        : ['line', '等待']
+  const full = nameHint || ''
+  const { base, tag } = splitDisplayName(showName && full ? full : (showName ? `${enemy ? '敌方' : '玩家'} ${index + 1}` : '●●●●●●'))
+  let port = null
+  if (picked) port = <ChampIcon id={picked} size={68} className="champ" />
+  else if (hover) port = <><ChampIcon id={hover} size={68} className="champ" /><em>悬停</em></>
+  else if (intent) port = <><ChampIcon id={intent} size={68} className="champ" style={{ opacity: .45 }} /><em>预选</em></>
+  else port = <PositionIcon role={roleKey} className="role" />
+  return (
+    <button
+      type="button"
+      className={'lb-pc' + (isSelf ? ' lb-pc-self' : '') + (acting ? ' lb-pc-acting' : '')}
+      title={member.puuid ? '查看这名玩家的详细战绩' : '选人阶段暂时拿不到这名玩家的资料'}
+      onClick={onClick}
+    >
+      <span className="lb-port">{port}</span>
+      <span className="lb-pc-main">
+        <b>{base}{isSelf ? <em>你</em> : null}{inParty ? <em style={{ color: 'rgb(var(--cd-hx-text-3-rgb))' }}>组队</em> : null}</b>
+        <span className="row"><PositionIcon role={roleKey} className="lb-role" />{ROLE_LABELS[roleKey] || member.assignedPositionLabel || '分路未知'}{tag && showName ? ` · #${tag}` : ''}</span>
+        <span className="stat">
+          {summary ? `${summary.winRate == null ? '—' : summary.winRate}%` : '—'}
+          <span>{summary ? `近 ${summary.games} 场 · KDA ${summary.kda || '—'}` : loading ? '读取战绩中…' : (member.puuid ? '暂无战绩' : '选人阶段暂不可查')}</span>
+        </span>
+      </span>
+      <span className="lb-pc-state"><span className={'lb-tag ' + state[0]}>{state[1]}</span></span>
+    </button>
+  )
+}
+
+// 队伍聊天：读客户端选人房间里的消息，回车发送（经客户端发到队伍频道）
+export function TeamChat({ messages, available, sending, error, onSend }) {
+  const [text, setText] = useState('')
+  const listRef = useRef(null)
+  useEffect(() => {
+    const el = listRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [messages])
+  const submit = () => {
+    const value = text.trim()
+    if (!value || sending) return
+    onSend(value)
+    setText('')
+  }
+  return (
+    <div className="lb-glass lb-chat" aria-label="队伍聊天">
+      <div className="lb-chat-head">队伍聊天<span>{available ? '仅队伍内可见' : '当前阶段没有聊天房间'}</span></div>
+      <div className="lb-chat-list" ref={listRef} aria-live="polite">
+        {messages.map((msg) => (
+          <p key={msg.id} className={msg.isSelf ? 'me' : ''}>
+            {msg.isSystem ? <span className="sys">{msg.body}</span> : <><b>{msg.fromName}</b>{msg.body}</>}
+          </p>
+        ))}
+        {!messages.length ? <p className="sys">{available ? '还没有人发言' : '进入选人后这里会显示队伍聊天'}</p> : null}
+        {error ? <p className="sys err">{error}</p> : null}
+      </div>
+      <div className="lb-chat-input">
+        <label className="lb-search">
+          <input
+            value={text}
+            maxLength={120}
+            disabled={!available}
+            placeholder={available ? 'Enter 发送' : '暂不可用'}
+            aria-label="队伍聊天输入"
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); submit() } }}
+          />
+        </label>
+        <button type="button" className="lb-btn" disabled={!available || sending || !text.trim()} onClick={submit} aria-label="发送"><IconSend size={14} /></button>
+      </div>
+    </div>
+  )
+}
+
+// OP.GG 速览：鼠标停在哪个英雄，就显示它的梯队、胜率、登场率与劣势对位
+export function OpggMini({ championId, role, data, status, error, assets, mode }) {
+  const name = championNameOf(assets, championId)
+  const pos = championId ? opggPositionOf(data, championId, role) : null
+  const tier = pos ? tierNumOf(pos) : 0
+  return (
+    <div className="lb-glass lb-mini" aria-label="OP.GG 速览">
+      <div className="lb-mini-head">OP.GG 速览<span>韩服 · {mode === 'aram' ? '大乱斗' : '排位'}</span></div>
+      {!championId ? (
+        <p className="hint">鼠标停在英雄池的任意英雄上，这里会显示它的梯队、胜率和劣势对位。</p>
+      ) : status === 'error' ? (
+        <p className="hint">OP.GG 数据读取失败：{error}</p>
+      ) : !pos ? (
+        <div className="lb-mini-ch"><ChampIcon id={championId} size={32} /><div><b>{name}</b><span>{status === 'loading' ? '读取中…' : 'OP.GG 暂无这个英雄的数据'}</span></div></div>
+      ) : (
+        <>
+          <div className="lb-mini-ch">
+            <ChampIcon id={championId} size={32} />
+            <div><b>{name}</b><span>{status === 'loading' ? '读取中…' : `${ROLE_LABELS[normalizeRoleKey(role)] || ''} 梯队 ${pos.tier || '—'}`}</span></div>
+            <span className={'lb-tier t' + Math.min(tier || 4, 4)} style={{ marginLeft: 'auto' }}>{TIER_LABEL[tier] || pos.tier || '—'}</span>
+          </div>
+          <div className="lb-mini-m">
+            <div><b>{pctTextOf(pos.winRate)}</b><span>胜率</span></div>
+            <div><b>{pctTextOf(pos.pickRate)}</b><span>登场率</span></div>
+          </div>
+          <div className="lb-mini-c">劣势对位
+            {(Array.isArray(pos.counters) ? pos.counters : []).slice(0, 4).map((counter) => (
+              <ChampIcon key={counter.championId} id={counter.championId} size={22} title={`${championNameOf(assets, counter.championId)} · 对位胜 ${counter.win || 0} / ${counter.play || 0}`} />
+            ))}
+            {!(Array.isArray(pos.counters) && pos.counters.length) ? <span>—</span> : null}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+// 英雄池：按分路筛选 + 搜索；已被禁用或选走的英雄置灰不可点
+export function ChampionPool({ pool, used, selectedId, role, onRole, query, onQuery, onHover, onPick, hint }) {
+  return (
+    <div>
+      <div className="lb-pool-bar">
+        <div className="lb-roletabs" role="tablist" aria-label="按分路筛选英雄">
+          <button type="button" role="tab" aria-selected={role === 'all'} className={'lb-roletab' + (role === 'all' ? ' on' : '')} onClick={() => onRole('all')}>全部</button>
+          {ROLE_KEYS.map((key) => (
+            <button key={key} type="button" role="tab" aria-selected={role === key} aria-label={ROLE_LABELS[key]} title={ROLE_LABELS[key]} className={'lb-roletab icon' + (role === key ? ' on' : '')} onClick={() => onRole(key)}>
+              <PositionIcon role={key} />
+            </button>
+          ))}
+        </div>
+        <label className="lb-search">
+          <IconSearch size={14} />
+          <input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="搜索英雄" aria-label="搜索英雄" />
+        </label>
+        {hint ? <span className="lb-pool-hint">{hint}</span> : null}
+      </div>
+      <div className="lb-pool" role="listbox" aria-label="英雄池">
+        {pool.map((champ) => {
+          const isUsed = used.has(champ.id)
+          const active = Number(selectedId) === champ.id
+          return (
+            <button
+              key={champ.id}
+              type="button"
+              role="option"
+              aria-selected={active}
+              className={'lb-champ' + (active ? ' sel' : '') + (isUsed ? ' used' : '')}
+              disabled={isUsed}
+              title={isUsed ? `${champ.name}（已被禁用或选用）` : champ.name}
+              onMouseEnter={() => onHover(champ.id)}
+              onFocus={() => onHover(champ.id)}
+              onClick={() => onPick(champ.id)}
+            >
+              <ChampIcon id={champ.id} size={null} className="pool" />
+              <span>{champ.name}</span>
+            </button>
+          )
+        })}
+        {!pool.length ? <div className="lb-pool-empty">没有找到符合条件的英雄{hint ? '' : '（英雄列表还未读取完成）'}</div> : null}
+      </div>
+    </div>
+  )
+}

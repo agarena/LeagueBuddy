@@ -40,7 +40,7 @@ test('客户端页面：主进程与 preload 暴露房间 / 匹配 / BP / 置顶
   }
 })
 
-test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏、战绩查询、OP.GG 与结算', () => {
+test('客户端页面：界面包含选模式、房间、匹配、接受对局、选人、战绩查询、OP.GG 与结算', () => {
   const page = read('src/pages/ClientPage.jsx')
   for (const text of [
     '连接英雄联盟客户端后开始',
@@ -49,132 +49,147 @@ test('客户端页面：界面包含房间、匹配、接受对局、BP 三栏�
     '选择 WeGame 位置',
     '还差两步，完成后自动进入房间',
     '正在自动检测客户端',
-    '取消匹配',
-    '接受对局',
-    '拒绝',
-    'cl-bans',
-    'cl-bp-clock',
-    '英雄选择',
-    '战绩查询',
-    'OP.GG',
-    'cl-pool-grid',
-    'cl-commit-btn',
-    'cl-confirm',
-    '退出并回房间',
-    '返回房间 / 再来一局',
-    '对局进行中',
-    'ClientStatsTab',
-    'ClientOpggTab',
-    'champSelect:hover',
-    'champSelect:commit',
-    'champSelect:exit',
+    '程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪',
     'queue:start',
     'queue:cancel',
     'ready:accept',
+    'ready:decline',
     'lobby:invite',
     'playAgain',
+    'clientNotify',
+    'ModePicker',
+    'RoomScreen',
+    'SearchScreen',
+    'ReadyCheckScreen',
+    'DraftScreen',
+    'IngameScreen',
+    'ResultScreen',
   ]) {
     assert.ok(page.includes(text), `ClientPage missing ${text}`)
   }
   for (const forbidden of ['重新检测连接', '重新连接', '刷新连接', '重新检测', '重新连接按钮']) {
     assert.equal(page.includes(forbidden), false, `ClientPage 不能出现手动重连入口：${forbidden}`)
   }
-  assert.match(page, /cl-page cl-bp/, 'BP 三栏布局')
-  assert.match(page, /拒绝（取消接受）/, '接受对局后仍可点拒绝')
-  const lobby = read('src/components/client/ClientLobby.jsx')
-  for (const text of ['cl-mode-groups', 'cl-mode-group', 'cl-queue-row', 'cl-hero-row', 'cl-hero-card', 'cl-hero-empty', 'cl-friends-panel', 'cl-friend-invite', 'cl-auto-panel', '自动接受对局', '自动开始匹配', '邀请好友', '开始匹配 →', '招牌', '上把']) {
-    assert.ok(lobby.includes(text), `ClientLobby missing ${text}`)
+  assert.match(page, /className="is-admin lb-step"/, '管理员权限步骤带独立样式钩子')
+  assert.match(page, /className="is-launch lb-step"/, '启动客户端步骤带独立样式钩子')
+  assert.equal(/选择 WeGame 位置[\s\S]{0,160}启动客户端/.test(page), false, '已识别 WeGame 时不再显示选择 WeGame 位置')
+
+  // 选模式：独占一屏，大类导航 + 玩法卡 + 队列行；人数规则前置（不能排的队列直接写明原因）
+  const picker = read('src/client/modes/ModePicker.jsx')
+  for (const text of ['QUEUE_CATEGORIES', 'lb-rail', 'lb-tiles', 'lb-tile-big', 'lb-queue-list', 'premadeBlockReason', 'premadeText', '暂未开放', '创建自定义对局', '加入自定义对局', 'CUSTOM_PRESETS', 'onCreateCustom', 'onListCustomGames', 'onJoinCustom', '返回房间', '切换模式会离开当前房间并重新创建']) {
+    assert.ok(picker.includes(text), `ModePicker missing ${text}`)
   }
+  for (const forbidden of ['estimate', '预计等待', '预计 ']) {
+    assert.equal(picker.includes(forbidden), false, `选模式不再显示写死的等待时间：${forbidden}`)
+  }
+
+  // 房间：角色卡只放结论，明细单独一张面板；总览固定按当前模式 1000 场，历史列表最多 50 场
+  const room = read('src/client/room/RoomScreen.jsx')
+  for (const text of ['lb-room-head', 'lb-seats', 'lb-seat-empty', 'startBlockReason', 'AutomationSwitches', 'FriendList', 'MemberDetail', 'useRoomStats', '切换模式', '离开房间', '开始匹配', '开始游戏', '取消准备']) {
+    assert.ok(room.includes(text), `RoomScreen missing ${text}`)
+  }
+  const seat = read('src/client/room/SeatCard.jsx')
+  for (const text of ['lb-seat', 'lb-seat-form', 'seatSummary', 'Splash']) assert.ok(seat.includes(text), `SeatCard missing ${text}`)
+  const detail = read('src/client/room/MemberDetail.jsx')
+  for (const text of ['lb-kpis', '常用英雄', 'lb-games', '最近 50 场', '当前模式', '完整战绩', 'onOpenStats', 'onOpenGame', 'lb-game']) {
+    assert.ok(detail.includes(text), `MemberDetail missing ${text}`)
+  }
+  const stats = read('src/client/room/roomStats.js')
+  assert.match(stats, /ROOM_STATS_COUNT = 1000/, '房间角色固定按 1000 场分析')
+  assert.match(stats, /ROOM_HISTORY_COUNT = 50/, '历史列表最多展示最近 50 场')
+  assert.match(stats, /loadLocalStats\(api, \{ mode, count: ROOM_STATS_COUNT \}\)/, '自己的卡片走本地归档（当前模式 1000 场，免等待）')
+  assert.match(stats, /loadPlayerStats\(api, \{ puuid, mode, count: ROOM_STATS_COUNT, refresh/, '队友按当前模式 1000 场拉取并支持增量刷新')
+  assert.match(stats, /loadPlayerGames/, '队友历史战绩有兜底读取')
+  assert.match(room, /statsModeForQueue\(activeQueue\)/, '总览按大厅当前模式取数据')
+  assert.match(room, /selfSummary\.lastChampionId/, '底图优先取自己上一把英雄')
+  const hook = read('src/client/room/useRoomStats.js')
+  assert.match(hook, /refreshNonce/, '每局结束后触发增量刷新')
+  assert.match(page, /api\.onMatchAuto/, '每局结束后自动刷新房间卡片')
+  assert.match(page, /refreshNonce=\{roomRefreshNonce\}/)
+  const friends = read('src/client/room/FriendList.jsx')
+  for (const text of ['lb-search', '已在房间', '已邀请', '离线', '对局中', '已满', '邀请']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
+  const switches = read('src/client/room/AutomationSwitches.jsx')
+  for (const text of ['autoAccept', 'autoStartMatchmaking', 'role="switch"']) assert.ok(switches.includes(text), `AutomationSwitches missing ${text}`)
+
+  // 匹配 / 接受对局：只显示真实状态，不做假的进度点
+  const search = read('src/client/match/SearchScreen.jsx')
+  for (const text of ['lb-clock', '已等待', '取消匹配']) assert.ok(search.includes(text), `SearchScreen missing ${text}`)
+  const ready = read('src/client/match/ReadyCheckScreen.jsx')
+  for (const src of [search, ready]) {
+    assert.equal(src.includes('estimate'), false, '匹配页不再显示预计等待')
+  }
+  for (const text of ['lb-ring', '接受对局', '拒绝这局', '拒绝（取消接受）', '自动接受已开启', '自动接受未开启', 'EveryoneReady']) {
+    assert.ok(ready.includes(text), `ReadyCheckScreen missing ${text}`)
+  }
+  assert.equal(ready.includes('pips'), false, '接受对局不再显示假的进度点')
+
+  // 选人：顺序条 + 舞台 + 队员卡 + 队伍聊天，三个页签
+  const draft = read('src/client/draft/DraftScreen.jsx')
+  for (const text of ['lb-draft', 'lb-bans', 'lb-order', 'lb-bp-grid', 'lb-stage', '英雄池', '战绩查询', 'OP.GG', '退出并回房间', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit']) {
+    assert.ok(draft.includes(text), `DraftScreen missing ${text}`)
+  }
+  for (const forbidden of ['任务', '私聊', '语音', '占位', '即将接入']) {
+    assert.equal(draft.includes(forbidden), false, `选人页不再放占位按钮或占位说明：${forbidden}`)
+  }
+  const parts = read('src/client/draft/DraftParts.jsx')
+  assert.match(parts, /lb-pc/, '队员卡')
+  assert.match(parts, /lb-chat-input/, '队伍聊天可以输入')
+  assert.match(parts, /Enter/, '回车发送')
+  const statsTab = read('src/client/draft/StatsTab.jsx')
+  for (const text of ['PlayerProfilePanel', 'MatchLogPanel', 'MatchListCard', 'buildDashboard', 'loadPlayerStats', 'loadPlayerGames', 'cl-record-modal', 'rd-archive-shell', 'CLIENT_LOAD_OPTIONS']) {
+    assert.ok(statsTab.includes(text), `StatsTab missing ${text}`)
+  }
+  const opgg = read('src/client/draft/OpggTab.jsx')
+  for (const text of ['按梯队', '按胜率', '按登场率', 'ChampIcon', 'reload']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
+
+  // 对局中 / 结算
+  const ingame = read('src/client/game/IngameScreen.jsx')
+  for (const text of ['lb-clock', 'lb-lineups', 'loadLiveGame', '对局进行中']) assert.ok(ingame.includes(text), `IngameScreen missing ${text}`)
+  const result = read('src/client/game/ResultScreen.jsx')
+  for (const text of ['胜利', '失败', 'lb-board', 'lb-brow', 'loadGameList', 'loadGameDetail', '返回房间 / 再来一局', '查看详细战绩', 'LOOK_BACK_MS', '暂时没在本机战绩里找到这一局']) {
+    assert.ok(result.includes(text), `ResultScreen missing ${text}`)
+  }
+
+  // 设置页仍负责延迟配置
   const settingsSrc = read('src/pages/SettingsPage.jsx')
   for (const text of ['赛前自动化延迟', '自动接受对局', '自动开始匹配', 'autoAcceptDelaySec', 'autoStartDelaySec']) {
     assert.ok(settingsSrc.includes(text), `SettingsPage missing ${text}`)
   }
-  assert.equal(lobby.includes('cl-auto-delay'), false, '房间不再配置延迟，延迟改到设置里')
-  assert.match(lobby, /loadPlayerStats/, '房间角色卡读取近 N 场总览')
-  assert.match(lobby, /loadPlayerGames/, '角色卡历史战绩有兜底读取')
-  assert.match(lobby, /championSplashUrl/, '角色卡背景使用英雄原画')
-  assert.match(lobby, /ROOM_STATS_COUNT = 1000/, '房间角色固定按 1000 场分析')
-  assert.match(lobby, /ROOM_HISTORY_COUNT = 50/, '历史列表默认展示最近 50 场')
-  assert.match(lobby, /loadLocalStats\(api, \{ mode, count: ROOM_STATS_COUNT \}\)/, '自己的卡片走本地归档（当前模式 1000 场，免等待）')
-  assert.match(lobby, /loadPlayerStats\(api, \{ puuid, mode, count: ROOM_STATS_COUNT, refresh/, '队友按当前模式 1000 场拉取并支持增量刷新')
-  assert.match(lobby, /statsModeForQueue\(activeQueue\)/, '总览按大厅当前模式取数据')
-  assert.match(lobby, /cl-history-scope/, '右上角可切换历史列表范围')
-  assert.match(lobby, /最近 50 场/, '可切到最近 50 场')
-  assert.match(lobby, /当前模式 50 场/, '可切到当前模式最近 50 场')
-  assert.match(lobby, /MiniMatchCard/, '历史战绩使用战绩卡片样式')
-  for (const text of ['cl-mc-champ', 'cl-mc-kda', 'cl-mc-items', 'cl-mc-res', 'cl-mc-info']) {
-    assert.ok(lobby.includes(text), `MiniMatchCard missing ${text}`)
-  }
-  assert.match(lobby, /lastGame && lastGame\.championId/, '角色卡背景取上一把英雄')
-  assert.match(lobby, /splashCandidatesFor/, '背景优先加载界面原画并兼容原画路径回退')
-  assert.match(lobby, /onOpenGame/, '点击对局卡片可跳到战绩详情')
-  assert.match(lobby, /onOpenStats\(\{/, '点击角色卡/对局卡片回传跳转信息')
-  const clientPage = read('src/pages/ClientPage.jsx')
-  assert.match(clientPage, /api\.onMatchAuto/, '每局结束后自动刷新房间卡片')
-  assert.match(clientPage, /refreshNonce=\{roomRefreshNonce\}/)
-  const appSrc = read('src/App.jsx')
-  assert.match(appSrc, /focusRequest=\{statsFocus\}/, '战绩页接收房间跳转请求')
-  const statsPage = read('src/pages/MatchStatsPage.jsx')
-  assert.match(statsPage, /focusRequest = null/)
-  assert.match(statsPage, /setPendingGame/, '跳到战绩详情后自动展开对应对局')
-  assert.match(lobby, /cl-mode-drawer/, '模式选择改为抽屉')
-  assert.match(lobby, /cl-mode-toggle/, '房间内可随时展开模式抽屉')
-  assert.match(lobby, /cl-acc-panel/, '模式分组折叠展开')
-  assert.match(lobby, /cl-hero-overview/, '角色卡包含战绩分析台口径的总览')
-  const clientCss = read('src/styles/deck/client.css')
-  assert.match(clientCss, /aspect-ratio: 308 \/ 560/, '角色卡比例对齐 LoL 加载界面卡片')
-  assert.match(clientCss, /\.cl-mode-drawer\.is-open/, '模式抽屉有展开状态与过渡')
-  assert.match(clientCss, /\.cl-hero-row\.is-multi \.cl-hero-card/, '多人与自定义房间使用紧凑双排卡片')
-  assert.match(clientCss, /\.cl-mc-champ/, '迷你战绩卡样式存在')
-  assert.equal(/\.cl-hero-overview[^}]*backdrop-filter/.test(clientCss), false, '角色卡总览不再用背景模糊，保证原画清晰')
-  assert.equal(/\.cl-hero-history[^}]*backdrop-filter/.test(clientCss), false, '角色卡历史列表不再用背景模糊')
-  const playerSrc = read('core/matches/player.js')
-  assert.match(playerSrc, /recentGamesFromStore/)
-  assert.match(playerSrc, /recentGamesAll/, '玩家统计接口同时返回当前模式与全部模式的最近 50 场')
-  assert.match(playerSrc, /options\.refresh === true/, '支持每局结束后只增量拉最新一页')
-  assert.match(read('core/matches/mode-analysis.js'), /recentGamesAll/, '本地模式统计也返回最近战绩')
-  assert.match(read('core/matches/analysis.js'), /recentGamesFromStore/, '战绩卡摘要字段复用统一裁剪')
-  const mainSrc = read('electron/main.js')
-  assert.equal(mainSrc.includes('createFloatWindow({'), false, '桌面胶囊窗口不再创建')
-  assert.match(mainSrc, /floatWindow = null/)
-  const appSettings = read('core/app-settings.js')
-  assert.match(appSettings, /autoAcceptDelaySec/)
-  assert.match(appSettings, /autoStartDelaySec/)
-  const automation = read('core/in-game/lobby-automation.js')
-  assert.match(automation, /autoAcceptDelaySec/, '自动接受支持延迟')
-  const inGame = read('electron/in-game-service.js')
-  assert.match(inGame, /autoStartDelaySec/, '自动开始匹配支持延迟')
-  const room = read('core/client/room.js')
-  for (const text of ['buildQueueCatalog', 'MODE_GROUPS', 'INVALID_LOBBY', '/lol-game-queues']) {
-    if (text === '/lol-game-queues') continue
-    assert.ok(room.includes(text), `room.js missing ${text}`)
-  }
-  assert.ok(read('electron/client-service.js').includes('/lol-game-queues/v1/queues'), '从客户端读取真实队列开放情况')
-  assert.ok(read('src/components/client/ClientLobby.jsx').includes('暂未开放'), '未开放模式显示为不可用')
-  assert.match(page, /li className="is-admin"/, '管理员权限步骤使用独立配色')
-  assert.match(page, /li className="is-launch"/, '启动客户端步骤使用独立配色')
-  assert.match(page, /cl-step-btn/, '步骤按钮使用步骤配色')
-  assert.equal(/cl-step-actions[\s\S]{0,400}选择 WeGame 位置[\s\S]{0,80}启动客户端/.test(page), false, '已识别 WeGame 时不再显示选择 WeGame 位置')
-  assert.match(page, /role="tablist" aria-label="BP 视图"/)
-  const stats = read('src/components/client/ClientStatsTab.jsx')
-  for (const text of ['PlayerProfilePanel', 'MatchLogPanel', 'MatchListCard', 'buildDashboard', 'loadPlayerStats', 'loadPlayerGames', 'cl-record-modal', 'rd-archive-shell']) {
-    assert.ok(stats.includes(text), `ClientStatsTab missing ${text}`)
-  }
-  const opgg = read('src/components/client/ClientOpggTab.jsx')
-  for (const text of ['clientOpgg', 'cl-opgg-table', '按梯队', '按胜率', '按登场率', 'championIconUrl']) {
-    assert.ok(opgg.includes(text), `ClientOpggTab missing ${text}`)
-  }
+  assert.match(read('core/app-settings.js'), /autoAcceptDelaySec/)
+  assert.match(read('core/app-settings.js'), /autoStartDelaySec/)
+
+  // 顶栏：默认进客户端页；其它页显示会话状态
   const app = read('src/App.jsx')
   assert.match(app, /import ClientPage from '\.\/pages\/ClientPage\.jsx'/)
   assert.match(app, /\{ key: 'client', label: '客户端' \}/)
   assert.match(app, /get\('tab'\)\) \|\| 'client'/, '默认首页为客户端页')
-  assert.match(app, /winTogglePin/)
-  assert.match(app, /IconPin/)
-  const css = read('src/styles/deck/client.css')
-  for (const selector of ['.cl-page', '.cl-lobby', '.cl-queue-card', '.cl-search', '.cl-found-panel', '.cl-page.cl-bp', '.cl-team-card', '.cl-bans', '.cl-pool-grid', '.cl-champ', '.cl-record-modal', '.cl-opgg-table', '.cl-confirm-mask', '@media (max-width: 1280px)', '@media (max-height: 760px)']) {
-    assert.ok(css.includes(selector), `client.css missing ${selector}`)
+  assert.match(app, /focusRequest=\{statsFocus\}/, '战绩页接收房间跳转请求')
+  assert.match(read('src/pages/MatchStatsPage.jsx'), /focusRequest = null/)
+  assert.match(read('src/pages/MatchStatsPage.jsx'), /setPendingGame/, '跳到战绩详情后自动展开对应对局')
+  assert.match(app, /onSession=\{setClientSession\}/, '顶栏接收客户端会话状态')
+  assert.match(app, /onAutoSwitch=\{\(\) => setTab\('client'\)\}/, '匹配成功 / 轮到自己时自动切回客户端页')
+
+  // 主进程：通知与聊天
+  const mainSrc = read('electron/main.js')
+  assert.ok(mainSrc.includes("handle('client:notify'"), '主进程提供客户端流程通知')
+  assert.match(mainSrc, /win\.flashFrame\(true\)/, '窗口不在前台时闪任务栏')
+  assert.ok(read('electron/preload.js').includes('clientNotify'), 'preload.js missing clientNotify')
+  const service = read('electron/client-service.js')
+  for (const text of ['/lol-chat/v1/conversations/', 'normalizeChampChat']) assert.ok(service.includes(text), `client-service.js missing ${text}`)
+
+  // 样式：四个新样式文件接入，字号不小于 12px
+  const indexCss = read('src/styles/deck/index.css')
+  for (const name of ['flow.css', 'modes.css', 'room.css', 'draft.css']) assert.ok(indexCss.includes(`@import './${name}'`), `index.css missing ${name}`)
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/styles/deck/client.css')), false, '旧的客户端样式文件已移除')
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/components/client/ClientLobby.jsx')), false, '旧的房间组件已移除')
+  for (const name of ['flow.css', 'modes.css', 'room.css', 'draft.css']) {
+    const css = read(`src/styles/deck/${name}`)
+    const small = /(?:font-size|^font|[^-]font):\s*(?:700 |600 |400 |800 )?\s*(?:[1-9]|1[01])(?:\.\d+)?px/m.exec(css)
+    assert.equal(small, null, `${name} 存在小于 12px 的字号：${small && small[0]}`)
   }
-  assert.ok(read('src/styles/deck/index.css').includes("@import './client.css'"))
+  const tokens = read('src/styles/deck/tokens.css')
+  for (const text of ['--cd-fs-min: 12px', '--cd-fs-8: 64px', '--cd-hx-gold-rgb', 'Barlow Condensed']) assert.ok(tokens.includes(text), `tokens.css missing ${text}`)
 })
 
 test('客户端页面辅助函数：阶段判断、倒计时、房间准备、英雄池与 OP.GG 分路', () => {
@@ -229,13 +244,13 @@ test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入�
   const app = read('src/App.jsx')
   assert.equal(app.includes('BattlePage'), false, 'App 不再挂载对局页')
   assert.equal(app.includes("{ key: 'battle'"), false, '顶栏不再有对局页签')
-  const lobby = read('src/components/client/ClientLobby.jsx')
-  for (const text of ['QUEUE_CATEGORIES', 'cl-category-tab', 'cl-category-tabs', 'cl-custom-panel', '创建自定义对局', '加入自定义对局', 'cl-custom-row', 'CUSTOM_PRESETS', 'cl-custom-submit', '开始游戏 →']) {
-    assert.ok(lobby.includes(text), `ClientLobby missing ${text}`)
+  const picker = read('src/client/modes/ModePicker.jsx')
+  for (const text of ['QUEUE_CATEGORIES', 'lb-rail', 'lb-custom', '创建自定义对局', '加入自定义对局', 'lb-cg', 'CUSTOM_PRESETS']) {
+    assert.ok(picker.includes(text), `ModePicker missing ${text}`)
   }
-  assert.match(lobby, /onCreateCustom/)
-  assert.match(lobby, /onListCustomGames/)
-  assert.match(lobby, /onJoinCustom/)
+  assert.match(picker, /onCreateCustom/)
+  assert.match(picker, /onListCustomGames/)
+  assert.match(picker, /onJoinCustom/)
   const page = read('src/pages/ClientPage.jsx')
   for (const text of ['CUSTOM_PRESETS', 'lobby:createCustom', 'customGames:list', 'customGames:join', 'replace: true']) {
     assert.ok(page.includes(text), `ClientPage missing ${text}`)
@@ -251,4 +266,53 @@ test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入�
   assert.deepEqual(lib.QUEUE_CATEGORIES.map((c) => c.key), ['pvp', 'ai', 'training', 'custom'])
   assert.ok(lib.MODE_GROUPS.some((g) => g.key === 'classic' && g.category === 'pvp'))
   assert.ok(lib.CUSTOM_PRESETS.some((p) => p.key === 'practice' && p.gameMode === 'PRACTICETOOL'))
+})
+
+test('选人队伍聊天：消息整理与发送请求', () => {
+  const { normalizeChampChat, planAction } = require('../core/client/room')
+  const messages = normalizeChampChat(
+    [
+      { id: 1, body: '我打下', fromSummonerId: 11, type: 'chat', timestamp: 1 },
+      { id: 2, body: '中单别抢', fromSummonerId: 22, type: 'chat', timestamp: 2 },
+      { id: 3, body: '系统提示', type: 'system', timestamp: 3 },
+    ],
+    [{ summonerId: 11, summonerName: '甲', icon: 5 }, { summonerId: 22, summonerName: '乙' }],
+    22
+  )
+  assert.equal(messages.length, 3)
+  assert.equal(messages[0].fromName, '甲')
+  assert.equal(messages[0].isSelf, false)
+  assert.equal(messages[1].fromName, '乙')
+  assert.equal(messages[1].isSelf, true)
+  assert.equal(messages[1].isSystem, false)
+  assert.equal(messages[2].isSystem, true)
+  assert.equal(messages[2].fromName, '系统')
+  const unknown = normalizeChampChat([{ body: 'hi', fromId: 99 }], [], 1)
+  assert.equal(unknown[0].fromName, '玩家 99')
+  assert.equal(normalizeChampChat(null, null, 0).length, 0)
+
+  assert.equal(planAction({ type: 'chat:send', text: '   ' }).error, '消息不能为空')
+  assert.equal(planAction({ type: 'chat:send', text: 'hi' }).error, '当前没有可发言的聊天房间')
+  const plan = planAction({ type: 'chat:send', text: ' 稳住 ', chatRoom: 'champ-select-1', summonerId: 22 })
+  assert.equal(plan.requests.length, 1)
+  assert.equal(plan.requests[0].method, 'POST')
+  assert.equal(plan.requests[0].path, '/lol-chat/v1/conversations/champ-select-1/messages')
+  assert.equal(plan.requests[0].body.body, '稳住')
+  assert.equal(plan.requests[0].body.type, 'chat')
+  assert.equal(plan.requests[0].body.fromSummonerId, 22)
+})
+
+test('房间开始按钮：人数规则与准备状态前置判断', () => {
+  const { startBlockReason } = loadBundled('src/client/room/RoomScreen.jsx')
+  const flex = { queueId: 440, premadeSizes: [1, 2, 3, 5] }
+  const solo = { queueId: 420, premadeSizes: [1, 2] }
+  const ready = [{ name: '甲', ready: true }, { name: '乙', ready: true }, { name: '丙', ready: true }]
+  const notReady = [{ name: '甲', ready: true }, { name: '乙', ready: false }]
+  assert.equal(startBlockReason({ lobby: { exists: false }, activeQueue: flex, members: ready, readyInfo: { allReady: true } }), '')
+  assert.equal(startBlockReason({ lobby: { exists: true, canStartActivity: true }, activeQueue: flex, members: ready, readyInfo: { allReady: true } }), '')
+  assert.equal(startBlockReason({ lobby: { exists: true, canStartActivity: true }, activeQueue: solo, members: ready, readyInfo: { allReady: true } }), '当前队伍 3 人，该模式支持 1–2 人', '人数规则优先于准备状态')
+  assert.equal(startBlockReason({ lobby: { exists: true, canStartActivity: true }, activeQueue: flex, members: notReady, readyInfo: { allReady: false } }), '等待 乙 准备')
+  assert.equal(startBlockReason({ lobby: { exists: true, canStartActivity: false }, activeQueue: flex, members: ready, readyInfo: { allReady: true } }), '客户端暂不允许开始，请稍候')
+  assert.equal(startBlockReason({ lobby: { exists: true, isCustom: true, canStartActivity: true }, activeQueue: null, members: [{ name: '甲', ready: true }], readyInfo: { allReady: true } }), '', '自定义对局人数不够也能开始')
+  assert.equal(startBlockReason({ lobby: { exists: true, isCustom: true, canStartActivity: false }, activeQueue: null, members: [{ name: '甲', ready: false }], readyInfo: { allReady: false } }), '客户端暂不允许开始，请稍候')
 })

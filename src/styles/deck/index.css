@@ -8,4 +8,7 @@
 @import './elo-compat.css';
 @import './loot.css';
 @import './claim.css';
-@import './client.css';
+@import './flow.css';
+@import './modes.css';
+@import './room.css';
+@import './draft.css';

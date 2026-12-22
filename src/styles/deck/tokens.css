@@ -1,3 +1,20 @@
+/* 展示数字字体：Barlow Condensed（SIL OFL 1.1，许可见 assets/fonts/OFL.txt）。
+   只用于时钟、倒计时、胜率等大号数字；界面正文仍用系统字体。 */
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../../assets/fonts/barlow-condensed-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('../../assets/fonts/barlow-condensed-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Command Deck 全局设计令牌：深墨底、冷青主信号、琥珀基准、珊瑚负向 */
 :root {
   --cd-bg: #05090d;
@@ -29,7 +46,44 @@
   --cd-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
   --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cd-radius: 4px;
-  --cd-fs-min: 11px;
+
+  /* 字号阶梯：共 8 级，全站字号只取这 8 个值，最小 12px；窗口变窄时减信息，不减字号 */
+  --cd-fs-1: 12px;
+  --cd-fs-2: 13px;
+  --cd-fs-3: 14px;
+  --cd-fs-4: 16px;
+  --cd-fs-5: 20px;
+  --cd-fs-6: 28px;
+  --cd-fs-7: 40px;
+  --cd-fs-8: 64px;
+  --cd-fs-min: 12px;
+  --cd-display-num: 'Barlow Condensed', 'Bahnschrift', 'DIN Alternate', 'Microsoft YaHei UI', sans-serif;
+
+  /* 客户端流程（选模式 → 房间 → 匹配 → 选人 → 结算）：与客户端同源的海克斯金。
+     金色只表示「可操作 / 选中」，蓝 = 我方，红 = 敌方与危险，青绿只留给品牌与「在线」。
+     业务样式一律引用这里的变量，不写裸色值。 */
+  --cd-white-rgb: 255 255 255;
+  --cd-hx-black-rgb: 1 10 19;
+  --cd-hx-bg-0: #050a11;
+  --cd-hx-bg-1: #0a1422;
+  --cd-hx-bg-1-rgb: 10 20 34;
+  --cd-hx-bg-2: #102034;
+  --cd-hx-text-rgb: 240 230 210;
+  --cd-hx-text-2-rgb: 190 201 213;
+  --cd-hx-text-3-rgb: 134 150 166;
+  --cd-hx-gold-rgb: 200 170 110;
+  --cd-hx-gold-2: #f0e6d2;
+  --cd-hx-gold-deep-rgb: 120 90 40;
+  --cd-hx-gold-top: #cdb681;
+  --cd-hx-gold-bot: #b3965a;
+  --cd-hx-ink: #0b1420;
+  --cd-hx-ally-rgb: 86 160 246;
+  --cd-hx-enemy-rgb: 236 90 96;
+  --cd-hx-win-rgb: 44 196 174;
+  --cd-hx-danger-rgb: 232 90 95;
+  --cd-hx-r-s: 3px;
+  --cd-hx-r-m: 5px;
+  --cd-hx-r-l: 6px;
 
   /* 桥接旧变量，未重排页面先获得统一色彩与字号 */
   --bg: var(--cd-bg);

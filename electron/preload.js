@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('lol', {
   clientGetState: () => ipcRenderer.invoke('client:getState'),
   clientAction: (payload) => ipcRenderer.invoke('client:action', payload),
   clientOpgg: (payload) => ipcRenderer.invoke('client:opgg', payload),
+  clientNotify: (payload) => ipcRenderer.invoke('client:notify', payload),
   onClientState: (listener) => {
     const handler = (_event, state) => listener(state)
     ipcRenderer.on('client:state', handler)

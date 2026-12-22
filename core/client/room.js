@@ -595,6 +595,41 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
   }
 }
 
+// 选人阶段队伍聊天：客户端给的是消息列表 + 房间成员，整理成「谁说了什么」，自己发的标出来
+// 只保留最近 CHAT_HISTORY_MAX 条，避免长时间选人时状态体积一直涨
+const CHAT_HISTORY_MAX = 60
+
+function normalizeChampChat(messagesRaw, participantsRaw, selfSummonerId = 0) {
+  const people = new Map()
+  for (const row of Array.isArray(participantsRaw) ? participantsRaw : []) {
+    const id = Number(row && (row.summonerId != null ? row.summonerId : row.id)) || 0
+    if (!id) continue
+    people.set(id, {
+      name: String((row && (row.summonerName || row.gameName)) || ''),
+      iconId: Number(row && row.icon) || 0,
+      puuid: String((row && row.puuid) || ''),
+    })
+  }
+  const list = Array.isArray(messagesRaw) ? messagesRaw : []
+  return list.slice(-CHAT_HISTORY_MAX).map((message, index) => {
+    const from = Number(message && (message.fromSummonerId != null ? message.fromSummonerId : message.fromId)) || 0
+    const type = String((message && message.type) || 'chat')
+    const person = people.get(from) || null
+    return {
+      id: String((message && message.id != null ? message.id : index)),
+      fromSummonerId: from,
+      fromName: person && person.name ? person.name : (from ? `玩家 ${from}` : '系统'),
+      fromIconId: person ? person.iconId : 0,
+      fromPuuid: person ? person.puuid : '',
+      isSelf: !!from && Number(selfSummonerId) > 0 && from === Number(selfSummonerId),
+      isSystem: type !== 'chat' || !from,
+      type,
+      body: String((message && message.body) || ''),
+      timestamp: Number(message && message.timestamp) || 0,
+    }
+  })
+}
+
 function planAction(payload) {
   const p = payload && typeof payload === 'object' ? payload : {}
   const type = String(p.type || '')
@@ -690,6 +725,20 @@ function planAction(payload) {
         ],
       }
     }
+    case 'chat:send': {
+      const text = String(p.text || '').trim().slice(0, 200)
+      const room = String(p.chatRoom || '').trim()
+      if (!text) return { error: '消息不能为空' }
+      if (!room) return { error: '当前没有可发言的聊天房间' }
+      const summonerId = Number(p.summonerId) || 0
+      return {
+        requests: [{
+          method: 'POST',
+          path: `/lol-chat/v1/conversations/${encodeURIComponent(room)}/messages`,
+          body: { body: text, fromId: summonerId, fromPid: '', fromSummonerId: summonerId, id: room, isHistorical: false, timestamp: '', type: 'chat' },
+        }],
+      }
+    }
     case 'champSelect:exit':
       return { requests: [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }] }
     default:
@@ -714,6 +763,7 @@ module.exports = {
   queueNameOf,
   describeLcuError,
   normalizeCustomGames,
+  normalizeChampChat,
   stageForPhase,
   normalizeLobby,
   normalizeFriends,

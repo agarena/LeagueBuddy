@@ -206,6 +206,7 @@ function createWindow({ load = true } = {}) {
     },
   })
   win = thisWin
+  thisWin.on('focus', () => { try { thisWin.flashFrame(false) } catch { /* ignore */ } })
 
   if (demo4x3) {
     thisWin.setAspectRatio(4 / 3)
@@ -449,6 +450,30 @@ function registerIpc() {
   })
   handle('client:getState', async () => clientService.getState())
   handle('client:action', async (payload) => clientService.runAction(payload || {}))
+  // 客户端流程提醒（匹配成功、轮到自己选人）：窗口不在前台时闪任务栏并发系统通知，回到前台后停止闪烁
+  handle('client:notify', async (payload) => {
+    const p = payload && typeof payload === 'object' ? payload : {}
+    const title = String(p.title || '').slice(0, 60)
+    if (!title) return { ok: false, error: '缺少通知标题' }
+    if (!win || win.isDestroyed() || win.isFocused()) return { ok: true, skipped: 'focused' }
+    try { win.flashFrame(true) } catch { /* ignore */ }
+    try {
+      if (Notification.isSupported()) {
+        const notification = new Notification({ title, body: String(p.body || '').slice(0, 160) })
+        notification.on('click', () => {
+          if (!win || win.isDestroyed()) return
+          if (win.isMinimized()) win.restore()
+          win.show()
+          win.focus()
+          win.webContents.send('app:navigate', 'client')
+        })
+        notification.show()
+      }
+    } catch (error) {
+      console.error('[client] 系统通知发送失败', error)
+    }
+    return { ok: true }
+  })
   handle('client:opgg', async (payload) => {
     const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
     try {

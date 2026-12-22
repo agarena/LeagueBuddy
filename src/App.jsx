@@ -80,6 +80,8 @@ export default function App() {
   }, [])
 
   const [tab, setTab] = useState(TABS.some((x) => x.key === INIT_TAB) ? INIT_TAB : 'overview')
+  // 客户端流程进行到哪一步（匹配中 / 选人中…），不在客户端页时显示在顶栏，点击回到客户端页
+  const [clientSession, setClientSession] = useState(null)
   const [status, setStatus] = useState(null)
   const [collection, setCollection] = useState(null)
   const [catalogInfo, setCatalogInfo] = useState(null)
@@ -654,6 +656,11 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
+          {clientSession && tab !== 'client' ? (
+            <button type="button" className={'cd-session-chip ' + (clientSession.tone || '')} title="回到客户端页面" onClick={() => setTab('client')}>
+              <i />{clientSession.label}
+            </button>
+          ) : null}
           {connected ? (
             <div className="cd-statbar">
               <span className="stat" title="已拥有英雄">
@@ -761,6 +768,8 @@ export default function App() {
             collection={collection}
             notify={notify}
             onOpenStats={openStats}
+            onSession={setClientSession}
+            onAutoSwitch={() => setTab('client')}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'overview' ? 'flex' : 'none' }}>
