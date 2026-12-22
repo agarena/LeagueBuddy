@@ -179,7 +179,6 @@ export default function App() {
         }
         applyStatus(st.data)
         if (!st.data.connected) {
-          if (!silent) notify(st.data.reason || '未检测到客户端，请先启动游戏并登录到大厅')
           return
         }
         const [col, cat] = await Promise.all([api.collection(force), refreshCatalog(false)])
@@ -747,22 +746,6 @@ export default function App() {
           </div>
         </div>
       </header>
-
-      {status && !status.connected && status.needsElevation ? (
-        <div className="banner">
-          <span>⚠ {status.reason}</span>
-          <div className="spacer" />
-          <button
-            className="btn primary"
-            onClick={async () => {
-              const r = await api.relaunchElevated()
-              if (!r.ok) notify(r.error || '提权重启失败')
-            }}
-          >
-            以管理员身份重启
-          </button>
-        </div>
-      ) : null}
 
       <main className="main cd-main">
         {/* 页面常驻挂载，切 tab 只切 display —— 避免来回切换重新拉数据 */}

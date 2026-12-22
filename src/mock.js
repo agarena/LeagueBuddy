@@ -835,24 +835,55 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.25', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
-  status: async () => ({
-    ok: true,
-    data: {
-      connected: true,
-      state: 'connected',
-      port: 51234,
-      source: 'lockfile',
-      code: '',
-      reason: '',
-      known: null,
-      clients: [],
-      needsElevation: false,
-      elevated: false,
-      clientRunning: true,
-      summoner: { summonerId: 1, gameName: '测试召唤师', tagLine: '0823', level: 214 },
-    },
-  }),
+  info: async () => ({ ok: true, data: { version: '1.1.26', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  status: async () => {
+    let stage = ''
+    let offline = ''
+    try {
+      const params = new URLSearchParams(location.search)
+      stage = params.get('clientStage') || ''
+      offline = params.get('clientOffline') || ''
+    } catch { /* ignore */ }
+    if (stage === 'disconnected') {
+      const mode = offline || 'both'
+      const elevation = mode === 'elevation'
+      const both = mode === 'both'
+      return {
+        ok: true,
+        data: {
+          connected: false,
+          state: 'disconnected',
+          port: 0,
+          source: '',
+          code: elevation ? 'NEEDS_ELEVATION' : 'CLIENT_NOT_RUNNING',
+          reason: elevation ? '客户端在运行，但读取连接凭据需要管理员权限。' : (both ? '未检测到英雄联盟客户端。' : '未检测到客户端，请先启动游戏并登录到大厅'),
+          known: null,
+          clients: [],
+          needsElevation: elevation,
+          elevated: !both && !elevation,
+          clientRunning: elevation,
+          summoner: null,
+        },
+      }
+    }
+    return {
+      ok: true,
+      data: {
+        connected: true,
+        state: 'connected',
+        port: 51234,
+        source: 'lockfile',
+        code: '',
+        reason: '',
+        known: null,
+        clients: [],
+        needsElevation: false,
+        elevated: false,
+        clientRunning: true,
+        summoner: { summonerId: 1, gameName: '测试召唤师', tagLine: '0823', level: 214 },
+      },
+    }
+  },
   onLcuStatus: () => () => {},
   lcuConnect: async () => ({ ok: true, data: { connected: true } }),
   lcuRetry: async () => ({ ok: true, data: { connected: true } }),
@@ -874,7 +905,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.25' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.26' }, logFile: 'C:\\mock\\startup.log' } }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),
@@ -1216,9 +1247,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.25', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.26', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.25', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.26', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),

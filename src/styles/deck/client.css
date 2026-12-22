@@ -113,6 +113,38 @@
 .cl-offline-card p { margin: 0; color: var(--cd-muted); font-size: 13px; line-height: 1.75; }
 .cl-offline-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .cl-offline-hint { margin: 14px 0 0; color: var(--cd-dim); font-size: 11.5px; }
+.cl-offline-card { width: min(700px, 100%); }
+.cl-steps { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cl-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cd-line);
+  border-left: 2px solid var(--cd-teal);
+  border-radius: 3px;
+  background: rgba(9, 18, 27, 0.72);
+}
+.cl-step-no {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cd-teal-line);
+  border-radius: 2px;
+  background: var(--cd-teal-soft);
+  color: var(--cd-teal);
+  font-size: 11px;
+  font-weight: 700;
+}
+.cl-step-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cl-step-body b { font-size: 14px; font-weight: 700; color: #f2fafb; }
+.cl-step-body > span { color: var(--cd-muted); font-size: 12px; line-height: 1.65; }
+.cl-step-body .btn { margin-top: 6px; min-height: 34px; padding: 6px 16px; }
+.cl-step-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cl-offline-solutions { margin: 14px 0 0; padding-left: 18px; color: var(--cd-muted); font-size: 12px; line-height: 1.7; }
 
 /* ---------- 房间 ---------- */
 .cl-lobby {

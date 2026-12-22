@@ -3,6 +3,7 @@ import { IconCheck, IconInfo, IconPlus, IconSearch, IconX } from '../components/
 import ClientStatsTab from '../components/client/ClientStatsTab.jsx'
 import ClientOpggTab from '../components/client/ClientOpggTab.jsx'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
+import { useClientLink } from '../lib/clientLink.js'
 import { useAppSettings } from '../lib/settings.js'
 import { loadPlayerSummoners } from '../lib/matchStats.js'
 import {
@@ -109,7 +110,9 @@ function banishIcon(list) {
 export default function ClientPage({ api, visible = true, connected = false, status = null, collection = null, notify, onOpenStats }) {
   const showName = useShowSummonerName()
   const { settings } = useAppSettings()
+  const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const [state, setState] = useState(null)
+  const [elevateBusy, setElevateBusy] = useState(false)
   const [busy, setBusy] = useState('')
   const [tickNow, setTickNow] = useState(() => Date.now())
   const [queueKey, setQueueKey] = useState('flex')
@@ -130,6 +133,24 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const timerRef = useRef({ leftMs: 0, at: 0 })
 
   const notifySafe = useCallback((text) => { if (text && typeof notify === 'function') notify(text) }, [notify])
+
+  const handleElevate = useCallback(async () => {
+    if (!api || typeof api.relaunchElevated !== 'function' || elevateBusy) return
+    setElevateBusy(true)
+    try {
+      const res = await api.relaunchElevated()
+      if (res && res.ok === false) {
+        notifySafe(res.error || '提权重启失败')
+        return
+      }
+      const result = res && res.data !== undefined ? res.data : res
+      if (result && result.ok === false) notifySafe(result.error || '提权重启失败')
+    } catch (error) {
+      notifySafe((error && error.message) || '提权重启失败')
+    } finally {
+      setElevateBusy(false)
+    }
+  }, [api, elevateBusy, notifySafe])
 
   // 订阅主进程推送的客户端状态
   useEffect(() => {
@@ -361,15 +382,81 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     )
   }
 
-  /* ---------------- 未连接 ---------------- */
+  /* ---------------- 未连接（管理员权限 / 启动客户端 / 自动检测都收在这一张卡片里） ---------------- */
   if (stage === 'disconnected') {
+    const needsElevation = !!(status && status.needsElevation)
+    const elevated = status && typeof status.elevated === 'boolean' ? status.elevated : true
+    const clientRunning = !!(status && status.clientRunning)
+    const checking = !status || status.state === 'connecting'
+    const noAdmin = needsElevation || (!!status && !elevated && !status.connected)
+    const noClient = !!status && !clientRunning && !status.connected && !needsElevation
+    const missingGame = !!(gameInfo && gameInfo.ok === false)
+    const known = status && status.known
+    const title = checking
+      ? '正在自动检测客户端…'
+      : noAdmin && noClient
+        ? '还差两步，完成后自动进入房间'
+        : noAdmin
+          ? '需要管理员权限才能读取客户端凭据'
+          : noClient
+            ? '连接英雄联盟客户端后开始'
+            : '已检测到客户端，正在等待连接'
+    const desc = checking
+      ? '正在后台自动检测英雄联盟客户端与登录状态。检测完成后这里会自动进入房间，不需要任何手动操作。'
+      : noAdmin && noClient
+        ? '请按下面两步操作：先以管理员权限重启 LeagueBuddy，再启动英雄联盟客户端。完成后这边会自动连接并进入房间。'
+        : noAdmin
+          ? '客户端正在运行，但读取连接凭据需要管理员权限。按下面步骤以管理员权限重启后会继续自动连接。'
+          : noClient
+            ? '在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的 BP 选人禁用流程。启动并登录客户端后这里会自动就绪。'
+            : (known && known.reason) || (status && status.reason) || '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
+    let stepNo = 0
+    const nextStep = () => String((stepNo += 1)).padStart(2, '0')
     return (
       <section className="cl-page cl-offline">
         <div className="cl-offline-card">
-          <div className="cl-eyebrow"><em>01</em> 客户端 · 未连接</div>
-          <h1>连接英雄联盟客户端后开始</h1>
-          <p>在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的 BP 选人禁用流程。启动并登录客户端后这里会自动就绪。</p>
-          <p className="cl-offline-hint">程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪，不需要任何手动操作。</p>
+          <div className="cl-eyebrow"><em>01</em> 客户端 · {checking ? '检测中' : '未连接'}</div>
+          <h1>{title}</h1>
+          <p>{desc}</p>
+          {!checking && (noAdmin || noClient) ? (
+            <ol className="cl-steps">
+              {noAdmin ? (
+                <li>
+                  <span className="cl-step-no mono">{nextStep()}</span>
+                  <div className="cl-step-body">
+                    <b>以管理员权限重启</b>
+                    <span>重启后 LeagueBuddy 才有权限读取客户端连接信息，重启会自动完成。</span>
+                    <button type="button" className="btn primary" disabled={elevateBusy} onClick={handleElevate}>
+                      {elevateBusy ? '正在重启…' : '以管理员权限重启'}
+                    </button>
+                  </div>
+                </li>
+              ) : null}
+              {noClient ? (
+                <li>
+                  <span className="cl-step-no mono">{nextStep()}</span>
+                  <div className="cl-step-body">
+                    <b>启动客户端</b>
+                    <span>{missingGame ? '还没有找到 WeGame，请先选择 WeGame 的位置，再通过它启动英雄联盟。' : '通过 WeGame 启动英雄联盟并登录到大厅，连上后这里会自动进入房间。'}</span>
+                    <div className="cl-step-actions">
+                      {missingGame ? (
+                        <button type="button" className="btn primary" disabled={gameBusy} onClick={onChooseWeGamePath}>{gameBusy ? '正在处理…' : '选择 WeGame 位置'}</button>
+                      ) : (
+                        <>
+                          <button type="button" className="btn primary" disabled={gameBusy} onClick={onLaunchWeGame}>{gameBusy ? '正在启动…' : '启动客户端'}</button>
+                          <button type="button" className="btn ghost" disabled={gameBusy} onClick={onChooseWeGamePath}>选择 WeGame 位置</button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ) : null}
+            </ol>
+          ) : null}
+          {!checking && !noAdmin && !noClient && known && Array.isArray(known.solutions) && known.solutions.length ? (
+            <ul className="cl-offline-solutions">{known.solutions.map((item, index) => <li key={index}>{item}</li>)}</ul>
+          ) : null}
+          {checking ? <p className="cl-offline-hint">程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪，不需要任何手动操作。</p> : null}
         </div>
       </section>
     )

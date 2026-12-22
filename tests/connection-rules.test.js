@@ -36,7 +36,7 @@ test('所有界面都不提供手动重连 / 刷新连接按钮，连接状态�
   assert.deepEqual(hits, [], `界面按钮里不能出现手动重连入口：\n${hits.join('\n')}`)
 
   const client = fs.readFileSync(path.join(ROOT, 'src', 'pages', 'ClientPage.jsx'), 'utf8')
-  assert.ok(client.includes('程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪'), '未连接画面应提示后台自动检测')
+  assert.ok(client.includes('程序会在后台自动检测客户端，启动并登录完成后这里会自动就绪'), '连接中提示后台自动检测')
   assert.equal(/重新检测|重新连接|刷新连接/.test(client), false, 'ClientPage 不能出现手动重连字样')
   const notConnected = fs.readFileSync(path.join(ROOT, 'src', 'components', 'NotConnected.jsx'), 'utf8')
   assert.equal(/重新检测|重新连接|刷新连接/.test(notConnected), false, 'NotConnected 不能出现手动重连字样')
