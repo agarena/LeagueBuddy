@@ -71,6 +71,7 @@ function defaultLastConnectedStore(userDataDir) {
           installDir: client.installDir || null,
           region: client.region || null,
           rsoPlatformId: client.rsoPlatformId || null,
+          originalRsoPlatformId: client.originalRsoPlatformId || null,
           at: Date.now(),
         }), 'utf8')
       } catch {

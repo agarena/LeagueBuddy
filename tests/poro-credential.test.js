@@ -24,6 +24,30 @@ test('parses QQ MSDK cookie relay payload with acctype qq', () => {
   assert.equal(cred.cookie, 'acctype=qq; openid=qq-openid; access_token=qq-token; appid=1100000000')
 })
 
+test('parses observed QQ MSDK cookie relay payload with acctype qc', () => {
+  const cred = parseTencentCredential({
+    'https://lol.qq.com': {
+      acctype: 'qc',
+      appid: '1110657564',
+      openid: '0123456789abcdef0123456789abcdef',
+      access_token: 'fedcba9876543210fedcba9876543210',
+    },
+  })
+  assert.equal(cred.kind, 'qq')
+  assert.equal(cred.roleid, '0123456789abcdef0123456789abcdef')
+  assert.equal(cred.cookie, 'acctype=qc; openid=0123456789abcdef0123456789abcdef; access_token=fedcba9876543210fedcba9876543210; appid=1110657564')
+})
+
+test('QQ DAOJU queries carry trans gopenid param, WeChat queries stay unchanged', () => {
+  const { daojuQuery } = require('../core/poro')
+  const parts = ['_service=goods.lol.judou.limit', '_zone_id=9']
+  const qq = daojuQuery({ kind: 'qq' }, parts)
+  assert.match(qq, /_need_trans_gopenid=1/)
+  assert.equal(qq.match(/_need_trans_gopenid=1/g).length, 1)
+  assert.equal(daojuQuery({ kind: 'qq' }, [...parts, '_need_trans_gopenid=1']).match(/_need_trans_gopenid=1/g).length, 1)
+  assert.equal(daojuQuery({ kind: 'wx' }, parts), parts.join('&'))
+})
+
 test('parses QQ uin/skey cookie relay payload', () => {
   const cred = parseTencentCredential({
     'https://lol.qq.com': { uin: 'o0012345678', skey: '@skey' },

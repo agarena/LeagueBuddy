@@ -190,6 +190,7 @@ function fromClientLogs() {
           source: 'client-log',
           region: (raw.match(/--region=([A-Za-z0-9_]+)/) || [])[1] || null,
           rsoPlatformId: (raw.match(/--rso[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
+          originalRsoPlatformId: (raw.match(/--rso[_-]original[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
         }
       }
     }
@@ -241,6 +242,7 @@ async function probeClients({ force = false } = {}) {
         source: 'lockfile',
         region: procMatch ? procMatch.region : null,
         rsoPlatformId: procMatch ? procMatch.rsoPlatformId : null,
+        originalRsoPlatformId: procMatch ? procMatch.originalRsoPlatformId || null : null,
         installDir: procMatch ? procMatch.installDir : path.dirname(file),
       })
     }

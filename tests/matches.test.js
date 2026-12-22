@@ -290,12 +290,13 @@ test('vendored SGP module exposes the fixed-commit server map and resolver', () 
 test('LCU process parser retains region and Riot platform for SGP routing', () => {
   const connection = require('../core/lcu/connection')
   const parsed = connection.parseUxCommandLine(
-    '"C:\\Games\\LeagueClient\\LeagueClientUx.exe" --app-port=5999 --remoting-auth-token=abc --region=TENCENT --rso_platform_id=HN1'
+    '"C:\\Games\\LeagueClient\\LeagueClientUx.exe" --app-port=5999 --remoting-auth-token=abc --region=TENCENT --rso_platform_id=TJ100 --rso_original_platform_id=WT3_NEW'
   )
   assert.equal(parsed.port, 5999)
   assert.equal(parsed.token, 'abc')
   assert.equal(parsed.region, 'TENCENT')
-  assert.equal(parsed.rsoPlatformId, 'HN1')
+  assert.equal(parsed.rsoPlatformId, 'TJ100')
+  assert.equal(parsed.originalRsoPlatformId, 'WT3_NEW')
 })
 
 test('LCU disk cache contains no credentials and a fresh process rediscovers them', () => {

@@ -203,9 +203,10 @@ async function getCredential(conn, { force = false } = {}) {
   const { cookie, kind, roleid } = parsed
 
   const auth = await lcuGet(conn, '/lol-rso-auth/v1/authorization')
-  const platform = (auth && auth.currentPlatformId) || ''
-  const original = ((auth && auth.originalPlatformId) || '').replace(/_NEW$/, '')
-  const candidates = [platform, original, platform === 'TJ101' ? 'WT4' : null]
+  const platform = (auth && auth.currentPlatformId) || (conn && conn.rsoPlatformId) || ''
+  const stripNew = (value) => String(value || '').replace(/_NEW$/, '')
+  const originals = [stripNew(auth && auth.originalPlatformId), stripNew(conn && conn.originalRsoPlatformId)].filter(Boolean)
+  const candidates = [platform, ...originals, platform === 'TJ101' ? 'WT4' : null]
   let area = 0
   let areaFrom = null
   for (const name of candidates) {
@@ -215,11 +216,9 @@ async function getCredential(conn, { force = false } = {}) {
       break
     }
   }
-  if (!area) throw err('NO_AREA', `无法识别当前大区（平台 ${platform}）`)
 
   const cred = { cookie, kind, roleid, area, areaFrom, verified: true }
 
-  const hits = []
   const probe = async (a) => {
     const j = await daojuGet(cred, [
       '_service=welink.usertask.QueryLolCloudTicket',
@@ -233,28 +232,41 @@ async function getCredential(conn, { force = false } = {}) {
       ? { area: a, level: Number(j.data.summonerLevel) }
       : null
   }
-  const first = await probe(area)
-  if (first) {
-    hits.push(first)
-  } else {
-    for (const a of Object.values(LEGACY_AREA)) {
+  const hits = []
+  if (area) {
+    const first = await probe(area)
+    if (first) hits.push(first)
+  }
+  if (!hits.length) {
+    for (const a of new Set(Object.values(LEGACY_AREA))) {
+      if (a === area) continue
       const h = await probe(a)
       if (h) hits.push(h)
       await sleep(800)
     }
   }
-  if (!hits.length) throw err('NO_WALLET', '未能在任何大区匹配到本账号钱包')
+  if (!hits.length) {
+    if (!area) throw err('NO_AREA', `无法识别当前大区（平台 ${platform || '未知'}）`)
+    throw err('NO_WALLET', '未能在任何大区匹配到本账号钱包')
+  }
   const best = hits.sort((x, y) => y.level - x.level)[0]
   cred.area = best.area
-  cred.areaFrom += hits.length > 1 ? `+fingerprint(ambiguous,${best.area} level最高)` : '+fingerprint'
+  const baseFrom = areaFrom || `fingerprint:${platform || 'unknown'}`
+  cred.areaFrom = baseFrom + (hits.length > 1 ? `+fingerprint(ambiguous,${best.area} level最高)` : '+fingerprint')
   cred.ambiguous = hits.length > 1
   cred.walletLevel = best.level
   credCache = { at: Date.now(), cred }
   return cred
 }
 
+function daojuQuery(cred, parts) {
+  const query = Array.isArray(parts) ? parts.slice() : []
+  if (cred && cred.kind === 'qq' && !query.includes('_need_trans_gopenid=1')) query.push('_need_trans_gopenid=1')
+  return query.join('&')
+}
+
 async function daojuGet(cred, parts, { referer = REF_SHOP } = {}) {
-  const q = parts.join('&')
+  const q = daojuQuery(cred, parts)
   const r = await enqueue(
     req(`${DAOJU_MAIN}?${q}`, { headers: { Cookie: cred.cookie, Referer: referer } })
   )
@@ -1148,6 +1160,7 @@ module.exports = {
   getPoroStatus,
   getCredential,
   parseTencentCredential,
+  daojuQuery,
   fetchSignin,
   buildSigninTiers,
   fetchWallet,
