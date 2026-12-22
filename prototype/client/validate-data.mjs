@@ -167,6 +167,18 @@ rosterRed.forEach((id) => { if (!players[id]) fail(`roster.red 含未知玩家�
 rosterBlue.forEach((id) => { if (rosterRed.includes(id)) fail(`roster 中玩家 ${id} 同时出现在两边`); });
 if (D.party && !rosterBlue.includes(D.party.localPlayerId)) fail('roster.blue 必须包含自己');
 
+/* ---------- 近期战绩（BP 玩家战绩面板） ---------- */
+[...rosterBlue, ...rosterRed].forEach((pid) => {
+  const recent = players[pid].recent;
+  if (!Array.isArray(recent) || recent.length < 3) { fail(`players.${pid}.recent 至少需要 3 条近期战绩`); return; }
+  recent.forEach((m, i) => {
+    if (!isObj(m) || !champMap.has(m.championId)) fail(`players.${pid}.recent[${i}].championId 不在英雄表中`);
+    if (!Array.isArray(m.kda) || m.kda.length !== 3 || m.kda.some((n) => !isInt(n) || n < 0)) fail(`players.${pid}.recent[${i}].kda 无效`);
+    if (typeof m.win !== 'boolean') fail(`players.${pid}.recent[${i}].win 必须是布尔值`);
+    if (!isNonEmptyString(m.when)) fail(`players.${pid}.recent[${i}].when 缺失`);
+  });
+});
+
 /* ---------- BP 顺序 ---------- */
 const draft = D.draft || {};
 const order = draft.order || [];
@@ -208,6 +220,22 @@ else {
 if (order.length === 20 && order.every((s) => s.manual || champMap.has(s.autoChampion)) && Array.isArray(champions) && champions.length < order.filter((s) => !s.manual).length + 2) {
   fail(`英雄池至少需要 ${order.filter((s) => !s.manual).length + 2} 名英雄，才能容纳 18 个自动选择 + 手动选择`);
 }
+
+/* ---------- BP 队伍聊天文案 ---------- */
+const chat = draft.chat || {};
+const validChatMsg = (m, i, label) => {
+  if (!isObj(m)) { fail(`${label}[${i}] 格式错误`); return; }
+  if (!['system', 'ally', 'self'].includes(m.kind)) fail(`${label}[${i}].kind 无效`);
+  if (!isNonEmptyString(m.text)) fail(`${label}[${i}].text 缺失`);
+  if (m.kind === 'ally' && !rosterBlue.includes(m.playerId)) fail(`${label}[${i}].playerId 必须是蓝方队友`);
+};
+if (!Array.isArray(chat.seed) || chat.seed.length < 1) fail('draft.chat.seed 不能为空');
+else chat.seed.forEach((m, i) => validChatMsg(m, i, 'draft.chat.seed'));
+['onLocalBan', 'onLocalPick', 'onDone'].forEach((key) => {
+  if (!Array.isArray(chat[key])) { fail(`draft.chat.${key} 必须是数组`); return; }
+  chat[key].forEach((m, i) => validChatMsg(m, i, `draft.chat.${key}`));
+});
+if (!Array.isArray(chat.replies) || !chat.replies.length || chat.replies.some((t) => !isNonEmptyString(t))) fail('draft.chat.replies 需要非空文本数组');
 
 /* ---------- 结算 ---------- */
 const st = D.settlement || {};
@@ -308,4 +336,6 @@ const localAssetCount = (() => {
   walk(dir);
   return n;
 })();
-console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家 · ${D.friends.length} 名好友 · 20 手 BP · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);
+const recentCount = [...rosterBlue, ...rosterRed].reduce((n, pid) => n + ((players[pid].recent && players[pid].recent.length) || 0), 0);
+const chatCount = [chat.seed, chat.onLocalBan, chat.onLocalPick, chat.onDone, chat.replies].reduce((n, arr) => n + ((arr && arr.length) || 0), 0);
+console.log(`数据校验通过：${champMap.size} 名英雄 · ${Object.keys(players).length} 名玩家（BP 10 人近期战绩 ${recentCount} 条） · ${D.friends.length} 名好友 · 20 手 BP · 聊天文案 ${chatCount} 条 · ${rows.length} 行结算 · ${cueNames.length} 个音频提示 · 本地素材文件 ${localAssetCount} 个`);

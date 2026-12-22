@@ -120,6 +120,12 @@
       note: '状态在线',
       isSelf: true,
       champions: [84, 238, 103],
+      recent: [
+        { championId: 84, kda: [11, 2, 7], win: true, when: '2 小时前' },
+        { championId: 103, kda: [6, 3, 9], win: true, when: '4 小时前' },
+        { championId: 238, kda: [5, 6, 4], win: false, when: '昨天 23:12' },
+        { championId: 84, kda: [9, 1, 8], win: true, when: '昨天 21:40' },
+      ],
       stats: {
         50: { w: 29, l: 21, kda: 3.68 },
         100: { w: 56, l: 44, kda: 3.52 },
@@ -141,6 +147,12 @@
       partyKind: 'party',
       note: '视野核心',
       champions: [89, 497, 412],
+      recent: [
+        { championId: 89, kda: [1, 3, 21], win: true, when: '1 小时前' },
+        { championId: 497, kda: [2, 4, 18], win: true, when: '3 小时前' },
+        { championId: 412, kda: [0, 5, 9], win: false, when: '昨天 22:05' },
+        { championId: 89, kda: [1, 6, 7], win: false, when: '昨天 20:31' },
+      ],
       stats: {
         50: { w: 27, l: 23, kda: 4.12 },
         100: { w: 53, l: 47, kda: 4.02 },
@@ -162,6 +174,12 @@
       partyKind: 'party',
       note: '输出机器',
       champions: [145, 202, 51],
+      recent: [
+        { championId: 145, kda: [10, 3, 8], win: true, when: '35 分钟前' },
+        { championId: 202, kda: [7, 2, 11], win: true, when: '4 小时前' },
+        { championId: 51, kda: [4, 6, 5], win: false, when: '昨天 23:40' },
+        { championId: 145, kda: [12, 4, 6], win: true, when: '昨天 21:18' },
+      ],
       stats: {
         50: { w: 31, l: 19, kda: 3.55 },
         100: { w: 59, l: 41, kda: 3.48 },
@@ -183,6 +201,12 @@
       partyKind: null,
       note: '节奏发动机',
       champions: [64, 11, 120],
+      recent: [
+        { championId: 64, kda: [8, 2, 13], win: true, when: '1 小时前' },
+        { championId: 120, kda: [6, 3, 14], win: true, when: '1 小时前' },
+        { championId: 11, kda: [5, 7, 3], win: false, when: '昨天 23:02' },
+        { championId: 64, kda: [9, 4, 10], win: true, when: '昨天 21:07' },
+      ],
       stats: {
         50: { w: 33, l: 17, kda: 3.93 },
         100: { w: 62, l: 38, kda: 3.78 },
@@ -204,6 +228,12 @@
       partyKind: null,
       note: '单带好手',
       champions: [86, 164, 62],
+      recent: [
+        { championId: 164, kda: [7, 2, 9], win: true, when: '40 分钟前' },
+        { championId: 86, kda: [4, 5, 11], win: true, when: '3 小时前' },
+        { championId: 62, kda: [2, 7, 6], win: false, when: '昨天 22:33' },
+        { championId: 164, kda: [9, 1, 5], win: true, when: '昨天 20:48' },
+      ],
       stats: {
         50: { w: 35, l: 15, kda: 2.84 },
         100: { w: 65, l: 35, kda: 2.76 },
@@ -225,6 +255,12 @@
       partyKind: 'inferred',
       note: '对线压制',
       champions: [92, 164, 86],
+      recent: [
+        { championId: 92, kda: [8, 3, 6], win: true, when: '1 小时前' },
+        { championId: 164, kda: [3, 5, 8], win: false, when: '2 小时前' },
+        { championId: 86, kda: [6, 2, 10], win: true, when: '昨天 23:25' },
+        { championId: 92, kda: [4, 6, 4], win: false, when: '昨天 21:52' },
+      ],
       stats: {
         50: { w: 32, l: 18, kda: 2.75 },
         100: { w: 60, l: 40, kda: 2.66 },
@@ -246,6 +282,12 @@
       partyKind: 'inferred',
       note: '野区入侵',
       champions: [64, 238, 11],
+      recent: [
+        { championId: 64, kda: [9, 3, 12], win: true, when: '55 分钟前' },
+        { championId: 238, kda: [6, 4, 7], win: false, when: '2 小时前' },
+        { championId: 11, kda: [11, 2, 8], win: true, when: '昨天 22:47' },
+        { championId: 64, kda: [5, 6, 11], win: true, when: '昨天 20:59' },
+      ],
       stats: {
         50: { w: 34, l: 16, kda: 3.72 },
         100: { w: 64, l: 36, kda: 3.6 },
@@ -267,6 +309,12 @@
       partyKind: null,
       note: '英雄池深',
       champions: [777, 157, 103],
+      recent: [
+        { championId: 777, kda: [6, 5, 7], win: true, when: '2 小时前' },
+        { championId: 157, kda: [2, 8, 4], win: false, when: '3 小时前' },
+        { championId: 103, kda: [7, 3, 9], win: true, when: '昨天 23:15' },
+        { championId: 777, kda: [3, 6, 6], win: false, when: '昨天 21:33' },
+      ],
       stats: {
         50: { w: 27, l: 23, kda: 3.1 },
         100: { w: 52, l: 48, kda: 3.02 },
@@ -288,6 +336,12 @@
       partyKind: 'inferred',
       note: '后期大核',
       champions: [22, 145, 222],
+      recent: [
+        { championId: 22, kda: [5, 4, 10], win: true, when: '1 小时前' },
+        { championId: 145, kda: [8, 5, 6], win: true, when: '3 小时前' },
+        { championId: 222, kda: [1, 7, 3], win: false, when: '昨天 22:21' },
+        { championId: 22, kda: [6, 2, 12], win: true, when: '昨天 20:44' },
+      ],
       stats: {
         50: { w: 30, l: 20, kda: 3.38 },
         100: { w: 57, l: 43, kda: 3.3 },
@@ -309,6 +363,12 @@
       partyKind: 'inferred',
       note: '保护型辅助',
       champions: [350, 40, 89],
+      recent: [
+        { championId: 350, kda: [1, 2, 19], win: true, when: '50 分钟前' },
+        { championId: 40, kda: [0, 4, 14], win: true, when: '2 小时前' },
+        { championId: 89, kda: [2, 6, 8], win: false, when: '昨天 23:08' },
+        { championId: 350, kda: [0, 3, 16], win: true, when: '昨天 21:26' },
+      ],
       stats: {
         50: { w: 28, l: 22, kda: 3.86 },
         100: { w: 55, l: 45, kda: 3.74 },
@@ -449,6 +509,23 @@
     localPlayerId: 'self',
     localTimerSeconds: 27,
     autoTurnDelayMs: 620,
+    chat: {
+      seed: [
+        { kind: 'system', text: '已进入 BP，我方先禁用' },
+        { kind: 'ally', playerId: 'zheyue', text: '中单阿卡丽，别禁' },
+      ],
+      onLocalBan: [
+        { kind: 'ally', playerId: 'koi', text: '我盯着对面打野，放心' },
+      ],
+      onLocalPick: [
+        { kind: 'ally', playerId: 'beidao', text: '中单拿阿卡丽吧，我来开团' },
+      ],
+      onDone: [
+        { kind: 'system', text: '双方阵容已锁定，即将进入对局' },
+        { kind: 'ally', playerId: 'zheyue', text: '阵容可以，稳住就能赢' },
+      ],
+      replies: ['收到', '没问题', '好，就这么打', 'OK，稳住', '好的'],
+    },
   };
 
   const settlement = {

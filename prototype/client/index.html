@@ -38,6 +38,10 @@
     <symbol id="i-role-mid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M6.5 17.5 17.5 6.5" stroke-width="3.4"/></symbol>
     <symbol id="i-role-adc" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="m14 14 6 6M20 14v6h-6" stroke-width="4"/></symbol>
     <symbol id="i-role-support" viewBox="0 0 24 24"><path d="M12 3.5 5.5 6.2v5.6c0 4.2 2.6 7 6.5 8.7 3.9-1.7 6.5-4.5 6.5-8.7V6.2L12 3.5Z"/><path d="M12 8.5v6M9 11.5h6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10.5L6 19.5V16H4V5.5Z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+    <symbol id="i-whisper" viewBox="0 0 24 24"><path d="M3.5 5.5h12v8H8.5L5.5 16v-2.5h-2V5.5Z"/><path d="M16 9.5h4.5v8h-2V20l-2.5-2.5H12v-3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16.5" rx="1.5"/><path d="M9 4.5h6M8.5 9.5h7M8.5 13.5h7M8.5 17h4"/></symbol>
   </svg>
 
   <div class="app" id="app" data-stage="lobby">
@@ -242,6 +246,14 @@
               <span class="team-badge">组队 3 人</span>
             </header>
             <div class="team-roster" id="blueRoster"></div>
+            <aside class="bp-chat" aria-label="队伍聊天">
+              <header class="bp-chat-head"><span class="bp-chat-title"><i></i>队伍聊天</span><span class="bp-chat-sub">仅我方可见</span></header>
+              <div class="bp-chat-log" id="chatLog" role="log" aria-live="polite"></div>
+              <form class="bp-chat-form" id="chatForm" autocomplete="off">
+                <input id="chatInput" type="text" name="message" maxlength="80" placeholder="点击或按回车输入消息，回车发送" aria-label="输入聊天消息">
+                <button type="submit" class="bp-chat-send" aria-label="发送消息"><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+              </form>
+            </aside>
           </aside>
 
           <section class="bp-center" aria-label="BP 操作区">
@@ -260,6 +272,7 @@
 
             <div class="bp-stage">
               <div class="bp-plate" id="bpPlate" hidden></div>
+              <div class="bp-dossier" id="bpDossier" hidden></div>
               <div class="draft-focus" id="draftFocus"></div>
             </div>
 
@@ -279,6 +292,19 @@
               <div class="champ-pool" id="champPool" role="listbox" aria-label="可用英雄"></div>
               <p class="draft-pool-empty" id="champEmpty" hidden>没有找到符合条件的英雄</p>
             </section>
+
+            <div class="bp-loadout" id="bpLoadout" aria-label="符文与召唤师技能（占位）">
+              <button type="button" class="loadout-pill bp-placeholder" data-placeholder="符文页" title="符文页（占位）">
+                <svg class="icon"><use href="#i-shield"></use></svg><span>精密 · 征服者</span><svg class="icon chev"><use href="#i-chevron"></use></svg>
+              </button>
+              <button type="button" class="loadout-spells bp-placeholder" data-placeholder="召唤师技能" title="召唤师技能（占位）">
+                <span class="loadout-spell"><img src="assets/local/spells/flash.png" alt="闪现"></span>
+                <span class="loadout-spell"><img src="assets/local/spells/ignite.png" alt="引燃"></span>
+              </button>
+              <button type="button" class="loadout-pill loadout-ward bp-placeholder" data-placeholder="守卫皮肤" title="守卫皮肤（占位）">
+                <svg class="icon"><use href="#i-star"></use></svg><span>守卫皮肤</span>
+              </button>
+            </div>
           </section>
 
           <aside class="bp-side bp-side-red" aria-label="敌方阵容">
@@ -287,6 +313,15 @@
               <span class="team-badge team-badge-red">疑似组队 2 组</span>
             </header>
             <div class="team-roster" id="redRoster"></div>
+            <div class="bp-corner">
+              <button type="button" class="bp-exit" id="bpExit" title="退出 BP，回到房间">
+                <svg class="icon"><use href="#i-arrow-left"></use></svg><span>退出</span>
+              </button>
+              <button type="button" class="bp-tool bp-placeholder" data-placeholder="任务" title="任务（占位）" aria-label="任务"><svg class="icon"><use href="#i-task"></use></svg></button>
+              <button type="button" class="bp-tool bp-placeholder" data-placeholder="对话" title="对话（占位）" aria-label="对话"><svg class="icon"><use href="#i-chat"></use></svg></button>
+              <button type="button" class="bp-tool bp-placeholder" data-placeholder="私聊" title="私聊（占位）" aria-label="私聊"><svg class="icon"><use href="#i-whisper"></use></svg></button>
+              <button type="button" class="bp-tool bp-placeholder" data-placeholder="语音" title="语音（占位）" aria-label="语音"><svg class="icon"><use href="#i-mic"></use></svg></button>
+            </div>
           </aside>
         </div>
       </section>

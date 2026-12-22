@@ -75,7 +75,10 @@
     draftAuto: null,
     draftAdvance: null,
     draftInterval: null,
+    draftChat: [],
+    chatReply: null,
     resultPending: null,
+    poolRaf: 0,
     toast: null,
     fresh: null,
     drawerHide: null,
@@ -147,6 +150,7 @@
     if (state.draft) {
       renderDraftRoster();
       renderDraftHeader();
+      renderDossier();
     }
     renderLobbyArtStats();
     if (!(options && options.silent)) toast(`已切换为近 ${count} 场统计口径`);
@@ -217,6 +221,12 @@
     timers.draftAdvance = null;
     clearInterval(timers.draftInterval);
     timers.draftInterval = null;
+    timers.draftChat.forEach((t) => clearTimeout(t));
+    timers.draftChat = [];
+    clearTimeout(timers.chatReply);
+    timers.chatReply = null;
+    if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
+    timers.poolRaf = 0;
     clearTimeout(timers.resultPending);
     timers.resultPending = null;
   }
@@ -746,6 +756,9 @@
       completed: false,
       selectedChampionId: null,
       hoverChampionId: null,
+      inspectId: null,
+      chat: [],
+      chatCursor: 0,
       roleFilter: 'all',
       query: '',
       picks: { blue: {}, red: {} },
@@ -880,12 +893,14 @@
     const st = championStats(pid, state.loadCount);
     const wr = winRate(st);
     const partyKind = p.partyKind;
+    const inspecting = d.inspectId === pid;
     const cls = ['player-card'];
     if (pickId) cls.push('is-picked');
     if (previewId) cls.push('is-preview');
     if (isActive) cls.push('is-active');
     if (isSelf) cls.push('is-local');
     if (partyKind) cls.push(`party-${partyKind}`);
+    if (inspecting) cls.push('is-inspecting');
     if (d.lastPicked && d.lastPicked.actorId === pid && pickId) cls.push('just-picked');
     if (!isActive && !pickId) cls.push('is-dim');
 
@@ -899,7 +914,7 @@
       return c ? `<img src="${c.icon}" alt="${esc(c.name)}" title="${esc(c.name)}">` : '';
     }).join('');
 
-    return `<article class="${cls.join(' ')}" data-player="${pid}" data-side="${side}">
+    return `<article class="${cls.join(' ')}" data-player="${pid}" data-side="${side}" role="button" tabindex="0" aria-pressed="${inspecting}" title="点击查看 ${esc(p.name)} 的近期战绩">
       <span class="pc-state">${stateText}</span>
       <div class="pc-portrait${champ ? '' : ' is-empty'}">
         ${champ ? `<img src="${champ.icon}" alt="${esc(champ.name)}">` : icon(`role-${p.role}`, 'pc-role-icon')}
@@ -928,6 +943,174 @@
     const turn = currentTurn();
     $('#blueRoster').innerHTML = DATA.draft.blueRoster.map((pid, i) => rosterCardMarkup(pid, i, 'blue', turn && turn.side === 'blue' ? turn : null)).join('');
     $('#redRoster').innerHTML = DATA.draft.redRoster.map((pid, i) => rosterCardMarkup(pid, i, 'red', turn && turn.side === 'red' ? turn : null)).join('');
+  }
+
+  /* 玩家近期战绩面板：点击队伍卡片在中央舞台展开 */
+  function toggleInspect(pid, options) {
+    const d = state.draft;
+    if (!d || !PLAYER[pid]) return;
+    d.inspectId = d.inspectId === pid ? null : pid;
+    d.hoverChampionId = null;
+    audio.play(d.inspectId ? 'select' : 'click', { volume: 0.24 });
+    renderDraftRoster();
+    renderDossier();
+    renderDraftPreviewBg();
+    if (options && options.focus) {
+      const card = $(`.player-card[data-player="${pid}"]`);
+      if (card) card.focus();
+    }
+  }
+
+  function closeInspect(options) {
+    const d = state.draft;
+    if (!d || !d.inspectId) return;
+    const pid = d.inspectId;
+    d.inspectId = null;
+    if (!(options && options.silent)) audio.play('click', { volume: 0.2 });
+    renderDraftRoster();
+    renderDossier();
+    renderDraftPreviewBg();
+    if (options && options.restoreFocus) {
+      const card = $(`.player-card[data-player="${pid}"]`);
+      if (card) card.focus();
+    }
+  }
+
+  function renderDossier() {
+    const d = state.draft;
+    const box = $('#bpDossier');
+    const stage = $('.bp-stage');
+    if (!d || !box) return;
+    const pid = d.inspectId;
+    const p = pid ? PLAYER[pid] : null;
+    if (!p) {
+      box.hidden = true;
+      box.innerHTML = '';
+      box.classList.remove('is-red');
+      if (stage) stage.classList.remove('has-dossier');
+      return;
+    }
+    const side = DATA.draft.redRoster.includes(pid) ? 'red' : 'blue';
+    const isSelf = pid === LOCAL_ID;
+    const st = championStats(pid, state.loadCount);
+    const wr = winRate(st);
+    const partyKind = p.partyKind;
+    const recent = p.recent || [];
+    const pool = (p.champions || []).slice(0, 3).map((cid) => {
+      const c = CHAMP.get(cid);
+      return c ? `<span class="bd-champ"><img src="${c.icon}" alt="">${esc(c.name)}</span>` : '';
+    }).join('');
+    const matches = recent.map((m) => {
+      const c = CHAMP.get(m.championId);
+      if (!c) return '';
+      return `<li class="bd-match ${m.win ? 'is-win' : 'is-loss'}">
+        <img src="${c.icon}" alt="">
+        <span class="bd-mchamp">${esc(c.name)}</span>
+        <span class="bd-mkda">${m.kda[0]} / ${m.kda[1]} / ${m.kda[2]}</span>
+        <span class="bd-mres">${m.win ? '胜' : '负'}</span>
+        <span class="bd-mwhen">${esc(m.when)}</span>
+      </li>`;
+    }).join('');
+    box.hidden = false;
+    box.classList.toggle('is-red', side === 'red');
+    if (stage) stage.classList.add('has-dossier');
+    box.innerHTML = `
+      <header class="bd-head">
+        <div class="bd-avatar"><img src="${esc(p.profile)}" alt=""><span class="bd-level">${esc(p.level)}</span></div>
+        <div class="bd-id">
+          <div class="bd-name">
+            <b>${esc(p.name)}</b><i>#${esc(p.tag)}</i>
+            ${isSelf ? '<span class="pc-you">你</span>' : ''}
+            ${partyKind ? `<span class="party-chip party-${partyKind}">${partyLabel(partyKind)}</span>` : ''}
+          </div>
+          <div class="bd-meta">
+            <img src="${rankImg(p)}" alt=""><span>${esc(rankText(p))}</span><span class="bd-role">${esc(p.roleLabel)}</span>
+          </div>
+        </div>
+        <span class="bd-side-tag">${side === 'blue' ? '我方' : '敌方'}</span>
+        <button type="button" class="bd-close" id="dossierClose" aria-label="关闭战绩面板" title="关闭（Esc）">${icon('x')}</button>
+      </header>
+      <div class="bd-body">
+        <div class="bd-left">
+          <dl class="bd-stats">
+            <div><dt>KDA</dt><dd>${st.kda.toFixed(2)}</dd></div>
+            <div><dt title="跟随默认加载局数">近 ${state.loadCount} 场胜率</dt><dd class="is-wr">${wr}%</dd></div>
+            <div><dt>胜 / 负</dt><dd>${st.w} / ${st.l}</dd></div>
+          </dl>
+          ${pool ? `<div class="bd-pool"><span class="bd-label">常用英雄</span><span class="bd-champs">${pool}</span></div>` : ''}
+        </div>
+        <div class="bd-right">
+          <div class="bd-recent-head"><b>近期战绩</b><i>模拟对局 · 最近 ${recent.length} 场</i></div>
+          <ul class="bd-matches">${matches}</ul>
+        </div>
+      </div>`;
+  }
+
+  /* 左下队伍聊天：样张内模拟收发，正式版接入客户端聊天通道 */
+  function renderChat() {
+    const d = state.draft;
+    const log = $('#chatLog');
+    if (!d || !log) return;
+    log.innerHTML = d.chat.map((m) => {
+      if (m.kind === 'system') return `<div class="bp-chat-sys"><span>${esc(m.text)}</span></div>`;
+      const self = m.kind === 'self';
+      const who = self ? '你' : ((PLAYER[m.playerId] && PLAYER[m.playerId].name) || '队友');
+      return `<div class="bp-chat-msg ${self ? 'is-self' : 'is-ally'}"><span class="bp-chat-name">${esc(who)}</span><span class="bp-chat-text">${esc(m.text)}</span></div>`;
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function pushChat(message) {
+    const d = state.draft;
+    if (!d) return;
+    d.chat.push(message);
+    if (d.chat.length > 40) d.chat.splice(0, d.chat.length - 40);
+    renderChat();
+  }
+
+  function scheduleChat(messages, delay) {
+    const d = state.draft;
+    if (!d || !Array.isArray(messages) || !messages.length) return;
+    const at = reducedMotion ? 60 : delay;
+    const t = setTimeout(() => {
+      if (state.stage !== 'draft' || state.draft !== d) return;
+      messages.forEach((m) => pushChat(Object.assign({}, m)));
+    }, at);
+    timers.draftChat.push(t);
+  }
+
+  function seedDraftChat() {
+    const d = state.draft;
+    if (!d) return;
+    const seed = (DATA.draft.chat && DATA.draft.chat.seed) || [];
+    seed.forEach((m) => d.chat.push(Object.assign({}, m)));
+    renderChat();
+  }
+
+  function sendChatMessage(raw) {
+    const d = state.draft;
+    if (!d || state.stage !== 'draft') return;
+    const text = String(raw || '').trim().slice(0, 80);
+    if (!text) return;
+    const input = $('#chatInput');
+    pushChat({ kind: 'self', text });
+    if (input) input.value = '';
+    audio.play('click', { volume: 0.2 });
+    const cfg = DATA.draft.chat || {};
+    const replies = cfg.replies || [];
+    const allies = DATA.draft.blueRoster.filter((id) => id !== LOCAL_ID);
+    if (!replies.length || !allies.length) return;
+    const idx = d.chatCursor;
+    d.chatCursor += 1;
+    const who = allies[idx % allies.length];
+    const reply = replies[idx % replies.length];
+    clearTimeout(timers.chatReply);
+    timers.chatReply = setTimeout(() => {
+      timers.chatReply = null;
+      if (state.stage !== 'draft' || state.draft !== d) return;
+      pushChat({ kind: 'ally', playerId: who, text: reply });
+      audio.play('select', { volume: 0.14 });
+    }, reducedMotion ? 180 : 1100);
   }
 
   function renderDraftTools() {
@@ -1033,7 +1216,7 @@
     const d = state.draft;
     if (!d) return null;
     if (d.selectedChampionId && CHAMP.has(d.selectedChampionId)) return CHAMP.get(d.selectedChampionId);
-    if (d.hoverChampionId && CHAMP.has(d.hoverChampionId) && !d.used.has(d.hoverChampionId)) return CHAMP.get(d.hoverChampionId);
+    if (!d.inspectId && d.hoverChampionId && CHAMP.has(d.hoverChampionId) && !d.used.has(d.hoverChampionId)) return CHAMP.get(d.hoverChampionId);
     const ownPickId = d.picks.blue[LOCAL_ID];
     if (ownPickId && CHAMP.has(ownPickId)) return CHAMP.get(ownPickId);
     if (d.resolving && d.lastAction && d.lastAction.actorId === LOCAL_ID && CHAMP.has(d.lastAction.championId)) {
@@ -1047,7 +1230,7 @@
     const plate = $('#bpPlate');
     if (!d || !plate) return;
     const hoverId = d.hoverChampionId;
-    const valid = hoverId && d.selectedChampionId !== hoverId && !d.used.has(hoverId);
+    const valid = hoverId && !d.inspectId && d.selectedChampionId !== hoverId && !d.used.has(hoverId);
     const champ = valid ? CHAMP.get(hoverId) : null;
     if (!champ) {
       plate.hidden = true;
@@ -1109,6 +1292,42 @@
     pool.hidden = list.length === 0;
     empty.hidden = list.length !== 0;
     pool.scrollTop = prevScroll;
+    syncPoolHeight();
+  }
+
+  /* 英雄池只显示整行：按可用高度算出能放几整行，再把高度设成刚好那么高 */
+  function syncPoolHeight() {
+    const pool = $('#champPool');
+    const center = $('.bp-center');
+    if (!pool || !center || pool.hidden) return;
+    const tile = pool.querySelector('.champ-tile');
+    if (!tile) return;
+    const poolStyle = getComputedStyle(pool);
+    const padT = parseFloat(poolStyle.paddingTop) || 0;
+    const rowGap = parseFloat(poolStyle.rowGap) || 0;
+    const tracks = (poolStyle.gridTemplateColumns || '').trim().split(/\s+/).filter(Boolean);
+    const cols = Math.max(1, tracks.length);
+    const tileH = tile.getBoundingClientRect().height;
+    if (!tileH) return;
+    const count = pool.querySelectorAll('.champ-tile').length;
+    const needed = Math.ceil(count / cols);
+    const top = $('.draft-top');
+    const tools = $('.draft-tools');
+    const loadout = $('#bpLoadout');
+    const topH = top ? top.getBoundingClientRect().height : 0;
+    const toolsH = tools ? tools.getBoundingClientRect().height : 0;
+    let loadoutH = 0;
+    if (loadout) {
+      const ls = getComputedStyle(loadout);
+      loadoutH = loadout.getBoundingClientRect().height + (parseFloat(ls.marginTop) || 0);
+    }
+    const minHero = parseFloat(getComputedStyle(center).getPropertyValue('--bp-min-hero')) || 200;
+    const avail = center.clientHeight - topH - toolsH - loadoutH - 2 - minHero;
+    const capacity = Math.floor((avail - padT - rowGap) / (tileH + rowGap));
+    const rows = Math.max(2, Math.min(4, capacity, Math.max(needed, 2)));
+    const height = Math.ceil(padT + rows * tileH + Math.max(0, rows - 1) * rowGap) + 1;
+    const next = `${height}px`;
+    if (pool.style.height !== next) pool.style.height = next;
   }
 
   function renderDraftAll() {
@@ -1117,6 +1336,7 @@
     renderDraftRoster();
     renderDraftTools();
     renderDraftFocus();
+    renderDossier();
     renderDraftPreviewBg();
     renderPool();
   }
@@ -1188,6 +1408,15 @@
 
     if (opts.timedOut) toast(`操作超时，已自动${turn.type === 'ban' ? '禁用' : '选择'} ${champ.name}`, { warn: true });
 
+    if (turn.manual) {
+      const chatCfg = DATA.draft.chat || {};
+      if (turn.type === 'ban') {
+        scheduleChat([{ kind: 'system', text: `你禁用了 ${champ.name}` }].concat(chatCfg.onLocalBan || []), 220);
+      } else {
+        scheduleChat([{ kind: 'system', text: `你锁定了 ${champ.name}` }], 220);
+      }
+    }
+
     renderDraftAll();
     const delay = opts.auto ? (d.speedUp ? 280 : 330) : 520;
     const stepAtApply = d.step;
@@ -1244,6 +1473,7 @@
       d.deadline = Date.now();
       renderDraftAll();
       updateDraftClockText();
+      scheduleChat((DATA.draft.chat && DATA.draft.chat.onDone) || [], 0);
       timers.resultPending = setTimeout(() => {
         if (state.stage === 'draft' && state.draft === d) enterResult({ fromDraft: true });
       }, reducedMotion ? 120 : 440);
@@ -1266,6 +1496,7 @@
 
     if (index === 0 || index === 12) audio.play('ban-intro');
     if (index === 6 || index === 16) audio.play('pick-intro');
+    if (turn.manual && turn.type === 'pick') scheduleChat((DATA.draft.chat && DATA.draft.chat.onLocalPick) || [], 420);
 
     renderDraftAll();
     updateDraftClockText();
@@ -1285,10 +1516,27 @@
     clearDraftRuntime();
     audio.stopVoice();
     state.draft = createDraft();
+    const input = $('#chatInput');
+    if (input) input.value = '';
     setStage('draft', options);
+    seedDraftChat();
     renderDraftAll();
     updateDraftClockText();
     beginDraftTurn(0);
+    if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
+    timers.poolRaf = requestAnimationFrame(() => {
+      timers.poolRaf = 0;
+      if (state.stage === 'draft') syncPoolHeight();
+    });
+  }
+
+  function exitDraft() {
+    if (state.stage !== 'draft') return;
+    clearDraftRuntime();
+    audio.stopVoice();
+    enterLobby({ skipSound: true });
+    audio.play('click', { volume: 0.26 });
+    toast('已退出 BP，回到房间');
   }
 
   /* ============================================================
@@ -1613,6 +1861,47 @@
       }
     });
 
+    ['#blueRoster', '#redRoster'].forEach((selector) => {
+      const box = $(selector);
+      box.addEventListener('click', (event) => {
+        const card = event.target.closest('.player-card');
+        if (card) toggleInspect(card.dataset.player);
+      });
+      box.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const card = event.target.closest('.player-card');
+        if (!card) return;
+        event.preventDefault();
+        toggleInspect(card.dataset.player, { focus: true });
+      });
+    });
+
+    $('#bpDossier').addEventListener('click', (event) => {
+      if (event.target.closest('#dossierClose')) closeInspect({ restoreFocus: true });
+    });
+
+    $('#chatForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendChatMessage($('#chatInput').value);
+    });
+
+    $('#bpExit').addEventListener('click', exitDraft);
+
+    $('.stage-draft').addEventListener('click', (event) => {
+      const ph = event.target.closest('[data-placeholder]');
+      if (!ph) return;
+      audio.play('click');
+      toast(`样张占位：正式版接入「${ph.dataset.placeholder}」`);
+    });
+
+    window.addEventListener('resize', () => {
+      if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
+      timers.poolRaf = requestAnimationFrame(() => {
+        timers.poolRaf = 0;
+        if (state.stage === 'draft') syncPoolHeight();
+      });
+    });
+
     $('#scoreboard').addEventListener('click', (event) => {
       const btn = event.target.closest('[data-honor]');
       if (btn) toggleHonor(btn.dataset.honor, btn);
@@ -1638,6 +1927,11 @@
       if (event.key === 'Escape' && state.friendsOpen) {
         event.preventDefault();
         closeFriends();
+        return;
+      }
+      if (event.key === 'Escape' && state.stage === 'draft' && state.draft && state.draft.inspectId) {
+        event.preventDefault();
+        closeInspect();
         return;
       }
       if (state.friendsOpen && event.key === 'Tab') {
@@ -1676,6 +1970,11 @@
     updateStageRail();
     renderSearchAllPlaceholder();
     $('.stage-view[data-view="lobby"]').classList.add('is-entering');
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (state.stage === 'draft') syncPoolHeight();
+      });
+    }
   }
 
   function renderSearchAllPlaceholder() {
