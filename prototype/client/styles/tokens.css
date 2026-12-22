@@ -122,14 +122,14 @@
 
   /* 布局 */
   --topbar-h: 56px;
-  --rail-h: 48px;
+  --strip-h: 40px;
   --page-pad: 28px;
 }
 
 @media (max-width: 1180px), (max-height: 760px) {
   :root {
     --topbar-h: 52px;
-    --rail-h: 42px;
+    --strip-h: 36px;
     --page-pad: 18px;
   }
 }

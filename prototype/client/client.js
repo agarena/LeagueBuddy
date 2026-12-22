@@ -62,6 +62,7 @@
     loadCount: normalizeLoadCount(readLocal(LS.load, DATA.defaultLoadCount)),
     pin: readLocal(LS.pin, '0') === '1',
     friendsOpen: false,
+    toolView: null,
     friendQuery: '',
     freshMember: null,
     search: null,
@@ -214,31 +215,155 @@
     soundBtn.title = audio.enabled ? '关闭音效' : '开启音效';
   }
 
-  function updateStageRail() {
-    const order = DATA.meta.stageOrder;
-    const idx = order.indexOf(state.stage);
-    $$('#stageSteps .step').forEach((btn, i) => {
-      btn.classList.toggle('is-active', i === idx);
-      btn.classList.toggle('is-done', i < idx);
-      if (i === idx) btn.setAttribute('aria-current', 'step');
+  const TOOLS = {
+    records: { label: '战绩', icon: 'chart', desc: '查看自己与好友的详细战绩、分路表现与近期对局，统计口径跟随默认加载局数。' },
+    skins: { label: '皮肤', icon: 'star', desc: '浏览皮肤与炫彩内容。' },
+    builds: { label: '方案', icon: 'sliders', desc: '管理符文、出装与召唤师技能方案。' },
+    loot: { label: '战利品', icon: 'grid', desc: '查看海克斯战利品、宝箱与皮肤碎片。' },
+    claim: { label: '领取', icon: 'check', desc: '领取活动奖励与自动签到。' },
+    blue: { label: '蓝色精粹购买', icon: 'shield', desc: '用蓝色精粹购买英雄与道具。' },
+  };
+
+  function applyViewVisibility() {
+    const away = !!state.toolView;
+    $$('.stage-view[data-view]').forEach((view) => {
+      view.hidden = away || view.dataset.view !== state.stage;
+    });
+    const tv = $('#toolView');
+    if (tv) tv.hidden = !away;
+  }
+
+  function sessionSummary() {
+    const q = getQueue();
+    if (state.stage === 'lobby') {
+      return { stage: '房间', detail: `${q.name} · 队伍 ${state.party.length} / ${DATA.party.slots} · 等待开始` };
+    }
+    if (state.stage === 'search') {
+      const s = state.search;
+      if (!s) return { stage: '匹配', detail: `${q.name} · 准备中` };
+      if (s.phase === 'found') return { stage: '对局已找到', detail: '请在倒计时结束前接受对局' };
+      if (s.phase === 'declined') return { stage: '匹配已结束', detail: '可以重新排队或返回大厅' };
+      return { stage: '正在排队', detail: `${q.name} · 已等待 ${formatElapsed(s.elapsed)}` };
+    }
+    if (state.stage === 'draft') {
+      const d = state.draft;
+      if (!d) return { stage: 'BP 进行中', detail: '准备中' };
+      if (d.completed) return { stage: 'BP 进行中', detail: '阵容已锁定，即将进入结算' };
+      const turn = currentTurn();
+      let turnText = '等待开始';
+      if (turn) {
+        if (turn.actorId === LOCAL_ID && turn.manual) turnText = turn.type === 'ban' ? '轮到你禁用' : '轮到你选择';
+        else turnText = `${PLAYER[turn.actorId].name} 正在${turn.type === 'ban' ? '禁用' : '选择'}`;
+      }
+      return { stage: 'BP 进行中', detail: `${phaseLabelFor(d.step)} · ${turnText}` };
+    }
+    if (state.stage === 'result') {
+      const s = DATA.settlement;
+      return { stage: '结算', detail: `对局结束 · ${s.outcome === 'win' ? '胜利' : '失败'} ${s.scoreBlue} : ${s.scoreRed}` };
+    }
+    return { stage: '房间', detail: q.name };
+  }
+
+  function syncShell() {
+    const summary = sessionSummary();
+    const strip = $('#sessionStrip');
+    const away = !!state.toolView;
+    if (strip) {
+      strip.dataset.state = state.stage;
+      strip.classList.toggle('is-away', away);
+    }
+    const stageEl = $('#sessionStage');
+    const detailEl = $('#sessionDetail');
+    const goEl = $('#sessionGo');
+    if (stageEl) stageEl.textContent = summary.stage;
+    if (detailEl) detailEl.textContent = summary.detail;
+    if (goEl) goEl.textContent = away ? '返回' : '查看';
+    $$('.topnav-item').forEach((btn) => {
+      const active = away ? btn.dataset.tool === state.toolView : btn.dataset.nav === 'room';
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
+    const dot = $('#roomNavDot');
+    if (dot) dot.hidden = !away;
+    $$('#stageSteps .session-jump').forEach((btn) => {
+      const active = btn.dataset.stageJump === state.stage;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
+    if (away) {
+      const titles = { draft: 'BP 正在进行', search: '正在匹配对局', result: '对局已结束', lobby: '房间仍在线' };
+      const backs = { draft: '返回 BP', search: '返回匹配', result: '查看结算', lobby: '返回房间' };
+      const title = $('#toolSessionTitle');
+      const text = $('#toolSessionText');
+      const back = $('#toolViewBack');
+      if (title) title.textContent = titles[state.stage] || '房间仍在线';
+      if (text) text.textContent = `${summary.stage} · ${summary.detail}`;
+      if (back) back.textContent = backs[state.stage] || '返回房间';
+    }
+  }
+
+  function openToolView(key) {
+    const tool = TOOLS[key];
+    if (!tool || state.toolView === key) return;
+    state.toolView = key;
+    const title = $('#toolViewTitle');
+    const desc = $('#toolViewDesc');
+    const use = $('#toolViewIconUse');
+    if (title) title.textContent = tool.label;
+    if (desc) desc.textContent = `${tool.desc} 正式版里这里直接显示现有的「${tool.label}」页面，离开房间、排队或 BP 期间对局状态不会中断。`;
+    if (use) use.setAttribute('href', `#i-${tool.icon}`);
+    const tv = $('#toolView');
+    applyViewVisibility();
+    if (tv) {
+      tv.classList.remove('is-entering');
+      void tv.offsetWidth;
+      tv.classList.add('is-entering');
+    }
+    audio.play('click', { volume: 0.22 });
+    syncShell();
+  }
+
+  function closeToolView(options) {
+    if (!state.toolView) return;
+    state.toolView = null;
+    applyViewVisibility();
+    const active = $(`.stage-view[data-view="${state.stage}"]`);
+    if (active) {
+      active.classList.remove('is-entering');
+      void active.offsetWidth;
+      active.classList.add('is-entering');
+    }
+    if (!(options && options.silent)) audio.play('click', { volume: 0.22 });
+    syncShell();
+    if (state.stage === 'draft' && state.draft && state.draft.tab === 'pick') {
+      if (timers.poolRaf) cancelAnimationFrame(timers.poolRaf);
+      timers.poolRaf = requestAnimationFrame(() => {
+        timers.poolRaf = 0;
+        if (state.stage === 'draft' && state.draft && state.draft.tab === 'pick') {
+          syncPoolHeight();
+          syncBuildFit();
+        }
+      });
+    }
   }
 
   function setStage(stage, options) {
     state.stage = stage;
+    state.toolView = null;
     $('#app').dataset.stage = stage;
-    $$('.stage-view').forEach((view) => {
-      const active = view.dataset.view === stage;
-      view.hidden = !active;
+    applyViewVisibility();
+    const view = $(`.stage-view[data-view="${stage}"]`);
+    if (view) {
       view.classList.remove('is-entering');
-      if (active && !(options && options.noAnimation)) {
+      if (!(options && options.noAnimation)) {
         // 让浏览器重新开始换场动画
         void view.offsetWidth;
         view.classList.add('is-entering');
       }
-    });
-    updateStageRail();
+    }
+    syncShell();
     if (state.stage !== 'search') $('.stage-search').classList.remove('is-found');
   }
 
@@ -376,6 +501,7 @@
     startBtn.title = overLimit ? `${q.name}最多 ${maxAllowed} 人` : '';
     renderLobbyArtStats();
     renderFriends();
+    syncShell();
   }
 
   function selectQueue(key) {
@@ -564,11 +690,14 @@
     const text = formatElapsed(state.search.elapsed);
     el.textContent = text;
     el.setAttribute('datetime', `PT${state.search.elapsed}S`);
+    syncShell();
   }
 
   function showSearchPane(pane) {
     $$('.search-state').forEach((el) => { el.hidden = el.dataset.searchState !== pane; });
     $('.stage-search').classList.toggle('is-found', pane === 'found');
+    syncShell();
+    if (pane === 'found' && state.friendsOpen) closeFriends();
   }
 
   function updateFoundUI() {
@@ -647,6 +776,10 @@
     s.allAccepted = false;
     s.lastTickSec = 10;
     s.foundDeadline = Date.now() + FOUND_LIMIT_MS;
+    if (state.toolView) {
+      state.toolView = null;
+      applyViewVisibility();
+    }
     showSearchPane('found');
     audio.play('match-found');
     updateFoundUI();
@@ -896,6 +1029,7 @@
     turnEl.innerHTML = labelHtml;
     turnEl.classList.toggle('is-local', localTurn);
     updateDraftClockText();
+    syncShell();
   }
 
   function updateDraftClockText() {
@@ -2228,6 +2362,10 @@
     if (turn.manual) {
       d.tab = 'pick';
       d.buildEditorOpen = false;
+      if (state.toolView) {
+        state.toolView = null;
+        applyViewVisibility();
+      }
     }
     d.lastAction = null;
     d.lastBan = null;
@@ -2381,6 +2519,7 @@
       <span>装备</span><span>战绩 KDA</span><span>补刀</span><span>伤害</span><span>经济</span>
     </div>`;
     $('#scoreboard').innerHTML = cols + renderScoreSection('blue') + renderScoreSection('red');
+    syncShell();
   }
 
   function enterResult(options) {
@@ -2505,12 +2644,19 @@
       jumpToStage(btn.dataset.stageJump);
     });
 
-    $$('.topnav-item:not(.is-active)').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        audio.play('click');
-        toast('这是客户端页的样张，其他页签沿用现有应用入口');
-      });
+    $('.topnav').addEventListener('click', (event) => {
+      const btn = event.target.closest('.topnav-item');
+      if (!btn) return;
+      if (btn.dataset.nav === 'room') {
+        if (state.toolView) closeToolView();
+        return;
+      }
+      if (btn.dataset.tool) openToolView(btn.dataset.tool);
     });
+    $('#sessionChip').addEventListener('click', () => {
+      if (state.toolView) closeToolView();
+    });
+    $('#toolViewBack').addEventListener('click', () => closeToolView());
 
     $('#queueTabs').addEventListener('click', (event) => {
       const tab = event.target.closest('[data-queue]');
@@ -2850,7 +2996,7 @@
     sel.value = String(state.loadCount);
     state.friendsOpen = false;
     renderLobby();
-    updateStageRail();
+    syncShell();
     renderSearchAllPlaceholder();
     $('.stage-view[data-view="lobby"]').classList.add('is-entering');
     if (document.fonts && document.fonts.ready) {

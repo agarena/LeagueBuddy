@@ -60,15 +60,13 @@
         <span class="brand-word">LEAGUEBUDDY</span>
       </div>
       <nav class="topnav" aria-label="应用页签">
-        <button type="button" class="topnav-item nav-wide">总览</button>
-        <button type="button" class="topnav-item nav-wide">皮肤</button>
-        <button type="button" class="topnav-item nav-mid">战利品</button>
-        <button type="button" class="topnav-item">战绩</button>
-        <button type="button" class="topnav-item nav-wide">领取</button>
-        <button type="button" class="topnav-item nav-mid">方案</button>
-        <button type="button" class="topnav-item nav-mid">对局</button>
-        <button type="button" class="topnav-item is-active" aria-current="page">客户端</button>
-        <button type="button" class="topnav-item nav-wide">蓝色精粹购买</button>
+        <button type="button" class="topnav-item is-active" id="navRoom" data-nav="room" aria-current="page"><span>房间</span><i class="topnav-dot" id="roomNavDot" hidden></i></button>
+        <button type="button" class="topnav-item" data-tool="records">战绩</button>
+        <button type="button" class="topnav-item" data-tool="skins">皮肤</button>
+        <button type="button" class="topnav-item" data-tool="builds">方案</button>
+        <button type="button" class="topnav-item" data-tool="loot">战利品</button>
+        <button type="button" class="topnav-item" data-tool="claim">领取</button>
+        <button type="button" class="topnav-item" data-tool="blue">蓝色精粹购买</button>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="tool-toggle" id="pinToggle" aria-pressed="false" title="主窗口置顶">
@@ -87,20 +85,23 @@
       </div>
     </header>
 
-    <div class="stage-rail">
-      <div class="rail-title">
-        <b>客户端</b><span>样张导航，可点击跳转</span>
+    <div class="session-strip" id="sessionStrip" data-state="lobby">
+      <button type="button" class="session-chip" id="sessionChip" title="回到当前房间或对局画面">
+        <i class="session-dot"></i>
+        <span class="session-stage" id="sessionStage">房间</span>
+        <span class="session-detail" id="sessionDetail">灵活组排 · 队伍 3 / 5 · 等待开始</span>
+        <span class="session-go" id="sessionGo">查看</span>
+      </button>
+      <span class="session-spacer"></span>
+      <span class="demo-flag"><i></i>演示数据 · 本机素材</span>
+      <span class="session-sample-label">样张快捷</span>
+      <div class="session-jumps" id="stageSteps" aria-label="样张快捷跳转">
+        <button type="button" class="session-jump is-active" data-stage-jump="lobby" aria-current="step">大厅</button>
+        <button type="button" class="session-jump" data-stage-jump="search">匹配</button>
+        <button type="button" class="session-jump" data-stage-jump="draft">BP</button>
+        <button type="button" class="session-jump" data-stage-jump="result">结算</button>
       </div>
-      <ol class="steps" id="stageSteps" aria-label="客户端阶段">
-        <li><button type="button" class="step is-active" data-stage-jump="lobby"><i>01</i><span>大厅</span></button></li>
-        <li><button type="button" class="step" data-stage-jump="search"><i>02</i><span>匹配</span></button></li>
-        <li><button type="button" class="step" data-stage-jump="draft"><i>03</i><span>BP</span></button></li>
-        <li><button type="button" class="step" data-stage-jump="result"><i>04</i><span>结算</span></button></li>
-      </ol>
-      <div class="rail-actions">
-        <span class="demo-flag"><i></i>演示数据 · 本机素材</span>
-        <button type="button" class="text-btn" id="resetDemo"><svg class="icon"><use href="#i-reset"></use></svg>重置演示</button>
-      </div>
+      <button type="button" class="text-btn" id="resetDemo"><svg class="icon"><use href="#i-reset"></use></svg>重置演示</button>
     </div>
 
     <main class="stage-host">
@@ -447,6 +448,27 @@
               <button type="button" class="btn btn-gold btn-lg" id="playAgain"><span>再来一局</span><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
             </div>
           </footer>
+        </div>
+      </section>
+
+      <!-- 工具页占位（导航外壳样张） -->
+      <section class="stage-view tool-view" id="toolView" hidden aria-label="工具页面占位">
+        <div class="tool-view-inner">
+          <div class="overline"><span class="overline-idx">工具</span><span>沿用现有应用页面</span></div>
+          <div class="tool-view-head">
+            <span class="tool-view-icon"><svg class="icon"><use id="toolViewIconUse" href="#i-chart"></use></svg></span>
+            <h1 id="toolViewTitle">战绩</h1>
+          </div>
+          <p class="tool-view-desc" id="toolViewDesc"></p>
+          <div class="tool-session-card">
+            <i class="session-dot"></i>
+            <div class="tool-session-copy">
+              <b id="toolSessionTitle">房间仍在线</b>
+              <span id="toolSessionText">灵活组排 · 队伍 3 / 5 · 等待开始</span>
+            </div>
+            <button type="button" class="btn btn-gold" id="toolViewBack">返回房间</button>
+          </div>
+          <p class="tool-view-note">这是新导航外壳的占位页：正式版点顶部页签会直接打开现有的对应页面；离开房间、排队或 BP 时，对局状态会保留在顶部状态条里，轮到你操作或找到对局时会自动切回客户端画面。</p>
         </div>
       </section>
     </main>

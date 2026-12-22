@@ -209,70 +209,76 @@ i, em { font-style: normal; }
 .account-text .summoner-link:hover { text-decoration-color: var(--teal); }
 .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(66, 230, 196, 0.12); flex: none; }
 
-/* ============ 阶段轨道（样张导航） ============ */
-.stage-rail {
+/* ============ 常驻会话状态条（房间 / 匹配 / BP / 结算） ============ */
+.session-strip {
   position: relative;
   z-index: 20;
   display: flex;
   align-items: center;
+  gap: 10px;
   flex: none;
-  height: var(--rail-h);
+  height: var(--strip-h);
   padding: 0 var(--page-pad);
-  gap: 22px;
   border-bottom: 1px solid var(--line-1);
-  background: rgba(5, 11, 16, 0.78);
+  background: linear-gradient(180deg, rgba(5, 12, 18, 0.9), rgba(4, 9, 14, 0.78));
 }
-.rail-title {
-  display: flex;
-  align-items: baseline;
-  gap: 9px;
-  padding-right: 22px;
-  border-right: 1px solid var(--line-1);
-  white-space: nowrap;
-}
-.rail-title b { font-size: var(--fs-4); font-weight: 700; letter-spacing: 0.03em; }
-.rail-title span { color: var(--text-3); font-size: var(--fs-1); }
-
-.steps { display: flex; align-items: stretch; align-self: stretch; gap: 2px; }
-.step {
-  position: relative;
+.session-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 100%;
-  padding: 0 15px;
-  color: var(--text-3);
-  font-size: var(--fs-3);
-  font-weight: 500;
+  gap: 7px;
+  min-width: 0;
+  max-width: 60%;
+  height: 28px;
+  padding: 0 8px 0 9px;
+  border: 1px solid rgba(155, 191, 209, 0.2);
+  background: rgba(7, 16, 24, 0.82);
+  color: var(--text-1);
+  font-size: 11.5px;
   white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast);
 }
-.step i {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-4);
-  transition: color var(--dur-fast);
+.session-chip:hover { border-color: var(--line-3); background: rgba(11, 24, 35, 0.9); }
+.session-chip.is-away {
+  border-color: var(--line-teal);
+  background: linear-gradient(90deg, rgba(66, 230, 196, 0.14), rgba(66, 230, 196, 0.04));
+  box-shadow: 0 0 0 1px rgba(66, 230, 196, 0.12);
 }
-.step:hover { color: var(--text-1); }
-.step.is-done { color: var(--text-2); }
-.step.is-done i { color: var(--text-3); }
-.step.is-active { color: var(--text-1); font-weight: 700; }
-.step.is-active i { color: var(--teal); }
-.step.is-active::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-  height: 2px;
-  background: var(--teal);
-  box-shadow: 0 -5px 14px rgba(66, 230, 196, 0.26);
+.session-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(66, 230, 196, 0.13); }
+.session-strip[data-state="search"] .session-dot,
+.session-strip[data-state="draft"] .session-dot { background: var(--gold); box-shadow: 0 0 0 3px rgba(217, 168, 92, 0.16); animation: stripPulse 1.4s ease-in-out infinite; }
+@keyframes stripPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.session-stage { flex: none; font-weight: 700; letter-spacing: 0.02em; }
+.session-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.session-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid rgba(155, 191, 209, 0.22);
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 1;
 }
-
-.rail-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; white-space: nowrap; }
-.demo-flag { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-1); }
+.session-chip.is-away .session-go { border-color: var(--line-teal); color: var(--teal-bright); font-weight: 600; }
+.session-spacer { flex: 1; }
+.session-sample-label { color: var(--text-4); font-size: 10px; letter-spacing: 0.06em; white-space: nowrap; }
+.session-jumps { display: inline-flex; align-items: center; gap: 2px; }
+.session-jump {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  color: var(--text-3);
+  font-size: 11px;
+  white-space: nowrap;
+  transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast);
+}
+.session-jump:hover { color: var(--text-1); background: rgba(255, 255, 255, 0.045); }
+.session-jump.is-active { color: var(--text-1); font-weight: 600; border-color: rgba(66, 230, 196, 0.34); background: var(--teal-wash); }
+.session-strip .text-btn { padding: 0 2px; }
+.demo-flag { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); font-size: var(--fs-1); white-space: nowrap; }
 .demo-flag i { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); opacity: 0.9; }
 .text-btn {
   display: inline-flex;
@@ -280,10 +286,12 @@ i, em { font-style: normal; }
   gap: 5px;
   color: var(--text-2);
   font-size: 11.5px;
+  white-space: nowrap;
   transition: color var(--dur-fast);
 }
 .text-btn:hover { color: var(--text-1); }
 .text-btn .icon { width: 13px; height: 13px; }
+.topnav-dot { display: inline-block; width: 5px; height: 5px; margin-left: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 2px rgba(66, 230, 196, 0.16); vertical-align: middle; }
 
 /* ============ 主舞台 ============ */
 .stage-host { position: relative; z-index: 5; flex: 1; min-height: 0; overflow: hidden; }
@@ -294,6 +302,37 @@ i, em { font-style: normal; }
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ============ 工具页占位（导航外壳样张） ============ */
+.tool-view { display: grid; place-items: center; padding: 34px; overflow-y: auto; }
+.tool-view-inner {
+  width: min(720px, 100%);
+  padding: 24px 28px;
+  border: 1px solid var(--line-1);
+  border-top: 2px solid var(--teal);
+  background: linear-gradient(180deg, rgba(9, 21, 31, 0.95), rgba(4, 10, 16, 0.96));
+  box-shadow: var(--shadow-1);
+}
+.tool-view-head { display: flex; align-items: center; gap: 13px; margin-top: 12px; }
+.tool-view-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line-teal); background: var(--teal-wash); color: var(--teal-bright); }
+.tool-view-icon .icon { width: 23px; height: 23px; }
+.tool-view-head h1 { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: 0.03em; }
+.tool-view-desc { margin-top: 12px; color: var(--text-2); font-size: var(--fs-4); line-height: 1.75; max-width: 60ch; }
+.tool-session-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 11px 14px;
+  border: 1px solid var(--line-1);
+  border-left: 2px solid var(--teal);
+  background: rgba(5, 12, 19, 0.74);
+}
+.tool-session-card .session-dot { margin: 0 4px 0 2px; }
+.tool-session-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tool-session-copy b { font-size: var(--fs-3); font-weight: 700; }
+.tool-session-copy span { color: var(--text-2); font-size: var(--fs-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-view-note { margin-top: 14px; color: var(--text-3); font-size: var(--fs-2); line-height: 1.75; }
 
 /* ============ 通用文本、标签 ============ */
 .overline {
@@ -504,18 +543,22 @@ select option { background: #0c1821; color: var(--text-1); }
 }
 
 @media (max-width: 1180px) {
-  .nav-wide { display: none; }
-  .rail-title span { display: none; }
-  .rail-title { padding-right: 14px; }
-  .stage-rail { gap: 14px; }
-  .step { padding: 0 12px; }
+  .topnav-item { padding: 0 8px; }
+  .session-strip { gap: 8px; }
+  .session-chip { flex: 1; max-width: none; }
+  .session-spacer { display: none; }
+  .session-sample-label { display: none; }
   .demo-flag { display: none; }
+  .session-jump { padding: 0 7px; font-size: 10.5px; }
 }
 
 @media (max-height: 760px) {
   .btn-xl { height: 44px; }
   .btn-lg { height: 38px; }
   .topbar { gap: 12px; }
+  .tool-view { padding: 20px; }
+  .tool-view-inner { padding: 18px 20px; }
+  .tool-view-head h1 { font-size: 30px; }
 }
 
 @media (max-width: 1080px) {
