@@ -35,7 +35,7 @@ const SESSION_LABELS = {
   result: ['对局已结束', 'done'],
 }
 
-export default function ClientPage({ api, visible = true, connected = false, status = null, collection = null, notify, onOpenStats, onSession, onAutoSwitch }) {
+export default function ClientPage({ api, refreshToken = 0, visible = true, connected = false, status = null, collection = null, notify, onOpenStats, onSession, onAutoSwitch }) {
   const showName = useShowSummonerName()
   const { settings, updateSettings } = useAppSettings()
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
@@ -49,6 +49,9 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const [friendIndex, setFriendIndex] = useState(null)
   const assetsAtRef = useRef(0)
   const friendsAtRef = useRef(0)
+  const assetsBusyRef = useRef(false)
+  const friendsBusyRef = useRef(false)
+  const refreshTokenRef = useRef(refreshToken)
   const [names, setNames] = useState({})
   const [roomRefreshNonce, setRoomRefreshNonce] = useState(0)
   const [loadCount, setLoadCount] = useState(() => {
@@ -122,12 +125,16 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     })
   }, [visible, settings.defaultLoadCount])
 
-  // 英雄素材 / 好友索引（选人英雄池与战绩名单用）：切回客户端页时 5 分钟内复用已读数据
+  // 英雄素材 / 好友索引（选人英雄池与战绩名单用）：切回客户端页时 5 分钟内复用已读数据；
+  // 顶栏手动刷新时强制重读，请求进行中不重复发
   useEffect(() => {
     if (!visible || !api) return undefined
     let alive = true
     const now = Date.now()
-    if (typeof api.matchAssets === 'function' && (!assets || now - assetsAtRef.current > 300000)) {
+    const force = refreshToken !== refreshTokenRef.current
+    refreshTokenRef.current = refreshToken
+    if (typeof api.matchAssets === 'function' && !assetsBusyRef.current && (force || !assets || now - assetsAtRef.current > 300000)) {
+      assetsBusyRef.current = true
       Promise.resolve(api.matchAssets()).then((res) => {
         if (!alive) return
         const data = res && res.ok ? res.data : null
@@ -135,9 +142,10 @@ export default function ClientPage({ api, visible = true, connected = false, sta
           assetsAtRef.current = Date.now()
           setAssets(data)
         }
-      }).catch(() => {})
+      }).catch(() => {}).finally(() => { assetsBusyRef.current = false })
     }
-    if (typeof api.matchFriends === 'function' && (!friendIndex || now - friendsAtRef.current > 300000)) {
+    if (typeof api.matchFriends === 'function' && !friendsBusyRef.current && (force || !friendIndex || now - friendsAtRef.current > 300000)) {
+      friendsBusyRef.current = true
       Promise.resolve(api.matchFriends()).then((res) => {
         if (!alive) return
         const data = res && res.ok ? res.data : null
@@ -148,10 +156,10 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         }
         friendsAtRef.current = Date.now()
         setFriendIndex(index)
-      }).catch(() => {})
+      }).catch(() => {}).finally(() => { friendsBusyRef.current = false })
     }
     return () => { alive = false }
-  }, [visible, api, assets, friendIndex])
+  }, [visible, api, assets, friendIndex, refreshToken])
 
   if (assets) setIconAssets(assets)
 

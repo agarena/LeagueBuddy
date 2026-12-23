@@ -42,7 +42,7 @@ function unwrap(res) {
   return data
 }
 
-export default function BanQueryPage({ api, visible = true, notify }) {
+export default function BanQueryPage({ api, visible = true, notify, refreshToken = 0 }) {
   const { settings, updateSettings } = useAppSettings()
   const banCfg = (settings && settings.banQuery) || {}
   const [provider, setProvider] = useState(banCfg.provider === 'cseu' ? 'cseu' : '4png')
@@ -62,6 +62,7 @@ export default function BanQueryPage({ api, visible = true, notify }) {
   const [batchProgress, setBatchProgress] = useState({ total: 0, done: 0 })
   const batchSeq = useRef(0)
   const favoritesAtRef = useRef(0)
+  const favoritesBusyRef = useRef(false)
 
   const [favorites, setFavorites] = useState([])
   const [favoritesLoading, setFavoritesLoading] = useState(false)
@@ -85,6 +86,8 @@ export default function BanQueryPage({ api, visible = true, notify }) {
 
   const loadFavorites = useCallback(async () => {
     if (!api || typeof api.banFavoritesList !== 'function') return
+    if (favoritesBusyRef.current) return
+    favoritesBusyRef.current = true
     setFavoritesLoading(true)
     try {
       const res = await api.banFavoritesList()
@@ -93,6 +96,7 @@ export default function BanQueryPage({ api, visible = true, notify }) {
     } catch (error) {
       setNotice((error && error.message) || '读取收藏失败')
     } finally {
+      favoritesBusyRef.current = false
       setFavoritesLoading(false)
     }
   }, [api])
@@ -101,6 +105,14 @@ export default function BanQueryPage({ api, visible = true, notify }) {
     if (!visible) return
     if (Date.now() - favoritesAtRef.current > 60000) loadFavorites()
   }, [visible, loadFavorites])
+
+  // 顶栏手动刷新：清掉收藏缓存并立即重读
+  useEffect(() => {
+    if (!refreshToken) return
+    favoritesAtRef.current = 0
+    if (visible) loadFavorites()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
 
   useEffect(() => {
     if (!api || typeof api.onBanBatchProgress !== 'function') return undefined

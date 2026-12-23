@@ -880,6 +880,7 @@ export default function App() {
         <div className="tab-pane" style={{ display: tab === 'client' ? 'flex' : 'none' }}>
           <ClientPageMemo
             api={api}
+            refreshToken={refreshToken}
             visible={tab === 'client'}
             connected={connected}
             status={status}
@@ -929,7 +930,7 @@ export default function App() {
           <MatchStatsPageMemo api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
-          <BanQueryPageMemo api={api} visible={tab === 'ban'} notify={notify} />
+          <BanQueryPageMemo api={api} visible={tab === 'ban'} notify={notify} refreshToken={refreshToken} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePageMemo api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={handleRefreshAll} />

@@ -131,9 +131,12 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   const [summary, setSummary] = useState(null)
   const mounted = useRef(true)
   const fetchedAtRef = useRef(0)
+  const loadingRef = useRef(false)
 
   const refresh = useCallback(async (force = true) => {
     if (!client?.beCatalog) return
+    if (loadingRef.current) return
+    loadingRef.current = true
     setLoading(true)
     setError('')
     try {
@@ -151,6 +154,7 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
       if (mounted.current) setError(message)
       reportRefresh('blueEssence', { ok: false, note: message })
     } finally {
+      loadingRef.current = false
       if (mounted.current) setLoading(false)
     }
   }, [client])

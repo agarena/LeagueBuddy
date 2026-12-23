@@ -35,6 +35,18 @@ test('切回页面不重复拉数据：客户端素材/好友、蓝色精粹、�
   const ban = read('src/pages/BanQueryPage.jsx')
   assert.match(ban, /favoritesAtRef/)
   assert.match(ban, /Date\.now\(\) - favoritesAtRef\.current > 60000/)
+  assert.match(ban, /favoritesBusyRef/)
+
+  // 手动刷新绕过 TTL：客户端素材/好友与封号收藏都监听 refreshToken 强制重读
+  const app = read('src/App.jsx')
+  assert.match(app, /<ClientPageMemo[\s\S]*?refreshToken=\{refreshToken\}/)
+  assert.match(app, /<BanQueryPageMemo[^>]*refreshToken=\{refreshToken\}/)
+  assert.match(client, /const force = refreshToken !== refreshTokenRef\.current/)
+  assert.match(client, /assetsBusyRef/)
+  assert.match(client, /friendsBusyRef/)
+  assert.match(ban, /if \(!refreshToken\) return/)
+  assert.match(ban, /favoritesAtRef\.current = 0/)
+  assert.match(be, /loadingRef/)
 
   const stats = read('src/pages/MatchStatsPage.jsx')
   assert.match(stats, /lastAutoSyncRef/)
