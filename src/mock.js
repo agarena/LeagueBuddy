@@ -1343,6 +1343,26 @@ export const mockApi = {
     ok: true,
     data: { available: true, players: mockPlayerSummoners(puuids) },
   }),
+  matchPlayerSearch: async ({ query = '', limit = 30 } = {}) => {
+    const q = String(query || '').trim().toLowerCase()
+    if (!q) return { ok: true, data: { query, type: 'invalid', results: [] } }
+    const seen = new Set()
+    const results = []
+    for (const game of (typeof MOCK_MATCH_GAMES !== 'undefined' ? MOCK_MATCH_GAMES : [])) {
+      for (const p of (game && Array.isArray(game.participants) ? game.participants : [])) {
+        if (!p || !p.puuid || seen.has(p.puuid)) continue
+        const name = String(p.gameName || '')
+        const tag = String(p.tagLine || '')
+        const full = `${name}#${tag}`.toLowerCase()
+        if (!name.toLowerCase().includes(q) && !full.includes(q) && String(p.puuid).toLowerCase() !== q) continue
+        seen.add(p.puuid)
+        results.push({ puuid: p.puuid, gameName: name, tagLine: tag, profileIconId: Number(p.profileIconId) || 0, level: Number(p.summonerLevel) || null, privacy: '' })
+        if (results.length >= limit) break
+      }
+      if (results.length >= limit) break
+    }
+    return { ok: true, data: { query, type: q.includes('#') ? 'exact' : 'fuzzy', results } }
+  },
   matchPlayerHistory: async ({ puuid } = {}) => ({
     ok: true,
     data: mockPlayerHistory(puuid),

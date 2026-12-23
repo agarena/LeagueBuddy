@@ -92,6 +92,7 @@ contextBridge.exposeInMainWorld('lol', {
   matchSelfRecentGame: (opts) => ipcRenderer.invoke('matches:self:recent', opts),
   matchPlayerProfile: (opts) => ipcRenderer.invoke('matches:player:profile', opts),
   matchPlayerSummoners: (opts) => ipcRenderer.invoke('matches:player:summoners', opts),
+  matchPlayerSearch: (opts) => ipcRenderer.invoke('matches:player:search', opts),
   matchPlayerHistory: (opts) => ipcRenderer.invoke('matches:player:history', opts),
   matchAssets: () => ipcRenderer.invoke('matches:assets'),
   matchFriends: (opts) => ipcRenderer.invoke('matches:friends', opts),

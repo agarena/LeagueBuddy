@@ -10,6 +10,7 @@ import MatchLogPanel from '../components/match/MatchLogPanel.jsx'
 import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
 import PlayerTabs from '../components/match/PlayerTabs.jsx'
 import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
+import ProfileAvatar from '../components/match/ProfileAvatar.jsx'
 import EloLabPage from './EloLabPage.jsx'
 import Overlay from '../components/deck/Overlay.jsx'
 import { StateView } from '../components/deck/index.js'
@@ -24,6 +25,7 @@ import {
   loadPlayerGames,
   loadPlayerHistory,
   loadPlayerProfile,
+  loadPlayerSearch,
   loadPlayerStats,
   loadStatsWithRetry,
   loadTeammates,
@@ -62,6 +64,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const [version, setVersion] = useState(0)
   const [autoSync, setAutoSync] = useState(null)
   const [friendsDoc, setFriendsDoc] = useState(null)
+  const [playerQuery, setPlayerQuery] = useState('')
+  const [playerSearchState, setPlayerSearchState] = useState({ open: false, busy: false, type: '', query: '', results: [], error: '', note: '', fallback: false, capped: false })
+  const playerSearchSeq = useRef(0)
 
   const [activeKey, setActiveKey] = useState('self')
   const [tabs, setTabs] = useState([{ key: 'self' }])
@@ -502,6 +507,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     const selfPuuid = dataRef.current?.puuid
     if (selfPuuid && player.puuid === selfPuuid) {
       if (activeKeyRef.current !== 'self') selectTab('self')
+      setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))
       return
     }
     setTabs((prev) => {
@@ -515,7 +521,33 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       }]
     })
     setActiveKey(player.puuid)
+    setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))
   }, [selectTab])
+
+  const searchPlayer = useCallback(async () => {
+    const query = playerQuery.trim()
+    if (!query) return
+    const seq = ++playerSearchSeq.current
+    setPlayerSearchState({ open: true, busy: true, type: '', query, results: [], error: '', note: '', fallback: false, capped: false })
+    try {
+      const data = await loadPlayerSearch(client, { query })
+      if (seq !== playerSearchSeq.current) return
+      setPlayerSearchState({
+        open: true,
+        busy: false,
+        type: data?.type || '',
+        query,
+        results: Array.isArray(data?.results) ? data.results : [],
+        error: '',
+        note: data?.note || '',
+        fallback: !!data?.fallback,
+        capped: !!data?.capped,
+      })
+    } catch (err) {
+      if (seq !== playerSearchSeq.current) return
+      setPlayerSearchState({ open: true, busy: false, type: '', query, results: [], error: (err && err.message) || '玩家搜索失败', note: '', fallback: false, capped: false })
+    }
+  }, [client, playerQuery])
 
   // 从房间角色卡或对局卡片跳转过来：切到该玩家的详细战绩（按来源模式），并展开指定对局
   useEffect(() => {
@@ -745,6 +777,52 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           onSelectMode={selectMode}
           switchBusy={switching}
         />
+        <div className="rd-player-search-wrap">
+          <div className="rd-player-search">
+            <input
+              className="input"
+              type="search"
+              value={playerQuery}
+              onChange={(event) => setPlayerQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') { event.preventDefault(); searchPlayer() }
+                if (event.key === 'Escape') setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))
+              }}
+              placeholder="按 ID 查玩家：名字#标签 / 名字（模糊） / PUUID"
+              aria-label="按 ID 搜索玩家"
+            />
+            <button type="button" className="btn" onClick={searchPlayer} disabled={!playerQuery.trim() || playerSearchState.busy}>
+              {playerSearchState.busy ? '搜索中…' : '搜索玩家'}
+            </button>
+          </div>
+          {playerSearchState.open ? (
+            <div className="rd-player-results" role="listbox" aria-label="玩家搜索结果">
+              <div className="rd-player-results-head">
+                <span>
+                  {playerSearchState.busy
+                    ? '正在搜索…'
+                    : playerSearchState.error
+                      ? '搜索失败'
+                      : `${playerSearchState.type === 'exact' ? '精确' : playerSearchState.type === 'puuid' ? 'PUUID' : '模糊'}搜索：${playerSearchState.results.length} 个结果${playerSearchState.capped ? '（已截断）' : ''}`}
+                </span>
+                <button type="button" className="rd-player-results-close" onClick={() => setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))}>关闭</button>
+              </div>
+              {playerSearchState.error ? <div className="rd-player-results-empty">{playerSearchState.error}</div> : null}
+              {!playerSearchState.busy && !playerSearchState.error && !playerSearchState.results.length ? (
+                <div className="rd-player-results-empty">没有找到匹配的玩家{playerSearchState.note ? `（${playerSearchState.note}）` : ''}</div>
+              ) : null}
+              {playerSearchState.results.map((item) => (
+                <button key={item.puuid} type="button" role="option" className="rd-player-result" onClick={() => openPlayer(item)}>
+                  <ProfileAvatar profileIconId={item.profileIconId} assets={assets} size={26} rounded={4} title={item.gameName} />
+                  <span className="rd-player-result-name">{showName ? `${item.gameName || '未知玩家'}${item.tagLine ? `#${item.tagLine}` : ''}` : '●●●●●●'}</span>
+                  {item.level ? <small>Lv.{item.level}</small> : null}
+                  {item.privacy === 'PRIVATE' ? <em>隐藏</em> : null}
+                </button>
+              ))}
+              {playerSearchState.note && playerSearchState.results.length ? <div className="rd-player-results-note">{playerSearchState.note}</div> : null}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="rd-stage">

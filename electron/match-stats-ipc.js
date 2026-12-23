@@ -50,6 +50,7 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
   handle('matches:self:recent', (options) => core.matchesSelfRecentGame(options || {}))
   handle('matches:player:profile', (options) => core.matchesPlayerProfile(options || {}))
   handle('matches:player:summoners', (options) => core.matchesPlayerSummoners(options || {}))
+  handle('matches:player:search', (options) => core.matchesPlayerSearch(options || {}))
   handle('matches:player:history', (options) => core.matchesPlayerHistory(options || {}))
   handle('matches:assets', () => core.matchesAssets())
   handle('matches:friends', (options) => core.matchesFriends({ force: !!options?.force }))

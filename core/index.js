@@ -34,6 +34,7 @@ const eloLineupMod = require('./matches/elo-lineup')
 const liveGame = require('./matches/live')
 const matchFriends = require('./matches/friends')
 const playerArchive = require('./matches/player')
+const playerSearch = require('./matches/player-search')
 
 function configure({ cacheDir } = {}) {
   if (cacheDir) catalog.setCacheDir(cacheDir)
@@ -344,6 +345,10 @@ async function matchesPlayerSummoners(options = {}) {
   return playerArchive.getPlayerSummoners(options)
 }
 
+async function matchesPlayerSearch(options = {}) {
+  return playerSearch.searchPlayers(options || {})
+}
+
 async function matchesPlayerHistory(options = {}) {
   return playerArchive.getPlayerHistoryWithMe({
     puuid: options.puuid,
@@ -557,6 +562,7 @@ module.exports = {
   matchesSelfRecentGame,
   matchesPlayerProfile,
   matchesPlayerSummoners,
+  matchesPlayerSearch,
   matchesPlayerHistory,
   matchesTeammates,
   matchesTeammatesSync,

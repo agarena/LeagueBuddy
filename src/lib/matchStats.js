@@ -446,6 +446,13 @@ export async function loadSelfRecentGame(api, { puuid, minCreationMs = 0, count 
   return response.data
 }
 
+export async function loadPlayerSearch(api, { query, limit } = {}) {
+  if (!api || typeof api.matchPlayerSearch !== 'function') throw new Error('当前版本不支持按 ID 搜索')
+  const response = await api.matchPlayerSearch({ query, limit })
+  if (!response?.ok) throw new Error(response?.error || '玩家搜索失败')
+  return response.data
+}
+
 export async function loadPlayerProfile(api, { puuid } = {}) {
   if (!api || typeof api.matchPlayerProfile !== 'function') return null
   const response = await api.matchPlayerProfile({ puuid })
