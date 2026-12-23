@@ -256,3 +256,19 @@
 .lb-lrow .st { text-align: right; }
 .lb-lrow .st small { display: block; margin-top: 2px; font: 700 var(--cd-fs-1)/1.1 var(--cd-display-num); color: rgb(var(--cd-hx-text-2-rgb)); }
 .lb-result .lb-brow.team { display: flex; align-items: center; }
+
+/* 对局中：局内事件提醒（个性化规则） */
+.lb-rules { align-self: center; width: min(612px, 100%); margin-top: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.lb-rules-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lb-rules-head b { font: 700 var(--cd-fs-3) var(--cd-sans); color: var(--cd-hx-gold-2); }
+.lb-rules-head span { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); line-height: 1.5; }
+.lb-rules-list { display: flex; flex-direction: column; gap: 4px; }
+.lb-rules-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 32px; padding: 2px 8px 2px 4px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-2); }
+.lb-rules-row img { width: 26px; height: 26px; border-radius: 3px; object-fit: cover; }
+.lb-rules-row .nm { color: rgb(var(--cd-hx-text-rgb)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-rules-tag { justify-self: end; padding: 2px 7px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 3px; font-size: var(--cd-fs-1); font-weight: 700; white-space: nowrap; color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-rules-tag.alive { border-color: rgb(var(--cd-hx-win-rgb) / 55%); color: rgb(var(--cd-hx-win-rgb)); }
+.lb-rules-tag.dead { border-color: rgb(var(--cd-hx-danger-rgb) / 65%); color: rgb(var(--cd-hx-danger-rgb)); }
+.lb-rules-hits { display: flex; flex-direction: column; gap: 3px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-rules-hit { display: flex; gap: 8px; align-items: baseline; }
+.lb-rules-hit time { flex: none; color: rgb(var(--cd-hx-text-3-rgb)); font: 700 var(--cd-fs-1) var(--cd-display-num); }

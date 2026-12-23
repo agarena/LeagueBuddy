@@ -15,6 +15,8 @@ const { normalizeLiveGame, matchLivePlayer } = require('../core/in-game/in-game-
 const { fetchLiveGameData } = require('../core/in-game/live-client')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const { createSurrenderProbe, PROBE_SUBSCRIPTIONS } = require('../core/in-game/surrender-probe')
+const { createEventRuleEngine } = require('../core/in-game/event-rules')
+const { getFriendSnapshot } = require('../core/matches/friends')
 const {
   PLAY_AGAIN_DELAYS,
   readyCheckDecision,
@@ -117,6 +119,10 @@ function createInGameService(options = {}) {
   let liveTimer = null
   let liveFetching = false
   let queueStartedAt = 0
+  const eventRuleEngine = options.eventRuleEngine || createEventRuleEngine()
+  let recentRuleHits = []
+  let lastRulesStateJson = ''
+  let lastRuleChatAt = 0
   const nameCache = new Map()
   const rankCache = new Map()
   let lastRoster = null
@@ -483,6 +489,113 @@ function createInGameService(options = {}) {
     if (panelExpanded && (hasSelect || hasGame || hasLobby)) publishPanel()
   }
 
+  function rulesConfig() {
+    const cfg = settings() && settings().eventRules
+    if (!cfg || typeof cfg !== 'object') return { enabled: false, rules: [] }
+    return { enabled: !!cfg.enabled, rules: Array.isArray(cfg.rules) ? cfg.rules : [] }
+  }
+
+  function getRulesState() {
+    const cfg = rulesConfig()
+    let engineState = null
+    try { engineState = eventRuleEngine.getState() } catch { engineState = null }
+    return {
+      active: !!inGamePhaseActive && !!cfg.enabled,
+      enabled: !!cfg.enabled,
+      gameTime: engineState ? engineState.gameTime : 0,
+      mapName: engineState ? engineState.mapName : '',
+      watched: engineState && Array.isArray(engineState.watched) ? engineState.watched : [],
+      recent: recentRuleHits.slice(0, 8),
+    }
+  }
+
+  function publishRulesState(force = false) {
+    const payload = getRulesState()
+    const json = JSON.stringify(payload)
+    if (!force && json === lastRulesStateJson) return
+    lastRulesStateJson = json
+    broadcast('ingame:rules:state', payload)
+  }
+
+  function resetEventRules(forcePublish = false) {
+    try { eventRuleEngine.reset() } catch { /* ignore */ }
+    recentRuleHits = []
+    lastRulesStateJson = ''
+    if (forcePublish) publishRulesState(true)
+  }
+
+  function sendRuleChat(text, channel) {
+    if (!text || !chatService || typeof chatService.sendLines !== 'function') return
+    const nowMs = now()
+    if (nowMs - lastRuleChatAt < 2500) return
+    lastRuleChatAt = nowMs
+    Promise.resolve()
+      .then(() => chatService.sendLines([text], { channel: channel === 'all' ? 'all' : 'team', purpose: 'rule' }))
+      .catch(() => {})
+  }
+
+  function handleRuleHit(hit) {
+    if (!hit) return
+    const entry = {
+      ruleId: hit.ruleId || '',
+      ruleName: hit.ruleName || '',
+      type: hit.type || '',
+      key: hit.key || '',
+      text: hit.text || '',
+      gameTime: Math.round(Number(hit.gameTime) || 0),
+      at: now(),
+      player: hit.player || null,
+      actions: [],
+    }
+    for (const action of Array.isArray(hit.actions) ? hit.actions : []) {
+      if (!action || !action.type) continue
+      if (action.type === 'notice') {
+        if (action.text) broadcast('ingame:notice', { type: 'rule', ok: true, text: action.text, ruleId: hit.ruleId || '' })
+        entry.actions.push({ type: 'notice', text: action.text || '' })
+      } else if (action.type === 'mark') {
+        entry.actions.push({ type: 'mark' })
+      } else if (action.type === 'chat' || action.type === 'question') {
+        const text = action.text || (action.type === 'question' ? '?' : '')
+        const channel = action.channel === 'all' ? 'all' : 'team'
+        if (text) {
+          entry.actions.push({ type: action.type, text, channel })
+          sendRuleChat(text, channel)
+        }
+      }
+    }
+    recentRuleHits = [entry, ...recentRuleHits].slice(0, 12)
+    publishRulesState()
+  }
+
+  function processLiveRules(raw) {
+    if (!raw) return
+    const cfg = rulesConfig()
+    if (!cfg.enabled || !cfg.rules.length) {
+      const st = eventRuleEngine.getState()
+      if (st.gameTime || st.watched.length) resetEventRules(false)
+      publishRulesState()
+      return
+    }
+    let friendPuuids = []
+    try {
+      const snap = getFriendSnapshot({ dataDir: options.dataDir, selfPuuid: lastSelfPuuid })
+      friendPuuids = [...(snap.friendPuuids || [])]
+    } catch { friendPuuids = [] }
+    let result = null
+    try {
+      result = eventRuleEngine.update(raw, {
+        selfPuuid: lastSelfPuuid,
+        partyPuuids: currentPartyPuids,
+        friendPuuids,
+        enabled: cfg.enabled,
+        rules: cfg.rules,
+      })
+    } catch { result = null }
+    if (!result) return
+    for (const hit of Array.isArray(result.hits) ? result.hits : []) handleRuleHit(hit)
+    publishRulesState()
+  }
+
   function pollLive() {
     if (stopped || liveFetching || !isInGamePhase(currentPhase)) return
     liveFetching = true
@@ -491,6 +604,7 @@ function createInGameService(options = {}) {
       .then((raw) => {
         if (stopped) return
         liveSnapshot = raw ? normalizeLiveGame(raw) : null
+        try { processLiveRules(raw) } catch { /* 规则失败不影响对局数据 */ }
         if (isInGamePhase(currentPhase)) publishCurrent()
       })
       .catch(() => {})
@@ -507,6 +621,7 @@ function createInGameService(options = {}) {
       liveTimer = null
       liveSnapshot = null
       liveFetching = false
+      resetEventRules(true)
     }
   }
 
@@ -1193,6 +1308,7 @@ function createInGameService(options = {}) {
     getState,
     getPanel,
     getRoster,
+    getRulesState,
     sendSuggestion,
     scheduleTick,
     getLastSuggestion: () => lastSuggestion,

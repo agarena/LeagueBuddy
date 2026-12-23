@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import defaultEventRules from '../../data/event-rules-default.json'
 
 export const LOAD_COUNT_OPTIONS = [10, 20, 50, 100]
 export const DEFAULT_LOAD_COUNT = 50
@@ -71,6 +72,7 @@ export const DEFAULT_APP_SETTINGS = {
     provider: '4png',
     token: '',
   },
+  eventRules: defaultEventRules,
 }
 
 function mergeSection(base, patch) {
@@ -82,7 +84,7 @@ export function mergeAppSettings(current, patch) {
   const base = { ...DEFAULT_APP_SETTINGS, ...(current || {}) }
   const next = { ...base }
   if (patch && typeof patch === 'object') {
-    for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'chatStatus', 'banQuery']) {
+    for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'chatStatus', 'banQuery', 'eventRules']) {
       if (patch[key] && typeof patch[key] === 'object') next[key] = mergeSection(base[key], patch[key])
     }
     if (patch.defaultLoadCount != null) next.defaultLoadCount = Number(patch.defaultLoadCount) || DEFAULT_LOAD_COUNT

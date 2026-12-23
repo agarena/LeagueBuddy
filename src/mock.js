@@ -1,5 +1,6 @@
 import lootPlan from '../core/lcu/loot-plan.js'
 import mockKnowledgeData from './mock-knowledge.json'
+import defaultEventRules from '../data/event-rules-default.json'
 
 const { meta: MOCK_KB_META, facts: MOCK_KB_FACTS, entities: MOCK_KB_ENTITIES } = mockKnowledgeData
 
@@ -806,6 +807,7 @@ let mockAppSettings = {
   inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65, tauntEnabled: false },
   voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
   game: { weGamePath: '' },
+  eventRules: defaultEventRules,
 }
 
 export const mockApi = {
@@ -823,6 +825,8 @@ export const mockApi = {
   ingameSuggest: async () => ({ ok: false, error: 'mock 模式不发送' }),
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
+  ingameRulesState: async () => ({ ok: true, data: { active: false, enabled: false, gameTime: 0, mapName: '', watched: [], recent: [] } }),
+  onIngameRulesState: () => () => {},
   onIngameSuggestResult: () => () => {},
   clientGetState: async () => ({ ok: true, data: ensureMockClientState() }),
   clientAction: async (payload) => ({ ok: true, data: mockClientApplyAction(payload || {}) }),

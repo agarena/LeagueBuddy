@@ -4,6 +4,7 @@ import VoicePanel from './VoicePanel.jsx'
 import CapsuleView from '../float/CapsuleView.jsx'
 import HextechAssistant from './HextechAssistant.jsx'
 import ChampionPicker from '../components/ChampionPicker.jsx'
+import EventRulesEditor from '../components/EventRulesEditor.jsx'
 import { useAppSettings, AUTO_PICK_BAN_MODES, DEFAULT_APP_SETTINGS, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { buildBattlePreview } from '../lib/battlePreview.js'
 import namesDoc from '../../data/champion-names.json'
@@ -81,6 +82,12 @@ function editableFromSettings(settings) {
       filter: !(src.voiceInput && src.voiceInput.filter === false),
       recordsMode: (src.voiceInput && src.voiceInput.recordsMode) || 'capped',
       recordsMax: src.voiceInput && src.voiceInput.recordsMax != null ? Number(src.voiceInput.recordsMax) : 1000,
+    },
+    eventRules: {
+      enabled: !!(src.eventRules && src.eventRules.enabled),
+      rules: Array.isArray(src.eventRules && src.eventRules.rules)
+        ? clone(src.eventRules.rules)
+        : clone(DEFAULT_APP_SETTINGS.eventRules.rules),
     },
   }
 }
@@ -215,6 +222,7 @@ export default function BattlePage({ visible = true }) {
         automation: draft.automation,
         inGameSend: draft.inGameSend,
         voiceInput: draft.voiceInput,
+        eventRules: draft.eventRules,
       })
       if (!result || result.ok === false) setError((result && result.error) || '保存失败')
       else showToast('已保存并应用到桌面胶囊')
@@ -239,6 +247,7 @@ export default function BattlePage({ visible = true }) {
   const flow = draft.automation
   const send = draft.inGameSend
   const voice = draft.voiceInput
+  const er = draft.eventRules
   const limit = draft.defaultLoadCount
 
   const capsuleVisible = stage === 'ingame'
@@ -473,7 +482,16 @@ export default function BattlePage({ visible = true }) {
               </details>
             </CfgSection>
 
-            <CfgSection index="05" title="数据口径" hint="队友与对局中面板看多少场">
+            <CfgSection index="05" title="局内事件提醒（个性化规则）" hint="本地事件监听：听牌龙、单杀、关注玩家阵亡，命中后弹提醒 / 发消息 / 发问号">
+              <CfgSwitch label="开启局内事件提醒" hint="总开关；规则里可单独启用或停用，保存后生效" checked={er.enabled} onChange={(v) => patchField('eventRules', 'enabled', v)} />
+              <EventRulesEditor
+                rules={er.rules}
+                champOptions={CHAMP_OPTIONS}
+                onChange={(rules) => { setError(''); setDraft((prev) => ({ ...prev, eventRules: { ...prev.eventRules, rules } })) }}
+              />
+            </CfgSection>
+
+            <CfgSection index="06" title="数据口径" hint="队友与对局中面板看多少场">
               <div className="btx-field-block">
                 <span className="btx-field-label">默认加载局数</span>
                 <div className="btx-seg btx-seg-4">

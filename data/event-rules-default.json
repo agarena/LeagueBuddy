@@ -1,0 +1,61 @@
+{
+  "enabled": false,
+  "rules": [
+    {
+      "id": "dragon-soul-alert",
+      "name": "敌方听牌龙提醒",
+      "type": "dragon_soul",
+      "enabled": true,
+      "params": {
+        "team": "enemy",
+        "threshold": 2,
+        "soulCount": 4,
+        "leadSeconds": 10,
+        "respawnSeconds": 300,
+        "firstSpawnSeconds": 300,
+        "text": "注意：下一条是{teamLabel}听牌龙，{seconds} 秒后刷新"
+      },
+      "actions": [
+        { "type": "notice" }
+      ]
+    },
+    {
+      "id": "solo-kill-comfort",
+      "name": "上单被单杀时稳住",
+      "type": "solo_kill",
+      "enabled": true,
+      "params": {
+        "team": "ally",
+        "position": "TOP",
+        "soloOnly": true,
+        "text": "稳住，别急"
+      },
+      "actions": [
+        { "type": "notice" },
+        { "type": "chat", "channel": "team", "text": "稳住，别急" }
+      ]
+    },
+    {
+      "id": "watched-death-alert",
+      "name": "关注玩家阵亡提醒",
+      "type": "death",
+      "enabled": true,
+      "params": {
+        "target": {
+          "self": false,
+          "party": true,
+          "friends": true,
+          "ids": [],
+          "championIds": []
+        },
+        "text": "{name}（{champion}）阵亡了"
+      },
+      "actions": [
+        { "type": "notice" },
+        { "type": "chat", "channel": "team", "text": "{name} 阵亡了，注意节奏" },
+        { "type": "question", "channel": "team" },
+        { "type": "mark" }
+      ]
+    }
+  ]
+}

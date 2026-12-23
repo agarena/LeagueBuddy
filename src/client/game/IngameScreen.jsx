@@ -39,6 +39,25 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
   const [live, setLive] = useState(null)
   const [error, setError] = useState('')
   const [now, setNow] = useState(() => Date.now())
+  const [rulesState, setRulesState] = useState(null)
+
+  useEffect(() => {
+    if (!visible || !api) return undefined
+    let alive = true
+    const apply = (res) => {
+      if (!alive) return
+      const data = res && res.data !== undefined ? res.data : res
+      if (data && typeof data === 'object') setRulesState(data)
+    }
+    if (typeof api.ingameRulesState === 'function') {
+      api.ingameRulesState().then(apply).catch(() => {})
+    }
+    const off = typeof api.onIngameRulesState === 'function' ? api.onIngameRulesState(apply) : null
+    return () => {
+      alive = false
+      if (typeof off === 'function') off()
+    }
+  }, [visible, api])
 
   useEffect(() => {
     if (!visible || !api || typeof api.matchLive !== 'function') return undefined
@@ -247,6 +266,35 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
             <span>我方 {formatGold(live.data.economy.allyValue)} · 敌方 {formatGold(live.data.economy.enemyValue)}</span>
             <strong className={Number(live.data.economy.diff) >= 0 ? 'lead' : 'behind'}>{Number(live.data.economy.diff) >= 0 ? '领先' : '落后'} {formatGold(Math.abs(Number(live.data.economy.diff) || 0))}</strong>
             <small>{live.data.economy.note}</small>
+          </div>
+        ) : null}
+        {rulesState && ((rulesState.watched && rulesState.watched.length) || (rulesState.recent && rulesState.recent.length)) ? (
+          <div className="lb-rules lb-glass" aria-label="局内事件提醒">
+            <div className="lb-rules-head">
+              <b>局内事件提醒</b>
+              <span>{rulesState.enabled ? '按「对局助手 → 局内事件提醒」里的规则自动触发' : '规则总开关已在设置中关闭'}</span>
+            </div>
+            {rulesState.watched && rulesState.watched.length ? (
+              <div className="lb-rules-list">
+                {rulesState.watched.map((row, index) => (
+                  <div key={(row.puuid || row.name || index) + ''} className="lb-rules-row">
+                    {row.championId ? <ChampIcon id={row.championId} size={26} /> : <span className="lb-surrender-empty" />}
+                    <span className="nm">{mask(showName, row.name || `玩家 ${index + 1}`)}{row.championName ? ` · ${row.championName}` : ''}</span>
+                    <span className={'lb-rules-tag ' + (row.alive ? 'alive' : 'dead')}>{row.alive ? '存活' : `阵亡${row.respawnTimer ? ` ${row.respawnTimer}s` : ''}`}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {rulesState.recent && rulesState.recent.length ? (
+              <div className="lb-rules-hits">
+                {rulesState.recent.slice(0, 4).map((hit, index) => (
+                  <div key={(hit.key || hit.at || index) + ':' + index} className="lb-rules-hit">
+                    <time>{hit.gameTime != null ? formatGameClock(hit.gameTime) : ''}</time>
+                    <span>{hit.text || hit.ruleName || '规则已触发'}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div className="lb-surrender lb-glass" aria-label="谁没投降">

@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('lol', {
   settingsGet: () => ipcRenderer.invoke('settings:get'),
   settingsSave: (patch) => ipcRenderer.invoke('settings:save', patch),
   ingameGetState: () => ipcRenderer.invoke('ingame:getState'),
+  ingameRulesState: () => ipcRenderer.invoke('ingame:rulesState'),
   ingameSuggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
   knowledgeMeta: () => ipcRenderer.invoke('knowledge:meta'),
   knowledgeQuery: (payload) => ipcRenderer.invoke('knowledge:query', payload || {}),
@@ -28,6 +29,11 @@ contextBridge.exposeInMainWorld('lol', {
     const handler = (_event, notice) => listener(notice)
     ipcRenderer.on('ingame:notice', handler)
     return () => ipcRenderer.removeListener('ingame:notice', handler)
+  },
+  onIngameRulesState: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('ingame:rules:state', handler)
+    return () => ipcRenderer.removeListener('ingame:rules:state', handler)
   },
   onIngameSuggestResult: (listener) => {
     const handler = (_event, result) => listener(result)

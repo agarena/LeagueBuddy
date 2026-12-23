@@ -3,6 +3,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { normalizeAvailability } = require('./chat/status')
+const { normalizeEventRules } = require('./in-game/event-rules')
 
 const SETTINGS_FILE = 'lol-settings.json'
 const DEFAULT_LOAD_COUNT = 50
@@ -85,6 +86,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     provider: '4png',
     token: '',
   }),
+  eventRules: normalizeEventRules(null),
 })
 
 function isPlainObject(value) {
@@ -215,6 +217,7 @@ function normalizeSettings(input) {
       provider: banQuery.provider === 'cseu' ? 'cseu' : '4png',
       token: typeof banQuery.token === 'string' ? banQuery.token.trim().slice(0, 400) : '',
     },
+    eventRules: normalizeEventRules(src.eventRules),
   }
 }
 
@@ -222,7 +225,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery']) {
+  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount
