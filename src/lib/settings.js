@@ -37,7 +37,7 @@ export const DEFAULT_APP_SETTINGS = {
     picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] },
     bans: [],
   },
-  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
+  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoHonor: false, autoReconnect: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
   inGameSend: {
     openChatKey: 'Enter',
     sendKey: 'Enter',

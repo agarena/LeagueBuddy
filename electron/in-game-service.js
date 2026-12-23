@@ -23,7 +23,16 @@ const {
   readyCheckDecision,
   autoStartDecision,
   playAgainDecision,
+  reconnectDecision,
+  preEndMissionDecision,
 } = require('../core/in-game/lobby-automation')
+const {
+  normalizeHonorBallot,
+  honorKey,
+  normalizeEogMembers,
+  buildHonorPlan,
+  honorBallotRequest,
+} = require('../core/in-game/honor')
 
 const FALLBACK_MS = 4000
 const OPGG_MODE_BY_QUEUE = (queueId) => (modeForQueue(queueId) === 'aram' ? 'aram' : 'ranked')
@@ -108,6 +117,12 @@ function createInGameService(options = {}) {
   let playAgainTimer = null
   let playAgainScheduledKey = null
   let handledGameKey = null
+  let honorBusy = false
+  let honorHandledKey = ''
+  let preEndHandledKey = ''
+  let reconnectTimer = null
+  let reconnectKey = ''
+  let lastReconnectFailed = false
   let lastSuggestion = null
   let lastSelfChampionId = 0
 
@@ -899,6 +914,102 @@ function createInGameService(options = {}) {
     await runPickBanPatch(conn, plan)
   }
 
+  async function handleAutoHonor(conn, s) {
+    if (honorBusy) return false
+    const cfg = s && s.automation
+    if (!cfg || !cfg.autoHonor) return false
+    const ballot = normalizeHonorBallot(await lcu(conn, '/lol-honor-v2/v1/ballot/'))
+    if (!ballot) return false
+    const key = honorKey(ballot)
+    if (key === honorHandledKey) return true
+    honorBusy = true
+    try {
+      const eogStatus = await lcu(conn, '/lol-lobby/v2/party/eog-status')
+      const lobbyMembers = normalizeEogMembers(eogStatus)
+      const plan = buildHonorPlan({ ballot, lobbyMembers, rng: typeof options.rng === 'function' ? options.rng : Math.random })
+      for (const step of plan.requests) {
+        try {
+          await request(conn, step.path, { method: step.method, body: step.body, timeout: 4000 })
+        } catch { /* 单次点赞失败不阻塞其它人 */ }
+      }
+      try {
+        await request(conn, honorBallotRequest().path, { method: 'POST', timeout: 4000 })
+      } catch { /* 提交投票失败时下轮仍会重试 */ }
+      honorHandledKey = key
+      broadcast('ingame:notice', {
+        type: 'auto-honor',
+        ok: true,
+        text: plan.candidates.length ? `已自动点赞 ${plan.candidates.length} 人` : '已完成点赞投票',
+      })
+      return true
+    } finally {
+      honorBusy = false
+    }
+  }
+
+  // 自动返回房间前先等点赞票处理完（照 Akari：有可点赞名单时先取消自动返回）
+  async function honorBeforePlayAgain(conn, s) {
+    const cfg = s && s.automation
+    if (!cfg || !cfg.autoHonor) return
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      try { await handleAutoHonor(conn, s) } catch { /* ignore */ }
+      const ballot = normalizeHonorBallot(await lcu(conn, '/lol-honor-v2/v1/ballot/'))
+      if (!ballot || honorKey(ballot) === honorHandledKey) return
+      await new Promise((resolve) => setTimeout(resolve, 600))
+    }
+  }
+
+  async function handlePreEndMission(conn, phase, s) {
+    if (phase !== 'PreEndOfGame' && phase !== 'WaitingForStats' && phase !== 'EndOfGame') return
+    const cfg = s && s.automation
+    if (!cfg || !cfg.autoReturnToLobby) return
+    const seq = await lcu(conn, '/lol-pre-end-of-game/v1/currentSequenceEvent')
+    const decision = preEndMissionDecision({ seq, handledKey: preEndHandledKey })
+    if (!decision) return
+    preEndHandledKey = decision.key
+    try {
+      await request(conn, `/lol-pre-end-of-game/v1/complete/${encodeURIComponent(decision.name)}`, { method: 'POST', timeout: 4000 })
+    } catch { /* 跳过失败不影响结算 */ }
+  }
+
+  function cancelReconnectTimer() {
+    if (reconnectTimer) clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+
+  function handleAutoReconnect(phase, s) {
+    const decision = reconnectDecision({ phase, settings: s, handledKey: reconnectKey, phaseKey: 'Reconnect' })
+    if (!decision) {
+      if (phase !== 'Reconnect') {
+        reconnectKey = ''
+        cancelReconnectTimer()
+      }
+      return
+    }
+    if (reconnectTimer) return
+    reconnectKey = decision.key
+    const timer = setTimeout(async () => {
+      reconnectTimer = null
+      if (stopped) return
+      try {
+        const conn = await discover({ force: false })
+        if (!conn) return
+        const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+        const phaseNow = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
+        if (phaseNow !== 'Reconnect') return
+        const res = await request(conn, '/lol-gameflow/v1/reconnect', { method: 'POST', timeout: 5000 }).catch(() => null)
+        if (res && res.status >= 200 && res.status < 300) {
+          broadcast('ingame:notice', { type: 'auto-reconnect', ok: true, text: '已请求重新连接对局' })
+          scheduleTick(150)
+        } else {
+          broadcast('ingame:notice', { type: 'auto-reconnect', ok: false, text: '自动重连失败，请在客户端里手动重连' })
+        }
+      } catch { /* ignore */ }
+    }, Number.isFinite(Number(options.reconnectDelayMs)) ? Number(options.reconnectDelayMs) : decision.delayMs)
+    if (timer && typeof timer.unref === 'function') timer.unref()
+    reconnectTimer = timer
+  }
+
   async function tick() {
     if (ticking || stopped) return
     ticking = true
@@ -929,6 +1040,16 @@ function createInGameService(options = {}) {
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
       const inGameNow = isInGamePhase(phase)
+      const resultNow = !!PLAY_AGAIN_DELAYS[phase]
+      if (!resultNow) preEndHandledKey = ''
+      if (phase !== 'Reconnect') { reconnectKey = ''; cancelReconnectTimer() }
+      handleAutoReconnect(phase, s)
+      if (resultNow && s.automation && s.automation.autoHonor) {
+        try { await handleAutoHonor(conn, s) } catch { /* ignore */ }
+      }
+      if (resultNow) {
+        try { await handlePreEndMission(conn, phase, s) } catch { /* ignore */ }
+      }
 
       // 对局中：保持胶囊在线，收起播放实时数据；进入对局时自动收起，避免挡住画面
       if (inGameNow && !inGamePhaseActive) {
@@ -1086,6 +1207,7 @@ function createInGameService(options = {}) {
                 const currentPhaseRaw = await lcu(currentConn, '/lol-gameflow/v1/gameflow-phase')
                 const currentPhaseNow = typeof currentPhaseRaw === 'string' ? currentPhaseRaw.replace(/"/g, '') : ''
                 if (!PLAY_AGAIN_DELAYS[currentPhaseNow]) return
+                try { await honorBeforePlayAgain(currentConn, settingsStore.get()) } catch { /* ignore */ }
                 const res = await request(currentConn, '/lol-lobby/v2/play-again', { method: 'POST' })
                 if (res && res.status >= 200 && res.status < 300) {
                   handledGameKey = gameKey
@@ -1169,7 +1291,9 @@ function createInGameService(options = {}) {
         }
       }
 
-      if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck' || phase === 'ChampSelect') scheduleHeartbeat()
+      const autoPolling = (resultNow && s.automation && (s.automation.autoReturnToLobby || s.automation.autoHonor))
+        || (phase === 'Reconnect' && s.automation && s.automation.autoReconnect)
+      if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck' || phase === 'ChampSelect' || autoPolling) scheduleHeartbeat()
       publishCapsule({ phase, readyCheck, lobby, searching })
       const hasLobbyPanel = (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') && !!(lobby && Array.isArray(lobby.members) && lobby.members.length)
       const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active) || hasLobbyPanel
@@ -1255,6 +1379,7 @@ function createInGameService(options = {}) {
     heartbeatTimer = null
     if (pendingPickBanTimer) clearTimeout(pendingPickBanTimer)
     if (playAgainTimer) clearTimeout(playAgainTimer)
+    cancelReconnectTimer()
     pendingPickBanTimer = null
     playAgainTimer = null
     inGamePhaseActive = false

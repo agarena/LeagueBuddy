@@ -55,11 +55,38 @@ function playAgainDecision({ phase, settings, gameKey, handledGameKey = null } =
   return { action: 'play-again', delayMs, key: gameKey }
 }
 
+// 断线重连（照 Akari auto-gameflow：Reconnect 阶段等待 10 秒后 POST /lol-gameflow/v1/reconnect）
+const RECONNECT_DELAY_MS = 10000
+
+function reconnectDecision({ phase, settings, handledKey = null, phaseKey = '' } = {}) {
+  if (!settings || !settings.automation || !settings.automation.autoReconnect) return null
+  if (phase !== 'Reconnect') return null
+  const key = String(phaseKey || 'reconnect')
+  if (handledKey === key) return null
+  return { action: 'reconnect', delayMs: RECONNECT_DELAY_MS, key }
+}
+
+// 结算前任务庆祝动画：PreEndOfGame 的 currentSequenceEvent 为 missions-celebration 时直接完成跳过
+const MISSION_SEQUENCE_NAME = 'missions-celebration'
+
+function preEndMissionDecision({ seq, handledKey = null } = {}) {
+  if (!seq || typeof seq !== 'object') return null
+  const name = String(seq.name || seq.eventName || seq.sequenceEventName || '')
+  if (name !== MISSION_SEQUENCE_NAME) return null
+  const key = `${name}|${seq.id != null ? seq.id : ''}|${seq.startTime != null ? seq.startTime : ''}|${seq.counter != null ? seq.counter : ''}`
+  if (handledKey === key) return null
+  return { action: 'complete-mission', name, key }
+}
+
 module.exports = {
   PLAY_AGAIN_DELAYS,
+  RECONNECT_DELAY_MS,
+  MISSION_SEQUENCE_NAME,
   playAgainDelayFor,
   readyCheckDecision,
   isLobbyLeader,
   autoStartDecision,
   playAgainDecision,
+  reconnectDecision,
+  preEndMissionDecision,
 }

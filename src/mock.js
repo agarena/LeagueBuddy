@@ -803,7 +803,7 @@ let mockAppSettings = {
   defaultLoadCount: 50,
   champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
-  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
+  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoHonor: false, autoReconnect: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
   inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65, tauntEnabled: false },
   voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
   game: { weGamePath: '' },

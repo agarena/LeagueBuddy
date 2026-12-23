@@ -58,6 +58,8 @@ function editableFromSettings(settings) {
       autoAccept: !!(src.automation && src.automation.autoAccept),
       autoStartMatchmaking: !!(src.automation && src.automation.autoStartMatchmaking),
       autoReturnToLobby: !!(src.automation && src.automation.autoReturnToLobby),
+      autoHonor: !!(src.automation && src.automation.autoHonor),
+      autoReconnect: !!(src.automation && src.automation.autoReconnect),
     },
     inGameSend: {
       openChatKey: (src.inGameSend && src.inGameSend.openChatKey) || 'Enter',
@@ -164,6 +166,7 @@ export default function BattlePage({ visible = true }) {
   const [toolboxTab, setToolboxTab] = useState('presets')
   const [mode, setMode] = useState('assistant')
   const [saving, setSaving] = useState(false)
+  const [toolBusy, setToolBusy] = useState('')
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const toastTimer = useRef(null)
@@ -244,6 +247,30 @@ export default function BattlePage({ visible = true }) {
     setError('')
     setDraft(editableFromSettings(DEFAULT_APP_SETTINGS))
   }
+
+  const runTool = useCallback(async (type, label, okText) => {
+    if (toolBusy) return
+    const api = typeof window !== 'undefined' ? window.lol : null
+    if (!api || typeof api.clientAction !== 'function') {
+      showToast('客户端操作接口不可用')
+      return
+    }
+    setToolBusy(type)
+    try {
+      const res = await api.clientAction({ type })
+      const ok = !!(res && res.ok !== false && (!res.data || res.data.ok !== false))
+      if (!ok) {
+        const message = (res && res.error) || (res && res.data && res.data.error) || '操作失败'
+        showToast(`${label}失败：${message}`)
+        return
+      }
+      showToast(okText || `${label}成功`)
+    } catch (e) {
+      showToast(`${label}失败：${(e && e.message) || '操作失败'}`)
+    } finally {
+      setToolBusy('')
+    }
+  }, [toolBusy, showToast])
 
   const preview = useMemo(
     () => buildBattlePreview({ stage, limit: draft.defaultLoadCount, draft }),
@@ -355,7 +382,9 @@ export default function BattlePage({ visible = true }) {
             <CfgSection index="02" title="赛前自动流程" hint="不用盯着客户端，自动完成这些动作">
               <CfgSwitch label="自动接受对局" hint="弹出「接受」时自动点，每局只点一次" checked={flow.autoAccept} onChange={(v) => patchField('automation', 'autoAccept', v)} />
               <CfgSwitch label="自动开始匹配" hint="只有自己是房主时才生效" checked={flow.autoStartMatchmaking} onChange={(v) => patchField('automation', 'autoStartMatchmaking', v)} />
-              <CfgSwitch label="自动返回房间" hint="结算后自动点「再来一局」" checked={flow.autoReturnToLobby} onChange={(v) => patchField('automation', 'autoReturnToLobby', v)} />
+              <CfgSwitch label="自动返回房间" hint="结算后自动点「再来一局」（有可点赞名单时先点赞再回）" checked={flow.autoReturnToLobby} onChange={(v) => patchField('automation', 'autoReturnToLobby', v)} />
+              <CfgSwitch label="自动点赞" hint="结算时把点赞票投给队友（优先房间里的己方，其次其他己方与对手）" checked={flow.autoHonor} onChange={(v) => patchField('automation', 'autoHonor', v)} />
+              <CfgSwitch label="断线自动重连" hint="对局断线进入「重新连接」10 秒后自动请求重连" checked={flow.autoReconnect} onChange={(v) => patchField('automation', 'autoReconnect', v)} />
             </CfgSection>
 
             <CfgSection index="03" title="预选与预搬" hint="照阿卡丽逻辑：亮出意向，到回合自动展示或锁定">
@@ -535,6 +564,22 @@ export default function BattlePage({ visible = true }) {
                 <p className="btx-note">选人面板、对局中面板、战绩页、总览统一使用这个数字。</p>
               </div>
             </CfgSection>
+
+            <CfgSection index="08" title="进行时应急工具" hint="照搬阿卡丽「进行时」工具：客户端卡住时强制退出结算页面、退出房间或选人秒退">
+              <p className="btx-note">按钮按当前客户端阶段生效，正常情况下不需要点。选人秒退视同主动退出选人，可能触发客户端的队列惩罚。</p>
+              <div className="btx-rule-add">
+                <button type="button" className="btx-btn" disabled={!!toolBusy} onClick={() => runTool('playAgain', '退出结算页面', '已请求退出结算页面（回到房间）')}>
+                  {toolBusy === 'playAgain' ? '处理中…' : '退出结算页面'}
+                </button>
+                <button type="button" className="btx-btn" disabled={!!toolBusy} onClick={() => runTool('lobby:leave', '退出房间', '已退出当前房间')}>
+                  {toolBusy === 'lobby:leave' ? '处理中…' : '退出房间'}
+                </button>
+                <button type="button" className="btx-btn" disabled={!!toolBusy} onClick={() => runTool('champSelect:dodge', '选人秒退', '已退出当前选人')}>
+                  {toolBusy === 'champSelect:dodge' ? '处理中…' : '选人秒退'}
+                </button>
+              </div>
+            </CfgSection>
+
           </div>
         </aside>
       </div>

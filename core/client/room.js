@@ -821,6 +821,8 @@ function planAction(payload) {
     }
     case 'champSelect:exit':
       return { requests: [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }] }
+    case 'champSelect:dodge':
+      return { requests: [{ method: 'POST', path: '/lol-gameflow/v1/session/dodge', body: { dodgeIds: [1145141919810], phase: 'ChampSelect' } }] }
     default:
       return { error: '不支持的操作' }
   }
