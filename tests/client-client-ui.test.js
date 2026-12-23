@@ -57,7 +57,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     'lobby:invite',
     'playAgain',
     'clientNotify',
-    'ModePicker',
+    'ModeMenu',
     'RoomScreen',
     'SearchScreen',
     'ReadyCheckScreen',
@@ -74,10 +74,10 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   assert.match(page, /className="is-launch lb-step"/, '启动客户端步骤带独立样式钩子')
   assert.equal(/选择 WeGame 位置[\s\S]{0,160}启动客户端/.test(page), false, '已识别 WeGame 时不再显示选择 WeGame 位置')
 
-  // 选模式：独占一屏，大类导航 + 玩法卡 + 队列行；人数规则前置（不能排的队列直接写明原因）
-  const picker = read('src/client/modes/ModePicker.jsx')
-  for (const text of ['QUEUE_CATEGORIES', 'lb-rail', 'lb-tiles', 'lb-tile-big', 'lb-queue-list', 'premadeBlockReason', 'premadeText', '暂未开放', '创建自定义对局', '加入自定义对局', 'CUSTOM_PRESETS', 'onCreateCustom', 'onListCustomGames', 'onJoinCustom', '返回房间', '切换模式会离开当前房间并重新创建']) {
-    assert.ok(picker.includes(text), `ModePicker missing ${text}`)
+  // 选模式：按钮下方简洁下拉，分类 + 二级分组 + 队列行；人数规则前置
+  const picker = read('src/client/modes/ModeMenu.jsx')
+  for (const text of ['QUEUE_CATEGORIES', 'lb-mode-compact', 'lb-mode-groups', 'lb-mode-queue-list', 'premadeBlockReason', 'premadeText', '暂未开放', '创建自定义对局', '加入自定义对局', 'CUSTOM_PRESETS', 'onCreateCustom', 'onListCustomGames', 'onJoinCustom']) {
+    assert.ok(picker.includes(text), `ModeMenu missing ${text}`)
   }
   for (const forbidden of ['estimate', '预计等待', '预计 ']) {
     assert.equal(picker.includes(forbidden), false, `选模式不再显示写死的等待时间：${forbidden}`)
@@ -244,9 +244,9 @@ test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入�
   const app = read('src/App.jsx')
   assert.equal(app.includes('BattlePage'), false, 'App 不再挂载对局页')
   assert.equal(app.includes("{ key: 'battle'"), false, '顶栏不再有对局页签')
-  const picker = read('src/client/modes/ModePicker.jsx')
-  for (const text of ['QUEUE_CATEGORIES', 'lb-rail', 'lb-custom', '创建自定义对局', '加入自定义对局', 'lb-cg', 'CUSTOM_PRESETS']) {
-    assert.ok(picker.includes(text), `ModePicker missing ${text}`)
+  const picker = read('src/client/modes/ModeMenu.jsx')
+  for (const text of ['QUEUE_CATEGORIES', 'lb-mode-custom', '创建自定义对局', '加入自定义对局', 'lb-mode-custom-row', 'CUSTOM_PRESETS']) {
+    assert.ok(picker.includes(text), `ModeMenu missing ${text}`)
   }
   assert.match(picker, /onCreateCustom/)
   assert.match(picker, /onListCustomGames/)
@@ -397,7 +397,7 @@ test('结算明细：演示数据提供「自己最近一局」，任意模式�
 })
 
 test('模式目录读取提示：读不到客户端列表时明示原因、标出内置模式并提供重新读取', () => {
-  const { catalogNoticeOf } = loadBundled('src/client/modes/ModePicker.jsx')
+  const { catalogNoticeOf } = loadBundled('src/client/modes/ModeMenu.jsx')
   assert.equal(catalogNoticeOf(null), null, '旧版状态没有目录信息时不提示')
   assert.equal(catalogNoticeOf({ source: 'client', loading: false, error: '' }), null, '读到客户端列表后不提示')
   assert.equal(catalogNoticeOf({ source: 'client', loading: true, error: '' }), null, '后台刷新已有列表时不打扰')
@@ -412,8 +412,8 @@ test('模式目录读取提示：读不到客户端列表时明示原因、标�
   assert.equal(stale.tone, 'warn')
   assert.ok(stale.text.includes('客户端返回 HTTP 404'))
   assert.ok(stale.text.includes('读取的列表'), '沿用旧列表时标出这是之前读到的')
-  const picker = read('src/client/modes/ModePicker.jsx')
-  for (const text of ['lb-catalog-note', 'lb-catalog-retry', '重新读取', '<QueueNotice']) assert.ok(picker.includes(text), `ModePicker missing ${text}`)
+  const picker = read('src/client/modes/ModeMenu.jsx')
+  for (const text of ['lb-mode-catalog', 'lb-mode-catalog-retry', '重新读取', '<QueueNotice']) assert.ok(picker.includes(text), `ModeMenu missing ${text}`)
   const page = read('src/pages/ClientPage.jsx')
   assert.ok(page.includes('queueCatalog={queueCatalog}'), '页面把目录读取状态传给选模式页')
   assert.ok(page.includes("act({ type: 'queues:refresh' })"), '重新读取经客户端动作执行')
@@ -441,5 +441,6 @@ test('各屏原画按固定英雄编号取，不依赖素材表里的英文代�
   const flow = read('src/styles/deck/flow.css')
   assert.match(flow, /\.lb-ring \{[^}]*81%, transparent 82%/, '倒计时环变细')
   const modes = read('src/styles/deck/modes.css')
-  assert.match(modes, /\.lb-tile-big \.lb-queue-list \{ flex: 0 1 auto;/, '大卡的队列列表靠底排')
+  assert.match(modes, /\.lb-mode-popover \{[^}]*position: fixed;/, '模式选择是锚定按钮的下拉')
+  assert.match(modes, /\.lb-mode-body \{[^}]*grid-template-columns: 156px minmax\(0, 1fr\);/, '下拉内使用二级分组布局')
 })

@@ -1,8 +1,9 @@
 // 房间：顶栏（模式名 + 开始 / 准备 + 自动化开关）→ 角色卡一行（只放结论）→ 选中队员明细 + 好友列。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconBot, IconChevronDown, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
+import { IconBot, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
 import { STATS_MODE_LABELS, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, statsModeForQueue } from '../../lib/clientRoom.js'
 import { Backdrop, artChampionFor } from '../ui.jsx'
+import ModeSelect from '../modes/ModeSelect.jsx'
 import AutomationSwitches from './AutomationSwitches.jsx'
 import FriendList from './FriendList.jsx'
 import MemberDetail from './MemberDetail.jsx'
@@ -28,7 +29,7 @@ export function startBlockReason({ lobby, activeQueue, members, readyInfo }) {
 
 export default function RoomScreen({
   api, visible, lobby, summoner, showName, assets, members, maxMembers, activeQueue, localMember, busy,
-  friends, invited, onInvite, automation, onAutomationChange, refreshNonce, onSwitchMode, onLeave, onReady, onStart, onOpenStats,
+  friends, invited, onInvite, automation, onAutomationChange, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onOpenStats,
 }) {
   const readyInfo = partyReadySummary(lobby)
   const activeMode = useMemo(() => statsModeForQueue(activeQueue), [activeQueue && activeQueue.queueId, activeQueue && activeQueue.key])
@@ -95,10 +96,7 @@ export default function RoomScreen({
         <div className="lb-room-title">
           {hasMode ? <span className="lb-room-glyph" aria-hidden="true"><Glyph size={28} /></span> : null}
           <div>
-            <button type="button" className={'lb-mode-select' + (hasMode ? '' : ' is-empty')} disabled={!!busy} onClick={onSwitchMode} title="切换模式">
-              <span>{title}</span>
-              {hasMode ? <IconChevronDown size={14} /> : null}
-            </button>
+            <ModeSelect title={title} hasMode={hasMode} busy={busy} renderModeMenu={renderModeMenu} triggerTitle="切换模式" />
             {hasMode ? <p>{subtitleParts.reduce((acc, part, i) => (i === 0 ? [part] : [...acc, ' · ', part]), [])}</p> : null}
           </div>
         </div>

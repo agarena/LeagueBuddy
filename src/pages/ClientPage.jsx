@@ -19,8 +19,7 @@ import DraftScreen from '../client/draft/DraftScreen.jsx'
 import ClientPicker from '../components/ClientPicker.jsx'
 import IngameScreen from '../client/game/IngameScreen.jsx'
 import ResultScreen from '../client/game/ResultScreen.jsx'
-import ModePicker from '../client/modes/ModePicker.jsx'
-import ModeDrawer from '../client/modes/ModeDrawer.jsx'
+import ModeMenu from '../client/modes/ModeMenu.jsx'
 import ModeSwitchConfirm from '../client/modes/ModeSwitchConfirm.jsx'
 import ReadyCheckScreen from '../client/match/ReadyCheckScreen.jsx'
 import SearchScreen from '../client/match/SearchScreen.jsx'
@@ -44,7 +43,6 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const [elevateBusy, setElevateBusy] = useState(false)
   const [busy, setBusy] = useState('')
   const [tickNow, setTickNow] = useState(() => Date.now())
-  const [pickerOpen, setPickerOpen] = useState(false)
   const [pendingModeAction, setPendingModeAction] = useState(null)
   const [invited, setInvited] = useState([])
   const [assets, setAssets] = useState(null)
@@ -239,9 +237,8 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     }
   }, [api, busy, notifySafe])
 
-  // 房间编号变化时清空已邀请记录；回到房间时收起选模式
+  // 房间编号变化时清空已邀请记录
   useEffect(() => { setInvited([]) }, [lobby.lobbyId, lobby.partyId])
-  useEffect(() => { if (stage === 'lobby' && lobby.exists && pickerOpen) setPickerOpen(false) }, [lobby.lobbyId, lobby.partyId, stage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const queueName = queue ? queue.name : ''
   const queueId = queue ? queue.queueId : 0
@@ -397,7 +394,6 @@ export default function ClientPage({ api, visible = true, connected = false, sta
       : 5
     const runModeAction = async (payload, okText) => {
       const res = await act(payload, okText)
-      if (res && res.ok !== false) setPickerOpen(false)
       return res
     }
     const requestModeAction = (payload, okText, label) => {
@@ -411,11 +407,10 @@ export default function ClientPage({ api, visible = true, connected = false, sta
       if (busy || !q || q.available === false) return
       if (q.action === 'custom') {
         const preset = q.preset || 'practice'
-        requestModeAction({ type: 'lobby:createCustom', preset, name: q.name || '训练模式', replace: !!actualLobby }, `已在客户端创建「${q.name || '训练模式'}」`, q.name || '训练模式')
-        return
+        return requestModeAction({ type: 'lobby:createCustom', preset, name: q.name || '训练模式', replace: !!actualLobby }, `已在客户端创建「${q.name || '训练模式'}」`, q.name || '训练模式')
       }
-      if (actualLobby && !actualLobby.isCustom && Number(actualLobby.queueId) === Number(q.queueId)) { setPickerOpen(false); return }
-      requestModeAction({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId, replace: !!actualLobby }, actualLobby ? `已切换为「${q.name}」` : `已在客户端创建「${q.name}」房间`, q.name)
+      if (actualLobby && !actualLobby.isCustom && Number(actualLobby.queueId) === Number(q.queueId)) return { ok: true }
+      return requestModeAction({ type: 'lobby:create', queueKey: q.key, queueId: q.queueId, replace: !!actualLobby }, actualLobby ? `已切换为「${q.name}」` : `已在客户端创建「${q.name}」房间`, q.name)
     }
     const onCreateCustom = (payload) => {
       const p = payload || {}
@@ -440,9 +435,8 @@ export default function ClientPage({ api, visible = true, connected = false, sta
       act({ type: 'lobby:invite', summonerId: friend.summonerId }, `已邀请 ${friend.name}`)
         .then((res) => { if (res && res.ok !== false) setInvited((prev) => (prev.includes(friend.summonerId) ? prev : [...prev, friend.summonerId])) })
     }
-    const picker = (
-      <ModePicker
-        assets={assets}
+    const renderModeMenu = (close) => (
+      <ModeMenu
         queues={queues}
         groups={groups}
         queueCatalog={queueCatalog}
@@ -451,13 +445,12 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         members={members}
         maxMembers={maxMembers}
         busy={busy}
-        embedded
         onPickQueue={onPickQueue}
-        onRefreshQueues={() => act({ type: 'queues:refresh' })}
-        onBack={() => setPickerOpen(false)}
+        onRefreshQueues={() => act({ type: 'queues:refresh' }) }
         onCreateCustom={onCreateCustom}
         onListCustomGames={onListCustomGames}
         onJoinCustom={onJoinCustom}
+        onClose={close}
       />
     )
     return (
@@ -480,13 +473,12 @@ export default function ClientPage({ api, visible = true, connected = false, sta
           automation={automation}
           onAutomationChange={onAutomationChange}
           refreshNonce={roomRefreshNonce}
-          onSwitchMode={() => setPickerOpen(true)}
+          renderModeMenu={renderModeMenu}
           onLeave={() => act({ type: 'lobby:leave' }, '已离开房间')}
           onReady={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}
           onStart={() => act({ type: 'queue:start' }, `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
           onOpenStats={onOpenStats}
         />
-        {pickerOpen ? <ModeDrawer onClose={() => setPickerOpen(false)}>{picker}</ModeDrawer> : null}
         {pendingModeAction ? (
           <ModeSwitchConfirm
             label={pendingModeAction.label}

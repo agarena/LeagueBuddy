@@ -67,7 +67,7 @@ test('客户端房间首页：未选模式只显示“选择模式”，不显�
   assert.doesNotMatch(html, /离开房间/)
   assert.doesNotMatch(html, /自动接受/)
   assert.doesNotMatch(html, /邀请好友/)
-+  assert.doesNotMatch(html, /当前模式/)
+  assert.doesNotMatch(html, /当前模式/)
 })
 
 test('客户端房间首页：已选模式显示模式名和开始匹配', () => {
@@ -93,14 +93,24 @@ test('客户端房间首页：未选模式时好友列表不显示邀请按钮',
   assert.doesNotMatch(html, /点空位卡片可邀请好友/)
 })
 
-test('客户端房间首页：模式内容嵌入抽屉后不再显示整屏标题和返回房间', () => {
-  const ModePicker = loadBundled('src/client/modes/ModePicker.jsx').default
-  const html = renderToStaticMarkup(React.createElement(ModePicker, {
-    assets: null, queues: [], groups: [], queueCatalog: null, activeQueue: null,
+test('客户端房间首页：模式内容改为简洁下拉，不渲染皮肤卡片或整屏标题', () => {
+  const ModeMenu = loadBundled('src/client/modes/ModeMenu.jsx').default
+  const html = renderToStaticMarkup(React.createElement(ModeMenu, {
+    queues: [{ key: 'blind', queueId: 430, name: '自选模式', category: 'pvp', group: 'sr', available: true, maxParty: 5, premadeSizes: [1, 2, 3, 4, 5] }],
+    groups: [{ key: 'sr', category: 'pvp', name: '召唤师峡谷' }],
+    queueCatalog: null, activeQueue: null,
     lobby: { exists: true, members: [{ puuid: 'p-self' }] }, members: [{ puuid: 'p-self' }], maxMembers: 5,
-    busy: '', embedded: true, onPickQueue: () => {}, onBack: () => {}, onCreateCustom: () => {}, onListCustomGames: () => {}, onJoinCustom: () => {}, onRefreshQueues: () => {},
+    busy: '', onPickQueue: () => {}, onCreateCustom: () => {}, onListCustomGames: () => {}, onJoinCustom: () => {}, onRefreshQueues: () => {},
   }))
-  assert.match(html, /lb-mode-picker/)
+  assert.match(html, /lb-mode-compact/)
+  assert.match(html, /玩家对战/)
+  assert.match(html, /人机对战/)
+  assert.match(html, /训练/)
+  assert.match(html, /自定义/)
+  assert.match(html, /召唤师峡谷/)
+  assert.match(html, /自选模式/)
+  assert.doesNotMatch(html, /<img/)
+  assert.doesNotMatch(html, /lb-tile/)
   assert.doesNotMatch(html, /lb-modes-head/)
   assert.doesNotMatch(html, /返回房间/)
 })
@@ -113,20 +123,21 @@ test('客户端房间首页：多人真实房间切换模式需要确认', () =>
   assert.equal(lib.needsModeSwitchConfirm({ lobby: { exists: true, virtual: false }, members: [{ puuid: 'a' }] }), false)
 })
 
-test('客户端房间首页：模式抽屉的关闭回调变化不会重复抢焦点', () => {
-  const drawer = read('src/client/modes/ModeDrawer.jsx')
-  assert.match(drawer, /const onCloseRef = useRef\(onClose\)/)
-  assert.match(drawer, /onCloseRef\.current = onClose/)
-  assert.match(drawer, /document\.addEventListener\('keydown', onKey\)/)
-  assert.match(drawer, /\}, \[\]\)/, '焦点与 Esc 监听只注册一次')
+test('客户端房间首页：模式下拉锚定按钮位置，无遮罩并支持 Esc/外部点击关闭', () => {
+  const select = read('src/client/modes/ModeSelect.jsx')
+  for (const text of ['getBoundingClientRect', 'createPortal', 'lb-mode-popover', 'mousedown', 'Escape', 'aria-expanded']) {
+    assert.ok(select.includes(text), `ModeSelect missing ${text}`)
+  }
+  assert.doesNotMatch(select, /lb-mode-drawer-mask/, '不能有抽屉遮罩')
 })
 
-test('客户端房间首页：ClientPage 始终渲染房间，模式选择改为抽屉', () => {
+test('客户端房间首页：ClientPage 始终渲染房间，模式选择改为原位置下拉', () => {
   const page = read('src/pages/ClientPage.jsx')
-  for (const text of ['buildVirtualLobby', 'ModeDrawer', 'actualLobby', 'needsModeSwitchConfirm', 'pickerOpen']) {
+  for (const text of ['buildVirtualLobby', 'actualLobby', 'needsModeSwitchConfirm', 'renderModeMenu']) {
     assert.ok(page.includes(text), `ClientPage missing ${text}`)
   }
   assert.doesNotMatch(page, /if \(!lobby\.exists \|\| pickerOpen\) return picker/, '不能再返回整屏模式选择')
   assert.match(page, /<RoomScreen/, '房间始终渲染')
-  assert.match(page, /<ModeDrawer/, '模式选择使用抽屉')
+  assert.doesNotMatch(page, /ModeDrawer/, '不能再使用侧边抽屉')
+  assert.match(page, /renderModeMenu=/, '模式菜单由房间内下拉承载')
 })
