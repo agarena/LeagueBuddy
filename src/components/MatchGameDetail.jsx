@@ -185,29 +185,33 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
         {game.side ? <span className="mg-side" data-side={game.side}>{game.side === 'blue' ? '蓝方' : '红方'}</span> : null}
         {self?.result ? <span className="mg-badge" data-result={self.result}>{self.result === 'win' ? '胜利' : self.result === 'remake' ? '重开' : self.result === 'abort' ? '中断' : self.isSurrender ? '投降' : '失败'}</span> : null}
       </div>
-      {teams.map((team) => (
-        <div className="mg-team" key={team.key} data-side={team.side}>
-          <div className="mg-team-head">
-            <b>{team.label}</b>
-            <span>{team.players.length} 人</span>
+      <div className="mg-teams">
+        {teams.map((team) => (
+          <div className="mg-team" key={team.key} data-side={team.side}>
+            <div className="mg-team-head">
+              <b>{team.label}</b>
+              <span>{team.players.length} 人</span>
+            </div>
+            <div className="mg-team-body">
+              {team.players.map((player) => {
+                const isSelf = player.puuid === selfPuuid
+                const isFriend = !isSelf && !!(friends && player.puuid && friends[player.puuid])
+                const isSubject = !isSelf && !!subjectPuuid && player.puuid === subjectPuuid
+                return (
+                  <PlayerRow
+                    key={player.puuid || player.participantId}
+                    player={player}
+                    assets={assets}
+                    isSelf={isSelf}
+                    isFriend={isFriend}
+                    isSubject={isSubject}
+                  />
+                )
+              })}
+            </div>
           </div>
-          {team.players.map((player) => {
-            const isSelf = player.puuid === selfPuuid
-            const isFriend = !isSelf && !!(friends && player.puuid && friends[player.puuid])
-            const isSubject = !isSelf && !!subjectPuuid && player.puuid === subjectPuuid
-            return (
-              <PlayerRow
-                key={player.puuid || player.participantId}
-                player={player}
-                assets={assets}
-                isSelf={isSelf}
-                isFriend={isFriend}
-                isSubject={isSubject}
-              />
-            )
-          })}
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   )
 }

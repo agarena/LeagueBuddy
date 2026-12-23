@@ -87,6 +87,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   }, [settings.defaultLoadCount, activeKey])
 
   const detailCache = useRef(new Map())
+  const selfCacheRef = useRef(new Map())
+  const loadCountRef = useRef(loadCount)
   const requestRef = useRef(0)
   const dataRef = useRef(null)
   const lastModeRef = useRef(null)
@@ -101,6 +103,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const profileCacheRef = useRef(new Map())
   const activeKeyRef = useRef(activeKey)
   const tabsRef = useRef(tabs)
+  loadCountRef.current = loadCount
   dataRef.current = data
   modeRef.current = mode
   activeKeyRef.current = activeKey
@@ -151,6 +154,18 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     setError('')
     setNotice('')
 
+    const cacheKey = `${version}|${mode}|${statsCount}`
+    const cached = selfCacheRef.current.get(cacheKey)
+    if (cached) {
+      setData(cached.stats)
+      setGameList(cached.games)
+      setTeammatesDoc(cached.teammates)
+      setStatus('success')
+      setSwitching(false)
+      lastModeRef.current = mode
+      return undefined
+    }
+
     let cancelled = false
     const startedAt = Date.now()
     const loadOnce = () => Promise.all([
@@ -168,12 +183,28 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     loadStatsWithRetry(loadOnce, { retries: 1, delayMs: 600, isCancelled: () => cancelled || requestId !== requestRef.current })
       .then(([statsResult, listResult, teammatesResult]) => {
         if (cancelled || requestId !== requestRef.current) return
+        const games = listResult || { games: [] }
+        selfCacheRef.current.set(cacheKey, { stats: statsResult, games, teammates: teammatesResult })
         setData(statsResult)
-        setGameList(listResult || { games: [] })
+        setGameList(games)
         setTeammatesDoc(teammatesResult)
         setStatus('success')
         setSwitching(false)
         lastModeRef.current = mode
+        // 后台预取详细战绩默认场数，切到详细战绩时直接用缓存，避免等待
+        const archiveCount = loadCountRef.current
+        if (statsCount === MATCH_SAMPLE_COUNT && archiveCount && archiveCount !== MATCH_SAMPLE_COUNT) {
+          const prefetchKey = `${version}|${mode}|${archiveCount}`
+          if (!selfCacheRef.current.has(prefetchKey)) {
+            Promise.all([
+              loadLocalStats(client, { mode, count: archiveCount }),
+              loadGameList(client, { mode, count: archiveCount }).catch(() => null),
+              loadTeammates(client, { mode }).catch(() => null)
+            ]).then(([pStats, pList, pTeammates]) => {
+              if (pStats) selfCacheRef.current.set(prefetchKey, { stats: pStats, games: pList || { games: [] }, teammates: pTeammates })
+            }).catch(() => {})
+          }
+        }
       })
       .catch((err) => {
         if (cancelled || requestId !== requestRef.current) return
@@ -242,8 +273,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     }
     if (!client) return undefined
     const target = activeKey
-    const dataKey = `${target}|${mode}|${view}`
-    const cacheKey = `${dataKey}|${statsCount}`
+    const dataKey = `${target}|${mode}`
+    const cacheKey = `${dataKey}|${statsCount}|${version}`
     const cached = otherCacheRef.current.get(cacheKey)
     if (cached) {
       otherDataKeyRef.current = dataKey
@@ -309,13 +340,17 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         setSwitching(false)
       })
     return () => { cancelled = true }
-  }, [client, activeKey, isOther, mode, view, statsCount, version])
+  }, [client, activeKey, isOther, mode, statsCount, version])
 
   useEffect(() => {
     detailCache.current.clear()
     setDetailStates({})
     setExpandedGameId(null)
   }, [activeKey, mode])
+
+  useEffect(() => {
+    selfCacheRef.current.clear()
+  }, [version, connected])
 
   // 主进程检测到对局结束会自动做一次增量同步；完成后重新读取本地窗口
   useEffect(() => {
@@ -701,7 +736,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
   const retryActive = useCallback(() => {
     if (isOther) {
-      otherCacheRef.current.delete(`${activeKey}|${mode}|${view}|${statsCount}`)
+      otherCacheRef.current.delete(`${activeKey}|${mode}|${statsCount}|${version}`)
     }
     setVersion((value) => value + 1)
     reportRefresh('stats', { ok: true, note: isOther ? '已重新读取该玩家战绩' : '已重新读取战绩' })

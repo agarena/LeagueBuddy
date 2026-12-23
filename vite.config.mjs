@@ -29,6 +29,9 @@ export default defineConfig({
         if (/core[\\/]chat[\\/]template\.js$/.test(id)) {
           return { code: code.replace(/module\.exports\s*=/, 'const templateExports = ') + '\nexport default templateExports\n', map: null }
         }
+        if (/core[\\/]matches[\\/]mvp\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const mvpExports = ') + '\nexport default mvpExports\n', map: null }
+        }
         return null
       },
     },
