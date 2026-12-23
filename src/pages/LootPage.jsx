@@ -21,6 +21,7 @@ import {
   pruneSelection,
   selectedTotals,
   sortItems,
+  tierKeyOfItem,
   tierSelectionState,
   toggleTier,
   toggleVisibleAll,
@@ -54,7 +55,7 @@ function SoundIcon({ on }) {
 
 function decoratePlan(plan, tones) {
   if (!plan) return plan
-  const toneOf = (item) => tones.get(item.disenchantValue) || 'muted'
+  const toneOf = (item) => tones.get(tierKeyOfItem(item)) || 'muted'
   const withTone = (item) => ({ ...item, tone: toneOf(item) })
   return {
     ...plan,
@@ -238,7 +239,7 @@ export default function LootPage({
   const tones = useMemo(() => valueToneMap(allTiers), [allTiers])
   tonesRef.current = tones
   const tiers = useMemo(
-    () => buildValueTiers(selectableFiltered, config.valueTones).map((tier) => ({ ...tier, tone: tones.get(tier.value) || tier.tone })),
+    () => buildValueTiers(selectableFiltered, config.valueTones).map((tier) => ({ ...tier, tone: tones.get(tier.key) || tier.tone })),
     [selectableFiltered, tones]
   )
   const selectedInfo = useMemo(() => selectedTotals(items, selected, REROLL_SIZE), [items, selected])
@@ -563,7 +564,7 @@ export default function LootPage({
                               key={item.lootId}
                               item={item}
                               selected={selected.has(item.lootId)}
-                              tone={tones.get(item.disenchantValue) || 'muted'}
+                              tone={tones.get(tierKeyOfItem(item)) || 'muted'}
                               index={index}
                               onToggle={toggleItem}
                             />

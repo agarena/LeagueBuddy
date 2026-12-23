@@ -26,8 +26,20 @@ export function canSelectItem(item) {
   return item.canReroll === true
 }
 
+export function disenchantCurrencyOf(item) {
+  return item && item.disenchantCurrency === 'orange' ? 'orange' : 'blue'
+}
+
 export function disenchantCurrencyLabel(item) {
-  return item && item.disenchantCurrency === 'orange' ? '橙色精萃' : '蓝色精粹'
+  return disenchantCurrencyOf(item) === 'orange' ? '橙色精萃' : '蓝色精粹'
+}
+
+export function tierKeyOf(currency, value) {
+  return `${currency === 'orange' ? 'orange' : 'blue'}:${Number(value) || 0}`
+}
+
+export function tierKeyOfItem(item) {
+  return tierKeyOf(disenchantCurrencyOf(item), item && item.disenchantValue)
 }
 
 export function ownedTone(owned) {
@@ -84,25 +96,40 @@ export function sortItems(items = [], sort = 'value-asc') {
   return list.sort(compareByValue)
 }
 
+// 按「精粹种类 + 分解价值」分档：蓝色精粹（英雄碎片）与橙色精粹（皮肤碎片等）分开圈选，互不混选
 export function buildValueTiers(items = [], tones = ['muted', 'blue', 'teal', 'amber', 'violet']) {
-  const values = [...new Set((items || []).map((item) => Number(item.disenchantValue)).filter((v) => Number.isFinite(v) && v > 0))]
-  values.sort((a, b) => a - b)
-  return values.map((value, index) => {
-    const tierItems = items.filter((item) => Number(item.disenchantValue) === value)
+  const groups = new Map()
+  for (const item of items || []) {
+    const value = Number(item && item.disenchantValue)
+    if (!Number.isFinite(value) || value <= 0) continue
+    const currency = disenchantCurrencyOf(item)
+    const key = tierKeyOf(currency, value)
+    if (!groups.has(key)) groups.set(key, { key, currency, value, items: [] })
+    groups.get(key).items.push(item)
+  }
+  const currencyOrder = (currency) => (currency === 'orange' ? 1 : 0)
+  const list = [...groups.values()].sort((a, b) => currencyOrder(a.currency) - currencyOrder(b.currency) || a.value - b.value)
+  const valueLists = { blue: [], orange: [] }
+  for (const group of list) valueLists[group.currency].push(group.value)
+  return list.map((group) => {
+    const values = valueLists[group.currency]
+    const index = values.indexOf(group.value)
     const toneIndex = values.length <= 1 ? Math.min(1, tones.length - 1) : Math.round((index * (tones.length - 1)) / (values.length - 1))
     return {
-      value,
+      key: group.key,
+      currency: group.currency,
+      value: group.value,
       tone: tones[toneIndex] || tones[0],
-      itemCount: tierItems.length,
-      shardCount: tierItems.reduce((sum, item) => sum + Number(item.count || 0), 0),
-      lootIds: tierItems.map((item) => item.lootId),
+      itemCount: group.items.length,
+      shardCount: group.items.reduce((sum, item) => sum + Number(item.count || 0), 0),
+      lootIds: group.items.map((item) => item.lootId),
     }
   })
 }
 
 export function valueToneMap(tiers = []) {
   const map = new Map()
-  for (const tier of tiers) map.set(tier.value, tier.tone)
+  for (const tier of tiers) map.set(tierKeyOf(tier.currency, tier.value), tier.tone)
   return map
 }
 

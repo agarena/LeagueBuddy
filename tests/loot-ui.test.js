@@ -94,12 +94,57 @@ test('value tiers cover all distinct values with stable tones and shard counts',
   assert.equal(tiers[1].tone, 'blue')
   assert.equal(tiers[3].tone, 'violet')
   const map = selection.valueToneMap(tiers)
-  assert.equal(map.get(90), tiers[0].tone)
-  assert.equal(map.get(1260), tiers[3].tone)
+  assert.equal(map.get('blue:90'), tiers[0].tone)
+  assert.equal(map.get('blue:1260'), tiers[3].tone)
 
   const single = selection.buildValueTiers([item()], tones)
   assert.equal(single.length, 1)
   assert.equal(single[0].tone, 'blue')
+})
+
+test('blue and orange essence tiers are split: selecting a blue tier never picks orange items', () => {
+  const tones = ['muted', 'blue', 'teal', 'amber', 'violet']
+  const blue900 = item({ lootId: 'CHAMPION_RENTAL_900', name: '蓝色 900 英雄碎片', disenchantValue: 900, upgradeEssenceValue: 2700 })
+  const orange900 = item({
+    lootId: 'SKIN_RENTAL_1', name: '梅花国王 莫德凯撒', disenchantValue: 900, upgradeEssenceValue: 3550,
+    disenchantCurrency: 'orange', category: 'skinShard', canReroll: false,
+  })
+  const orange630 = item({
+    lootId: 'SKIN_RENTAL_2', name: '皮肤碎片 B', disenchantValue: 630, upgradeEssenceValue: 1350,
+    disenchantCurrency: 'orange', category: 'skinShard', canReroll: false,
+  })
+  const list = [...items(), blue900, orange900, orange630]
+  const tiers = selection.buildValueTiers(list, tones)
+  const blueTier = tiers.find((tier) => tier.currency === 'blue' && tier.value === 900)
+  const orangeTier900 = tiers.find((tier) => tier.currency === 'orange' && tier.value === 900)
+  const orangeTier630 = tiers.find((tier) => tier.currency === 'orange' && tier.value === 630)
+  assert.ok(blueTier && orangeTier900 && orangeTier630, '同数值的蓝/橙档位分开')
+  assert.equal(blueTier.key, 'blue:900')
+  assert.equal(orangeTier900.key, 'orange:900')
+  assert.deepEqual(blueTier.lootIds, ['CHAMPION_RENTAL_900'])
+  assert.deepEqual(orangeTier900.lootIds, ['SKIN_RENTAL_1'])
+  assert.deepEqual(orangeTier630.lootIds, ['SKIN_RENTAL_2'])
+
+  // 选中蓝色 900 档只选中蓝色英雄碎片，不会把 900 橙色皮肤碎片带进来
+  let selected = selection.toggleTier(new Set(), blueTier)
+  assert.deepEqual([...selected], ['CHAMPION_RENTAL_900'])
+  assert.equal(selected.has('SKIN_RENTAL_1'), false)
+  assert.equal(selection.tierSelectionState(selected, blueTier), 'all')
+  assert.equal(selection.tierSelectionState(selected, orangeTier900), 'none')
+
+  // 橙色档位只圈选对应的橙色道具
+  selected = selection.toggleTier(new Set(), orangeTier900)
+  assert.deepEqual([...selected], ['SKIN_RENTAL_1'])
+
+  // 档位顺序：蓝色在前按价值升序，橙色在后按价值升序
+  assert.deepEqual(tiers.map((tier) => tier.key), [
+    'blue:90', 'blue:270', 'blue:630', 'blue:900', 'blue:1260', 'orange:630', 'orange:900',
+  ])
+  const map = selection.valueToneMap(tiers)
+  assert.equal(map.get('blue:900'), blueTier.tone)
+  assert.equal(map.get('orange:900'), orangeTier900.tone)
+  assert.equal(selection.tierKeyOfItem(blue900), 'blue:900')
+  assert.equal(selection.tierKeyOfItem(orange900), 'orange:900')
 })
 
 test('tier toggles, select-all and pruning work on the current visible list', () => {
@@ -263,4 +308,17 @@ test('mock loot data mirrors the 11-to-9 scenario for offline preview', async ()
   assert.equal(preview.data.leftoverItems[0].count, 2)
   assert.equal(preview.data.totalBlueEssence, 2790)
   assert.match(preview.data.fingerprint, /^reroll;11;9;2;2790;/)
+})
+
+
+test('value rail labels blue and orange essence tiers separately', () => {
+  const rail = fs.readFileSync(path.join(ROOT, 'src/components/loot/LootValueRail.jsx'), 'utf8')
+  assert.ok(rail.includes("tier.currency === 'orange' ? '橙色精粹' : '蓝色精粹'"))
+  assert.ok(rail.includes('data-currency={tier.currency'))
+  assert.ok(rail.includes('同价值、同精粹的碎片'))
+  assert.ok(rail.includes("橙"))
+  const page = fs.readFileSync(path.join(ROOT, 'src/pages/LootPage.jsx'), 'utf8')
+  assert.ok(page.includes('tierKeyOfItem(item)'))
+  assert.ok(page.includes('tones.get(tier.key)'))
+  assert.equal(page.includes('tones.get(item.disenchantValue)'), false, '卡片色调也按币种+价值取，避免蓝/橙同值串色')
 })

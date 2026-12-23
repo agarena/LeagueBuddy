@@ -918,3 +918,7 @@
   .cd-footer .ft-ver,
   .cd-footer .ft-link:not(.primary) { display: none; }
 }
+
+/* 按价值圈选：橙色精粹（皮肤等）档位用基础色标识，与蓝色英雄碎片区分 */
+.loot-tier-row[data-currency="orange"] .loot-tier-value small { color: var(--cd-amber); }
+.loot-tier-row[data-currency="orange"] .loot-tier-swatch { box-shadow: 0 0 8px rgba(232, 184, 106, 0.45); }

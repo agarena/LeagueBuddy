@@ -21,7 +21,7 @@ export default function LootValueRail({ tiers, selected, config, onToggle }) {
       className="loot-rail"
       bodyClassName="loot-rail-body"
     >
-      <p className="loot-rail-hint">点一档，把当前列表里同价值的英雄碎片一起选上；再点一次取消。</p>
+      <p className="loot-rail-hint">点一档，把当前列表里同价值、同精粹的碎片一起选上；蓝色（英雄碎片）与橙色（皮肤等）分开圈选，再点一次取消。</p>
       {tiers.length ? (
         <div className="loot-tier-list">
           {tiers.map((tier) => {
@@ -32,7 +32,9 @@ export default function LootValueRail({ tiers, selected, config, onToggle }) {
                 type="button"
                 className={`loot-tier-row is-${state}`}
                 data-tone={tier.tone}
+                data-currency={tier.currency || 'blue'}
                 aria-pressed={state === 'all'}
+                aria-label={`${tier.currency === 'orange' ? '橙色精粹' : '蓝色精粹'} +${formatEssence(tier.value)}，${tier.shardCount} 个碎片`}
                 onClick={() => onToggle && onToggle(tier)}
               >
                 <TierCheck state={state} />
@@ -40,10 +42,12 @@ export default function LootValueRail({ tiers, selected, config, onToggle }) {
                 <span className="loot-tier-main">
                   <span className="loot-tier-value">
                     <b>+{formatEssence(tier.value)}</b>
-                    <small>蓝色精粹</small>
+                    <small>{tier.currency === 'orange' ? '橙色精粹' : '蓝色精粹'}</small>
                   </span>
                   <span className="loot-tier-sub">
-                    {tier.itemCount} 位英雄 · {tier.shardCount} 个碎片
+                    {tier.currency === 'orange'
+                      ? `${tier.itemCount} 项道具 · ${tier.shardCount} 个碎片`
+                      : `${tier.itemCount} 位英雄 · ${tier.shardCount} 个碎片`}
                   </span>
                 </span>
               </button>
