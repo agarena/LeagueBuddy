@@ -196,6 +196,27 @@
 .lb-lrow svg.role { width: 32px; height: 32px; opacity: .6; }
 .lb-lineups { align-self: center; }
 
+/* 对局中：谁没投降 */
+.lb-surrender { align-self: center; width: min(612px, 100%); margin-top: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.lb-surrender-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lb-surrender-head b { font: 700 var(--cd-fs-3) var(--cd-sans); color: var(--cd-hx-gold-2); }
+.lb-surrender-head span { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); line-height: 1.5; }
+.lb-surrender-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-surrender-ctrl input { width: 54px; height: 28px; padding: 0 6px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 50%); color: rgb(var(--cd-hx-text-rgb)); font: 700 var(--cd-fs-2) var(--cd-display-num); text-align: center; }
+.lb-surrender-ctrl .lb-btn { height: 28px; padding: 0 10px; font-size: var(--cd-fs-1); }
+.lb-surrender-ctrl small { color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-surrender-note { color: var(--cd-hx-gold-2) !important; }
+.lb-surrender-list { display: flex; flex-direction: column; gap: 4px; }
+.lb-surrender-row { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1.4fr) 54px; align-items: center; gap: 8px; min-height: 36px; padding: 3px 8px 3px 5px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-2); }
+.lb-surrender-row img { width: 26px; height: 26px; border-radius: 3px; object-fit: cover; }
+.lb-surrender-empty { width: 26px; height: 26px; border: 1px dashed rgb(var(--cd-white-rgb) / 14%); border-radius: 3px; }
+.lb-surrender-row .nm { color: rgb(var(--cd-hx-text-rgb)); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-surrender-row .rate { color: rgb(var(--cd-hx-text-2-rgb)); font-size: var(--cd-fs-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-surrender-row .tag { justify-self: end; padding: 2px 7px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 3px; color: rgb(var(--cd-hx-text-2-rgb)); font-size: var(--cd-fs-1); white-space: nowrap; }
+.lb-surrender-row.is-no { border-color: rgb(var(--cd-hx-danger-rgb) / 55%); }
+.lb-surrender-row.is-no .tag { border-color: rgb(var(--cd-hx-danger-rgb) / 65%); color: rgb(var(--cd-hx-danger-rgb)); }
+.lb-surrender-row.is-agree .tag { border-color: rgb(var(--cd-hx-win-rgb) / 60%); color: rgb(var(--cd-hx-win-rgb)); }
+
 /* 结算十人表：分路 | 英雄 | 玩家 | KDA | 补刀 | 金币 | 伤害 | 装备 | 伤害占比 */
 .lb-result .lb-brow { grid-template-columns: 22px 32px minmax(150px, 1.7fr) minmax(130px, 1.2fr) 72px 86px 96px minmax(150px, 1.3fr) minmax(70px, .6fr); height: 44px; }
 .lb-result .lb-brow.head { height: 30px; }

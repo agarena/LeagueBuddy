@@ -1,7 +1,8 @@
-// 对局中：双方阵容 + 局内计时。阵容优先取局内实时数据，取不到时用选人结束时留下的快照。
-import { useEffect, useMemo, useState } from 'react'
-import { formatGameClock, loadLiveGame } from '../../lib/matchStats.js'
+// 对局中：双方阵容 + 局内计时 + 投降投票手动记录。阵容优先取局内实时数据，取不到时用选人结束时留下的快照。
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { formatGameClock, loadLiveGame, loadPlayerStats } from '../../lib/matchStats.js'
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
+import { computeSurrenderMarks, surrenderRateFromStats } from '../../lib/surrenderVotes.js'
 import { Backdrop, ChampIcon, PositionIcon, artChampionFor } from '../ui.jsx'
 
 const mask = (showName, text) => (showName ? text : '●●●●●●')
@@ -21,6 +22,11 @@ function Lineup({ title, side, rows }) {
       {!rows.length ? <div className="lb-pool-empty">等待对局数据</div> : null}
     </div>
   )
+}
+
+function percentText(rate) {
+  if (rate == null || !Number.isFinite(Number(rate))) return '暂无历史'
+  return `${Math.round(Number(rate) * 100)}%`
 }
 
 export default function IngameScreen({ api, visible, queue, snapshot, startedAt, showName, assets, onOpenStats }) {
@@ -99,6 +105,121 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
   const groupKey = (queue && queue.group) || 'sr'
   const queueName = (queue && queue.name) || ''
 
+  // 我方 5 人：优先按实时数据判断自己在蓝/红哪一侧；取不到实时数据时用选人快照的 myTeam
+  const mySide = rows.blue.some((row) => row.isSelf) ? 'blue' : (rows.red.some((row) => row.isSelf) ? 'red' : 'blue')
+  const teamRows = useMemo(() => {
+    const source = useLive ? (mySide === 'blue' ? rows.blue : rows.red) : rows.blue
+    return (Array.isArray(source) ? source : []).filter((row) => row.puuid).slice(0, 5)
+  }, [useLive, mySide, rows])
+  const teamPuuids = teamRows.map((row) => row.puuid).join(',')
+  const voteKey = String(startedAt || (snapshot && snapshot.startedAt) || 0)
+
+  const [surrenderStats, setSurrenderStats] = useState({})
+  const [agreedCount, setAgreedCount] = useState('')
+  const [voteSavedAt, setVoteSavedAt] = useState(0)
+  const [voteNote, setVoteNote] = useState('')
+  const savedVoteKeyRef = useRef('')
+
+  useEffect(() => {
+    if (!visible || !voteKey || savedVoteKeyRef.current === voteKey) return undefined
+    savedVoteKeyRef.current = voteKey
+    setAgreedCount('')
+    setVoteSavedAt(0)
+    setVoteNote('')
+    if (!api || typeof api.surrenderVotesLoad !== 'function') return undefined
+    let alive = true
+    api.surrenderVotesLoad({ key: voteKey })
+      .then((res) => {
+        if (!alive) return
+        const data = res && res.data !== undefined ? res.data : res
+        if (!data || typeof data !== 'object') return
+        if (data.agreedCount != null) setAgreedCount(String(data.agreedCount))
+        if (Number(data.savedAt)) setVoteSavedAt(Number(data.savedAt))
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [visible, voteKey, api])
+
+  useEffect(() => {
+    if (!visible || !api || typeof api.matchPlayerStats !== 'function' || !teamPuuids) return undefined
+    let alive = true
+    const puuids = teamPuuids.split(',')
+    setSurrenderStats((prev) => {
+      const next = { ...prev }
+      for (const puuid of puuids) if (!next[puuid] || next[puuid].stale) next[puuid] = { loading: true }
+      return next
+    })
+    for (const puuid of puuids) {
+      loadPlayerStats(api, { puuid, mode: 'all', count: 50 })
+        .then((stats) => {
+          if (!alive) return
+          const summary = surrenderRateFromStats(stats)
+          setSurrenderStats((prev) => ({ ...prev, [puuid]: { ...summary, loading: false, stale: false } }))
+        })
+        .catch(() => {
+          if (!alive) return
+          setSurrenderStats((prev) => ({ ...prev, [puuid]: { rate: null, games: 0, surrenders: 0, loading: false, error: true, stale: false } }))
+        })
+    }
+    return () => { alive = false }
+    // 只在进入对局 / 我方名单变化时重新统计
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, api, teamPuuids, voteKey])
+
+  const surrenderPlayers = useMemo(() => {
+    const base = teamRows.map((row) => {
+      const info = surrenderStats[row.puuid] || {}
+      return {
+        puuid: row.puuid,
+        name: row.name,
+        championId: row.championId,
+        rate: info.loading ? null : info.rate,
+        games: Number(info.games) || 0,
+        surrenders: Number(info.surrenders) || 0,
+        loading: !!info.loading,
+      }
+    })
+    return computeSurrenderMarks(base, agreedCount === '' ? null : agreedCount)
+  }, [teamRows, surrenderStats, agreedCount])
+
+  const saveVote = useCallback(async () => {
+    if (agreedCount === '') {
+      setVoteNote('请输入本局同意投降的人数（0-5）')
+      return
+    }
+    const n = Number(agreedCount)
+    if (!Number.isInteger(n) || n < 0 || n > 5) {
+      setVoteNote('请输入 0 到 5 的整数')
+      return
+    }
+    if (!api || typeof api.surrenderVotesSave !== 'function') {
+      setVoteNote('本局记录接口不可用')
+      return
+    }
+    try {
+      const savedAt = Date.now()
+      const record = {
+        agreedCount: n,
+        source: 'manual',
+        savedAt,
+        players: surrenderPlayers.map((player) => ({
+          puuid: player.puuid,
+          name: player.name,
+          championId: player.championId,
+          rate: player.rate,
+          games: player.games,
+          surrenders: player.surrenders,
+          marked: player.marked,
+        })),
+      }
+      await api.surrenderVotesSave({ key: voteKey, record })
+      setVoteSavedAt(savedAt)
+      setVoteNote('已保存本局结果')
+    } catch (err) {
+      setVoteNote((err && err.message) || '保存失败')
+    }
+  }, [agreedCount, surrenderPlayers, api, voteKey])
+
   return (
     <section className="cl-page lb-screen lb-center-screen lb-ingame">
       <Backdrop championId={(selfRow && selfRow.championId) || artChampionFor(groupKey, assets)} assets={assets} />
@@ -111,6 +232,47 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
         <div className="lb-lineups">
           <Lineup title="我方 · 蓝色方" side="b" rows={rows.blue} />
           <Lineup title="敌方 · 红色方" side="r" rows={rows.red} />
+        </div>
+        <div className="lb-surrender lb-glass" aria-label="谁没投降">
+          <div className="lb-surrender-head">
+            <b>谁没投降</b>
+            <span>自动票型拿不到：输入本局同意投降的人数，按历史投降率从低到高把最低的 {Math.max(0, surrenderPlayers.length - (Number(agreedCount) || 0))} 人标记为「未投降」</span>
+          </div>
+          <div className="lb-surrender-ctrl">
+            <label htmlFor="lb-surrender-count">同意投降人数（0-5）</label>
+            <input
+              id="lb-surrender-count"
+              type="number"
+              min="0"
+              max="5"
+              inputMode="numeric"
+              value={agreedCount}
+              onChange={(event) => setAgreedCount(String(event.target.value).replace(/[^\d]/g, '').slice(0, 1))}
+              placeholder="0-5"
+            />
+            <button type="button" className="lb-btn" disabled={agreedCount === ''} onClick={saveVote}>保存本局</button>
+            {voteSavedAt ? <small>已保存于 {new Date(voteSavedAt).toLocaleTimeString('zh-CN', { hour12: false })}</small> : null}
+            {voteNote ? <small className="lb-surrender-note">{voteNote}</small> : null}
+          </div>
+          <div className="lb-surrender-list">
+            {surrenderPlayers.map((player) => (
+              <div key={player.puuid} className={'lb-surrender-row' + (player.marked === 'agree' ? ' is-agree' : '') + (player.marked === 'not_surrender' ? ' is-no' : '')}>
+                {player.championId ? <ChampIcon id={player.championId} size={26} /> : <span className="lb-surrender-empty" />}
+                <span className="nm">{player.name}</span>
+                <span className="rate">
+                  {player.loading
+                    ? '统计历史投降率中…'
+                    : player.rate == null
+                      ? '暂无历史数据'
+                      : `投降率 ${percentText(player.rate)}（${player.surrenders}/${player.games} 场）`}
+                </span>
+                <span className={'tag' + (player.marked === 'agree' ? ' agree' : '')}>
+                  {player.marked === 'agree' ? '同意' : player.marked === 'not_surrender' ? '未投降' : '待输入'}
+                </span>
+              </div>
+            ))}
+            {!surrenderPlayers.length ? <div className="lb-pool-empty">等待我方阵容数据</div> : null}
+          </div>
         </div>
         {onOpenStats ? <button type="button" className="lb-btn" style={{ marginTop: 22 }} onClick={() => onOpenStats()}>查看详细战绩</button> : null}
       </div>

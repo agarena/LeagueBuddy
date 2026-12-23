@@ -392,6 +392,10 @@ function registerIpc() {
     dataDir: path.join(app.getPath('userData'), 'data'),
     emit: broadcast,
   })
+  const surrenderVotes = require('../core/surrender-votes')
+  surrenderVotes.configure({ dataDir: path.join(app.getPath('userData'), 'data') })
+  handle('surrenderVotes:load', async (options) => surrenderVotes.getRecord(options?.key))
+  handle('surrenderVotes:save', async (options) => surrenderVotes.saveRecord(options?.key, options?.record))
   const { createElectronChatService, registerChatIpc } = require('./chat-service')
   const { createNativeInputService } = require('./native-input-service')
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')

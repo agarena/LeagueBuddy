@@ -1344,6 +1344,8 @@ export const mockApi = {
     ok: true,
     data: { available: true, players: mockPlayerSummoners(puuids) },
   }),
+  surrenderVotesLoad: async () => ({ ok: true, data: null }),
+  surrenderVotesSave: async ({ record } = {}) => ({ ok: true, data: record || null }),
   banQuery: async ({ qq } = {}) => {
     const text = String(qq || '').trim()
     if (!/^\d{5,12}$/.test(text)) return { ok: false, error: '请输入 5 到 12 位数字的 QQ 号' }

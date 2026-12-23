@@ -96,6 +96,8 @@ contextBridge.exposeInMainWorld('lol', {
   banQuery: (opts) => ipcRenderer.invoke('ban:query', opts),
   banQueryBatch: (opts) => ipcRenderer.invoke('ban:queryBatch', opts),
   banBatchCancel: () => ipcRenderer.invoke('ban:batch:cancel'),
+  surrenderVotesLoad: (opts) => ipcRenderer.invoke('surrenderVotes:load', opts),
+  surrenderVotesSave: (opts) => ipcRenderer.invoke('surrenderVotes:save', opts),
   banFavoritesList: () => ipcRenderer.invoke('ban:favorites:list'),
   banFavoriteAdd: (opts) => ipcRenderer.invoke('ban:favorites:add', opts),
   banFavoriteRemove: (opts) => ipcRenderer.invoke('ban:favorites:remove', opts),
