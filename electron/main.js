@@ -161,6 +161,7 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 let win = null
+let persistWindowStateNow = null
 let chatService = null
 let voiceService = null
 let blueEssenceService = null
@@ -386,35 +387,50 @@ function createWindow({ load = true } = {}) {
   }
 
   // 先把窗口显示出来，再初始化其它功能，避免用户双击后长时间没有任何反馈
-  if (!demo4x3) {
-    if (!saved || saved.maximized !== false) thisWin.maximize()
-    else if (!restored) thisWin.center()
+  const willMaximize = !demo4x3 && (!saved || saved.maximized !== false)
+  if (willMaximize) {
+    thisWin.maximize()
+  } else if (!demo4x3) {
+    if (!restored) thisWin.center()
   } else {
     thisWin.center()
   }
   thisWin.show()
   if (demo4x3) thisWin.setBounds({ width: 1440, height: 1080 })
   appendStartupLog(`窗口已显示（启动 ${Date.now() - APP_START_AT}ms）`)
+  if (!demo4x3) {
+    const savedDesc = saved
+      ? `${saved.width}x${saved.height} @ ${saved.x},${saved.y} 最大化=${saved.maximized !== false}`
+      : '无记录'
+    const actionDesc = willMaximize ? '最大化' : (restored ? '按记录恢复' : '居中显示')
+    appendStartupLog(`窗口状态：记录=${savedDesc}，本次=${actionDesc}`)
+  }
 
   if (!demo4x3) {
     let saveTimer = null
-    const persistWindowState = () => {
+    const persistWindowState = (reason = 'auto') => {
       if (!settingsStore || thisWin.isDestroyed()) return
       try {
+        const minimized = thisWin.isMinimized()
         const maximized = thisWin.isMaximized()
-        const bounds = maximized ? thisWin.getNormalBounds() : thisWin.getBounds()
+        const bounds = maximized || minimized ? thisWin.getNormalBounds() : thisWin.getBounds()
         if (!bounds || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height) || bounds.width < 200 || bounds.height < 200) return
-        settingsStore.save({
-          window: {
-            x: Math.round(bounds.x),
-            y: Math.round(bounds.y),
-            width: Math.round(bounds.width),
-            height: Math.round(bounds.height),
-            maximized,
-          },
-        })
+        const previous = savedWindowState()
+        const nextMaximized = minimized ? !!(previous && previous.maximized !== false) : maximized
+        const next = {
+          x: Math.round(bounds.x),
+          y: Math.round(bounds.y),
+          width: Math.round(bounds.width),
+          height: Math.round(bounds.height),
+          maximized: nextMaximized,
+        }
+        settingsStore.save({ window: next })
+        if (reason !== 'auto') {
+          appendStartupLog(`窗口状态已保存（${reason}）：${next.width}x${next.height} @ ${next.x},${next.y} 最大化=${next.maximized}`)
+        }
       } catch { /* 保存窗口状态失败不影响使用 */ }
     }
+    persistWindowStateNow = (reason = 'quit') => persistWindowState(reason)
     const schedulePersist = () => {
       if (saveTimer) clearTimeout(saveTimer)
       saveTimer = setTimeout(() => {
@@ -430,7 +446,7 @@ function createWindow({ load = true } = {}) {
     thisWin.on('close', () => {
       if (saveTimer) clearTimeout(saveTimer)
       saveTimer = null
-      persistWindowState()
+      persistWindowState('close')
     })
   }
 
@@ -1078,11 +1094,13 @@ function registerIpc() {
     const logPath = path.join(app.getPath('userData'), 'relaunch.log')
 
     // 先释放单实例锁，避免提权后的新进程启动时被旧进程挡住
+    try { persistWindowStateNow?.('relaunch') } catch { /* ignore */ }
     try { app.releaseSingleInstanceLock() } catch { /* ignore */ }
     const reacquireLock = () => {
       try {
         if (!app.requestSingleInstanceLock()) {
           // 已有其他实例接管（例如新进程已启动），当前实例退出即可
+          try { persistWindowStateNow?.('relaunch') } catch { /* ignore */ }
           setTimeout(() => app.exit(0), 50)
         }
       } catch {
@@ -1417,6 +1435,19 @@ function registerIpc() {
 
 }
 
+let userDataChoice = null
+if (typeof app.setPath === 'function' && typeof app.getPath === 'function') {
+  try {
+    const exePath = app.isPackaged ? app.getPath('exe') : ''
+    const appPath = typeof app.getAppPath === 'function' ? app.getAppPath() : ''
+    userDataChoice = resolveUserDataDir({ isPackaged: !!app.isPackaged, exePath, appPath, env: process.env, osImpl: os })
+    if (userDataChoice && userDataChoice.dir) app.setPath('userData', userDataChoice.dir)
+  } catch (error) {
+    console.warn('[portable] 解析数据目录失败，使用默认路径:', error && error.message)
+  }
+}
+
+// 单实例锁放在 userData 重定向之后，锁文件才会落在便携目录内，不写到 %APPDATA%
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
 if (!gotSingleInstanceLock) {
@@ -1433,18 +1464,6 @@ if (!gotSingleInstanceLock) {
     win.show()
     win.focus()
   })
-
-  let userDataChoice = null
-  if (typeof app.setPath === 'function' && typeof app.getPath === 'function') {
-    try {
-      const exePath = app.isPackaged ? app.getPath('exe') : ''
-      const appPath = typeof app.getAppPath === 'function' ? app.getAppPath() : ''
-      userDataChoice = resolveUserDataDir({ isPackaged: !!app.isPackaged, exePath, appPath, env: process.env, osImpl: os })
-      if (userDataChoice && userDataChoice.dir) app.setPath('userData', userDataChoice.dir)
-    } catch (error) {
-      console.warn('[portable] 解析数据目录失败，使用默认路径:', error && error.message)
-    }
-  }
 
   let earlyLowSpec = false
   try {
@@ -1679,6 +1698,7 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
+  try { persistWindowStateNow?.('quit') } catch { /* ignore */ }
   try { chatStatusService?.stop() } catch { /* ignore */ }
   chatStatusService = null
   try { voiceHotkey?.stop() } catch { /* ignore */ }
@@ -1738,6 +1758,10 @@ app.on('before-quit', async (event) => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
+})
+
+app.on('session-end', () => {
+  try { persistWindowStateNow?.('session-end') } catch { /* ignore */ }
 })
 
 app.on('child-process-gone', (_event, details) => {

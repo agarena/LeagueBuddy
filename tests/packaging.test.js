@@ -257,6 +257,18 @@ test('主窗口记住上次大小与位置，换屏后回退到可见区域', ()
   assert.match(source, /settingsStore\.save\(\{\s*window:/)
 })
 
+test('窗口状态在提权重启、退出与会话结束时都会落盘，且单实例锁文件落在便携目录内', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /persistWindowStateNow\?\.\('relaunch'\)/)
+  assert.match(source, /persistWindowStateNow\?\.\('quit'\)/)
+  assert.match(source, /persistWindowStateNow\?\.\('session-end'\)/)
+  assert.match(source, /窗口状态：记录=/)
+  assert.match(source, /窗口状态已保存（/)
+  const setPathIndex = source.indexOf("app.setPath('userData'")
+  const lockIndex = source.indexOf('const gotSingleInstanceLock = app.requestSingleInstanceLock()')
+  assert.ok(setPathIndex > 0 && lockIndex > setPathIndex, '单实例锁应在 userData 重定向之后获取')
+})
+
 test('低配兼容模式：关闭硬件加速、按需安装全局钩子并暂停局内轮询', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(source, /function isLowSpecMode\(\)/)
