@@ -421,10 +421,13 @@ test('模式目录读取提示：读不到客户端列表时明示原因、标�
 
 test('各屏原画按固定英雄编号取，不依赖素材表里的英文代号；结算显示对局开始时间', () => {
   const { artChampionFor } = loadBundled('src/client/ui.jsx')
-  assert.equal(artChampionFor('sr', null), 887, '素材表为空时照样能取到原画编号')
+  assert.equal(artChampionFor('sr', null), 7, '素材表为空时照样能取到原画编号（召唤师峡谷原画与建议页一致：乐芙兰）')
+  assert.equal(artChampionFor('aram', null), 22, '极地大乱斗原画：艾希')
+  assert.equal(artChampionFor('arena', null), 875, '斗魂竞技场原画：瑟提')
+  assert.equal(artChampionFor('tft', null), 163, '云顶之弈原画：塔莉垭')
   assert.equal(artChampionFor('training', {}), 157)
   assert.equal(artChampionFor('ai-classic', null), 54)
-  assert.equal(artChampionFor('unknown', null), 84, '未知玩法退回默认原画')
+  assert.equal(artChampionFor('unknown', null), 103, '未知玩法退回默认原画：阿狸')
   const { whenText } = loadBundled('src/client/game/ResultScreen.jsx')
   const today = new Date()
   today.setHours(9, 5, 0, 0)

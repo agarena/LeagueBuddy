@@ -24,7 +24,7 @@ export default function ReadyCheckScreen({ readyCheck, queue, assets, automation
   const delaySec = Number(automation && automation.autoAcceptDelaySec) || 0
 
   let title = '准备进入选人'
-  let sub = '请在倒计时结束前接受，超时视为未接受并退出本次队列'
+  let sub = '请在倒计时内接受，超时视为未接受并退出本次队列'
   if (declined) { title = '已拒绝本局'; sub = '稍后会回到房间，可以重新开始匹配' }
   else if (everyone) { title = '所有人已接受'; sub = '即将进入选人' }
   else if (accepted) { title = '已接受'; sub = '等待其他玩家确认；倒计时结束前仍可以点「拒绝」取消接受' }
@@ -34,7 +34,7 @@ export default function ReadyCheckScreen({ readyCheck, queue, assets, automation
       <Backdrop championId={artChampionFor((queue && queue.group) || 'sr', assets)} assets={assets} />
       <div className="lb-found">
         <div className="lb-found-card">
-          <span className="lb-pill"><i />对手已找到</span>
+          <span className="lb-pill"><i />对局已找到</span>
           <h1 className="lb-found-title">{title}</h1>
           <p className="lb-found-sub">{(queue && queue.name) ? `${queue.name} · ` : ''}{sub}</p>
           <div className={'lb-ring' + (remain <= 3 && !declined && !everyone ? ' low' : '')} style={{ '--p': declined || everyone ? 1 : ratio }} role="timer" aria-label="剩余秒数">

@@ -125,13 +125,14 @@ export function Backdrop({ championId = 0, assets = null, dim = false }) {
   )
 }
 
-// 每个玩法用一张英雄原画做底，直接按英雄编号取：不经过素材表的英文代号，素材表没读到时原画照样能显示
+// 每个玩法用一张英雄原画做底，直接按英雄编号取：不经过素材表的英文代号，素材表没读到时原画照样能显示。
+// 英雄与改版建议页一致：召唤师峡谷 乐芙兰、经典 盖伦、大乱斗 艾希、斗魂竞技场 瑟提、云顶 塔莉垭。
 const GROUP_ART = {
-  sr: 887,
+  sr: 7,
   classic: 86,
-  aram: 164,
-  arena: 136,
-  tft: 7,
+  aram: 22,
+  arena: 875,
+  tft: 163,
   other: 222,
   'ai-sr': 99,
   'ai-classic': 54,
@@ -139,7 +140,7 @@ const GROUP_ART = {
   'ai-other': 17,
   training: 157,
 }
-const DEFAULT_ART = 84
+const DEFAULT_ART = 103
 
 export function artChampionFor(groupKey) {
   return GROUP_ART[groupKey] || DEFAULT_ART

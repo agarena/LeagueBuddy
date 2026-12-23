@@ -222,7 +222,7 @@ export default function ModePicker({
           <span className="lb-tile-name">{group.name}</span>
           <span className="lb-tile-meta">
             {group.badge ? <span className="lb-tag line">{group.badge}</span> : null}
-            <span>{playable ? `${playable} 个模式可选` : '暂未开放'}</span>
+            <span>{playable ? `${playable} 个模式` : '暂未开放'}</span>
             <IconArrowLeft size={16} style={{ transform: 'rotate(180deg)' }} />
           </span>
         </span>
