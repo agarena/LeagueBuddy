@@ -223,22 +223,53 @@ test('portable launcher clears Mark-of-the-Web and disables Electron sandbox on 
   const launcher = fs.readFileSync(path.join(ROOT, 'tools', 'launcher', 'Launcher.cs'), 'utf8')
   assert.match(launcher, /Zone\.Identifier/)
   assert.match(launcher, /static extern bool DeleteFile/)
-  assert.match(launcher, /UnblockDirectory\(baseDir\)/)
+  assert.match(launcher, /UnblockAppFiles\(baseDir, appDir, Application\.ExecutablePath\)/)
   assert.match(launcher, /--no-sandbox/)
   assert.match(launcher, /Arguments = BuildArguments\(args\)/)
-  assert.match(launcher, /WaitForExit\(5000\)/)
   assert.match(launcher, /退出码/)
   const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(main, /appendSwitch\('no-sandbox'\)/)
   assert.match(main, /relaunchArgs[\s\S]{0,160}'--no-sandbox'/)
 })
 
-function loadMainShutdownHarness() {
+test('portable launcher 不会在盘符根目录递归整盘，并以置顶提示覆盖所有静默退出路径', () => {
+  const launcher = fs.readFileSync(path.join(ROOT, 'tools', 'launcher', 'Launcher.cs'), 'utf8')
+  assert.match(launcher, /UnblockFile\(selfExe\)/)
+  assert.match(launcher, /UnblockTree\(appDir\)/)
+  assert.doesNotMatch(launcher, /UnblockDirectory\(baseDir\)/)
+  assert.match(launcher, /\[launcher\]/)
+  assert.match(launcher, /DescribeSameNameProcesses/)
+  assert.match(launcher, /TryActivateExistingWindow/)
+  assert.match(launcher, /exitCode == 0/)
+  assert.match(launcher, /LeagueBuddy 启动超时/)
+  assert.match(launcher, /Windows 10 及以上/)
+  assert.match(launcher, /DefaultDesktopOnly/)
+})
+
+test('main process 在单实例锁失败、模块加载失败与退出卡住时都会记录日志或提示', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /\[early\]/)
+  assert.match(source, /单实例锁获取失败/)
+  assert.match(source, /启动模块加载失败/)
+  assert.match(source, /退出等待服务停止超过 8 秒/)
+  assert.match(source, /\[shutdown\] 服务停止超过 8 秒，强制退出/)
+  assert.match(source, /installConsoleLogBridge\(\)/)
+  assert.match(source, /child-process-gone/)
+  assert.match(source, /GPU 功能状态/)
+  assert.match(source, /主显示器/)
+  assert.match(source, /渲染进程错误/)
+})
+
+function loadMainShutdownHarness(options = {}) {
   const app = new EventEmitter()
   const quits = []
   app.requestSingleInstanceLock = () => false
   app.quit = () => quits.push('quit')
   app.setAppUserModelId = () => {}
+  if (options.logDir) {
+    app.isPackaged = false
+    app.getPath = (name) => (name === 'userData' ? options.logDir : '')
+  }
   const processStub = new EventEmitter()
   processStub.env = {}
   processStub.platform = process.platform
@@ -321,6 +352,17 @@ async function runBeforeQuit(harness, services) {
   await handler({ preventDefault: () => { prevented = true } }).catch(() => {})
   return prevented
 }
+
+test('单实例锁失败会写入启动日志，不再静默退出', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lqb-lock-'))
+  try {
+    loadMainShutdownHarness({ logDir: dir })
+    const log = fs.readFileSync(path.join(dir, 'startup.log'), 'utf8')
+    assert.match(log, /单实例锁获取失败/)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
 
 for (const failing of ['voice', 'chat']) {
   test(`before-quit attempts every stop and skips forceStop when ${failing} fails`, async () => {

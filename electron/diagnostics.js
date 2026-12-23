@@ -11,6 +11,8 @@ function collectEnvironment({ app, isElevated, extra } = {}) {
     platform: `${process.platform} ${process.arch}`,
     osRelease: os.release(),
     locale: (process.env.LANG || process.env.LC_ALL || '').trim(),
+    cpu: `${Array.isArray(os.cpus()) ? os.cpus().length : 0} 核 ${(os.cpus()[0] && os.cpus()[0].model) || ''}`.trim(),
+    memoryMB: `${Math.round(os.totalmem() / 1048576)}（可用 ${Math.round(os.freemem() / 1048576)}）`,
     exePath: process.execPath || '',
     userData: app && typeof app.getPath === 'function' ? safePath(app, 'userData') : '',
     elevated: typeof isElevated === 'function' ? !!isElevated() : undefined,

@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.51**（内部更新，尚未发布到下载页） |
+| 本地最新版本（源码 / 测试版） | **1.1.52**（内部更新，尚未发布到下载页） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.51-202612231936-x64.zip`（128,021,031 B，SHA256 `B744620183C04630E8A735D4BBB5C24D4766A280FE12D28527E8D05DB019E21F`） |
+| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.52-202612232028-x64.zip`（128,026,147 B，SHA256 `89C3E2CF953ACF5DBF53CB7E7B64F9F386A99702F6A04BF0C8E202E95D9B866A`） |
 | 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
@@ -170,6 +170,10 @@ build/       应用图标
 ## 客户端设计稿状态
 
 - 旧的客户端高保真原型稿（`prototype/client/`）、配套素材重建脚本（`tools/prepare-client-demo-assets.py`、`tools/client-demo-assets.manifest.json`）以及旧客户端改版参考（`.tmp/room-redesign/`、`.tmp/room-audit/`、`.tmp/room-impl/`）已删除；后续会重新设计客户端设计稿。
+
+## 待办需求记录
+
+- 用户提出的未排期需求统一记录在 `docs/待办需求.md`（滚动条悬停变宽、低配对局/符文页黑屏、记住窗口大小、战利品三合一范围、战绩 MVP/SVP、高清屏字体等），实现或决定不做后同步更新该文件。
 
 ## 已屏蔽 / 暂缓功能（记录事实状态）
 

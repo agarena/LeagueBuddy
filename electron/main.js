@@ -5,18 +5,144 @@ const fs = require('node:fs')
 const crypto = require('node:crypto')
 const os = require('node:os')
 
-const core = require('../core')
-const connection = core.connection
-const catalog = core.catalog
-const store = require('../core/lcu/store')
-const { scheduleTestAutoExit } = require('./test-auto-exit')
-const { buildClaimNotification } = require('../core/claim-notify')
-const { createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings')
-const { formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensitive } = require('./diagnostics')
-const { getKnownError } = require('../core/error-catalog')
-const { createConnectionManager } = require('../core/lcu/connection-manager')
-const { createWeGameService } = require('../core/game/wegame')
-const { resolveUserDataDir } = require('./user-data')
+// 启动早期日志：在核心模块加载和 app ready 之前也能落盘，方便排查“双击无反应”类问题。
+function earlyStartupLogDirs() {
+  const dirs = []
+  try {
+    if (app.isPackaged && typeof app.getPath === 'function') {
+      const exe = app.getPath('exe')
+      if (exe) dirs.push(path.join(path.dirname(exe), 'userdata'))
+    }
+  } catch { /* ignore */ }
+  try {
+    if (typeof app.getPath === 'function') {
+      const dir = app.getPath('userData')
+      if (dir && !dirs.includes(dir)) dirs.push(dir)
+    }
+  } catch { /* ignore */ }
+  return dirs
+}
+
+function earlyStartupLogPath() {
+  const dirs = earlyStartupLogDirs()
+  return dirs.length ? path.join(dirs[0], 'startup.log') : ''
+}
+
+function writeEarlyStartupLog(message, error) {
+  const detail = error
+    ? ` ${(error && error.stack) || (error && error.message) || String(error)}`
+    : ''
+  const line = `[${new Date().toISOString()}] [early] ${message}${detail}\n`
+  const dirs = earlyStartupLogDirs()
+  for (const dir of dirs) {
+    try {
+      fs.mkdirSync(dir, { recursive: true })
+      fs.appendFileSync(path.join(dir, 'startup.log'), line, 'utf8')
+      return
+    } catch { /* 尝试下一个目录 */ }
+  }
+}
+
+function showNativeFatal(title, detail) {
+  try {
+    if (dialog && typeof dialog.showErrorBox === 'function') dialog.showErrorBox(title, detail)
+  } catch { /* ignore */ }
+}
+
+// 把主进程的 console.error / console.warn 同步写入 startup.log，打包后没有控制台也能看到错误。
+function installConsoleLogBridge() {
+  try {
+    if (console.__startupLogBridge) return
+    const rawError = typeof console.error === 'function' ? console.error.bind(console) : null
+    const rawWarn = typeof console.warn === 'function' ? console.warn.bind(console) : null
+    const formatArg = (value) => {
+      if (value instanceof Error) return value.stack || value.message || String(value)
+      if (typeof value === 'string') return value
+      if (value === undefined) return 'undefined'
+      try {
+        const text = JSON.stringify(value)
+        return text === undefined ? String(value) : text
+      } catch {
+        return String(value)
+      }
+    }
+    const write = (level, args) => {
+      try {
+        let line = args.map(formatArg).join(' ')
+        if (line.length > 4000) line = line.slice(0, 4000) + '…'
+        if (typeof redactSensitive === 'function') line = redactSensitive(line)
+        writeEarlyStartupLog(level + ' ' + line)
+      } catch { /* ignore */ }
+    }
+    if (rawError) {
+      console.error = (...args) => {
+        rawError(...args)
+        write('console.error', args)
+      }
+    }
+    if (rawWarn) {
+      console.warn = (...args) => {
+        rawWarn(...args)
+        write('console.warn', args)
+      }
+    }
+    console.__startupLogBridge = true
+  } catch { /* ignore */ }
+}
+
+installConsoleLogBridge()
+
+process.on('uncaughtException', (e) => {
+  try { console.error('[uncaught]', e) } catch { /* ignore */ }
+  writeEarlyStartupLog('未捕获异常', e)
+  try { appendStartupLog('未捕获异常', e) } catch { /* ignore */ }
+})
+process.on('unhandledRejection', (e) => {
+  try { console.error('[unhandled]', e) } catch { /* ignore */ }
+  writeEarlyStartupLog('未处理 Promise 拒绝', e)
+  try { appendStartupLog('未处理 Promise 拒绝', e) } catch { /* ignore */ }
+})
+
+let core
+let connection
+let catalog
+let store
+let scheduleTestAutoExit
+let buildClaimNotification
+let createSettingsStore
+let LOAD_COUNT_OPTIONS
+let DEFAULT_LOAD_COUNT
+let formatStartupHeader
+let formatDiagnostic
+let formatErrorPageHtml
+let redactSensitive
+let getKnownError
+let createConnectionManager
+let createWeGameService
+let resolveUserDataDir
+
+try {
+  core = require('../core')
+  connection = core.connection
+  catalog = core.catalog
+  store = require('../core/lcu/store')
+  ;({ scheduleTestAutoExit } = require('./test-auto-exit'))
+  ;({ buildClaimNotification } = require('../core/claim-notify'))
+  ;({ createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings'))
+  ;({ formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensitive } = require('./diagnostics'))
+  ;({ getKnownError } = require('../core/error-catalog'))
+  ;({ createConnectionManager } = require('../core/lcu/connection-manager'))
+  ;({ createWeGameService } = require('../core/game/wegame'))
+  ;({ resolveUserDataDir } = require('./user-data'))
+} catch (error) {
+  writeEarlyStartupLog('启动模块加载失败', error)
+  showNativeFatal(
+    'LeagueBuddy 启动失败',
+    `程序启动文件加载失败：\n${(error && (error.stack || error.message)) || String(error)}\n\n日志：${earlyStartupLogPath() || '无法写入'}`
+  )
+  try { app.exit(1) } catch { /* ignore */ }
+  throw error
+}
 
 app.setAppUserModelId('com.yg.leaguebuddy')
 if (app.commandLine && typeof app.commandLine.appendSwitch === 'function') {
@@ -67,7 +193,7 @@ const STARTUP_WATCHDOG_MS = 15000
 
 function isElevatedSafe() {
   try {
-    return typeof connection.isElevated === 'function' ? connection.isElevated() : false
+    return connection && typeof connection.isElevated === 'function' ? connection.isElevated() : false
   } catch {
     return false
   }
@@ -266,6 +392,9 @@ function createWindow({ load = true } = {}) {
   // renderer 错误/警告转发到主进程控制台（便于后台启动时诊断首屏问题）
   thisWin.webContents.on('console-message', (_event, level, message, line, sourceId) => {
     if (level >= 2) console.log('[renderer:%s] %s (%s:%s)', level >= 3 ? 'error' : 'warn', message, sourceId, line)
+    if (level >= 3) {
+      try { appendStartupLog(`渲染进程错误: ${String(message).slice(0, 1000)} (${sourceId}:${line})`) } catch { /* ignore */ }
+    }
   })
 
   if (load) loadMainUI()
@@ -1192,6 +1321,7 @@ function registerIpc() {
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 
 if (!gotSingleInstanceLock) {
+  writeEarlyStartupLog('单实例锁获取失败：已有 LeagueBuddy 实例或残留进程，本次启动退出')
   app.quit()
 } else {
   app.on('second-instance', () => {
@@ -1237,6 +1367,18 @@ if (!gotSingleInstanceLock) {
     // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
     startStartupWatchdog()
+    try {
+      if (typeof app.getGPUFeatureStatus === 'function') {
+        appendStartupLog(`GPU 功能状态: ${JSON.stringify(app.getGPUFeatureStatus())}`)
+      }
+    } catch { /* ignore */ }
+    try {
+      const { screen } = require('electron')
+      if (screen && typeof screen.getPrimaryDisplay === 'function') {
+        const display = screen.getPrimaryDisplay()
+        appendStartupLog(`主显示器: ${display.size.width}x${display.size.height} 缩放 ${display.scaleFactor}x`)
+      }
+    } catch { /* ignore */ }
     try {
       await loadSplash()
     } catch (error) {
@@ -1426,6 +1568,11 @@ app.on('before-quit', async (event) => {
   connectionManager = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return
   event.preventDefault()
+  const forceExitTimer = setTimeout(() => {
+    console.error('[shutdown] 服务停止超过 8 秒，强制退出')
+    writeEarlyStartupLog('退出等待服务停止超过 8 秒，强制结束进程，避免残留后台进程挡住下次启动')
+    try { app.exit(0) } catch { /* ignore */ }
+  }, 8000)
   let stopFailed = false
   for (const [name, service] of [
     ['voiceService', voiceService],
@@ -1451,6 +1598,7 @@ app.on('before-quit', async (event) => {
       console.error('[shutdown] nativeInputService forceStop failed', error)
     }
   }
+  clearTimeout(forceExitTimer)
   app.quit()
 })
 
@@ -1458,11 +1606,11 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
-process.on('uncaughtException', (e) => {
-  console.error('[uncaught]', e)
-  appendStartupLog('未捕获异常', e)
-})
-process.on('unhandledRejection', (e) => {
-  console.error('[unhandled]', e)
-  appendStartupLog('未处理 Promise 拒绝', e)
+app.on('child-process-gone', (_event, details) => {
+  const type = (details && details.type) || 'unknown'
+  const reason = (details && details.reason) || 'unknown'
+  const exitCode = details && details.exitCode != null ? details.exitCode : ''
+  const line = `子进程异常退出: type=${type} reason=${reason} exitCode=${exitCode}`
+  writeEarlyStartupLog(line)
+  try { appendStartupLog(line) } catch { /* ignore */ }
 })
