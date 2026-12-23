@@ -69,6 +69,15 @@ const ERRORS = Object.freeze({
     ],
     actions: ['elevate', 'copyError'],
   },
+  MULTIPLE_CLIENTS: {
+    title: '检测到多个英雄联盟客户端',
+    reason: '同时检测到多个英雄联盟客户端，请选择要连接的一个。',
+    solutions: [
+      '在客户端列表里点击要连接的一个，会立即连接并进入对应账号。',
+      '如果其中一个是多开的客户端或尚未退出的残留进程，关掉多余的客户端后会自动连接剩下的那个。',
+    ],
+    actions: ['copyError'],
+  },
   LOCKFILE_EMPTY: {
     title: '客户端凭据暂时不可用',
     reason: '检测到客户端，但连接信息为空或读取失败。',

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { IconGamepad, IconLock } from './Icon.jsx'
+import ClientPicker from './ClientPicker.jsx'
 import { useClientLink } from '../lib/clientLink.js'
 
 export default function NotConnected({ status, onElevate, hint }) {
@@ -10,6 +11,8 @@ export default function NotConnected({ status, onElevate, hint }) {
   const offline = !initialConnecting && !needsElevation && !(status && status.clientRunning)
   const connecting = status && status.state === 'connecting'
   const known = status && status.known
+  const clients = Array.isArray(status && status.clients) ? status.clients : []
+  const multipleClients = !initialConnecting && !needsElevation && !connecting && clients.length > 1
   const hasGame = !!(gameInfo && gameInfo.executablePath)
   const missingGame = !!(gameInfo && !gameInfo.ok)
 
@@ -22,6 +25,13 @@ export default function NotConnected({ status, onElevate, hint }) {
       state: status && status.state,
       clientRunning: status && status.clientRunning,
       needsElevation: status && status.needsElevation,
+      clients: clients.map((item) => ({
+        pid: item.pid,
+        port: item.port,
+        source: item.source,
+        region: item.region,
+        account: item.summoner ? `${item.summoner.gameName || ''}#${item.summoner.tagLine || ''}` : '',
+      })),
     }, null, 2)
     try {
       if (window.lol && typeof window.lol.copyText === 'function') await window.lol.copyText(text)
@@ -39,15 +49,19 @@ export default function NotConnected({ status, onElevate, hint }) {
       ? '需要管理员权限才能读取客户端凭据'
       : connecting
         ? '正在连接客户端…'
-        : status && status.clientRunning
-          ? '已检测到客户端，但连接失败'
-          : '未检测到英雄联盟客户端'
+        : multipleClients
+          ? '检测到多个英雄联盟客户端'
+          : status && status.clientRunning
+            ? '已检测到客户端，但连接失败'
+            : '未检测到英雄联盟客户端'
 
   const desc = initialConnecting || connecting
     ? '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
     : needsElevation
       ? (known && known.reason) || '客户端凭据只能从进程启动参数读取，需要管理员权限。点击下方按钮重启即可。'
-      : (known && known.reason) || status?.reason || hint || '点击下方按钮启动 WeGame，登录英雄联盟后会自动连接。'
+      : multipleClients
+        ? '同时有多个客户端在运行，点击下方列表里要连接的一个即可。'
+        : (known && known.reason) || status?.reason || hint || '点击下方按钮启动 WeGame，登录英雄联盟后会自动连接。'
 
   return (
     <div className="nc-wrap">
@@ -66,6 +80,8 @@ export default function NotConnected({ status, onElevate, hint }) {
         </div>
 
         <p className="nc-desc">{desc}</p>
+
+        {multipleClients ? <ClientPicker clients={clients} /> : null}
 
         {offline ? (
           <ol className="nc-steps">
@@ -126,7 +142,7 @@ export default function NotConnected({ status, onElevate, hint }) {
           ) : null}
         </div>
 
-        {status && status.reason && !needsElevation && !known ? (
+        {status && status.reason && !needsElevation && !known && status.reason !== desc ? (
           <div className="nc-detail">{status.reason}</div>
         ) : null}
       </div>

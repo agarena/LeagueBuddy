@@ -163,7 +163,10 @@ test('multiple clients require selection and never leak tokens', async () => {
     let status = h.manager.getStatus()
     assert.equal(status.connected, false)
     assert.equal(status.clients.length, 2)
+    assert.equal(status.code, 'MULTIPLE_CLIENTS')
+    assert.ok(status.known)
     assert.equal(status.reason.includes('多个'), true)
+    assert.equal(status.clients.every((client) => client.summoner && client.summoner.gameName === '测试'), true, '候选列表带回账号名便于选择')
     assert.equal(JSON.stringify(status).includes('50001'), true)
     assert.equal(JSON.stringify(status).includes('"a"'), false)
 
@@ -173,6 +176,25 @@ test('multiple clients require selection and never leak tokens', async () => {
     status = h.manager.getStatus()
     assert.equal(status.client.pid, 402)
     assert.equal(status.port, 50002)
+  } finally {
+    h.manager.stop()
+  }
+})
+
+test('multiple candidates auto-connect when only one is reachable', async () => {
+  const h = createHarness()
+  try {
+    h.setClients([
+      { pid: 411, port: 50011, token: 'a', source: 'process' },
+      { pid: 412, port: 50012, token: 'b', source: 'lockfile', forceVerifyFail: true },
+    ], { uxProcessCount: 1 })
+    h.manager.start()
+    await h.manager.flush()
+    assert.equal(await waitFor(() => h.manager.getStatus().connected), true)
+    const status = h.manager.getStatus()
+    assert.equal(status.client.pid, 411)
+    assert.equal(status.port, 50011)
+    assert.equal(h.verified.some((client) => client.pid === 412), true, '先校验候选是否真的可连接')
   } finally {
     h.manager.stop()
   }

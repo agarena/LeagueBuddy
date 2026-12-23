@@ -863,6 +863,34 @@ export const mockApi = {
     } catch { /* ignore */ }
     if (stage === 'disconnected') {
       const mode = offline || 'both'
+      if (mode === 'multiple') {
+        return {
+          ok: true,
+          data: {
+            connected: false,
+            state: 'disconnected',
+            port: 0,
+            source: '',
+            code: 'MULTIPLE_CLIENTS',
+            reason: '同时检测到多个英雄联盟客户端，请选择要连接的一个。',
+            known: {
+              code: 'MULTIPLE_CLIENTS',
+              title: '检测到多个英雄联盟客户端',
+              reason: '同时检测到多个英雄联盟客户端，请选择要连接的一个。',
+              solutions: ["在客户端列表里点击要连接的一个，会立即连接并进入对应账号。"],
+              actions: ['copyError'],
+            },
+            clients: [
+              { pid: 4001, port: 50001, source: 'process', region: 'HN1', summoner: { gameName: '测试召唤师', tagLine: '0823', level: 214 } },
+              { pid: 4002, port: 50002, source: 'lockfile', region: 'HN1', summoner: { gameName: '小号', tagLine: '0002', level: 32 } },
+            ],
+            needsElevation: false,
+            elevated: true,
+            clientRunning: true,
+            summoner: null,
+          },
+        }
+      }
       const elevation = mode === 'elevation'
       const both = mode === 'both'
       return {

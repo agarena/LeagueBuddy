@@ -14,6 +14,7 @@ import { useShowSummonerName } from '../lib/nameVisibility.js'
 import { useClientLink } from '../lib/clientLink.js'
 import { useAppSettings } from '../lib/settings.js'
 import DraftScreen from '../client/draft/DraftScreen.jsx'
+import ClientPicker from '../components/ClientPicker.jsx'
 import IngameScreen from '../client/game/IngameScreen.jsx'
 import ResultScreen from '../client/game/ResultScreen.jsx'
 import ModePicker from '../client/modes/ModePicker.jsx'
@@ -301,24 +302,30 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     const noClient = !!status && !clientRunning && !status.connected && !needsElevation
     const missingGame = !!(gameInfo && gameInfo.ok === false)
     const known = status && status.known
+    const clients = Array.isArray(status && status.clients) ? status.clients : []
+    const multipleClients = !checking && clients.length > 1
     const title = checking
       ? '正在自动检测客户端…'
       : noAdmin && noClient
         ? '还差两步，完成后自动进入房间'
-        : noAdmin
-          ? '需要管理员权限才能读取客户端凭据'
-          : noClient
-            ? '连接英雄联盟客户端后开始'
-            : '已检测到客户端，正在等待连接'
+        : multipleClients
+          ? '检测到多个英雄联盟客户端'
+          : noAdmin
+            ? '需要管理员权限才能读取客户端凭据'
+            : noClient
+              ? '连接英雄联盟客户端后开始'
+              : '已检测到客户端，正在等待连接'
     const desc = checking
       ? '正在后台自动检测英雄联盟客户端与登录状态。检测完成后这里会自动进入房间，不需要任何手动操作。'
       : noAdmin && noClient
         ? '请按下面两步操作：先以管理员权限重启 LeagueBuddy，再启动英雄联盟客户端。完成后这边会自动连接并进入房间。'
-        : noAdmin
-          ? '客户端正在运行，但读取连接凭据需要管理员权限。按下面步骤以管理员权限重启后会继续自动连接。'
-          : noClient
-            ? '在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的选人禁用流程。启动并登录客户端后这里会自动就绪。'
-            : (known && known.reason) || (status && status.reason) || '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
+        : multipleClients
+          ? '同时有多个客户端在运行，点击下方列表里要连接的一个即可。'
+          : noAdmin
+            ? '客户端正在运行，但读取连接凭据需要管理员权限。按下面步骤以管理员权限重启后会继续自动连接。'
+            : noClient
+              ? '在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的选人禁用流程。启动并登录客户端后这里会自动就绪。'
+              : (known && known.reason) || (status && status.reason) || '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
     let stepNo = 0
     const nextStep = () => String((stepNo += 1)).padStart(2, '0')
     const steps = [
@@ -352,6 +359,7 @@ export default function ClientPage({ api, visible = true, connected = false, sta
             <span className="lb-pill"><i />客户端 · {checking ? '检测中' : '未连接'}</span>
             <h1>{title}</h1>
             <p>{desc}</p>
+            {multipleClients ? <ClientPicker clients={clients} api={api} /> : null}
             {!checking && (noAdmin || noClient) ? (
               <ol className={'lb-off-steps' + ((noAdmin ? 1 : 0) + (noClient ? 1 : 0) === 1 ? ' single' : '')}>{steps}</ol>
             ) : null}

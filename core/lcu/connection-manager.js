@@ -136,6 +136,8 @@ function createConnectionManager(options = {}) {
   let manualDisconnected = false
   let selectedPid = null
   let resumeAttempted = false
+  let multiProbe = { key: '', at: 0, live: [] }
+  let multiLogKey = ''
 
   function notify() {
     state.at = now()
@@ -388,6 +390,23 @@ function createConnectionManager(options = {}) {
     }
   }
 
+  async function probeMultiClients(clients) {
+    const key = clients.map((c) => `${c.pid || ''}:${c.port || ''}`).sort().join('|')
+    if (multiProbe.key === key && now() - multiProbe.at < 5000) return multiProbe.live
+    const checks = await Promise.all(clients.map(async (client) => {
+      try {
+        const verified = await verifyClient({ ...client })
+        if (!verified) return null
+        return { ...client, summoner: verified.summoner || client.summoner || null }
+      } catch {
+        return null
+      }
+    }))
+    const live = checks.filter(Boolean)
+    multiProbe = { key, at: now(), live }
+    return live
+  }
+
   async function pollNow({ force = false } = {}) {
     if (stopped || !started) return getStatus()
     if (pollPromise) return pollPromise
@@ -463,14 +482,39 @@ function createConnectionManager(options = {}) {
           if (picked && autoConnect && !manualDisconnected) {
             activeConnect = attemptConnect(picked).finally(() => { activeConnect = null })
           } else {
-            setDisconnected({
-              code: '',
-              reason: '检测到多个英雄联盟客户端，请选择要连接的一个。',
-              clientRunning: true,
-              needsElevation: false,
-              elevated: state.elevated,
-            })
-            notify()
+            let candidates = clients
+            let autoPicked = null
+            if (autoConnect && !manualDisconnected) {
+              const live = await probeMultiClients(clients)
+              if (stopped) return getStatus()
+              if (live.length === 1) {
+                autoPicked = live[0]
+                candidates = live
+                state.clients = live
+                selectedPid = live[0].pid || null
+              } else if (live.length > 1) {
+                candidates = live
+                state.clients = live
+              }
+            }
+            if (autoPicked) {
+              log(`检测到多个客户端候选，只有 PID=${autoPicked.pid || '-'} 端口=${autoPicked.port || '-'} 可连接，自动连接`)
+              activeConnect = attemptConnect(autoPicked).finally(() => { activeConnect = null })
+            } else {
+              const key = candidates.map((c) => `${c.pid || ''}:${c.port || ''}`).sort().join('|')
+              if (key !== multiLogKey) {
+                multiLogKey = key
+                log('检测到多个客户端候选: ' + candidates.map((c) => `PID=${c.pid || '-'} 端口=${c.port || '-'}`).join(', '))
+              }
+              setDisconnected({
+                code: 'MULTIPLE_CLIENTS',
+                reason: '检测到多个英雄联盟客户端，请选择要连接的一个。',
+                clientRunning: true,
+                needsElevation: false,
+                elevated: state.elevated,
+              })
+              notify()
+            }
           }
         } else if (state.hasClientWithoutCommandLine || (processCount > 0 && clients.length === 0)) {
           const elevated = state.elevated
@@ -563,15 +607,19 @@ function createConnectionManager(options = {}) {
     }
   }
 
-  async function connect(pid) {
+  async function connect(selection) {
     manualDisconnected = false
-    selectedPid = pid != null ? Number(pid) : null
+    const sel = selection && typeof selection === 'object' ? selection : { pid: selection }
+    const wantPid = sel.pid != null ? Number(sel.pid) : null
+    const wantPort = sel.port != null ? Number(sel.port) : null
+    selectedPid = wantPid
     retryTimer && clearTimer(retryTimer)
     retryTimer = null
     await pollNow({ force: true })
-    if (selectedPid != null && state.state === 'disconnected' && !connecting) {
-      const target = state.clients.find((c) => c.pid === selectedPid)
+    if ((wantPid != null || wantPort != null) && state.state === 'disconnected' && !connecting) {
+      const target = state.clients.find((c) => (wantPid != null && c.pid === wantPid) || (wantPort != null && c.port === wantPort))
       if (target) {
+        selectedPid = target.pid != null ? target.pid : null
         activeConnect = attemptConnect(target).finally(() => { activeConnect = null })
       }
     }
