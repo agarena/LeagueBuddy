@@ -91,7 +91,7 @@ function defaultLastConnectedStore(userDataDir) {
 
 function createConnectionManager(options = {}) {
   const listClients = options.listClients || (() => connection.probeClients())
-  const verifyClient = options.verifyClient || ((client) => connection.verify(client))
+  const verifyClient = options.verifyClient || ((client, timeout) => connection.verify(client, timeout))
   const createSocket = options.createSocket || defaultCreateSocket
   const invalidate = options.invalidate || (() => connection.invalidate())
   const lastStore = options.lastStore || (options.userDataDir ? defaultLastConnectedStore(options.userDataDir) : { load: () => null, save: () => {}, clear: () => {} })
@@ -392,10 +392,11 @@ function createConnectionManager(options = {}) {
 
   async function probeMultiClients(clients) {
     const key = clients.map((c) => `${c.pid || ''}:${c.port || ''}`).sort().join('|')
-    if (multiProbe.key === key && now() - multiProbe.at < 5000) return multiProbe.live
+    // 只缓存校验成功的候选；全部失败（客户端还在启动/残留进程）时下次轮询立即重试
+    if (multiProbe.key === key && multiProbe.live.length > 0 && now() - multiProbe.at < 5000) return multiProbe.live
     const checks = await Promise.all(clients.map(async (client) => {
       try {
-        const verified = await verifyClient({ ...client })
+        const verified = await verifyClient({ ...client }, 1500)
         if (!verified) return null
         return { ...client, summoner: verified.summoner || client.summoner || null }
       } catch {
@@ -484,6 +485,7 @@ function createConnectionManager(options = {}) {
           } else {
             let candidates = clients
             let autoPicked = null
+            let waitingForClients = false
             if (autoConnect && !manualDisconnected) {
               const live = await probeMultiClients(clients)
               if (stopped) return getStatus()
@@ -495,12 +497,24 @@ function createConnectionManager(options = {}) {
               } else if (live.length > 1) {
                 candidates = live
                 state.clients = live
+              } else {
+                // 候选都还连不上：通常是客户端正在启动或残留进程未退出，等下一轮轮询自动重试
+                waitingForClients = true
+                state.clients = []
+                setDisconnected({
+                  code: 'CLIENT_STARTING',
+                  reason: '检测到英雄联盟客户端，正在等待客户端就绪后自动连接。',
+                  clientRunning: true,
+                  needsElevation: false,
+                  elevated: state.elevated,
+                })
+                notify()
               }
             }
             if (autoPicked) {
               log(`检测到多个客户端候选，只有 PID=${autoPicked.pid || '-'} 端口=${autoPicked.port || '-'} 可连接，自动连接`)
               activeConnect = attemptConnect(autoPicked).finally(() => { activeConnect = null })
-            } else {
+            } else if (!waitingForClients) {
               const key = candidates.map((c) => `${c.pid || ''}:${c.port || ''}`).sort().join('|')
               if (key !== multiLogKey) {
                 multiLogKey = key

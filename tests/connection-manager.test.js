@@ -200,6 +200,36 @@ test('multiple candidates auto-connect when only one is reachable', async () => 
   }
 })
 
+test('multiple candidates all unreachable wait and auto-connect once one is ready', async () => {
+  const h = createHarness()
+  try {
+    h.setClients([
+      { pid: 421, port: 50021, token: 'a', source: 'lockfile', forceVerifyFail: true },
+      { pid: 422, port: 50022, token: 'b', source: 'process', forceVerifyFail: true },
+    ], { uxProcessCount: 1 })
+    h.manager.start()
+    await h.manager.flush()
+    await wait(10)
+    let status = h.manager.getStatus()
+    assert.equal(status.connected, false)
+    assert.equal(status.code, 'CLIENT_STARTING', '客户端还在启动时不应误报多个客户端')
+    assert.equal(status.clients.length, 0)
+    assert.equal(status.reason.includes('多个'), false)
+
+    h.setClients([
+      { pid: 421, port: 50021, token: 'a', source: 'lockfile', forceVerifyFail: true },
+      { pid: 422, port: 50022, token: 'b', source: 'process' },
+    ], { uxProcessCount: 1 })
+    await h.manager.pollNow({ force: true })
+    await h.manager.flush()
+    assert.equal(await waitFor(() => h.manager.getStatus().connected), true)
+    status = h.manager.getStatus()
+    assert.equal(status.client.pid, 422)
+  } finally {
+    h.manager.stop()
+  }
+})
+
 test('needs elevation is reported when client is running but command line is unreadable', async () => {
   const h = createHarness()
   try {

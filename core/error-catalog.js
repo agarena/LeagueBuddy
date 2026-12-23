@@ -69,6 +69,15 @@ const ERRORS = Object.freeze({
     ],
     actions: ['elevate', 'copyError'],
   },
+  CLIENT_STARTING: {
+    title: '检测到客户端，正在等待连接',
+    reason: '检测到英雄联盟客户端，正在等待客户端就绪后自动连接。',
+    solutions: [
+      '等待几秒会自动连接，不需要任何操作。',
+      '如果长时间停在这里，请关闭多余的客户端进程或重新登录英雄联盟。',
+    ],
+    actions: ['retry', 'copyError'],
+  },
   MULTIPLE_CLIENTS: {
     title: '检测到多个英雄联盟客户端',
     reason: '同时检测到多个英雄联盟客户端，请选择要连接的一个。',
