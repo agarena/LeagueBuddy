@@ -1,7 +1,7 @@
 {
   "name": "leaguebuddy",
   "private": true,
-  "version": "1.1.49",
+  "version": "1.1.50",
   "description": "英雄联盟藏品分析与一键代办工具",
   "author": "YG",
   "main": "electron/main.js",

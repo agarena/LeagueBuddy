@@ -144,6 +144,46 @@ export function stageOf(state) {
   return 'lobby'
 }
 
+// 客户端没有真实房间时，界面仍然停留在房间页，只保留自己的虚拟座位。
+export function buildVirtualLobby(summoner) {
+  const self = summoner || {}
+  const displayName = self.displayName || [self.gameName, self.tagLine ? `#${self.tagLine}` : ''].join('') || '召唤师'
+  return {
+    exists: true,
+    virtual: true,
+    lobbyId: 'virtual-lobby',
+    partyId: 'virtual-party',
+    queueId: 0,
+    queueKey: '',
+    queueName: '',
+    isCustom: false,
+    maxLobbySize: 5,
+    isLeader: true,
+    canStartActivity: false,
+    localReady: true,
+    invitations: [],
+    members: [{
+      summonerId: self.summonerId || 0,
+      puuid: self.puuid || '',
+      name: displayName,
+      gameName: self.gameName || '',
+      tagLine: self.tagLine || '',
+      level: self.level || 0,
+      iconId: self.iconId || self.profileIconId || 0,
+      isSelf: true,
+      isLeader: true,
+      ready: true,
+      allowedStartActivity: true,
+      teamId: 0,
+      position: '',
+    }],
+  }
+}
+
+export function needsModeSwitchConfirm({ lobby, members }) {
+  return !!(lobby && lobby.exists && !lobby.virtual && Array.isArray(members) && members.length > 1)
+}
+
 export function currentQueue(state) {
   if (!state) return null
   const queues = Array.isArray(state.queues) ? state.queues : []

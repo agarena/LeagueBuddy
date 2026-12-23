@@ -67,7 +67,7 @@ function QueueRow({ queue, current, partySize, onPick }) {
 
 export default function ModePicker({
   assets, queues, groups, queueCatalog, activeQueue, lobby, members, maxMembers, busy, onPickQueue, onBack, onCreateCustom, onListCustomGames, onJoinCustom,
-  onRefreshQueues,
+  onRefreshQueues, embedded = false,
 }) {
   const list = Array.isArray(queues) ? queues : []
   const groupList = Array.isArray(groups) && groups.length ? groups : MODE_GROUPS
@@ -93,7 +93,7 @@ export default function ModePicker({
   const focus = categoryGroups.find((g) => g.key === focusKey) || categoryGroups[0] || null
   const focusQueues = useMemo(() => (focus ? list.filter((q) => (q.category || 'pvp') === categoryKey && q.group === focus.key) : []), [list, categoryKey, focus])
   const others = categoryGroups.filter((g) => g !== focus)
-  const isCurrent = (q) => !!lobby.exists && !lobby.isCustom && !!activeQueue && activeQueue.key === q.key
+  const isCurrent = (q) => !!lobby.exists && !lobby.virtual && !lobby.isCustom && !!activeQueue && activeQueue.key === q.key
   const counts = useMemo(() => {
     const map = {}
     for (const c of QUEUE_CATEGORIES) map[c.key] = list.filter((q) => (q.category || 'pvp') === c.key && q.available !== false).length
@@ -231,20 +231,22 @@ export default function ModePicker({
   }
 
   return (
-    <section className="cl-page lb-screen lb-modes">
-      <header className="lb-modes-head">
-        <div>
-          <h1 className="lb-h1">选择模式</h1>
+    <section className={embedded ? 'lb-mode-picker' : 'cl-page lb-screen lb-modes'}>
+      {!embedded ? (
+        <header className="lb-modes-head">
+          <div>
+            <h1 className="lb-h1">选择模式</h1>
+            {lobby.exists ? (
+              <p className="lb-sub">当前房间：<b>{lobby.isCustom ? (lobby.lobbyName || '自定义对局') : ((activeQueue && activeQueue.name) || '未选择')}</b> · {members.length} / {maxMembers} 人。切换模式会离开当前房间并重新创建，队友可能需要重新邀请。</p>
+            ) : (
+              <p className="lb-sub">选一个模式，LeagueBuddy 会在客户端里直接创建房间；之后可以邀请好友、准备并开始匹配。</p>
+            )}
+          </div>
           {lobby.exists ? (
-            <p className="lb-sub">当前房间：<b>{lobby.isCustom ? (lobby.lobbyName || '自定义对局') : ((activeQueue && activeQueue.name) || '未选择')}</b> · {members.length} / {maxMembers} 人。切换模式会离开当前房间并重新创建，队友可能需要重新邀请。</p>
-          ) : (
-            <p className="lb-sub">选一个模式，LeagueBuddy 会在客户端里直接创建房间；之后可以邀请好友、准备并开始匹配。</p>
-          )}
-        </div>
-        {lobby.exists ? (
-          <button type="button" className="lb-btn" disabled={!!busy} onClick={onBack}><IconArrowLeft size={14} />返回房间</button>
-        ) : null}
-      </header>
+            <button type="button" className="lb-btn" disabled={!!busy} onClick={onBack}><IconArrowLeft size={14} />返回房间</button>
+          ) : null}
+        </header>
+      ) : null}
 
       <QueueNotice catalog={queueCatalog} onRefresh={onRefreshQueues} />
 

@@ -252,7 +252,7 @@ test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入�
   assert.match(picker, /onListCustomGames/)
   assert.match(picker, /onJoinCustom/)
   const page = read('src/pages/ClientPage.jsx')
-  for (const text of ['CUSTOM_PRESETS', 'lobby:createCustom', 'customGames:list', 'customGames:join', 'replace: true']) {
+  for (const text of ['CUSTOM_PRESETS', 'lobby:createCustom', 'customGames:list', 'customGames:join', 'replace: !!actualLobby']) {
     assert.ok(page.includes(text), `ClientPage missing ${text}`)
   }
   const room = read('core/client/room.js')

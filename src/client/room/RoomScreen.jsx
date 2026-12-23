@@ -1,6 +1,6 @@
 // 房间：顶栏（模式名 + 开始 / 准备 + 自动化开关）→ 角色卡一行（只放结论）→ 选中队员明细 + 好友列。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconBot, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
+import { IconBot, IconChevronDown, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
 import { STATS_MODE_LABELS, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, statsModeForQueue } from '../../lib/clientRoom.js'
 import { Backdrop, artChampionFor } from '../ui.jsx'
 import AutomationSwitches from './AutomationSwitches.jsx'
@@ -67,9 +67,10 @@ export default function RoomScreen({
   }, [onOpenStats, scope, activeMode, summoner])
 
   const isCustom = !!lobby.isCustom
+  const hasMode = !!activeQueue || isCustom
   const category = isCustom ? 'custom' : ((activeQueue && activeQueue.category) || 'pvp')
   const Glyph = CATEGORY_GLYPHS[category] || IconSwords
-  const title = isCustom ? (lobby.lobbyName || '自定义对局') : ((activeQueue && activeQueue.name) || '房间')
+  const title = isCustom ? (lobby.lobbyName || '自定义对局') : ((activeQueue && activeQueue.name) || '选择模式')
   const sizes = activeQueue ? premadeSizesOf(activeQueue) : []
   const subtitleParts = [
     <b key="n">{members.length} / {maxMembers}</b>,
@@ -80,7 +81,7 @@ export default function RoomScreen({
   const startWhy = startBlockReason({ lobby, activeQueue, members, readyInfo })
   const slots = Math.max(5, Math.min(maxMembers, 10))
   const emptyCount = Math.max(0, slots - members.length)
-  const canInvite = !isCustom || members.length < maxMembers
+  const canInvite = hasMode && (!isCustom || members.length < maxMembers)
   const selfStats = localMember && localMember.puuid ? memberStats[localMember.puuid] : null
   const selfSummary = seatSummary(selfStats)
   const groupKey = (activeQueue && activeQueue.group) || 'sr'
@@ -92,28 +93,28 @@ export default function RoomScreen({
       <Backdrop championId={artChampion} assets={assets} dim />
       <header className="lb-room-head">
         <div className="lb-room-title">
-          <span className="lb-room-glyph" aria-hidden="true"><Glyph size={28} /></span>
+          {hasMode ? <span className="lb-room-glyph" aria-hidden="true"><Glyph size={28} /></span> : null}
           <div>
-            <h1>
-              {title}
-              <button type="button" className="lb-btn-text" disabled={!!busy} onClick={onSwitchMode} title="换一个模式（会离开当前房间并重新创建）">切换模式</button>
-            </h1>
-            <p>{subtitleParts.reduce((acc, part, i) => (i === 0 ? [part] : [...acc, ' · ', part]), [])}</p>
+            <button type="button" className={'lb-mode-select' + (hasMode ? '' : ' is-empty')} disabled={!!busy} onClick={onSwitchMode} title="切换模式">
+              <span>{title}</span>
+              {hasMode ? <IconChevronDown size={14} /> : null}
+            </button>
+            {hasMode ? <p>{subtitleParts.reduce((acc, part, i) => (i === 0 ? [part] : [...acc, ' · ', part]), [])}</p> : null}
           </div>
         </div>
         <div className="lb-room-head-right">
-          {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} /> : null}
-          {lobby.isLeader ? (
+          {hasMode && !isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} /> : null}
+          {hasMode && lobby.isLeader ? (
             <button type="button" className="lb-btn lb-btn-gold start" disabled={!!busy || !!startWhy} title={startWhy || '开始匹配'} onClick={onStart}>
               {busy === 'queue:start' ? '正在开始…' : isCustom ? '开始游戏' : '开始匹配'}
             </button>
-          ) : (
+          ) : hasMode ? (
             <button type="button" className="lb-btn lb-btn-gold start" disabled={!!busy} onClick={onReady}>
               {busy === 'lobby:ready' ? '正在提交…' : localMember && localMember.ready !== false ? '取消准备' : '准备'}
             </button>
-          )}
-          {lobby.isLeader && startWhy ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
-          <button type="button" className="lb-btn lb-btn-text" disabled={!!busy} onClick={onLeave}>离开房间</button>
+          ) : null}
+          {hasMode && lobby.isLeader && startWhy ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
+          {hasMode && !lobby.virtual ? <button type="button" className="lb-btn lb-btn-text" disabled={!!busy} onClick={onLeave}>离开房间</button> : null}
         </div>
       </header>
 
@@ -138,7 +139,7 @@ export default function RoomScreen({
                 />
               )
             })}
-            {Array.from({ length: emptyCount }).map((_, i) => (
+            {Array.from({ length: emptyCount }).map((_, i) => hasMode ? (
               <button
                 key={'empty-' + i}
                 type="button"
@@ -152,7 +153,7 @@ export default function RoomScreen({
                 <b>{canInvite ? '邀请好友' : '等待匹配补齐'}</b>
                 <span>{canInvite ? `空位 ${members.length + i + 1} / ${maxMembers}` : '开始匹配后自动组队'}</span>
               </button>
-            ))}
+            ) : <div key={'empty-' + i} className="lb-seat lb-seat-empty is-idle" style={{ '--i': members.length + i }} />)}
           </div>
           {selected ? (
             <MemberDetail
@@ -165,6 +166,7 @@ export default function RoomScreen({
               modeLabel={modeLabel}
               scope={scope}
               modeDisabled={activeMode === 'all'}
+              showModeScope={hasMode}
               onScope={setScope}
               onOpenStats={openPlayerStats}
               onOpenGame={openPlayerStats}
@@ -181,6 +183,7 @@ export default function RoomScreen({
           onInvite={onInvite}
           inputRef={searchRef}
           focusNonce={focusNonce}
+          inviteEnabled={hasMode}
         />
       </div>
     </section>

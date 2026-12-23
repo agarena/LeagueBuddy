@@ -9,6 +9,12 @@
 .lb-room-title h1 .lb-btn-text { color: rgb(var(--cd-hx-text-2-rgb)); }
 .lb-room-title p { margin: 3px 0 0; font-size: var(--cd-fs-2); color: rgb(var(--cd-hx-text-2-rgb)); }
 .lb-room-title p b { color: rgb(var(--cd-hx-text-rgb)); font-weight: 600; }
+.lb-mode-select { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid rgb(var(--cd-hx-gold-rgb) / 45%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-gold-rgb) / 8%); color: var(--cd-hx-gold-2); font: 700 var(--cd-fs-5)/1 var(--cd-sans); cursor: pointer; transition: background .15s, border-color .15s, filter .15s; }
+.lb-mode-select:hover { background: rgb(var(--cd-hx-gold-rgb) / 16%); border-color: rgb(var(--cd-hx-gold-rgb) / 75%); }
+.lb-mode-select.is-empty { height: 44px; padding: 0 22px; border-color: rgb(var(--cd-hx-gold-deep-rgb)); background: linear-gradient(180deg, var(--cd-hx-gold-top) 0%, var(--cd-hx-gold-bot) 100%); color: var(--cd-hx-ink); font-size: var(--cd-fs-4); letter-spacing: .04em; box-shadow: inset 0 1px 0 rgb(var(--cd-white-rgb) / 40%), 0 8px 22px rgb(var(--cd-hx-black-rgb) / 45%); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.lb-mode-select.is-empty:hover { background: linear-gradient(180deg, var(--cd-hx-gold-top) 0%, var(--cd-hx-gold-bot) 100%); filter: brightness(1.08); }
+.lb-seat-empty.is-idle { cursor: default; border-style: dashed; opacity: .55; }
+.lb-seat-empty.is-idle:hover { transform: none; border-color: rgb(var(--cd-white-rgb) / 20%); background: rgb(var(--cd-white-rgb) / 3%); }
 .lb-room-head-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .lb-switches { display: flex; gap: 2px; padding: 3px; border: 1px solid rgb(var(--cd-white-rgb) / 10%); border-radius: 4px; background: rgb(var(--cd-hx-black-rgb) / 45%); }
 .lb-switch { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--cd-hx-r-s); background: none; color: rgb(var(--cd-hx-text-3-rgb)); font: 600 var(--cd-fs-2) var(--cd-sans); cursor: pointer; transition: color .15s, background .15s, border-color .15s; }

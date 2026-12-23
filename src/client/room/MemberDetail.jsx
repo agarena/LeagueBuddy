@@ -14,7 +14,7 @@ function Kpi({ value, label }) {
   )
 }
 
-export default function MemberDetail({ member, stats, loading, displayName, showName, assets, modeLabel, scope, modeDisabled, onScope, onOpenStats, onOpenGame }) {
+export default function MemberDetail({ member, stats, loading, displayName, showName, assets, modeLabel, scope, modeDisabled, onScope, onOpenStats, onOpenGame, showModeScope = true }) {
   const summary = seatSummary(stats)
   const roleKey = normalizeRoleKey(member.position)
   const { base, tag } = splitDisplayName(showName ? displayName : '●●●●●●')
@@ -27,18 +27,20 @@ export default function MemberDetail({ member, stats, loading, displayName, show
         <Avatar iconId={member.iconId} name={showName ? displayName : '?'} size={28} />
         <h2>{base}{member.isSelf ? ' · 你' : ''}</h2>
         <span className="meta">{[tag ? `#${tag}` : '', ROLE_LABELS[roleKey] || '任意位置', member.level ? `Lv.${member.level}` : ''].filter(Boolean).join(' · ')}</span>
-        <div className="lb-seg" role="tablist" aria-label="历史战绩范围">
-          <button type="button" role="tab" aria-selected={scope === 'all'} className={scope === 'all' ? 'on' : ''} onClick={() => onScope('all')}>最近 50 场</button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={scope === 'mode'}
-            className={scope === 'mode' ? 'on' : ''}
-            disabled={!!modeDisabled}
-            title={modeDisabled ? '该模式没有独立的战绩归档，历史列表按全部模式展示' : `只看当前模式（${modeLabel}）最近的 50 场`}
-            onClick={() => onScope('mode')}
-          >当前模式</button>
-        </div>
+        {showModeScope ? (
+          <div className="lb-seg" role="tablist" aria-label="历史战绩范围">
+            <button type="button" role="tab" aria-selected={scope === 'all'} className={scope === 'all' ? 'on' : ''} onClick={() => onScope('all')}>最近 50 场</button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={scope === 'mode'}
+              className={scope === 'mode' ? 'on' : ''}
+              disabled={!!modeDisabled}
+              title={modeDisabled ? '该模式没有独立的战绩归档，历史列表按全部模式展示' : `只看当前模式（${modeLabel}）最近的 50 场`}
+              onClick={() => onScope('mode')}
+            >当前模式</button>
+          </div>
+        ) : null}
         {onOpenStats ? (
           <button type="button" className="lb-btn-text go" onClick={() => onOpenStats(member, null)}>完整战绩<IconArrowRight size={14} /></button>
         ) : null}

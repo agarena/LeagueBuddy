@@ -4,7 +4,7 @@ import { IconPlus, IconSearch } from '../../components/Icon.jsx'
 import { friendRows } from '../../lib/clientRoom.js'
 import { Avatar } from '../ui.jsx'
 
-export default function FriendList({ friends, lobby, maxMembers = 10, invited, busy, showName, onInvite, inputRef, focusNonce }) {
+export default function FriendList({ friends, lobby, maxMembers = 10, invited, busy, showName, onInvite, inputRef, focusNonce, inviteEnabled = true }) {
   const [query, setQuery] = useState('')
   const rows = useMemo(() => friendRows(friends, lobby), [friends, lobby])
   const members = Array.isArray(lobby && lobby.members) ? lobby.members : []
@@ -38,7 +38,7 @@ export default function FriendList({ friends, lobby, maxMembers = 10, invited, b
         {filtered.map((friend) => {
           const invitedBefore = invited.includes(friend.summonerId)
           const busyAway = friend.availability === 'dnd' || friend.availability === 'away'
-          const canInvite = !!lobby.exists && !!friend.online && !friend.inLobby && !!friend.summonerId && !invitedBefore && !busyAway && !full
+          const canInvite = inviteEnabled && !!lobby.exists && !!friend.online && !friend.inLobby && !!friend.summonerId && !invitedBefore && !busyAway && !full
           const label = friend.inLobby ? '已在房间' : invitedBefore ? '已邀请' : !friend.online ? '离线' : busyAway ? '对局中' : full ? '已满' : '邀请'
           return (
             <div key={(friend.puuid || friend.summonerId) + ''} className={'lb-friend' + (friend.online ? '' : ' off')}>
@@ -50,15 +50,17 @@ export default function FriendList({ friends, lobby, maxMembers = 10, invited, b
                 <b>{showName ? friend.name : '●●●●●●'}</b>
                 <span>{friend.inLobby ? '已在当前房间' : friend.online ? (friend.inGame || busyAway ? '对局中' : '在线') : '离线'}</span>
               </span>
-              <button type="button" className={'lb-btn' + (canInvite ? '' : ' ghost')} disabled={!canInvite || !!busy} onClick={() => onInvite(friend)} title={canInvite ? `邀请 ${friend.name}` : label}>
-                {label}
-              </button>
+              {inviteEnabled ? (
+                <button type="button" className={'lb-btn' + (canInvite ? '' : ' ghost')} disabled={!canInvite || !!busy} onClick={() => onInvite(friend)} title={canInvite ? `邀请 ${friend.name}` : label}>
+                  {label}
+                </button>
+              ) : null}
             </div>
           )
         })}
         {!filtered.length ? <div className="lb-games-empty">{query ? '没有匹配的好友' : '客户端还没有好友列表，或好友列表暂不可用'}</div> : null}
       </div>
-      <div className="lb-friends-foot"><IconPlus size={12} /> 点空位卡片可邀请好友</div>
+      {inviteEnabled ? <div className="lb-friends-foot"><IconPlus size={12} /> 点空位卡片可邀请好友</div> : null}
     </section>
   )
 }
