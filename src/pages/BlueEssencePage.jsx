@@ -130,18 +130,20 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   const [results, setResults] = useState([])
   const [summary, setSummary] = useState(null)
   const mounted = useRef(true)
+  const fetchedAtRef = useRef(0)
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (force = true) => {
     if (!client?.beCatalog) return
     setLoading(true)
     setError('')
     try {
-      const response = await client.beCatalog({ force: true })
+      const response = await client.beCatalog({ force })
       if (!response?.ok) throw new Error(response?.error || '读取蓝色精粹商品失败')
       if (!mounted.current) return
       const nextItems = response.data.items || []
       setItems(nextItems)
       setBalance(response.data.balance || 0)
+      fetchedAtRef.current = Date.now()
       setSelected((current) => new Set([...current].filter((key) => nextItems.some((item) => item.key === key))))
       reportRefresh('blueEssence', { ok: true, note: `${nextItems.length} 件商品` })
     } catch (event) {
@@ -165,7 +167,9 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   }, [])
 
   useEffect(() => {
-    if (visible) refresh()
+    if (!visible) return
+    const stale = !fetchedAtRef.current || Date.now() - fetchedAtRef.current > 60000
+    if (stale) refresh(!fetchedAtRef.current)
   }, [visible, refresh])
 
   // 顶栏全局刷新：重新拉取蓝色精粹商城（即使当前不在本页也刷新）

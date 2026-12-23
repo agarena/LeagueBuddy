@@ -47,6 +47,8 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const [invited, setInvited] = useState([])
   const [assets, setAssets] = useState(null)
   const [friendIndex, setFriendIndex] = useState(null)
+  const assetsAtRef = useRef(0)
+  const friendsAtRef = useRef(0)
   const [names, setNames] = useState({})
   const [roomRefreshNonce, setRoomRefreshNonce] = useState(0)
   const [loadCount, setLoadCount] = useState(() => {
@@ -120,18 +122,22 @@ export default function ClientPage({ api, visible = true, connected = false, sta
     })
   }, [visible, settings.defaultLoadCount])
 
-  // 英雄素材 / 好友索引（选人英雄池与战绩名单用）
+  // 英雄素材 / 好友索引（选人英雄池与战绩名单用）：切回客户端页时 5 分钟内复用已读数据
   useEffect(() => {
     if (!visible || !api) return undefined
     let alive = true
-    if (typeof api.matchAssets === 'function') {
+    const now = Date.now()
+    if (typeof api.matchAssets === 'function' && (!assets || now - assetsAtRef.current > 300000)) {
       Promise.resolve(api.matchAssets()).then((res) => {
         if (!alive) return
         const data = res && res.ok ? res.data : null
-        if (data) setAssets(data)
+        if (data) {
+          assetsAtRef.current = Date.now()
+          setAssets(data)
+        }
       }).catch(() => {})
     }
-    if (typeof api.matchFriends === 'function') {
+    if (typeof api.matchFriends === 'function' && (!friendIndex || now - friendsAtRef.current > 300000)) {
       Promise.resolve(api.matchFriends()).then((res) => {
         if (!alive) return
         const data = res && res.ok ? res.data : null
@@ -140,11 +146,12 @@ export default function ClientPage({ api, visible = true, connected = false, sta
         for (const friend of list) {
           if (friend && friend.puuid) index[friend.puuid] = friend
         }
+        friendsAtRef.current = Date.now()
         setFriendIndex(index)
       }).catch(() => {})
     }
     return () => { alive = false }
-  }, [visible, api])
+  }, [visible, api, assets, friendIndex])
 
   if (assets) setIconAssets(assets)
 

@@ -168,7 +168,8 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   assert.match(read('src/pages/MatchStatsPage.jsx'), /focusRequest = null/)
   assert.match(read('src/pages/MatchStatsPage.jsx'), /setPendingGame/, '跳到战绩详情后自动展开对应对局')
   assert.match(app, /onSession=\{setClientSession\}/, '顶栏接收客户端会话状态')
-  assert.match(app, /onAutoSwitch=\{\(\) => setTab\('client'\)\}/, '匹配成功 / 轮到自己时自动切回客户端页')
+  assert.match(app, /const onAutoSwitch = useCallback\(\(\) => setTab\('client'\), \[\]\)/, '匹配成功 / 轮到自己时自动切回客户端页')
+  assert.match(app, /onAutoSwitch=\{onAutoSwitch\}/)
 
   // 主进程：通知与聊天
   const mainSrc = read('electron/main.js')

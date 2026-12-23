@@ -258,3 +258,25 @@ body::before {
 .tab-pane {
   min-width: 0;
 }
+
+/* 低配兼容模式：关闭大面积毛玻璃与装饰动画，降低软件渲染开销 */
+.low-spec .lb-glass,
+.low-spec .an-mask,
+.low-spec .sp-mask,
+.low-spec .popover-mask,
+.low-spec .drawer-mask,
+.low-spec .plans-modal-mask,
+.low-spec .mh-modal-mask,
+.low-spec .cl-record-mask,
+.low-spec .lb-mask,
+.low-spec .cd-overlay,
+.low-spec .claim-modal,
+.low-spec .dc-panel,
+.low-spec .cd-refresh-pop { backdrop-filter: none !important; }
+.low-spec .rd-view { transition: none !important; }
+.low-spec .rd-chart-line-path,
+.low-spec .rd-chart-area,
+.low-spec .rd-heat-cell,
+.low-spec .rd-rise,
+.low-spec .loot-card,
+.low-spec .lb-seat { animation: none !important; }

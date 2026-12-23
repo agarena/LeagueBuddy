@@ -90,8 +90,8 @@ test('viewing others adds self comparison to M1 win rate and M2 trend, plus curr
   assert.match(page, /loadLocalStats\(client, \{ mode, count: statsCount \}\)/)
   assert.match(page, /loadGameList\(client, \{ mode, count: statsCount \}\)/)
   assert.match(page, /const selfCompareDash = useMemo/)
-  assert.match(page, /<MetricsPanel dash=\{dash\} compare=\{selfCompareDash\} \/>/)
-  assert.match(page, /<TrendPanel dash=\{dash\} compare=\{selfCompareDash\} \/>/)
+  assert.match(page, /<MetricsPanelMemo dash=\{dash\} compare=\{selfCompareDash\} \/>/)
+  assert.match(page, /<TrendPanelMemo dash=\{dash\} compare=\{selfCompareDash\} \/>/)
 
   assert.match(metrics, /export default function MetricsPanel\(\{ dash, compare = null \}\)/)
   assert.match(metrics, /rd-compare-chip is-me/)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import {
   championIconUrl,
   formatExtremeNumber,
@@ -184,7 +184,7 @@ function pad2(v) {
   return String(v).padStart(2, '0')
 }
 
-export default function MatchListCard({
+function MatchListCard({
   row,
   assets,
   selfPuuid,
@@ -492,7 +492,7 @@ export default function MatchListCard({
           ) : null}
         </div>
 
-        <button className="mc-expand" onClick={onToggle} aria-expanded={expanded} aria-label="展开对局详情">
+        <button className="mc-expand" onClick={() => onToggle && onToggle(row.gameId)} aria-expanded={expanded} aria-label="展开对局详情">
           <svg className={'mc-arrow' + (expanded ? ' open' : '')} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <path fill="currentColor" d="M15.7 3.3a1 1 0 0 1 0 1.4L8.4 12l7.3 7.3a1 1 0 1 1-1.4 1.4l-8-8a1 1 0 0 1 0-1.4l8-8a1 1 0 0 1 1.4 0z" />
           </svg>
@@ -508,9 +508,11 @@ export default function MatchListCard({
           friends={friends}
           loading={detailState?.loading}
           error={detailState?.error}
-          onRetry={onRetryDetail}
+          onRetry={onRetryDetail ? () => onRetryDetail(row.gameId) : undefined}
         />
       ) : null}
     </div>
   )
 }
+
+export default memo(MatchListCard)

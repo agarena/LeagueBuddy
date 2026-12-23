@@ -27,7 +27,7 @@
 .lb-num { font-family: var(--cd-display-num); font-variant-numeric: tabular-nums; }
 .lb-mono { font-family: var(--cd-display-num); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 /* ---------- 通用件 ---------- */
-.lb-glass { background: rgb(var(--cd-hx-black-rgb) / 62%); border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-l); backdrop-filter: blur(10px); }
+.lb-glass { background: rgb(var(--cd-hx-black-rgb) / 68%); border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-l); backdrop-filter: blur(6px); }
 .lb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border: 1px solid rgb(var(--cd-white-rgb) / 18%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-white-rgb) / 6%); color: rgb(var(--cd-hx-text-rgb)); font: 600 var(--cd-fs-3) var(--cd-sans); cursor: pointer; white-space: nowrap; transition: filter .15s, background .15s, border-color .15s, transform .09s; }
 .lb-btn:hover { border-color: rgb(var(--cd-white-rgb) / 34%); background: rgb(var(--cd-white-rgb) / 11%); }
 .lb-btn:active { transform: translateY(1px); }

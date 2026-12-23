@@ -61,6 +61,7 @@ export default function BanQueryPage({ api, visible = true, notify }) {
   const [batchResults, setBatchResults] = useState([])
   const [batchProgress, setBatchProgress] = useState({ total: 0, done: 0 })
   const batchSeq = useRef(0)
+  const favoritesAtRef = useRef(0)
 
   const [favorites, setFavorites] = useState([])
   const [favoritesLoading, setFavoritesLoading] = useState(false)
@@ -87,6 +88,7 @@ export default function BanQueryPage({ api, visible = true, notify }) {
     setFavoritesLoading(true)
     try {
       const res = await api.banFavoritesList()
+      favoritesAtRef.current = Date.now()
       setFavorites(Array.isArray(unwrap(res)) ? unwrap(res) : [])
     } catch (error) {
       setNotice((error && error.message) || '读取收藏失败')
@@ -97,7 +99,7 @@ export default function BanQueryPage({ api, visible = true, notify }) {
 
   useEffect(() => {
     if (!visible) return
-    loadFavorites()
+    if (Date.now() - favoritesAtRef.current > 60000) loadFavorites()
   }, [visible, loadFavorites])
 
   useEffect(() => {

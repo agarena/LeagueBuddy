@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import MatchListCard from '../components/MatchListCard.jsx'
 import MetricsPanel from '../components/match/MetricsPanel.jsx'
 import TrendPanel from '../components/match/TrendPanel.jsx'
@@ -35,6 +35,15 @@ import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { reportRefresh } from '../lib/refreshStatus.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1 }
+const EMPTY_DETAIL_STATE = { loading: false, error: '' }
+const MetricsPanelMemo = memo(MetricsPanel)
+const TrendPanelMemo = memo(TrendPanel)
+const TimePanelMemo = memo(TimePanel)
+const ChampionPanelMemo = memo(ChampionPanel)
+const TeammatesPanelMemo = memo(TeammatesPanel)
+const MatchLogPanelMemo = memo(MatchLogPanel)
+const PlayerProfilePanelMemo = memo(PlayerProfilePanel)
+const PlayerTabsMemo = memo(PlayerTabs)
 
 export default function MatchStatsPage({ api, visible = true, connected = false, collection = null, focusRequest = null, refreshToken = 0 }) {
   const showName = useShowSummonerName()
@@ -96,6 +105,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const syncBusyRef = useRef(false)
   const soloBusyRef = useRef(false)
   const soloAutoRef = useRef(new Set())
+  const lastAutoSyncRef = useRef(0)
+  const friendsAtRef = useRef(0)
+  const friendsDocRef = useRef(null)
   const soloRequestRef = useRef(0)
   const otherCacheRef = useRef(new Map())
   const otherRequestRef = useRef(0)
@@ -105,6 +117,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const tabsRef = useRef(tabs)
   loadCountRef.current = loadCount
   dataRef.current = data
+  friendsDocRef.current = friendsDoc
   modeRef.current = mode
   activeKeyRef.current = activeKey
   tabsRef.current = tabs
@@ -134,11 +147,16 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   useEffect(() => {
     if (!visible) return undefined
     if (!client || typeof client.matchFriends !== 'function') return undefined
+    // 切回战绩页时 60 秒内复用好友标记，避免重复 IPC 与整页重绘
+    if (friendsDocRef.current && Date.now() - friendsAtRef.current < 60000) return undefined
     let cancelled = false
     Promise.resolve()
       .then(() => client.matchFriends({ force: !!connected }))
       .then((response) => {
-        if (!cancelled && response && response.ok && response.data) setFriendsDoc(response.data)
+        if (!cancelled && response && response.ok && response.data) {
+          friendsAtRef.current = Date.now()
+          setFriendsDoc(response.data)
+        }
       })
       .catch(() => {})
     return () => { cancelled = true }
@@ -402,6 +420,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const runSync = useCallback(async (options = {}) => {
     const manual = !!(options && options.manual === true)
     if (syncBusyRef.current) return
+    lastAutoSyncRef.current = Date.now()
     syncBusyRef.current = true
     setSyncBusy(true)
     setSyncError('')
@@ -433,6 +452,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   // 进入战绩页签时自动做一次增量同步：先展示本地缓存，同步完成后再刷新视图
   useEffect(() => {
     if (!visible || !connected || !client || typeof client.matchSync !== 'function') return undefined
+    // 切回战绩页时 5 分钟内不重复自动同步，避免每次切页都跑一遍增量同步
+    if (Date.now() - lastAutoSyncRef.current < 5 * 60 * 1000) return undefined
     let cancelled = false
     const timer = setTimeout(() => {
       if (cancelled || syncBusyRef.current) return
@@ -696,11 +717,11 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         subjectPuuid={subjectPuuid}
         friends={friendIndex}
         expanded={expanded}
-        onToggle={() => toggleGame(row.gameId)}
+        onToggle={toggleGame}
         onPlayerClick={openPlayer}
         detail={detailCache.current.get(row.gameId)}
-        detailState={detailStates[row.gameId] || { loading: false, error: '' }}
-        onRetryDetail={() => retryDetail(row.gameId)}
+        detailState={detailStates[row.gameId] || EMPTY_DETAIL_STATE}
+        onRetryDetail={retryDetail}
       />
     )
   }, [assets, viewerPuuid, subjectPuuid, friendIndex, detailStates, expandedGameId, retryDetail, toggleGame, openPlayer])
@@ -855,7 +876,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       <div className="rd-stage">
         <div className={'rd-view rd-view-dashboard' + viewClass('dashboard')} aria-hidden={view !== 'dashboard'}>
           {showTabs ? (
-            <PlayerTabs
+            <PlayerTabsMemo
               tabs={tabs}
               activeKey={activeKey}
               view="dashboard"
@@ -876,16 +897,16 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
               ) : (
                 <>
                   <div className="rd-row rd-row-overview">
-                    <MetricsPanel dash={dash} compare={selfCompareDash} />
-                    <TrendPanel dash={dash} compare={selfCompareDash} />
+                    <MetricsPanelMemo dash={dash} compare={selfCompareDash} />
+                    <TrendPanelMemo dash={dash} compare={selfCompareDash} />
                   </div>
                   <div className="rd-row rd-row-middle">
-                    <TimePanel dash={dash} mode={mode} />
-                    <ChampionPanel dash={dash} />
+                    <TimePanelMemo dash={dash} mode={mode} />
+                    <ChampionPanelMemo dash={dash} />
                   </div>
                   {!isOther ? (
                     <div className="rd-row rd-row-duo">
-                      <TeammatesPanel dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
+                      <TeammatesPanelMemo dash={dash} teammateSync={soloState} onSyncTeammates={runTeammateSync} />
                     </div>
                   ) : null}
                 </>
@@ -901,7 +922,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
 
         <div className={'rd-view rd-view-archive' + viewClass('archive')} aria-hidden={view !== 'archive'}>
           {showTabs ? (
-            <PlayerTabs
+            <PlayerTabsMemo
               tabs={tabs}
               activeKey={activeKey}
               view="archive"
@@ -915,7 +936,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           {activeStats && dash ? (
             canAct ? (
               <div className="rd-archive-shell">
-                <PlayerProfilePanel
+                <PlayerProfilePanelMemo
                   client={client}
                   isSelf={!isOther}
                   profile={activeProfile}
@@ -934,7 +955,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
                   onOpenPlayer={openPlayer}
                   onBackToSelf={backToSelf}
                 />
-                <MatchLogPanel
+                <MatchLogPanelMemo
                   dash={dash}
                   assets={assets}
                   friendsSource={friendsDoc?.source || 'none'}

@@ -26,7 +26,8 @@ test('总览页已从顶栏隐藏，AI 选皮肤顾问输入框迁到皮肤页�
   for (const text of ['AI 选皮肤顾问', 'skin-advisor-compact', 'skin-advisor-input', 'skin-advisor-send', 'skinParse', 'importPlan', 'AnalysisModal', 'onAnalyze', 'onOpenSkins']) {
     assert.ok(advisor.includes(text), `SkinAdvisorBox missing ${text}`)
   }
-  assert.match(app, /onOpenSkins=\{\(pid\) => \{ setPlanFilter\(pid\); setTab\('skins'\) \}\}/)
+  assert.match(app, /onOpenSkins=\{openSkinsFromPlan\}/)
+  assert.match(app, /const openSkinsFromPlan = useCallback\(\(pid\) => \{/)
 })
 
 test('顶栏新增统一刷新按钮，各页面移除单独刷新入口并响应 refreshToken', () => {

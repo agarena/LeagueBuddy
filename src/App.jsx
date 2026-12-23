@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
@@ -60,7 +60,7 @@ export const TABS = [
   { key: 'blueEssence', label: '蓝色精粹购买' },
 ]
 
-function SkinsPage(props) {
+const SkinsPage = memo(function SkinsPage(props) {
   return (
     <div className="skins-page">
       <StorePage
@@ -86,7 +86,14 @@ function SkinsPage(props) {
       />
     </div>
   )
-}
+})
+const ClientPageMemo = memo(ClientPage)
+const SkinsPageMemo = SkinsPage
+const LootPageMemo = memo(LootPage)
+const MatchStatsPageMemo = memo(MatchStatsPage)
+const BanQueryPageMemo = memo(BanQueryPage)
+const BlueEssencePageMemo = memo(BlueEssencePage)
+const DailyCheckinMemo = memo(DailyCheckin)
 export default function App() {
   useEffect(() => {
     document.getElementById('boot-splash')?.remove()
@@ -128,6 +135,12 @@ export default function App() {
     if (payload && payload.puuid) setStatsFocus({ ...payload, nonce: Date.now() + Math.random() })
     setTab('stats')
   }, [])
+  const onAutoSwitch = useCallback(() => setTab('client'), [])
+  const openSkinsFromPlan = useCallback((pid) => {
+    setPlanFilter(pid)
+    setTab('skins')
+  }, [])
+  const handleOpenPlans = useCallback(() => setPlansOpen(true), [])
   const [updateOpen, setUpdateOpen] = useState(false)
   const [checkBusy, setCheckBusy] = useState(false)
   const [updateState, setUpdateState] = useState({ status: 'idle' })
@@ -149,6 +162,10 @@ export default function App() {
     clearTimeout(toastTimer.current)
     toastTimer.current = setTimeout(() => setToast(null), 2600)
   }, [])
+  const handleElevate = useCallback(async () => {
+    const r = await api.relaunchElevated()
+    if (!r.ok) notify(r.error || '提权重启失败')
+  }, [notify])
 
   const togglePin = useCallback(async () => {
     if (!api || typeof api.winTogglePin !== 'function') return
@@ -245,6 +262,8 @@ export default function App() {
   const handlePurchased = useCallback(() => {
     refreshAll(true)
   }, [refreshAll])
+
+  const handleRefreshAll = useCallback(() => refreshAll(true), [refreshAll])
 
   const handleLootChanged = useCallback((wallet) => {
     if (!wallet || wallet.ip == null) return
@@ -614,6 +633,13 @@ export default function App() {
     applyTheme(next, { persist: !queryTheme })
   }, [appSettings.theme])
 
+  // 低配兼容模式：给根节点加类名，关闭大面积毛玻璃与装饰动画
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const low = !!(appSettings.compat && appSettings.compat.lowSpecMode)
+    document.documentElement.classList.toggle('low-spec', low)
+  }, [appSettings.compat])
+
   const theme = normalizeTheme(appSettings.theme)
   const toggleTheme = useCallback(() => {
     updateSettings({ theme: theme === 'light' ? 'dark' : 'light' })
@@ -720,7 +746,7 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
-          <DailyCheckin api={api} connected={connected} notify={notify} refreshToken={refreshToken} openSignal={dailyOpenSignal} />
+          <DailyCheckinMemo api={api} connected={connected} notify={notify} refreshToken={refreshToken} openSignal={dailyOpenSignal} />
           <div className="cd-refresh-wrap">
             <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
               {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
@@ -852,7 +878,7 @@ export default function App() {
       <main className="main cd-main">
         {/* 页面常驻挂载，切 tab 只切 display —— 避免来回切换重新拉数据 */}
         <div className="tab-pane" style={{ display: tab === 'client' ? 'flex' : 'none' }}>
-          <ClientPage
+          <ClientPageMemo
             api={api}
             visible={tab === 'client'}
             connected={connected}
@@ -861,11 +887,11 @@ export default function App() {
             notify={notify}
             onOpenStats={openStats}
             onSession={setClientSession}
-            onAutoSwitch={() => setTab('client')}
+            onAutoSwitch={onAutoSwitch}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'skins' ? 'flex' : 'none' }}>
-          <SkinsPage
+          <SkinsPageMemo
             collection={collection}
             usage={usageData}
             stats={statsData}
@@ -873,8 +899,8 @@ export default function App() {
             status={status}
             planFilter={planFilter}
             onPlanFilter={setPlanFilter}
-            onRefresh={() => refreshAll(true)}
-            onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }}
+            onRefresh={handleRefreshAll}
+            onElevate={handleElevate}
             analysis={analysis}
             analysisPlanId={analysisPlanId}
             picked={picked}
@@ -882,31 +908,31 @@ export default function App() {
             onTogglePick={onTogglePick}
             onPickAll={onPickAll}
             analyzeBusy={busy === 'analyze'}
-            onOpenSkins={(pid) => { setPlanFilter(pid); setTab('skins') }}
+            onOpenSkins={openSkinsFromPlan}
             refreshToken={refreshToken}
-            onOpenPlans={() => setPlansOpen(true)}
+            onOpenPlans={handleOpenPlans}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'loot' ? 'flex' : 'none' }}>
-          <LootPage
+          <LootPageMemo
             api={api}
             refreshToken={refreshToken}
             visible={tab === 'loot'}
             connected={connected}
             status={status}
-            onRefresh={() => refreshAll(true)}
-            onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }}
+            onRefresh={handleRefreshAll}
+            onElevate={handleElevate}
             onLootChanged={handleLootChanged}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
-          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
+          <MatchStatsPageMemo api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
-          <BanQueryPage api={api} visible={tab === 'ban'} notify={notify} />
+          <BanQueryPageMemo api={api} visible={tab === 'ban'} notify={notify} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
-          <BlueEssencePage api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />
+          <BlueEssencePageMemo api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={handleRefreshAll} />
         </div>
       </main>
 
@@ -995,7 +1021,7 @@ export default function App() {
                 connected={connected}
                 visible={plansOpen}
                 refreshToken={refreshToken}
-                onOpenSkins={(planId) => { setPlanFilter(planId); setPlansOpen(false); setTab('skins') }}
+                onOpenSkins={(planId) => { openSkinsFromPlan(planId); setPlansOpen(false) }}
               />
             </div>
           </div>

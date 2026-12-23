@@ -12,13 +12,16 @@ export function scrollbarMetrics(rect, style, offsetWidth, clientWidth, offsetHe
   const borderTop = px(style.borderTopWidth)
   const canScrollY = (style.overflowY === 'auto' || style.overflowY === 'scroll' || style.overflowY === 'overlay') && scrollHeight > clientHeight + 1
   const canScrollX = (style.overflowX === 'auto' || style.overflowX === 'scroll' || style.overflowX === 'overlay') && scrollWidth > clientWidth + 1
-  const barWidth = Math.max(0, offsetWidth - clientWidth - borderLeft - borderRight)
-  const barHeight = Math.max(0, offsetHeight - clientHeight - borderTop - borderBottom)
+  const layoutBarWidth = Math.max(0, offsetWidth - clientWidth - borderLeft - borderRight)
+  const layoutBarHeight = Math.max(0, offsetHeight - clientHeight - borderTop - borderBottom)
+  // 覆盖式滚动条不占布局宽度（offsetWidth === clientWidth）时，按 CSS 滚动条宽度 12px 估算可悬停区域
+  const barWidth = layoutBarWidth > 0 ? layoutBarWidth : 12
+  const barHeight = layoutBarHeight > 0 ? layoutBarHeight : 12
   return {
     canScrollY,
     canScrollX,
     vertical: {
-      x1: rect.right - borderRight - Math.max(barWidth, 0),
+      x1: rect.right - borderRight - barWidth,
       x2: rect.right - borderRight,
       y1: rect.top + borderTop,
       y2: rect.bottom - borderBottom,
@@ -26,7 +29,7 @@ export function scrollbarMetrics(rect, style, offsetWidth, clientWidth, offsetHe
     horizontal: {
       x1: rect.left + borderLeft,
       x2: rect.right - borderRight,
-      y1: rect.bottom - borderBottom - Math.max(barHeight, 0),
+      y1: rect.bottom - borderBottom - barHeight,
       y2: rect.bottom - borderBottom,
     },
   }
@@ -76,13 +79,29 @@ export function installScrollbarHover(doc = typeof document !== 'undefined' ? do
       return
     }
     let target = null
-    let stack = []
-    try { stack = doc.elementsFromPoint(x, y) || [] } catch { stack = [] }
-    for (const el of stack) {
-      if (elementScrollbarHit(el, x, y)) {
-        target = el
-        break
+    try {
+      // 滚动条属于滚动容器本身：从命中元素向上找祖先即可，避免每帧遍历整棵命中栈
+      let el = doc.elementFromPoint ? doc.elementFromPoint(x, y) : null
+      let depth = 0
+      while (el && depth < 40) {
+        if (elementScrollbarHit(el, x, y)) {
+          target = el
+          break
+        }
+        el = el.parentElement
+        depth += 1
       }
+      if (!target && !doc.elementFromPoint) {
+        const stack = doc.elementsFromPoint ? (doc.elementsFromPoint(x, y) || []) : []
+        for (const item of stack) {
+          if (elementScrollbarHit(item, x, y)) {
+            target = item
+            break
+          }
+        }
+      }
+    } catch {
+      target = null
     }
     if (target !== current) {
       if (current && current.classList) current.classList.remove(HOT_CLASS)

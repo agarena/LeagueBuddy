@@ -70,7 +70,7 @@ test('benign claim results (limit reached / already claimed / insufficient balan
 test('每日签到：顶栏分体按钮、下拉配置、兑换清单、碎片与游戏内奖励', () => {
   const app = read('src/App.jsx')
   assert.match(app, /import DailyCheckin from '\.\/components\/claim\/DailyCheckin\.jsx'/)
-  assert.match(app, /<DailyCheckin api=\{api\} connected=\{connected\} notify=\{notify\} refreshToken=\{refreshToken\} openSignal=\{dailyOpenSignal\} \/>/)
+  assert.match(app, /<DailyCheckinMemo api=\{api\} connected=\{connected\} notify=\{notify\} refreshToken=\{refreshToken\} openSignal=\{dailyOpenSignal\} \/>/)
   assert.equal(/key: 'poro'/.test(app), false)
   assert.equal(/key: 'plans'/.test(app), false, '独立方案页入口已移除')
 
