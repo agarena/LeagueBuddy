@@ -35,6 +35,26 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('ingame:rules:state', handler)
     return () => ipcRenderer.removeListener('ingame:rules:state', handler)
   },
+  clipSave: (payload) => ipcRenderer.invoke('clip:save', payload),
+  clipFailed: (payload) => ipcRenderer.invoke('clip:failed', payload),
+  clipState: () => ipcRenderer.invoke('clip:state'),
+  clipList: () => ipcRenderer.invoke('clip:list'),
+  clipOpenFolder: () => ipcRenderer.invoke('clip:openFolder'),
+  onClipRecordStart: (listener) => {
+    const handler = (_event, payload) => listener(payload)
+    ipcRenderer.on('clip:record:start', handler)
+    return () => ipcRenderer.removeListener('clip:record:start', handler)
+  },
+  onClipRecordStop: (listener) => {
+    const handler = (_event, payload) => listener(payload)
+    ipcRenderer.on('clip:record:stop', handler)
+    return () => ipcRenderer.removeListener('clip:record:stop', handler)
+  },
+  onClipSaved: (listener) => {
+    const handler = (_event, payload) => listener(payload)
+    ipcRenderer.on('clip:saved', handler)
+    return () => ipcRenderer.removeListener('clip:saved', handler)
+  },
   onIngameSuggestResult: (listener) => {
     const handler = (_event, result) => listener(result)
     ipcRenderer.on('ingame:suggest:result', handler)

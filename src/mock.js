@@ -808,6 +808,7 @@ let mockAppSettings = {
   voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
   game: { weGamePath: '' },
   eventRules: defaultEventRules,
+  clipRecorder: { enabled: false, onPentakill: true, onDeath: true, durationSec: 20 },
 }
 
 export const mockApi = {
@@ -827,6 +828,14 @@ export const mockApi = {
   onIngameNotice: () => () => {},
   ingameRulesState: async () => ({ ok: true, data: { active: false, enabled: false, gameTime: 0, mapName: '', watched: [], recent: [] } }),
   onIngameRulesState: () => () => {},
+  onClipRecordStart: () => () => {},
+  onClipRecordStop: () => () => {},
+  onClipSaved: () => () => {},
+  clipSave: async () => ({ ok: false, error: 'mock 模式不保存片段' }),
+  clipFailed: async () => ({ ok: true }),
+  clipState: async () => ({ ok: true, data: { clipsDir: '', recording: null, lastSaved: null } }),
+  clipList: async () => ({ ok: true, data: { clipsDir: '', items: [] } }),
+  clipOpenFolder: async () => ({ ok: true, data: { ok: true } }),
   onIngameSuggestResult: () => () => {},
   clientGetState: async () => ({ ok: true, data: ensureMockClientState() }),
   clientAction: async (payload) => ({ ok: true, data: mockClientApplyAction(payload || {}) }),

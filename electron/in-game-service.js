@@ -15,7 +15,8 @@ const { normalizeLiveGame, matchLivePlayer } = require('../core/in-game/in-game-
 const { fetchLiveGameData } = require('../core/in-game/live-client')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const { createSurrenderProbe, PROBE_SUBSCRIPTIONS } = require('../core/in-game/surrender-probe')
-const { createEventRuleEngine } = require('../core/in-game/event-rules')
+const { createEventRuleEngine, extractSnapshot } = require('../core/in-game/event-rules')
+const { createClipTriggerDetector } = require('../core/in-game/clip-trigger')
 const { getFriendSnapshot } = require('../core/matches/friends')
 const {
   PLAY_AGAIN_DELAYS,
@@ -120,6 +121,8 @@ function createInGameService(options = {}) {
   let liveFetching = false
   let queueStartedAt = 0
   const eventRuleEngine = options.eventRuleEngine || createEventRuleEngine()
+  const clipService = options.clipService || null
+  const clipDetector = options.clipTriggerDetector || createClipTriggerDetector()
   let recentRuleHits = []
   let lastRulesStateJson = ''
   let lastRuleChatAt = 0
@@ -519,6 +522,7 @@ function createInGameService(options = {}) {
 
   function resetEventRules(forcePublish = false) {
     try { eventRuleEngine.reset() } catch { /* ignore */ }
+    try { clipDetector.reset() } catch { /* ignore */ }
     recentRuleHits = []
     lastRulesStateJson = ''
     if (forcePublish) publishRulesState(true)
@@ -596,6 +600,29 @@ function createInGameService(options = {}) {
     publishRulesState()
   }
 
+  function processClipTriggers(raw) {
+    if (!raw || !clipService) return
+    const clip = settings() && settings().clipRecorder
+    if (!clip || !clip.enabled) return
+    let snapshot = null
+    try { snapshot = extractSnapshot(raw) } catch { return }
+    if (!snapshot) return
+    const active = raw.activePlayer || {}
+    const selfNames = [active.summonerName, active.riotId, active.riotIdGameName].filter(Boolean)
+    let triggers = []
+    try {
+      triggers = clipDetector.update(snapshot, { selfPuuid: lastSelfPuuid, selfNames })
+    } catch { triggers = [] }
+    for (const trigger of Array.isArray(triggers) ? triggers : []) {
+      if (!trigger) continue
+      if (trigger.reason === 'pentakill' && clip.onPentakill === false) continue
+      if (trigger.reason === 'death' && clip.onDeath === false) continue
+      try {
+        clipService.requestClip({ reason: trigger.reason, durationSec: clip.durationSec, gameTime: trigger.gameTime })
+      } catch { /* 录制失败不影响对局 */ }
+    }
+  }
+
   function pollLive() {
     if (stopped || liveFetching || !isInGamePhase(currentPhase)) return
     liveFetching = true
@@ -605,6 +632,7 @@ function createInGameService(options = {}) {
         if (stopped) return
         liveSnapshot = raw ? normalizeLiveGame(raw) : null
         try { processLiveRules(raw) } catch { /* 规则失败不影响对局数据 */ }
+        try { processClipTriggers(raw) } catch { /* 录制失败不影响对局数据 */ }
         if (isInGamePhase(currentPhase)) publishCurrent()
       })
       .catch(() => {})

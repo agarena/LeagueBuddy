@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, ipcMain, protocol, shell, dialog, Notification } = require('electron')
+const { app, BrowserWindow, ipcMain, protocol, shell, dialog, Notification, session, desktopCapturer } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const crypto = require('node:crypto')
@@ -45,6 +45,7 @@ let nativeInputService = null
 let liveBridge = null
 let settingsStore = null
 let inGameService = null
+let clipService = null
 let clientService = null
 let knowledgeStore = null
 let liveGameService = null
@@ -431,6 +432,23 @@ function registerIpc() {
       try { inGameHotkeys?.refresh() } catch { /* ignore */ }
     },
   })
+  const { createClipService } = require('./clip-service')
+  clipService = createClipService({
+    clipsDir: path.join(app.getPath('userData'), 'clips'),
+    broadcast,
+    log: (msg) => appendStartupLog(String(msg)),
+  })
+  handle('clip:save', async (payload) => clipService.saveClip(payload || {}))
+  handle('clip:failed', async (payload) => clipService.handleFailed(payload || {}))
+  handle('clip:state', async () => clipService.getState())
+  handle('clip:list', async () => clipService.listClips())
+  handle('clip:openFolder', async () => {
+    const dir = clipService.getClipsDir()
+    if (!dir) return { ok: false, error: '未配置片段目录' }
+    try { fs.mkdirSync(dir, { recursive: true }) } catch { /* ignore */ }
+    const error = await shell.openPath(dir)
+    return { ok: !error, error: error || '' }
+  })
   const { createInGameService } = require('./in-game-service')
   // 桌面胶囊已移除：房间 / 匹配 / 自动接受 / 自动开始等都在主窗口「客户端」页面里
   floatWindow = null
@@ -441,6 +459,7 @@ function registerIpc() {
     broadcast,
     chatService,
     floatWindow,
+    clipService,
   })
   handle('ingame:getState', async () => inGameService.getState())
   handle('ingame:rulesState', async () => inGameService.getRulesState())
@@ -1192,6 +1211,22 @@ if (!gotSingleInstanceLock) {
   }
 
   app.whenReady().then(async () => {
+    // 紧急录制：渲染进程调 getDisplayMedia 时由主进程挑游戏窗口（找不到就退到主屏幕）
+    try {
+      session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
+        desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 0, height: 0 }, fetchWindowIcons: false })
+          .then((sources) => {
+            const game = (sources || []).find((source) => /league of legends/i.test(source.name || ''))
+            const screen = (sources || []).find((source) => String(source.id || '').startsWith('screen:'))
+            const picked = game || screen || (sources || [])[0]
+            if (!picked) return callback({})
+            callback({ video: picked })
+          })
+          .catch(() => callback({}))
+      })
+    } catch (error) {
+      appendStartupLog('紧急录制采集器初始化失败', error)
+    }
     // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
     startStartupWatchdog()
@@ -1375,6 +1410,8 @@ app.on('before-quit', async (event) => {
   liveGameService = null
   try { floatWindow?.destroy?.() } catch { /* ignore */ }
   inGameService = null
+  try { clipService?.clearRecording?.() } catch { /* ignore */ }
+  clipService = null
   floatWindow = null
   try { liveBridge?.stop() } catch { /* ignore */ }
   liveBridge = null

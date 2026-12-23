@@ -12,6 +12,7 @@ import LootPage from './pages/LootPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
+import { setupClipRecorder } from './lib/clipRecorder.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import { VoiceProvider } from './lib/voiceContext.jsx'
@@ -412,6 +413,7 @@ export default function App() {
     const offNotice = api && typeof api.onIngameNotice === 'function'
       ? api.onIngameNotice((notice) => { if (notice && notice.text) notify(notice.text) })
       : null
+    const offClipRecorder = api ? setupClipRecorder(api) : null
 
     loadVideoMap()
 
@@ -420,6 +422,7 @@ export default function App() {
       if (typeof offLcuStatus === 'function') offLcuStatus()
       if (typeof offSettings === 'function') offSettings()
       if (typeof offNotice === 'function') offNotice()
+      if (typeof offClipRecorder === 'function') offClipRecorder()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

@@ -89,6 +89,12 @@ function editableFromSettings(settings) {
         ? clone(src.eventRules.rules)
         : clone(DEFAULT_APP_SETTINGS.eventRules.rules),
     },
+    clipRecorder: {
+      enabled: !!(src.clipRecorder && src.clipRecorder.enabled),
+      onPentakill: !(src.clipRecorder && src.clipRecorder.onPentakill === false),
+      onDeath: !(src.clipRecorder && src.clipRecorder.onDeath === false),
+      durationSec: src.clipRecorder && src.clipRecorder.durationSec != null ? Number(src.clipRecorder.durationSec) : 20,
+    },
   }
 }
 
@@ -223,6 +229,7 @@ export default function BattlePage({ visible = true }) {
         inGameSend: draft.inGameSend,
         voiceInput: draft.voiceInput,
         eventRules: draft.eventRules,
+        clipRecorder: draft.clipRecorder,
       })
       if (!result || result.ok === false) setError((result && result.error) || '保存失败')
       else showToast('已保存并应用到桌面胶囊')
@@ -248,6 +255,7 @@ export default function BattlePage({ visible = true }) {
   const send = draft.inGameSend
   const voice = draft.voiceInput
   const er = draft.eventRules
+  const clip = draft.clipRecorder
   const limit = draft.defaultLoadCount
 
   const capsuleVisible = stage === 'ingame'
@@ -491,7 +499,32 @@ export default function BattlePage({ visible = true }) {
               />
             </CfgSection>
 
-            <CfgSection index="06" title="数据口径" hint="队友与对局中面板看多少场">
+            <CfgSection index="06" title="五杀 / 死亡紧急录制" hint="拿到五杀或自己阵亡时，自动录一段游戏画面存到本地">
+              <CfgSwitch label="开启紧急录制" hint="录制游戏窗口画面（无声音），保存为 webm" checked={clip.enabled} onChange={(v) => patchField('clipRecorder', 'enabled', v)} />
+              <CfgSwitch label="拿到五杀时录制" hint="局内事件流检测到自己五杀触发" checked={clip.onPentakill} onChange={(v) => patchField('clipRecorder', 'onPentakill', v)} />
+              <CfgSwitch label="自己阵亡时录制" hint="自己从存活变为阵亡时触发" checked={clip.onDeath} onChange={(v) => patchField('clipRecorder', 'onDeath', v)} />
+              <CfgField label="录制时长" hint="默认 20 秒，5-120 秒">
+                <span className="btx-num"><input type="number" min="5" max="120" value={clip.durationSec} onChange={(e) => patchField('clipRecorder', 'durationSec', Math.min(120, Math.max(5, Number(e.target.value) || 20)))} /><i>秒</i></span>
+              </CfgField>
+              <p className="btx-note">片段存在用户数据目录的 clips 文件夹里；录制中再次触发会延长本次录制。录制失败会在主界面弹出提示。</p>
+              <div className="btx-rule-add">
+                <button
+                  type="button"
+                  className="btx-btn"
+                  onClick={async () => {
+                    try {
+                      const res = await window.lol?.clipOpenFolder?.()
+                      const ok = !!(res && res.ok !== false && (!res.data || res.data.ok !== false))
+                      showToast(ok ? '已打开片段文件夹' : '打开片段文件夹失败')
+                    } catch {
+                      showToast('打开片段文件夹失败')
+                    }
+                  }}
+                >打开片段文件夹</button>
+              </div>
+            </CfgSection>
+
+            <CfgSection index="07" title="数据口径" hint="队友与对局中面板看多少场">
               <div className="btx-field-block">
                 <span className="btx-field-label">默认加载局数</span>
                 <div className="btx-seg btx-seg-4">

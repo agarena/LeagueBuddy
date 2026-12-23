@@ -87,6 +87,12 @@ const DEFAULT_SETTINGS = Object.freeze({
     token: '',
   }),
   eventRules: normalizeEventRules(null),
+  clipRecorder: Object.freeze({
+    enabled: false,
+    onPentakill: true,
+    onDeath: true,
+    durationSec: 20,
+  }),
 })
 
 function isPlainObject(value) {
@@ -139,6 +145,7 @@ function normalizeSettings(input) {
   const game = isPlainObject(src.game) ? src.game : {}
   const chatStatus = isPlainObject(src.chatStatus) ? src.chatStatus : {}
   const banQuery = isPlainObject(src.banQuery) ? src.banQuery : {}
+  const clipRecorder = isPlainObject(src.clipRecorder) ? src.clipRecorder : {}
 
   const picks = {}
   for (const role of ['top', 'jungle', 'mid', 'bottom', 'utility']) {
@@ -218,6 +225,12 @@ function normalizeSettings(input) {
       token: typeof banQuery.token === 'string' ? banQuery.token.trim().slice(0, 400) : '',
     },
     eventRules: normalizeEventRules(src.eventRules),
+    clipRecorder: {
+      enabled: !!clipRecorder.enabled,
+      onPentakill: clipRecorder.onPentakill == null ? true : !!clipRecorder.onPentakill,
+      onDeath: clipRecorder.onDeath == null ? true : !!clipRecorder.onDeath,
+      durationSec: clampInt(clipRecorder.durationSec, 20, 5, 120),
+    },
   }
 }
 
@@ -225,7 +238,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules']) {
+  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount

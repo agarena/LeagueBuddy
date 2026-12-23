@@ -73,6 +73,12 @@ export const DEFAULT_APP_SETTINGS = {
     token: '',
   },
   eventRules: defaultEventRules,
+  clipRecorder: {
+    enabled: false,
+    onPentakill: true,
+    onDeath: true,
+    durationSec: 20,
+  },
 }
 
 function mergeSection(base, patch) {
@@ -84,7 +90,7 @@ export function mergeAppSettings(current, patch) {
   const base = { ...DEFAULT_APP_SETTINGS, ...(current || {}) }
   const next = { ...base }
   if (patch && typeof patch === 'object') {
-    for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'chatStatus', 'banQuery', 'eventRules']) {
+    for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
       if (patch[key] && typeof patch[key] === 'object') next[key] = mergeSection(base[key], patch[key])
     }
     if (patch.defaultLoadCount != null) next.defaultLoadCount = Number(patch.defaultLoadCount) || DEFAULT_LOAD_COUNT
