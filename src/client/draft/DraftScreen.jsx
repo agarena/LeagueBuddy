@@ -5,6 +5,7 @@ import { ROLE_LABELS, buildChampionPool, buildOpggRoleMap, draftActionKey, filte
 import { Backdrop, ChampIcon, artChampionFor, championNameOf } from '../ui.jsx'
 import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
 import OpggTab from './OpggTab.jsx'
+import ChampionBench from './ChampionBench.jsx'
 import StatsTab from './StatsTab.jsx'
 import { opggPositionOf, pctTextOf, tierNumOf, useDraftPlayers, useOpgg } from './useDraftData.js'
 
@@ -145,6 +146,8 @@ export default function DraftScreen({
           </div>
         ) : <span />}
       </div>
+
+      <ChampionBench champSelect={champSelect} assets={assets} busy={busy} act={act} />
 
       {!isAram && actions.length ? (
         <div className="lb-order" aria-label="禁用与选人顺序">

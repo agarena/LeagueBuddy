@@ -535,7 +535,7 @@ function cleanChampionIds(list) {
   return out
 }
 
-function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'ChampSelect' } = {}) {
+function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'ChampSelect', pickableChampionIds = null, currentChampion = 0, subsetChampionList = null, ongoingChampionSwap = null } = {}) {
   const base = parseChampSelectState({ session, gameflow, phase: phase || 'ChampSelect', selfPuuid })
   if (!base || !base.active) return null
   const localCellId = Number(session.localPlayerCellId)
@@ -583,6 +583,26 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
   }))
   const localMember = myTeam.find((m) => m.isSelf) || null
   const chatRoom = String(session.chatRoomName || session.chatRoomId || '')
+  const benchChampions = (Array.isArray(session.benchChampions) ? session.benchChampions : [])
+    .map((item) => ({ championId: Number(item && item.championId) || 0, isPriority: !!(item && item.isPriority) }))
+    .filter((item) => item.championId > 0)
+  const trades = (Array.isArray(session.trades) ? session.trades : [])
+    .map((item) => ({ id: Number(item && item.id) || 0, cellId: Number(item && item.cellId) || 0, state: String((item && item.state) || '') }))
+    .filter((item) => item.id > 0)
+  const currentChampionRaw = currentChampion && typeof currentChampion === 'object' ? (currentChampion.championId != null ? currentChampion.championId : currentChampion.id) : currentChampion
+  const currentChampionId = Number(currentChampionRaw) || Number(localMember && localMember.championId) || 0
+  const swapRaw = ongoingChampionSwap && typeof ongoingChampionSwap === 'object' ? ongoingChampionSwap : null
+  const swap = swapRaw ? {
+    id: Number(swapRaw.id) || 0,
+    initiatedByLocalPlayer: swapRaw.initiatedByLocalPlayer === true,
+    otherSummonerIndex: Number(swapRaw.otherSummonerIndex) || 0,
+    requesterChampionId: Number(swapRaw.requesterChampionId) || 0,
+    requesterChampionName: String(swapRaw.requesterChampionName || ''),
+    responderChampionName: String(swapRaw.responderChampionName || ''),
+    responderIndex: Number(swapRaw.responderIndex) || 0,
+    state: String(swapRaw.state || ''),
+    type: String(swapRaw.type || ''),
+  } : null
   return {
     active: true,
     queueId: base.queueId,
@@ -616,6 +636,14 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
     } : null,
     chatRoom,
     isAram: base.queueId === 450 || base.gameMode === 'ARAM' || base.gameMode === 'KIWI',
+    benchEnabled: session.benchEnabled === true,
+    benchChampions,
+    allowSubsetChampionPicks: session.allowSubsetChampionPicks === true,
+    pickableChampionIds: pickableChampionIds == null ? [] : cleanChampionIds(pickableChampionIds),
+    subsetChampionList: subsetChampionList == null ? [] : cleanChampionIds(subsetChampionList),
+    currentChampion: currentChampionId,
+    trades,
+    ongoingChampionSwap: swap && swap.id ? swap : null,
   }
 }
 
@@ -748,6 +776,33 @@ function planAction(payload) {
           { method: 'POST', path: `/lol-champ-select/v1/session/actions/${actionId}/complete`, body: {} },
         ],
       }
+    }
+    case 'champSelect:benchSwap': {
+      const championId = Number(p.championId) || 0
+      if (!championId) return { error: '缺少英雄信息' }
+      return { requests: [{ method: 'POST', path: `/lol-champ-select/v1/session/bench/swap/${championId}` }] }
+    }
+    case 'champSelect:benchPick': {
+      const actionId = Number(p.actionId) || 0
+      const championId = Number(p.championId) || 0
+      if (!actionId || !championId) return { error: '缺少选人或英雄信息' }
+      const actionType = p.actionType === 'ban' ? 'ban' : 'pick'
+      return {
+        requests: [{
+          method: 'PATCH',
+          path: `/lol-champ-select/v1/session/actions/${actionId}`,
+          body: { championId, completed: p.complete !== false, type: actionType },
+        }],
+      }
+    }
+    case 'champSelect:swapAccept':
+    case 'champSelect:swapDecline':
+    case 'champSelect:swapCancel':
+    case 'champSelect:swapRequest': {
+      const swapId = Number(p.swapId) || 0
+      if (!swapId) return { error: '缺少交换请求信息' }
+      const action = type.replace('champSelect:swap', '').toLowerCase()
+      return { requests: [{ method: 'POST', path: `/lol-champ-select/v1/session/champion-swaps/${swapId}/${action}` }] }
     }
     case 'chat:send': {
       const text = String(p.text || '').trim().slice(0, 200)

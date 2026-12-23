@@ -372,7 +372,19 @@ function createClientService(options = {}) {
         ])
         if (session) {
           const selfPuuid = (summoner && summoner.puuid) || (conn.summoner && conn.summoner.puuid) || conn.puuid || ''
-          champSelect = buildChampSelectView({ session, gameflow, selfPuuid, phase })
+          const benchLike = session.benchEnabled === true || session.allowSubsetChampionPicks === true
+          const [pickableChampionIds, currentChampion, subsetChampionList, ongoingChampionSwap] = benchLike
+            ? await Promise.all([
+                lcu(conn, '/lol-champ-select/v1/pickable-champion-ids'),
+                lcu(conn, '/lol-champ-select/v1/current-champion'),
+                lcu(conn, '/lol-lobby-team-builder/champ-select/v1/subset-champion-list'),
+                lcu(conn, '/lol-champ-select/v1/ongoing-champion-swap'),
+              ])
+            : [null, null, null, null]
+          champSelect = buildChampSelectView({
+            session, gameflow, selfPuuid, phase,
+            pickableChampionIds, currentChampion, subsetChampionList, ongoingChampionSwap,
+          })
         }
       }
 
