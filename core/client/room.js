@@ -247,13 +247,39 @@ function buildCatalogItems(rawItems) {
 function queueCatalogFromClient(rawList) {
   const rawItems = Array.isArray(rawList) ? rawList : []
   const built = buildCatalogItems(rawItems)
-  if (built.fromClient > 0) return { catalog: built.items, source: 'client', rawCount: rawItems.length, reason: '' }
+  const customQueues = customQueuesFromClient(rawItems)
+  if (built.fromClient > 0) return { catalog: built.items, customQueues, source: 'client', rawCount: rawItems.length, reason: '' }
   return {
     catalog: fallbackQueues(),
+    customQueues,
     source: 'fallback',
     rawCount: rawItems.length,
     reason: rawItems.length ? '客户端列表里没有可用的模式' : '客户端返回的模式列表为空',
   }
+}
+
+// 客户端里 isCustom: true 的队列（如训练模式 3140、海克斯大乱斗自定义 3270）：
+// 创建自定义房间 / 训练房时 POST /lol-lobby/v2/lobby 必须带上对应队列的 queueId，否则客户端返回 INVALID_LOBBY（queue id '-1' is NOT enabled）
+function customQueuesFromClient(rawList) {
+  const out = []
+  const seen = new Set()
+  for (const raw of Array.isArray(rawList) ? rawList : []) {
+    if (!raw || typeof raw !== 'object') continue
+    if (raw.isCustom !== true) continue
+    const queueId = rawQueueId(raw)
+    if (!queueId || seen.has(queueId)) continue
+    if (raw.isEnabled === false || raw.isVisible === false) continue
+    if (!availabilityOk(raw.queueAvailability || raw.availability)) continue
+    seen.add(queueId)
+    out.push({
+      queueId,
+      gameMode: String(raw.gameMode || '').toUpperCase(),
+      mapId: Number(raw.mapId) || 0,
+      name: rawQueueName(raw) || `自定义队列 ${queueId}`,
+      type: String(raw.type || ''),
+    })
+  }
+  return out
 }
 
 function normalizeCustomGames(rawList) {
@@ -296,14 +322,33 @@ function customGameTypeLabel(gameType, mapId) {
 }
 
 let activeCatalog = null
+let activeCustomQueues = []
 
 function setQueueCatalog(list) {
   activeCatalog = Array.isArray(list) && list.length ? list.map((item) => ({ ...item })) : null
   return activeCatalog || fallbackQueues()
 }
 
+function setCustomQueues(list) {
+  activeCustomQueues = Array.isArray(list) ? list.map((item) => ({ ...item })).filter((item) => item && Number(item.queueId) > 0) : []
+  return activeCustomQueues
+}
+
+function getCustomQueues() {
+  return activeCustomQueues
+}
+
 function resetQueueCatalog() {
   activeCatalog = null
+  activeCustomQueues = []
+}
+
+// 按预设的 gameMode + mapId 精确匹配客户端里启用的自定义队列（不跨模式回退，避免把经典自定义建成训练模式）
+function customQueueForPreset(preset) {
+  if (!preset) return null
+  const mode = String(preset.gameMode || '').toUpperCase()
+  const mapId = Number(preset.mapId) || 0
+  return activeCustomQueues.find((q) => q.gameMode === mode && q.mapId === mapId) || null
 }
 
 function getQueueCatalog() {
@@ -325,7 +370,10 @@ function queueById(id) {
 
 function queueNameOf(id) {
   const hit = queueById(id)
-  return hit ? hit.name : (id ? `队列 ${id}` : '')
+  if (hit) return hit.name
+  const custom = activeCustomQueues.find((q) => Number(q.queueId) === Number(id))
+  if (custom) return custom.name
+  return id ? `队列 ${id}` : ''
 }
 
 function describeLcuError(code, fallback) {
@@ -709,10 +757,10 @@ function customLobbyBody(preset, lobbyName, lobbyPassword, options = {}) {
   const body = {
     customGameLobby: {
       configuration: {
-        gameMode: preset.gameMode,
+        gameMode: options.gameMode || preset.gameMode,
         gameMutator: '',
         gameServerRegion: '',
-        mapId: preset.mapId,
+        mapId: options.mapId || preset.mapId,
         mutators: { id: preset.mutatorsId },
         spectatorPolicy: options.spectatorPolicy || 'AllAllowed',
         teamSize: preset.teamSize,
@@ -746,11 +794,16 @@ function planAction(payload) {
       const preset = CUSTOM_PRESETS.find((item) => item.key === String(p.preset || '')) || CUSTOM_PRESETS[0]
       const lobbyName = (String(p.name || '').trim() || preset.name).slice(0, 40)
       const lobbyPassword = String(p.password || '').slice(0, 20)
-      const body = customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'LobbyAllowed', queueId: -1, nullPassword: true })
-      // 客户端版本差异：依次尝试几种历史上可用的请求体（带/不带 queueId、密码 null/空串、观战策略）
+      const customQueue = customQueueForPreset(preset)
+      if (!customQueue) {
+        return { error: `客户端当前没有可用的自定义队列（${preset.name}），请刷新模式列表或稍后再试` }
+      }
+      const queueId = customQueue.queueId
+      const modeOptions = { queueId, gameMode: customQueue.gameMode || preset.gameMode, mapId: customQueue.mapId || preset.mapId }
+      const body = customLobbyBody(preset, lobbyName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'LobbyAllowed', nullPassword: true })
+      // 客户端版本差异：保留同一 queueId 的另一种观战策略 / 密码写法作为备用
       const alternates = [
-        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'AllAllowed', queueId: -1, nullPassword: false }) },
-        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'AllAllowed', queueId: null, nullPassword: false }) },
+        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'AllAllowed', nullPassword: false }) },
       ]
       const requests = []
       if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true, waitGone: true })
@@ -891,6 +944,10 @@ module.exports = {
   setQueueCatalog,
   resetQueueCatalog,
   getQueueCatalog,
+  customQueuesFromClient,
+  setCustomQueues,
+  getCustomQueues,
+  customQueueForPreset,
   queueByKey,
   queueById,
   queueNameOf,

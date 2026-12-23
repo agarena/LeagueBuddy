@@ -130,28 +130,44 @@ test('模式目录：抓取客户端全部可见队列并按玩家对战 / 人�
   assert.equal(replacePlan.requests[0].method, 'DELETE')
   assert.equal(replacePlan.requests[0].optional, true)
   assert.deepEqual(replacePlan.requests[1], { method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId: 430 } })
+  const { setCustomQueues, customQueuesFromClient } = require('../core/client/room')
+  assert.match(planAction({ type: 'lobby:createCustom', preset: 'practice' }).error, /没有可用的自定义队列/, '没读到自定义队列时给出明确错误')
+  const customQueues = customQueuesFromClient([
+    { id: 3140, gameMode: 'PRACTICETOOL', mapId: 11, isCustom: true, queueAvailability: 'Available', name: '多人 训练模式 自定义' },
+    { id: 3270, gameMode: 'KIWI', mapId: 12, isCustom: true, queueAvailability: 'Available', name: '海克斯大乱斗' },
+    { id: 3130, gameMode: 'ARAM', mapId: 12, isCustom: true, queueAvailability: 'Available', name: '极地大乱斗' },
+    { id: 3100, gameMode: 'CLASSIC', mapId: 11, isCustom: true, queueAvailability: 'PlatformDisabled', name: '已停用' },
+    { id: 420, gameMode: 'CLASSIC', mapId: 11, isCustom: false, queueAvailability: 'Available', name: '排位' },
+  ])
+  assert.deepEqual(customQueues.map((q) => q.queueId), [3140, 3270, 3130], '只保留客户端启用的自定义队列')
+  setCustomQueues(customQueues)
   const customPlan = planAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试房间', password: '123' })
   const body = customPlan.requests[0].body
   assert.equal(body.isCustom, true)
-  assert.equal(body.queueId, -1, '建房请求体带上 queueId -1')
+  assert.equal(body.queueId, 3130, '建房请求体必须带客户端启用的自定义队列 id')
   assert.equal(body.customGameLobby.configuration.gameMode, 'ARAM')
   assert.equal(body.customGameLobby.configuration.mapId, 12)
   assert.equal(body.customGameLobby.configuration.spectatorPolicy, 'LobbyAllowed')
   assert.equal(body.customGameLobby.lobbyName, '测试房间')
   assert.equal(body.customGameLobby.lobbyPassword, '123')
-  assert.equal(customPlan.requests[0].alternates.length, 2, '带备用请求体，客户端版本不同时可重试')
+  assert.equal(customPlan.requests[0].alternates.length, 1, '带备用请求体，观战策略/密码写法不同时可重试')
   assert.equal(customPlan.requests[0].alternates[0].method, 'POST')
   assert.equal(customPlan.requests[0].alternates[0].path, '/lol-lobby/v2/lobby')
-  assert.equal(customPlan.requests[0].alternates[0].body.queueId, -1)
+  assert.equal(customPlan.requests[0].alternates[0].body.queueId, 3130, '备用请求体保持同一个自定义队列 id')
   assert.equal(customPlan.requests[0].alternates[0].body.customGameLobby.configuration.spectatorPolicy, 'AllAllowed')
-  assert.equal(customPlan.requests[0].alternates[1].body.queueId, undefined, '备用请求体里也保留不带 queueId 的旧格式')
   const practicePlan = planAction({ type: 'lobby:createCustom', preset: 'practice', name: '训练模式' })
+  assert.equal(practicePlan.requests[0].body.queueId, 3140, '训练模式用客户端的训练模式自定义队列 3140')
   assert.equal(practicePlan.requests[0].body.customGameLobby.configuration.gameMode, 'PRACTICETOOL')
   assert.equal(practicePlan.requests[0].body.customGameLobby.lobbyPassword, null, '没设密码时发 null')
+  // 不跨模式回退：只有 KIWI 自定义队列时，极地大乱斗自定义给出明确错误，不会把模式换成 KIWI
+  setCustomQueues([{ queueId: 3270, gameMode: 'KIWI', mapId: 12, name: '海克斯大乱斗' }])
+  assert.match(planAction({ type: 'lobby:createCustom', preset: 'aram' }).error, /没有可用的自定义队列/)
+  setCustomQueues(customQueues)
   const replaceCustom = planAction({ type: 'lobby:createCustom', preset: 'practice', replace: true })
   assert.equal(replaceCustom.requests[0].method, 'DELETE')
   assert.equal(replaceCustom.requests[0].waitGone, true, '离开旧房间后等房间清掉再建房')
   assert.equal(replaceCustom.requests[1].path, '/lol-lobby/v2/lobby')
+  assert.equal(replaceCustom.requests[1].body.queueId, 3140)
   const startCustom = planAction({ type: 'queue:start', custom: true })
   assert.equal(startCustom.requests[0].path, '/lol-lobby/v1/lobby/custom/start-champ-select')
   assert.equal(startCustom.requests[0].alternates[0].path, '/lol-lobby/v2/lobby/custom/start-champ-select')
@@ -509,6 +525,7 @@ test('client-service：自定义/训练房建房失败自动换请求体重试�
     calls.push(`${method} ${apiPath}${opts.body ? ' ' + JSON.stringify(opts.body) : ''}`)
     if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
     if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-game-queues/v1/queues') return { status: 200, json: [{ id: 3140, gameMode: 'PRACTICETOOL', mapId: 11, isCustom: true, queueAvailability: 'Available', name: '多人 训练模式 自定义' }] }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') {
       if (opts.body && opts.body.customGameLobby) {
@@ -545,10 +562,12 @@ test('client-service：自定义/训练房建房失败自动换请求体重试�
   assert.equal(res.ok, true)
   const posts = calls.filter((c) => c.startsWith('POST /lol-lobby/v2/lobby'))
   assert.equal(posts.length, 2, '第一种请求体失败后自动换备用请求体重试')
-  assert.ok(posts[0].includes('"queueId":-1'))
+  assert.ok(posts[0].includes('"queueId":3140'), '带客户端启用的自定义队列 id（训练模式 3140）')
   assert.ok(posts[0].includes('"lobbyPassword":null'))
   assert.ok(posts[0].includes('"spectatorPolicy":"LobbyAllowed"'))
+  assert.ok(posts[1].includes('"queueId":3140'))
   assert.ok(posts[1].includes('"spectatorPolicy":"AllAllowed"'))
+  assert.equal(calls.some((c) => c.includes('GET /lol-game-queues/v1/queues')), true, '自定义队列列表还没读到时先补读一次')
   assert.ok(logs.some((line) => line.includes('客户端操作失败：lobby:createCustom') && line.includes('INVALID_LOBBY')), '失败详情写日志')
   assert.ok(logs.some((line) => line.includes('客户端操作重试：lobby:createCustom')), '重试写日志')
   assert.ok(logs.some((line) => line.includes('客户端操作成功：lobby:createCustom')), '重试成功写日志')
@@ -569,6 +588,7 @@ test('client-service：操作全部失败时日志带请求体（隐藏密码）
     const method = opts.method || 'GET'
     if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
     if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'None' }
+    if (apiPath === '/lol-game-queues/v1/queues') return { status: 200, json: [{ id: 3130, gameMode: 'ARAM', mapId: 12, isCustom: true, queueAvailability: 'Available', name: '极地大乱斗' }] }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') return { status: 400, json: { errorCode: 'INVALID_LOBBY', message: 'INVALID_LOBBY' } }
     return { status: 404, json: null }
@@ -579,7 +599,7 @@ test('client-service：操作全部失败时日志带请求体（隐藏密码）
   const res = await service.runAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试', password: 'secret-pw', refresh: false })
   assert.equal(res.ok, false)
   assert.equal(res.code, 'INVALID_LOBBY')
-  assert.equal(logs.filter((line) => line.includes('客户端操作失败：lobby:createCustom')).length, 3, '三种请求体都失败时逐条记录')
+  assert.equal(logs.filter((line) => line.includes('客户端操作失败：lobby:createCustom')).length, 2, '两种请求体都失败时逐条记录')
   assert.ok(logs.some((line) => line.includes('请求体=')), '日志带请求体摘要')
   assert.ok(logs.every((line) => !line.includes('secret-pw')), '日志隐藏房间密码')
   service.stop()

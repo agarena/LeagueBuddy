@@ -23,6 +23,9 @@ const {
   normalizeReadyCheck,
   normalizeSearch,
   buildChampSelectView,
+  customQueuesFromClient,
+  setCustomQueues,
+  getCustomQueues,
   planAction,
 } = require('../core/client/room')
 
@@ -191,8 +194,8 @@ function createClientService(options = {}) {
         } else {
           const built = queueCatalogFromClient(res.json)
           outcome = built.source === 'client'
-            ? { ok: true, status: res.status, rawCount: built.rawCount, catalog: built.catalog }
-            : { ok: false, status: res.status, rawCount: built.rawCount, error: built.reason }
+            ? { ok: true, status: res.status, rawCount: built.rawCount, catalog: built.catalog, customQueues: built.customQueues }
+            : { ok: false, status: res.status, rawCount: built.rawCount, customQueues: built.customQueues, error: built.reason }
         }
       } catch (error) {
         outcome = { ok: false, status: 0, error: `读取失败（${(error && error.message) || '未知错误'}）` }
@@ -201,6 +204,7 @@ function createClientService(options = {}) {
       if (generation !== queueGeneration) return { ...outcome, discarded: true }
       const ms = now() - startedAt
       const fresh = !outcome.ok && queueCatalogAt > 0
+      if (outcome.customQueues) setCustomQueues(outcome.customQueues)
       if (outcome.ok) {
         setQueueCatalog(outcome.catalog)
         queueCatalogAt = now()
@@ -613,6 +617,12 @@ function createClientService(options = {}) {
       publish({ ...(state || disconnectedState()), queueCatalog: { ...queueStatus } })
       return { ok: true, type }
     }
+    // 建自定义房 / 训练房需要客户端当前启用的自定义队列 id（如训练模式 3140）；列表还没读到时先读一次
+    if (type === 'lobby:createCustom' && !getCustomQueues().length) {
+      const rawQueues = await lcu(conn, '/lol-game-queues/v1/queues', { timeout: 8000 })
+      if (Array.isArray(rawQueues)) setCustomQueues(customQueuesFromClient(rawQueues))
+    }
+
     // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口
     const planPayload = type === 'queue:start' && isCustomLobbyState() ? { ...p, custom: true } : p
     const plan = planAction(planPayload)
