@@ -24,6 +24,8 @@
 .lb-switch.on { color: rgb(var(--cd-hx-text-rgb)); border-color: rgb(var(--cd-hx-gold-rgb) / 38%); background: rgb(var(--cd-hx-gold-rgb) / 8%); }
 .lb-switch.on i { background: rgb(var(--cd-hx-gold-rgb)); }
 .lb-switch.on i::after { transform: translateX(12px); background: var(--cd-hx-ink); }
+.lb-switch.is-paused { border-color: rgb(var(--cd-hx-gold-rgb) / 38%); }
+.lb-switch.is-paused .lb-switch-note { padding: 1px 5px; border-radius: 3px; background: rgb(var(--cd-hx-gold-rgb) / 16%); color: rgb(var(--cd-hx-gold-rgb)); font: 600 var(--cd-fs-1) var(--cd-sans); white-space: nowrap; }
 .lb-room-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 14px; }
 .lb-room-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .lb-seats { flex: none; display: grid; grid-template-columns: repeat(var(--slots, 5), minmax(0, 1fr)); gap: 12px; height: 336px; }

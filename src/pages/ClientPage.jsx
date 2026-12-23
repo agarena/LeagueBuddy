@@ -488,6 +488,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
           onInvite={onInvite}
           automation={automation}
           onAutomationChange={onAutomationChange}
+          autoStartPause={state.autoStartPause || null}
           refreshNonce={roomRefreshNonce}
           renderModeMenu={renderModeMenu}
           onLeave={() => act({ type: 'lobby:leave' }, '已离开房间')}

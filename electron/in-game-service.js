@@ -21,11 +21,18 @@ const { getFriendSnapshot } = require('../core/matches/friends')
 const {
   PLAY_AGAIN_DELAYS,
   readyCheckDecision,
+  readyCheckDeclinedBySelf,
   autoStartDecision,
   playAgainDecision,
   reconnectDecision,
   preEndMissionDecision,
 } = require('../core/in-game/lobby-automation')
+const {
+  getAutoStartPause,
+  pauseAutoStart,
+  clearAutoStartPause,
+  isAutoStartPaused,
+} = require('../core/in-game/auto-start-pause')
 const {
   normalizeHonorBallot,
   honorKey,
@@ -1085,6 +1092,13 @@ function createInGameService(options = {}) {
       let readyCheck = null
       if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') {
         readyCheck = await lcu(conn, '/lol-matchmaking/v1/ready-check')
+        // 自己手动拒绝了对局：暂停自动开始匹配（开关状态不变），下次开始匹配后恢复
+        if (readyCheckDeclinedBySelf({ readyCheck, selfSummonerId: lastSelfSummonerId })) {
+          const paused = pauseAutoStart({ reason: 'declined', partyId: (lastLobby && lastLobby.partyId) || '', at: now() })
+          if (paused) {
+            broadcast('ingame:notice', { type: 'auto-start-paused', ok: true, text: '你手动拒绝了这场对局，自动匹配已临时暂停（下次开始匹配后恢复）' })
+          }
+        }
         const accept = readyCheckDecision({ readyCheck, settings: s, acceptedKey: readyCheckAcceptedKey })
         const responded = readyCheck && readyCheck.playerResponse && !['None', 'Pending'].includes(readyCheck.playerResponse)
         if (accept) {
@@ -1150,12 +1164,20 @@ function createInGameService(options = {}) {
         searching = ['Searching', 'Found', 'InProgress', 'ReadyCheck'].includes(String(searchState && (searchState.state || searchState)))
         if (searching && !queueStartedAt) queueStartedAt = now()
         if (!searching && phase === 'Lobby') queueStartedAt = 0
+        // 恢复自动匹配：已经开始搜索、换了新房间或关掉了开关时清掉「手动拒绝」的临时暂停
+        if (isAutoStartPaused()) {
+          const pause = getAutoStartPause()
+          const disabled = !(s.automation && s.automation.autoStartMatchmaking)
+          const newLobby = !!(pause && pause.partyId && lobby && lobby.partyId && String(lobby.partyId) !== String(pause.partyId))
+          if (disabled || searching || newLobby) clearAutoStartPause()
+        }
         const autoStartDelayMs = 1500 + Math.max(0, Math.min(60, Number(s.automation && s.automation.autoStartDelaySec) || 0)) * 1000
         if (now() - lobbyEnteredAt >= autoStartDelayMs) {
-          const decision = autoStartDecision({ phase, lobby, settings: s, searching, startedLobbyKey })
+          const decision = autoStartDecision({ phase, lobby, settings: s, searching, startedLobbyKey, paused: isAutoStartPaused() })
           if (decision) {
             const res = await request(conn, '/lol-lobby/v2/lobby/matchmaking/search', { method: 'POST' })
             if (res && res.status >= 200 && res.status < 300) {
+              clearAutoStartPause()
               startedLobbyKey = decision.key
               searching = true
               broadcast('ingame:notice', { type: 'auto-start', ok: true, text: '已自动开始匹配' })
@@ -1164,6 +1186,7 @@ function createInGameService(options = {}) {
           }
         }
       } else {
+        if (phase === 'Matchmaking') clearAutoStartPause()
         if (phase === 'Matchmaking' || phase === 'ReadyCheck') {
           lobby = await lcu(conn, '/lol-lobby/v2/lobby')
           updatePartyFromLobby(lobby)

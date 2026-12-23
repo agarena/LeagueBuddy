@@ -109,7 +109,9 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   const friends = read('src/client/room/FriendList.jsx')
   for (const text of ['lb-search', '已在房间', '已邀请', '离线', '对局中', '已满', '邀请']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
   const switches = read('src/client/room/AutomationSwitches.jsx')
-  for (const text of ['autoAccept', 'autoStartMatchmaking', 'role="switch"']) assert.ok(switches.includes(text), `AutomationSwitches missing ${text}`)
+  for (const text of ['autoAccept', 'autoStartMatchmaking', 'role="switch"', 'autoStartPause', '手动拒绝', '临时停止', 'is-paused']) assert.ok(switches.includes(text), `AutomationSwitches missing ${text}`)
+  assert.match(read('src/client/room/RoomScreen.jsx'), /autoStartPause=\{autoStartPause\}/)
+  assert.match(page, /autoStartPause=\{state\.autoStartPause \|\| null\}/, '房间页拿到自动匹配临时暂停状态')
 
   // 匹配 / 接受对局：只显示真实状态，不做假的进度点
   const search = read('src/client/match/SearchScreen.jsx')

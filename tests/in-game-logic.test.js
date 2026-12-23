@@ -19,9 +19,11 @@ const {
   PLAY_AGAIN_DELAYS,
   playAgainDelayFor,
   readyCheckDecision,
+  readyCheckDeclinedBySelf,
   autoStartDecision,
   playAgainDecision,
 } = require('../core/in-game/lobby-automation')
+const autoStartPause = require('../core/in-game/auto-start-pause')
 const {
   parseChampSelectState,
   sideHintText,
@@ -292,6 +294,26 @@ test('lobby automation decisions: ready check, auto start and play again timings
   assert.equal(autoStartDecision({ phase: 'Lobby', lobby, settings, searching: true }), null)
   assert.equal(autoStartDecision({ phase: 'Lobby', lobby, settings, startedLobbyKey: 'p1' }), null)
   assert.equal(autoStartDecision({ phase: 'ChampSelect', lobby, settings }), null)
+  assert.equal(autoStartDecision({ phase: 'Lobby', lobby, settings, paused: true }), null, '手动拒绝后的临时暂停期间不自动开始匹配')
+
+  // 手动拒绝识别：playerResponse 为 Declined，或 declinerIds 包含自己
+  assert.equal(readyCheckDeclinedBySelf({ readyCheck: { state: 'InProgress', playerResponse: 'Declined' } }), true)
+  assert.equal(readyCheckDeclinedBySelf({ readyCheck: { state: 'InProgress', playerResponse: 'None', declinerIds: [7, 9] }, selfSummonerId: 9 }), true)
+  assert.equal(readyCheckDeclinedBySelf({ readyCheck: { state: 'InProgress', playerResponse: 'None', declinerIds: [7] }, selfSummonerId: 9 }), false)
+  assert.equal(readyCheckDeclinedBySelf({ readyCheck: { state: 'InProgress', playerResponse: 'Accepted' } }), false)
+  assert.equal(readyCheckDeclinedBySelf({ readyCheck: null }), false)
+
+  // 临时暂停状态：重复暂停不刷新时间，清除后恢复
+  autoStartPause.resetAutoStartPause()
+  assert.equal(autoStartPause.isAutoStartPaused(), false)
+  assert.equal(autoStartPause.getAutoStartPause(), null)
+  assert.equal(autoStartPause.pauseAutoStart({ reason: 'declined', partyId: 'p1', at: 100 }), true)
+  assert.equal(autoStartPause.pauseAutoStart({ reason: 'declined', partyId: 'p1', at: 200 }), false)
+  assert.deepEqual(autoStartPause.getAutoStartPause(), { reason: 'declined', partyId: 'p1', at: 100 })
+  assert.equal(autoStartPause.isAutoStartPaused(), true)
+  assert.equal(autoStartPause.clearAutoStartPause(), true)
+  assert.equal(autoStartPause.clearAutoStartPause(), false)
+  assert.equal(autoStartPause.isAutoStartPaused(), false)
 
   assert.equal(PLAY_AGAIN_DELAYS.WaitingForStats, 10000)
   assert.equal(playAgainDelayFor('PreEndOfGame'), 3250)

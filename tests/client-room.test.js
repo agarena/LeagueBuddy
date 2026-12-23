@@ -623,3 +623,37 @@ test('client-service：客户端关闭后立即切到未连接（旧缓存连接
   assert.equal(broadcasts[broadcasts.length - 1].payload.connected, false)
   service.stop()
 })
+
+test('client-service：自动匹配临时暂停出现在状态里，自己开始匹配后清除', async () => {
+  const { pauseAutoStart, resetAutoStartPause } = require('../core/in-game/auto-start-pause')
+  resetAutoStartPause()
+  let phase = 'Lobby'
+  const lobby = {
+    partyId: 'party-1',
+    canStartActivity: true,
+    gameConfig: { queueId: 440, maxLobbySize: 5 },
+    localMember: { summonerId: 1, summonerName: '甲', isLeader: true, ready: true },
+    members: [{ summonerId: 1, summonerName: '甲', isLeader: true, ready: true }],
+  }
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 200, json: lobby }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search' && method === 'POST') { phase = 'Matchmaking'; return { status: 201, json: {} } }
+    if (apiPath === '/lol-matchmaking/v1/ready-check') return { status: 200, json: { state: 'InProgress', playerResponse: 'Declined', declinerIds: [1] } }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false })
+  pauseAutoStart({ reason: 'declined', partyId: 'party-1', at: 500 })
+  service.start()
+  await service.tick()
+  assert.deepEqual(service.getState().autoStartPause, { reason: 'declined', partyId: 'party-1', at: 500 })
+  const res = await service.runAction({ type: 'queue:start', refresh: false })
+  assert.equal(res.ok, true)
+  await service.tick()
+  assert.equal(service.getState().autoStartPause, null, '自己重新开始匹配后清掉临时暂停')
+  service.stop()
+  resetAutoStartPause()
+})

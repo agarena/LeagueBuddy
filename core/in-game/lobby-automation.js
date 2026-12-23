@@ -35,10 +35,20 @@ function isLobbyLeader(lobby) {
   return false
 }
 
-function autoStartDecision({ phase, lobby, settings, searching = false, startedLobbyKey = null } = {}) {
+// 准备确认是否由本人手动拒绝（playerResponse 为 Declined，或 declinerIds 包含自己）
+function readyCheckDeclinedBySelf({ readyCheck, selfSummonerId = 0 } = {}) {
+  if (!readyCheck || typeof readyCheck !== 'object') return false
+  if (String(readyCheck.playerResponse || '') === 'Declined') return true
+  const ids = Array.isArray(readyCheck.declinerIds) ? readyCheck.declinerIds : []
+  const selfId = Number(selfSummonerId) || 0
+  return selfId > 0 && ids.some((id) => Number(id) === selfId)
+}
+
+function autoStartDecision({ phase, lobby, settings, searching = false, startedLobbyKey = null, paused = false } = {}) {
   if (!settings || !settings.automation || !settings.automation.autoStartMatchmaking) return null
   if (phase !== 'Lobby') return null
   if (searching) return null
+  if (paused) return null
   if (!lobby || typeof lobby !== 'object') return null
   if (!isLobbyLeader(lobby)) return null
   if (lobby.canStartActivity !== true) return null
@@ -84,6 +94,7 @@ module.exports = {
   MISSION_SEQUENCE_NAME,
   playAgainDelayFor,
   readyCheckDecision,
+  readyCheckDeclinedBySelf,
   isLobbyLeader,
   autoStartDecision,
   playAgainDecision,

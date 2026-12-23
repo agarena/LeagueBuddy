@@ -29,7 +29,7 @@ export function startBlockReason({ lobby, activeQueue, members, readyInfo }) {
 
 export default function RoomScreen({
   api, visible, lobby, summoner, showName, assets, members, maxMembers, activeQueue, localMember, busy,
-  friends, invited, onInvite, automation, onAutomationChange, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onOpenStats,
+  friends, invited, onInvite, automation, onAutomationChange, autoStartPause, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onOpenStats,
 }) {
   const readyInfo = partyReadySummary(lobby)
   const activeMode = useMemo(() => statsModeForQueue(activeQueue), [activeQueue && activeQueue.queueId, activeQueue && activeQueue.key])
@@ -101,7 +101,7 @@ export default function RoomScreen({
           </div>
         </div>
         <div className="lb-room-head-right">
-          {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} /> : null}
+          {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} autoStartPause={autoStartPause} /> : null}
           {lobby.isLeader ? (
             <button
               type="button"

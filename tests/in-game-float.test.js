@@ -251,6 +251,72 @@ test('lcu watch reconnects after socket close and removes reconnect timer when s
   assert.equal(DEFAULT_SUBSCRIPTIONS.length, 6)
 })
 
+test('in-game service：手动拒绝后暂停自动开始匹配（开关不变），下次开始匹配后恢复', async () => {
+  const { createInGameService } = require('../electron/in-game-service')
+  const autoStartPause = require('../core/in-game/auto-start-pause')
+  autoStartPause.resetAutoStartPause()
+  const settings = {
+    defaultLoadCount: 50,
+    champSelect: { overlayEnabled: false },
+    automation: { autoAccept: true, autoStartMatchmaking: true, autoReturnToLobby: false },
+    autoPickBan: { enabled: false },
+  }
+  const settingsStore = { get: () => settings, save: (patch) => { Object.assign(settings, patch || {}); return settings } }
+  let phase = 'Lobby'
+  let now = 1000
+  let readyCheck = { state: 'InProgress', playerResponse: 'None' }
+  const calls = []
+  const notices = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    calls.push(`${opts.method || 'GET'} ${apiPath}`)
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-matchmaking/v1/ready-check') return { status: 200, json: readyCheck }
+    if (apiPath === '/lol-matchmaking/v1/ready-check/accept') return { status: 204, json: {} }
+    if (apiPath === '/lol-lobby/v2/lobby') return { status: 200, json: { partyId: 'p1', isLeader: true, canStartActivity: true } }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search') return { status: 201, json: {} }
+    return { status: 404, json: null }
+  }
+  const service = createInGameService({
+    request,
+    discover: async () => ({ port: 1, token: 't' }),
+    settingsStore,
+    broadcast: (channel, payload) => notices.push({ channel, payload }),
+    floatWindow: { show() {}, hide() {}, sendState() {}, sendPanel() {} },
+    now: () => now,
+    watch: { start() {}, stop() {}, setPhase() {} },
+  })
+  service.start()
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  await service.tick()
+  // 匹配成功，自己手动拒绝
+  phase = 'ReadyCheck'
+  readyCheck = { state: 'InProgress', playerResponse: 'Declined', declinerIds: [1] }
+  await service.tick()
+  assert.equal(autoStartPause.isAutoStartPaused(), true, '手动拒绝后进入临时暂停')
+  assert.ok(notices.some((n) => n.channel === 'ingame:notice' && n.payload && n.payload.type === 'auto-start-paused'), '提示手动拒绝、临时停止')
+  assert.equal(settings.automation.autoStartMatchmaking, true, '自动开始匹配开关保持不变')
+  // 回到大厅，过了延迟也不再自动开始匹配
+  phase = 'Lobby'
+  now += 5000
+  await service.tick()
+  now += 5000
+  await service.tick()
+  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 0, '临时暂停期间不自动开始匹配')
+  // 自己重新开始匹配 → 恢复；之后回到大厅仍会自动开始匹配
+  phase = 'Matchmaking'
+  readyCheck = { state: 'InProgress', playerResponse: 'None' }
+  await service.tick()
+  assert.equal(autoStartPause.isAutoStartPaused(), false, '重新开始匹配后恢复自动匹配')
+  phase = 'Lobby'
+  await service.tick()
+  now += 5000
+  await service.tick()
+  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 1, '恢复后回到大厅仍会自动开始匹配')
+  service.stop()
+  autoStartPause.resetAutoStartPause()
+})
+
 test('in-game service drives the capsule from LCU events and dedupes pushes', async () => {
   const { createInGameService } = require('../electron/in-game-service')
   const settings = {

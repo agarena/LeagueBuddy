@@ -7,6 +7,7 @@ const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const { createBenchHoldTracker } = require('../core/client/bench-hold')
+const { getAutoStartPause, clearAutoStartPause } = require('../core/in-game/auto-start-pause')
 const {
   MODE_GROUPS,
   getQueueCatalog,
@@ -144,6 +145,7 @@ function createClientService(options = {}) {
       queueGroups: MODE_GROUPS,
       queueCatalog: { ...queueStatus },
       pendingRejoin: false,
+      autoStartPause: null,
     }
   }
 
@@ -414,6 +416,8 @@ function createClientService(options = {}) {
         conn = fresh
       }
       const phase = typeof phaseRaw === 'string' ? phaseRaw : (phaseRaw && phaseRaw.phase) || ''
+      // 重新开始匹配（自己点开始或从客户端开始）后恢复自动匹配
+      if (phase === 'Matchmaking') clearAutoStartPause()
       const summoner = await fetchSummoner(conn)
       const stage = stageForPhase(phase)
       if (phase === 'ChampSelect') {
@@ -536,6 +540,7 @@ function createClientService(options = {}) {
         queueGroups: MODE_GROUPS,
         queueCatalog: { ...queueStatus },
         pendingRejoin: !!pendingRejoin,
+        autoStartPause: getAutoStartPause(),
       })
 
       if (ACTIVE_PHASES.has(phase)) scheduleHeartbeat()
@@ -594,6 +599,11 @@ function createClientService(options = {}) {
     }
     const conn = await discover({ force: false })
     if (!conn) return { ok: false, error: '客户端未连接' }
+
+    // 自己开始匹配 / 建房 / 离开房间：清掉「手动拒绝」导致的自动匹配临时暂停
+    if (type === 'queue:start' || type === 'lobby:create' || type === 'lobby:createCustom' || type === 'lobby:leave' || type === 'customGames:join') {
+      clearAutoStartPause()
+    }
 
     // 页面「重新读取」：不等结果，读取状态随 client:state 下发
     if (type === 'queues:refresh') {
