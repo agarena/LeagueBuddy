@@ -13,6 +13,7 @@ export function setupClipRecorder(api) {
   let recorder = null
   let chunks = []
   let active = null
+  let pendingStop = false
 
   const cleanupStream = () => {
     if (stream) {
@@ -32,12 +33,15 @@ export function setupClipRecorder(api) {
   const stop = () => {
     if (recorder && recorder.state !== 'inactive') {
       try { recorder.stop() } catch { /* ignore */ }
+    } else if (active && !recorder) {
+      pendingStop = true
     }
   }
 
   const start = async (payload) => {
-    if (recorder) return
+    if (recorder || active) return
     active = payload || {}
+    pendingStop = false
     const reason = active.reason || ''
     try {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function' || typeof MediaRecorder === 'undefined') {
@@ -74,6 +78,10 @@ export function setupClipRecorder(api) {
         active = null
       }
       recorder.start(1000)
+      if (pendingStop) {
+        pendingStop = false
+        stop()
+      }
     } catch (error) {
       recorder = null
       chunks = []
@@ -94,5 +102,6 @@ export function setupClipRecorder(api) {
     recorder = null
     chunks = []
     active = null
+    pendingStop = false
   }
 }
