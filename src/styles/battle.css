@@ -991,3 +991,7 @@
 .btx-rule-actions { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--btx-line); }
 .btx-json { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--btx-line); border-radius: 6px; background: #10141a; color: var(--btx-ivory); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 .btx-json-note { font-size: 12px; color: var(--btx-dim); }
+
+/* 嵌入设置抽屉的规则编辑器：只借用对局页的令牌，不要整页布局 */
+.battle-page.btx-embed { flex: none; min-height: 0; overflow: visible; padding: 0; gap: 8px; background: transparent; color: inherit; }
+.btx-embed .btx-note { margin: 0; }

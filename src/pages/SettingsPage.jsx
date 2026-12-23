@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
 import ChatStatusPanel from '../components/chat/ChatStatusPanel.jsx'
+import GameplayCards from '../components/settings/GameplayCards.jsx'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { useClientLink } from '../lib/clientLink.js'
 import { buildUpdateDiagnostic, copyDiagnosticText, formatUpdateBytes } from '../lib/update.js'
@@ -121,6 +122,27 @@ export default function SettingsPage({
           ) : null}
         </div>
 
+        {/* 外观主题 */}
+        <div className="card">
+          <h3>外观主题</h3>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={'btn' + (settings.theme !== 'light' ? ' primary' : '')}
+              onClick={() => updateSettings({ theme: 'dark' })}
+            >夜间模式</button>
+            <button
+              type="button"
+              className={'btn' + (settings.theme === 'light' ? ' primary' : '')}
+              onClick={() => updateSettings({ theme: 'light' })}
+            >日间模式</button>
+            <span className="muted">当前：{settings.theme === 'light' ? '日间模式' : '夜间模式'}（顶部栏的太阳/月亮按钮也能一键切换）</span>
+          </div>
+          <div className="hint" style={{ marginTop: 8 }}>
+            默认是夜间模式；日间模式把整个界面切换为浅色配色，偏好会保存在本机。
+          </div>
+        </div>
+
         <ChatStatusPanel api={api} connected={connected} />
 
         <AutoClaimPanel api={api} />
@@ -188,10 +210,12 @@ export default function SettingsPage({
             <span className="muted">秒（0–60，0 表示立即开始）</span>
           </div>
           <div className="hint" style={{ marginTop: 8 }}>
-            在「客户端」页右上角的「赛前自动化」里打开对应开关后生效；这里设置各自等待多少秒再执行，离开输入框或按回车即保存到本机。
+            自动接受 / 自动开始匹配也可在「客户端」页房间右上角切换；开关见下方「赛前与结算自动化开关」。这里设置各自等待多少秒再执行，离开输入框或按回车即保存到本机。
           </div>
           {autoNotice ? <div className="hint" style={{ marginTop: 8, color: 'var(--green)' }}>{autoNotice}</div> : null}
         </div>
+
+        <GameplayCards api={api} settings={settings} updateSettings={updateSettings} />
 
         {/* 商城价格（可选模块） */}
         <div className="card">

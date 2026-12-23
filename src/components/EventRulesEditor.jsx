@@ -250,7 +250,7 @@ export default function EventRulesEditor({ rules, onChange, champOptions }) {
 
   return (
     <div className="btx-rules">
-      <p className="btx-note">内置事件监听：听牌龙倒计时、单杀检测、关注玩家阵亡。规则只在「我们」自己本地运行；「AI 生成规则」可让 AI 按下方 JSON 格式输出后粘贴回来。</p>
+      <p className="btx-note">内置事件监听：听牌龙倒计时、单杀检测、关注玩家阵亡。规则只在本机运行；「AI 生成规则」可让 AI 按下方 JSON 格式输出后粘贴回来。</p>
       <div className="btx-rule-add">
         <select className="btx-select" value={addType} onChange={(e) => setAddType(e.target.value)}>
           <option value="dragon_soul">听牌龙提醒（{counts.dragon_soul}）</option>

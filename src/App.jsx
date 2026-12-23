@@ -13,6 +13,7 @@ import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
 import { setupClipRecorder } from './lib/clipRecorder.js'
+import { applyTheme, normalizeTheme, readQueryTheme } from './lib/theme.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import { VoiceProvider } from './lib/voiceContext.jsx'
@@ -22,6 +23,8 @@ import BrandLogo from './components/BrandLogo.jsx'
 import {
   IconEye,
   IconEyeOff,
+  IconSun,
+  IconMoon,
   IconRefresh,
   IconSettings,
   IconMinimize,
@@ -560,6 +563,19 @@ export default function App() {
     }
     return { ok: false, error: (r && r.error) || '保存设置失败' }
   }, [])
+
+  // 外观主题：设置里的 theme 生效；开发/预览地址带 ?theme=light|dark 时以地址为准
+  useEffect(() => {
+    const queryTheme = readQueryTheme()
+    const next = queryTheme || normalizeTheme(appSettings.theme)
+    applyTheme(next, { persist: !queryTheme })
+  }, [appSettings.theme])
+
+  const theme = normalizeTheme(appSettings.theme)
+  const toggleTheme = useCallback(() => {
+    updateSettings({ theme: theme === 'light' ? 'dark' : 'light' })
+  }, [theme, updateSettings])
+
   const settingsContextValue = useMemo(
     () => ({ settings: appSettings, loadCount: appSettings.defaultLoadCount || 50, updateSettings }),
     [appSettings, updateSettings]
@@ -743,6 +759,9 @@ export default function App() {
                 {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
               </button>
             ) : null}
+            <button type="button" className="cd-icon-btn" title={theme === 'light' ? '切换到夜间模式' : '切换到日间模式'} aria-label="切换日间/夜间模式" onClick={toggleTheme}>
+              {theme === 'light' ? <IconMoon size={15} /> : <IconSun size={15} />}
+            </button>
             <button type="button" className="cd-icon-btn" title="设置" aria-label="设置" onClick={() => setDrawer('settings')}>
               <IconSettings size={15} />
             </button>

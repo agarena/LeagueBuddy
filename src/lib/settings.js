@@ -11,6 +11,7 @@ export const AUTO_PICK_BAN_MODES = [
 
 export const DEFAULT_APP_SETTINGS = {
   version: 1,
+  theme: 'dark',
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   champSelect: {
     overlayEnabled: true,
@@ -94,6 +95,7 @@ export function mergeAppSettings(current, patch) {
       if (patch[key] && typeof patch[key] === 'object') next[key] = mergeSection(base[key], patch[key])
     }
     if (patch.defaultLoadCount != null) next.defaultLoadCount = Number(patch.defaultLoadCount) || DEFAULT_LOAD_COUNT
+    if (patch.theme != null) next.theme = patch.theme === 'light' ? 'light' : 'dark'
   }
   return next
 }

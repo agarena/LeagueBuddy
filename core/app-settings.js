@@ -14,8 +14,11 @@ const VOICE_MODES = Object.freeze(['hold', 'auto', 'sentence', 'recorder', 'alwa
 const VOICE_CHANNELS = Object.freeze(['current', 'team', 'all'])
 const VOICE_RECORD_MODES = Object.freeze(['capped', 'all', 'off'])
 
+const THEMES = Object.freeze(['dark', 'light'])
+
 const DEFAULT_SETTINGS = Object.freeze({
   version: 1,
+  theme: 'dark',
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   champSelect: Object.freeze({
     overlayEnabled: true,
@@ -156,6 +159,7 @@ function normalizeSettings(input) {
 
   return {
     version: 1,
+    theme: THEMES.includes(src.theme) ? src.theme : 'dark',
     defaultLoadCount: normalizeLoadCount(src.defaultLoadCount),
     champSelect: {
       overlayEnabled: champ.overlayEnabled == null ? DEFAULT_SETTINGS.champSelect.overlayEnabled : !!champ.overlayEnabled,
@@ -246,6 +250,7 @@ function mergeSettings(base, patch) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount
+  if (patch.theme != null) next.theme = patch.theme
   return normalizeSettings(next)
 }
 
@@ -284,6 +289,7 @@ module.exports = {
   DEFAULT_LOAD_COUNT,
   LOAD_COUNT_OPTIONS,
   AUTO_PICK_BAN_MODES,
+  THEMES,
   VOICE_MODES,
   DEFAULT_SETTINGS,
   normalizeLoadCount,

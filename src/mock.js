@@ -800,6 +800,7 @@ function mockLootFailure(mode, plan, beforeWallet, stale, message, code) {
 
 let mockAppSettings = {
   version: 1,
+  theme: 'dark',
   defaultLoadCount: 50,
   champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
