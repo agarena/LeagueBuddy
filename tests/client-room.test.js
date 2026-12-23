@@ -357,6 +357,13 @@ test('LCU 请求规划：各操作的方法、路径与请求体', () => {
   assert.equal(commit.requests[1].method, 'POST')
   assert.equal(commit.requests[1].path, '/lol-champ-select/v1/session/actions/9/complete')
   assert.equal(planAction({ type: 'champSelect:commit', actionId: 9 }).error, '缺少选人或英雄信息')
+  // 客户端动作 id 从 0 开始：训练模式/自定义房第一个选人动作就是 id 0
+  const zeroCommit = planAction({ type: 'champSelect:commit', actionId: 0, championId: 84 })
+  assert.equal(zeroCommit.requests[0].path, '/lol-champ-select/v1/session/actions/0')
+  assert.equal(zeroCommit.requests[1].path, '/lol-champ-select/v1/session/actions/0/complete')
+  assert.equal(planAction({ type: 'champSelect:hover', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
+  assert.equal(planAction({ type: 'champSelect:benchPick', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
+  assert.equal(planAction({ type: 'champSelect:commit', championId: 84 }).error, '缺少选人或英雄信息')
   assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, '/lol-lobby/v2/lobby')
   assert.equal(planAction({ type: 'wat' }).error, '不支持的操作')
 })

@@ -174,7 +174,7 @@ export default function DraftScreen({
     if (!id || !aram || busy) return
     const name = championNameOf(assets, id) || `英雄 ${id}`
     if (aram.mode === 'pick' || aram.mode === 'pick-any') {
-      if (!aram.actionId) return
+      if (aram.actionId === null || aram.actionId === undefined) return
       act({ type: 'champSelect:benchPick', actionId: aram.actionId, championId: id, complete: true, actionType: 'pick' }, `已锁定 ${name}`)
       return
     }

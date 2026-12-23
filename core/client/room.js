@@ -774,6 +774,13 @@ function customLobbyBody(preset, lobbyName, lobbyPassword, options = {}) {
   return body
 }
 
+// 客户端选人动作 id 从 0 开始，0 是有效 id，只有缺省/非整数才算没带
+function parseActionId(value) {
+  if (value === null || value === undefined || value === '') return null
+  const n = Number(value)
+  return Number.isInteger(n) && n >= 0 ? n : null
+}
+
 function planAction(payload) {
   const p = payload && typeof payload === 'object' ? payload : {}
   const type = String(p.type || '')
@@ -863,15 +870,15 @@ function planAction(payload) {
     case 'playAgain':
       return { requests: [{ method: 'POST', path: '/lol-lobby/v2/play-again' }] }
     case 'champSelect:hover': {
-      const actionId = Number(p.actionId) || 0
+      const actionId = parseActionId(p.actionId)
       const championId = Number(p.championId) || 0
-      if (!actionId || !championId) return { error: '缺少选人或英雄信息' }
+      if (actionId === null || !championId) return { error: '缺少选人或英雄信息' }
       return { requests: [{ method: 'PATCH', path: `/lol-champ-select/v1/session/actions/${actionId}`, body: { championId } }] }
     }
     case 'champSelect:commit': {
-      const actionId = Number(p.actionId) || 0
+      const actionId = parseActionId(p.actionId)
       const championId = Number(p.championId) || 0
-      if (!actionId || !championId) return { error: '缺少选人或英雄信息' }
+      if (actionId === null || !championId) return { error: '缺少选人或英雄信息' }
       return {
         requests: [
           { method: 'PATCH', path: `/lol-champ-select/v1/session/actions/${actionId}`, body: { championId } },
@@ -885,9 +892,9 @@ function planAction(payload) {
       return { requests: [{ method: 'POST', path: `/lol-champ-select/v1/session/bench/swap/${championId}` }] }
     }
     case 'champSelect:benchPick': {
-      const actionId = Number(p.actionId) || 0
+      const actionId = parseActionId(p.actionId)
       const championId = Number(p.championId) || 0
-      if (!actionId || !championId) return { error: '缺少选人或英雄信息' }
+      if (actionId === null || !championId) return { error: '缺少选人或英雄信息' }
       const actionType = p.actionType === 'ban' ? 'ban' : 'pick'
       return {
         requests: [{
