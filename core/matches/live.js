@@ -700,6 +700,18 @@ async function getLiveGame(options = {}, dependencies = {}) {
     playersByKey.get(player.teamKey).push(player)
   }
   const teams = finalizeTeams(roster, playersByKey)
+  let economy = null
+  if (IN_GAME_PHASES.has(phase)) {
+    const fetchLive = dependencies.fetchLiveClientData || require('../in-game/live-client').fetchLiveGameData
+    let rawLive = null
+    try { rawLive = await fetchLive({ timeout: 1500 }) } catch { rawLive = null }
+    if (rawLive) {
+      try {
+        const attached = require('../in-game/live-economy').attachLiveEconomy(players, teams, rawLive, { catalog: options.liveCatalog })
+        if (attached) economy = attached.summary
+      } catch { economy = null }
+    }
+  }
   const allyTeam = teams.find((team) => team.side === 'ally') || teams[0] || null
   const expectedCount = phase === 'ChampSelect' ? 5 : 0
 
@@ -713,6 +725,7 @@ async function getLiveGame(options = {}, dependencies = {}) {
     handoff: !!roster.handoff,
     teams,
     players,
+    economy,
     summary: {
       allyTeam: allyTeam ? allyTeam.key : null,
       allyWinRate: allyTeam ? allyTeam.summary.winRate : null,

@@ -195,6 +195,13 @@
 .lb-lrow .st { display: block; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-lrow svg.role { width: 32px; height: 32px; opacity: .6; }
 .lb-lineups { align-self: center; }
+.lb-econ-tag { margin-left: 6px; padding: 1px 5px; border: 1px solid rgb(var(--cd-hx-gold-rgb) / 45%); border-radius: 3px; color: var(--cd-hx-gold-2); font: 700 var(--cd-fs-1) var(--cd-display-num); white-space: nowrap; }
+.lb-econ-summary { align-self: center; margin-top: 10px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; font-size: var(--cd-fs-2); color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-econ-summary b { color: var(--cd-hx-gold-2); font-size: var(--cd-fs-3); }
+.lb-econ-summary strong { font: 700 var(--cd-fs-3) var(--cd-display-num); }
+.lb-econ-summary strong.lead { color: rgb(var(--cd-hx-win-rgb)); }
+.lb-econ-summary strong.behind { color: rgb(var(--cd-hx-danger-rgb)); }
+.lb-econ-summary small { width: 100%; color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-1); }
 
 /* 对局中：谁没投降 */
 .lb-surrender { align-self: center; width: min(612px, 100%); margin-top: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }

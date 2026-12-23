@@ -1,0 +1,1917 @@
+{
+  "version": "16.24.1",
+  "source": "Data Dragon 16.24.1 属性 + 15.24.1 攻击力成长（16.24.1 该字段为 0）",
+  "rates": {
+    "ad": 35,
+    "ap": 20,
+    "armor": 20,
+    "mr": 20,
+    "hp": 2.6666666666666665
+  },
+  "fallbackGoldPerLevel": 512.9,
+  "champions": {
+    "1": {
+      "id": 1,
+      "name": "黑暗之女",
+      "growth": {
+        "ad": 2.65,
+        "hpperlevel": 96,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 454.8
+    },
+    "2": {
+      "id": 2,
+      "name": "狂战士",
+      "growth": {
+        "ad": 4.7,
+        "hpperlevel": 119,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 606.8
+    },
+    "3": {
+      "id": 3,
+      "name": "正义巨像",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 126,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 593.5
+    },
+    "4": {
+      "id": 4,
+      "name": "卡牌大师",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 108,
+        "armorperlevel": 4.35,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 488.5
+    },
+    "5": {
+      "id": 5,
+      "name": "德邦总管",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 106,
+        "armorperlevel": 4.4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 516.7
+    },
+    "6": {
+      "id": 6,
+      "name": "无畏战车",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 102,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 553
+    },
+    "7": {
+      "id": 7,
+      "name": "诡术妖姬",
+      "growth": {
+        "ad": 2.2,
+        "hpperlevel": 108,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 475
+    },
+    "8": {
+      "id": 8,
+      "name": "猩红收割者",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 110,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 514.3
+    },
+    "9": {
+      "id": 9,
+      "name": "远古恐惧",
+      "growth": {
+        "ad": 2.65,
+        "hpperlevel": 106,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 495.4
+    },
+    "10": {
+      "id": 10,
+      "name": "正义天使",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 92,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 442.8
+    },
+    "11": {
+      "id": 11,
+      "name": "无极剑圣",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 105,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 508.5
+    },
+    "12": {
+      "id": 12,
+      "name": "牛头酋长",
+      "growth": {
+        "ad": 3.75,
+        "hpperlevel": 120,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 586.3
+    },
+    "13": {
+      "id": 13,
+      "name": "符文法师",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 124,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 555.7
+    },
+    "14": {
+      "id": 14,
+      "name": "亡灵战神",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 95,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 518.3
+    },
+    "15": {
+      "id": 15,
+      "name": "战争女神",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 104,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 466.8
+    },
+    "16": {
+      "id": 16,
+      "name": "众星之子",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 88,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 465.7
+    },
+    "17": {
+      "id": 17,
+      "name": "迅捷斥候",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 104,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 498.3
+    },
+    "18": {
+      "id": 18,
+      "name": "麦林炮手",
+      "growth": {
+        "ad": 2.9,
+        "hpperlevel": 102,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 475.5
+    },
+    "19": {
+      "id": 19,
+      "name": "祖安怒兽",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 99,
+        "armorperlevel": 4.4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 480.5
+    },
+    "20": {
+      "id": 20,
+      "name": "雪原双子",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 90,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 470
+    },
+    "21": {
+      "id": 21,
+      "name": "赏金猎人",
+      "growth": {
+        "ad": 2.4,
+        "hpperlevel": 100,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 452.7
+    },
+    "22": {
+      "id": 22,
+      "name": "寒冰射手",
+      "growth": {
+        "ad": 3.45,
+        "hpperlevel": 101,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 504.1
+    },
+    "23": {
+      "id": 23,
+      "name": "蛮族之王",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 108,
+        "armorperlevel": 4.8,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 565
+    },
+    "24": {
+      "id": 24,
+      "name": "武器大师",
+      "growth": {
+        "ad": 4.25,
+        "hpperlevel": 103,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 548.4
+    },
+    "25": {
+      "id": 25,
+      "name": "堕落天使",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 104,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 509.8
+    },
+    "26": {
+      "id": 26,
+      "name": "时光守护者",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 96,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 487
+    },
+    "27": {
+      "id": 27,
+      "name": "炼金术士",
+      "growth": {
+        "ad": 3.4,
+        "hpperlevel": 96,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 500
+    },
+    "28": {
+      "id": 28,
+      "name": "痛苦之拥",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 98,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 501.3
+    },
+    "29": {
+      "id": 29,
+      "name": "瘟疫之源",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 98,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 471.8
+    },
+    "30": {
+      "id": 30,
+      "name": "死亡颂唱者",
+      "growth": {
+        "ad": 3.25,
+        "hpperlevel": 110,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 527.1
+    },
+    "31": {
+      "id": 31,
+      "name": "虚空恐惧",
+      "growth": {
+        "ad": 4.2,
+        "hpperlevel": 94,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 528.7
+    },
+    "32": {
+      "id": 32,
+      "name": "殇之木乃伊",
+      "growth": {
+        "ad": 3.8,
+        "hpperlevel": 94,
+        "armorperlevel": 4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 504.7
+    },
+    "33": {
+      "id": 33,
+      "name": "披甲龙龟",
+      "growth": {
+        "ad": 2.75,
+        "hpperlevel": 100,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 493.9
+    },
+    "34": {
+      "id": 34,
+      "name": "冰晶凤凰",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 92,
+        "armorperlevel": 4.1,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 465.3
+    },
+    "35": {
+      "id": 35,
+      "name": "恶魔小丑",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 99,
+        "armorperlevel": 4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 490
+    },
+    "36": {
+      "id": 36,
+      "name": "祖安狂人",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 103,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.3
+      },
+      "goldPerLevel": 498.2
+    },
+    "37": {
+      "id": 37,
+      "name": "琴瑟仙女",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 91,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 457.7
+    },
+    "38": {
+      "id": 38,
+      "name": "虚空行者",
+      "growth": {
+        "ad": 3.9,
+        "hpperlevel": 113,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 543.8
+    },
+    "39": {
+      "id": 39,
+      "name": "刀锋舞者",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 115,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 564.2
+    },
+    "40": {
+      "id": 40,
+      "name": "风暴之怒",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 90,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 443.5
+    },
+    "41": {
+      "id": 41,
+      "name": "海洋之灾",
+      "growth": {
+        "ad": 4.2,
+        "hpperlevel": 114,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 586
+    },
+    "42": {
+      "id": 42,
+      "name": "英勇投弹手",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 100,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 448.7
+    },
+    "43": {
+      "id": 43,
+      "name": "天启者",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 109,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 532.2
+    },
+    "44": {
+      "id": 44,
+      "name": "瓦洛兰之盾",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 99,
+        "armorperlevel": 4.3,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 513.5
+    },
+    "45": {
+      "id": 45,
+      "name": "邪恶小法师",
+      "growth": {
+        "ad": 2.7,
+        "hpperlevel": 108,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 512.5
+    },
+    "48": {
+      "id": 48,
+      "name": "巨魔之王",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 110,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 564.3
+    },
+    "50": {
+      "id": 50,
+      "name": "诺克萨斯统领",
+      "growth": {
+        "ad": 2.7,
+        "hpperlevel": 99,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.55
+      },
+      "goldPerLevel": 483.5
+    },
+    "51": {
+      "id": 51,
+      "name": "皮城女警",
+      "growth": {
+        "ad": 3.8,
+        "hpperlevel": 107,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 534.3
+    },
+    "53": {
+      "id": 53,
+      "name": "蒸汽机器人",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 109,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 548.2
+    },
+    "54": {
+      "id": 54,
+      "name": "熔岩巨兽",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 104,
+        "armorperlevel": 4.95,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 557.3
+    },
+    "55": {
+      "id": 55,
+      "name": "不祥之刃",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 108,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 535
+    },
+    "56": {
+      "id": 56,
+      "name": "永恒梦魇",
+      "growth": {
+        "ad": 2.6,
+        "hpperlevel": 109,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 514.7
+    },
+    "57": {
+      "id": 57,
+      "name": "扭曲树精",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 109,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 551.2
+    },
+    "58": {
+      "id": 58,
+      "name": "荒漠屠夫",
+      "growth": {
+        "ad": 4.15,
+        "hpperlevel": 111,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 586.3
+    },
+    "59": {
+      "id": 59,
+      "name": "德玛西亚皇子",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 104,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 515.3
+    },
+    "60": {
+      "id": 60,
+      "name": "蜘蛛女皇",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 109,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 511.7
+    },
+    "61": {
+      "id": 61,
+      "name": "发条魔灵",
+      "growth": {
+        "ad": 2.6,
+        "hpperlevel": 110,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 494.3
+    },
+    "62": {
+      "id": 62,
+      "name": "齐天大圣",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 99,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 521.5
+    },
+    "63": {
+      "id": 63,
+      "name": "复仇焰魂",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 105,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 495
+    },
+    "64": {
+      "id": 64,
+      "name": "盲僧",
+      "growth": {
+        "ad": 3.7,
+        "hpperlevel": 108,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 548.5
+    },
+    "67": {
+      "id": 67,
+      "name": "暗夜猎手",
+      "growth": {
+        "ad": 2.35,
+        "hpperlevel": 98,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 457.6
+    },
+    "68": {
+      "id": 68,
+      "name": "机械公敌",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 105,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.55
+      },
+      "goldPerLevel": 517
+    },
+    "69": {
+      "id": 69,
+      "name": "魔蛇之拥",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 98,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 486.3
+    },
+    "72": {
+      "id": 72,
+      "name": "上古领主",
+      "growth": {
+        "ad": 5,
+        "hpperlevel": 110,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 599.3
+    },
+    "74": {
+      "id": 74,
+      "name": "大发明家",
+      "growth": {
+        "ad": 2.7,
+        "hpperlevel": 105,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 484.5
+    },
+    "75": {
+      "id": 75,
+      "name": "沙漠死神",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 104,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 552.3
+    },
+    "76": {
+      "id": 76,
+      "name": "狂野女猎手",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 109,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.45
+      },
+      "goldPerLevel": 542.2
+    },
+    "77": {
+      "id": 77,
+      "name": "兽灵行者",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 92,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 520.3
+    },
+    "78": {
+      "id": 78,
+      "name": "圣锤之毅",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 110,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 574.3
+    },
+    "79": {
+      "id": 79,
+      "name": "酒桶",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 115,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 570.2
+    },
+    "80": {
+      "id": 80,
+      "name": "不屈之枪",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 109,
+        "armorperlevel": 4.95,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 546.2
+    },
+    "81": {
+      "id": 81,
+      "name": "探险家",
+      "growth": {
+        "ad": 3.25,
+        "hpperlevel": 102,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 491.8
+    },
+    "82": {
+      "id": 82,
+      "name": "铁铠冥魂",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 104,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 542.3
+    },
+    "83": {
+      "id": 83,
+      "name": "牧魂人",
+      "growth": {
+        "ad": 5,
+        "hpperlevel": 114,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 610
+    },
+    "84": {
+      "id": 84,
+      "name": "离群之刺",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 119,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 567.8
+    },
+    "85": {
+      "id": 85,
+      "name": "狂暴之心",
+      "growth": {
+        "ad": 3.75,
+        "hpperlevel": 98,
+        "armorperlevel": 4.95,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 517.6
+    },
+    "86": {
+      "id": 86,
+      "name": "德玛西亚之力",
+      "growth": {
+        "ad": 4.5,
+        "hpperlevel": 98,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.55
+      },
+      "goldPerLevel": 533.8
+    },
+    "89": {
+      "id": 89,
+      "name": "曙光女神",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 101,
+        "armorperlevel": 4.8,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 511.3
+    },
+    "90": {
+      "id": 90,
+      "name": "虚空先知",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 101,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 494.3
+    },
+    "91": {
+      "id": 91,
+      "name": "刀锋之影",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 109,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 534.2
+    },
+    "92": {
+      "id": 92,
+      "name": "放逐之刃",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 100,
+        "armorperlevel": 4.4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 500.7
+    },
+    "96": {
+      "id": 96,
+      "name": "深渊巨口",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 99,
+        "armorperlevel": 4.45,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 483.5
+    },
+    "98": {
+      "id": 98,
+      "name": "暮光之眼",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 99,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 494
+    },
+    "99": {
+      "id": 99,
+      "name": "光辉女郎",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 99,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 509.5
+    },
+    "101": {
+      "id": 101,
+      "name": "远古巫灵",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 106,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 507.7
+    },
+    "102": {
+      "id": 102,
+      "name": "龙血武姬",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 95,
+        "armorperlevel": 4,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 479.3
+    },
+    "103": {
+      "id": 103,
+      "name": "九尾妖狐",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 104,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 492.3
+    },
+    "104": {
+      "id": 104,
+      "name": "法外狂徒",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 106,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 536.7
+    },
+    "105": {
+      "id": 105,
+      "name": "潮汐海灵",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 106,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 520.7
+    },
+    "106": {
+      "id": 106,
+      "name": "不灭狂雷",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 104,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 544.8
+    },
+    "107": {
+      "id": 107,
+      "name": "傲之追猎者",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 104,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 507.3
+    },
+    "110": {
+      "id": 110,
+      "name": "惩戒之箭",
+      "growth": {
+        "ad": 3.4,
+        "hpperlevel": 105,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 501
+    },
+    "111": {
+      "id": 111,
+      "name": "深海泰坦",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 100,
+        "armorperlevel": 4.95,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 522.2
+    },
+    "112": {
+      "id": 112,
+      "name": "奥术先驱",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 105,
+        "armorperlevel": 4.4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 499
+    },
+    "113": {
+      "id": 113,
+      "name": "北地之怒",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 114,
+        "armorperlevel": 5.45,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 594
+    },
+    "114": {
+      "id": 114,
+      "name": "无双剑姬",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 105,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 530.5
+    },
+    "115": {
+      "id": 115,
+      "name": "爆破鬼才",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 106,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 511.2
+    },
+    "117": {
+      "id": 117,
+      "name": "仙灵女巫",
+      "growth": {
+        "ad": 2.6,
+        "hpperlevel": 92,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 454.3
+    },
+    "119": {
+      "id": 119,
+      "name": "荣耀行刑官",
+      "growth": {
+        "ad": 3.6,
+        "hpperlevel": 104,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 515.3
+    },
+    "120": {
+      "id": 120,
+      "name": "战争之影",
+      "growth": {
+        "ad": 3.7,
+        "hpperlevel": 106,
+        "armorperlevel": 5.45,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 562.2
+    },
+    "121": {
+      "id": 121,
+      "name": "虚空掠夺者",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 99,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 497.5
+    },
+    "122": {
+      "id": 122,
+      "name": "诺克萨斯之手",
+      "growth": {
+        "ad": 5,
+        "hpperlevel": 114,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 624
+    },
+    "126": {
+      "id": 126,
+      "name": "未来守护者",
+      "growth": {
+        "ad": 4.25,
+        "hpperlevel": 109,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 565.4
+    },
+    "127": {
+      "id": 127,
+      "name": "冰霜女巫",
+      "growth": {
+        "ad": 2.7,
+        "hpperlevel": 110,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 497.8
+    },
+    "131": {
+      "id": 131,
+      "name": "皎月女神",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 109,
+        "armorperlevel": 4.3,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 522.7
+    },
+    "133": {
+      "id": 133,
+      "name": "德玛西亚之翼",
+      "growth": {
+        "ad": 2.7,
+        "hpperlevel": 107,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 495.8
+    },
+    "134": {
+      "id": 134,
+      "name": "暗黑元首",
+      "growth": {
+        "ad": 2.9,
+        "hpperlevel": 100,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 474.2
+    },
+    "136": {
+      "id": 136,
+      "name": "铸星龙王",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 90,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 458
+    },
+    "141": {
+      "id": 141,
+      "name": "影流之镰",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 103,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 521.2
+    },
+    "142": {
+      "id": 142,
+      "name": "暮光星灵",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 106,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 518.2
+    },
+    "143": {
+      "id": 143,
+      "name": "荆棘之兴",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 93,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 470
+    },
+    "145": {
+      "id": 145,
+      "name": "虚空之女",
+      "growth": {
+        "ad": 2.6,
+        "hpperlevel": 102,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 469
+    },
+    "147": {
+      "id": 147,
+      "name": "星籁歌姬",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 95,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 468.3
+    },
+    "150": {
+      "id": 150,
+      "name": "迷失之牙",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 79,
+        "armorperlevel": 3.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 422.7
+    },
+    "154": {
+      "id": 154,
+      "name": "生化魔人",
+      "growth": {
+        "ad": 3.4,
+        "hpperlevel": 109,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 554.7
+    },
+    "157": {
+      "id": 157,
+      "name": "疾风剑豪",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 110,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 513.8
+    },
+    "161": {
+      "id": 161,
+      "name": "虚空之眼",
+      "growth": {
+        "ad": 3.1416,
+        "hpperlevel": 102,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 502
+    },
+    "163": {
+      "id": 163,
+      "name": "岩雀",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 104,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 512.8
+    },
+    "164": {
+      "id": 164,
+      "name": "青钢影",
+      "growth": {
+        "ad": 3.8,
+        "hpperlevel": 99,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 528
+    },
+    "166": {
+      "id": 166,
+      "name": "影哨",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 107,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 506.3
+    },
+    "200": {
+      "id": 200,
+      "name": "虚空女皇",
+      "growth": {
+        "ad": 1.5,
+        "hpperlevel": 105,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 473.5
+    },
+    "201": {
+      "id": 201,
+      "name": "弗雷尔卓德之心",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 112,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 551.7
+    },
+    "202": {
+      "id": 202,
+      "name": "戏命师",
+      "growth": {
+        "ad": 4.4,
+        "hpperlevel": 107,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 555.3
+    },
+    "203": {
+      "id": 203,
+      "name": "永猎双子",
+      "growth": {
+        "ad": 3.25,
+        "hpperlevel": 104,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 507.1
+    },
+    "221": {
+      "id": 221,
+      "name": "祖安花火",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 110,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 469.3
+    },
+    "222": {
+      "id": 222,
+      "name": "暴走萝莉",
+      "growth": {
+        "ad": 3.25,
+        "hpperlevel": 105,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 499.8
+    },
+    "223": {
+      "id": 223,
+      "name": "河流之王",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 103,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 521.7
+    },
+    "233": {
+      "id": 233,
+      "name": "狂厄蔷薇",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 95,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 471.8
+    },
+    "234": {
+      "id": 234,
+      "name": "破败之王",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 109,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 546.2
+    },
+    "235": {
+      "id": 235,
+      "name": "涤魂圣枪",
+      "growth": {
+        "ad": 0,
+        "hpperlevel": 89,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 339.3
+    },
+    "236": {
+      "id": 236,
+      "name": "圣枪游侠",
+      "growth": {
+        "ad": 2.9,
+        "hpperlevel": 100,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 474.2
+    },
+    "238": {
+      "id": 238,
+      "name": "影流之主",
+      "growth": {
+        "ad": 3.4,
+        "hpperlevel": 99,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 518
+    },
+    "240": {
+      "id": 240,
+      "name": "暴怒骑士",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 84,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 491.5
+    },
+    "245": {
+      "id": 245,
+      "name": "时间刺客",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 99,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 494
+    },
+    "246": {
+      "id": 246,
+      "name": "元素女皇",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 115,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 546.2
+    },
+    "254": {
+      "id": 254,
+      "name": "皮城执法官",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 105,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 520
+    },
+    "266": {
+      "id": 266,
+      "name": "暗裔剑魔",
+      "growth": {
+        "ad": 5,
+        "hpperlevel": 114,
+        "armorperlevel": 4.8,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 616
+    },
+    "267": {
+      "id": 267,
+      "name": "唤潮鲛姬",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 88,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 473.2
+    },
+    "268": {
+      "id": 268,
+      "name": "沙漠皇帝",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 108,
+        "armorperlevel": 5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 536.5
+    },
+    "350": {
+      "id": 350,
+      "name": "魔法猫咪",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 69,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 398.5
+    },
+    "360": {
+      "id": 360,
+      "name": "沙漠玫瑰",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 108,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 509
+    },
+    "412": {
+      "id": 412,
+      "name": "魂锁典狱长",
+      "growth": {
+        "ad": 2.2,
+        "hpperlevel": 120,
+        "armorperlevel": 0,
+        "spellblockperlevel": 1.55
+      },
+      "goldPerLevel": 428
+    },
+    "420": {
+      "id": 420,
+      "name": "海兽祭司",
+      "growth": {
+        "ad": 5,
+        "hpperlevel": 115,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 622.7
+    },
+    "421": {
+      "id": 421,
+      "name": "虚空遁地兽",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 99,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 500
+    },
+    "427": {
+      "id": 427,
+      "name": "翠神",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 99,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 489
+    },
+    "429": {
+      "id": 429,
+      "name": "复仇之矛",
+      "growth": {
+        "ad": 4.75,
+        "hpperlevel": 114,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 596.3
+    },
+    "432": {
+      "id": 432,
+      "name": "星界游神",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 103,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 499.7
+    },
+    "497": {
+      "id": 497,
+      "name": "幻翎",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 99,
+        "armorperlevel": 4.9,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 525.5
+    },
+    "498": {
+      "id": 498,
+      "name": "逆羽",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 107,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 513.8
+    },
+    "516": {
+      "id": 516,
+      "name": "山隐之焰",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 109,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 558.2
+    },
+    "517": {
+      "id": 517,
+      "name": "解脱者",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 122,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.55
+      },
+      "goldPerLevel": 585.3
+    },
+    "518": {
+      "id": 518,
+      "name": "万花通灵",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 104,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 494.8
+    },
+    "523": {
+      "id": 523,
+      "name": "残月之肃",
+      "growth": {
+        "ad": 2.3,
+        "hpperlevel": 102,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 458.5
+    },
+    "526": {
+      "id": 526,
+      "name": "镕铁少女",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 104,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.8
+      },
+      "goldPerLevel": 498.3
+    },
+    "555": {
+      "id": 555,
+      "name": "血港鬼影",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 110,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 498.3
+    },
+    "711": {
+      "id": 711,
+      "name": "愁云使者",
+      "growth": {
+        "ad": 2.75,
+        "hpperlevel": 104,
+        "armorperlevel": 4.45,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 488.6
+    },
+    "777": {
+      "id": 777,
+      "name": "封魔剑魂",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 105,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 483
+    },
+    "799": {
+      "id": 799,
+      "name": "铁血狼母",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 110,
+        "armorperlevel": 4.9,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 537.3
+    },
+    "800": {
+      "id": 800,
+      "name": "流光镜影",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 107,
+        "armorperlevel": 5.4,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 534.8
+    },
+    "804": {
+      "id": 804,
+      "name": "不破之誓",
+      "growth": {
+        "ad": 2.5,
+        "hpperlevel": 110,
+        "armorperlevel": 4.4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 490.8
+    },
+    "805": {
+      "id": 805,
+      "name": "灰烬驱魔人",
+      "growth": {
+        "ad": 0,
+        "hpperlevel": 109,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 415.7
+    },
+    "875": {
+      "id": 875,
+      "name": "腕豪",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 114,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 579
+    },
+    "876": {
+      "id": 876,
+      "name": "含羞蓓蕾",
+      "growth": {
+        "ad": 3.1,
+        "hpperlevel": 105,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.55
+      },
+      "goldPerLevel": 509.5
+    },
+    "887": {
+      "id": 887,
+      "name": "灵罗娃娃",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 115,
+        "armorperlevel": 4.9,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 550.7
+    },
+    "888": {
+      "id": 888,
+      "name": "炼金男爵",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 94,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 475.7
+    },
+    "893": {
+      "id": 893,
+      "name": "双界灵兔",
+      "growth": {
+        "ad": 3,
+        "hpperlevel": 110,
+        "armorperlevel": 4.5,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 514.3
+    },
+    "895": {
+      "id": 895,
+      "name": "不羁之悦",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 101,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 464.3
+    },
+    "897": {
+      "id": 897,
+      "name": "纳祖芒荣耀",
+      "growth": {
+        "ad": 3.5,
+        "hpperlevel": 120,
+        "armorperlevel": 5.2,
+        "spellblockperlevel": 2.1
+      },
+      "goldPerLevel": 588.5
+    },
+    "901": {
+      "id": 901,
+      "name": "炽炎雏龙",
+      "growth": {
+        "ad": 2.3,
+        "hpperlevel": 100,
+        "armorperlevel": 4,
+        "spellblockperlevel": 1.1
+      },
+      "goldPerLevel": 449.2
+    },
+    "902": {
+      "id": 902,
+      "name": "明烛",
+      "growth": {
+        "ad": 3.2,
+        "hpperlevel": 88,
+        "armorperlevel": 4.6,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 464.7
+    },
+    "904": {
+      "id": 904,
+      "name": "不落魔锋",
+      "growth": {
+        "ad": 4,
+        "hpperlevel": 114,
+        "armorperlevel": 5,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 585
+    },
+    "910": {
+      "id": 910,
+      "name": "异画师",
+      "growth": {
+        "ad": 3.3,
+        "hpperlevel": 109,
+        "armorperlevel": 4.7,
+        "spellblockperlevel": 1.3
+      },
+      "goldPerLevel": 526.2
+    },
+    "950": {
+      "id": 950,
+      "name": "百裂冥犬",
+      "growth": {
+        "ad": 2,
+        "hpperlevel": 105,
+        "armorperlevel": 4.2,
+        "spellblockperlevel": 2.05
+      },
+      "goldPerLevel": 475
+    }
+  }
+}

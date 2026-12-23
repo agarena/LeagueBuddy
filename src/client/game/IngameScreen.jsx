@@ -7,6 +7,11 @@ import { Backdrop, ChampIcon, PositionIcon, artChampionFor } from '../ui.jsx'
 
 const mask = (showName, text) => (showName ? text : '●●●●●●')
 
+function formatGold(value) {
+  const n = Number(value) || 0
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n))
+}
+
 // 一侧的阵容面板：英雄（或位置图标）、名字，右侧是位置与实时 KDA
 function Lineup({ title, side, rows }) {
   return (
@@ -15,7 +20,7 @@ function Lineup({ title, side, rows }) {
       {rows.map((row, index) => (
         <div key={(row.puuid || index) + ''} className={'lb-lrow ' + side + (row.isSelf ? ' me' : '')}>
           {row.championId ? <ChampIcon id={row.championId} size={32} /> : <PositionIcon role={row.role} className="role" />}
-          <span className="nm">{row.name}{row.isSelf ? <span className="lb-tag gold">你</span> : null}</span>
+          <span className="nm">{row.name}{row.isSelf ? <span className="lb-tag gold">你</span> : null}{row.economy ? <span className="lb-econ-tag" title={row.valueTitle}>≈{formatGold(row.economy.totalValue)}</span> : null}</span>
           <span className="st">{ROLE_LABELS[row.role] || '任意位置'}{row.kda ? <small>{row.kda}</small> : null}</span>
         </div>
       ))}
@@ -62,6 +67,7 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     const blue = []
     const red = []
     players.forEach((player, index) => {
+      const econ = player.economy && typeof player.economy === 'object' ? player.economy : null
       const row = {
         puuid: player.puuid,
         name: mask(showName, player.displayName || player.name || `玩家 ${index + 1}`),
@@ -69,6 +75,8 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
         role: normalizeRoleKey(player.position),
         isSelf: !!player.isSelf,
         kda: [player.kills, player.deaths, player.assists].every((n) => Number.isFinite(Number(n))) ? `${player.kills}/${player.deaths}/${player.assists}` : '',
+        economy: econ ? { level: econ.level, itemGold: econ.itemGold, levelGold: econ.levelGold, totalValue: econ.totalValue, dead: !!econ.dead } : null,
+        valueTitle: econ ? `装备价值 ${econ.itemGold} + 等级 ${econ.level} 级折算 ${econ.levelGold} = 综合 ${econ.totalValue} 金币` : '',
       }
       ;(String(player.teamKey || '').includes('200') ? red : blue).push(row)
     })
@@ -233,6 +241,14 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
           <Lineup title="我方 · 蓝色方" side="b" rows={rows.blue} />
           <Lineup title="敌方 · 红色方" side="r" rows={rows.red} />
         </div>
+        {live && live.data && live.data.economy && live.data.economy.available ? (
+          <div className="lb-econ-summary lb-glass" aria-label="经济估值差">
+            <b>经济估值差</b>
+            <span>我方 {formatGold(live.data.economy.allyValue)} · 敌方 {formatGold(live.data.economy.enemyValue)}</span>
+            <strong className={Number(live.data.economy.diff) >= 0 ? 'lead' : 'behind'}>{Number(live.data.economy.diff) >= 0 ? '领先' : '落后'} {formatGold(Math.abs(Number(live.data.economy.diff) || 0))}</strong>
+            <small>{live.data.economy.note}</small>
+          </div>
+        ) : null}
         <div className="lb-surrender lb-glass" aria-label="谁没投降">
           <div className="lb-surrender-head">
             <b>谁没投降</b>
