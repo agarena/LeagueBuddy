@@ -809,3 +809,17 @@
 @media (max-width: 1280px) {
   .skin-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 }
+
+/* 皮肤页右上角：AI 选皮肤顾问（原总览页对话框迁入，紧凑输入框 + 建议弹窗） */
+.skin-advisor-compact { width: min(440px, 44vw); min-width: 300px; display: flex; flex-direction: column; gap: 4px; }
+.skin-advisor-field { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.skin-advisor-input { flex: 1 1 auto; min-width: 0; height: 58px; padding: 6px 9px; border: 1px solid var(--cd-line-strong); border-radius: 4px; background: rgba(7, 14, 21, 0.72); color: var(--cd-text); font-family: var(--cd-sans); font-size: 12px; line-height: 1.5; resize: none; outline: none; }
+.skin-advisor-input::placeholder { color: var(--cd-dim); }
+.skin-advisor-input:focus { border-color: var(--cd-teal-line); }
+.skin-advisor-send { flex: none; width: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--cd-teal-line); border-radius: 4px; background: rgba(79, 227, 193, 0.08); color: var(--cd-teal); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.skin-advisor-send:hover:not(:disabled) { background: rgba(79, 227, 193, 0.18); border-color: var(--cd-teal); }
+.skin-advisor-send:disabled { opacity: 0.45; cursor: not-allowed; }
+.skin-advisor-note { font-size: 12px; color: var(--cd-amber); line-height: 1.4; }
+@media (max-width: 1240px) {
+  .skin-advisor-compact { width: 100%; min-width: 0; }
+}

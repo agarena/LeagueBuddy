@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
-import OverviewPage from './pages/OverviewPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import ClaimPage from './pages/ClaimPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
@@ -53,7 +52,6 @@ const RELEASES_URL = 'https://github.com/agarena/LeagueBuddy/releases/latest'
 
 export const TABS = [
   { key: 'client', label: '客户端' },
-  { key: 'overview', label: '总览' },
   { key: 'skins', label: '皮肤' },
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
@@ -76,6 +74,15 @@ function SkinsPage(props) {
         stats={props.stats}
         planFilter={props.planFilter}
         onPlanFilter={props.onPlanFilter}
+        analysis={props.analysis}
+        analysisPlanId={props.analysisPlanId}
+        picked={props.picked}
+        onAnalyze={props.onAnalyze}
+        onTogglePick={props.onTogglePick}
+        onPickAll={props.onPickAll}
+        analyzeBusy={props.analyzeBusy}
+        onOpenSkins={props.onOpenSkins}
+        refreshToken={props.refreshToken}
       />
     </div>
   )
@@ -85,7 +92,8 @@ export default function App() {
     document.getElementById('boot-splash')?.remove()
   }, [])
 
-  const [tab, setTab] = useState(TABS.some((x) => x.key === INIT_TAB) ? INIT_TAB : 'overview')
+  const [tab, setTab] = useState(TABS.some((x) => x.key === INIT_TAB) ? INIT_TAB : 'client')
+  const [refreshToken, setRefreshToken] = useState(0)
   // 客户端流程进行到哪一步（匹配中 / 选人中…），不在客户端页时显示在顶栏，点击回到客户端页
   const [clientSession, setClientSession] = useState(null)
   const [status, setStatus] = useState(null)
@@ -491,6 +499,14 @@ export default function App() {
     }
   }, [notify])
 
+  // 顶栏全局刷新：递增 refreshToken 让各页面重新拉取自己的数据，同时刷新藏品 / 目录 / 常用统计
+  const refreshEverything = useCallback(async () => {
+    if (busy === 'refresh') return
+    setRefreshToken((value) => value + 1)
+    await refreshAll(true)
+    notify('已刷新全部数据')
+  }, [busy, refreshAll, notify])
+
   const onAnalyze = useCallback(
     async (text, planName, expiresAt) => {
       setBusy('analyze')
@@ -677,6 +693,10 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
+          <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
+            {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
+            <span>刷新</span>
+          </button>
           {clientSession && tab !== 'client' ? (
             <button type="button" className={'cd-session-chip ' + (clientSession.tone || '')} title="回到客户端页面" onClick={() => setTab('client')}>
               <i />{clientSession.label}
@@ -754,11 +774,6 @@ export default function App() {
             <button type="button" className={'cd-icon-btn cl-pin-btn' + (pinned ? ' is-on' : '')} title={pinned ? '取消主窗口置顶' : '主窗口置顶'} aria-label="主窗口置顶" aria-pressed={pinned} onClick={togglePin}>
               <IconPin size={15} />
             </button>
-            {connected ? (
-              <button type="button" className="cd-icon-btn" title="刷新数据" aria-label="刷新数据" onClick={() => refreshAll(true)} disabled={busy === 'refresh'}>
-                {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-              </button>
-            ) : null}
             <button type="button" className="cd-icon-btn" title={theme === 'light' ? '切换到夜间模式' : '切换到日间模式'} aria-label="切换日间/夜间模式" onClick={toggleTheme}>
               {theme === 'light' ? <IconMoon size={15} /> : <IconSun size={15} />}
             </button>
@@ -796,30 +811,32 @@ export default function App() {
             onAutoSwitch={() => setTab('client')}
           />
         </div>
-        <div className="tab-pane" style={{ display: tab === 'overview' ? 'flex' : 'none' }}>
-          <OverviewPage
-            status={status}
-            onRefresh={() => refreshAll(true)}
-            onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }}
+        <div className="tab-pane" style={{ display: tab === 'skins' ? 'flex' : 'none' }}>
+          <SkinsPage
             collection={collection}
             usage={usageData}
             stats={statsData}
+            connected={connected}
+            status={status}
+            planFilter={planFilter}
+            onPlanFilter={setPlanFilter}
+            onRefresh={() => refreshAll(true)}
+            onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }}
             analysis={analysis}
             analysisPlanId={analysisPlanId}
-            onOpenSkins={(pid) => { setPlanFilter(pid); setTab('skins') }}
             picked={picked}
             onAnalyze={onAnalyze}
             onTogglePick={onTogglePick}
             onPickAll={onPickAll}
             analyzeBusy={busy === 'analyze'}
+            onOpenSkins={(pid) => { setPlanFilter(pid); setTab('skins') }}
+            refreshToken={refreshToken}
           />
-        </div>
-        <div className="tab-pane" style={{ display: tab === 'skins' ? 'flex' : 'none' }}>
-          <SkinsPage collection={collection} usage={usageData} stats={statsData} connected={connected} status={status} planFilter={planFilter} onPlanFilter={setPlanFilter} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'loot' ? 'flex' : 'none' }}>
           <LootPage
             api={api}
+            refreshToken={refreshToken}
             visible={tab === 'loot'}
             connected={connected}
             status={status}
@@ -829,19 +846,19 @@ export default function App() {
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
-          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} />
+          <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
           <BanQueryPage api={api} visible={tab === 'ban'} notify={notify} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
-          <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
+          <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} refreshToken={refreshToken} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'plans' ? 'flex' : 'none' }}>
-          <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
+          <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} refreshToken={refreshToken} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
-          <BlueEssencePage api={api} visible={tab === 'blueEssence'} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />
+          <BlueEssencePage api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />
         </div>
       </main>
 

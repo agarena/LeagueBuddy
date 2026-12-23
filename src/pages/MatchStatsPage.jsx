@@ -38,7 +38,7 @@ import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1 }
 
-export default function MatchStatsPage({ api, visible = true, connected = false, collection = null, focusRequest = null }) {
+export default function MatchStatsPage({ api, visible = true, connected = false, collection = null, focusRequest = null, refreshToken = 0 }) {
   const showName = useShowSummonerName()
   const { settings } = useAppSettings()
   const [view, setView] = useState('dashboard')
@@ -709,6 +709,17 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const backToSelf = useCallback(() => {
     if (activeKeyRef.current !== 'self') selectTab('self')
   }, [selectTab])
+
+  // 顶栏全局刷新：本人战绩触发一次增量同步；正在看他人战绩时重新读取该玩家数据
+  useEffect(() => {
+    if (!refreshToken) return
+    if (isOther) {
+      retryActive()
+      return
+    }
+    if (connected && client && typeof client.matchSync === 'function') runSync({ manual: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
 
   const loadStates = (
     <>

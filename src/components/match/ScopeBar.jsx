@@ -1,4 +1,4 @@
-import { IconRefresh, IconDownload, IconShare } from '../Icon.jsx'
+import { IconDownload, IconShare } from '../Icon.jsx'
 import { MODE_META, fmtDateTime } from '../../lib/matchDeck.js'
 import { describeExcluded, describeSyncResult, describeSyncStage, formatPercent } from '../../lib/matchStats.js'
 import { summonerNameText, useShowSummonerName } from '../../lib/nameVisibility.js'
@@ -58,10 +58,6 @@ export default function ScopeBar({
               </p>
             </div>
             <div className="rd-scope-actions">
-              <button type="button" className="btn primary" onClick={onSync} disabled={syncBusy || isOther} title={isOther ? '仅本人战绩可同步' : undefined}>
-                {syncBusy ? <span className="spin" aria-label="同步中" /> : <IconRefresh size={14} />}
-                {syncBusy ? '同步中…' : '同步战绩'}
-              </button>
               <button type="button" className="btn" onClick={onExport} disabled={!canAct || isOther} title={isOther ? '仅本人战绩可导出' : undefined}>
                 <IconDownload size={14} /> 导出 JSON
               </button>
@@ -140,13 +136,10 @@ export default function ScopeBar({
             <b>本地还没有当前模式的战绩窗口</b>
             <span>
               {connected
-                ? '点击「立即同步」会拉取账号最近约 1000 场全局历史并按模式归档成四个独立历史库，用于离线缓存与后续统计；每局结束后也会自动增量刷新。'
+                ? '点顶栏「刷新」会拉取账号最近约 1000 场全局历史并按模式归档成四个独立历史库，用于离线缓存与后续统计；每局结束后也会自动增量刷新。'
                 : '请先启动英雄联盟客户端并登录大厅；连接后本页会自动刷新，随后可同步四个模式的独立窗口。'}
             </span>
           </div>
-          <button type="button" className="btn primary" onClick={onImmediateSync || onSync} disabled={syncBusy}>
-            {syncBusy ? <span className="spin" /> : null} 立即同步
-          </button>
         </div>
       ) : null}
     </section>

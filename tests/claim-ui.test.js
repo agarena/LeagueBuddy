@@ -129,7 +129,8 @@ test('claim page renders the reward center shell and uses real fragment images',
   const html = renderToStaticMarkup(React.createElement(ClaimPage, { api: {}, visible: false, connected: true }))
   assert.match(html, />领取</)
   assert.match(html, /一键领取免费项/)
-  assert.match(html, /刷新/)
+  assert.equal(/单独刷新/.test(html), false)
+  assert.equal(read('src/pages/ClaimPage.jsx').includes('刷新商城'), false)
 
   const source = read('src/pages/ClaimPage.jsx')
   assert.match(source, /可购买 \{item\.limitLeft\}/)

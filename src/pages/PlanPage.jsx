@@ -53,7 +53,7 @@ function SkinGrid({ skins, champInfoMap, chromaMap, ctxMap, onScore, selectable,
   )
 }
 
-export default function PlanPage({ collection, usage, stats, connected, onOpenSkins, visible }) {
+export default function PlanPage({ collection, usage, stats, connected, onOpenSkins, visible, refreshToken = 0 }) {
   const [plans, setPlans] = useState([])
   const [activeId, setActiveId] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -100,6 +100,13 @@ export default function PlanPage({ collection, usage, stats, connected, onOpenSk
     if (visible === false) return
     load()
   }, [visible, collection])
+
+  // 顶栏全局刷新：重新读取方案列表
+  useEffect(() => {
+    if (!refreshToken) return
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
 
   const skinMap = useMemo(() => {
     const m = new Map()

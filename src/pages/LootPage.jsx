@@ -4,7 +4,7 @@ import { PageHead } from '../components/deck/index.js'
 import Panel from '../components/deck/Panel.jsx'
 import StateView from '../components/deck/StateView.jsx'
 import NotConnected from '../components/NotConnected.jsx'
-import { IconCheck, IconRefresh, IconSearch } from '../components/Icon.jsx'
+import { IconCheck, IconSearch } from '../components/Icon.jsx'
 import LootValueRail from '../components/loot/LootValueRail.jsx'
 import LootShardCard from '../components/loot/LootShardCard.jsx'
 import LootBatchBar from '../components/loot/LootBatchBar.jsx'
@@ -75,6 +75,7 @@ export default function LootPage({
   status,
   onRefresh,
   onElevate,
+  refreshToken = 0,
   onLootChanged,
 }) {
   const client = api || (typeof window !== 'undefined' ? window.lol : null)
@@ -171,6 +172,13 @@ export default function LootPage({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, connected, loaded])
+
+  // 顶栏全局刷新：重新读取战利品（即使当前不在本页也刷新，切回来就是新数据）
+  useEffect(() => {
+    if (!refreshToken) return
+    load(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
 
   useEffect(() => {
     if (!notice) return undefined
@@ -405,9 +413,6 @@ export default function LootPage({
             <SoundIcon on={soundOn} />
             <span>音效{soundOn ? '开' : '关'}</span>
           </button>
-          <button type="button" className="btn primary" onClick={refreshAll} disabled={loading || running || previewBusy}>
-            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 刷新
-          </button>
         </>
       }
       strip={[
@@ -468,7 +473,7 @@ export default function LootPage({
           <StateView
             title={config.copy.emptyTitle}
             hint={config.copy.emptyHint}
-            action={<button type="button" className="btn" onClick={refreshAll} disabled={loading}>再刷新一次</button>}
+            action={<span className="small dim">点顶栏「刷新」重新读取</span>}
           />
         </div>
       ) : error && !hasItems ? (
@@ -477,7 +482,7 @@ export default function LootPage({
             tone="error"
             title={config.copy.unavailableTitle}
             hint={error || config.copy.unavailableHint}
-            action={<button type="button" className="btn" onClick={refreshAll} disabled={loading}>重新读取</button>}
+            action={<span className="small dim">点顶栏「刷新」重新读取</span>}
           />
         </div>
       ) : (

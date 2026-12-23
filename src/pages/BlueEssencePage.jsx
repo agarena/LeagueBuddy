@@ -5,7 +5,7 @@ import BlueEssenceFilterPanel from '../components/BlueEssenceFilterPanel.jsx'
 import ChromaHoverZoom from '../components/ChromaHoverZoom.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import NotConnected from '../components/NotConnected.jsx'
-import { IconSearch, IconRefresh } from '../components/Icon.jsx'
+import { IconSearch } from '../components/Icon.jsx'
 import { PageHead } from '../components/deck/index.js'
 import { ROLE_ORDER } from '../lib.js'
 import { buildChampInfoMap, buildChromaMap } from '../lib/skinCardData.js'
@@ -110,7 +110,7 @@ function CartList({ items, total, onRemove }) {
   )
 }
 
-export default function BlueEssencePage({ visible = true, api, collection, usage, stats, onPurchased, connected = true, status, onRefresh }) {
+export default function BlueEssencePage({ visible = true, api, collection, usage, stats, onPurchased, connected = true, status, onRefresh, refreshToken = 0 }) {
   const client = api || window.lol
   const [items, setItems] = useState([])
   const [balance, setBalance] = useState(0)
@@ -163,6 +163,13 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
   useEffect(() => {
     if (visible) refresh()
   }, [visible, refresh])
+
+  // 顶栏全局刷新：重新拉取蓝色精粹商城（即使当前不在本页也刷新）
+  useEffect(() => {
+    if (!refreshToken) return
+    refresh()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
 
   useEffect(() => {
     setLimit(PAGE_SIZE)
@@ -339,11 +346,6 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
         en="PURCHASE CONSOLE"
         title="蓝色精粹购买"
         meta={<p>筛选蓝色精粹商城皮肤、炫彩与道具；勾选后统一核对并批量购买，每件商品都会在购买前重新校验价格与余额。</p>}
-        actions={
-          <button type="button" className="btn primary" onClick={refresh} disabled={loading || purchasing}>
-            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 刷新商城
-          </button>
-        }
         strip={[
           { label: '当前余额', value: `${formatBlueEssence(balance)} 蓝色精粹` },
           { label: '可购买商品', value: `${totalCount} 件` },
@@ -381,7 +383,6 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
               </>
             ) : null}
           </div>
-          <button className="btn" onClick={refresh} disabled={loading || purchasing}>刷新</button>
           <label className="row small dim" style={{ gap: 6 }}>
             排序
             <select className="select" style={{ width: 132 }} value={sort} onChange={(event) => setSort(event.target.value)}>

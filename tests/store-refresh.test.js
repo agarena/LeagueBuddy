@@ -185,9 +185,11 @@ test('商城数据支持强制刷新并从失败后重试', async () => {
   }
 })
 
-test('皮肤图鉴刷新按钮会强制重新拉取商城数据', () => {
+test('皮肤图鉴跟随顶栏全局刷新强制重新拉取商城数据', () => {
   const page = fs.readFileSync(path.join(ROOT, 'src/pages/StorePage.jsx'), 'utf8')
   assert.match(page, /reloadTick/)
   assert.match(page, /loadStoreItems\(\{ force \}\)/)
-  assert.match(page, /onClick=\{reloadStore\}/)
+  assert.match(page, /refreshToken/)
+  assert.match(page, /setReloadTick\(\(n\) => n \+ 1\)/)
+  assert.equal(page.includes('同步藏品'), false, '页面不再有单独刷新按钮')
 })

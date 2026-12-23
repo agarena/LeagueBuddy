@@ -585,7 +585,7 @@ test('M0–M6 components provide controls, module labels and no LP displays or s
     read('src/components/match/MatchLogPanel.jsx'),
     read('src/components/match/MatchViewSwitcher.jsx')
   ].join('\n')
-  for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '同步战绩', '导出 JSON', '生成分享图', '按星期', '胜率前三', '内鬼', '混子', '个百分点']) {
+  for (const text of ['战绩指挥台', '核心指标', '状态走势', '时段节奏', '英雄池', '常驻队友', '对局日志', '导出 JSON', '生成分享图', '按星期', '胜率前三', '内鬼', '混子', '个百分点']) {
     assert.ok(files.includes(text), `missing ${text}`)
   }
   assert.equal(/LP 净变化|LpChip|lpSummary/.test(files), false, 'LP 净变化已移除')

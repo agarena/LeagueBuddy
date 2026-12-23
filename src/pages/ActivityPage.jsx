@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { IconRefresh } from '../components/Icon.jsx'
 
 const CAT_LABEL = { free: '免费', low: '低价抽奖' }
 
@@ -10,7 +9,7 @@ function leftText(days) {
   return days + ' 天后结束'
 }
 
-export default function ActivityPage() {
+export default function ActivityPage({ refreshToken = 0 }) {
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState(null)
   const [err, setErr] = useState(null)
@@ -43,6 +42,12 @@ export default function ActivityPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  useEffect(() => {
+    if (!refreshToken) return
+    load(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
+
   const items = (data && data.items) || []
   const shownItems = filter === 'all' ? items : items.filter((item) => item.category === filter)
   const updated = data && data.fetchedAt ? new Date(data.fetchedAt) : null
@@ -61,10 +66,6 @@ export default function ActivityPage() {
               {updated.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
             </span>
           ) : null}
-          <button className="act-refresh" onClick={() => load(true)} disabled={loading}>
-            <IconRefresh size={14} />
-            {loading ? '读取中' : '刷新'}
-          </button>
         </div>
       </header>
 

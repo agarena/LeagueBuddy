@@ -4,7 +4,7 @@ import Thumb from '../components/Thumb.jsx'
 import FilterPanel from '../components/FilterPanel.jsx'
 import ChampSkinPopover from '../components/ChampSkinPopover.jsx'
 import NotConnected from '../components/NotConnected.jsx'
-import { IconSearch, IconRefresh } from '../components/Icon.jsx'
+import { IconSearch } from '../components/Icon.jsx'
 import { PageHead } from '../components/deck/index.js'
 import LoadingState from '../components/LoadingState.jsx'
 import SkinCard from '../components/SkinCard.jsx'
@@ -15,6 +15,7 @@ import {
   toSkinCardSkin,
 } from '../lib/skinCardData.js'
 import ScorePopover from '../components/ScorePopover.jsx'
+import SkinAdvisorBox from '../components/SkinAdvisorBox.jsx'
 import { buildCtxMap, scoreOf } from '../lib/score.js'
 
 const VIEWS = [
@@ -95,7 +96,7 @@ function applyFilters(items, f, ctx) {
   })
 }
 
-export default function StorePage({ connected, status, onRefresh, onElevate, collection, usage, stats, planFilter, onPlanFilter }) {
+export default function StorePage({ connected, status, onRefresh, onElevate, collection, usage, stats, planFilter, onPlanFilter, analysis, analysisPlanId, picked, onAnalyze, onTogglePick, onPickAll, analyzeBusy, onOpenSkins, refreshToken = 0 }) {
   const [view, setView] = useState(() => {
     const v = new URLSearchParams(location.search).get('view')
     return v || 'all'
@@ -179,10 +180,14 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
     }
   }, [connected, reloadTick])
 
-  const reloadStore = useCallback(() => {
+  // 全局刷新（顶栏刷新按钮）：重新拉取商城数据、神话商店与方案
+  useEffect(() => {
+    if (!refreshToken) return
     setReloadTick((n) => n + 1)
-    if (onRefresh) onRefresh()
-  }, [onRefresh])
+    setPlanTick((n) => n + 1)
+    setMythic(null)
+    setMythicTick((n) => n + 1)
+  }, [refreshToken])
 
   const chromaMap = useMemo(() => buildChromaMap(collection), [collection])
 
@@ -458,9 +463,20 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
         title="皮肤图鉴"
         meta={<p>按视图、拥有状态与稀有度筛选皮肤；点击任意卡片查看英雄皮肤与推荐值明细。</p>}
         actions={
-          <button type="button" className="btn primary" onClick={reloadStore} disabled={loading}>
-            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 同步藏品
-          </button>
+          <SkinAdvisorBox
+            variant="compact"
+            collection={collection}
+            usage={usage}
+            stats={stats}
+            analysis={analysis}
+            analysisPlanId={analysisPlanId}
+            picked={picked}
+            onAnalyze={onAnalyze}
+            onTogglePick={onTogglePick}
+            onPickAll={onPickAll}
+            analyzeBusy={analyzeBusy}
+            onOpenSkins={onOpenSkins}
+          />
         }
         strip={[
           { label: '图鉴条目', value: `${storeStats.total} 款` },

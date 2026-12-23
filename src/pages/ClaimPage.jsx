@@ -5,7 +5,7 @@ import StateView from '../components/deck/StateView.jsx'
 import NotConnected from '../components/NotConnected.jsx'
 import Overlay from '../components/deck/Overlay.jsx'
 import ClaimQueueDock from '../components/claim/ClaimQueueDock.jsx'
-import { IconCheck, IconRefresh } from '../components/Icon.jsx'
+import { IconCheck } from '../components/Icon.jsx'
 import ActivityPage from './ActivityPage.jsx'
 import {
   accountLabel,
@@ -307,7 +307,7 @@ function AutoExchangeDialog({ mode, initialRows, shopItems, wallet, onClose, onS
   )
 }
 
-export default function ClaimPage({ api, visible = true, connected = true, status, onRefresh, onElevate }) {
+export default function ClaimPage({ api, visible = true, connected = true, status, onRefresh, onElevate, refreshToken = 0 }) {
   const client = api || (typeof window !== 'undefined' ? window.lol : null)
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -476,6 +476,14 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
     }
   }, [client, gameRefreshing, busy])
 
+  // 顶栏全局刷新：重新读取领取总览与游戏内奖励（即使当前不在本页也刷新）
+  useEffect(() => {
+    if (!refreshToken || connected === false) return
+    load(true)
+    refreshGame('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshToken])
+
   const toggleGameItem = useCallback((section, id, checked) => {
     setGameSelected((prev) => {
       const next = new Set(prev[section] || [])
@@ -639,9 +647,6 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
           <button type="button" className="btn" onClick={() => setShowActivity(true)}>活动</button>
           <button type="button" className="btn primary" onClick={() => run(FREE_ACTIONS, {}, 'free')} disabled={!!busy || !connected || claimableCount === 0 || freePending}>
             {busy === 'free' || freePending ? <span className="spin" /> : null} 一键领取免费项
-          </button>
-          <button type="button" className="btn" onClick={refresh} disabled={loading || !!busy}>
-            {loading ? <span className="spin" /> : <IconRefresh size={14} />} 刷新
           </button>
         </>
       }
@@ -911,7 +916,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                 <section className="claim-game-side">
                   <div className="claim-game-side-head">
                     <b>游戏内奖励</b>
-                    <span>奖励 / 任务 / 事件中心 · 勾选后逐项领取，可单独刷新</span>
+                    <span>奖励 / 任务 / 事件中心 · 勾选后逐项领取，点顶栏「刷新」统一更新</span>
                   </div>
                   <div className="claim-game-grid">
                     {GAME_SECTIONS.map((section) => {
@@ -921,7 +926,6 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                       const selectedCount = items.filter((item) => selectedSet.has(String(item.id))).length
                       const allSelected = items.length > 0 && selectedCount === items.length
                       const partial = selectedCount > 0 && !allSelected
-                      const refreshing = gameRefreshing === section.key
                       return (
                         <div key={section.key} className="claim-game-col">
                           <div className="claim-game-head">
@@ -942,9 +946,6 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
                               <span className="claim-game-selectall-text">{allSelected ? '取消全选' : '全选'}</span>
                             </ClaimCheck>
                             <div className="spacer" />
-                            <button type="button" className="claim-small-btn" onClick={() => refreshGame(section.key)} disabled={!!gameRefreshing || !!busy}>
-                              {refreshing ? <span className="spin" /> : null} 刷新
-                            </button>
                             <button type="button" className="claim-primary claim-small-primary" onClick={() => claimGameSection(section.key)} disabled={!selectedCount || !!busy || !!gameRefreshing || actionPending(section.key)}>
                               {busy === section.key || actionPending(section.key) ? <span className="spin" /> : null} 领取{selectedCount ? ` (${selectedCount})` : ''}
                             </button>
@@ -1024,7 +1025,7 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       {result ? <ResultDialog result={result} onClose={() => setResult(null)} /> : null}
       {showActivity ? (
         <Overlay code="EVENTS" title="活动" meta="国服当前可参与的活动" onClose={() => setShowActivity(false)} className="claim-modal claim-activity-modal">
-          <div className="claim-activity-wrap"><ActivityPage /></div>
+          <div className="claim-activity-wrap"><ActivityPage refreshToken={refreshToken} /></div>
         </Overlay>
       ) : null}
     </div>

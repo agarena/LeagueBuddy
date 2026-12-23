@@ -681,3 +681,8 @@
   .cd-account-text { display: none; }
   .cd-wallet .essence-group { display: none; }
 }
+
+/* 顶栏全局刷新按钮：放在资产统计左侧，统一刷新所有页面的数据 */
+.cd-icon-btn.cd-refresh-all { display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 0 10px; border: 1px solid var(--cd-line-strong); border-radius: 999px; color: var(--cd-teal); font: 600 var(--cd-fs-1)/1 var(--cd-sans); white-space: nowrap; }
+.cd-icon-btn.cd-refresh-all:hover:not(:disabled) { border-color: var(--cd-teal-line); background: var(--cd-teal-soft); }
+.cd-icon-btn.cd-refresh-all .spin { width: 13px; height: 13px; }
