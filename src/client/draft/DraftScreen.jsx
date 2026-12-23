@@ -296,7 +296,7 @@ export default function DraftScreen({
                 onClearFocus={() => setStatsFocus(null)}
               />
             ) : null}
-            {tab === 'opgg' ? <OpggTab data={opgg.data} status={opgg.status} error={opgg.error} reload={opgg.reload} assets={assets} mode={mode} /> : null}
+            {tab === 'opgg' ? <OpggTab api={api} data={opgg.data} status={opgg.status} error={opgg.error} reload={opgg.reload} assets={assets} mode={mode} /> : null}
           </div>
         </div>
 

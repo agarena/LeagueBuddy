@@ -523,6 +523,26 @@ function registerIpc() {
       return { region: 'kr', mode, fetchedAt: 0, list: [], stale: true, error: (error && error.message) || 'OP.GG 读取失败' }
     }
   })
+  handle('client:opggDetail', async (payload) => {
+    const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
+    try {
+      const opgg = require('../core/in-game/opgg-kr')
+      const data = await opgg.getChampionDetails({
+        championId: Number(payload && payload.championId) || 0,
+        mode,
+        role: String((payload && payload.role) || ''),
+        force: !!(payload && payload.force),
+      })
+      return data
+    } catch (error) {
+      return {
+        championId: Number(payload && payload.championId) || 0,
+        mode, fetchedAt: 0, stale: true, error: (error && error.message) || 'OP.GG 详情读取失败',
+        summary: null, spells: [], runes: [], skills: [], skillMasteries: [],
+        items: { starter: [], boots: [], core: [], last: [] }, counters: [], version: '',
+      }
+    }
+  })
   handle('win:getPin', async () => (win ? win.isAlwaysOnTop() : false))
   handle('win:togglePin', async () => {
     if (!win) return { ok: false, pinned: false }

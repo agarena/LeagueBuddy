@@ -287,3 +287,44 @@
   .lb-col.enemy .lb-mini .hint { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .lb-chat-list { min-height: 48px; }
 }
+
+/* OP.GG 英雄详情（覆盖在榜单上的详情面板） */
+.lb-opgg { position: relative; }
+.lb-opgg tbody tr { cursor: pointer; }
+.lb-opgg tbody tr.sel td { background: rgb(var(--cd-hx-gold-rgb) / 12%); }
+.lb-opgg-detail { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; overflow-y: auto; background: rgb(var(--cd-hx-black-rgb) / 96%); }
+.lb-od-head { display: flex; align-items: center; gap: 8px; flex: none; }
+.lb-od-head .lb-btn { height: 28px; padding: 0 12px; font-size: var(--cd-fs-2); }
+.lb-od-head .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lb-od-head .nm b { font: 700 var(--cd-fs-4)/1.2 var(--cd-sans); color: rgb(var(--cd-hx-text-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-od-head .nm span { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-od-stats { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.lb-od-stat { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid rgb(var(--cd-white-rgb) / 10%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-od-stat b { display: inline-flex; align-items: center; font: 700 var(--cd-fs-3) var(--cd-display-num); color: rgb(var(--cd-hx-text-rgb)); }
+.lb-od-stat b i { font-style: normal; }
+.lb-od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.lb-od-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-m); background: rgb(var(--cd-hx-black-rgb) / 45%); }
+.lb-od-card.wide { grid-column: 1 / -1; }
+.lb-od-card h4 { margin: 0; font: 700 var(--cd-fs-2) var(--cd-sans); color: var(--cd-hx-gold-2); }
+.lb-od-card h4 em { font-style: normal; font-weight: 400; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-od-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.lb-od-main { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.lb-od-main .lb-asset { border-radius: 3px; object-fit: cover; }
+.lb-od-rate { flex: none; font: 700 var(--cd-fs-1) var(--cd-display-num); color: rgb(var(--cd-hx-text-2-rgb)); white-space: nowrap; letter-spacing: .02em; }
+.lb-od-label { flex: none; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-od-skills-text { font: 700 var(--cd-fs-2) var(--cd-sans); color: rgb(var(--cd-hx-text-rgb)); }
+.lb-od-skills { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+.lb-od-skills i { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 2px; font: 700 var(--cd-fs-1)/1 var(--cd-display-num); font-style: normal; color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-od-skills i.sk-Q { border-color: rgb(var(--cd-hx-win-rgb) / 55%); color: rgb(var(--cd-hx-win-rgb)); }
+.lb-od-skills i.sk-W { border-color: rgb(var(--cd-hx-gold-rgb) / 60%); color: var(--cd-hx-gold-2); }
+.lb-od-skills i.sk-E { border-color: rgb(var(--cd-hx-ally-rgb) / 60%); color: rgb(var(--cd-hx-ally-rgb)); }
+.lb-od-skills i.sk-R { border-color: rgb(var(--cd-hx-danger-rgb) / 65%); color: rgb(var(--cd-hx-danger-rgb)); }
+.lb-od-itemrow { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.lb-od-itemrow > .lb-od-label { width: 42px; padding-top: 3px; }
+.lb-od-builds { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lb-od-build { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lb-od-counters { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-od-counter { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 2px; border: 1px solid rgb(var(--cd-white-rgb) / 10%); border-radius: var(--cd-hx-r-s); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-od-counter img { border-radius: 3px; object-fit: cover; }
+.lb-od-counter b { font: 700 var(--cd-fs-1) var(--cd-display-num); color: rgb(var(--cd-hx-text-rgb)); }
+.lb-od-note { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }

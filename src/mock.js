@@ -840,6 +840,7 @@ export const mockApi = {
   clientGetState: async () => ({ ok: true, data: ensureMockClientState() }),
   clientAction: async (payload) => ({ ok: true, data: mockClientApplyAction(payload || {}) }),
   clientOpgg: async ({ mode = 'ranked' } = {}) => ({ ok: true, data: mockClientOpggData(mode) }),
+  clientOpggDetail: async (payload) => ({ ok: true, data: mockClientOpggDetail(payload || {}) }),
   clientNotify: async () => ({ ok: true, data: { ok: true, skipped: 'mock' } }),
   onClientState: (listener) => {
     mockClientListeners.add(listener)
@@ -3567,6 +3568,68 @@ const MOCK_CLIENT_OPGG_ROLES = {
   86: ['TOP'], 67: ['BOTTOM'], 92: ['TOP', 'MIDDLE'], 53: ['UTILITY'], 17: ['TOP', 'MIDDLE'],
   22: ['TOP', 'JUNGLE'], 412: ['UTILITY'], 238: ['MIDDLE', 'JUNGLE'], 145: ['MIDDLE', 'JUNGLE'], 498: ['BOTTOM'],
   350: ['BOTTOM', 'UTILITY'], 110: ['JUNGLE'], 236: ['TOP', 'MIDDLE'],
+}
+
+function mockClientOpggDetail(payload) {
+  const championId = Number(payload && payload.championId) || 17
+  const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
+  const role = String((payload && payload.role) || 'mid')
+  const list = mockClientOpggData(mode).list
+  const entry = list.find((row) => row.championId === championId) || list[0]
+  const pos = (entry && entry.positions && (entry.positions.find((p) => p.role === role || p.role === 'MIDDLE') || entry.positions[0])) || null
+  const stats = pos || { tier: 'T2', play: 12000, winRate: 50.2, pickRate: 5.4, roleRate: 80 }
+  const ids = list.map((row) => row.championId)
+  const pick = (offset) => ids[(Math.max(0, ids.indexOf(championId)) + offset) % ids.length]
+  return {
+    championId,
+    mode,
+    position: mode === 'aram' ? 'none' : role,
+    role,
+    version: '16.24',
+    region: 'kr',
+    fetchedAt: Date.now(),
+    stale: false,
+    error: null,
+    summary: {
+      tier: stats.tier || 'T2',
+      tierNum: Number(String(stats.tier || 'T2').replace(/[^0-9]/g, '')) || 2,
+      rank: 5,
+      winRate: (Number(stats.winRate) || 50) / 100,
+      pickRate: (Number(stats.pickRate) || 5) / 100,
+      banRate: 0.02,
+      kda: 2.6,
+      play: Number(stats.play) || 10000,
+    },
+    spells: [
+      { ids: [4, 14], play: 880, win: 460, winRate: 0.5227, pickRate: 0.64 },
+      { ids: [4, 12], play: 300, win: 146, winRate: 0.4867, pickRate: 0.22 },
+    ],
+    runes: [{
+      id: 8112, primaryPageId: 8100, primaryRuneIds: [8112, 8139, 8140, 8106],
+      secondaryPageId: 8200, secondaryRuneIds: [8210, 8226], statModIds: [5005, 5008, 5001],
+      play: 1200, win: 620, winRate: 0.5167, pickRate: 0.48,
+    }],
+    skills: [
+      { order: ['Q', 'W', 'E', 'Q', 'Q', 'R', 'Q', 'W', 'Q', 'W', 'R', 'W', 'W', 'E', 'E'], play: 700, win: 366, winRate: 0.5229, pickRate: 0.61 },
+      { order: ['W', 'Q', 'E', 'Q', 'Q', 'R', 'Q', 'W', 'Q', 'W', 'R', 'W', 'W', 'E', 'E'], play: 120, win: 60, winRate: 0.5, pickRate: 0.11 },
+    ],
+    skillMasteries: [{
+      ids: ['Q', 'W', 'E'], play: 900, win: 470, winRate: 0.5222, pickRate: 0.9,
+      builds: [{ order: ['Q', 'W', 'E', 'Q', 'Q', 'R', 'Q', 'W', 'Q', 'W', 'R', 'W', 'W', 'E', 'E'], play: 700, win: 366, winRate: 0.5229, pickRate: 0.78 }],
+    }],
+    items: {
+      starter: [{ ids: [1056, 2003, 2003], play: 900, win: 460, winRate: 0.5111, pickRate: 0.88 }],
+      boots: [{ ids: [3020], play: 1200, win: 640, winRate: 0.5333, pickRate: 0.59 }],
+      core: [{ ids: [3118, 4645, 3157], play: 500, win: 270, winRate: 0.54, pickRate: 0.2 }],
+      last: [{ ids: [3089], play: 700, win: 380, winRate: 0.5429, pickRate: 0.3 }],
+    },
+    counters: [pick(2), pick(5), pick(7), pick(11)].map((champion, index) => ({
+      championId: champion,
+      play: 500 - index * 60,
+      win: Math.round((500 - index * 60) * (0.43 + index * 0.02)),
+      winRate: 0.43 + index * 0.02,
+    })),
+  }
 }
 
 function mockClientOpggData(mode) {
