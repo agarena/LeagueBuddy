@@ -38,6 +38,7 @@ export default function SettingsPage({
   const [copiedUpdateError, setCopiedUpdateError] = useState(false)
   const loadCount = settings.defaultLoadCount || 50
   const automation = settings.automation || {}
+  const compat = settings.compat || { lowSpecMode: false }
   const acceptDelay = Number(automation.autoAcceptDelaySec) || 0
   const startDelay = Number(automation.autoStartDelaySec) || 0
   const changeAutomationDelay = async (key, raw, max) => {
@@ -140,6 +141,25 @@ export default function SettingsPage({
           </div>
           <div className="hint" style={{ marginTop: 8 }}>
             默认是夜间模式；日间模式把整个界面切换为浅色配色，偏好会保存在本机。
+          </div>
+        </div>
+
+        {/* 低配兼容模式 */}
+        <div className="card">
+          <h3>低配兼容模式</h3>
+          <div className="row">
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={!!compat.lowSpecMode}
+                onChange={(e) => updateSettings({ compat: { ...compat, lowSpecMode: e.target.checked } })}
+              />
+              <span className="track" />
+            </label>
+            <span>{compat.lowSpecMode ? '已开启：关闭全局键鼠钩子、局内实时轮询与硬件加速' : '未开启'}</span>
+          </div>
+          <div className="hint" style={{ marginTop: 8 }}>
+            电脑配置较低、进入游戏黑屏或符文页卡住时可开启。开启后预设快捷键、语音热键和局内实时面板会暂停；关闭硬件加速需要重启程序后生效。
           </div>
         </div>
 

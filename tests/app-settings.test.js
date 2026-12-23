@@ -25,6 +25,7 @@ test('app settings default to 50 recent games and expose the unified options', (
   assert.equal(cfg.window.height, 880)
   assert.equal(cfg.window.x, null)
   assert.equal(cfg.window.maximized, true)
+  assert.equal(cfg.compat.lowSpecMode, false)
   assert.equal(cfg.champSelect.overlayEnabled, true)
   assert.equal(cfg.champSelect.floatX, null)
   assert.equal(cfg.champSelect.floatY, null)
@@ -101,6 +102,8 @@ test('app settings normalize invalid and out-of-range values', () => {
   assert.equal(winCfg.window.width, 8000)
   assert.equal(winCfg.window.height, 680)
   assert.equal(winCfg.window.maximized, false)
+  assert.equal(normalizeSettings({ compat: { lowSpecMode: 1 } }).compat.lowSpecMode, true)
+  assert.equal(normalizeSettings({ compat: { lowSpecMode: 0 } }).compat.lowSpecMode, false)
 })
 
 test('app settings merge keeps untouched sections and persists atomically', () => {

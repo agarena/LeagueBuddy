@@ -63,11 +63,18 @@ function createInGameHotkeys(options = {}) {
     }
   }
 
+  function needsHook() {
+    refresh()
+    const settings = getSettings() || {}
+    return bindings.length > 0 || !!(settings.inGameSend && settings.inGameSend.tauntEnabled)
+  }
+
   function start() {
     if (running) {
       refresh()
       return true
     }
+    if (!needsHook()) return false
     if (!nativeInputService || typeof nativeInputService.acquire !== 'function') return false
     try {
       release = nativeInputService.acquire()
@@ -95,6 +102,15 @@ function createInGameHotkeys(options = {}) {
     }
   }
 
+  function sync() {
+    if (!needsHook()) {
+      if (running) stop()
+      return false
+    }
+    if (!running) return start()
+    return true
+  }
+
   function stop() {
     if (!running && !release) return
     running = false
@@ -112,6 +128,7 @@ function createInGameHotkeys(options = {}) {
   return {
     start,
     stop,
+    sync,
     refresh,
     handleEvent,
     get running() { return running },

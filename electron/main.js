@@ -313,6 +313,15 @@ function loadSplash() {
   })
 }
 
+function isLowSpecMode() {
+  try {
+    const state = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get() : null
+    return !!(state && state.compat && state.compat.lowSpecMode)
+  } catch {
+    return false
+  }
+}
+
 function savedWindowState() {
   try {
     const state = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get().window : null
@@ -619,10 +628,19 @@ function registerIpc() {
     try { floatWindow?.syncFromSettings() } catch { /* ignore */ }
     try {
       const savedVoice = settingsStore.get().voiceInput || {}
-      if (savedVoice.hotkeyEnabled === false) voiceHotkey?.stop()
+      if (savedVoice.hotkeyEnabled === false || isLowSpecMode()) voiceHotkey?.stop()
       else if (voiceService && typeof voiceService.getStatus === 'function' && voiceService.getStatus().state === 'ready' && voiceHotkey && !voiceHotkey.running) voiceHotkey.start()
       else voiceHotkey?.refresh()
     } catch { /* ignore */ }
+    try {
+      if (isLowSpecMode()) inGameHotkeys?.stop()
+      else inGameHotkeys?.sync?.()
+    } catch { /* ignore */ }
+    try {
+      if (isLowSpecMode()) liveGameService?.stop()
+      else if (connectionManager?.getStatus?.().connected) liveGameService?.start()
+    } catch { /* ignore */ }
+    if (patch && patch.compat) appendStartupLog(`低配兼容模式：${isLowSpecMode() ? '已开启（关闭全局钩子、局内轮询与硬件加速，硬件加速重启后生效）' : '已关闭'}`)
     try { voiceService?.refreshHotwords?.() } catch { /* ignore */ }
     return next
   })
@@ -636,7 +654,7 @@ function registerIpc() {
     nativeInputService,
     getSettings: () => settingsStore.get(),
     onPresetsChanged: () => {
-      try { inGameHotkeys?.refresh() } catch { /* ignore */ }
+      try { inGameHotkeys?.sync?.() } catch { /* ignore */ }
     },
   })
   const { createClipService } = require('./clip-service')
@@ -667,6 +685,7 @@ function registerIpc() {
     chatService,
     floatWindow,
     clipService,
+    getLowSpecMode: isLowSpecMode,
   })
   handle('ingame:getState', async () => inGameService.getState())
   handle('ingame:rulesState', async () => inGameService.getRulesState())
@@ -930,8 +949,10 @@ function registerIpc() {
   voiceService.setListener((status) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('voice:status', status)
     try {
-      if (status && status.state === 'ready') voiceHotkey?.start()
-      else if (status && (status.state === 'idle' || status.state === 'error')) voiceHotkey?.stop()
+      if (status && status.state === 'ready') {
+        if (isLowSpecMode()) voiceHotkey?.stop()
+        else voiceHotkey?.start()
+      } else if (status && (status.state === 'idle' || status.state === 'error')) voiceHotkey?.stop()
     } catch { /* ignore */ }
   })
 
@@ -1425,6 +1446,21 @@ if (!gotSingleInstanceLock) {
     }
   }
 
+  let earlyLowSpec = false
+  try {
+    if (!settingsStore && typeof app.getPath === 'function') {
+      settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
+    }
+    const early = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get() : null
+    earlyLowSpec = !!(early && early.compat && early.compat.lowSpecMode)
+  } catch (error) {
+    writeEarlyStartupLog('读取设置失败', error)
+  }
+  if (earlyLowSpec) {
+    try { app.disableHardwareAcceleration() } catch { /* ignore */ }
+    writeEarlyStartupLog('低配兼容模式已启用：关闭硬件加速')
+  }
+
   app.whenReady().then(async () => {
     // 紧急录制：渲染进程调 getDisplayMedia 时由主进程挑游戏窗口（找不到就退到主屏幕）
     try {
@@ -1449,6 +1485,7 @@ if (!gotSingleInstanceLock) {
         appendStartupLog('读取设置失败，将使用默认窗口与配置', error)
       }
     }
+    if (isLowSpecMode()) appendStartupLog('低配兼容模式已开启：不安装全局快捷键钩子、不启动局内实时轮询，硬件加速已关闭')
     // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
     startStartupWatchdog()
@@ -1526,6 +1563,18 @@ if (!gotSingleInstanceLock) {
         try { require('../core/poro').invalidate() } catch { /* ignore */ }
       }
       broadcast('lcu:status', status)
+      try {
+        if (status.connected && !isLowSpecMode()) liveGameService?.start()
+        else liveGameService?.stop()
+      } catch { /* ignore */ }
+      try {
+        if (isLowSpecMode()) {
+          inGameHotkeys?.stop()
+          voiceHotkey?.stop()
+        } else {
+          inGameHotkeys?.sync?.()
+        }
+      } catch { /* ignore */ }
       try { clientService?.refresh?.() } catch { /* ignore */ }
       try { chatStatusService?.onConnectionChange?.(!!status.connected) } catch (error) { appendStartupLog('聊天状态同步失败', error) }
       try { claimService?.onConnectionChange?.(status) } catch (error) { appendStartupLog('自动领取连接判定失败', error) }
@@ -1613,8 +1662,8 @@ if (!gotSingleInstanceLock) {
     setTimeout(() => {
       try { inGameService?.start() } catch (error) { console.error('[ingame] 启动对局监听失败', error) }
       try { clientService?.start() } catch (error) { console.error('[client] 启动客户端页面服务失败', error) }
-      try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
-      try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
+      try { if (!isLowSpecMode() && connectionManager?.getStatus?.().connected) liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
+      try { if (!isLowSpecMode()) inGameHotkeys?.sync?.() } catch (error) { console.error('[hotkeys] 启动失败', error) }
       startLiveBridge()
     }, 0)
     scheduleTestAutoExit(process.argv, () => app.quit())

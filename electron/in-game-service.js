@@ -74,6 +74,7 @@ function createInGameService(options = {}) {
   let floatWindow = options.floatWindow || null
   const now = typeof options.now === 'function' ? options.now : Date.now
   const fetchLive = typeof options.fetchLiveGameData === 'function' ? options.fetchLiveGameData : fetchLiveGameData
+  const isLowSpec = typeof options.getLowSpecMode === 'function' ? options.getLowSpecMode : () => false
   const teammateStoreLoader = typeof options.loadTeammateStore === 'function' ? options.loadTeammateStore : loadTeammateStore
   const names = loadNames()
   if (options.dataDir) opgg.configure({ dataDir: options.dataDir })
@@ -1060,11 +1061,14 @@ function createInGameService(options = {}) {
           try { floatWindow && typeof floatWindow.setExpanded === 'function' && floatWindow.setExpanded(false) } catch { /* ignore */ }
           lastPanelJson = ''
         }
-        setLiveLoop(true)
+        setLiveLoop(!isLowSpec())
       } else if (!inGameNow && inGamePhaseActive) {
         inGamePhaseActive = false
         inGameRoster = null
         setLiveLoop(false)
+      } else if (inGamePhaseActive) {
+        if (isLowSpec() && liveTimer) setLiveLoop(false)
+        else if (!isLowSpec() && !liveTimer) setLiveLoop(true)
       }
 
       if (inGameNow) {

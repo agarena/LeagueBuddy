@@ -338,6 +338,41 @@ test('in-game hotkey service fires preset bindings and Ctrl+1..5 taunts', () => 
   emit(17, true)
   emit(112, true)
   assert.deepEqual(presetCalls, ['p1'], 'stopped service ignores events')
+})
+
+test('in-game hotkey service installs global hook only when bindings or taunt need it', () => {
+  const input = new EventEmitter()
+  input.isInstalled = false
+  input.install = () => { input.isInstalled = true }
+  input.uninstall = () => { input.isInstalled = false }
+  let acquired = 0
+  let released = 0
+  const nativeInputService = {
+    acquire: () => { acquired += 1; return () => { released += 1 } },
+    get instance() { return input },
+  }
+  let bindings = []
+  const settings = { inGameSend: { tauntEnabled: false } }
+  const service = createInGameHotkeys({
+    nativeInputService,
+    getBindings: () => bindings,
+    getSettings: () => settings,
+    isGameForeground: () => true,
+  })
+  assert.equal(service.start(), false, '默认没有预设快捷键和嘲讽时不应安装全局钩子')
+  assert.equal(acquired, 0)
+  bindings = [{ id: 'p1', hotkey: 'Ctrl+F1', text: '预设一' }]
+  assert.equal(service.sync(), true)
+  assert.equal(acquired, 1)
+  assert.equal(service.running, true)
+  bindings = []
+  assert.equal(service.sync(), false)
+  assert.equal(released, 1)
+  assert.equal(service.running, false)
+  settings.inGameSend.tauntEnabled = true
+  assert.equal(service.sync(), true)
+  assert.equal(acquired, 2)
+  service.stop()
   assert.equal(service.running, false)
 })
 

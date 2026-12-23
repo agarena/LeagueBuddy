@@ -21,6 +21,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   theme: 'dark',
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   window: Object.freeze({ x: null, y: null, width: 1360, height: 880, maximized: true }),
+  compat: Object.freeze({ lowSpecMode: false }),
   champSelect: Object.freeze({
     overlayEnabled: true,
     floatX: null,
@@ -150,6 +151,7 @@ function normalizeSettings(input) {
   const voice = isPlainObject(src.voiceInput) ? src.voiceInput : {}
   const game = isPlainObject(src.game) ? src.game : {}
   const winState = isPlainObject(src.window) ? src.window : {}
+  const compat = isPlainObject(src.compat) ? src.compat : {}
   const chatStatus = isPlainObject(src.chatStatus) ? src.chatStatus : {}
   const banQuery = isPlainObject(src.banQuery) ? src.banQuery : {}
   const clipRecorder = isPlainObject(src.clipRecorder) ? src.clipRecorder : {}
@@ -169,6 +171,9 @@ function normalizeSettings(input) {
       width: clampInt(winState.width, DEFAULT_SETTINGS.window.width, 1100, 8000),
       height: clampInt(winState.height, DEFAULT_SETTINGS.window.height, 680, 6000),
       maximized: winState.maximized == null ? DEFAULT_SETTINGS.window.maximized : !!winState.maximized,
+    },
+    compat: {
+      lowSpecMode: !!compat.lowSpecMode,
     },
     champSelect: {
       overlayEnabled: champ.overlayEnabled == null ? DEFAULT_SETTINGS.champSelect.overlayEnabled : !!champ.overlayEnabled,
@@ -255,7 +260,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['window', 'champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
+  for (const key of ['window', 'compat', 'champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount
