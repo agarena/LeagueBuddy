@@ -165,7 +165,7 @@ export default function AutoClaimPanel({ api }) {
       <div className="claim-auto-head">
         <div>
           <h3>启动时自动领取</h3>
-          <p>每次启动软件并连上客户端后自动执行一次；每项独立，某项失败不影响其他项，完成后发 Windows 通知。</p>
+          <p>每天首次连接到客户端后自动执行一次；当天再次打开软件或重连客户端不会重复领取，也不会发通知。完成后只发自动领取的 Windows 通知（其它系统通知已关闭）。</p>
         </div>
         <label className="switch claim-auto-switch" title="启动软件时是否自动执行">
           <input type="checkbox" checked={!!config.enabled} onChange={toggleEnabled} disabled={loading || saving} />

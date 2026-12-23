@@ -7,6 +7,8 @@ const os = require('node:os')
 const path = require('node:path')
 const {
   DEFAULT_CONFIG,
+  DAILY_FILE,
+  localDateKey,
   normalizeConfig,
   actionsForConfig,
   createAutoClaimStore,
@@ -54,6 +56,41 @@ test('auto claim store round-trips config and last result', () => {
     assert.equal(last.ok, false)
     assert.equal(last.tasks[1].summary, '超时')
     assert.equal(last.counts.failed, 1)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('auto claim daily record: first claim per local day, legacy last-result fallback', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'loot-claim-daily-'))
+  try {
+    const store = createAutoClaimStore({ dataDir: dir })
+    assert.equal(store.getDaily(), null)
+    assert.equal(localDateKey(new Date(2026, 0, 5, 23, 59, 0)), '2026-01-05')
+    assert.equal(localDateKey(new Date(2026, 11, 23, 0, 0, 1)), '2026-12-23')
+
+    // 兼容旧版本：没有每日记录文件时，用最近一次自动领取结果的时间兜底
+    const stamp = new Date(2026, 11, 23, 9, 30, 0)
+    fs.writeFileSync(path.join(dir, 'auto-claim-last.json'), JSON.stringify({ at: stamp.toISOString(), ok: true, tasks: [] }), 'utf8')
+    const inferred = store.getDaily()
+    assert.equal(inferred.date, '2026-12-23')
+    assert.equal(inferred.inferred, true)
+
+    // 新记录写入后优先读每日记录
+    const marked = store.markDaily('2026-12-23', stamp.toISOString())
+    assert.equal(marked.date, '2026-12-23')
+    assert.ok(fs.existsSync(path.join(dir, DAILY_FILE)))
+    const saved = store.getDaily()
+    assert.equal(saved.date, '2026-12-23')
+    assert.equal(saved.inferred, undefined)
+
+    // 第二天记录覆盖前一天
+    store.markDaily('2026-12-24', new Date(2026, 11, 24, 8, 0, 0).toISOString())
+    assert.equal(store.getDaily().date, '2026-12-24')
+
+    // 非法日期键回退为今天
+    store.markDaily('bogus')
+    assert.equal(store.getDaily().date, localDateKey(new Date()))
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

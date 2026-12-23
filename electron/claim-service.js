@@ -3,7 +3,7 @@
 const connection = require('../core/lcu/connection')
 const collection = require('../core/lcu/collection')
 const { createClaimCenter, ACTION_ORDER } = require('../core/claim-center')
-const { createAutoClaimStore, actionsForConfig } = require('../core/auto-claim')
+const { createAutoClaimStore, actionsForConfig, localDateKey } = require('../core/auto-claim')
 const { buildClaimNotification } = require('../core/claim-notify')
 
 const ACTION_LABELS = {
@@ -32,9 +32,9 @@ function createClaimService(options = {}) {
   const loadCollection = options.loadCollection || collection.getCollection
   const center = options.center || createClaimCenter({ loadCollection: options.loadCollection || ((conn, opts) => loadCollection(conn, opts)) })
   const store = createAutoClaimStore({ dataDir })
-  const startupDelay = options.startupDelay == null ? 4000 : options.startupDelay
-  const retryDelay = options.retryDelay == null ? 10000 : options.retryDelay
-  const maxRetries = options.maxRetries == null ? 18 : options.maxRetries
+  const now = typeof options.now === 'function' ? options.now : Date.now
+  // 连接到客户端后稍等片刻再开始领取，避免连接刚建立、客户端还没完全就绪
+  const connectDelay = options.connectDelay == null ? 1500 : options.connectDelay
   const maxJobs = options.maxJobs == null ? 8 : options.maxJobs
 
   let jobSeq = 0
@@ -44,8 +44,7 @@ function createClaimService(options = {}) {
   let activeJob = null
 
   let stopped = false
-  let startupTimer = null
-  let retryTimer = null
+  let connectTimer = null
 
   function taskStatus(task) {
     if (task.status) return task.status
@@ -395,53 +394,55 @@ function createClaimService(options = {}) {
     return { ok: true, queued: true, manual: !!manual, job: publicJob(job) }
   }
 
-  function notifyFailure(error) {
-    const text = (error && error.message) || String(error || '自动领取失败')
-    onAutoResult({
-      ok: false,
-      tasks: [{ key: 'auto', label: '启动自动领取', ok: false, summary: `未执行：${text}` }],
-      succeeded: [],
-      failed: [{ key: 'auto', label: '启动自动领取', ok: false, summary: `未执行：${text}` }],
-      counts: { total: 1, succeeded: 0, failed: 1 },
-      startedAt: Date.now(),
-      finishedAt: Date.now(),
-    })
+  function clearConnectTimer() {
+    if (connectTimer) clearTimeout(connectTimer)
+    connectTimer = null
   }
 
-  function scheduleStartupAutoRun() {
+  // 自动领取条件：开关已开、有勾选项目、今天还没自动领取过
+  function autoRunEligible() {
     if (stopped) return false
     const config = store.getConfig()
     if (!config.enabled) return false
-    const actions = actionsForConfig(config)
-    if (!actions.length) return false
-    let attempts = 0
-    const attempt = async () => {
+    if (!actionsForConfig(config).length) return false
+    const today = localDateKey(now())
+    const daily = store.getDaily()
+    if (daily && daily.date === today) return false
+    return true
+  }
+
+  // 由主进程在连接状态变化时调用：连上客户端后才开始计时，断开就取消尚未触发的计时；
+  // 每天只在首次连上客户端时执行一次自动领取，当天后续打开/重连不再执行也不发通知。
+  function onConnectionChange(status) {
+    if (stopped) return false
+    if (!status || !status.connected) {
+      clearConnectTimer()
+      return false
+    }
+    if (!autoRunEligible()) return false
+    if (connectTimer) return true
+    connectTimer = setTimeout(async () => {
+      connectTimer = null
       if (stopped) return
-      attempts += 1
+      if (!autoRunEligible()) return
       try {
         const conn = await discover({ force: false })
-        if (!conn || !conn.port) {
-          if (attempts <= maxRetries) retryTimer = setTimeout(attempt, retryDelay)
-          else notifyFailure(serviceError('等待客户端连接超时', 'NO_CLIENT'))
-          return
-        }
+        if (!conn || !conn.port) return
+        if (!autoRunEligible()) return
+        const today = localDateKey(now())
         const result = runAuto({ manual: false })
-        if (result && result.empty) return
-      } catch (error) {
-        if (attempts <= maxRetries) retryTimer = setTimeout(attempt, retryDelay)
-        else notifyFailure(error)
+        if (result && (result.queued || result.empty)) store.markDaily(today, new Date(now()).toISOString())
+      } catch {
+        /* 连接瞬间断开：不提示错误，等下一次连接事件 */
       }
-    }
-    startupTimer = setTimeout(attempt, startupDelay)
+    }, Math.max(0, connectDelay))
+    if (connectTimer && typeof connectTimer.unref === 'function') connectTimer.unref()
     return true
   }
 
   function stop() {
     stopped = true
-    clearTimeout(startupTimer)
-    clearTimeout(retryTimer)
-    startupTimer = null
-    retryTimer = null
+    clearConnectTimer()
   }
 
   return {
@@ -452,7 +453,8 @@ function createClaimService(options = {}) {
     autoConfigSave,
     runAuto,
     queueState,
-    scheduleStartupAutoRun,
+    onConnectionChange,
+    autoRunEligible,
     stop,
   }
 }

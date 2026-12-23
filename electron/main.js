@@ -482,28 +482,14 @@ function registerIpc() {
   })
   handle('client:getState', async () => clientService.getState())
   handle('client:action', async (payload) => clientService.runAction(payload || {}))
-  // 客户端流程提醒（匹配成功、轮到自己选人）：窗口不在前台时闪任务栏并发系统通知，回到前台后停止闪烁
+  // 客户端流程提醒（匹配成功、轮到自己选人）：窗口不在前台时只闪任务栏，不弹 Windows 系统通知
+  // （系统通知只保留给自动领取）；回到前台后停止闪烁。
   handle('client:notify', async (payload) => {
     const p = payload && typeof payload === 'object' ? payload : {}
     const title = String(p.title || '').slice(0, 60)
     if (!title) return { ok: false, error: '缺少通知标题' }
     if (!win || win.isDestroyed() || win.isFocused()) return { ok: true, skipped: 'focused' }
     try { win.flashFrame(true) } catch { /* ignore */ }
-    try {
-      if (Notification.isSupported()) {
-        const notification = new Notification({ title, body: String(p.body || '').slice(0, 160) })
-        notification.on('click', () => {
-          if (!win || win.isDestroyed()) return
-          if (win.isMinimized()) win.restore()
-          win.show()
-          win.focus()
-          win.webContents.send('app:navigate', 'client')
-        })
-        notification.show()
-      }
-    } catch (error) {
-      console.error('[client] 系统通知发送失败', error)
-    }
     return { ok: true }
   })
   handle('client:opgg', async (payload) => {
@@ -718,6 +704,7 @@ function registerIpc() {
     },
   })
   registerClaimIpc(handle, claimService)
+  try { claimService.onConnectionChange(connectionManager?.getStatus ? connectionManager.getStatus() : null) } catch { /* ignore */ }
   const { createChatStatusService } = require('../core/chat/status')
   chatStatusService = createChatStatusService({
     discover: (opts) => connection.discover(opts),
@@ -1314,6 +1301,7 @@ if (!gotSingleInstanceLock) {
       broadcast('lcu:status', status)
       try { clientService?.refresh?.() } catch { /* ignore */ }
       try { chatStatusService?.onConnectionChange?.(!!status.connected) } catch (error) { appendStartupLog('聊天状态同步失败', error) }
+      try { claimService?.onConnectionChange?.(status) } catch (error) { appendStartupLog('自动领取连接判定失败', error) }
     })
 
     setTimeout(() => {
@@ -1401,7 +1389,6 @@ if (!gotSingleInstanceLock) {
       try { liveGameService?.start() } catch (error) { console.error('[knowledge] 启动局内实时服务失败', error) }
       try { inGameHotkeys?.start() } catch (error) { console.error('[hotkeys] 启动失败', error) }
       startLiveBridge()
-      try { claimService?.scheduleStartupAutoRun() } catch (error) { console.error('[claim] 启动自动领取失败', error) }
     }, 0)
     scheduleTestAutoExit(process.argv, () => app.quit())
 

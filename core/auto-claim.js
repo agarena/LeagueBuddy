@@ -5,6 +5,18 @@ const path = require('node:path')
 
 const CONFIG_FILE = 'auto-claim-config.json'
 const LAST_FILE = 'auto-claim-last.json'
+const DAILY_FILE = 'auto-claim-daily.json'
+
+function pad2(value) {
+  return String(value).padStart(2, '0')
+}
+
+// 本地日期键 YYYY-MM-DD：用来判定「每天首次连接」是否已经自动领取过
+function localDateKey(value = new Date()) {
+  const d = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+}
 
 const DEFAULT_CONFIG = Object.freeze({
   version: 1,
@@ -58,6 +70,10 @@ function createAutoClaimStore({ dataDir } = {}) {
     return path.join(dataDir, LAST_FILE)
   }
 
+  function dailyPath() {
+    return path.join(dataDir, DAILY_FILE)
+  }
+
   function getConfig() {
     try {
       const raw = fs.readFileSync(configPath(), 'utf8').replace(/^\uFEFF/, '')
@@ -86,6 +102,45 @@ function createAutoClaimStore({ dataDir } = {}) {
     }
   }
 
+  function readDailyFile() {
+    try {
+      const raw = fs.readFileSync(dailyPath(), 'utf8').replace(/^﻿/, '')
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object' && typeof parsed.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+        return { date: parsed.date, at: parsed.at || '' }
+      }
+    } catch {
+      /* ignore */
+    }
+    return null
+  }
+
+  // 每日自动领取记录：没有新记录文件时用最近一次自动领取结果的时间兜底（升级前已领过当天也算已领）
+  function getDaily() {
+    const saved = readDailyFile()
+    if (saved) return saved
+    const last = getLast()
+    if (last && last.at) {
+      const date = localDateKey(last.at)
+      if (date) return { date, at: last.at, inferred: true }
+    }
+    return null
+  }
+
+  function markDaily(dateKey, at) {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || '')) ? String(dateKey) : localDateKey(new Date())
+    const record = { date, at: at || new Date().toISOString() }
+    try {
+      fs.mkdirSync(dataDir, { recursive: true })
+      const tmp = `${dailyPath()}.tmp`
+      fs.writeFileSync(tmp, JSON.stringify(record, null, 2), 'utf8')
+      fs.renameSync(tmp, dailyPath())
+    } catch {
+      /* 记录失败不影响本次执行 */
+    }
+    return record
+  }
+
   function saveLast(result) {
     if (!result || typeof result !== 'object') return null
     const compact = {
@@ -112,13 +167,15 @@ function createAutoClaimStore({ dataDir } = {}) {
     return compact
   }
 
-  return { getConfig, saveConfig, getLast, saveLast }
+  return { getConfig, saveConfig, getLast, saveLast, getDaily, markDaily }
 }
 
 module.exports = {
   DEFAULT_CONFIG,
   CONFIG_FILE,
   LAST_FILE,
+  DAILY_FILE,
+  localDateKey,
   normalizeConfig,
   actionsForConfig,
   createAutoClaimStore,
