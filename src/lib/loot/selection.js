@@ -26,6 +26,28 @@ export function canSelectItem(item) {
   return item.canReroll === true
 }
 
+const REROLL_KIND_LABELS = { champion: '英雄碎片', skin: '皮肤碎片', ward: '守卫皮肤碎片' }
+const REROLL_OUTPUT_LABELS = { champion: '随机永久英雄', skin: '随机永久皮肤', ward: '随机永久守卫皮肤' }
+
+export function rerollKindLabel(kind) {
+  return REROLL_KIND_LABELS[kind] || '碎片'
+}
+
+export function rerollOutputLabel(kind) {
+  return REROLL_OUTPUT_LABELS[kind] || '随机合成产物'
+}
+
+export function rerollKindOf(item) {
+  if (!item) return ''
+  if (item.canReroll === false) return ''
+  if (item.rerollKind) return item.rerollKind
+  const type = String(item.type || '').toUpperCase()
+  if (type === 'CHAMPION_RENTAL') return 'champion'
+  if (type === 'SKIN_RENTAL') return 'skin'
+  if (type === 'WARDSKIN_RENTAL') return 'ward'
+  return 'champion'
+}
+
 export function disenchantCurrencyOf(item) {
   return item && item.disenchantCurrency === 'orange' ? 'orange' : 'blue'
 }
@@ -183,12 +205,34 @@ export function selectedTotals(items = [], selected, rerollSize = 3) {
     if (item.canDisenchant === false || item.disenchantCurrency !== 'orange') return sum
     return sum + Number(item.disenchantValue || 0) * Number(item.count || 0)
   }, 0)
-  const rerollSelectedCount = chosen.reduce((sum, item) => {
-    if (item.canReroll === false) return sum
-    return sum + Number(item.count || 0)
-  }, 0)
   const size = Math.max(2, Number(rerollSize) || 3)
-  const rerollUseCount = Math.floor(rerollSelectedCount / size) * size
+  const rerollCounts = new Map()
+  for (const item of chosen) {
+    if (item.canReroll === false) continue
+    const kind = rerollKindOf(item)
+    if (!kind) continue
+    rerollCounts.set(kind, (rerollCounts.get(kind) || 0) + Number(item.count || 0))
+  }
+  let rerollSelectedCount = 0
+  let rerollUseCount = 0
+  let rerollLeftoverCount = 0
+  let rerollGroups = 0
+  const rerollKinds = []
+  for (const [kind, count] of rerollCounts) {
+    const use = Math.floor(count / size) * size
+    rerollSelectedCount += count
+    rerollUseCount += use
+    rerollLeftoverCount += count - use
+    rerollGroups += use / size
+    rerollKinds.push({
+      kind,
+      label: rerollKindLabel(kind),
+      selectedCount: count,
+      useCount: use,
+      groups: use / size,
+      leftoverCount: count - use,
+    })
+  }
   return {
     chosen,
     picks,
@@ -197,8 +241,9 @@ export function selectedTotals(items = [], selected, rerollSize = 3) {
     disenchantOrangeTotal,
     rerollSelectedCount,
     rerollUseCount,
-    rerollGroups: rerollUseCount / size,
-    rerollLeftoverCount: rerollSelectedCount - rerollUseCount,
+    rerollGroups,
+    rerollLeftoverCount,
+    rerollKinds,
   }
 }
 

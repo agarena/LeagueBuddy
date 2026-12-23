@@ -8,6 +8,7 @@ import {
   groupDisenchantItems,
   ownedLabel,
   ownedTone,
+  rerollOutputLabel,
 } from '../../lib/loot/selection.js'
 
 function ItemChip({ item, tone = 'muted', count, extra, size = 'xs' }) {
@@ -74,6 +75,8 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
   const disenchantGroups = isReroll ? [] : groupDisenchantItems(plan)
   const leftoverItems = plan.leftoverItems || []
   const groups = plan.groups || []
+  const rerollKinds = [...new Set(groups.map((group) => group.kind || 'champion'))]
+  const rerollProductText = rerollKinds.length === 1 ? rerollOutputLabel(rerollKinds[0]) : '随机同类永久道具'
   const before = wallet && wallet.ip != null ? Number(wallet.ip) : null
   const after = before != null ? before + Number(plan.totalBlueEssence || 0) : null
   const canConfirm = !!plan.ok
@@ -96,7 +99,7 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
             </div>
             <div className="loot-summary-side">
               <span>排法：分解价值从低到高</span>
-              <span>产物：每组 1 个随机永久英雄</span>
+              <span>产物：每组 1 个{rerollProductText}</span>
             </div>
           </div>
           <LeftoverBox items={leftoverItems} config={config} />
@@ -115,7 +118,7 @@ export function LootConfirmDialog({ mode, plan, wallet, config, onClose, onConfi
                     ))}
                   </span>
                   <span className="loot-group-arrow" aria-hidden="true">→</span>
-                  <span className="loot-group-out">随机永久英雄</span>
+                  <span className="loot-group-out">{rerollOutputLabel(group.kind || 'champion')}</span>
                 </div>
               ))}
             </div>
@@ -229,7 +232,7 @@ export function LootProgressDialog({ mode, plan, progress }) {
               ))}
             </span>
             <span className="loot-group-arrow" aria-hidden="true">→</span>
-            <span className="loot-group-out">随机永久英雄</span>
+            <span className="loot-group-out">{rerollOutputLabel(current.kind || (groups[0] && groups[0].kind) || 'champion')}</span>
           </>
         ) : (
           <>
@@ -254,6 +257,9 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
   const completed = result.status === 'completed'
   const partial = result.status === 'partial'
   const outcomes = result.outcomes || []
+  const outcomeLabels = [...new Set(outcomes.map((outcome) => outcome && outcome.kindLabel).filter(Boolean))]
+  const outcomeTitle = outcomeLabels.length === 1 ? `合出${outcomeLabels[0]}` : '合出合成产物'
+  const outcomeUnit = outcomeLabels.length === 1 ? outcomeLabels[0] : '合成产物'
   const leftoverItems = result.leftoverItems || []
   const failures = result.failures || []
   const title = completed ? (isReroll ? '合成完成' : '分解完成') : partial ? '部分完成' : '操作未完成'
@@ -274,7 +280,7 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
       {isReroll && result.completedSteps > 0 ? (
         <div className="loot-result-hero is-reroll">
           <div>
-            <small>{partial ? '已完成合成' : '合出永久英雄'}</small>
+            <small>{partial ? '已完成合成' : outcomeTitle}</small>
             <b><AnimatedNumber value={outcomes.length} duration={480} /><em>个</em></b>
           </div>
           <span>来自 {result.completedSteps} 组合成 · 结果已放进战利品</span>
@@ -305,7 +311,7 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
         <section className="loot-outcome-section">
           <div className="loot-section-title">
             <b>合成结果</b>
-            <span>{outcomes.length} 个永久英雄</span>
+            <span>{outcomes.length} 个{outcomeUnit}</span>
           </div>
           <div className="loot-outcome-grid">
             {outcomes.map((outcome, index) => (
@@ -315,7 +321,7 @@ export function LootResultDialog({ result, config, toneMap, onClose }) {
                   <b title={outcome.name}>{outcome.name}</b>
                   <span className="loot-outcome-meta">
                     <span className={`loot-owned is-${ownedTone(outcome.owned)}`}>{ownedLabel(outcome.owned)}</span>
-                    <small>永久英雄</small>
+                    <small>{outcome.kindLabel || '战利品'}</small>
                   </span>
                 </div>
               </div>

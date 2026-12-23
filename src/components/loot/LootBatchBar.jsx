@@ -6,6 +6,7 @@ export default function LootBatchBar({
   disenchantOrangeTotal = 0,
   rerollUseCount,
   rerollLeftoverCount,
+  rerollKinds = [],
   rerollSize = 3,
   onClear,
   onDisenchant,
@@ -50,16 +51,19 @@ export default function LootBatchBar({
           className="loot-action is-reroll"
           onClick={onReroll}
           disabled={!canReroll}
-          title={canReroll ? '按分解价值从低到高，每 3 个英雄碎片合成 1 个永久英雄' : `至少选 ${rerollSize} 个英雄碎片才能三合一`}
+          title={canReroll ? '同类型碎片按分解价值从低到高，每 3 个合成 1 个对应类型的随机永久道具' : `至少选 ${rerollSize} 个同类型碎片才能三合一`}
         >
           <span>三合一</span>
           {canReroll ? (
             <>
               <b>{rerollUseCount} 个</b>
               {rerollLeftoverCount > 0 ? <small>余 {rerollLeftoverCount} 个</small> : null}
+              {rerollKinds.filter((row) => row.groups > 0).length > 1 ? (
+                <small>{rerollKinds.filter((row) => row.groups > 0).map((row) => `${row.label}${row.useCount}`).join(' + ')}</small>
+              ) : null}
             </>
           ) : (
-            <small>还差 {missing} 个碎片</small>
+            <small>还差 {missing} 个同类型碎片</small>
           )}
         </button>
       </div>

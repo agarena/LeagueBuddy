@@ -300,7 +300,7 @@ export default function LootPage({
   const openConfirm = useCallback(async (mode) => {
     if (!client || !client.lootPreview || previewBusy || runningRef.current) return
     if (!selectedInfo.selectedCount) return
-    if (mode === 'reroll' && selectedInfo.selectedCount < REROLL_SIZE) return
+    if (mode === 'reroll' && selectedInfo.rerollUseCount < REROLL_SIZE) return
     setPreviewBusy(mode)
     setNotice('')
     try {
@@ -347,7 +347,7 @@ export default function LootPage({
         done: 0,
         total: (plan.groups || []).length,
         unit: 'group',
-        current: firstGroup ? { index: firstGroup.index || 1, items: firstGroup.items || [] } : null,
+        current: firstGroup ? { index: firstGroup.index || 1, kind: firstGroup.kind || 'champion', kindLabel: firstGroup.kindLabel || '', items: firstGroup.items || [] } : null,
       })
     } else {
       const firstGroup = (plan.groups || [])[0]
@@ -425,6 +425,8 @@ export default function LootPage({
       strip={[
         { label: '战利品', value: summary.totalItems || items.length, after: '项' },
         { label: '英雄碎片', value: summary.shardTotal, after: '个' },
+        ...(summary.skinShardTotal ? [{ label: '皮肤碎片', value: summary.skinShardTotal, after: '个' }] : []),
+        ...(summary.wardShardTotal ? [{ label: '守卫皮肤碎片', value: summary.wardShardTotal, after: '个' }] : []),
         { label: '可分解蓝色精粹', value: `+${formatEssence(summary.totalBlueEssence)}`, className: 'is-blue' },
         { label: '可分解橙色精萃', value: `+${formatEssence(summary.totalOrangeEssence || 0)}` },
         { label: '可三合', value: summary.rerollGroups, after: '组' },
@@ -613,6 +615,7 @@ export default function LootPage({
         disenchantOrangeTotal={selectedInfo.disenchantOrangeTotal}
         rerollUseCount={selectedInfo.rerollUseCount}
         rerollLeftoverCount={selectedInfo.rerollLeftoverCount}
+        rerollKinds={selectedInfo.rerollKinds || []}
         rerollSize={REROLL_SIZE}
         onClear={clearSelection}
         onDisenchant={() => openConfirm('disenchant')}

@@ -123,7 +123,8 @@ test('normalization keeps every loot type, merges duplicates and marks available
 
   const skin = items.find((item) => item.lootId === 'CHAMPION_SKIN_RENTAL_103001')
   assert.equal(skin.category, 'skinShard')
-  assert.equal(skin.canReroll, false)
+  assert.equal(skin.canReroll, true)
+  assert.equal(skin.rerollKind, 'skin')
   assert.equal(skin.disenchantCurrency, 'orange')
   assert.equal(skin.canDisenchant, true)
 
@@ -381,4 +382,132 @@ test('extractOutcomes reads craft responses and falls back to a before/after dif
   assert.equal(generic.length, 1)
   assert.equal(generic[0].name, '永久英雄')
   assert.equal(generic[0].championId, null)
+})
+
+
+const SKIN_REROLL_RECIPE = {
+  recipeName: 'SKIN_RENTAL_reroll',
+  type: 'REROLL',
+  description: 'Requires 3 Skin Shards',
+  slots: [{ quantity: 3 }],
+  outputs: [{ lootName: 'SKIN_103001', quantity: 1 }],
+}
+
+function skinShard(overrides = {}) {
+  return normalizeShard(rawShard({
+    type: 'SKIN_RENTAL',
+    lootId: 'CHAMPION_SKIN_RENTAL_103001',
+    localizedName: '九尾妖狐 阿狸 皮肤碎片',
+    storeItemId: 103001,
+    disenchantValue: 450,
+    disenchantRecipeName: 'SKIN_RENTAL_disenchant',
+    upgradeEssenceValue: 1350,
+    tilePath: '/lol-game-data/assets/v1/champion-splashes/103/103001.jpg',
+    ...overrides,
+  }))
+}
+
+test('皮肤碎片按类型分组三合一，配方按类型分别选择与缓存', () => {
+  const recipes = [
+    REROLL_RECIPE,
+    SKIN_REROLL_RECIPE,
+    { recipeName: 'SKIN_RENTAL_disenchant', type: 'DISENCHANT', slots: [{ quantity: 1 }], outputs: [{ lootName: 'CURRENCY_cosmetic' }] },
+  ]
+  assert.equal(pickRerollRecipe(recipes, 'champion'), 'CHAMPION_RENTAL_reroll')
+  assert.equal(pickRerollRecipe(recipes, 'skin'), 'SKIN_RENTAL_reroll')
+
+  const items = [
+    normalizedItem({ lootId: 'CHAMPION_RENTAL_103', storeItemId: 103, count: 3 }),
+    skinShard({ lootId: 'CHAMPION_SKIN_RENTAL_103001', count: 4 }),
+    skinShard({ lootId: 'CHAMPION_SKIN_RENTAL_157001', localizedName: '疾风剑豪 亚索 皮肤碎片', storeItemId: 157001, disenchantValue: 900, count: 1 }),
+  ]
+  const picks = items.map((item) => ({ lootId: item.lootId, count: item.count }))
+  const plan = buildPlan(items, picks, 'reroll')
+  assert.equal(plan.ok, true)
+  assert.equal(plan.useCount, 6)
+  assert.equal(plan.leftoverCount, 2)
+  assert.deepEqual(plan.groups.map((group) => group.kind), ['champion', 'skin'])
+  assert.deepEqual(plan.groups.map((group) => group.kindLabel), ['英雄碎片', '皮肤碎片'])
+  assert.deepEqual(plan.groups[1].lootIds, [
+    'CHAMPION_SKIN_RENTAL_103001',
+    'CHAMPION_SKIN_RENTAL_103001',
+    'CHAMPION_SKIN_RENTAL_103001',
+  ])
+  assert.equal(plan.leftoverItems.length, 2)
+  assert.equal(plan.leftoverItems.find((item) => item.lootId === 'CHAMPION_SKIN_RENTAL_103001').count, 1)
+  assert.equal(plan.leftoverItems.find((item) => item.lootId === 'CHAMPION_SKIN_RENTAL_157001').count, 1)
+
+  const split = buildPlan(
+    [normalizedItem({ lootId: 'CHAMPION_RENTAL_103', count: 2 }), skinShard({ count: 2 })],
+    [{ lootId: 'CHAMPION_RENTAL_103', count: 2 }, { lootId: 'CHAMPION_SKIN_RENTAL_103001', count: 2 }],
+    'reroll'
+  )
+  assert.equal(split.ok, false)
+  assert.equal(split.errors[0].code, 'NOT_ENOUGH')
+  assert.equal(split.groups.length, 0)
+})
+
+test('混合三合一按组使用对应配方执行，并识别皮肤产出', async () => {
+  const items = [
+    normalizedItem({ lootId: 'CHAMPION_RENTAL_103', storeItemId: 103, count: 3 }),
+    skinShard({ lootId: 'CHAMPION_SKIN_RENTAL_103001', count: 3 }),
+  ]
+  const plan = buildPlan(items, items.map((item) => ({ lootId: item.lootId, count: 3 })), 'reroll')
+  const calls = []
+  const cache = {}
+  const request = async (conn, path, options = {}) => {
+    calls.push({ path, method: options.method, body: options.body })
+    if (path.startsWith('/lol-loot/v1/recipes/initial-item/')) {
+      if (path.includes('CHAMPION_SKIN_RENTAL')) return { status: 200, json: [SKIN_REROLL_RECIPE] }
+      return { status: 200, json: [REROLL_RECIPE] }
+    }
+    if (path.includes('SKIN_RENTAL_reroll/craft')) {
+      return {
+        status: 200,
+        json: {
+          added: [{
+            deltaCount: 1,
+            playerLoot: {
+              type: 'SKIN',
+              lootId: 'SKIN_103001',
+              localizedName: '九尾妖狐 阿狸 皮肤',
+              storeItemId: 103001,
+              tilePath: '/lol-game-data/assets/v1/champion-splashes/103/103001.jpg',
+              redeemableStatus: 'ALREADY_OWNED',
+            },
+          }],
+        },
+      }
+    }
+    return {
+      status: 200,
+      json: {
+        added: [{
+          deltaCount: 1,
+          playerLoot: { type: 'CHAMPION', lootId: 'CHAMPION_157', localizedName: '疾风剑豪', storeItemId: 157, redeemableStatus: 'ALREADY_OWNED' },
+        }],
+      },
+    }
+  }
+  const progress = []
+  const result = await executePlan({ conn: { port: 1 }, plan, request, recipeCache: cache, onProgress: (event) => progress.push(event) })
+  assert.equal(result.ok, true)
+  assert.equal(result.status, 'completed')
+  assert.equal(result.steps.length, 2)
+  assert.deepEqual(result.steps.map((step) => step.kind), ['champion', 'skin'])
+  assert.deepEqual(result.steps.map((step) => step.recipeName), ['CHAMPION_RENTAL_reroll', 'SKIN_RENTAL_reroll'])
+  assert.equal(calls.filter((call) => call.path.startsWith('/lol-loot/v1/recipes/initial-item/')).length, 2)
+  assert.ok(calls.some((call) => call.path === '/lol-loot/v1/recipes/SKIN_RENTAL_reroll/craft?repeat=1'))
+  assert.ok(calls.some((call) => call.path === '/lol-loot/v1/recipes/CHAMPION_RENTAL_reroll/craft?repeat=1'))
+  assert.equal(progress[1].current.kindLabel, '皮肤碎片')
+  assert.equal(cache.rerollRecipes.skin, 'SKIN_RENTAL_reroll')
+
+  const outcomes = extractOutcomes(result.steps, [], [])
+  assert.equal(outcomes.length, 2)
+  assert.equal(outcomes[1].kind, 'skin')
+  assert.equal(outcomes[1].kindLabel, '永久皮肤')
+  assert.equal(outcomes[1].name, '九尾妖狐 阿狸 皮肤')
+  assert.equal(outcomes[1].championId, null)
+  assert.equal(outcomes[1].iconPath, '/lol-game-data/assets/v1/champion-splashes/103/103001.jpg')
+  assert.equal(outcomes[1].owned, true)
 })

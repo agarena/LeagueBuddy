@@ -2,6 +2,33 @@
 
 const CHAMPION_SHARD_TYPE = 'CHAMPION_RENTAL'
 const DEFAULT_REROLL_SIZE = 3
+const REROLL_KIND_LABELS = Object.freeze({
+  champion: '英雄碎片',
+  skin: '皮肤碎片',
+  ward: '守卫皮肤碎片',
+})
+
+function rerollKindOfType(type) {
+  const t = String(type == null ? '' : type).trim().toUpperCase()
+  if (t === 'CHAMPION_RENTAL') return 'champion'
+  if (t === 'SKIN_RENTAL') return 'skin'
+  if (t === 'WARDSKIN_RENTAL') return 'ward'
+  return ''
+}
+
+function rerollKindOfItem(item) {
+  if (!item) return ''
+  if (item.canReroll === false) return ''
+  if (item.rerollKind) return item.rerollKind
+  const byType = rerollKindOfType(item.type)
+  if (byType) return byType
+  // 兼容旧数据：没有 type/rerollKind 但可三合的条目按英雄碎片处理
+  return 'champion'
+}
+
+function rerollKindLabel(kind) {
+  return REROLL_KIND_LABELS[kind] || '碎片'
+}
 
 function positiveInt(value) {
   const n = Number(value)
@@ -70,20 +97,30 @@ function chunk(list, size) {
 
 function summarizeItems(items = []) {
   let shardTotal = 0
+  let skinShardTotal = 0
+  let wardShardTotal = 0
   let totalBlueEssence = 0
   let totalOrangeEssence = 0
   let ownedShards = 0
   let unownedShards = 0
   let championCount = 0
   const categories = {}
+  const rerollCounts = new Map()
   for (const item of items) {
     const count = positiveInt(item.count)
     const legacyChampion = item.type == null
-    const isShard = item.canReroll === true || item.type === CHAMPION_SHARD_TYPE || legacyChampion
-    if (isShard) {
-      shardTotal += count
-      if (item.owned === true) ownedShards += count
-      else if (item.owned === false) unownedShards += count
+    const kind = rerollKindOfItem(item)
+    if (kind) {
+      rerollCounts.set(kind, (rerollCounts.get(kind) || 0) + count)
+      if (kind === 'champion') {
+        shardTotal += count
+        if (item.owned === true) ownedShards += count
+        else if (item.owned === false) unownedShards += count
+      } else if (kind === 'skin') {
+        skinShardTotal += count
+      } else if (kind === 'ward') {
+        wardShardTotal += count
+      }
     }
     if (item.type === CHAMPION_SHARD_TYPE || item.type === 'CHAMPION' || (legacyChampion && item.championId != null)) championCount += 1
     if (item.canDisenchant !== false) {
@@ -96,13 +133,18 @@ function summarizeItems(items = []) {
     categories[cat].items += 1
     categories[cat].count += count
   }
+  let rerollGroups = 0
+  for (const count of rerollCounts.values()) rerollGroups += Math.floor(count / DEFAULT_REROLL_SIZE)
   return {
     championCount,
     totalItems: items.length,
     shardTotal,
+    skinShardTotal,
+    wardShardTotal,
+    rerollTotal: [...rerollCounts.values()].reduce((sum, n) => sum + n, 0),
     totalBlueEssence,
     totalOrangeEssence,
-    rerollGroups: Math.floor(shardTotal / DEFAULT_REROLL_SIZE),
+    rerollGroups,
     ownedShards,
     unownedShards,
     categories,
@@ -199,32 +241,56 @@ function buildPlan(items = [], picks, mode, { rerollSize = DEFAULT_REROLL_SIZE }
     }
   }
 
-  const rerollItems = selectedItems.filter((item) => item.canReroll !== false)
-  const units = []
-  for (const item of rerollItems) {
+  const unitsByKind = new Map()
+  let rerollTotalUnits = 0
+  for (const item of selectedItems) {
+    if (item.canReroll === false) continue
+    const kind = rerollKindOfItem(item)
+    if (!kind) continue
+    if (!unitsByKind.has(kind)) unitsByKind.set(kind, [])
+    const units = unitsByKind.get(kind)
     for (let i = 0; i < item.count; i += 1) units.push(item)
+    rerollTotalUnits += item.count
   }
-  units.sort(compareUnits)
-  const useCount = Math.floor(units.length / size) * size
+  const kindKeys = [...unitsByKind.keys()]
+  const kindHint = kindKeys.length === 1 ? rerollKindLabel(kindKeys[0]) : '同类型碎片'
+  let useCount = 0
+  const groups = []
+  const leftoverUnits = []
+  for (const kind of kindKeys) {
+    const units = unitsByKind.get(kind)
+    units.sort(compareUnits)
+    const use = Math.floor(units.length / size) * size
+    if (use > 0) {
+      const usedUnits = units.slice(0, use)
+      for (const group of chunk(usedUnits, size)) {
+        groups.push({
+          index: groups.length + 1,
+          kind,
+          kindLabel: rerollKindLabel(kind),
+          lootIds: group.map((unit) => unit.lootId),
+          items: aggregateUnits(group),
+          blueEssence: group.reduce((sum, unit) => sum + (unit.disenchantCurrency === 'orange' ? 0 : positiveInt(unit.disenchantValue)), 0),
+          orangeEssence: group.reduce((sum, unit) => sum + (unit.disenchantCurrency === 'orange' ? positiveInt(unit.disenchantValue) : 0), 0),
+        })
+      }
+      useCount += use
+      leftoverUnits.push(...units.slice(use))
+    } else {
+      leftoverUnits.push(...units)
+    }
+  }
   if (!useCount) {
     return {
       ...base,
-      leftoverCount: units.length,
-      leftoverItems: aggregateUnits(units),
+      leftoverCount: rerollTotalUnits,
+      leftoverItems: aggregateUnits(leftoverUnits),
       leftoverBlueEssence: totalBlueEssence,
       leftoverOrangeEssence: totalOrangeEssence,
-      errors: [{ code: 'NOT_ENOUGH', message: `至少选中 ${size} 个英雄碎片才能三合一` }],
+      errors: [{ code: 'NOT_ENOUGH', message: `至少选中 ${size} 个${kindHint}才能三合一` }],
     }
   }
 
-  const usedUnits = units.slice(0, useCount)
-  const leftoverUnits = units.slice(useCount)
-  const groups = chunk(usedUnits, size).map((group, index) => ({
-    index: index + 1,
-    lootIds: group.map((unit) => unit.lootId),
-    items: aggregateUnits(group),
-    blueEssence: group.reduce((sum, unit) => sum + positiveInt(unit.disenchantValue), 0),
-  }))
   const leftoverItems = aggregateUnits(leftoverUnits).sort((a, b) => compareUnits(b, a))
   const leftoverBlueEssence = leftoverItems.reduce(
     (sum, item) => sum + (item.disenchantCurrency === 'orange' ? 0 : positiveInt(item.disenchantValue) * item.count),
@@ -265,6 +331,10 @@ function planFingerprint(plan) {
 module.exports = {
   CHAMPION_SHARD_TYPE,
   DEFAULT_REROLL_SIZE,
+  REROLL_KIND_LABELS,
+  rerollKindOfType,
+  rerollKindOfItem,
+  rerollKindLabel,
   normalizePicks,
   compareUnits,
   aggregateUnits,

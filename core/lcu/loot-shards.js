@@ -4,6 +4,8 @@ const { lcuRequest } = require('./api')
 const {
   CHAMPION_SHARD_TYPE,
   DEFAULT_REROLL_SIZE,
+  rerollKindOfType,
+  rerollKindLabel,
   buildPlan,
   planFingerprint,
   summarizeItems,
@@ -96,6 +98,7 @@ function normalizeShard(loot) {
   const primaryIcon = championIconPath(championId)
   const tileImage = text(loot.tilePath) || text(loot.splashPath)
   const currency = disenchantCurrencyOf(type)
+  const rerollKind = rerollKindOfType(type)
   return {
     lootId,
     name,
@@ -109,7 +112,8 @@ function normalizeShard(loot) {
     upgradeRecipeName,
     owned: status ? status === OWNED_STATUS : null,
     canDisenchant: !!(disenchantValue && disenchantRecipeName),
-    canReroll: type === CHAMPION_SHARD_TYPE,
+    rerollKind,
+    canReroll: !!rerollKind,
     canUpgrade: !!upgradeRecipeName || upgradeEssenceValue > 0,
     category: category.key,
     categoryLabel: category.label,
@@ -213,7 +217,7 @@ async function loadShards(conn, { request = lcuRequest } = {}) {
   }
 }
 
-function scoreRerollRecipe(recipe) {
+function scoreRerollRecipe(recipe, kind = 'champion') {
   if (!recipe || !text(recipe.recipeName).trim()) return null
   const name = text(recipe.recipeName)
   const type = text(recipe.type).toUpperCase()
@@ -226,24 +230,40 @@ function scoreRerollRecipe(recipe) {
   const hasChampionOutput = outputNames.some(
     (output) => output === CHAMPION_PERMANENT_TYPE || /^CHAMPION_(?!RENTAL)/i.test(output)
   )
+  const hasSkinOutput = outputNames.some((output) => /^SKIN(?!_RENTAL)/i.test(output) || /^CHAMPION_SKIN/i.test(output))
+  const hasWardOutput = outputNames.some((output) => /^WARDSKIN(?!_RENTAL)/i.test(output) || /^WARD/i.test(output))
   const hasRentalOutput = outputNames.some((output) => /RENTAL/i.test(output))
+  const desc = text(recipe.description)
 
   let score = 0
   if (/reroll|re-roll/i.test(name) || type === 'REROLL') score += 100
-  if (/CHAMPION/i.test(name)) score += 10
   if (slotQuantity === DEFAULT_REROLL_SIZE) score += 60
-  if (hasChampionOutput) score += 30
-  if (recipe.description && /3\s*champion/i.test(recipe.description)) score += 40
-  if (/forge|craft/i.test(type)) score += 20
+  if (type === 'FORGE' || type === 'CRAFT') score += 20
+  if (kind === 'skin') {
+    if (/SKIN/i.test(name) && !/CHAMPION/i.test(name)) score += 10
+    if (hasSkinOutput) score += 30
+    if (/3\s*skin/i.test(desc)) score += 40
+    if (hasChampionOutput) score -= 20
+  } else if (kind === 'ward') {
+    if (/WARD/i.test(name)) score += 10
+    if (hasWardOutput) score += 30
+    if (/3\s*ward/i.test(desc)) score += 40
+    if (hasChampionOutput || hasSkinOutput) score -= 20
+  } else {
+    if (/CHAMPION/i.test(name)) score += 10
+    if (hasChampionOutput) score += 30
+    if (/3\s*champion/i.test(desc)) score += 40
+    if (hasSkinOutput || hasWardOutput) score -= 20
+  }
   if (hasRentalOutput) score -= 30
   return score > 0 ? score : null
 }
 
-function pickRerollRecipe(recipes) {
+function pickRerollRecipe(recipes, kind = 'champion') {
   let best = null
   let bestScore = -Infinity
   for (const recipe of Array.isArray(recipes) ? recipes : []) {
-    const score = scoreRerollRecipe(recipe)
+    const score = scoreRerollRecipe(recipe, kind)
     if (score == null) continue
     if (score > bestScore) {
       best = recipe
@@ -253,8 +273,12 @@ function pickRerollRecipe(recipes) {
   return best ? text(best.recipeName) : ''
 }
 
-async function resolveRerollRecipe(conn, sampleLootId, { request = lcuRequest, cache = null } = {}) {
-  if (cache && cache.rerollRecipe) return { ok: true, recipeName: cache.rerollRecipe }
+async function resolveRerollRecipe(conn, sampleLootId, { request = lcuRequest, cache = null, kind = 'champion' } = {}) {
+  const cacheKey = kind || 'champion'
+  if (cache) {
+    if (cache.rerollRecipes && cache.rerollRecipes[cacheKey]) return { ok: true, recipeName: cache.rerollRecipes[cacheKey] }
+    if (cacheKey === 'champion' && cache.rerollRecipe) return { ok: true, recipeName: cache.rerollRecipe }
+  }
   if (!conn || !conn.port) return { ok: false, recipeName: '', error: '未连接到游戏客户端' }
   const response = await request(conn, `/lol-loot/v1/recipes/initial-item/${encodeURIComponent(sampleLootId)}`, {
     timeout: 15000,
@@ -262,11 +286,15 @@ async function resolveRerollRecipe(conn, sampleLootId, { request = lcuRequest, c
   if (!response || response.status !== 200 || !Array.isArray(response.json)) {
     return { ok: false, recipeName: '', error: `读取三合一配方失败：${describeFailure(response)}` }
   }
-  const recipeName = pickRerollRecipe(response.json)
+  const recipeName = pickRerollRecipe(response.json, cacheKey)
   if (!recipeName) {
-    return { ok: false, recipeName: '', error: '客户端没有提供可用的三合一配方，可能游戏版本已调整玩法' }
+    return { ok: false, recipeName: '', error: `客户端没有提供可用的${rerollKindLabel(cacheKey)}三合一配方，可能游戏版本已调整玩法` }
   }
-  if (cache) cache.rerollRecipe = recipeName
+  if (cache) {
+    if (!cache.rerollRecipes) cache.rerollRecipes = {}
+    cache.rerollRecipes[cacheKey] = recipeName
+    if (cacheKey === 'champion') cache.rerollRecipe = recipeName
+  }
   return { ok: true, recipeName }
 }
 
@@ -293,26 +321,48 @@ function blueEssenceGainedFrom(response) {
   return essenceGainedFrom(response).blue
 }
 
-function isChampionOutcome(loot) {
-  if (!loot) return false
+function outcomeKindFromLoot(loot) {
+  if (!loot) return ''
   const type = text(loot.type).toUpperCase()
-  const lootId = text(loot.lootId)
-  if (!type && !lootId) return false
-  if (/^CURRENCY_/.test(lootId) || type === 'CURRENCY') return false
-  return (
-    type === CHAMPION_PERMANENT_TYPE ||
-    type === CHAMPION_SHARD_TYPE ||
-    /^CHAMPION_/i.test(lootId)
-  )
+  const lootId = text(loot.lootId) || text(loot.lootName)
+  if (type === 'CHAMPION' || /^CHAMPION_(?!SKIN)/i.test(lootId)) return 'champion'
+  if (type === 'SKIN' || /^CHAMPION_SKIN/i.test(lootId) || /^SKIN(?!_RENTAL)/i.test(lootId)) return 'skin'
+  if (type === 'WARDSKIN' || /^WARDSKIN(?!_RENTAL)/i.test(lootId)) return 'ward'
+  return ''
 }
 
-function outcomeFromLoot(loot) {
-  const championId = championIdFrom(loot)
+function outcomeLabel(kind) {
+  if (kind === 'champion') return '永久英雄'
+  if (kind === 'skin') return '永久皮肤'
+  if (kind === 'ward') return '永久守卫皮肤'
+  return '合成产物'
+}
+
+function isRerollOutcome(loot) {
+  if (!loot) return false
+  const type = text(loot.type).toUpperCase()
+  const lootId = text(loot.lootId) || text(loot.lootName)
+  if (!type && !lootId) return false
+  if (/^CURRENCY_/.test(lootId) || type === 'CURRENCY') return false
+  if (['MATERIAL', 'CHEST', 'KEY', 'KEY_FRAGMENT'].includes(type)) return false
+  return true
+}
+
+function isChampionOutcome(loot) {
+  return isRerollOutcome(loot) && outcomeKindFromLoot(loot) === 'champion'
+}
+
+function outcomeFromLoot(loot, kindHint = '') {
+  const kind = outcomeKindFromLoot(loot) || kindHint || ''
+  const type = text(loot.type).toUpperCase()
+  const championId = kind === 'champion' || type === CHAMPION_PERMANENT_TYPE ? championIdFrom(loot) : 0
   const status = text(loot.redeemableStatus).trim().toUpperCase()
-  const name = text(loot.localizedName || loot.itemDesc || loot.lootName) || (championId ? `英雄 ${championId}` : '永久英雄')
+  const name = text(loot.localizedName || loot.itemDesc || loot.lootName) || (championId ? `英雄 ${championId}` : outcomeLabel(kind))
   return {
     lootId: text(loot.lootId),
-    type: text(loot.type).toUpperCase(),
+    type,
+    kind,
+    kindLabel: outcomeLabel(kind),
     championId: championId || null,
     name,
     owned: status ? status === OWNED_STATUS : null,
@@ -321,40 +371,56 @@ function outcomeFromLoot(loot) {
   }
 }
 
-function genericOutcome() {
-  return { lootId: '', type: CHAMPION_PERMANENT_TYPE, championId: null, name: '永久英雄', owned: null, iconPath: '' }
+function genericOutcome(kindHint = 'champion') {
+  const kind = kindHint || 'champion'
+  return {
+    lootId: '',
+    type: kind === 'skin' ? 'SKIN' : kind === 'ward' ? 'WARDSKIN' : CHAMPION_PERMANENT_TYPE,
+    kind,
+    kindLabel: outcomeLabel(kind),
+    championId: null,
+    name: outcomeLabel(kind),
+    owned: null,
+    iconPath: '',
+  }
 }
 
 function extractOutcomes(steps = [], beforeRaw = [], afterRaw = []) {
   const successfulRerolls = steps.filter((step) => step.type === 'reroll' && step.ok)
   if (!successfulRerolls.length) return []
   const outcomes = []
+  const outcomeKinds = []
   for (const step of successfulRerolls) {
+    const kind = step.kind || 'champion'
     const entries = addedEntries(step.response)
     let found = 0
     for (const entry of entries) {
       const loot = entry && entry.playerLoot ? entry.playerLoot : entry
-      if (!isChampionOutcome(loot)) continue
+      if (!isRerollOutcome(loot)) continue
       const quantity = Math.max(1, positiveInt(entry.deltaCount) || 1)
       for (let i = 0; i < quantity; i += 1) {
-        outcomes.push(outcomeFromLoot(loot))
+        outcomes.push(outcomeFromLoot(loot, kind))
+        outcomeKinds.push(kind)
         found += 1
       }
     }
-    if (!found) outcomes.push(null)
+    if (!found) {
+      outcomes.push(null)
+      outcomeKinds.push(kind)
+    }
   }
 
   const missing = outcomes.filter((outcome) => !outcome).length
   if (missing > 0) {
     const beforeCounts = new Map()
     for (const loot of Array.isArray(beforeRaw) ? beforeRaw : []) {
-      if (!isChampionOutcome(loot)) continue
+      if (!isRerollOutcome(loot)) continue
       const id = text(loot.lootId)
       beforeCounts.set(id, (beforeCounts.get(id) || 0) + positiveInt(loot.count))
     }
     const diffOutcomes = []
     for (const loot of Array.isArray(afterRaw) ? afterRaw : []) {
-      if (!isChampionOutcome(loot)) continue
+      if (!isRerollOutcome(loot)) continue
       const id = text(loot.lootId)
       const delta = positiveInt(loot.count) - (beforeCounts.get(id) || 0)
       for (let i = 0; i < delta; i += 1) diffOutcomes.push(outcomeFromLoot(loot))
@@ -367,7 +433,7 @@ function extractOutcomes(steps = [], beforeRaw = [], afterRaw = []) {
 
   return outcomes.map((outcome, index) => {
     if (outcome) return outcome
-    return { ...genericOutcome(), lootId: `unknown-${index + 1}` }
+    return { ...genericOutcome(outcomeKinds[index]), lootId: `unknown-${index + 1}` }
   })
 }
 
@@ -441,27 +507,37 @@ async function executePlan({ conn, plan, request = lcuRequest, onProgress = () =
   } else if (mode === 'reroll') {
     const total = plan.groups.length
     result.total = total
-    const sampleLootId = plan.groups[0] && plan.groups[0].lootIds[0]
-    const recipe = await resolveRerollRecipe(conn, sampleLootId, { request, cache: recipeCache })
-    if (!recipe.ok) {
-      result.failures.push({ step: 0, code: 'NO_RECIPE', message: recipe.error })
-      return result
-    }
-    result.recipeName = recipe.recipeName
+    const recipesByKind = new Map()
     for (let i = 0; i < plan.groups.length; i += 1) {
       const group = plan.groups[i]
-      const current = { index: group.index || i + 1, lootIds: group.lootIds, items: group.items }
+      const kind = group.kind || 'champion'
+      const kindLabel = group.kindLabel || rerollKindLabel(kind)
+      const current = { index: group.index || i + 1, kind, kindLabel, lootIds: group.lootIds, items: group.items }
       onProgress({ mode, done: i, total, unit: 'group', current })
+      let recipe = recipesByKind.get(kind)
+      if (!recipe) {
+        const sampleLootId = group.lootIds && group.lootIds[0]
+        const resolved = await resolveRerollRecipe(conn, sampleLootId, { request, cache: recipeCache, kind })
+        if (!resolved.ok) {
+          result.failures.push({ step: i + 1, code: 'NO_RECIPE', message: resolved.error, current, kind })
+          break
+        }
+        recipe = resolved
+        recipesByKind.set(kind, recipe)
+        if (!result.recipeName) result.recipeName = recipe.recipeName
+      }
       const path = `/lol-loot/v1/recipes/${encodeURIComponent(recipe.recipeName)}/craft?repeat=1`
       const response = await request(conn, path, { method: 'POST', body: group.lootIds, timeout: 25000 })
       if (!response || response.status < 200 || response.status >= 300) {
-        result.failures.push({ step: i + 1, code: 'CRAFT_FAILED', message: describeFailure(response), current, lootIds: group.lootIds })
+        result.failures.push({ step: i + 1, code: 'CRAFT_FAILED', message: describeFailure(response), current, lootIds: group.lootIds, kind })
         break
       }
       result.steps.push({
         type: 'reroll',
         ok: true,
         index: i + 1,
+        kind,
+        kindLabel,
         lootIds: group.lootIds,
         items: group.items,
         recipeName: recipe.recipeName,
@@ -494,7 +570,9 @@ module.exports = {
   pickRerollRecipe,
   resolveRerollRecipe,
   describeFailure,
+  isRerollOutcome,
   isChampionOutcome,
+  outcomeKindFromLoot,
   outcomeFromLoot,
   extractOutcomes,
   executePlan,
