@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import MatchListCard from '../components/MatchListCard.jsx'
-import ScopeBar from '../components/match/ScopeBar.jsx'
 import MetricsPanel from '../components/match/MetricsPanel.jsx'
 import TrendPanel from '../components/match/TrendPanel.jsx'
 import TimePanel from '../components/match/TimePanel.jsx'
@@ -11,8 +10,6 @@ import MatchViewSwitcher from '../components/match/MatchViewSwitcher.jsx'
 import PlayerTabs from '../components/match/PlayerTabs.jsx'
 import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
 import ProfileAvatar from '../components/match/ProfileAvatar.jsx'
-import EloLabPage from './EloLabPage.jsx'
-import Overlay from '../components/deck/Overlay.jsx'
 import { StateView } from '../components/deck/index.js'
 import {
   MATCH_SAMPLE_COUNT,
@@ -35,6 +32,7 @@ import {
 import { MODE_META, buildDashboard } from '../lib/matchDeck.js'
 import { useShowSummonerName } from '../lib/nameVisibility.js'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
+import { reportRefresh } from '../lib/refreshStatus.js'
 
 const VIEW_ORDER = { dashboard: 0, archive: 1 }
 
@@ -42,7 +40,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const showName = useShowSummonerName()
   const { settings } = useAppSettings()
   const [view, setView] = useState('dashboard')
-  const [showElo, setShowElo] = useState(false)
   const [mode, setMode] = useState('all')
   const [data, setData] = useState(null)
   const [gameList, setGameList] = useState(null)
@@ -378,6 +375,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
     try {
       const result = await syncMatchStore(client, { count: MATCH_SAMPLE_COUNT })
       setSyncDone(result)
+      reportRefresh('stats', { ok: true, note: `新增 ${Number(result.added) || 0} 场 · 更新 ${Number(result.updated) || 0} 场` })
       soloAutoRef.current.clear()
       if (client && typeof client.matchTeammatesSync === 'function') {
         for (let wait = 0; wait < 600 && soloBusyRef.current; wait += 1) {
@@ -388,7 +386,9 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       }
       setVersion((value) => value + 1)
     } catch (err) {
-      setSyncError(err.code ? `${err.message || '同步失败'}（${err.code}）` : (err.message || '同步失败'))
+      const message = err.code ? `${err.message || '同步失败'}（${err.code}）` : (err.message || '同步失败')
+      setSyncError(message)
+      reportRefresh('stats', { ok: false, note: message })
     } finally {
       syncBusyRef.current = false
       setSyncBusy(false)
@@ -704,6 +704,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       otherCacheRef.current.delete(`${activeKey}|${mode}|${view}|${statsCount}`)
     }
     setVersion((value) => value + 1)
+    reportRefresh('stats', { ok: true, note: isOther ? '已重新读取该玩家战绩' : '已重新读取战绩' })
   }, [isOther, activeKey, mode, view, statsCount])
 
   const backToSelf = useCallback(() => {
@@ -745,31 +746,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
       ) : null}
       {activeStatus === 'error' && activeStats ? <div className="rd-notice is-error">战绩刷新失败：{activeError}</div> : null}
     </>
-  )
-
-  const renderScope = (targetView) => (
-    <ScopeBar
-      view={targetView}
-      mode={mode}
-      dash={dash}
-      onSync={() => runSync({ manual: true })}
-      onExport={runExport}
-      onReport={runReportExport}
-      syncBusy={isOther ? false : syncBusy}
-      syncProgress={isOther ? null : syncProgress}
-      syncDone={isOther ? null : syncDone}
-      syncError={isOther ? '' : syncError}
-      notice={isOther ? '' : notice}
-      reportBusy={reportBusy}
-      canAct={canAct}
-      needsSync={needsSync}
-      connected={connected}
-      onImmediateSync={() => runSync({ manual: true })}
-      switchBusy={switching && !isOther}
-      isOther={isOther}
-      subjectName={subjectName}
-      onOpenElo={() => setShowElo(true)}
-    />
   )
 
   const overviewForModes = (dash && dash.meta && dash.meta.modeOverview) || {}
@@ -854,7 +830,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
               onClose={closeTab}
             />
           ) : null}
-          {activeStats && dash ? renderScope('dashboard') : null}
           {loadStates}
           {activeStats && dash ? (
             <div className={'rd-dashboard' + (switching ? ' is-sampling' : '')}>
@@ -901,7 +876,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
               onClose={closeTab}
             />
           ) : null}
-          {activeStats && dash ? renderScope('archive') : null}
           {loadStates}
           {activeStats && dash ? (
             canAct ? (
@@ -952,11 +926,6 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
         </div>
 
       </div>
-      {showElo ? (
-        <Overlay code="ELO LAB" title="Elo 实验室" meta="基于本地对局的胜率建模与实验" onClose={() => setShowElo(false)} className="rd-elo-modal">
-          <div className="rd-elo-modal-wrap"><EloLabPage api={api} visible={showElo} /></div>
-        </Overlay>
-      ) : null}
     </section>
   )
 }

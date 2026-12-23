@@ -12,6 +12,7 @@ import {
   toSkinCardSkin,
 } from '../lib/skinCardData.js'
 import ScorePopover from '../components/ScorePopover.jsx'
+import { reportRefresh } from '../lib/refreshStatus.js'
 import {
   IconCheck,
   IconTrash,
@@ -88,11 +89,18 @@ export default function PlanPage({ collection, usage, stats, connected, onOpenSk
   }, [visible, connected])
 
   const load = async () => {
-    const r = await window.lol.listPlans()
-    if (r && r.ok) {
-      const list = r.data.plans || []
-      setPlans(list)
-      if (!activeId && list.length) setActiveId(list[0].id)
+    try {
+      const r = await window.lol.listPlans()
+      if (r && r.ok) {
+        const list = r.data.plans || []
+        setPlans(list)
+        if (!activeId && list.length) setActiveId(list[0].id)
+        reportRefresh('plans', { ok: true, note: `${list.length} 个方案` })
+      } else {
+        reportRefresh('plans', { ok: false, note: (r && r.error) || '读取方案失败' })
+      }
+    } catch (event) {
+      reportRefresh('plans', { ok: false, note: (event && event.message) || '读取方案失败' })
     }
   }
 

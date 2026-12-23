@@ -318,6 +318,7 @@ test('blue essence page renders skin, chroma and other sections', () => {
     if (request === '../components/deck/index.js') return { PageHead: ({ title, actions }) => React.createElement('div', { className: 'cd-scope-head' }, title, actions) }
     if (request === '../components/ChromaHoverZoom.jsx') return { __esModule: true, default: () => null }
     if (request === '../components/Icon.jsx') return { IconSearch: () => null, IconRefresh: () => null }
+    if (request === '../lib/refreshStatus.js') return { reportRefresh: () => {} }
     if (request === '../lib.js') return { ROLE_ORDER: [] }
     if (request === '../lib/skinCardData.js') return { buildChampInfoMap: () => ({}), buildChromaMap: () => ({}) }
     if (request === '../lib/score.js') return { buildCtxMap: () => ({ byRarity: {} }), scoreOf: () => ({ total: 0 }) }

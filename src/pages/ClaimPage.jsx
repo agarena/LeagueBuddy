@@ -7,6 +7,7 @@ import Overlay from '../components/deck/Overlay.jsx'
 import ClaimQueueDock from '../components/claim/ClaimQueueDock.jsx'
 import { IconCheck } from '../components/Icon.jsx'
 import ActivityPage from './ActivityPage.jsx'
+import { reportRefresh } from '../lib/refreshStatus.js'
 import {
   accountLabel,
   buildAutoExchangeCost,
@@ -341,10 +342,13 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       const response = await client.claimOverview({ force: !!force })
       if (!mountedRef.current) return
       if (!response || !response.ok) {
-        setError((response && response.error) || '读取领取状态失败')
+        const message = (response && response.error) || '读取领取状态失败'
+        setError(message)
+        reportRefresh('claim', { ok: false, note: message })
         return
       }
       const next = response.data
+      reportRefresh('claim', { ok: true, note: '领取状态已更新' })
       setData(next)
       setGameSelected((prev) => pruneGameSelection(prev, next.gameClaims || {}))
       if (!savedInitRef.current) {
@@ -363,7 +367,9 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
         return map
       })
     } catch (event) {
-      if (mountedRef.current) setError((event && event.message) || '读取领取状态失败')
+      const message = (event && event.message) || '读取领取状态失败'
+      if (mountedRef.current) setError(message)
+      reportRefresh('claim', { ok: false, note: message })
     } finally {
       loadingRef.current = false
       if (mountedRef.current) setLoading(false)
@@ -459,18 +465,23 @@ export default function ClaimPage({ api, visible = true, connected = true, statu
       const response = await client.claimGameList()
       if (!mountedRef.current) return
       if (!response || !response.ok) {
-        setNotice((response && response.error) || '刷新游戏内奖励失败')
+        const message = (response && response.error) || '刷新游戏内奖励失败'
+        setNotice(message)
+        reportRefresh('claim', { ok: false, note: message })
         return
       }
       const nextClaims = response.data || {}
       setData((prev) => (prev ? { ...prev, gameClaims: nextClaims } : prev))
       setGameSelected((prev) => pruneGameSelection(prev, nextClaims))
+      if (!section) reportRefresh('claim', { ok: true, note: '领取状态与游戏内奖励已更新' })
       if (section) {
         const meta = GAME_SECTIONS.find((item) => item.key === section)
         setNotice(`${meta ? meta.label : '游戏内奖励'}已刷新`)
       }
     } catch (event) {
-      if (mountedRef.current) setNotice((event && event.message) || '刷新游戏内奖励失败')
+      const message = (event && event.message) || '刷新游戏内奖励失败'
+      if (mountedRef.current) setNotice(message)
+      reportRefresh('claim', { ok: false, note: message })
     } finally {
       if (mountedRef.current) setGameRefreshing('')
     }

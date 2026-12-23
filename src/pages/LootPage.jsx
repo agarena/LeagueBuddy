@@ -28,6 +28,7 @@ import {
   valueToneMap,
 } from '../lib/loot/selection.js'
 import { isLootSoundEnabled, playLootSound, setLootSoundEnabled } from '../audio/loot-sound.js'
+import { reportRefresh } from '../lib/refreshStatus.js'
 
 const REROLL_SIZE = Number(config.rules && config.rules.rerollSize) || 3
 const EMPTY_SUMMARY = { championCount: 0, totalItems: 0, shardTotal: 0, totalBlueEssence: 0, totalOrangeEssence: 0, rerollGroups: 0, ownedShards: 0, unownedShards: 0 }
@@ -130,15 +131,21 @@ export default function LootPage({
       const response = await client.lootList({ force: !!force })
       if (!mountedRef.current) return
       if (!response || !response.ok) {
-        setError((response && response.error) || '读取战利品失败')
+        const message = (response && response.error) || '读取战利品失败'
+        setError(message)
         setLoaded(true)
+        reportRefresh('loot', { ok: false, note: message })
         return
       }
       applySnapshot(response.data)
+      const nextItems = (response.data && Array.isArray(response.data.items) ? response.data.items : [])
+      reportRefresh('loot', { ok: true, note: `${nextItems.length} 项战利品` })
     } catch (event) {
       if (!mountedRef.current) return
-      setError((event && event.message) || '读取战利品失败')
+      const message = (event && event.message) || '读取战利品失败'
+      setError(message)
       setLoaded(true)
+      reportRefresh('loot', { ok: false, note: message })
     } finally {
       loadingRef.current = false
       if (mountedRef.current) setLoading(false)

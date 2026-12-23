@@ -13,6 +13,7 @@ import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
 import { setupClipRecorder } from './lib/clipRecorder.js'
 import { applyTheme, normalizeTheme, readQueryTheme } from './lib/theme.js'
+import { REFRESH_SOURCES, formatRefreshTime, getRefreshSnapshot, reportRefresh, subscribeRefresh } from './lib/refreshStatus.js'
 import { ShowSummonerNameContext } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import { VoiceProvider } from './lib/voiceContext.jsx'
@@ -92,8 +93,15 @@ export default function App() {
     document.getElementById('boot-splash')?.remove()
   }, [])
 
+  // 各数据源在读取完成后上报最近一次刷新时间与结果（悬停顶栏刷新按钮查看）
+  useEffect(() => {
+    setRefreshInfo(getRefreshSnapshot())
+    return subscribeRefresh((_entry, snapshot) => setRefreshInfo(snapshot))
+  }, [])
+
   const [tab, setTab] = useState(TABS.some((x) => x.key === INIT_TAB) ? INIT_TAB : 'client')
   const [refreshToken, setRefreshToken] = useState(0)
+  const [refreshInfo, setRefreshInfo] = useState(() => getRefreshSnapshot())
   // 客户端流程进行到哪一步（匹配中 / 选人中…），不在客户端页时显示在顶栏，点击回到客户端页
   const [clientSession, setClientSession] = useState(null)
   const [status, setStatus] = useState(null)
@@ -190,6 +198,7 @@ export default function App() {
       try {
         const st = await api.status(force)
         if (!st.ok) {
+          reportRefresh('collection', { ok: false, note: st.error || '连接失败' })
           if (!silent) notify(st.error || '连接失败')
           if (!statusRef.current) {
             applyStatus({ connected: false, clientRunning: false, reason: st.error || '连接检查失败，程序会自动重试', code: st.code || '' })
@@ -198,6 +207,7 @@ export default function App() {
         }
         applyStatus(st.data)
         if (!st.data.connected) {
+          reportRefresh('collection', { ok: false, note: '客户端未连接' })
           return
         }
         const [col, cat] = await Promise.all([api.collection(force), refreshCatalog(false)])
@@ -205,9 +215,11 @@ export default function App() {
         if (col.ok) {
           setCollection(col.data)
           pricesRef.current = {}
+          reportRefresh('collection', { ok: true, note: `${col.data.stats.championOwned} 个英雄 / ${col.data.stats.skinOwned} 款皮肤` })
           if (!silent) notify(`已同步 ${col.data.stats.championOwned} 个英雄 / ${col.data.stats.skinOwned} 款皮肤`)
-        } else if (!silent) {
-          notify(col.error || '读取藏品失败')
+        } else {
+          reportRefresh('collection', { ok: false, note: col.error || '读取藏品失败' })
+          if (!silent) notify(col.error || '读取藏品失败')
         }
         if (cat && !cat.ok) console.warn('catalog', cat.error)
         api.usage(force).then((r) => {
@@ -217,6 +229,7 @@ export default function App() {
           if (r.ok) setStatsData(r.data)
         })
       } catch (event) {
+        reportRefresh('collection', { ok: false, note: (event && event.message) || '连接失败' })
         if (!silent) notify((event && event.message) || '连接失败')
         if (!statusRef.current) {
           applyStatus({ connected: false, clientRunning: false, reason: (event && event.message) || '连接检查失败，程序会自动重试' })
@@ -693,10 +706,35 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
-          <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
-            {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-            <span>刷新</span>
-          </button>
+          <div className="cd-refresh-wrap">
+            <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
+              {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
+              <span>刷新</span>
+            </button>
+            <div className="cd-refresh-pop" role="tooltip" aria-label="各数据源刷新状态">
+              <div className="cd-refresh-pop-head">
+                <b>刷新状态</b>
+                <span>点「刷新」一次更新全部数据</span>
+              </div>
+              <div className="cd-refresh-pop-list">
+                {REFRESH_SOURCES.map((source) => {
+                  const entry = refreshInfo && refreshInfo[source.key]
+                  return (
+                    <div key={source.key} className="cd-refresh-row">
+                      <div className="cd-refresh-row-main">
+                        <b>{source.label}</b>
+                        <span>{source.frequency}</span>
+                      </div>
+                      <div className="cd-refresh-row-state">
+                        <time>{entry ? formatRefreshTime(entry.at) : '尚未刷新'}</time>
+                        <em className={entry ? (entry.ok ? 'ok' : 'bad') : ''}>{entry ? (entry.note || (entry.ok ? '成功' : '失败')) : '—'}</em>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
           {clientSession && tab !== 'client' ? (
             <button type="button" className={'cd-session-chip ' + (clientSession.tone || '')} title="回到客户端页面" onClick={() => setTab('client')}>
               <i />{clientSession.label}

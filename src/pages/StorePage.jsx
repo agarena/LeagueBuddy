@@ -17,6 +17,7 @@ import {
 import ScorePopover from '../components/ScorePopover.jsx'
 import SkinAdvisorBox from '../components/SkinAdvisorBox.jsx'
 import { buildCtxMap, scoreOf } from '../lib/score.js'
+import { reportRefresh } from '../lib/refreshStatus.js'
 
 const VIEWS = [
   { key: 'all', label: '全部皮肤' },
@@ -171,8 +172,18 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
     setErr(null)
     loadStoreItems({ force }).then((r) => {
       if (!alive) return
-      if (r.ok) setData(r.data)
-      else setErr(r.error)
+      if (r.ok) {
+        setData(r.data)
+        reportRefresh('skins', { ok: true, note: `${(r.data.items || []).length} 款皮肤数据` })
+      } else {
+        setErr(r.error)
+        reportRefresh('skins', { ok: false, note: r.error || '读取商城数据失败' })
+      }
+      setLoading(false)
+    }).catch((err) => {
+      if (!alive) return
+      setErr((err && err.message) || '读取商城数据失败')
+      reportRefresh('skins', { ok: false, note: (err && err.message) || '读取商城数据失败' })
       setLoading(false)
     })
     return () => {

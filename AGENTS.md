@@ -166,3 +166,14 @@ build/       应用图标
 - `package-portable.mjs` 搬运 Electron 运行时到 `程序文件/` 用的是 rename（移动语义），本次打包后 `release/win-unpacked` 会被搬空，下一次打包必须重新跑 `electron-builder`。
 - 读取 asar 内文件一律用 `@electron/asar` 的 Node API，`asar extract-file` 的第二参数是输出路径，误用会覆盖当前目录的 `package.json`。
 - 已知发布平台限制：WorkBuddy 覆盖发布不删除远端旧文件；旧包残留需如实说明。
+
+## 已屏蔽 / 暂缓功能（后续单独优化）
+
+以下功能先隐藏或屏蔽，代码保留，后续再单独优化（改回或重做前先和用户确认）：
+
+- 顶栏「总览」页签已隐藏（`src/pages/OverviewPage.jsx` 保留未挂载）；原总览页的 AI 选皮肤顾问输入框已迁到「皮肤」页右上角。
+- 顶栏「对局」页（`src/pages/BattlePage.jsx` 及海克斯大乱斗助手、喊话与语音工作台）自 1.1.29 起未挂载，后续需要时再统一接入设置。
+- 战绩页顶部分析范围面板（模式口径说明、窗口条、同步状态横幅）已隐藏，`src/components/match/ScopeBar.jsx` 保留未渲染。
+- 战绩页的「导出 JSON」「生成分享图」「Elo 实验室」入口已屏蔽（处理函数与 `EloLabPage.jsx` 保留）。
+- 各页面单独的刷新按钮已移除，统一由顶栏「刷新」按钮刷新全部数据；悬停刷新按钮展示各数据源刷新频率、上次刷新时间与结果。
+- 封号查询：当前接第三方 4png / cseu 接口，需要用户自行注册并填写 Token / Key（4png 注册免费，免费与付费仅查询速率不同；旧的免密接口 api.zai1.com 已停用并提示迁移到 4png），后续再调研是否有免 Key 免费方案或直接做注册引导。

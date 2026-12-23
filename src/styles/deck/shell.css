@@ -686,3 +686,22 @@
 .cd-icon-btn.cd-refresh-all { display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 0 10px; border: 1px solid var(--cd-line-strong); border-radius: 999px; color: var(--cd-teal); font: 600 var(--cd-fs-1)/1 var(--cd-sans); white-space: nowrap; }
 .cd-icon-btn.cd-refresh-all:hover:not(:disabled) { border-color: var(--cd-teal-line); background: var(--cd-teal-soft); }
 .cd-icon-btn.cd-refresh-all .spin { width: 13px; height: 13px; }
+
+/* 顶栏刷新按钮：悬停显示各数据源刷新频率、上次刷新时间与结果 */
+.cd-refresh-wrap { position: relative; display: inline-flex; padding-bottom: 10px; margin-bottom: -10px; }
+.cd-refresh-pop { display: none; position: absolute; top: 100%; left: 0; z-index: 90; width: 460px; padding: 10px 12px 8px; border: 1px solid var(--cd-line-strong); border-radius: 6px; background: #0c141d; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); color: var(--cd-text); text-align: left; -webkit-app-region: no-drag; }
+.cd-refresh-wrap:hover .cd-refresh-pop, .cd-refresh-wrap:focus-within .cd-refresh-pop { display: block; }
+.cd-refresh-pop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--cd-line-soft); }
+.cd-refresh-pop-head b { font: 700 var(--cd-fs-3) var(--cd-sans); color: var(--cd-text); }
+.cd-refresh-pop-head span { font-size: var(--cd-fs-1); color: var(--cd-dim); }
+.cd-refresh-pop-list { display: flex; flex-direction: column; }
+.cd-refresh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--cd-line-soft); }
+.cd-refresh-row:last-child { border-bottom: 0; }
+.cd-refresh-row-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cd-refresh-row-main b { font: 600 var(--cd-fs-2) var(--cd-sans); color: var(--cd-text); white-space: nowrap; }
+.cd-refresh-row-main span { font-size: var(--cd-fs-1); color: var(--cd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-refresh-row-state { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 200px; }
+.cd-refresh-row-state time { font: 600 var(--cd-fs-1) var(--cd-mono); color: var(--cd-muted); white-space: nowrap; }
+.cd-refresh-row-state em { font-style: normal; font-size: var(--cd-fs-1); color: var(--cd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.cd-refresh-row-state em.ok { color: var(--cd-teal); }
+.cd-refresh-row-state em.bad { color: var(--cd-red); }

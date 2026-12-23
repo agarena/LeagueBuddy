@@ -6,6 +6,7 @@ import ChromaHoverZoom from '../components/ChromaHoverZoom.jsx'
 import LoadingState from '../components/LoadingState.jsx'
 import NotConnected from '../components/NotConnected.jsx'
 import { IconSearch } from '../components/Icon.jsx'
+import { reportRefresh } from '../lib/refreshStatus.js'
 import { PageHead } from '../components/deck/index.js'
 import { ROLE_ORDER } from '../lib.js'
 import { buildChampInfoMap, buildChromaMap } from '../lib/skinCardData.js'
@@ -142,8 +143,11 @@ export default function BlueEssencePage({ visible = true, api, collection, usage
       setItems(nextItems)
       setBalance(response.data.balance || 0)
       setSelected((current) => new Set([...current].filter((key) => nextItems.some((item) => item.key === key))))
+      reportRefresh('blueEssence', { ok: true, note: `${nextItems.length} 件商品` })
     } catch (event) {
-      if (mounted.current) setError(event.message || String(event))
+      const message = event.message || String(event)
+      if (mounted.current) setError(message)
+      reportRefresh('blueEssence', { ok: false, note: message })
     } finally {
       if (mounted.current) setLoading(false)
     }

@@ -32,7 +32,7 @@ test('总览页已从顶栏隐藏，AI 选皮肤顾问输入框迁到皮肤页�
 test('顶栏新增统一刷新按钮，各页面移除单独刷新入口并响应 refreshToken', () => {
   const app = read('src/App.jsx')
   assert.match(app, /cd-refresh-all/)
-  assert.match(app, /title="刷新全部数据"/)
+  assert.match(app, /title="刷新全部数据/)
   assert.match(app, /refreshEverything/)
   assert.match(app, /setRefreshToken\(\(value\) => value \+ 1\)/)
   assert.match(app, /refreshAll\(true\)/)
@@ -83,4 +83,73 @@ test('顶栏新增统一刷新按钮，各页面移除单独刷新入口并响�
   assert.equal(activity.includes('act-refresh'), false)
   const claim2 = read('src/pages/ClaimPage.jsx')
   assert.ok(claim2.includes('<ActivityPage refreshToken={refreshToken} />'))
+})
+
+test('战绩页顶部范围面板隐藏，导出 JSON / 分享图 / Elo 实验室入口屏蔽，各数据源上报刷新状态', () => {
+  const stats = read('src/pages/MatchStatsPage.jsx')
+  assert.equal(stats.includes('ScopeBar'), false, '不再渲染范围面板 / 导出 / 分享 / Elo 按钮')
+  assert.equal(stats.includes('renderScope'), false)
+  assert.equal(stats.includes('EloLabPage'), false, 'Elo 实验室入口已屏蔽')
+  assert.equal(stats.includes('showElo'), false)
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/components/match/ScopeBar.jsx')), 'ScopeBar 文件保留待后续清理')
+  assert.ok(fs.existsSync(path.join(ROOT, 'src/pages/EloLabPage.jsx')), 'EloLabPage 文件保留待后续清理')
+  assert.match(stats, /reportRefresh\('stats'/)
+
+  const app = read('src/App.jsx')
+  for (const text of ['REFRESH_SOURCES', 'formatRefreshTime', 'subscribeRefresh', 'getRefreshSnapshot', 'cd-refresh-pop', "reportRefresh('collection'"]) {
+    assert.ok(app.includes(text), `App missing ${text}`)
+  }
+  const shell = read('src/styles/deck/shell.css')
+  assert.match(shell, /\.cd-refresh-pop/)
+  assert.match(shell, /\.cd-refresh-wrap:hover \.cd-refresh-pop/)
+
+  assert.ok(read('src/pages/StorePage.jsx').includes("reportRefresh('skins'"))
+  assert.ok(read('src/pages/LootPage.jsx').includes("reportRefresh('loot'"))
+  assert.ok(read('src/pages/ClaimPage.jsx').includes("reportRefresh('claim'"))
+  assert.ok(read('src/pages/BlueEssencePage.jsx').includes("reportRefresh('blueEssence'"))
+  assert.ok(read('src/pages/PlanPage.jsx').includes("reportRefresh('plans'"))
+
+  const agents = read('AGENTS.md')
+  assert.ok(agents.includes('已屏蔽 / 暂缓功能'))
+  for (const text of ['导出 JSON', '生成分享图', 'Elo 实验室', '封号查询']) {
+    assert.ok(agents.includes(text), `AGENTS.md 记录缺少 ${text}`)
+  }
+})
+
+test('刷新状态工具：上报、订阅、频率清单与时间格式化', () => {
+  const { transformSync } = require('esbuild')
+  const Module = require('node:module')
+  const full = path.join(ROOT, 'src/lib/refreshStatus.js')
+  const { code } = transformSync(fs.readFileSync(full, 'utf8'), { loader: 'js', format: 'cjs', target: 'node18' })
+  const loaded = new Module(full, module)
+  loaded.filename = full
+  loaded.paths = Module._nodeModulePaths(path.dirname(full))
+  loaded._compile(code, full)
+  const mod = loaded.exports
+
+  assert.deepEqual(mod.REFRESH_SOURCES.map((s) => s.key), ['collection', 'skins', 'loot', 'claim', 'blueEssence', 'stats', 'plans'])
+  for (const source of mod.REFRESH_SOURCES) {
+    assert.ok(source.label && source.frequency, '每项都有名称和刷新频率')
+  }
+  const seen = []
+  const off = mod.subscribeRefresh((entry, snapshot) => seen.push({ entry, snapshot }))
+  mod.reportRefresh('loot', { ok: true, note: '12 项战利品' })
+  mod.reportRefresh('stats', { ok: false, note: '同步失败' })
+  off()
+  mod.reportRefresh('plans', { ok: true, note: '3 个方案' })
+  assert.equal(seen.length, 2)
+  assert.equal(seen[0].entry.source, 'loot')
+  assert.equal(seen[0].snapshot.loot.note, '12 项战利品')
+  assert.equal(seen[1].snapshot.stats.ok, false)
+  const snapshot = mod.getRefreshSnapshot()
+  assert.equal(snapshot.plans.note, '3 个方案')
+  assert.equal(snapshot.loot.ok, true)
+  assert.equal(typeof snapshot.loot.at, 'number')
+
+  const now = new Date(2026, 11, 23, 15, 30, 0).getTime()
+  const today = new Date(2026, 11, 23, 9, 5, 7).getTime()
+  const other = new Date(2026, 11, 22, 23, 59, 59).getTime()
+  assert.equal(mod.formatRefreshTime(today, now), '今天 09:05:07')
+  assert.equal(mod.formatRefreshTime(other, now), '12-22 23:59:59')
+  assert.equal(mod.formatRefreshTime(0, now), '从未刷新')
 })
