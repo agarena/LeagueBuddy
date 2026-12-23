@@ -2122,6 +2122,30 @@
   border-color: rgba(95, 224, 142, 0.52);
   background: rgba(95, 224, 142, 0.15);
 }
+.mc-award-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.mc-award-badge.is-mvp {
+  color: #1b1405;
+  background: linear-gradient(140deg, #f4dc9c, #c79f55);
+  border: 1px solid rgba(244, 220, 156, 0.85);
+  box-shadow: 0 0 6px rgba(216, 189, 127, 0.35);
+}
+.mc-award-badge.is-svp {
+  color: #dbe8f4;
+  background: rgba(116, 148, 178, 0.28);
+  border: 1px solid rgba(140, 174, 204, 0.55);
+}
 .rd-archive-list .mc-player-kda,
 .rd-archive-list .mc-player-dmg {
   flex: 0 0 auto;

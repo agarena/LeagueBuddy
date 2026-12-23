@@ -38,7 +38,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1500,
-    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/, /core\/claim-text\.js/] },
+    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/, /core\/claim-text\.js/, /core\/matches\/mvp\.js/] },
     rollupOptions: {
       input: {
         main: path.resolve(ROOT, 'index.html'),

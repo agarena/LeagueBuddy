@@ -12,6 +12,9 @@ import {
 import MatchGameDetail from './MatchGameDetail.jsx'
 import { buildDamageScale } from '../lib/damageColor.js'
 import { summonerNameText, useShowSummonerName } from '../lib/nameVisibility.js'
+import mvpMath from '../../core/matches/mvp.js'
+
+const { pickTeamAward, isTeamWin } = mvpMath
 
 // 对局卡片：按 LeagueAkari MatchCardOverview 的结构与口径移植，数据源换成本地 store 行。
 
@@ -369,6 +372,10 @@ export default function MatchListCard({
                 const maxDamage = Math.max(0, ...team.map((p) => Number(p.damageDealt) || 0))
                 const maxTaken = Math.max(0, ...team.map((p) => Number(p.damageTaken) || 0))
                 const damageScale = buildDamageScale(team.map((p) => p && p.damageDealt))
+                const rowWin = row.win === true || row.result === 'win'
+                const teamHasSelf = team.some((p) => p && p.puuid === selfPuuid)
+                const teamWon = isNeutral ? null : isTeamWin(team, teamHasSelf ? rowWin : !rowWin)
+                const award = isNeutral ? null : pickTeamAward(team, { durationSec: row.durationSec })
                 return (
                   <div className="mc-roster-col" key={teamIndex}>
                     {Array.from({ length: 5 }).map((_, index) => {
@@ -386,6 +393,8 @@ export default function MatchListCard({
                       const damageTaken = Number(player.damageTaken) || 0
                       const topDamage = maxDamage > 0 && damageDealt > 0 && damageDealt === maxDamage
                       const topTaken = maxTaken > 0 && damageTaken > 0 && damageTaken === maxTaken
+                      const isMvp = !!award && award.index === index && teamWon === true
+                      const isSvp = !!award && award.index === index && teamWon === false
                       const kdaText = hasStats ? `${kills}/${deaths}/${assists}` : '—'
                       const damageText = player.damageDealt != null ? formatDamageK(damageDealt) : '—'
                       const damageInfo = player.damageDealt != null ? damageScale.get(damageDealt) || null : null
@@ -429,6 +438,15 @@ export default function MatchListCard({
                           />
                           <span className="mc-player-id">
                             <span className={'mc-player-name' + (isSelf ? ' self' : '')}>{playerDisplayName(player, assets, showName)}</span>
+                            {isMvp || isSvp ? (
+                              <span
+                                className={'mc-award-badge ' + (isMvp ? 'is-mvp' : 'is-svp')}
+                                title={(isMvp ? '胜方最佳' : '败方最佳') + '（综合评分最高）'}
+                                aria-label={isMvp ? '胜方最佳 MVP' : '败方最佳 SVP'}
+                              >
+                                {isMvp ? 'MVP' : 'SVP'}
+                              </span>
+                            ) : null}
                             {topDamage ? (
                               <span className="mc-stat-badge is-damage" title={`全队最高伤害 ${formatDamageK(damageDealt)}`} aria-label="全队最高伤害">
                                 <SwordIcon />
