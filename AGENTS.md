@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.44**（内部更新，尚未发布到下载页） |
+| 本地最新版本（源码 / 测试版） | **1.1.45**（内部更新，尚未发布到下载页） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.44-202612231224-x64.zip`（128,030,562 B，SHA256 `BFFA850781CA6CB1E2CA9E4291830864EB8D30490653796D046AECD91277AE96`） |
+| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.45-202612231245-x64.zip`（128,031,332 B，SHA256 `E7BE43FBA60B669AC63B2F1F9092DCD25E88D6BF01922BB4B7CDE7E3A937F592`） |
 | 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
