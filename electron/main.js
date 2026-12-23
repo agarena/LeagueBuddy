@@ -323,6 +323,67 @@ function isLowSpecMode() {
   }
 }
 
+// 旧版更新器要求更新包里存在 程序文件\LeagueBuddy.exe；新版主程序改名为 LeagueBuddyCore.exe，首次启动清理兼容转发入口
+function cleanupLegacyInnerEntry() {
+  if (!app.isPackaged) return
+  try {
+    const exeDir = path.dirname(app.getPath('exe'))
+    const core = path.join(exeDir, 'LeagueBuddyCore.exe')
+    const legacy = path.join(exeDir, 'LeagueBuddy.exe')
+    if (fs.existsSync(core) && fs.existsSync(legacy)) {
+      fs.rmSync(legacy, { force: true })
+      appendStartupLog('已清理旧版兼容入口：程序文件/LeagueBuddy.exe（主程序为 LeagueBuddyCore.exe）')
+    }
+  } catch { /* ignore */ }
+}
+
+// 只在首次启动时往桌面创建一次快捷方式；用户删掉后不再检查、也不再重建
+function ensureFirstRunDesktopShortcut() {
+  if (!app.isPackaged || process.platform !== 'win32') return
+  try {
+    const marker = path.join(app.getPath('userData'), 'data', 'desktop-shortcut.json')
+    if (fs.existsSync(marker)) return
+    const record = { done: true, createdAt: new Date().toISOString(), ok: false }
+    try {
+      const innerDir = path.dirname(app.getPath('exe'))
+      const outerExe = path.resolve(innerDir, '..', 'LeagueBuddy.exe')
+      const desktop = app.getPath('desktop')
+      const linkPath = desktop ? path.join(desktop, 'LeagueBuddy.lnk') : ''
+      if (outerExe && fs.existsSync(outerExe) && linkPath) {
+        record.linkPath = linkPath
+        record.target = outerExe
+        if (fs.existsSync(linkPath)) {
+          record.ok = true
+          record.existed = true
+        } else if (shell && typeof shell.writeShortcutLink === 'function') {
+          record.ok = !!shell.writeShortcutLink(linkPath, 'create', {
+            target: outerExe,
+            cwd: path.dirname(outerExe),
+            icon: outerExe,
+            iconIndex: 0,
+            description: 'LeagueBuddy 英雄联盟助手',
+          })
+        } else {
+          record.error = 'writeShortcutLink 不可用'
+        }
+      } else {
+        record.error = '找不到外层启动器或桌面目录'
+      }
+    } catch (error) {
+      record.error = String((error && error.message) || error)
+    }
+    try {
+      fs.mkdirSync(path.dirname(marker), { recursive: true })
+      fs.writeFileSync(marker, JSON.stringify(record, null, 2), 'utf8')
+    } catch { /* ignore */ }
+    if (record.ok) {
+      appendStartupLog(`首次启动：桌面快捷方式${record.existed ? '已存在' : '已创建'}（${record.linkPath || ''}）`)
+    } else {
+      appendStartupLog(`首次启动：创建桌面快捷方式失败${record.error ? '：' + record.error : ''}（之后不再重试）`)
+    }
+  } catch { /* ignore */ }
+}
+
 function savedWindowState() {
   try {
     const state = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get().window : null
@@ -1082,9 +1143,9 @@ function registerIpc() {
 
     const psQuote = (value) => "'" + String(value).replace(/'/g, "''") + "'"
     const relaunchArgs = app.isPackaged ? process.argv.slice(1) : [appPath, ...process.argv.slice(1)]
-    const launchArgs = relaunchArgs.some((arg) => String(arg).toLowerCase() === '--no-sandbox')
-      ? relaunchArgs
-      : [...relaunchArgs, '--no-sandbox']
+    const launchArgs = [...relaunchArgs]
+    if (!launchArgs.some((arg) => String(arg).toLowerCase() === '--no-sandbox')) launchArgs.push('--no-sandbox')
+    if (!launchArgs.some((arg) => String(arg).toLowerCase() === '--from-launcher')) launchArgs.push('--from-launcher')
     const argList = launchArgs.length
       ? ' -ArgumentList @(' + launchArgs.map((arg) => psQuote(arg)).join(', ') + ')'
       : ''
@@ -1246,7 +1307,7 @@ function registerIpc() {
     const exeDir = path.dirname(exe)
     const targetRoot = path.dirname(exeDir)
     const outerExe = path.join(targetRoot, 'LeagueBuddy.exe')
-    const innerExe = path.join(exeDir, 'LeagueBuddy.exe')
+    const innerExe = path.join(exeDir, 'LeagueBuddyCore.exe')
     if (path.basename(exeDir) !== '程序文件' || !fs.existsSync(outerExe) || !fs.existsSync(innerExe)) {
       throw Object.assign(new Error('当前运行目录不是便携版布局，无法自动安装更新'), { code: 'UPDATE_APPLY_FAILED' })
     }
@@ -1435,6 +1496,22 @@ function registerIpc() {
 
 }
 
+// 用户直接双击 程序文件 里的主程序时，自动转交上一级启动器，保证文件解锁与失败提示等保护生效
+if (app.isPackaged && process.platform === 'win32' && !process.argv.includes('--from-launcher')) {
+  try {
+    const outerExe = path.resolve(path.dirname(app.getPath('exe')), '..', 'LeagueBuddy.exe')
+    if (fs.existsSync(outerExe)) {
+      const { spawn } = require('node:child_process')
+      const child = spawn(outerExe, process.argv.slice(1), { detached: true, stdio: 'ignore', cwd: path.dirname(outerExe) })
+      if (child && child.pid) {
+        child.unref()
+        writeEarlyStartupLog('检测到直接启动程序文件，已转交外层启动器')
+        app.exit(0)
+      }
+    }
+  } catch { /* 转交失败时按原样继续启动 */ }
+}
+
 let userDataChoice = null
 if (typeof app.setPath === 'function' && typeof app.getPath === 'function') {
   try {
@@ -1505,8 +1582,10 @@ if (!gotSingleInstanceLock) {
       }
     }
     if (isLowSpecMode()) appendStartupLog('低配兼容模式已开启：不安装全局快捷键钩子、不启动局内实时轮询，硬件加速已关闭')
+    cleanupLegacyInnerEntry()
     // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
+    ensureFirstRunDesktopShortcut()
     startStartupWatchdog()
     try {
       if (typeof app.getGPUFeatureStatus === 'function') {

@@ -74,19 +74,24 @@ static class Program
         return sb.ToString();
     }
 
+    const string InnerExeName = "LeagueBuddyCore.exe";
+
     static string BuildArguments(string[] args)
     {
         var parts = new List<string>();
         bool hasNoSandbox = false;
+        bool hasFromLauncher = false;
         if (args != null)
         {
             for (int i = 0; i < args.Length; i++)
             {
                 if (string.Equals(args[i], "--no-sandbox", StringComparison.OrdinalIgnoreCase)) hasNoSandbox = true;
+                if (string.Equals(args[i], "--from-launcher", StringComparison.OrdinalIgnoreCase)) hasFromLauncher = true;
                 parts.Add(QuoteArgument(args[i]));
             }
         }
         if (!hasNoSandbox) parts.Add("--no-sandbox");
+        if (!hasFromLauncher) parts.Add("--from-launcher");
         return string.Join(" ", parts.ToArray());
     }
 
@@ -248,7 +253,7 @@ static class Program
     {
         string baseDir = AppDomain.CurrentDomain.BaseDirectory;
         string appDir = Path.Combine(baseDir, "程序文件");
-        string exeName = Path.GetFileNameWithoutExtension(Application.ExecutablePath) + ".exe";
+        string exeName = InnerExeName;
         string exe = Path.Combine(appDir, exeName);
         string logPath = Path.Combine(appDir, "userdata", "startup.log");
         string argText = args == null || args.Length == 0 ? "（无）" : string.Join(" ", args);
@@ -375,7 +380,7 @@ static class Program
                     "1. 按 Ctrl+Shift+Esc 打开任务管理器，结束所有 LeagueBuddy 进程后重新双击；\n" +
                     "2. 如果之前打开的 LeagueBuddy 窗口还在，请直接切到那个窗口；\n" +
                     "3. 仍然打不开时，请把下面的启动日志发给开发者：\n" + logPath + "\n\n" +
-                    "当前检测到的 LeagueBuddy 进程：\n" + DescribeSameNameProcesses("LeagueBuddy") + "\n\n" +
+                    "当前检测到的 LeagueBuddy 进程：\n" + DescribeSameNameProcesses("LeagueBuddyCore") + "\n\n" +
                     "如果日志文件不存在，可能是安全软件（Windows 智能应用控制 / SmartScreen / 360 / 火绒等）拦截了程序，" +
                     "请在 Windows 安全中心「保护历史记录」或杀毒软件日志中查看拦截记录，并将整个文件夹加入白名单后重试。",
                     true);

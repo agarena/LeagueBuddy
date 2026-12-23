@@ -6,6 +6,7 @@ import { buildZipName, formatStamp, parseStamp } from './release-stamp.mjs'
 const ROOT = process.cwd()
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const productName = pkg.build.productName
+const innerExeName = 'LeagueBuddyCore.exe'
 const version = pkg.version
 const unpacked = path.join(ROOT, process.env.PACK_UNPACKED || path.join('release', 'win-unpacked'))
 const launcherSrc = path.join(ROOT, 'tools', 'launcher')
@@ -82,6 +83,21 @@ cscArgs.push(
 )
 execFileSync(csc, cscArgs, { stdio: 'inherit' })
 
+console.log('[pack] 编译旧版兼容转发入口（程序文件/LeagueBuddy.exe）')
+const forwarderOut = path.join(appDir, `${productName}.exe`)
+const forwarderSrc = path.join(launcherSrc, 'Forwarder.cs')
+if (!fs.existsSync(forwarderSrc)) fail('找不到 tools/launcher/Forwarder.cs')
+execFileSync(csc, [
+  '/nologo',
+  '/target:winexe',
+  '/platform:anycpu',
+  '/codepage:65001',
+  '/r:System.Windows.Forms.dll',
+  '/out:' + forwarderOut,
+  forwarderSrc,
+], { stdio: 'inherit' })
+if (!fs.existsSync(forwarderOut)) fail('兼容转发入口编译失败：' + forwarderOut)
+
 console.log('[pack] 编译更新程序')
 const updaterOut = path.join(appDir, 'LeagueBuddyUpdater.exe')
 const updaterSrc = path.join(ROOT, 'tools', 'updater', 'Updater.cs')
@@ -100,7 +116,7 @@ if (fs.existsSync(icon)) updaterArgs.splice(updaterArgs.length - 1, 0, '/win32ic
 execFileSync(csc, updaterArgs, { stdio: 'inherit' })
 if (!fs.existsSync(updaterOut)) fail('更新程序编译失败：' + updaterOut)
 if (!fs.existsSync(path.join(stage, `${productName}.exe`))) fail('启动器编译失败')
-if (!fs.existsSync(path.join(appDir, `${productName}.exe`))) fail('主程序缺失：' + path.join(appDir, `${productName}.exe`))
+if (!fs.existsSync(path.join(appDir, innerExeName))) fail('主程序缺失：' + path.join(appDir, innerExeName))
 
 console.log('[pack] 生成 zip → ' + path.relative(ROOT, zipPath))
 if (fs.existsSync(zipPath)) fs.rmSync(zipPath, { force: true })

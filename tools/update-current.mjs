@@ -74,7 +74,7 @@ function main() {
   if (!source) throw new Error('找不到便携版产物目录（release/portable/' + PRODUCT + '），请先运行 npm run pack')
   if (!exists(source)) throw new Error('找不到便携版产物目录：' + source)
   if (!exists(path.join(source, `${PRODUCT}.exe`))) throw new Error('产物目录缺少外层启动器：' + path.join(source, `${PRODUCT}.exe`))
-  if (!exists(path.join(source, '程序文件', `${PRODUCT}.exe`))) throw new Error('产物目录缺少主程序：' + path.join(source, '程序文件', `${PRODUCT}.exe`))
+  if (!exists(path.join(source, '程序文件', 'LeagueBuddyCore.exe'))) throw new Error('产物目录缺少主程序：' + path.join(source, '程序文件', 'LeagueBuddyCore.exe'))
   if (!zip) throw new Error('找不到版本 ' + version + ' 的发布 zip，请传 --zip')
   if (!exists(zip)) throw new Error('找不到发布 zip：' + zip)
   const zipName = path.basename(zip)
@@ -91,7 +91,7 @@ function main() {
     removePath(staging)
     fs.mkdirSync(staging, { recursive: true })
     copySourceWithoutUserdata(source, staging)
-    if (!exists(path.join(staging, `${PRODUCT}.exe`)) || !exists(path.join(staging, '程序文件', `${PRODUCT}.exe`))) {
+    if (!exists(path.join(staging, `${PRODUCT}.exe`)) || !exists(path.join(staging, '程序文件', 'LeagueBuddyCore.exe'))) {
       throw new Error('暂存目录缺少主程序，无法覆盖')
     }
 
@@ -148,7 +148,7 @@ function main() {
       if (name === 'current') continue
       removePath(path.join(releaseDir, name))
     }
-    if (!exists(path.join(currentApp, `${PRODUCT}.exe`)) || !exists(path.join(currentApp, '程序文件', `${PRODUCT}.exe`))) {
+    if (!exists(path.join(currentApp, `${PRODUCT}.exe`)) || !exists(path.join(currentApp, '程序文件', 'LeagueBuddyCore.exe'))) {
       throw new Error('覆盖后未找到主程序，请重新打包')
     }
     if (hadUserdata && !exists(path.join(currentApp, '程序文件', 'userdata'))) {

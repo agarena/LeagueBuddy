@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.55**（内部更新，尚未发布到下载页） |
+| 本地最新版本（源码 / 测试版） | **1.1.56**（内部更新，尚未发布到下载页） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.55-202612232244-x64.zip`（128,035,077 B，SHA256 `4B433E6C28CFFB481EFBE05EE877F94E7437104175863650F98EFC58E699EDF7`） |
+| 本地测试版产物 | `release/current/LeagueBuddy/`，最新 zip：`release/current/LeagueBuddy-1.1.56-202612232253-x64.zip`（128,033,092 B，SHA256 `EDCE15CF4AE59D95FE493A2F49EEA5C63DD53F54FCDAA310546F334ED0B2F020`） |
 | 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
@@ -98,7 +98,7 @@
 - 打包命令：`npm run pack`（会先 `vite build`、`electron-builder --win --dir`，再由 `tools/package-portable.mjs` 组装便携目录、编译启动器与 `LeagueBuddyUpdater.exe`、打包 zip 并用 `tools/reorder-zip.py` 重排条目）。
 - 产出：
   - `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（时间戳为打包完成时的北京时间，可用 `PACK_STAMP=YYYYMMDDHHMM` 覆盖；已按发布规则重排，输出末尾会打印最终 SHA256）
-  - 便携目录 `release/portable/LeagueBuddy/`（外层启动器 `LeagueBuddy.exe` + `程序文件/`，含 `LeagueBuddyUpdater.exe`）
+  - 便携目录 `release/portable/LeagueBuddy/`（外层启动器 `LeagueBuddy.exe` + `使用说明.txt` + `程序文件/`；内层主程序固定为 `LeagueBuddyCore.exe`，`程序文件/LeagueBuddy.exe` 只是给旧版更新器校验用的转发入口，首次启动会被主程序清理；`程序文件/` 还含 `LeagueBuddyUpdater.exe`）
 - 随后运行 `npm run release:current`（`tools/update-current.mjs`）：把产物覆盖到 `release/current/LeagueBuddy/` 并**保留 `程序文件\userdata\`**，把唯一 zip 放到 `release/current/` 并清理 `release/` 下其余目录/旧 zip。也可手动覆盖，但必须保留 `程序文件\userdata\`。
 - 最终 `release/` 下只保留 **`release/current/`** 一份最新文件夹（`release/current/LeagueBuddy/`）和 **唯一一份**最新 zip（放在 `release/current/` 内）；清理 `release/win-unpacked`、`release/portable`、旧 zip、`.icon-ico` 等残留，不保留历史构建副本。
 - 主包不包含本地语音模型（`resources/models/asr-zh` 的模型二进制）；打包前确认不会误打入主包，`tests/packaging.test.js` 有守护。
@@ -132,6 +132,7 @@
 - 每次要让用户测试前，必须用**最新已提交代码**重新打包，并覆盖到 `release/current/LeagueBuddy/`；覆盖时保留 `程序文件\userdata\` 里的用户数据。桌面快捷方式不需要重建。
 - 交付前确认：桌面快捷方式仍指向 `release/current/LeagueBuddy/LeagueBuddy.exe`，且该产物来自最新提交（打包内容与源码一致）；用与用户相同的入口打开程序并用截图/日志等证据确认新功能真实出现，没有证据不要声称「已完成/可以测试」。
 - 启动异常日志固定写入 `程序文件\userdata\startup.log`，反馈问题时引导用户提供该文件。
+- 便携版约定（1.1.56 起）：外层 `LeagueBuddy.exe` 与内层主程序 `LeagueBuddyCore.exe` 不同名；启动器传 `--from-launcher`，用户直接双击内层主程序时会自动转交外层启动器；首次启动在桌面创建一次 `LeagueBuddy.lnk`（记录在 `userdata/data/desktop-shortcut.json`，用户删除后不再检查、不再重建）；`docs/使用说明.txt` 保持精简（启动/连接/排查/数据位置，约 2KB），新增用户向说明前先确认是否真的必要。
 - 任何要把文件保存到用户电脑供其打开的功能（导出 JSON、生成/下载图片等），必须先弹出系统「另存为」文件选择窗口让用户选保存位置；用户取消时不写文件。
 
 ## 常用验证入口（给 AI/开发者自检，不是给用户的操作方式）

@@ -72,7 +72,8 @@ test('compiled updater replaces runtime, preserves userdata and rejects zip trav
     await createZip(zipPath, [
       ['LeagueBuddy/LeagueBuddy.exe', 'new-outer'],
       ['LeagueBuddy/使用说明.txt', 'new-readme'],
-      ['LeagueBuddy/程序文件/LeagueBuddy.exe', 'new-inner'],
+      ['LeagueBuddy/程序文件/LeagueBuddyCore.exe', 'new-inner'],
+      ['LeagueBuddy/程序文件/LeagueBuddy.exe', 'new-forwarder'],
       ['LeagueBuddy/程序文件/new.dll', 'new-dll'],
       ['LeagueBuddy/程序文件/resources/new.txt', 'new-resource'],
     ])
@@ -90,7 +91,8 @@ test('compiled updater replaces runtime, preserves userdata and rejects zip trav
     const run = spawnSync(updater, args, { encoding: 'utf8', timeout: 20000 })
     assert.equal(run.status, 0, run.error ? String(run.error) : `updater failed ${run.stdout || ''}${run.stderr || ''}`)
     assert.equal(fs.readFileSync(path.join(target, 'LeagueBuddy.exe'), 'utf8'), 'new-outer')
-    assert.equal(fs.readFileSync(path.join(target, '程序文件', 'LeagueBuddy.exe'), 'utf8'), 'new-inner')
+    assert.equal(fs.readFileSync(path.join(target, '程序文件', 'LeagueBuddyCore.exe'), 'utf8'), 'new-inner')
+    assert.equal(fs.existsSync(path.join(target, '程序文件', 'LeagueBuddy.exe')), false)
     assert.equal(fs.readFileSync(path.join(target, '程序文件', 'new.dll'), 'utf8'), 'new-dll')
     assert.equal(fs.readFileSync(path.join(target, '程序文件', 'resources', 'new.txt'), 'utf8'), 'new-resource')
     assert.equal(fs.existsSync(path.join(target, '程序文件', 'old.dll')), false)
@@ -111,7 +113,7 @@ test('compiled updater replaces runtime, preserves userdata and rejects zip trav
       'import sys, zipfile',
       "with zipfile.ZipFile(sys.argv[1], 'w') as z:",
       "    z.writestr('LeagueBuddy/LeagueBuddy.exe', 'bad')",
-      "    z.writestr('LeagueBuddy/程序文件/LeagueBuddy.exe', 'bad')",
+      "    z.writestr('LeagueBuddy/程序文件/LeagueBuddyCore.exe', 'bad')",
       "    z.writestr('LeagueBuddy/../evil.txt', 'evil')",
     ].join('\n')
     const pyRun = spawnSync('python', ['-I', '-c', py, badZip], { encoding: 'utf8' })
@@ -151,7 +153,7 @@ test('updater waits for target process timeout and leaves old install intact', {
       'import sys, zipfile',
       "with zipfile.ZipFile(sys.argv[1], 'w') as z:",
       "    z.writestr('LeagueBuddy/LeagueBuddy.exe', 'new-outer')",
-      "    z.writestr('LeagueBuddy/程序文件/LeagueBuddy.exe', 'new-inner')",
+      "    z.writestr('LeagueBuddy/程序文件/LeagueBuddyCore.exe', 'new-inner')",
     ].join('\n')
     const pyRun = spawnSync('python', ['-I', '-c', py, zipPath], { encoding: 'utf8' })
     assert.equal(pyRun.status, 0, pyRun.stderr || 'python zip creation failed')

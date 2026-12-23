@@ -195,11 +195,11 @@ static class Program
                 bool isDir = entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\");
                 if (isDir) continue;
                 if (string.Equals(normalized, "LeagueBuddy.exe", StringComparison.OrdinalIgnoreCase)) hasOuterExe = true;
-                if (string.Equals(normalized, "程序文件/LeagueBuddy.exe", StringComparison.OrdinalIgnoreCase)) hasInnerExe = true;
+                if (string.Equals(normalized, "程序文件/LeagueBuddyCore.exe", StringComparison.OrdinalIgnoreCase)) hasInnerExe = true;
                 files.Add(new KeyValuePair<string, ZipArchiveEntry>(normalized, entry));
             }
             if (!hasOuterExe || !hasInnerExe)
-                throw new ApplyException("UPDATE_PACKAGE_INVALID", "更新包缺少程序启动文件（LeagueBuddy.exe）");
+                throw new ApplyException("UPDATE_PACKAGE_INVALID", "更新包缺少程序启动文件（LeagueBuddy.exe / 程序文件/LeagueBuddyCore.exe）");
 
             Directory.CreateDirectory(stageDir);
             foreach (var pair in files)
@@ -310,6 +310,12 @@ static class Program
             {
                 MoveItem(entry, Path.Combine(target, name));
             }
+        }
+        string legacyEntry = Path.Combine(targetProgram, "LeagueBuddy.exe");
+        string coreEntry = Path.Combine(targetProgram, "LeagueBuddyCore.exe");
+        if (File.Exists(legacyEntry) && File.Exists(coreEntry))
+        {
+            try { File.Delete(legacyEntry); } catch { }
         }
     }
 
