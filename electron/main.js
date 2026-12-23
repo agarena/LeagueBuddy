@@ -313,10 +313,41 @@ function loadSplash() {
   })
 }
 
+function savedWindowState() {
+  try {
+    const state = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get().window : null
+    if (!state || typeof state !== 'object') return null
+    return state
+  } catch {
+    return null
+  }
+}
+
+function windowBoundsVisible(bounds) {
+  if (!bounds) return false
+  try {
+    const { screen } = require('electron')
+    if (!screen || typeof screen.getAllDisplays !== 'function') return true
+    const displays = screen.getAllDisplays() || []
+    if (!displays.length) return true
+    return displays.some((display) => {
+      const area = display.workArea || display.bounds
+      if (!area) return false
+      const overlapX = Math.min(bounds.x + bounds.width, area.x + area.width) - Math.max(bounds.x, area.x)
+      const overlapY = Math.min(bounds.y + bounds.height, area.y + area.height) - Math.max(bounds.y, area.y)
+      return overlapX >= 200 && overlapY >= 120
+    })
+  } catch {
+    return true
+  }
+}
+
 function createWindow({ load = true } = {}) {
-  const thisWin = new BrowserWindow({
-    width: demo4x3 ? 1440 : 1360,
-    height: demo4x3 ? 1080 : 880,
+  const saved = demo4x3 ? null : savedWindowState()
+  const restored = !!(saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y)) && windowBoundsVisible(saved))
+  const windowOptions = {
+    width: demo4x3 ? 1440 : (restored ? Number(saved.width) : 1360),
+    height: demo4x3 ? 1080 : (restored ? Number(saved.height) : 880),
     minWidth: demo4x3 ? 1200 : 1100,
     minHeight: demo4x3 ? 900 : 680,
     backgroundColor: '#0a0e14',
@@ -331,7 +362,12 @@ function createWindow({ load = true } = {}) {
       sandbox: false,
       spellcheck: false,
     },
-  })
+  }
+  if (restored) {
+    windowOptions.x = Number(saved.x)
+    windowOptions.y = Number(saved.y)
+  }
+  const thisWin = new BrowserWindow(windowOptions)
   win = thisWin
   thisWin.on('focus', () => { try { thisWin.flashFrame(false) } catch { /* ignore */ } })
 
@@ -341,11 +377,53 @@ function createWindow({ load = true } = {}) {
   }
 
   // 先把窗口显示出来，再初始化其它功能，避免用户双击后长时间没有任何反馈
-  if (!demo4x3) thisWin.maximize()
-  else thisWin.center()
+  if (!demo4x3) {
+    if (!saved || saved.maximized !== false) thisWin.maximize()
+    else if (!restored) thisWin.center()
+  } else {
+    thisWin.center()
+  }
   thisWin.show()
   if (demo4x3) thisWin.setBounds({ width: 1440, height: 1080 })
   appendStartupLog(`窗口已显示（启动 ${Date.now() - APP_START_AT}ms）`)
+
+  if (!demo4x3) {
+    let saveTimer = null
+    const persistWindowState = () => {
+      if (!settingsStore || thisWin.isDestroyed()) return
+      try {
+        const maximized = thisWin.isMaximized()
+        const bounds = maximized ? thisWin.getNormalBounds() : thisWin.getBounds()
+        if (!bounds || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height) || bounds.width < 200 || bounds.height < 200) return
+        settingsStore.save({
+          window: {
+            x: Math.round(bounds.x),
+            y: Math.round(bounds.y),
+            width: Math.round(bounds.width),
+            height: Math.round(bounds.height),
+            maximized,
+          },
+        })
+      } catch { /* 保存窗口状态失败不影响使用 */ }
+    }
+    const schedulePersist = () => {
+      if (saveTimer) clearTimeout(saveTimer)
+      saveTimer = setTimeout(() => {
+        saveTimer = null
+        persistWindowState()
+      }, 400)
+      if (saveTimer && typeof saveTimer.unref === 'function') saveTimer.unref()
+    }
+    thisWin.on('resize', schedulePersist)
+    thisWin.on('move', schedulePersist)
+    thisWin.on('maximize', schedulePersist)
+    thisWin.on('unmaximize', schedulePersist)
+    thisWin.on('close', () => {
+      if (saveTimer) clearTimeout(saveTimer)
+      saveTimer = null
+      persistWindowState()
+    })
+  }
 
   let pageErrored = false
   thisWin.webContents.setWindowOpenHandler(({ url }) => {
@@ -1364,6 +1442,13 @@ if (!gotSingleInstanceLock) {
     } catch (error) {
       appendStartupLog('紧急录制采集器初始化失败', error)
     }
+    if (!settingsStore) {
+      try {
+        settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
+      } catch (error) {
+        appendStartupLog('读取设置失败，将使用默认窗口与配置', error)
+      }
+    }
     // 第一件事先把窗口和启动页亮出来，后续配置和初始化都在启动页可见后完成
     createWindow({ load: false })
     startStartupWatchdog()
@@ -1420,7 +1505,7 @@ if (!gotSingleInstanceLock) {
     connection.configure({ userDataDir: app.getPath('userData') })
     require('../core/prestige').configure({ userDataDir: app.getPath('userData') })
     require('../core/release').configure({ userDataDir: app.getPath('userData') })
-    settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
+    if (!settingsStore) settingsStore = createSettingsStore({ dataDir: path.join(app.getPath('userData'), 'data') })
     weGameService = createWeGameService({
       log: (msg) => appendStartupLog(String(msg)),
       getCustomPath: () => {

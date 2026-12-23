@@ -246,6 +246,17 @@ test('portable launcher 不会在盘符根目录递归整盘，并以置顶提�
   assert.match(launcher, /DefaultDesktopOnly/)
 })
 
+test('主窗口记住上次大小与位置，换屏后回退到可见区域', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
+  assert.match(source, /function savedWindowState\(\)/)
+  assert.match(source, /function windowBoundsVisible\(bounds\)/)
+  assert.match(source, /getAllDisplays\(\)/)
+  assert.match(source, /getNormalBounds\(\)/)
+  assert.match(source, /thisWin\.on\('resize', schedulePersist\)/)
+  assert.match(source, /thisWin\.on\('close', \(\) => \{/)
+  assert.match(source, /settingsStore\.save\(\{\s*window:/)
+})
+
 test('main process 在单实例锁失败、模块加载失败与退出卡住时都会记录日志或提示', () => {
   const source = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8')
   assert.match(source, /\[early\]/)

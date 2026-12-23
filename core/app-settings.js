@@ -20,6 +20,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   version: 1,
   theme: 'dark',
   defaultLoadCount: DEFAULT_LOAD_COUNT,
+  window: Object.freeze({ x: null, y: null, width: 1360, height: 880, maximized: true }),
   champSelect: Object.freeze({
     overlayEnabled: true,
     floatX: null,
@@ -148,6 +149,7 @@ function normalizeSettings(input) {
   const send = isPlainObject(src.inGameSend) ? src.inGameSend : {}
   const voice = isPlainObject(src.voiceInput) ? src.voiceInput : {}
   const game = isPlainObject(src.game) ? src.game : {}
+  const winState = isPlainObject(src.window) ? src.window : {}
   const chatStatus = isPlainObject(src.chatStatus) ? src.chatStatus : {}
   const banQuery = isPlainObject(src.banQuery) ? src.banQuery : {}
   const clipRecorder = isPlainObject(src.clipRecorder) ? src.clipRecorder : {}
@@ -161,6 +163,13 @@ function normalizeSettings(input) {
     version: 1,
     theme: THEMES.includes(src.theme) ? src.theme : 'dark',
     defaultLoadCount: normalizeLoadCount(src.defaultLoadCount),
+    window: {
+      x: normalizeFloatPos(winState.x),
+      y: normalizeFloatPos(winState.y),
+      width: clampInt(winState.width, DEFAULT_SETTINGS.window.width, 1100, 8000),
+      height: clampInt(winState.height, DEFAULT_SETTINGS.window.height, 680, 6000),
+      maximized: winState.maximized == null ? DEFAULT_SETTINGS.window.maximized : !!winState.maximized,
+    },
     champSelect: {
       overlayEnabled: champ.overlayEnabled == null ? DEFAULT_SETTINGS.champSelect.overlayEnabled : !!champ.overlayEnabled,
       showTeammates: champ.showTeammates == null ? DEFAULT_SETTINGS.champSelect.showTeammates : !!champ.showTeammates,
@@ -246,7 +255,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
+  for (const key of ['window', 'champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery', 'eventRules', 'clipRecorder']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount
