@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconCheck, IconChevronDown, IconX } from '../Icon.jsx'
+import { IconCheck, IconChevronDown } from '../Icon.jsx'
 import Overlay from '../deck/Overlay.jsx'
 import ActivityPage from '../../pages/ActivityPage.jsx'
 import { formatNumber, currencyLabel, clampQuantity, goodsQuantityLimit } from '../../lib/claim.js'
@@ -137,25 +137,6 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // 点击面板外部或按 Esc 关闭
-  useEffect(() => {
-    if (!open) return undefined
-    const onDown = (event) => {
-      const root = wrapRef.current
-      if (root && event.target instanceof Node && root.contains(event.target)) return
-      setOpen(false)
-    }
-    const onKey = (event) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', onDown, true)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
   const finishRun = useCallback((tasks) => {
     pendingJobRef.current = null
     setRunning(false)
@@ -226,14 +207,38 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
     return map
   }, [exchangeRows])
 
+  const cleanExchangeRows = useCallback((rows) => rows
+    .map((row) => {
+      const item = shopItems.find((x) => Number(x.goodsId) === Number(row.goodsId))
+      const qty = clampQuantity(item, row.quantity)
+      return qty ? { goodsId: Number(row.goodsId), name: (item && item.name) || row.name || '', quantity: qty } : null
+    })
+    .filter(Boolean), [shopItems])
+
+  // 收起面板（点外面空白处 / 按 Esc / 再点下拉）：把当前勾选与兑换清单再保存一次，避免刚改完就收起时丢设置
+  const closePanel = useCallback(() => {
+    setOpen(false)
+    if (!client) return
+    const next = normalizeCheckinConfig(config)
+    if (typeof client.claimAutoSave === 'function') {
+      client.claimAutoSave(next).catch(() => {})
+    }
+    if (typeof client.poroConfig === 'function' && shopItems.length) {
+      client.poroConfig({ op: 'save', items: cleanExchangeRows(exchangeRows) }).catch(() => {})
+    }
+  }, [client, config, exchangeRows, shopItems, cleanExchangeRows])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') closePanel()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, closePanel])
+
   const saveExchangeRows = useCallback(async (rows, nextConfig) => {
-    const clean = rows
-      .map((row) => {
-        const item = shopItems.find((x) => Number(x.goodsId) === Number(row.goodsId))
-        const qty = clampQuantity(item, row.quantity)
-        return qty ? { goodsId: Number(row.goodsId), name: (item && item.name) || row.name || '', quantity: qty } : null
-      })
-      .filter(Boolean)
+    const clean = cleanExchangeRows(rows)
     setExchangeRows(clean)
     const base = nextConfig || config
     const withShop = normalizeCheckinConfig({ ...base, actions: { ...base.actions, shop: clean.length > 0 } })
@@ -245,7 +250,7 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
     } catch (event) {
       if (mountedRef.current) setNotice((event && event.message) || '保存兑换清单失败')
     }
-  }, [client, config, shopItems])
+  }, [client, config, cleanExchangeRows])
 
   const toggleExchange = useCallback((item, checked) => {
     const id = Number(item.goodsId)
@@ -318,7 +323,9 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
   const accountText = accountKind === 'wx' ? '微信登录' : accountKind === 'qq' ? 'QQ 登录' : (connected ? '未取得腾讯登录态' : '未连接客户端')
 
   return (
-    <div className={'dc-wrap' + (open ? ' is-open' : '')} ref={wrapRef}>
+    <>
+      {open ? <div className="dc-backdrop" aria-hidden="true" onPointerDown={closePanel} /> : null}
+      <div className={'dc-wrap' + (open ? ' is-open' : '')} ref={wrapRef}>
       <div className="dc-split">
         <button
           type="button"
@@ -333,7 +340,7 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
         <button
           type="button"
           className="dc-caret"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => (open ? closePanel() : setOpen(true))}
           aria-expanded={open}
           aria-label="展开每日签到设置"
           title="签到设置：每日宝箱、魄罗签到、兑换清单、游戏内奖励"
@@ -349,7 +356,6 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
             <span>{accountText}</span>
             <div className="spacer" />
             <button type="button" className="dc-panel-link" onClick={() => setActivityOpen(true)}>活动</button>
-            <button type="button" className="dc-panel-close" onClick={() => setOpen(false)} aria-label="关闭"><IconX size={12} /></button>
           </header>
           {notice ? <div className="dc-panel-notice" role="status">{notice}</div> : null}
           <div className="dc-panel-scroll">
@@ -502,6 +508,7 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
           <div className="claim-activity-wrap"><ActivityPage refreshToken={refreshToken} /></div>
         </Overlay>
       ) : null}
-    </div>
+      </div>
+    </>
   )
 }

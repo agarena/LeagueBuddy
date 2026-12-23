@@ -78,8 +78,12 @@ test('每日签到：顶栏分体按钮、下拉配置、兑换清单、碎片�
   for (const text of ['claimAutoRun', 'claimAutoSave', 'claimAutoGet', 'poroConfig', 'claimOverview', '当前碎片拥有情况', '赏金魄罗商店兑换', '游戏内奖励', '每日签到', 'GAME_CATEGORIES', 'summarizeRun']) {
     assert.ok(daily.includes(text), `DailyCheckin missing ${text}`)
   }
+  for (const text of ['dc-backdrop', 'closePanel', 'onPointerDown={closePanel}']) {
+    assert.ok(daily.includes(text), `DailyCheckin missing ${text}`)
+  }
+  assert.equal(daily.includes('dc-panel-close'), false, '面板不再保留关闭叉号')
   const css = read('src/styles/deck/shell.css')
-  for (const selector of ['.dc-wrap', '.dc-split', '.dc-panel', '.dc-shop-row', '.dc-frag-row']) {
+  for (const selector of ['.dc-wrap', '.dc-split', '.dc-panel', '.dc-shop-row', '.dc-frag-row', '.dc-backdrop']) {
     assert.ok(css.includes(selector), `shell.css missing ${selector}`)
   }
 

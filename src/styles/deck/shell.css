@@ -708,6 +708,8 @@
 
 /* ===== 顶栏「每日签到」分体按钮 + 下拉面板 ===== */
 .dc-wrap { position: relative; display: inline-flex; flex: 0 0 auto; -webkit-app-region: no-drag; }
+.dc-wrap.is-open { z-index: 96; }
+.dc-backdrop { position: fixed; inset: 0; z-index: 94; background: transparent; -webkit-app-region: no-drag; }
 .dc-split { display: inline-flex; align-items: stretch; height: 30px; border: 1px solid var(--cd-line-strong); border-radius: 999px; background: rgba(7, 14, 21, 0.72); overflow: hidden; }
 .dc-main { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px 0 11px; border: 0; background: transparent; color: var(--cd-teal); font: 600 var(--cd-fs-1)/1 var(--cd-sans); cursor: pointer; white-space: nowrap; }
 .dc-main:hover:not(:disabled) { background: var(--cd-teal-soft); }
@@ -724,8 +726,6 @@
 .dc-panel-head > span { font-size: 11px; color: var(--cd-dim); }
 .dc-panel-link { height: 24px; padding: 0 8px; border: 1px solid var(--cd-line); border-radius: 3px; background: rgba(5, 10, 15, 0.5); color: var(--cd-muted); font: 500 11px var(--cd-sans); cursor: pointer; }
 .dc-panel-link:hover { color: var(--cd-teal); border-color: var(--cd-teal-line); }
-.dc-panel-close { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--cd-line); border-radius: 3px; background: transparent; color: var(--cd-muted); cursor: pointer; }
-.dc-panel-close:hover { color: var(--cd-text); border-color: var(--cd-teal-line); }
 .dc-panel-notice { flex: 0 0 auto; padding: 7px 12px; border-bottom: 1px solid var(--cd-line-soft); background: var(--cd-amber-soft); color: #f2d6a4; font-size: 11.5px; line-height: 1.5; }
 .dc-panel-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dc-panel-saving { flex: 0 0 auto; padding: 5px 12px; border-top: 1px solid var(--cd-line-soft); color: var(--cd-dim); font-size: 10.5px; text-align: right; }
