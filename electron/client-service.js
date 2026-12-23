@@ -6,6 +6,7 @@
 const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
+const { createBenchHoldTracker } = require('../core/client/bench-hold')
 const {
   MODE_GROUPS,
   getQueueCatalog,
@@ -56,6 +57,10 @@ function createClientService(options = {}) {
   let searchStartedAt = 0
   let readyDeadlineAt = 0
   let pendingRejoin = null
+  const benchHold = options.benchHoldTracker || createBenchHoldTracker({ now })
+  let benchHoldSessionActive = false
+  let benchHoldTimer = null
+  let benchHoldBusy = false
   let queueCatalogAt = 0
   let queueCatalogRetryAt = 0
   let queueCatalogTask = null
@@ -132,6 +137,7 @@ function createClientService(options = {}) {
   }
 
   function markDisconnected() {
+    resetBenchHoldSession()
     summonerCache = { at: 0, value: null }
     lobbyCache = { at: 0, value: null }
     pendingRejoin = null
@@ -294,6 +300,77 @@ function createClientService(options = {}) {
     }
   }
 
+  function stopBenchHoldLoop() {
+    if (benchHoldTimer) clearTimeout(benchHoldTimer)
+    benchHoldTimer = null
+  }
+
+  function resetBenchHoldSession() {
+    stopBenchHoldLoop()
+    benchHold.reset()
+    benchHoldSessionActive = false
+  }
+
+  function publishBenchHold() {
+    if (!state || !state.champSelect) return
+    if (!stopped) publish({ ...state, champSelect: { ...state.champSelect, benchHold: benchHold.getState() } })
+  }
+
+  function ensureBenchHoldLoop(delay = 240) {
+    if (stopped || benchHoldTimer) return
+    benchHoldTimer = setTimeout(() => {
+      benchHoldTimer = null
+      benchHoldStep().catch(() => {})
+    }, Math.max(0, delay))
+    if (benchHoldTimer && typeof benchHoldTimer.unref === 'function') benchHoldTimer.unref()
+  }
+
+  async function benchHoldStep() {
+    if (stopped || benchHoldBusy) return
+    if (!state || state.phase !== 'ChampSelect' || !state.champSelect) return
+    if (!benchHold.getState().active) return
+    benchHoldBusy = true
+    let keepGoing = true
+    try {
+      const conn = await discover({ force: false })
+      if (!conn) return
+      const [currentRaw, pickableRaw, sessionRaw] = await Promise.all([
+        lcu(conn, '/lol-champ-select/v1/current-champion'),
+        lcu(conn, '/lol-champ-select/v1/pickable-champion-ids'),
+        lcu(conn, '/lol-champ-select/v1/session'),
+      ])
+      if (!sessionRaw) { keepGoing = false; return }
+      const currentId = Number(currentRaw && typeof currentRaw === 'object' ? (currentRaw.championId != null ? currentRaw.championId : currentRaw.id) : currentRaw) || 0
+      const at = now()
+      if (currentId) benchHold.observe({ currentId, at })
+      if (!benchHold.getState().active) { keepGoing = false; return }
+      const timerRaw = sessionRaw.timer && typeof sessionRaw.timer === 'object' ? sessionRaw.timer : {}
+      const timerPhase = String(timerRaw.phase || '')
+      const remainingMs = Math.max(0, Number(timerRaw.adjustedTimeLeftInPhase) || 0)
+      const pickable = Array.isArray(pickableRaw) ? pickableRaw.map((id) => Number(id) || 0).filter(Boolean) : null
+      const decision = benchHold.plan({ currentId, timerPhase, remainingMs, pickable, at })
+      if (decision && decision.swapTo) {
+        benchHold.noteAutoSwap(decision.swapTo, at)
+        let ok = false
+        try {
+          const res = await request(conn, `/lol-champ-select/v1/session/bench/swap/${decision.swapTo}`, { method: 'POST', timeout: 3000 })
+          ok = !!res && res.status >= 200 && res.status < 300
+        } catch {
+          ok = false
+        }
+        if (!ok) benchHold.noteAutoSwapFailed(decision.swapTo)
+        publishBenchHold()
+        if (!stopped) scheduleTick(110)
+      }
+    } catch {
+      /* 卡英雄循环失败不影响页面状态 */
+    } finally {
+      benchHoldBusy = false
+      const after = benchHold.getState()
+      if (!stopped && keepGoing && after.active) ensureBenchHoldLoop(after.locked ? 600 : 220)
+    }
+  }
+
   async function tick() {
     if (ticking || stopped) return state
     ticking = true
@@ -328,6 +405,11 @@ function createClientService(options = {}) {
       const phase = typeof phaseRaw === 'string' ? phaseRaw : (phaseRaw && phaseRaw.phase) || ''
       const summoner = await fetchSummoner(conn)
       const stage = stageForPhase(phase)
+      if (phase === 'ChampSelect') {
+        benchHoldSessionActive = true
+      } else if (benchHoldSessionActive) {
+        resetBenchHoldSession()
+      }
 
       if (phase === 'Matchmaking') {
         if (!searchStartedAt) searchStartedAt = now()
@@ -420,6 +502,14 @@ function createClientService(options = {}) {
         friends = await fetchFriends(conn)
       }
 
+      if (champSelect && phase === 'ChampSelect') {
+        try {
+          benchHold.observe({ currentId: Number(champSelect.currentChampion) || 0, at: now() })
+        } catch { /* ignore */ }
+        champSelect = { ...champSelect, benchHold: benchHold.getState() }
+        if (benchHold.getState().active) ensureBenchHoldLoop(140)
+      }
+
       publish({
         connected: true,
         phase,
@@ -455,6 +545,19 @@ function createClientService(options = {}) {
     if (type === 'chat:send') {
       p.chatRoom = String((state && state.champSelect && state.champSelect.chatRoom) || p.chatRoom || '')
       p.summonerId = Number((state && state.summoner && state.summoner.summonerId)) || Number(p.summonerId) || 0
+    }
+    if (type === 'champSelect:benchHoldFinal') {
+      const ok = benchHold.setFinal(Number(p.championId) || 0)
+      if (!ok) return { ok: false, error: '当前没有可切换的卡英雄目标' }
+      publishBenchHold()
+      ensureBenchHoldLoop(80)
+      return { ok: true, type, benchHold: benchHold.getState() }
+    }
+    if (type === 'champSelect:benchHoldCancel') {
+      benchHold.cancel()
+      stopBenchHoldLoop()
+      publishBenchHold()
+      return { ok: true, type, benchHold: benchHold.getState() }
     }
     const conn = await discover({ force: false })
     if (!conn) return { ok: false, error: '客户端未连接' }
@@ -571,6 +674,7 @@ function createClientService(options = {}) {
   function stop() {
     stopped = true
     pendingTick = false
+    resetBenchHoldSession()
     queueGeneration += 1
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = null

@@ -100,6 +100,11 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
     ? (swap.requesterChampionName || championNameOf(assets, swap.requesterChampionId) || '对方')
     : ''
   const incoming = !!(swap && swap.state === 'RECEIVED' && !swap.initiatedByLocalPlayer)
+  const hold = champSelect && champSelect.benchHold && champSelect.benchHold.active ? champSelect.benchHold : null
+  const holdDenyName = hold ? (championNameOf(assets, hold.denyId) || `英雄 ${hold.denyId}`) : ''
+  const holdFinalName = hold ? (championNameOf(assets, hold.finalId) || `英雄 ${hold.finalId}`) : ''
+  const holdNextFinal = hold ? (Number(hold.finalId) === Number(hold.pair[0]) ? hold.pair[1] : hold.pair[0]) : 0
+  const holdNextName = hold ? (championNameOf(assets, holdNextFinal) || `英雄 ${holdNextFinal}`) : ''
 
   return (
     <div className="lb-bench" aria-label="备选席">
@@ -112,11 +117,36 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
         <BenchPool ids={benchIds} assets={assets} availability={availability} choose={choose} selectingId={selectingId} busy={busy} currentId={currentId} />
         {!personalIds.length && !benchIds.length ? <span className="lb-bench-empty">{selectingId ? '切换中…' : '备选席暂无英雄'}</span> : null}
       </div>
-      {incoming ? (
-        <div className="lb-bench-swap">
-          <span>队友想用 {swapName} 换你的英雄</span>
-          <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapAccept', swapId: swap.id }, '已接受换英雄')}>接受</button>
-          <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapDecline', swapId: swap.id }, '已拒绝换英雄')}>拒绝</button>
+      {incoming || hold ? (
+        <div className="lb-bench-side">
+          {incoming ? (
+            <div className="lb-bench-swap">
+              <span>队友想用 {swapName} 换你的英雄</span>
+              <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapAccept', swapId: swap.id }, '已接受换英雄')}>接受</button>
+              <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapDecline', swapId: swap.id }, '已拒绝换英雄')}>拒绝</button>
+            </div>
+          ) : null}
+          {hold ? (
+            <div className={'lb-bench-hold' + (hold.locked ? ' locked' : '')} role="status" aria-label="自动卡英雄">
+              <i className="lamp" aria-hidden="true" />
+              <span>自动卡英雄 <b>{holdDenyName}</b></span>
+              <span className="sep">·</span>
+              <span>{hold.locked ? '已锁定' : '最终锁定'} <b>{holdFinalName}</b></span>
+              <button
+                type="button"
+                className="lb-btn"
+                disabled={!!busy || !holdNextFinal}
+                title={`把最终锁定切换为 ${holdNextName}`}
+                onClick={() => act({ type: 'champSelect:benchHoldFinal', championId: holdNextFinal }, `最终锁定已切换为 ${holdNextName}`)}
+              >切换锁定</button>
+              <button
+                type="button"
+                className="lb-btn"
+                disabled={!!busy}
+                onClick={() => act({ type: 'champSelect:benchHoldCancel' }, '已停止自动卡英雄')}
+              >停止</button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>
