@@ -445,3 +445,39 @@ test('各屏原画按固定英雄编号取，不依赖素材表里的英文代�
   assert.match(modes, /\.lb-mode-popover \{[^}]*position: fixed;/, '模式选择是锚定按钮的下拉')
   assert.match(modes, /\.lb-mode-body \{[^}]*grid-template-columns: 156px minmax\(0, 1fr\);/, '下拉内使用二级分组布局')
 })
+
+test('大乱斗 BP：发牌直接锁定、备选池直接换；特殊模式标注暂未支持', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  const base = {
+    benchEnabled: true,
+    allowSubsetChampionPicks: true,
+    subsetChampionList: [103, 14],
+    benchChampions: [{ championId: 103 }, { championId: 266 }, { championId: 14 }],
+    pickableChampionIds: [103, 14, 266],
+    currentChampion: 0,
+    timer: { phase: 'BAN_PICK' },
+    actions: [[{ id: 7, isLocal: true, type: 'pick', completed: false, isInProgress: true }]],
+    localAction: { id: 7, isLocal: true, type: 'pick', completed: false, isInProgress: true },
+  }
+  const deal = lib.aramBenchView(base)
+  assert.equal(deal.mode, 'pick')
+  assert.deepEqual(deal.ids, [103, 14])
+  assert.equal(deal.actionId, 7)
+  assert.equal(lib.benchAvailability(base, 103), 'available')
+  assert.equal(lib.benchAvailability(base, 266), 'waiting', 'BAN_PICK 阶段只能换自己发牌里的英雄')
+
+  const locked = { ...base, currentChampion: 103, localAction: null, actions: [[{ id: 7, isLocal: true, type: 'pick', completed: true }]], timer: { phase: 'FINALIZATION' } }
+  const swap = lib.aramBenchView(locked)
+  assert.equal(swap.mode, 'swap')
+  assert.deepEqual(swap.ids, [266, 14], '备选池显示除当前英雄外的全部英雄')
+  assert.equal(lib.benchAvailability(locked, 266), 'available')
+  assert.equal(lib.benchAvailability({ ...locked, pickableChampionIds: [103] }, 266), 'locked')
+  assert.equal(lib.benchAvailability({ ...locked, timer: { phase: 'BAN_PICK' } }, 266), 'waiting')
+  assert.equal(lib.aramBenchView({ ...base, subsetChampionList: [] }).mode, 'pick-any', '没读到发牌列表时退回完整英雄池')
+
+  const picker = read('src/client/modes/ModeMenu.jsx')
+  assert.ok(picker.includes('暂未支持'))
+  assert.ok(picker.includes('buildable'))
+  const room = read('core/client/room.js')
+  assert.ok(room.includes('BUILDABLE_GROUPS'))
+})

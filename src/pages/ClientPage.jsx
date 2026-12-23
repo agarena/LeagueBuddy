@@ -420,6 +420,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
     }
     const onPickQueue = (q) => {
       if (busy || !q || q.available === false) return
+      if (q.buildable === false) return { ok: false, error: '这个模式暂未支持建房，后续测试通过后会开放' }
       if (q.action === 'custom') {
         const preset = q.preset || 'practice'
         return requestModeAction({ type: 'lobby:createCustom', preset, name: q.name || '训练模式', replace: !!actualLobby }, `已在客户端创建「${q.name || '训练模式'}」`, q.name || '训练模式')
@@ -491,7 +492,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
           renderModeMenu={renderModeMenu}
           onLeave={() => act({ type: 'lobby:leave' }, '已离开房间')}
           onReady={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}
-          onStart={() => act({ type: 'queue:start' }, `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
+          onStart={() => act({ type: 'queue:start' }, actualLobby && actualLobby.isCustom ? '已开始自定义对局，正在进入选人' : `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
           onOpenStats={onOpenStats}
         />
         {pendingModeAction ? (

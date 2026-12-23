@@ -29,8 +29,54 @@ export const CUSTOM_PRESETS = [
   { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
   { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
   { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
-  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
+  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '训练模式房间，可以拉好友一起练习英雄、技能与连招' },
 ]
+
+// 大乱斗备选席：按阿卡丽（League Akari）的规则判断某个英雄现在能不能换
+// 先看客户端给的可选列表；BAN_PICK 阶段只能换系统发给自己的牌，FINALIZATION 阶段可以换整个备选池
+export function benchAvailability(champSelect, championId) {
+  const cs = champSelect || {}
+  const id = Number(championId) || 0
+  const pickable = (Array.isArray(cs.pickableChampionIds) ? cs.pickableChampionIds : []).map((n) => Number(n) || 0).filter(Boolean)
+  if (pickable.length && !pickable.includes(id)) return 'locked'
+  const timerPhase = (cs.timer && cs.timer.phase) || ''
+  const allowSubset = cs.allowSubsetChampionPicks === true
+  const subset = (Array.isArray(cs.subsetChampionList) ? cs.subsetChampionList : []).map((n) => Number(n) || 0).filter(Boolean)
+  const canUse = timerPhase === 'FINALIZATION' || (allowSubset && timerPhase === 'BAN_PICK')
+  if (!canUse) return 'waiting'
+  if (timerPhase === 'BAN_PICK' && allowSubset && subset.length && !subset.includes(id)) return 'waiting'
+  return 'available'
+}
+
+// 大乱斗 BP 的两步：先系统发牌选一个（立即锁定），再在混合备选池里直接换英雄
+export function aramBenchView(champSelect) {
+  const cs = champSelect || {}
+  const allowSubset = cs.allowSubsetChampionPicks === true
+  const subset = (Array.isArray(cs.subsetChampionList) ? cs.subsetChampionList : []).map((n) => Number(n) || 0).filter(Boolean)
+  const bench = (Array.isArray(cs.benchChampions) ? cs.benchChampions : [])
+    .map((item) => Number(item && item.championId) || 0)
+    .filter(Boolean)
+  const actions = Array.isArray(cs.actions) ? cs.actions : []
+  const localAction = cs.localAction || actions.find((a) => a && a.isLocal && a.isInProgress) || null
+  const pendingPick = allowSubset && localAction && localAction.type === 'pick' && !localAction.completed ? localAction : null
+  const currentId = Number(cs.currentChampion || (cs.localMember && cs.localMember.championId)) || 0
+  if (pendingPick) {
+    if (subset.length) {
+      return { mode: 'pick', ids: subset, actionId: pendingPick.id, currentId, hint: '系统给你发了这些英雄，点一个直接锁定' }
+    }
+    return { mode: 'pick-any', ids: [], actionId: pendingPick.id, currentId, hint: '没读到系统发牌列表，从英雄池里点一个直接锁定' }
+  }
+  if (cs.benchEnabled === true) {
+    return {
+      mode: 'swap',
+      ids: bench.filter((id) => id !== currentId),
+      actionId: 0,
+      currentId,
+      hint: bench.length ? '点备选池里的英雄直接切换（和队友放上来的英雄混在一起）' : '备选池暂无英雄',
+    }
+  }
+  return { mode: 'none', ids: [], actionId: 0, currentId, hint: '等待系统分配英雄…' }
+}
 
 export const STATS_MODE_LABELS = {
   all: '全部模式',

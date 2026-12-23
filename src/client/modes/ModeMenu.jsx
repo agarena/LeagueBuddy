@@ -35,8 +35,9 @@ function QueueNotice({ catalog, onRefresh }) {
 
 function QueueRow({ queue, current, partySize, groupName, busy, onPick }) {
   const unavailable = queue.available === false
-  const sizeReason = unavailable ? '' : premadeBlockReason(queue, partySize)
-  const reason = unavailable ? '当前客户端暂未开放这个模式' : sizeReason
+  const unsupported = !unavailable && queue.buildable === false
+  const sizeReason = unavailable || unsupported ? '' : premadeBlockReason(queue, partySize)
+  const reason = unavailable ? '当前客户端暂未开放这个模式' : unsupported ? '暂未支持：这个模式暂不提供建房' : sizeReason
   const sizes = premadeSizesOf(queue)
   return (
     <button
@@ -50,6 +51,7 @@ function QueueRow({ queue, current, partySize, groupName, busy, onPick }) {
         <span className="lb-mode-queue-title">
           <b>{queue.name}</b>
           {queue.ranked ? <span className="lb-tag gold">排位</span> : null}
+          {unsupported ? <span className="lb-tag line">暂未支持</span> : null}
           {current ? <span className="lb-tag line">当前</span> : null}
         </span>
         {groupName ? <span className="lb-mode-queue-group">{groupName}</span> : null}

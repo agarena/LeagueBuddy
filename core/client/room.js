@@ -56,6 +56,13 @@ const CUSTOM_PRESETS = Object.freeze([
   { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ])
 
+// 目前验证通过、允许建房的模式分组；其余特殊模式先只展示并标注「暂未支持」，测通后再放开
+const BUILDABLE_GROUPS = new Set(['sr', 'aram', 'ai-sr', 'ai-aram'])
+
+function isBuildableGroup(group) {
+  return BUILDABLE_GROUPS.has(String(group || ''))
+}
+
 // 队列允许的组队人数：客户端没给出时按 1 到最大人数
 function premadeRange(max) {
   const n = Math.max(1, Number(max) || 1)
@@ -76,6 +83,8 @@ function catalogEntry(queueId, extra = {}) {
     premadeSizes: meta.premadeSizes || premadeRange(meta.maxParty),
     ranked: /排位/.test(meta.name),
     available: true,
+    buildable: isBuildableGroup(meta.group),
+    unsupportedReason: isBuildableGroup(meta.group) ? '' : '暂未支持',
     curated: true,
     ...extra,
   }
@@ -87,14 +96,16 @@ function practiceQueue() {
     key: 'practice',
     queueId: 0,
     name: '训练模式',
-    mode: '召唤师峡谷 · 单人练习房',
-    detail: '单人训练房，自由练习英雄、技能与连招',
+    mode: '召唤师峡谷 · 5v5 · 训练房',
+    detail: '训练模式房间，可以拉好友一起练习英雄、技能与连招',
     category: 'training',
     group: 'training',
-    maxParty: 1,
-    premadeSizes: [1],
+    maxParty: 10,
+    premadeSizes: premadeRange(10),
     ranked: false,
     available: true,
+    buildable: true,
+    unsupportedReason: '',
     curated: true,
     action: 'custom',
     preset: 'practice',
@@ -208,6 +219,8 @@ function buildCatalogItems(rawItems) {
       premadeSizes,
       ranked: raw.isRanked === true || /排位/.test(name),
       available,
+      buildable: isBuildableGroup(group),
+      unsupportedReason: isBuildableGroup(group) ? '' : '暂未支持',
       curated: !!meta,
       priority: Number(raw.gameSelectPriority) || 0,
     })
@@ -535,6 +548,15 @@ function cleanChampionIds(list) {
   return out
 }
 
+// 大乱斗家族（极地 450 / 海克斯 2400 等）：随机发牌 + 备选席换英雄；也兼容客户端用 subset/bench 标记的抽卡型选人
+function isAramSession(base) {
+  const queueId = Number(base && base.queueId) || 0
+  const mode = String((base && base.gameMode) || '').toUpperCase()
+  if ([450, 2400, 2410, 2450].includes(queueId)) return true
+  if (mode === 'ARAM' || mode === 'KIWI' || mode === 'KIWI_JADE') return true
+  return !!(base && (base.allowSubsetChampionPicks || base.benchEnabled))
+}
+
 function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'ChampSelect', pickableChampionIds = null, currentChampion = 0, subsetChampionList = null, ongoingChampionSwap = null } = {}) {
   const base = parseChampSelectState({ session, gameflow, phase: phase || 'ChampSelect', selfPuuid })
   if (!base || !base.active) return null
@@ -635,7 +657,7 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
       isInfinite: !!timer.isInfinite,
     } : null,
     chatRoom,
-    isAram: base.queueId === 450 || base.gameMode === 'ARAM' || base.gameMode === 'KIWI',
+    isAram: isAramSession(base),
     benchEnabled: session.benchEnabled === true,
     benchChampions,
     allowSubsetChampionPicks: session.allowSubsetChampionPicks === true,
@@ -682,6 +704,28 @@ function normalizeChampChat(messagesRaw, participantsRaw, selfSummonerId = 0) {
   })
 }
 
+// 自定义对局（含训练模式）建房请求体；与客户端各版本实测可用的字段组合保持一致
+function customLobbyBody(preset, lobbyName, lobbyPassword, options = {}) {
+  const body = {
+    customGameLobby: {
+      configuration: {
+        gameMode: preset.gameMode,
+        gameMutator: '',
+        gameServerRegion: '',
+        mapId: preset.mapId,
+        mutators: { id: preset.mutatorsId },
+        spectatorPolicy: options.spectatorPolicy || 'AllAllowed',
+        teamSize: preset.teamSize,
+      },
+      lobbyName,
+      lobbyPassword: options.nullPassword ? (lobbyPassword || null) : lobbyPassword,
+    },
+    isCustom: true,
+  }
+  if (options.queueId != null) body.queueId = options.queueId
+  return body
+}
+
 function planAction(payload) {
   const p = payload && typeof payload === 'object' ? payload : {}
   const type = String(p.type || '')
@@ -691,9 +735,10 @@ function planAction(payload) {
       const queueId = Number(p.queueId) || (queue ? Number(queue.queueId) : 0) || 0
       if (!queueId) return { error: '未知的排队模式' }
       if (queue && queue.available === false) return { error: '这个模式当前客户端暂未开放，请换一个可用的模式' }
+      if (queue && queue.buildable === false) return { error: '这个模式暂未支持建房，后续测试通过后会开放' }
       const requests = []
       // 已经在房间里时先离开旧房间再创建，否则部分客户端版本会保留原房间（点了模式没变化）
-      if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true })
+      if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true, waitGone: true })
       requests.push({ method: 'POST', path: '/lol-lobby/v2/lobby', body: { queueId } })
       return { requests }
     }
@@ -701,25 +746,15 @@ function planAction(payload) {
       const preset = CUSTOM_PRESETS.find((item) => item.key === String(p.preset || '')) || CUSTOM_PRESETS[0]
       const lobbyName = (String(p.name || '').trim() || preset.name).slice(0, 40)
       const lobbyPassword = String(p.password || '').slice(0, 20)
-      const body = {
-        customGameLobby: {
-          configuration: {
-            gameMode: preset.gameMode,
-            gameMutator: '',
-            gameServerRegion: '',
-            mapId: preset.mapId,
-            mutators: { id: preset.mutatorsId },
-            spectatorPolicy: 'AllAllowed',
-            teamSize: preset.teamSize,
-          },
-          lobbyName,
-          lobbyPassword,
-        },
-        isCustom: true,
-      }
+      const body = customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'LobbyAllowed', queueId: -1, nullPassword: true })
+      // 客户端版本差异：依次尝试几种历史上可用的请求体（带/不带 queueId、密码 null/空串、观战策略）
+      const alternates = [
+        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'AllAllowed', queueId: -1, nullPassword: false }) },
+        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { spectatorPolicy: 'AllAllowed', queueId: null, nullPassword: false }) },
+      ]
       const requests = []
-      if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true })
-      requests.push({ method: 'POST', path: '/lol-lobby/v2/lobby', body })
+      if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true, waitGone: true })
+      requests.push({ method: 'POST', path: '/lol-lobby/v2/lobby', body, alternates })
       return { requests }
     }
     case 'customGames:list':
@@ -750,8 +785,22 @@ function planAction(payload) {
     }
     case 'lobby:ready':
       return { requests: [{ method: 'POST', path: '/lol-lobby/v2/lobby/members/localMember/ready', body: { ready: p.ready !== false } }] }
-    case 'queue:start':
+    case 'queue:start': {
+      if (p.custom === true) {
+        // 自定义对局 / 训练房不走匹配队列，直接开始选人；不同客户端版本接口路径略有差异，逐个回退
+        return {
+          requests: [{
+            method: 'POST',
+            path: '/lol-lobby/v1/lobby/custom/start-champ-select',
+            alternates: [
+              { method: 'POST', path: '/lol-lobby/v2/lobby/custom/start-champ-select' },
+              { method: 'POST', path: '/lol-lobby/v2/lobby/matchmaking/search' },
+            ],
+          }],
+        }
+      }
       return { requests: [{ method: 'POST', path: '/lol-lobby/v2/lobby/matchmaking/search' }] }
+    }
     case 'queue:cancel':
       return { requests: [{ method: 'DELETE', path: '/lol-lobby/v2/lobby/matchmaking/search' }] }
     case 'ready:accept':

@@ -172,6 +172,8 @@ function parseChampSelectState({ session, gameflow = null, phase = '', selfPuuid
     theirTeam,
     timer,
     isPlanningPhase: !!session.isPlanningPhase,
+    allowSubsetChampionPicks: session.allowSubsetChampionPicks === true,
+    benchEnabled: session.benchEnabled === true,
   }
 }
 

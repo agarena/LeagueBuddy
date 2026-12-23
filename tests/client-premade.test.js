@@ -34,7 +34,7 @@ test('模式目录：每个队列带可组队人数与是否排位，不再有�
   assert.equal(catalog.find((q) => q.queueId === 450).ranked, false)
   assert.ok(catalog.every((q) => !Object.prototype.hasOwnProperty.call(q, 'estimate')), '目录里不再有预计等待字段')
   const practice = catalog.find((q) => q.key === 'practice')
-  assert.deepEqual(practice.premadeSizes, [1])
+  assert.deepEqual(practice.premadeSizes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], '训练模式房间可以拉好友')
   assert.equal(practice.ranked, false)
   const fallback = buildQueueCatalog([])
   assert.ok(fallback.length > 0)

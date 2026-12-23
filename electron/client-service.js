@@ -34,6 +34,17 @@ const SUMMONER_TTL_MS = 60 * 1000
 const REJOIN_TTL_MS = 12 * 1000
 const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
 
+// 操作失败日志里的请求体摘要：截断并隐藏房间密码
+function bodySummary(body) {
+  if (body == null) return ''
+  try {
+    const text = JSON.stringify(body).replace(/("(?:lobbyPassword|password)"\s*:\s*)"[^"]*"/g, '$1"***"')
+    return ` 请求体=${text.length > 500 ? `${text.slice(0, 500)}…` : text}`
+  } catch {
+    return ''
+  }
+}
+
 function createClientService(options = {}) {
   const request = options.request || lcuRequest
   const discover = options.discover || connection.discover
@@ -538,6 +549,28 @@ function createClientService(options = {}) {
     return state
   }
 
+  function isCustomLobbyState() {
+    const lobby = state && state.lobby
+    if (!lobby || !lobby.exists) return false
+    if (lobby.isCustom === true) return true
+    return String(lobby.gameMode || '').toUpperCase() === 'PRACTICETOOL'
+  }
+
+  // 离开房间后轮询确认房间已经消失，最多等 1.2 秒
+  async function waitLobbyGone(conn) {
+    for (let i = 0; i < 12; i += 1) {
+      let res = null
+      try {
+        res = await request(conn, '/lol-lobby/v2/lobby', { timeout: 1500 })
+      } catch {
+        return true
+      }
+      if (!res || res.status < 200 || res.status >= 300) return true
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    return false
+  }
+
   async function runAction(payload) {
     const p = payload && typeof payload === 'object' ? payload : {}
     const type = String(p.type || '')
@@ -570,7 +603,9 @@ function createClientService(options = {}) {
       publish({ ...(state || disconnectedState()), queueCatalog: { ...queueStatus } })
       return { ok: true, type }
     }
-    const plan = planAction(p)
+    // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口
+    const planPayload = type === 'queue:start' && isCustomLobbyState() ? { ...p, custom: true } : p
+    const plan = planAction(planPayload)
     if (plan.error) return { ok: false, error: plan.error }
 
     if (type === 'champSelect:exit' && p.returnToRoom !== false) {
@@ -582,22 +617,35 @@ function createClientService(options = {}) {
     const outcomes = []
     let captured = null
     for (const step of plan.requests) {
+      const attempts = [step, ...(Array.isArray(step.alternates) ? step.alternates : [])]
       let res = null
-      try {
-        res = await request(conn, step.path, {
-          method: step.method,
-          body: step.body == null ? null : step.body,
-          timeout: step.timeout || 5000,
-        })
-      } catch (error) {
-        if (step.optional) { outcomes.push({ method: step.method, path: step.path, status: 0, ok: false, optional: true }); continue }
-        return { ok: false, error: (error && error.message) || '请求失败' }
-      }
-      const ok = !!res && res.status >= 200 && res.status < 300
-      outcomes.push({ method: step.method, path: step.path, status: res ? res.status : 0, ok })
-      if (step.capture && res && res.json !== undefined) captured = res.json
-      if (!ok && step.optional) continue
-      if (!ok) {
+      let failed = null
+      for (let index = 0; index < attempts.length; index += 1) {
+        const current = attempts[index] === step ? step : { method: step.method, path: step.path, ...attempts[index] }
+        const label = `${current.method} ${current.path}`
+        try {
+          res = await request(conn, current.path, {
+            method: current.method,
+            body: current.body == null ? null : current.body,
+            timeout: current.timeout || 5000,
+          })
+        } catch (error) {
+          const reason = (error && error.message) || '请求失败'
+          log(`客户端操作失败：${type} ${label} 请求异常：${reason}${bodySummary(current.body)}`)
+          if (current.optional) { outcomes.push({ method: current.method, path: current.path, status: 0, ok: false, optional: true }); res = null; failed = null; break }
+          if (index < attempts.length - 1) {
+            log(`客户端操作重试：${type} 改用备用方式 ${attempts[index + 1].method} ${attempts[index + 1].path}`)
+            continue
+          }
+          return { ok: false, error: reason, outcomes, type }
+        }
+        const ok = !!res && res.status >= 200 && res.status < 300
+        if (ok) {
+          outcomes.push({ method: current.method, path: current.path, status: res.status, ok: true })
+          if (index > 0) log(`客户端操作成功：${type} ${label}（第 ${index + 1} 种请求方式，HTTP ${res.status}）`)
+          if (step.capture && res.json !== undefined) captured = res.json
+          break
+        }
         const status = res ? res.status : 0
         let message = ''
         try {
@@ -606,6 +654,21 @@ function createClientService(options = {}) {
         } catch {
           message = ''
         }
+        outcomes.push({ method: current.method, path: current.path, status, ok: false, errorCode: message })
+        if (current.optional) { res = null; failed = null; break }
+        log(`客户端操作失败：${type} ${label} → HTTP ${status} ${message || '无响应'}${bodySummary(current.body)}`)
+        if (index < attempts.length - 1) {
+          log(`客户端操作重试：${type} 改用备用方式 ${attempts[index + 1].method} ${attempts[index + 1].path}`)
+          continue
+        }
+        failed = { status, message }
+      }
+      if (res && res.status >= 200 && res.status < 300 && step.waitGone === true) {
+        // 离开旧房间后等客户端真正清掉房间，再发下一个请求（否则立刻建房可能返回 INVALID_LOBBY）
+        await waitLobbyGone(conn)
+      }
+      if (failed) {
+        const { status, message } = failed
         if (type === 'lobby:create' || type === 'lobby:createCustom' || type === 'customGames:join') {
           // 模式或自定义房间可能刚变化 / 房间目录过期：清掉缓存并尽快重新拉取
           if (type === 'lobby:create') {

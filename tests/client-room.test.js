@@ -72,6 +72,12 @@ test('模式目录：抓取客户端全部可见队列并按玩家对战 / 人�
   const arena = catalog.find((q) => q.queueId === 1750)
   assert.equal(arena.group, 'arena')
   assert.equal(arena.name, '斗魂竞技场 3x6')
+  assert.equal(arena.buildable, false, '斗魂等特殊模式先标暂未支持，不提供建房')
+  assert.equal(arena.unsupportedReason, '暂未支持')
+  assert.equal(catalog.find((q) => q.queueId === 450).buildable, true, '大乱斗可以建房')
+  assert.equal(catalog.find((q) => q.queueId === 420).buildable, true, '排位可以建房')
+  assert.equal(catalog.find((q) => q.queueId === 1090).buildable, false, '云顶先标暂未支持')
+  assert.equal(catalog.find((q) => q.queueId === 4310).buildable, false, '经典模式先标暂未支持')
   const duo = catalog.find((q) => q.queueId === 1160)
   assert.equal(duo.group, 'tft')
   assert.equal(duo.name, '双人作战')
@@ -127,10 +133,33 @@ test('模式目录：抓取客户端全部可见队列并按玩家对战 / 人�
   const customPlan = planAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试房间', password: '123' })
   const body = customPlan.requests[0].body
   assert.equal(body.isCustom, true)
+  assert.equal(body.queueId, -1, '建房请求体带上 queueId -1')
   assert.equal(body.customGameLobby.configuration.gameMode, 'ARAM')
   assert.equal(body.customGameLobby.configuration.mapId, 12)
+  assert.equal(body.customGameLobby.configuration.spectatorPolicy, 'LobbyAllowed')
   assert.equal(body.customGameLobby.lobbyName, '测试房间')
   assert.equal(body.customGameLobby.lobbyPassword, '123')
+  assert.equal(customPlan.requests[0].alternates.length, 2, '带备用请求体，客户端版本不同时可重试')
+  assert.equal(customPlan.requests[0].alternates[0].method, 'POST')
+  assert.equal(customPlan.requests[0].alternates[0].path, '/lol-lobby/v2/lobby')
+  assert.equal(customPlan.requests[0].alternates[0].body.queueId, -1)
+  assert.equal(customPlan.requests[0].alternates[0].body.customGameLobby.configuration.spectatorPolicy, 'AllAllowed')
+  assert.equal(customPlan.requests[0].alternates[1].body.queueId, undefined, '备用请求体里也保留不带 queueId 的旧格式')
+  const practicePlan = planAction({ type: 'lobby:createCustom', preset: 'practice', name: '训练模式' })
+  assert.equal(practicePlan.requests[0].body.customGameLobby.configuration.gameMode, 'PRACTICETOOL')
+  assert.equal(practicePlan.requests[0].body.customGameLobby.lobbyPassword, null, '没设密码时发 null')
+  const replaceCustom = planAction({ type: 'lobby:createCustom', preset: 'practice', replace: true })
+  assert.equal(replaceCustom.requests[0].method, 'DELETE')
+  assert.equal(replaceCustom.requests[0].waitGone, true, '离开旧房间后等房间清掉再建房')
+  assert.equal(replaceCustom.requests[1].path, '/lol-lobby/v2/lobby')
+  const startCustom = planAction({ type: 'queue:start', custom: true })
+  assert.equal(startCustom.requests[0].path, '/lol-lobby/v1/lobby/custom/start-champ-select')
+  assert.equal(startCustom.requests[0].alternates[0].path, '/lol-lobby/v2/lobby/custom/start-champ-select')
+  assert.equal(startCustom.requests[0].alternates[1].path, '/lol-lobby/v2/lobby/matchmaking/search')
+  const fallbackCatalog = buildQueueCatalog([])
+  setQueueCatalog(fallbackCatalog)
+  assert.match(planAction({ type: 'lobby:create', queueId: 1750 }).error, /暂未支持/, '特殊模式不提供建房')
+  resetQueueCatalog()
   assert.ok(CUSTOM_PRESETS.some((p) => p.key === 'practice' && p.gameMode === 'PRACTICETOOL'))
   const listPlan = planAction({ type: 'customGames:list' })
   assert.equal(listPlan.requests[1].path, '/lol-lobby/v1/custom-games')
@@ -466,6 +495,93 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   // 操作失败时透传错误
   const bad = await service.runAction({ type: 'lobby:leave', refresh: false })
   assert.equal(bad.ok, true)
+  service.stop()
+})
+
+test('client-service：自定义/训练房建房失败自动换请求体重试并写日志，开始游戏走开始选人接口', async () => {
+  let phase = 'None'
+  let lobby = null
+  let rejectCustom = 1
+  const calls = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push(`${method} ${apiPath}${opts.body ? ' ' + JSON.stringify(opts.body) : ''}`)
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') {
+      if (opts.body && opts.body.customGameLobby) {
+        if (rejectCustom > 0) {
+          rejectCustom -= 1
+          return { status: 400, json: { errorCode: 'INVALID_LOBBY', message: 'INVALID_LOBBY' } }
+        }
+        phase = 'Lobby'
+        lobby = {
+          gameConfig: { isCustom: true, gameMode: opts.body.customGameLobby.configuration.gameMode, customLobbyName: opts.body.customGameLobby.lobbyName, maxLobbySize: 10 },
+          localMember: { summonerId: 1, summonerName: '甲', isLeader: true, ready: true },
+          members: [{ summonerId: 1, summonerName: '甲', isLeader: true, ready: true }],
+          canStartActivity: true,
+        }
+        return { status: 200, json: lobby }
+      }
+      return { status: 400, json: { errorCode: 'INVALID_LOBBY' } }
+    }
+    if (apiPath === '/lol-lobby/v1/lobby/custom/start-champ-select') { phase = 'ChampSelect'; return { status: 204, json: {} } }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({
+    request,
+    discover: async () => ({ port: 1, token: 't' }),
+    broadcast: () => {},
+    now: () => 1000,
+    watch: false,
+    log: (line) => logs.push(line),
+  })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'lobby:createCustom', preset: 'practice', name: '训练模式' })
+  assert.equal(res.ok, true)
+  const posts = calls.filter((c) => c.startsWith('POST /lol-lobby/v2/lobby'))
+  assert.equal(posts.length, 2, '第一种请求体失败后自动换备用请求体重试')
+  assert.ok(posts[0].includes('"queueId":-1'))
+  assert.ok(posts[0].includes('"lobbyPassword":null'))
+  assert.ok(posts[0].includes('"spectatorPolicy":"LobbyAllowed"'))
+  assert.ok(posts[1].includes('"spectatorPolicy":"AllAllowed"'))
+  assert.ok(logs.some((line) => line.includes('客户端操作失败：lobby:createCustom') && line.includes('INVALID_LOBBY')), '失败详情写日志')
+  assert.ok(logs.some((line) => line.includes('客户端操作重试：lobby:createCustom')), '重试写日志')
+  assert.ok(logs.some((line) => line.includes('客户端操作成功：lobby:createCustom')), '重试成功写日志')
+  assert.equal(service.getState().lobby.exists, true)
+  assert.equal(service.getState().lobby.isCustom, true)
+  assert.equal(service.getState().lobby.gameMode, 'PRACTICETOOL')
+
+  const started = await service.runAction({ type: 'queue:start' })
+  assert.equal(started.ok, true)
+  assert.ok(calls.includes('POST /lol-lobby/v1/lobby/custom/start-champ-select'))
+  assert.equal(calls.some((c) => c.startsWith('POST /lol-lobby/v2/lobby/matchmaking/search')), false, '自定义房开始不走匹配队列')
+  service.stop()
+})
+
+test('client-service：操作全部失败时日志带请求体（隐藏密码）与错误码', async () => {
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'None' }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') return { status: 400, json: { errorCode: 'INVALID_LOBBY', message: 'INVALID_LOBBY' } }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false, log: (line) => logs.push(line) })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试', password: 'secret-pw', refresh: false })
+  assert.equal(res.ok, false)
+  assert.equal(res.code, 'INVALID_LOBBY')
+  assert.equal(logs.filter((line) => line.includes('客户端操作失败：lobby:createCustom')).length, 3, '三种请求体都失败时逐条记录')
+  assert.ok(logs.some((line) => line.includes('请求体=')), '日志带请求体摘要')
+  assert.ok(logs.every((line) => !line.includes('secret-pw')), '日志隐藏房间密码')
   service.stop()
 })
 

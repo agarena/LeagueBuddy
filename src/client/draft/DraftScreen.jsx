@@ -1,7 +1,7 @@
 // 选人（BP）：禁用位 + 倒计时 → 完整顺序条 → 我方队员卡与队伍聊天 | 原画舞台 + 英雄池 / 战绩查询 / OP.GG | 敌方队员卡与速览。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconArrowLeft } from '../../components/Icon.jsx'
-import { ROLE_LABELS, buildChampionPool, buildOpggRoleMap, draftActionKey, filterChampions, normalizeRoleKey, turnText } from '../../lib/clientRoom.js'
+import { ROLE_LABELS, aramBenchView, benchAvailability, buildChampionPool, buildOpggRoleMap, draftActionKey, filterChampions, normalizeRoleKey, turnText } from '../../lib/clientRoom.js'
 import { Backdrop, ChampIcon, artChampionFor, championNameOf } from '../ui.jsx'
 import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
 import OpggTab from './OpggTab.jsx'
@@ -12,6 +12,42 @@ import { opggPositionOf, pctTextOf, tierNumOf, useDraftPlayers, useOpgg } from '
 
 const TIER_LABEL = { 1: 'T1', 2: 'T2', 3: 'T3', 4: 'T4' }
 const pos = (list) => (Array.isArray(list) ? list : []).filter((id) => Number(id) > 0).map(Number)
+
+// 大乱斗英雄池：系统发牌（点一个直接锁定）+ 备选席混合池（点一个直接换）
+function AramPool({ view, champSelect, assets, busy, currentId, onPick }) {
+  const ids = Array.isArray(view.ids) ? view.ids : []
+  return (
+    <div className="lb-pool-wrap">
+      <div className="lb-pool-bar">
+        <span className="lb-pool-hint">{view.hint}</span>
+      </div>
+      <div className="lb-pool" role="listbox" aria-label="大乱斗备选池">
+        {ids.map((championId) => {
+          const avail = view.mode === 'pick' ? 'available' : benchAvailability(champSelect, championId)
+          const name = championNameOf(assets, championId) || `英雄 ${championId}`
+          const label = avail === 'available' ? name : `${name}（${avail === 'locked' ? '不可换' : '等待可换人'}）`
+          const isCurrent = Number(championId) === Number(currentId)
+          return (
+            <button
+              key={championId}
+              type="button"
+              role="option"
+              aria-selected={isCurrent}
+              className={'lb-champ' + (isCurrent ? ' sel' : '') + (avail !== 'available' ? ' used' : '')}
+              disabled={avail !== 'available' || !!busy}
+              title={label}
+              onClick={() => onPick(championId)}
+            >
+              <ChampIcon id={championId} size={null} className="pool" />
+              <span>{name}</span>
+            </button>
+          )
+        })}
+        {!ids.length ? <div className="lb-pool-empty">{view.hint}</div> : null}
+      </div>
+    </div>
+  )
+}
 
 export default function DraftScreen({
   api, visible, state, champSelect, lobby, queue, showName, assets, collection, busy, tickNow, loadCount, onLoadCount, namesHint, friendIndex,
@@ -31,6 +67,7 @@ export default function DraftScreen({
   const opgg = useOpgg({ api, visible, active: true, mode })
   const roleMap = useMemo(() => buildOpggRoleMap(opgg.data), [opgg.data])
   const championPool = useMemo(() => buildChampionPool(collection, assets), [collection, assets])
+  const aram = useMemo(() => (isAram ? aramBenchView(champSelect) : null), [isAram, champSelect])
   const partyPuuids = useMemo(() => new Set((Array.isArray(lobby.members) ? lobby.members : []).map((m) => m.puuid).filter(Boolean)), [lobby.members])
 
   const [tab, setTab] = useState('pool')
@@ -111,16 +148,40 @@ export default function DraftScreen({
   }, [visible, champSelect, players, assets, api, tickNow])
 
   const chooseChampion = useCallback((champId) => {
-    if (usedChampions.has(Number(champId))) return
-    setSelectedChampionId(Number(champId))
-    setHoverId(Number(champId))
+    const id = Number(champId) || 0
+    if (!id) return
+    if (isAram) {
+      // 大乱斗发牌阶段：点一个英雄直接锁定（阿卡丽 complete-subset-pick，一次 PATCH completed=true）
+      if (aram && aram.mode === 'pick' && !aram.ids.includes(id)) return
+      if (!localAction || localAction.type !== 'pick' || localAction.completed) return
+      const name = championNameOf(assets, id)
+      act({ type: 'champSelect:benchPick', actionId: localAction.id, championId: id, complete: true, actionType: 'pick' }, `已锁定 ${name}`)
+      return
+    }
+    if (usedChampions.has(id)) return
+    setSelectedChampionId(id)
+    setHoverId(id)
     if (!localAction || !api || typeof api.clientAction !== 'function') return
-    const key = `${localAction.id}:${champId}`
+    const key = `${localAction.id}:${id}`
     const now = Date.now()
     if (hoverRef.current.key === key && now - hoverRef.current.at < 250) return
     hoverRef.current = { key, at: now }
-    api.clientAction({ type: 'champSelect:hover', actionId: localAction.id, championId: Number(champId) }).catch(() => {})
-  }, [api, localAction, usedChampions])
+    api.clientAction({ type: 'champSelect:hover', actionId: localAction.id, championId: id }).catch(() => {})
+  }, [api, localAction, usedChampions, isAram, aram, act, assets])
+
+  const chooseAramBench = useCallback((champId) => {
+    const id = Number(champId) || 0
+    if (!id || !aram || busy) return
+    const name = championNameOf(assets, id) || `英雄 ${id}`
+    if (aram.mode === 'pick' || aram.mode === 'pick-any') {
+      if (!aram.actionId) return
+      act({ type: 'champSelect:benchPick', actionId: aram.actionId, championId: id, complete: true, actionType: 'pick' }, `已锁定 ${name}`)
+      return
+    }
+    if (aram.mode !== 'swap') return
+    if (benchAvailability(champSelect, id) !== 'available') return
+    act({ type: 'champSelect:benchSwap', championId: id }, `已切换为 ${name}`)
+  }, [aram, busy, assets, act, champSelect])
 
   const commitChampion = useCallback(() => {
     if (!localAction || !selectedChampionId) return
@@ -247,7 +308,9 @@ export default function DraftScreen({
               </div>
             </div>
             <div className="lb-stage-act">
-              {localAction ? (
+              {isAram ? (
+                <span className="hint">{aram ? aram.hint : '等待系统分配英雄…'}</span>
+              ) : localAction ? (
                 <>
                   <span className="hint">轮到你{actType === 'ban' ? '禁用' : '选择'} · 在下方英雄池点一个英雄</span>
                   <button type="button" className={'lb-btn lb-btn-gold' + (actType === 'ban' ? ' ban' : '')} disabled={!selectedChampionId || !!busy} onClick={commitChampion}>
@@ -261,7 +324,7 @@ export default function DraftScreen({
           </div>
 
           <div className="lb-glass lb-tabs" role="tablist" aria-label="选人页签">
-            {[['pool', '英雄池'], ['stats', '战绩查询'], ['opgg', 'OP.GG']].map(([key, label]) => (
+            {[['pool', isAram ? '备选池' : '英雄池'], ['stats', '战绩查询'], ['opgg', 'OP.GG']].map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={tab === key} className={'tab' + (tab === key ? ' on' : '')} onClick={() => setTab(key)}>{label}</button>
             ))}
             {tab === 'opgg' ? <div className="tools"><span className="lb-opgg-note">韩服 · {mode === 'aram' ? '大乱斗' : '排位'} · 来源 OP.GG</span></div> : null}
@@ -269,18 +332,29 @@ export default function DraftScreen({
 
           <div className="lb-glass lb-panel">
             {tab === 'pool' ? (
-              <ChampionPool
-                pool={filteredPool}
-                used={usedChampions}
-                selectedId={selectedChampionId}
-                role={poolRole}
-                onRole={setPoolRole}
-                query={poolQuery}
-                onQuery={setPoolQuery}
-                onHover={setHoverId}
-                onPick={chooseChampion}
-                hint={collection ? '' : '英雄列表还未读取完成'}
-              />
+              isAram && aram && aram.mode !== 'pick-any' ? (
+                <AramPool
+                  view={aram}
+                  champSelect={champSelect}
+                  assets={assets}
+                  busy={busy}
+                  currentId={aram.currentId}
+                  onPick={chooseAramBench}
+                />
+              ) : (
+                <ChampionPool
+                  pool={filteredPool}
+                  used={usedChampions}
+                  selectedId={selectedChampionId}
+                  role={poolRole}
+                  onRole={setPoolRole}
+                  query={poolQuery}
+                  onQuery={setPoolQuery}
+                  onHover={setHoverId}
+                  onPick={chooseChampion}
+                  hint={collection ? '' : '英雄列表还未读取完成'}
+                />
+              )
             ) : null}
             {tab === 'stats' ? (
               <StatsTab
@@ -315,6 +389,8 @@ export default function DraftScreen({
                 loading={players.loading(member)}
                 hoveredChampionId={0}
                 actingType={current && current.type}
+                unrevealedLabel={isAram ? '未公开' : ''}
+                unrevealedTitle={isAram ? '大乱斗选人阶段通常拿不到敌方英雄，能拿到时会直接显示' : ''}
                 onClick={() => { setStatsFocus(member); setTab('stats') }}
               />
             ))}

@@ -48,6 +48,16 @@ test('buildChampSelectView：透传备选席、可选用英雄、三选一列表
   assert.equal(view.ongoingChampionSwap.id, 33)
   assert.equal(view.ongoingChampionSwap.state, 'RECEIVED')
   assert.equal(view.timer.phase, 'BAN_PICK')
+  assert.equal(view.isAram, true, '海克斯大乱斗（2400 / KIWI）按大乱斗 BP 处理')
+})
+
+test('buildChampSelectView：大乱斗家族与抽卡型选人都识别为 isAram，普通排位不是', () => {
+  const base = { localPlayerCellId: 1, myTeam: [{ cellId: 1, team: 1, championId: 0 }], theirTeam: [], actions: [], timer: { phase: 'BAN_PICK' } }
+  assert.equal(buildChampSelectView({ session: { ...base, queueId: 450, gameMode: 'ARAM' } }).isAram, true)
+  assert.equal(buildChampSelectView({ session: { ...base, queueId: 2400, gameMode: 'KIWI' } }).isAram, true)
+  assert.equal(buildChampSelectView({ session: { ...base, queueId: 0, gameMode: 'KIWI_JADE' } }).isAram, true)
+  assert.equal(buildChampSelectView({ session: { ...base, queueId: 420, gameMode: 'CLASSIC' } }).isAram, false)
+  assert.equal(buildChampSelectView({ session: { ...base, queueId: 0, gameMode: '', allowSubsetChampionPicks: true } }).isAram, true, '客户端标记抽卡型选人时按大乱斗处理')
 })
 
 test('buildChampSelectView：没有当前英雄接口时回退到本地队员英雄', () => {
@@ -93,8 +103,16 @@ test('客户端接入：主进程读取备选席状态，选人页渲染 Champio
   assert.ok(screen.includes('ChampionBench'))
   assert.ok(screen.includes('<ChampionBench'))
   const bench = read('src/client/draft/ChampionBench.jsx')
-  for (const text of ['champSelect:benchSwap', 'champSelect:benchPick', 'champSelect:swapAccept', 'champSelect:swapDecline', 'FINALIZATION', 'BAN_PICK', 'allowSubsetChampionPicks']) {
+  for (const text of ['champSelect:benchSwap', 'champSelect:benchPick', 'champSelect:swapAccept', 'champSelect:swapDecline', 'allowSubsetChampionPicks', 'benchAvailability']) {
     assert.ok(bench.includes(text), `ChampionBench missing ${text}`)
+  }
+  const lib = read('src/lib/clientRoom.js')
+  for (const text of ['FINALIZATION', 'BAN_PICK', 'benchAvailability', 'aramBenchView']) {
+    assert.ok(lib.includes(text), `clientRoom lib missing ${text}`)
+  }
+  // 大乱斗 BP 走备选池（发牌直接锁定 / 备选池直接换），不再用完整英雄池
+  for (const text of ['aramBenchView', 'benchAvailability', 'champSelect:benchSwap', 'champSelect:benchPick', 'AramPool', 'pick-any']) {
+    assert.ok(screen.includes(text), `DraftScreen missing ${text}`)
   }
   assert.ok(read('src/styles/deck/draft.css').includes('.lb-bench'))
 })

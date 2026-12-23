@@ -1,5 +1,6 @@
 // 大乱斗 / 海克斯大乱斗备选席换英雄（机制对齐 LeagueAkari ChampionBenchPanel，MIT）。
 import { useMemo, useState } from 'react'
+import { benchAvailability } from '../../lib/clientRoom.js'
 import { ChampIcon, championNameOf } from '../ui.jsx'
 
 const AVAILABILITY_TEXT = { waiting: '等待可换人', locked: '不可换' }
@@ -24,11 +25,7 @@ function BenchPool({ ids, personal, availability, assets, choose, selectingId, b
             title={label}
             aria-label={label}
             disabled={disabled}
-            onClick={() => choose(championId, true)}
-            onContextMenu={(event) => {
-              event.preventDefault()
-              if (!disabled) choose(championId, false)
-            }}
+            onClick={() => choose(championId)}
           >
             <ChampIcon id={championId} size={null} />
             {avail === 'locked' ? <span className="lb-bench-lock" aria-hidden="true">锁</span> : null}
@@ -51,11 +48,6 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
   const pendingCardPick = allowSubset && timerPhase === 'BAN_PICK'
     ? actions.find((action) => action && action.isLocal && action.type === 'pick' && !action.completed) || null
     : null
-  const canUseBench = timerPhase === 'FINALIZATION' || (allowSubset && timerPhase === 'BAN_PICK')
-  const pickable = useMemo(
-    () => new Set((Array.isArray(champSelect && champSelect.pickableChampionIds) ? champSelect.pickableChampionIds : []).map((id) => Number(id) || 0).filter(Boolean)),
-    [champSelect]
-  )
   const subset = useMemo(
     () => (Array.isArray(champSelect && champSelect.subsetChampionList) ? champSelect.subsetChampionList : []).map((id) => Number(id) || 0).filter(Boolean),
     [champSelect]
@@ -69,14 +61,9 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
 
   if (!benchEnabled) return null
 
-  const availability = (championId) => {
-    const id = Number(championId) || 0
-    if (!pickable.has(id)) return 'locked'
-    if (!canUseBench || (timerPhase === 'BAN_PICK' && !subset.includes(id))) return 'waiting'
-    return 'available'
-  }
+  const availability = (championId) => benchAvailability(champSelect, championId)
 
-  const choose = async (championId, complete) => {
+  const choose = async (championId) => {
     const avail = availability(championId)
     if (avail !== 'available' || busy || selectingId) return
     const id = Number(championId) || 0
@@ -85,8 +72,8 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
     try {
       if (pendingCardPick) {
         await act(
-          { type: 'champSelect:benchPick', actionId: pendingCardPick.id, championId: id, complete, actionType: 'pick' },
-          complete ? `已锁定 ${name}` : `已预选 ${name}`
+          { type: 'champSelect:benchPick', actionId: pendingCardPick.id, championId: id, complete: true, actionType: 'pick' },
+          `已锁定 ${name}`
         )
       } else {
         await act({ type: 'champSelect:benchSwap', championId: id }, `已切换为 ${name}`)

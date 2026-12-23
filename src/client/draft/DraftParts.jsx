@@ -8,7 +8,7 @@ import { opggPositionOf, pctTextOf, tierNumOf } from './useDraftData.js'
 const TIER_LABEL = { 1: 'T1', 2: 'T2', 3: 'T3', 4: 'T4', 5: 'T5' }
 
 // 队员卡：头像位放英雄（已锁定 / 悬停 / 预选），下面是名字、分路、近 N 场胜率与 KDA
-export function PlayerCard({ member, index, enemy, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, onClick }) {
+export function PlayerCard({ member, index, enemy, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, unrevealedLabel, unrevealedTitle, onClick }) {
   const roleKey = normalizeRoleKey(member.roleKey || member.assignedPosition)
   const picked = Number(member.revealedChampionId || member.championId) || 0
   const acting = !!member.isActing
@@ -21,7 +21,9 @@ export function PlayerCard({ member, index, enemy, nameHint, showName, summary, 
       ? ['gold', hover ? '悬停中' : (actingType === 'ban' ? '禁用中' : '选择中')]
       : intent
         ? ['ally', '预选']
-        : ['line', '等待']
+        : unrevealedLabel
+          ? ['line', unrevealedLabel]
+          : ['line', '等待']
   const full = nameHint || ''
   const { base, tag } = splitDisplayName(showName && full ? full : (showName ? `${enemy ? '敌方' : '玩家'} ${index + 1}` : '●●●●●●'))
   let port = null
@@ -33,7 +35,7 @@ export function PlayerCard({ member, index, enemy, nameHint, showName, summary, 
     <button
       type="button"
       className={'lb-pc' + (isSelf ? ' lb-pc-self' : '') + (acting ? ' lb-pc-acting' : '')}
-      title={member.puuid ? '查看这名玩家的详细战绩' : '选人阶段暂时拿不到这名玩家的资料'}
+      title={unrevealedTitle || (member.puuid ? '查看这名玩家的详细战绩' : '选人阶段暂时拿不到这名玩家的资料')}
       onClick={onClick}
     >
       <span className="lb-port">{port}</span>
