@@ -628,9 +628,7 @@
   max-height: 472px;
   overflow-y: auto;
   padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, .18) transparent;
-}
+  }
 
 .hx-hex-list::-webkit-scrollbar { width: 5px; }
 .hx-hex-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 3px; }

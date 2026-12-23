@@ -1,0 +1,16 @@
+/* 统一滚动条：轨道固定 12px，滑块默认显示为 6px；鼠标移到滚动条区域时
+   通过 .is-scrollbar-hover 把滑块边框收窄，视觉上加宽到 10px，不改变布局宽度。 */
+::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent !important;
+  border-radius: 6px !important;
+  background-clip: content-box !important;
+}
+
+.is-scrollbar-hover::-webkit-scrollbar-thumb {
+  border-width: 1px !important;
+}

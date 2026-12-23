@@ -597,9 +597,7 @@
   overflow-y: auto;
   padding-right: 5px;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--cd-line-strong) transparent;
-}
+  }
 .loot-group-list::-webkit-scrollbar,
 .loot-disenchant-list::-webkit-scrollbar { width: 6px; }
 .loot-group-list::-webkit-scrollbar-thumb,

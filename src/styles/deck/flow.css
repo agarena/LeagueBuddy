@@ -134,7 +134,7 @@
 .lb-result-me .kda em { font-style: normal; color: rgb(var(--cd-hx-text-3-rgb)); }
 .lb-result-me .m { display: flex; gap: 14px; margin-top: 4px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
 .lb-result-me .m b { color: rgb(var(--cd-hx-text-rgb)); font: 700 var(--cd-fs-2) var(--cd-display-num); }
-.lb-board { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; scrollbar-width: thin; scrollbar-color: rgb(var(--cd-white-rgb) / 20%) transparent; }
+.lb-board { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }
 .lb-brow { display: grid; grid-template-columns: 52px 40px minmax(0, 1.4fr) minmax(0, 1fr) 80px 84px 64px 84px 74px; gap: 10px; align-items: center; height: 40px; padding: 0 16px; font-size: var(--cd-fs-2); color: rgb(var(--cd-hx-text-2-rgb)); }
 .lb-brow.head { height: 30px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
 .lb-brow.team { height: 28px; font: 700 var(--cd-fs-2) var(--cd-sans); }
