@@ -101,18 +101,24 @@ export default function RoomScreen({
           </div>
         </div>
         <div className="lb-room-head-right">
-          {hasMode && !isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} /> : null}
-          {hasMode && lobby.isLeader ? (
-            <button type="button" className="lb-btn lb-btn-gold start" disabled={!!busy || !!startWhy} title={startWhy || '开始匹配'} onClick={onStart}>
+          {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} /> : null}
+          {lobby.isLeader ? (
+            <button
+              type="button"
+              className="lb-btn lb-btn-gold start"
+              disabled={!hasMode || !!busy || !!startWhy}
+              title={!hasMode ? '请先选择模式' : (startWhy || '开始匹配')}
+              onClick={onStart}
+            >
               {busy === 'queue:start' ? '正在开始…' : isCustom ? '开始游戏' : '开始匹配'}
             </button>
-          ) : hasMode ? (
-            <button type="button" className="lb-btn lb-btn-gold start" disabled={!!busy} onClick={onReady}>
+          ) : (
+            <button type="button" className="lb-btn lb-btn-gold start" disabled={!hasMode || !!busy} title={!hasMode ? '请先选择模式' : undefined} onClick={onReady}>
               {busy === 'lobby:ready' ? '正在提交…' : localMember && localMember.ready !== false ? '取消准备' : '准备'}
             </button>
-          ) : null}
+          )}
           {hasMode && lobby.isLeader && startWhy ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
-          {hasMode && !lobby.virtual ? <button type="button" className="lb-btn lb-btn-text" disabled={!!busy} onClick={onLeave}>离开房间</button> : null}
+          <button type="button" className="lb-btn lb-btn-text" disabled={!hasMode || !!busy} onClick={onLeave}>离开房间</button>
         </div>
       </header>
 

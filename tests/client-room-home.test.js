@@ -57,15 +57,18 @@ test('客户端房间首页：无房间时构建虚拟单房主房间', () => {
   assert.equal(lobby.members[0].ready, true)
 })
 
-test('客户端房间首页：未选模式只显示“选择模式”，不显示开始、离开或未选择模式', () => {
+test('客户端房间首页：未选模式只显示“选择模式”，右侧操作区保留但开始与离开禁用', () => {
   const lib = loadBundled('src/lib/clientRoom.js')
   const RoomScreen = loadBundled('src/client/room/RoomScreen.jsx').default
   const html = renderToStaticMarkup(React.createElement(RoomScreen, roomProps(lib)))
   assert.match(html, /选择模式/)
   assert.doesNotMatch(html, /未选择模式/)
-  assert.doesNotMatch(html, /开始匹配/)
-  assert.doesNotMatch(html, /离开房间/)
-  assert.doesNotMatch(html, /自动接受/)
+  assert.match(html, /开始匹配/)
+  assert.match(html, /离开房间/)
+  assert.match(html, /自动接受/)
+  assert.match(html, /自动开始匹配/)
+  assert.match(html, /class="lb-btn lb-btn-gold start" disabled="" title="请先选择模式"/)
+  assert.match(html, /class="lb-btn lb-btn-text" disabled=""/)
   assert.doesNotMatch(html, /邀请好友/)
   assert.doesNotMatch(html, /当前模式/)
 })
