@@ -335,7 +335,7 @@ let mockClaimState = {
   },
 }
 
-let mockClaimAuto = { version: 1, enabled: false, actions: { signin: true, chest: true, missions: true, grants: true, events: true, shop: false }, updatedAt: null }
+let mockClaimAuto = { version: 1, enabled: false, actions: { signin: true, chest: true, missions: true, grants: true, events: true, shop: false }, categoryIds: { grants: [], missions: [], events: [] }, updatedAt: null }
 let mockClaimLast = null
 
 function mockClaimOverview() {
@@ -1206,7 +1206,13 @@ export const mockApi = {
     for (const key of ['signin', 'chest', 'missions', 'grants', 'events', 'shop']) {
       nextActions[key] = config.actions && config.actions[key] != null ? !!config.actions[key] : !!prev[key]
     }
-    mockClaimAuto = { version: 1, enabled: !!config.enabled, actions: nextActions, updatedAt: new Date().toISOString() }
+    const prevIds = mockClaimAuto.categoryIds || {}
+    const nextIds = {}
+    for (const key of ['grants', 'missions', 'events']) {
+      const raw = config.categoryIds && Array.isArray(config.categoryIds[key]) ? config.categoryIds[key].map(String) : (prevIds[key] || [])
+      nextIds[key] = nextActions[key] ? [...new Set(raw)] : []
+    }
+    mockClaimAuto = { version: 1, enabled: !!config.enabled, actions: nextActions, categoryIds: nextIds, updatedAt: new Date().toISOString() }
     return { ok: true, data: { config: mockClaimClone(mockClaimAuto), last: mockClaimLast ? mockClaimClone(mockClaimLast) : null } }
   },
   claimAutoRun: async () => {
@@ -1214,7 +1220,13 @@ export const mockApi = {
     if (!actions.length) {
       return { ok: true, data: { ok: true, empty: true, manual: true, tasks: [], succeeded: [], failed: [], counts: { total: 0, succeeded: 0, failed: 0 }, startedAt: Date.now(), finishedAt: Date.now() } }
     }
-    const job = mockClaimEnqueue({ actions, payload: {}, source: 'auto-manual', manual: true })
+    const selection = {}
+    for (const key of ['grants', 'missions', 'events']) {
+      if (mockClaimAuto.actions[key] && mockClaimAuto.categoryIds && Array.isArray(mockClaimAuto.categoryIds[key]) && mockClaimAuto.categoryIds[key].length) {
+        selection[key] = mockClaimAuto.categoryIds[key].slice()
+      }
+    }
+    const job = mockClaimEnqueue({ actions, payload: Object.keys(selection).length ? { selection } : {}, source: 'auto-manual', manual: true })
     return { ok: true, data: { ok: true, queued: true, manual: true, job } }
   },
   onClaimAutoResult: (listener) => {

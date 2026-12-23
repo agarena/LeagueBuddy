@@ -11,6 +11,19 @@ function messageOf(error, fallback = '未知错误') {
   return (error && error.message) || String(error || fallback)
 }
 
+// 已达上限、已领过、余额不足等属于「今天已经在别处领过/领不到」的正常情况，按完成处理，不算失败
+const BENIGN_TASK_RE = /(已达兑换上限|已达上限|到达上限|已兑换上限|余额不足|钱不够|已领完|已领取|已经领取|今日已签|已签，跳过|已无可领取|已无|没有可领取|没有可领取的档位|未解锁|没有可兑换数量|无可兑换|次数已用完|限购|sold out)/i
+
+function isBenignTaskSummary(summary) {
+  return BENIGN_TASK_RE.test(String(summary || ''))
+}
+
+function normalizeBenignTask(task) {
+  if (!task || task.ok || task.skipped) return task
+  if (!isBenignTaskSummary(task.summary)) return task
+  return { ...task, ok: true, skipped: true, benign: true }
+}
+
 function createClaimCenter(options = {}) {
   const poro = options.poro || defaultPoro
   const claims = options.lolClaims || defaultClaims
@@ -118,13 +131,15 @@ function createClaimCenter(options = {}) {
   }
 
   function pushTask(tasks, task) {
+    const normalized = normalizeBenignTask(task)
     tasks.push({
-      key: task.key,
-      label: task.label,
-      category: task.category,
-      ok: !!task.ok,
-      skipped: !!task.skipped,
-      summary: task.summary || '',
+      key: normalized.key,
+      label: normalized.label,
+      category: normalized.category,
+      ok: !!normalized.ok,
+      skipped: !!normalized.skipped,
+      benign: !!normalized.benign,
+      summary: normalized.summary || '',
     })
   }
 
@@ -369,4 +384,4 @@ function createClaimCenter(options = {}) {
   return { overview, run, gameClaims }
 }
 
-module.exports = { createClaimCenter, ACTION_ORDER }
+module.exports = { createClaimCenter, ACTION_ORDER, isBenignTaskSummary, normalizeBenignTask }

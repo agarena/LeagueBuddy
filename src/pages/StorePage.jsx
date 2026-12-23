@@ -97,7 +97,7 @@ function applyFilters(items, f, ctx) {
   })
 }
 
-export default function StorePage({ connected, status, onRefresh, onElevate, collection, usage, stats, planFilter, onPlanFilter, analysis, analysisPlanId, picked, onAnalyze, onTogglePick, onPickAll, analyzeBusy, onOpenSkins, refreshToken = 0 }) {
+export default function StorePage({ connected, status, onRefresh, onElevate, collection, usage, stats, planFilter, onPlanFilter, analysis, analysisPlanId, picked, onAnalyze, onTogglePick, onPickAll, analyzeBusy, onOpenSkins, onOpenPlans, refreshToken = 0 }) {
   const [view, setView] = useState(() => {
     const v = new URLSearchParams(location.search).get('view')
     return v || 'all'
@@ -474,6 +474,10 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
         title="皮肤图鉴"
         meta={<p>按视图、拥有状态与稀有度筛选皮肤；点击任意卡片查看英雄皮肤与推荐值明细。</p>}
         actions={
+          <>
+          <button type="button" className="btn" onClick={() => onOpenPlans && onOpenPlans()} title="查看已保存的方案">
+            方案
+          </button>
           <SkinAdvisorBox
             variant="compact"
             collection={collection}
@@ -488,6 +492,7 @@ export default function StorePage({ connected, status, onRefresh, onElevate, col
             analyzeBusy={analyzeBusy}
             onOpenSkins={onOpenSkins}
           />
+          </>
         }
         strip={[
           { label: '图鉴条目', value: `${storeStats.total} 款` },

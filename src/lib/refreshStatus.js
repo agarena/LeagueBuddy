@@ -5,10 +5,10 @@ export const REFRESH_SOURCES = [
   { key: 'collection', label: '藏品与图鉴', frequency: '连接客户端时自动同步 · 手动刷新' },
   { key: 'skins', label: '皮肤商城', frequency: '打开/切页自动读取 · 手动刷新' },
   { key: 'loot', label: '战利品', frequency: '切到本页超过 60 秒自动读取 · 手动刷新' },
-  { key: 'claim', label: '领取', frequency: '切到本页自动读取 · 手动刷新' },
+  { key: 'claim', label: '每日签到', frequency: '打开签到面板/全局刷新时读取' },
   { key: 'blueEssence', label: '蓝色精粹商城', frequency: '切到本页自动读取 · 手动刷新' },
   { key: 'stats', label: '战绩', frequency: '进页自动同步 · 每局结束自动同步 · 手动刷新' },
-  { key: 'plans', label: '方案', frequency: '切页自动读取 · 手动刷新' },
+  { key: 'plans', label: '方案', frequency: '打开方案弹窗/全局刷新时读取' },
 ]
 
 const listeners = new Set()

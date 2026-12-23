@@ -151,12 +151,16 @@ test('batch run continues after individual failures across every category', asyn
     '任务·任务一|false',
     '任务·任务二|true',
     '事件中心|false',
-    '赏金魄罗商店·商品A|false',
+    '赏金魄罗商店·商品A|true',
     '赏金魄罗商店·商品B|true',
   ])
   assert.deepEqual(missionCalls, ['m1', 'm2'])
-  assert.equal(result.counts.failed, 5)
-  assert.equal(result.counts.succeeded, 6)
+  // 余额不足/已达上限按完成处理，不算失败
+  const shopA = result.tasks.find((t) => t.label === '赏金魄罗商店·商品A')
+  assert.equal(shopA.benign, true)
+  assert.equal(shopA.skipped, true)
+  assert.equal(result.counts.failed, 4)
+  assert.equal(result.counts.succeeded, 7)
   assert.equal(result.ok, false)
   assert.equal(result.tasks.find((t) => t.label === '奖励').skipped, true)
   assert.match(result.tasks.find((t) => t.label === '事件中心').summary, /未执行/)

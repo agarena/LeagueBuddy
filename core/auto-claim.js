@@ -18,6 +18,8 @@ function localDateKey(value = new Date()) {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
 }
 
+const GAME_CATEGORIES = Object.freeze(['grants', 'missions', 'events'])
+
 const DEFAULT_CONFIG = Object.freeze({
   version: 1,
   enabled: false,
@@ -29,6 +31,12 @@ const DEFAULT_CONFIG = Object.freeze({
     events: true,
     shop: false,
   }),
+  // 游戏内奖励大类下只领取指定小项时记录 id；为空数组表示整个大类全领（以后新增的也自动领）
+  categoryIds: Object.freeze({
+    grants: Object.freeze([]),
+    missions: Object.freeze([]),
+    events: Object.freeze([]),
+  }),
 })
 
 function normalizeConfig(input) {
@@ -38,12 +46,29 @@ function normalizeConfig(input) {
   for (const key of Object.keys(DEFAULT_CONFIG.actions)) {
     actions[key] = actionsSrc[key] == null ? DEFAULT_CONFIG.actions[key] : !!actionsSrc[key]
   }
+  const idsSrc = src.categoryIds && typeof src.categoryIds === 'object' ? src.categoryIds : {}
+  const categoryIds = {}
+  for (const key of GAME_CATEGORIES) {
+    const list = Array.isArray(idsSrc[key]) ? idsSrc[key].map((id) => String(id)).filter(Boolean) : []
+    categoryIds[key] = actions[key] ? [...new Set(list)] : []
+  }
   return {
     version: 1,
     enabled: !!src.enabled,
     actions,
+    categoryIds,
     updatedAt: src.updatedAt || null,
   }
+}
+
+// 只有勾选了具体小项的大类才带 selection；空数组表示整个大类都领（包含以后新增的）
+function categorySelectionForConfig(config) {
+  const cfg = normalizeConfig(config)
+  const selection = {}
+  for (const key of GAME_CATEGORIES) {
+    if (cfg.actions[key] && cfg.categoryIds[key].length) selection[key] = cfg.categoryIds[key].slice()
+  }
+  return selection
 }
 
 function actionsForConfig(config) {
@@ -172,11 +197,13 @@ function createAutoClaimStore({ dataDir } = {}) {
 
 module.exports = {
   DEFAULT_CONFIG,
+  GAME_CATEGORIES,
   CONFIG_FILE,
   LAST_FILE,
   DAILY_FILE,
   localDateKey,
   normalizeConfig,
   actionsForConfig,
+  categorySelectionForConfig,
   createAutoClaimStore,
 }

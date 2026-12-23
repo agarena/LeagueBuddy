@@ -125,7 +125,10 @@ export default function AutoClaimPanel({ api }) {
   }, [config, save])
 
   const toggleAction = useCallback((key) => {
-    save({ ...config, actions: { ...config.actions, [key]: !config.actions[key] } })
+    const nextActions = { ...config.actions, [key]: !config.actions[key] }
+    const nextIds = { ...(config.categoryIds || {}) }
+    if (['grants', 'missions', 'events'].includes(key)) nextIds[key] = []
+    save({ ...config, actions: nextActions, categoryIds: nextIds })
   }, [config, save])
 
   const runNow = useCallback(async () => {

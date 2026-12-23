@@ -558,7 +558,7 @@ function showClaimNotification(result) {
       if (win.isMinimized()) win.restore()
       win.show()
       win.focus()
-      win.webContents.send('app:navigate', 'poro')
+      win.webContents.send('app:navigate', 'daily-checkin')
     })
     notification.show()
   } catch (error) {

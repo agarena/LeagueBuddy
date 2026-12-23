@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
-import ClaimPage from './pages/ClaimPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
 import BanQueryPage from './pages/BanQueryPage.jsx'
 import ClientPage from './pages/ClientPage.jsx'
@@ -19,6 +18,7 @@ import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './li
 import { VoiceProvider } from './lib/voiceContext.jsx'
 import { ClientLinkContext } from './lib/clientLink.js'
 import UpdateModal from './components/UpdateModal.jsx'
+import DailyCheckin from './components/claim/DailyCheckin.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
   IconEye,
@@ -57,8 +57,6 @@ export const TABS = [
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
   { key: 'ban', label: '封号查询' },
-  { key: 'poro', label: '领取' },
-  { key: 'plans', label: '方案' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
 ]
 
@@ -84,6 +82,7 @@ function SkinsPage(props) {
         analyzeBusy={props.analyzeBusy}
         onOpenSkins={props.onOpenSkins}
         refreshToken={props.refreshToken}
+        onOpenPlans={props.onOpenPlans}
       />
     </div>
   )
@@ -120,6 +119,8 @@ export default function App() {
   const [showName, setShowName] = useState(true)
   const [appSettings, setAppSettings] = useState(DEFAULT_APP_SETTINGS)
   const [planFilter, setPlanFilter] = useState(null)
+  const [plansOpen, setPlansOpen] = useState(false)
+  const [dailyOpenSignal, setDailyOpenSignal] = useState(0)
   const [analysisPlanId, setAnalysisPlanId] = useState(null)
   const [statsFocus, setStatsFocus] = useState(null)
   const [updateInfo, setUpdateInfo] = useState(null)
@@ -481,8 +482,21 @@ export default function App() {
   }, [drawer])
 
   useEffect(() => {
+    if (!plansOpen) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setPlansOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [plansOpen])
+
+  useEffect(() => {
     if (!api || !api.onNavigate) return undefined
     const off = api.onNavigate((target) => {
+      if (target === 'daily-checkin') {
+        setDailyOpenSignal((value) => value + 1)
+        return
+      }
       if (TABS.some((t) => t.key === target)) setTab(target)
     })
     return typeof off === 'function' ? off : undefined
@@ -706,6 +720,7 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
+          <DailyCheckin api={api} connected={connected} notify={notify} refreshToken={refreshToken} openSignal={dailyOpenSignal} />
           <div className="cd-refresh-wrap">
             <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
               {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
@@ -869,6 +884,7 @@ export default function App() {
             analyzeBusy={busy === 'analyze'}
             onOpenSkins={(pid) => { setPlanFilter(pid); setTab('skins') }}
             refreshToken={refreshToken}
+            onOpenPlans={() => setPlansOpen(true)}
           />
         </div>
         <div className="tab-pane" style={{ display: tab === 'loot' ? 'flex' : 'none' }}>
@@ -888,12 +904,6 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
           <BanQueryPage api={api} visible={tab === 'ban'} notify={notify} />
-        </div>
-        <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
-          <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} refreshToken={refreshToken} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />
-        </div>
-        <div className="tab-pane" style={{ display: tab === 'plans' ? 'flex' : 'none' }}>
-          <PlanPage collection={collection} usage={usageData} stats={statsData} connected={connected} visible={tab === 'plans'} refreshToken={refreshToken} onOpenSkins={(planId) => { setPlanFilter(planId); setTab('skins') }} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePage api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={() => refreshAll(true)} />
@@ -965,6 +975,32 @@ export default function App() {
         <span className="ft-sep" />
         <span className="ft-ver">v{info && info.version ? info.version : '…'}</span>
       </footer>
+
+      {plansOpen ? (
+        <div className="plans-modal-mask" onClick={() => setPlansOpen(false)}>
+          <div className="plans-modal" role="dialog" aria-modal="true" aria-label="方案" onClick={(event) => event.stopPropagation()}>
+            <div className="plans-modal-head">
+              <span className="cd-eyebrow">PLANS <em>//</em> SAVED LOADOUTS</span>
+              <b>方案</b>
+              <div className="spacer" />
+              <button type="button" className="plans-modal-close" onClick={() => setPlansOpen(false)} title="关闭（Esc）" aria-label="关闭">
+                <IconX size={14} />
+              </button>
+            </div>
+            <div className="plans-modal-body">
+              <PlanPage
+                collection={collection}
+                usage={usageData}
+                stats={statsData}
+                connected={connected}
+                visible={plansOpen}
+                refreshToken={refreshToken}
+                onOpenSkins={(planId) => { setPlanFilter(planId); setPlansOpen(false); setTab('skins') }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {updateOpen && updateInfo && updateInfo.latest ? (
         <UpdateModal

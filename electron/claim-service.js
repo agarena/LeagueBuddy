@@ -3,7 +3,7 @@
 const connection = require('../core/lcu/connection')
 const collection = require('../core/lcu/collection')
 const { createClaimCenter, ACTION_ORDER } = require('../core/claim-center')
-const { createAutoClaimStore, actionsForConfig, localDateKey } = require('../core/auto-claim')
+const { createAutoClaimStore, actionsForConfig, categorySelectionForConfig, localDateKey } = require('../core/auto-claim')
 const { buildClaimNotification } = require('../core/claim-notify')
 
 const ACTION_LABELS = {
@@ -384,9 +384,10 @@ function createClaimService(options = {}) {
     const config = store.getConfig()
     const actions = actionsForConfig({ ...config, enabled: true })
     if (!actions.length) return emptyAutoResult()
+    const selection = categorySelectionForConfig(config)
     const job = enqueueJob({
       actions,
-      payload: {},
+      payload: Object.keys(selection).length ? { selection } : {},
       source: manual ? 'auto-manual' : 'auto',
       manual: !!manual,
     })

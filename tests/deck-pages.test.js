@@ -79,8 +79,9 @@ test('领取页覆盖每日领取、游戏内奖励、赏金魄罗任务与商�
     assert.ok(auto.includes(text), `AutoClaimPanel missing ${text}`)
   }
   const app = read('src/App.jsx')
-  assert.match(app, /key: 'poro', label: '领取'/)
-  assert.match(app, /<ClaimPage api=\{api\}/)
+  assert.equal(/key: 'poro'/.test(app), false, '独立领取页已移除')
+  assert.equal(/<ClaimPage/.test(app), false, '独立领取页已移除')
+  assert.match(app, /<DailyCheckin api=\{api\}/, '顶栏每日签到入口')
   assert.match(app, /onNavigate/)
   const settings = read('src/pages/SettingsPage.jsx')
   assert.match(settings, /<AutoClaimPanel api=\{api\} \/>/)

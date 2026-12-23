@@ -551,3 +551,52 @@
   .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .poro-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== 方案弹窗（从皮肤页打开） ===== */
+.plans-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+  background: rgba(4, 8, 14, 0.72);
+  backdrop-filter: blur(3px);
+}
+.plans-modal {
+  width: min(1280px, 100%);
+  height: min(84vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(11, 19, 28, 0.99), rgba(7, 13, 20, 0.99));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+}
+.plans-modal-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--cd-line);
+  background: rgba(79, 227, 193, 0.04);
+}
+.plans-modal-head b { font: 700 13.5px var(--cd-sans); color: var(--cd-text); letter-spacing: 0.04em; }
+.plans-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--cd-line);
+  border-radius: 3px;
+  background: rgba(5, 10, 15, 0.5);
+  color: var(--cd-muted);
+  cursor: pointer;
+}
+.plans-modal-close:hover { color: var(--cd-text); border-color: var(--cd-teal-line); }
+.plans-modal-body { flex: 1 1 auto; min-height: 0; display: flex; }
+.plans-modal-body .plan-page { padding: 12px 14px 14px; }
