@@ -1771,13 +1771,19 @@ const MOCK_MODE_ROWS = [
   { mode: 'URF', label: '无限火力' },
   { mode: 'ONEFORALL', label: '克隆' },
 ]
+// 玩法卡与各屏背景原画用的英雄（编号与真实英雄一致），演示模式下按编号取公开原画
+const MOCK_ART_CHAMPIONS = {
+  887: '格温', 86: '德玛西亚之力', 164: '青钢影', 136: '铸星龙王', 7: '诡术妖姬', 222: '暴走萝莉',
+  99: '光辉女郎', 54: '熔岩巨兽', 115: '爆破鬼才', 17: '迅捷斥候', 157: '疾风剑豪', 84: '九尾妖狐',
+}
 const D2 = 'https://ddragon.leagueoflegends.com/cdn/15.1.1/img'
 const PERK = 'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles'
 
 const MOCK_MATCH_ASSETS = {
   fetchedAt: new Date().toISOString(),
   profileIcons: Object.fromEntries(MOCK_PROFILE_ICON_IDS.map((id) => [id, `${D2}/profileicon/${id}.png`])),
-  champions: Object.fromEntries(Object.entries(MOCK_CHAMPION_NAMES).map(([id, name]) => [Number(id), {
+  // 多带几个只用于原画的英雄：选模式等页面按固定英雄编号取原画
+  champions: Object.fromEntries([...Object.entries(MOCK_CHAMPION_NAMES), ...Object.entries(MOCK_ART_CHAMPIONS)].map(([id, name]) => [Number(id), {
     name,
     alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
     icon: MOCK_PUBLIC_CHAMPION_IDS.has(Number(id)) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,

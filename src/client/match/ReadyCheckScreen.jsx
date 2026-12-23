@@ -23,7 +23,7 @@ export default function ReadyCheckScreen({ readyCheck, queue, assets, automation
   const auto = automation && automation.autoAccept
   const delaySec = Number(automation && automation.autoAcceptDelaySec) || 0
 
-  let title = '对局已找到'
+  let title = '准备进入选人'
   let sub = '请在倒计时结束前接受，超时视为未接受并退出本次队列'
   if (declined) { title = '已拒绝本局'; sub = '稍后会回到房间，可以重新开始匹配' }
   else if (everyone) { title = '所有人已接受'; sub = '即将进入选人' }
@@ -34,20 +34,20 @@ export default function ReadyCheckScreen({ readyCheck, queue, assets, automation
       <Backdrop championId={artChampionFor((queue && queue.group) || 'sr', assets)} assets={assets} />
       <div className="lb-found">
         <div className="lb-found-card">
-          <span className="lb-pill"><i />匹配成功{(queue && queue.name) ? ` · ${queue.name}` : ''}</span>
+          <span className="lb-pill"><i />对手已找到</span>
+          <h1 className="lb-found-title">{title}</h1>
+          <p className="lb-found-sub">{(queue && queue.name) ? `${queue.name} · ` : ''}{sub}</p>
           <div className={'lb-ring' + (remain <= 3 && !declined && !everyone ? ' low' : '')} style={{ '--p': declined || everyone ? 1 : ratio }} role="timer" aria-label="剩余秒数">
             <b>{declined || everyone ? <IconCheck size={56} /> : remain}</b>
             {declined || everyone ? null : <span>秒</span>}
           </div>
-          <h1 className="lb-found-title">{title}</h1>
-          <p className="lb-found-sub">{sub}</p>
           <button
             type="button"
             className={'lb-btn lb-btn-gold lb-accept' + (accepted ? ' done' : '')}
             disabled={!!busy || accepted || declined}
             onClick={onAccept}
           >
-            {accepted ? <><IconCheck size={20} />已接受</> : busy === 'ready:accept' ? '正在接受…' : '接受对局'}
+            <IconCheck size={20} />{accepted ? '已接受' : busy === 'ready:accept' ? '正在接受…' : '接受对局'}
           </button>
           <button type="button" className="lb-btn-text danger" style={{ marginTop: 10 }} disabled={!!busy || declined} onClick={onDecline}>
             {accepted ? '拒绝（取消接受）' : '拒绝这局'}

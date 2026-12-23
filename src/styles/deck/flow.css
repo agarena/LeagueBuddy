@@ -97,10 +97,10 @@
 .lb-found-card { display: flex; flex-direction: column; align-items: center; animation: lb-pop .6s var(--cd-ease) both; }
 .lb-found-title { margin: 16px 0 0; font: 700 var(--cd-fs-7)/1.1 var(--cd-sans); letter-spacing: -.01em; color: var(--cd-hx-gold-2); }
 .lb-found-sub { margin: 8px 0 0; font-size: var(--cd-fs-3); color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-ring { position: relative; display: grid; place-items: center; width: 176px; height: 176px; margin-top: 20px; border-radius: 50%; background: radial-gradient(closest-side, var(--cd-hx-bg-1) 77%, transparent 78% 100%), conic-gradient(rgb(var(--cd-hx-gold-rgb)) calc(var(--p, 1) * 360deg), rgb(var(--cd-white-rgb) / 12%) 0); transition: background .3s linear; }
+.lb-ring { position: relative; display: grid; place-items: center; width: 176px; height: 176px; margin-top: 22px; border-radius: 50%; background: radial-gradient(closest-side, var(--cd-hx-bg-1) 81%, transparent 82% 100%), conic-gradient(rgb(var(--cd-hx-gold-rgb)) calc(var(--p, 1) * 360deg), rgb(var(--cd-white-rgb) / 12%) 0); transition: background .3s linear; }
 .lb-ring b { font: 700 var(--cd-fs-8)/1 var(--cd-display-num); color: rgb(var(--cd-hx-text-rgb)); font-variant-numeric: tabular-nums; }
-.lb-ring span { position: absolute; bottom: 36px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-ring.low { background: radial-gradient(closest-side, var(--cd-hx-bg-1) 77%, transparent 78% 100%), conic-gradient(rgb(var(--cd-hx-danger-rgb)) calc(var(--p, 1) * 360deg), rgb(var(--cd-white-rgb) / 12%) 0); }
+.lb-ring span { position: absolute; bottom: 38px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-ring.low { background: radial-gradient(closest-side, var(--cd-hx-bg-1) 81%, transparent 82% 100%), conic-gradient(rgb(var(--cd-hx-danger-rgb)) calc(var(--p, 1) * 360deg), rgb(var(--cd-white-rgb) / 12%) 0); }
 .lb-ring.low b { color: rgb(var(--cd-hx-danger-rgb)); }
 .lb-accept { width: 320px; height: 64px; margin-top: 24px; font-size: var(--cd-fs-5); letter-spacing: .08em; }
 .lb-found-foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: var(--cd-fs-2); color: rgb(var(--cd-hx-text-3-rgb)); }
@@ -156,7 +156,12 @@
 .lb-sk { color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-2); }
 .lb-sk i { display: inline-block; width: 46px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, rgb(var(--cd-white-rgb) / 7%) 0%, rgb(var(--cd-white-rgb) / 16%) 50%, rgb(var(--cd-white-rgb) / 7%) 100%); background-size: 200% 100%; vertical-align: middle; }
 .lb-stack { display: flex; flex-direction: column; gap: 6px; }
-.lb-pchip > span { text-align: left; }
+/* 匹配中的队友：名字与位置分两行 */
+.lb-pchip > span { display: flex; flex-direction: column; text-align: left; line-height: 1.3; }
+/* 匹配中计时下方的流动线：只表示「正在等待」，不表示进度 */
+.lb-wait-line { position: relative; width: 260px; height: 3px; margin-top: 16px; overflow: hidden; border-radius: 2px; background: rgb(var(--cd-white-rgb) / 12%); }
+.lb-wait-line::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--cd-hx-gold-rgb) / 0%), rgb(var(--cd-hx-gold-rgb)) 50%, rgb(var(--cd-hx-gold-rgb) / 0%)); animation: lb-wait 1.6s linear infinite; }
+@keyframes lb-wait { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 .lb-sk i { animation: lb-sk 1.4s linear 2 both; }
 @keyframes lb-sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (max-width: 1200px), (max-height: 720px) {
@@ -219,4 +224,7 @@
 .cd-session-chip:hover { background: rgb(var(--cd-white-rgb) / 10%); }
 .lb-lrow > span { display: block; min-width: 0; }
 .lb-lrow .nm { display: flex; align-items: center; gap: 6px; }
+/* 对局中阵容行：位置与实时 KDA 靠右 */
+.lb-lrow .st { text-align: right; }
+.lb-lrow .st small { display: block; margin-top: 2px; font: 700 var(--cd-fs-1)/1.1 var(--cd-display-num); color: rgb(var(--cd-hx-text-2-rgb)); }
 .lb-result .lb-brow.team { display: flex; align-items: center; }

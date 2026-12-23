@@ -134,7 +134,7 @@ export function OpggMini({ championId, role, data, status, error, assets, mode }
 // 英雄池：按分路筛选 + 搜索；已被禁用或选走的英雄置灰不可点
 export function ChampionPool({ pool, used, selectedId, role, onRole, query, onQuery, onHover, onPick, hint }) {
   return (
-    <div>
+    <div className="lb-pool-wrap">
       <div className="lb-pool-bar">
         <div className="lb-roletabs" role="tablist" aria-label="按分路筛选英雄">
           <button type="button" role="tab" aria-selected={role === 'all'} className={'lb-roletab' + (role === 'all' ? ' on' : '')} onClick={() => onRole('all')}>全部</button>

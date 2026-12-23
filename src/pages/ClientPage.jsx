@@ -150,6 +150,11 @@ export default function ClientPage({ api, visible = true, connected = false, sta
   const lobby = state && state.lobby ? state.lobby : { exists: false }
   const summoner = state && state.summoner ? state.summoner : null
   const queue = currentQueue(state)
+  // 对局中 / 结算阶段房间与选人数据已经清空：用阶段切换时记下的队列编号回查这一局的模式
+  const lastQueue = (!queue && gameRef.current.queueId)
+    ? ((Array.isArray(state && state.queues) ? state.queues : []).find((q) => Number(q.queueId) === Number(gameRef.current.queueId)) || { key: String(gameRef.current.queueId), queueId: gameRef.current.queueId, name: `队列 ${gameRef.current.queueId}` })
+    : null
+  const sessionQueue = queue || lastQueue
   const localAction = champSelect ? champSelect.localAction : null
   const localKey = draftActionKey(localAction)
 
@@ -497,8 +502,9 @@ export default function ClientPage({ api, visible = true, connected = false, sta
       <IngameScreen
         api={api}
         visible={visible}
-        queue={queue}
+        queue={sessionQueue}
         snapshot={gameRef.current.snapshot}
+        startedAt={gameRef.current.startedAt}
         showName={showName}
         assets={assets}
         onOpenStats={onOpenStats ? () => onOpenStats() : null}

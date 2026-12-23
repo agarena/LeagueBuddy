@@ -94,6 +94,11 @@
   .lb-custom { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, auto) minmax(0, 1fr); overflow: auto; }
 }
 .lb-tile-big .lb-tile-body { overflow: hidden; }
-.lb-tile-big .lb-queue-list { flex: 1; min-height: 0; overflow: auto; margin-right: -6px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgb(var(--cd-white-rgb) / 20%) transparent; }
-.lb-tile-big .lb-queue-list { margin-top: auto; }
+/* 队列列表靠卡片底部排；放不下时在卡片内滚动 */
+.lb-tile-big .lb-queue-list { flex: 0 1 auto; min-height: 0; overflow: auto; margin-top: auto; margin-right: -6px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgb(var(--cd-white-rgb) / 20%) transparent; }
 .lb-custom { grid-column: 2; grid-row: 1; }
+/* 导航底部的模式列表来源 */
+.lb-rail-src { margin: 6px 0 0; font: 700 var(--cd-fs-1)/1.6 var(--cd-sans); color: rgb(var(--cd-hx-gold-rgb) / 85%); }
+.lb-rail-src.warn { color: rgb(var(--cd-hx-text-3-rgb)); }
+/* 原画加载不出来时玩法卡不至于一片黑：一层金色光晕 + 细线纹理垫底（图片加载成功后会被盖住） */
+.lb-tile::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 18% 12%, rgb(var(--cd-hx-gold-rgb) / 22%) 0%, rgb(var(--cd-hx-gold-rgb) / 0%) 58%), repeating-linear-gradient(135deg, rgb(var(--cd-white-rgb) / 3.5%) 0 1px, transparent 1px 14px), linear-gradient(160deg, var(--cd-hx-bg-2), var(--cd-hx-bg-1)); }

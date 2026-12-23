@@ -174,11 +174,18 @@ export default function ModePicker({
   const currentPreset = CUSTOM_PRESETS.find((p) => p.key === preset) || CUSTOM_PRESETS[0]
   const tilesClass = categoryGroups.length <= 1 ? ' single' : categoryGroups.length === 2 ? ' two' : ''
   const activeCategory = QUEUE_CATEGORIES.find((c) => c.key === categoryKey) || QUEUE_CATEGORIES[0]
+  // 导航底部写明这份模式列表的来源：来自客户端，还是读不到客户端列表时的内置模式
+  const playableTotal = list.filter((q) => q.available !== false).length
+  const catalogSource = !queueCatalog || typeof queueCatalog !== 'object' || queueCatalog.source === 'client'
+    ? `模式列表来自客户端 · ${playableTotal} 个可用模式`
+    : queueCatalog.loading
+      ? '正在读取客户端的模式列表…'
+      : `内置常用模式 · ${playableTotal} 个可用（不是客户端的完整列表）`
 
   const tile = (group, big) => {
     const rows = list.filter((q) => (q.category || 'pvp') === categoryKey && q.group === group.key)
     const playable = rows.filter((q) => q.available !== false).length
-    const art = artChampionFor(group.key, assets)
+    const art = artChampionFor(group.key)
     if (big) {
       return (
         <section key={group.key} className="lb-tile lb-tile-big" aria-label={group.name}>
@@ -254,6 +261,7 @@ export default function ModePicker({
             )
           })}
           <p className="lb-rail-foot"><b>{activeCategory.name}</b><br />{activeCategory.desc}</p>
+          {categoryKey !== 'custom' ? <p className={'lb-rail-src' + (queueCatalog && queueCatalog.source !== 'client' ? ' warn' : '')}>{catalogSource}</p> : null}
         </nav>
 
         {categoryKey === 'custom' ? (

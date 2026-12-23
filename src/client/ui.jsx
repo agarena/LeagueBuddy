@@ -105,19 +105,6 @@ export function splashCandidatesFor(championId, assets) {
   return [...new Set(list.filter(Boolean))]
 }
 
-// 按英雄英文代号在素材表里找原画；候选都找不到时返回 0（由调用方退回默认原画）
-export function championIdByAlias(assets, aliases) {
-  const map = assets && assets.champions && typeof assets.champions === 'object' ? assets.champions : null
-  if (!map) return 0
-  for (const alias of Array.isArray(aliases) ? aliases : [aliases]) {
-    const want = String(alias || '').toLowerCase()
-    for (const [idKey, entry] of Object.entries(map)) {
-      if (entry && String(entry.alias || '').toLowerCase() === want) return Number(idKey) || 0
-    }
-  }
-  return 0
-}
-
 // 英雄原画：候选地址依次尝试，全部失败时不渲染（由容器的深色底兜底）
 export function Splash({ championId = 0, assets = null, className = '' }) {
   const list = splashCandidatesFor(championId, assets)
@@ -138,24 +125,24 @@ export function Backdrop({ championId = 0, assets = null, dim = false }) {
   )
 }
 
-// 每个玩法用一张英雄原画做底；按英雄英文代号在素材表里找，找不到退回 0
+// 每个玩法用一张英雄原画做底，直接按英雄编号取：不经过素材表的英文代号，素材表没读到时原画照样能显示
 const GROUP_ART = {
-  sr: ['Leblanc', 'Ahri'],
-  classic: ['Garen'],
-  aram: ['Ashe', 'Braum'],
-  arena: ['Sett'],
-  tft: ['Taliyah', 'Gwen'],
-  other: ['Jinx'],
-  'ai-sr': ['Lux'],
-  'ai-classic': ['Malphite'],
-  'ai-aram': ['Ziggs'],
-  'ai-other': ['Teemo'],
-  training: ['Yasuo'],
+  sr: 887,
+  classic: 86,
+  aram: 164,
+  arena: 136,
+  tft: 7,
+  other: 222,
+  'ai-sr': 99,
+  'ai-classic': 54,
+  'ai-aram': 115,
+  'ai-other': 17,
+  training: 157,
 }
-const DEFAULT_ART = ['Ahri', 'Leblanc', 'Garen']
+const DEFAULT_ART = 84
 
-export function artChampionFor(groupKey, assets) {
-  return championIdByAlias(assets, GROUP_ART[groupKey] || DEFAULT_ART) || championIdByAlias(assets, DEFAULT_ART)
+export function artChampionFor(groupKey) {
+  return GROUP_ART[groupKey] || DEFAULT_ART
 }
 
 // 小图标（装备 / 召唤师技能 / 符文）：候选地址依次尝试，全部失败时显示占位色块

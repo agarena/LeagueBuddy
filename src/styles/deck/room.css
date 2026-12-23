@@ -142,7 +142,12 @@
 .lb-avatar-fallback { font-size: 13px; line-height: 1; }
 .lb-game { grid-template-columns: 36px 40px 172px minmax(0, 1fr) auto; }
 .lb-game .kd { white-space: nowrap; }
-.lb-seat-top { padding-right: 66px; }
+/* 角色卡顶部：名字占满到状态标签为止，五个字的昵称放得下；「你」跟在名字后面 */
+.lb-seat-top { padding-right: 64px; padding-left: 8px; gap: 6px; }
+.lb-seat-top img { width: 36px; height: 36px; }
+.lb-seat-top b { font-size: 14px; }
+/* 战绩行的击杀死亡助攻在第一行，KDA 与参团率在第二行 */
+.lb-game .kd { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 @media (max-height: 720px) {
   .cl-page.lb-room { padding-top: 12px; padding-bottom: 12px; }
   .lb-room-head { margin-bottom: 8px; }

@@ -20,6 +20,21 @@ const pct = (value) => {
 }
 const errorText = (err) => String((err && err.message) || err || '未知错误').replace(/\s+/g, ' ').trim().slice(0, 160)
 
+// 对局开始时间：今天 / 昨天 / 几月几日
+export function whenText(ms) {
+  const t = Number(ms)
+  if (!Number.isFinite(t) || t <= 0) return ''
+  const d = new Date(t)
+  if (Number.isNaN(d.getTime())) return ''
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const today = day(new Date())
+  const diff = Math.round((today - day(d)) / 86400000)
+  if (diff === 0) return `今天 ${hm}`
+  if (diff === 1) return `昨天 ${hm}`
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`
+}
+
 function Row({ row, isSelf, assets, maxDamage }) {
   const damage = row.damageDealt == null ? null : row.damageDealt
   return (
@@ -202,7 +217,7 @@ export default function ResultScreen({ api, visible, phase, startedAt, summoner,
           <div className="lbl">{queueLabel(game ? game.queueId : (queueId != null ? queueId : (queue && queue.queueId))) || (queue && queue.name) || '对局'}{view && view.duration ? ` · ${formatGameClock(view.duration)}` : ''}</div>
           <h1>{title}</h1>
           <div className="score">
-            {view ? <><span className="b">{view.allyKills}</span><i>:</i><span className="r">{view.enemyKills}</span><span>{finished ? '' : '正在结算'}</span></> : <span className="lb-sk"><i /></span>}
+            {view ? <><span className="b">{view.allyKills}</span><i>:</i><span className="r">{view.enemyKills}</span><span>{finished ? whenText(game && game.creation) : '正在结算'}</span></> : <span className="lb-sk"><i /></span>}
           </div>
         </div>
         {view && view.me ? (
