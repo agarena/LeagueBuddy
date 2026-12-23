@@ -5,6 +5,7 @@ import OverviewPage from './pages/OverviewPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import ClaimPage from './pages/ClaimPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
+import BanQueryPage from './pages/BanQueryPage.jsx'
 import ClientPage from './pages/ClientPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import LootPage from './pages/LootPage.jsx'
@@ -52,6 +53,7 @@ export const TABS = [
   { key: 'skins', label: '皮肤' },
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
+  { key: 'ban', label: '封号查询' },
   { key: 'poro', label: '领取' },
   { key: 'plans', label: '方案' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
@@ -806,6 +808,9 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPage api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} />
+        </div>
+        <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
+          <BanQueryPage api={api} visible={tab === 'ban'} notify={notify} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'poro' ? 'flex' : 'none' }}>
           <ClaimPage api={api} visible={tab === 'poro'} connected={connected} status={status} onRefresh={() => refreshAll(true)} onElevate={async () => { const r = await api.relaunchElevated(); if (!r.ok) notify(r.error || '提权重启失败') }} />

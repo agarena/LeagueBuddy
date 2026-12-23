@@ -81,6 +81,10 @@ const DEFAULT_SETTINGS = Object.freeze({
   chatStatus: Object.freeze({
     availability: 'chat',
   }),
+  banQuery: Object.freeze({
+    provider: '4png',
+    token: '',
+  }),
 })
 
 function isPlainObject(value) {
@@ -132,6 +136,7 @@ function normalizeSettings(input) {
   const voice = isPlainObject(src.voiceInput) ? src.voiceInput : {}
   const game = isPlainObject(src.game) ? src.game : {}
   const chatStatus = isPlainObject(src.chatStatus) ? src.chatStatus : {}
+  const banQuery = isPlainObject(src.banQuery) ? src.banQuery : {}
 
   const picks = {}
   for (const role of ['top', 'jungle', 'mid', 'bottom', 'utility']) {
@@ -206,6 +211,10 @@ function normalizeSettings(input) {
     chatStatus: {
       availability: normalizeAvailability(chatStatus.availability) || 'chat',
     },
+    banQuery: {
+      provider: banQuery.provider === 'cseu' ? 'cseu' : '4png',
+      token: typeof banQuery.token === 'string' ? banQuery.token.trim().slice(0, 400) : '',
+    },
   }
 }
 
@@ -213,7 +222,7 @@ function mergeSettings(base, patch) {
   const current = normalizeSettings(base)
   if (!isPlainObject(patch)) return current
   const next = { ...current }
-  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus']) {
+  for (const key of ['champSelect', 'autoPickBan', 'automation', 'inGameSend', 'voiceInput', 'game', 'chatStatus', 'banQuery']) {
     if (isPlainObject(patch[key])) next[key] = { ...current[key], ...patch[key] }
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount

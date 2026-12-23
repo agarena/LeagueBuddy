@@ -93,6 +93,18 @@ contextBridge.exposeInMainWorld('lol', {
   matchPlayerProfile: (opts) => ipcRenderer.invoke('matches:player:profile', opts),
   matchPlayerSummoners: (opts) => ipcRenderer.invoke('matches:player:summoners', opts),
   matchPlayerSearch: (opts) => ipcRenderer.invoke('matches:player:search', opts),
+  banQuery: (opts) => ipcRenderer.invoke('ban:query', opts),
+  banQueryBatch: (opts) => ipcRenderer.invoke('ban:queryBatch', opts),
+  banBatchCancel: () => ipcRenderer.invoke('ban:batch:cancel'),
+  banFavoritesList: () => ipcRenderer.invoke('ban:favorites:list'),
+  banFavoriteAdd: (opts) => ipcRenderer.invoke('ban:favorites:add', opts),
+  banFavoriteRemove: (opts) => ipcRenderer.invoke('ban:favorites:remove', opts),
+  banFavoriteUpdate: (opts) => ipcRenderer.invoke('ban:favorites:update', opts),
+  onBanBatchProgress: (listener) => {
+    const handler = (_event, progress) => listener(progress)
+    ipcRenderer.on('ban:batch:progress', handler)
+    return () => ipcRenderer.removeListener('ban:batch:progress', handler)
+  },
   matchPlayerHistory: (opts) => ipcRenderer.invoke('matches:player:history', opts),
   matchAssets: () => ipcRenderer.invoke('matches:assets'),
   matchFriends: (opts) => ipcRenderer.invoke('matches:friends', opts),

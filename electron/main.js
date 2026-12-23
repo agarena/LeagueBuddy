@@ -386,6 +386,12 @@ function registerIpc() {
     },
     pickSavePath,
   })
+  const { registerBanQueryIpc } = require('./ban-query-ipc')
+  registerBanQueryIpc(handle, {
+    settingsStore,
+    dataDir: path.join(app.getPath('userData'), 'data'),
+    emit: broadcast,
+  })
   const { createElectronChatService, registerChatIpc } = require('./chat-service')
   const { createNativeInputService } = require('./native-input-service')
   const { createVoiceService, registerVoiceIpc } = require('./voice-service')

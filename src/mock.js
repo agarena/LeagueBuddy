@@ -156,6 +156,7 @@ export const mockStoreItems = (() => {
 })()
 
 let mockPlans = []
+let mockBanFavorites = []
 let mockPlanSeq = 1
 
 const MOCK_SKIN_INDEX = (() => {
@@ -1343,6 +1344,32 @@ export const mockApi = {
     ok: true,
     data: { available: true, players: mockPlayerSummoners(puuids) },
   }),
+  banQuery: async ({ qq } = {}) => {
+    const text = String(qq || '').trim()
+    if (!/^\d{5,12}$/.test(text)) return { ok: false, error: '请输入 5 到 12 位数字的 QQ 号' }
+    const status = /[0-9]/.test(text.slice(-1)) ? 'normal' : 'banned'
+    return { ok: true, data: { qq: text, provider: '4png', status, statusText: status === 'normal' ? '正常' : '封禁', reason: status === 'normal' ? '' : '模拟封禁数据，仅供参考', banMessage: '', remaining: status === 'normal' ? '' : '10 天', startTime: '', endTime: '', checkedAt: Date.now(), raw: { mock: true } } }
+  },
+  banQueryBatch: async ({ qqs = [] } = {}) => ({ ok: true, data: { results: qqs.map((qq) => ({ qq: String(qq), provider: '4png', status: 'normal', statusText: '正常', checkedAt: Date.now() })), canceled: false } }),
+  banBatchCancel: async () => ({ ok: true, data: true }),
+  banFavoritesList: async () => ({ ok: true, data: mockBanFavorites.slice() }),
+  banFavoriteAdd: async ({ qq, alias = '', note = '' } = {}) => {
+    const text = String(qq || '').trim()
+    const existing = mockBanFavorites.find((item) => item.qq === text)
+    if (existing) { if (alias) existing.alias = alias; if (note) existing.note = note; return { ok: true, data: existing } }
+    const item = { qq: text, alias, note, createdAt: Date.now(), lastStatus: '', lastStatusText: '', lastResult: null, lastCheckedAt: 0 }
+    mockBanFavorites = [item, ...mockBanFavorites]
+    return { ok: true, data: item }
+  },
+  banFavoriteRemove: async ({ qq } = {}) => { mockBanFavorites = mockBanFavorites.filter((item) => item.qq !== String(qq || '')); return { ok: true, data: true } },
+  banFavoriteUpdate: async ({ qq, patch = {} } = {}) => {
+    const item = mockBanFavorites.find((row) => row.qq === String(qq || ''))
+    if (!item) return { ok: false, error: '收藏中不存在该 QQ' }
+    if (patch.alias != null) item.alias = patch.alias
+    if (patch.note != null) item.note = patch.note
+    return { ok: true, data: item }
+  },
+  onBanBatchProgress: () => () => {},
   matchPlayerSearch: async ({ query = '', limit = 30 } = {}) => {
     const q = String(query || '').trim().toLowerCase()
     if (!q) return { ok: true, data: { query, type: 'invalid', results: [] } }
