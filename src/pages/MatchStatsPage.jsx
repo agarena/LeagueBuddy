@@ -764,6 +764,56 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
   const overviewForModes = (dash && dash.meta && dash.meta.modeOverview) || {}
   const modeOrderForTabs = (activeStats && activeStats.modeOrder) || (data && data.modeOrder) || []
 
+  // 按 ID 查玩家：放在顶栏右上角（与视图切换、模式切换同一行）
+  const playerSearchBox = (
+    <div className="rd-player-search-wrap">
+      <div className="rd-player-search">
+        <input
+          className="input"
+          type="search"
+          value={playerQuery}
+          onChange={(event) => setPlayerQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') { event.preventDefault(); searchPlayer() }
+            if (event.key === 'Escape') setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))
+          }}
+          placeholder="按 ID 查玩家：名字#标签 / 名字（模糊） / PUUID"
+          aria-label="按 ID 搜索玩家"
+        />
+        <button type="button" className="btn" onClick={searchPlayer} disabled={!playerQuery.trim() || playerSearchState.busy}>
+          {playerSearchState.busy ? '搜索中…' : '搜索玩家'}
+        </button>
+      </div>
+      {playerSearchState.open ? (
+        <div className="rd-player-results" role="listbox" aria-label="玩家搜索结果">
+          <div className="rd-player-results-head">
+            <span>
+              {playerSearchState.busy
+                ? '正在搜索…'
+                : playerSearchState.error
+                  ? '搜索失败'
+                  : `${playerSearchState.type === 'exact' ? '精确' : playerSearchState.type === 'puuid' ? 'PUUID' : '模糊'}搜索：${playerSearchState.results.length} 个结果${playerSearchState.capped ? '（已截断）' : ''}`}
+            </span>
+            <button type="button" className="rd-player-results-close" onClick={() => setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))}>关闭</button>
+          </div>
+          {playerSearchState.error ? <div className="rd-player-results-empty">{playerSearchState.error}</div> : null}
+          {!playerSearchState.busy && !playerSearchState.error && !playerSearchState.results.length ? (
+            <div className="rd-player-results-empty">没有找到匹配的玩家{playerSearchState.note ? `（${playerSearchState.note}）` : ''}</div>
+          ) : null}
+          {playerSearchState.results.map((item) => (
+            <button key={item.puuid} type="button" role="option" className="rd-player-result" onClick={() => openPlayer(item)}>
+              <ProfileAvatar profileIconId={item.profileIconId} assets={assets} size={26} rounded={4} title={item.gameName} />
+              <span className="rd-player-result-name">{showName ? `${item.gameName || '未知玩家'}${item.tagLine ? `#${item.tagLine}` : ''}` : '●●●●●●'}</span>
+              {item.level ? <small>Lv.{item.level}</small> : null}
+              {item.privacy === 'PRIVATE' ? <em>隐藏</em> : null}
+            </button>
+          ))}
+          {playerSearchState.note && playerSearchState.results.length ? <div className="rd-player-results-note">{playerSearchState.note}</div> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+
   return (
     <section className="stats-page rd-page" aria-busy={activeStatus === 'loading'} hidden={!visible}>
       <div className="rd-dock">
@@ -776,53 +826,8 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           overview={overviewForModes}
           onSelectMode={selectMode}
           switchBusy={switching}
+          rightSlot={playerSearchBox}
         />
-        <div className="rd-player-search-wrap">
-          <div className="rd-player-search">
-            <input
-              className="input"
-              type="search"
-              value={playerQuery}
-              onChange={(event) => setPlayerQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') { event.preventDefault(); searchPlayer() }
-                if (event.key === 'Escape') setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))
-              }}
-              placeholder="按 ID 查玩家：名字#标签 / 名字（模糊） / PUUID"
-              aria-label="按 ID 搜索玩家"
-            />
-            <button type="button" className="btn" onClick={searchPlayer} disabled={!playerQuery.trim() || playerSearchState.busy}>
-              {playerSearchState.busy ? '搜索中…' : '搜索玩家'}
-            </button>
-          </div>
-          {playerSearchState.open ? (
-            <div className="rd-player-results" role="listbox" aria-label="玩家搜索结果">
-              <div className="rd-player-results-head">
-                <span>
-                  {playerSearchState.busy
-                    ? '正在搜索…'
-                    : playerSearchState.error
-                      ? '搜索失败'
-                      : `${playerSearchState.type === 'exact' ? '精确' : playerSearchState.type === 'puuid' ? 'PUUID' : '模糊'}搜索：${playerSearchState.results.length} 个结果${playerSearchState.capped ? '（已截断）' : ''}`}
-                </span>
-                <button type="button" className="rd-player-results-close" onClick={() => setPlayerSearchState((prev) => ({ ...prev, open: false, results: [] }))}>关闭</button>
-              </div>
-              {playerSearchState.error ? <div className="rd-player-results-empty">{playerSearchState.error}</div> : null}
-              {!playerSearchState.busy && !playerSearchState.error && !playerSearchState.results.length ? (
-                <div className="rd-player-results-empty">没有找到匹配的玩家{playerSearchState.note ? `（${playerSearchState.note}）` : ''}</div>
-              ) : null}
-              {playerSearchState.results.map((item) => (
-                <button key={item.puuid} type="button" role="option" className="rd-player-result" onClick={() => openPlayer(item)}>
-                  <ProfileAvatar profileIconId={item.profileIconId} assets={assets} size={26} rounded={4} title={item.gameName} />
-                  <span className="rd-player-result-name">{showName ? `${item.gameName || '未知玩家'}${item.tagLine ? `#${item.tagLine}` : ''}` : '●●●●●●'}</span>
-                  {item.level ? <small>Lv.{item.level}</small> : null}
-                  {item.privacy === 'PRIVATE' ? <em>隐藏</em> : null}
-                </button>
-              ))}
-              {playerSearchState.note && playerSearchState.results.length ? <div className="rd-player-results-note">{playerSearchState.note}</div> : null}
-            </div>
-          ) : null}
-        </div>
       </div>
 
       <div className="rd-stage">

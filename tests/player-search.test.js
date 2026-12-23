@@ -116,6 +116,15 @@ test('战绩页接入按 ID 搜索入口与 IPC', () => {
   for (const text of ['searchPlayer', 'loadPlayerSearch', '按 ID 查玩家：名字#标签 / 名字（模糊） / PUUID', '玩家搜索结果']) {
     assert.ok(page.includes(text), `MatchStatsPage missing ${text}`)
   }
+  // 搜索框放在顶栏右上角：作为 MatchViewSwitcher 的 rightSlot 渲染进 rd-viewbar-side
+  assert.match(page, /const playerSearchBox = \(/)
+  assert.match(page, /rightSlot=\{playerSearchBox\}/)
+  const switcherSrc = fs.readFileSync(path.join(root, 'src/components/match/MatchViewSwitcher.jsx'), 'utf8')
+  assert.match(switcherSrc, /rightSlot = null/)
+  assert.match(switcherSrc, /\{rightSlot\}/)
+  const matchCss = fs.readFileSync(path.join(root, 'src/styles/deck/matches.css'), 'utf8')
+  assert.match(matchCss, /\.rd-viewbar-side \.rd-player-search-wrap/)
+  assert.match(matchCss, /\.rd-viewbar-side \.rd-player-results \{[^}]*right: 0/)
   const preload = fs.readFileSync(path.join(root, 'electron/preload.js'), 'utf8')
   assert.ok(preload.includes('matchPlayerSearch'))
   const ipc = fs.readFileSync(path.join(root, 'electron/match-stats-ipc.js'), 'utf8')

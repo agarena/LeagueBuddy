@@ -15,6 +15,7 @@ export default function MatchViewSwitcher({
   overview = {},
   onSelectMode,
   switchBusy = false,
+  rightSlot = null,
 }) {
   const index = Math.max(0, MATCH_VIEWS.findIndex((item) => item.key === value))
   const autoText = describeAutoSync(autoSync)
@@ -55,6 +56,7 @@ export default function MatchViewSwitcher({
         busy={switchBusy}
       />
       <div className="rd-viewbar-side">
+        {rightSlot}
         {autoText ? (
           <span
             className={
