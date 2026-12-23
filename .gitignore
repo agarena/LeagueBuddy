@@ -34,8 +34,3 @@ resources/models/asr-zh/bpe.model
 
 .dev-userdata/
 
-# 客户端样张本地提取素材（来自本机客户端，不入库）
-/prototype/client/assets/local/
-
-# 客户端样张预览截图（含本机客户端素材，不入库）
-/prototype/client/screenshots/

@@ -167,6 +167,10 @@ build/       应用图标
 - 读取 asar 内文件一律用 `@electron/asar` 的 Node API，`asar extract-file` 的第二参数是输出路径，误用会覆盖当前目录的 `package.json`。
 - 已知发布平台限制：WorkBuddy 覆盖发布不删除远端旧文件；旧包残留需如实说明。
 
+## 客户端设计稿状态
+
+- 旧的客户端高保真原型稿（`prototype/client/`）、配套素材重建脚本（`tools/prepare-client-demo-assets.py`、`tools/client-demo-assets.manifest.json`）以及旧客户端改版参考（`.tmp/room-redesign/`、`.tmp/room-audit/`、`.tmp/room-impl/`）已删除；后续会重新设计客户端设计稿。
+
 ## 已屏蔽 / 暂缓功能（记录事实状态）
 
 记录规则：只写实际状态、已知原因和后续安排；原因不明或未经确认的不要补写推测。改回、重做或恢复前先和用户确认。
