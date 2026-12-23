@@ -7,6 +7,7 @@ import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
 import OpggTab from './OpggTab.jsx'
 import ChampionBench from './ChampionBench.jsx'
 import StatsTab from './StatsTab.jsx'
+import { buildRatingLines } from '../../lib/ratingPreset.js'
 import { opggPositionOf, pctTextOf, tierNumOf, useDraftPlayers, useOpgg } from './useDraftData.js'
 
 const TIER_LABEL = { 1: 'T1', 2: 'T2', 3: 'T3', 4: 'T4' }
@@ -41,6 +42,8 @@ export default function DraftScreen({
   const [confirmExit, setConfirmExit] = useState(false)
   const hoverRef = useRef({ key: '', at: 0 })
   const timerRef = useRef({ leftMs: 0, at: 0 })
+  const ratingKeyRef = useRef('')
+  const ratingStartedRef = useRef({ key: '', at: 0 })
 
   // 本地操作切换时重置已选英雄
   const localKey = draftActionKey(localAction)
@@ -68,6 +71,44 @@ export default function DraftScreen({
     () => filterChampions(championPool, { query: poolQuery, role: poolRole, roleMap }),
     [championPool, poolQuery, poolRole, roleMap]
   )
+
+  // 上等马：选人阶段队友战绩加载完成后自动发一次到队伍聊天（阿卡丽 rating 预设，默认开启）
+  useEffect(() => {
+    if (!visible || !champSelect || !champSelect.active) return
+    const room = String(champSelect.chatRoom || '')
+    if (!room) return
+    const key = `${room}|${Number(champSelect.queueId) || 0}`
+    if (ratingKeyRef.current === key) return
+    const teammates = (Array.isArray(champSelect.myTeam) ? champSelect.myTeam : []).filter((m) => m && !m.isSelf && m.puuid)
+    if (!teammates.length) return
+    if (!ratingStartedRef.current || ratingStartedRef.current.key !== key) {
+      ratingStartedRef.current = { key, at: Date.now() }
+    }
+    const allSettled = teammates.every((m) => Object.prototype.hasOwnProperty.call(players.summaries, m.puuid))
+    if (!allSettled && Date.now() - ratingStartedRef.current.at < 8000) return
+    ratingKeyRef.current = key
+    const lines = buildRatingLines({
+      players: teammates.map((member, index) => {
+        const info = players.names && players.names[member.puuid] ? players.names[member.puuid] : null
+        const display = players.nameOf(member, index)
+        const tagMatch = display.match(/#([^#]+)$/)
+        return {
+          puuid: member.puuid,
+          gameName: (info && info.gameName) || display.replace(/#[^#]*$/, ''),
+          tagLine: (info && info.tagLine) || (tagMatch ? tagMatch[1] : ''),
+          championId: Number(member.revealedChampionId || member.championId || member.pickIntentId || 0) || 0,
+          stats: players.summaries[member.puuid] ? players.summaries[member.puuid].stats : null,
+        }
+      }),
+      assets,
+    })
+    if (!lines.length) return
+    const text = lines.join('\n')
+    if (api && typeof api.clientAction === 'function') {
+      api.clientAction({ type: 'chat:send', text }).catch(() => {})
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, champSelect, players, assets, api, tickNow])
 
   const chooseChampion = useCallback((champId) => {
     if (usedChampions.has(Number(champId))) return

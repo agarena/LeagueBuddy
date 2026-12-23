@@ -805,7 +805,7 @@ function planAction(payload) {
       return { requests: [{ method: 'POST', path: `/lol-champ-select/v1/session/champion-swaps/${swapId}/${action}` }] }
     }
     case 'chat:send': {
-      const text = String(p.text || '').trim().slice(0, 200)
+      const text = String(p.text || '').trim().slice(0, 1200)
       const room = String(p.chatRoom || '').trim()
       if (!text) return { error: '消息不能为空' }
       if (!room) return { error: '当前没有可发言的聊天房间' }
