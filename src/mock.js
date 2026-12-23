@@ -1295,6 +1295,26 @@ export const mockApi = {
       data: { source: 'store', generatedAt: new Date().toISOString(), puuid: MOCK_SELF_PUUID, gameId: Number(gameId), game: item.game, participants: item.participants, mock: true },
     }
   },
+  // 结算页：自己最近的一局（服务器战绩，不限模式）
+  matchSelfRecentGame: async ({ minCreationMs } = {}) => {
+    const item = MOCK_MATCH_GAMES.find((g) => Array.isArray(g.participants) && g.participants.some((p) => p.puuid === MOCK_SELF_PUUID)) || MOCK_MATCH_GAMES[0]
+    if (!item) return { ok: false, error: '演示数据里没有对局' }
+    const self = item.participants.find((p) => p.puuid === MOCK_SELF_PUUID) || null
+    return {
+      ok: true,
+      data: {
+        found: true,
+        offline: false,
+        source: 'sgp-player',
+        mock: true,
+        requestedAfter: Number(minCreationMs) || 0,
+        puuid: MOCK_SELF_PUUID,
+        gameId: item.game.gameId,
+        game: { ...item.game, win: !!(self && self.win), isSurrender: !!(self && self.isSurrender), selfFound: !!self },
+        participants: item.participants,
+      },
+    }
+  },
   matchPlayerStats: async ({ puuid, mode, count } = {}) => ({
     ok: true,
     data: mockLocalStats(mode || 'all', count || 1000, puuid || MOCK_SELF_PUUID),

@@ -475,6 +475,42 @@ async function getPlayerGameDetail(options = {}, dependencies = {}) {
   return gameDetailFromStore(archive.store, { selfPuuid: puuid, gameId })
 }
 
+// 结算页用：从服务器战绩里找自己最近结束的一局，不限模式（人机、轮换等同样记录在服务器战绩里）。
+// 每次都向服务器重新读取（刚打完的对局还没进缓存）；minCreationMs 之前开局的不算，避免把上一局认成这一局。
+async function getSelfRecentGame(options = {}, dependencies = {}) {
+  const puuid = String(options.puuid || '').trim()
+  if (!puuid) fail('BAD_PUUID', '缺少玩家 puuid')
+  const count = Math.min(normalizePlayerCount(options.count), 20)
+  const minCreationMs = Number.isFinite(Number(options.minCreationMs)) ? Number(options.minCreationMs) : 0
+  const archive = await loadPlayerArchive({ ...options, puuid, count, refresh: true }, dependencies)
+  // 已经要求重新读取，拿到的仍是缓存：说明这次没连上服务器，退回了之前的数据
+  const offline = archive.cached === true
+  const games = Object.values(archive.store.games)
+    .filter((game) => game && Number.isFinite(Number(game.creation)))
+    .sort((a, b) => Number(b.creation) - Number(a.creation))
+  const game = games.find((item) => Number(item.creation) >= minCreationMs) || null
+  if (!game) {
+    return {
+      found: false,
+      offline,
+      latest: games.slice(0, 5).map((item) => ({ gameId: item.gameId, creation: item.creation, queueId: item.queueId, kind: item.kind })),
+    }
+  }
+  const rows = archive.store.participants[String(game.gameId)] || []
+  const self = rows.find((p) => p.puuid === puuid) || null
+  return {
+    found: true,
+    offline,
+    source: 'sgp-player',
+    generatedAt: new Date().toISOString(),
+    puuid,
+    gameId: game.gameId,
+    // 胜负与投降取自自己这一行：对局本身不带这两个字段
+    game: { ...game, win: !!(self && self.win), isSurrender: !!(self && self.isSurrender), selfFound: !!self },
+    participants: rows,
+  }
+}
+
 function normalizePlayerRankedEntry(entry) {
   if (!entry) return null
   const tier = String(entry.tier || '').trim().toUpperCase()
@@ -752,6 +788,7 @@ module.exports = {
   getPlayerStats,
   getPlayerGames,
   getPlayerGameDetail,
+  getSelfRecentGame,
   getPlayerProfile,
   getPlayerSummoners,
   getPlayerHistoryWithMe,

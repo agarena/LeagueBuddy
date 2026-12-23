@@ -331,6 +331,11 @@ async function matchesPlayerGameDetail(options = {}) {
   return playerArchive.getPlayerGameDetail(options)
 }
 
+// 结算页：自己最近结束的一局（服务器战绩，不限模式）
+async function matchesSelfRecentGame(options = {}) {
+  return playerArchive.getSelfRecentGame(options)
+}
+
 async function matchesPlayerProfile(options = {}) {
   return playerArchive.getPlayerProfile(options)
 }
@@ -549,6 +554,7 @@ module.exports = {
   matchesPlayerStats,
   matchesPlayerGames,
   matchesPlayerGameDetail,
+  matchesSelfRecentGame,
   matchesPlayerProfile,
   matchesPlayerSummoners,
   matchesPlayerHistory,

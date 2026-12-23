@@ -439,6 +439,13 @@ export async function loadPlayerGameDetail(api, { puuid, gameId, count = PLAYER_
   return response.data
 }
 
+// 自己最近结束的一局（服务器战绩，不限模式）。minCreationMs 之前开局的不算；返回 { found, offline, game, participants }
+export async function loadSelfRecentGame(api, { puuid, minCreationMs = 0, count = 20 } = {}) {
+  const response = await api.matchSelfRecentGame({ puuid, minCreationMs, count })
+  if (!response?.ok) throw new Error(response?.error || '服务器战绩读取失败')
+  return response.data
+}
+
 export async function loadPlayerProfile(api, { puuid } = {}) {
   if (!api || typeof api.matchPlayerProfile !== 'function') return null
   const response = await api.matchPlayerProfile({ puuid })

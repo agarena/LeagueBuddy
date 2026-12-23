@@ -147,7 +147,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   const ingame = read('src/client/game/IngameScreen.jsx')
   for (const text of ['lb-clock', 'lb-lineups', 'loadLiveGame', '对局进行中']) assert.ok(ingame.includes(text), `IngameScreen missing ${text}`)
   const result = read('src/client/game/ResultScreen.jsx')
-  for (const text of ['胜利', '失败', 'lb-board', 'lb-brow', 'loadGameList', 'loadGameDetail', '返回房间 / 再来一局', '查看详细战绩', 'LOOK_BACK_MS', '暂时没在本机战绩里找到这一局']) {
+  for (const text of ['胜利', '失败', 'lb-board', 'lb-brow', 'loadGameList', 'loadGameDetail', 'loadSelfRecentGame', '返回房间 / 再来一局', '查看详细战绩', 'LOOK_BACK_MS', '服务器战绩里暂时没有这一局', '数据来源']) {
     assert.ok(result.includes(text), `ResultScreen missing ${text}`)
   }
 
@@ -330,17 +330,70 @@ test('房间开始按钮：人数规则与准备状态前置判断', () => {
   assert.equal(startBlockReason({ lobby: { exists: true, isCustom: true, canStartActivity: false }, activeQueue: null, members: [{ name: '甲', ready: false }], readyInfo: { allReady: false } }), '客户端暂不允许开始，请稍候')
 })
 
-test('结算明细：本机归档只收录四个模式，其它模式直接说明而不是空等', () => {
-  const { isArchivedQueue, ARCHIVED_QUEUES } = loadBundled('src/client/game/ResultScreen.jsx')
-  for (const id of [420, 440, 430, 480, 450, 2400]) assert.equal(isArchivedQueue(id), true, `queue ${id}`)
-  for (const id of [1750, 1090, 1100, 870, 2000, 490]) assert.equal(isArchivedQueue(id), false, `queue ${id}`)
-  assert.equal(isArchivedQueue(0), true, '拿不到队列时按可能收录处理')
-  assert.equal(isArchivedQueue(null), true)
-  const sync = read('core/matches/mode-sync.js')
-  const block = /const MODE_QUEUES = \{[\s\S]*?\n\}/.exec(sync)
-  assert.ok(block, '找不到归档队列定义')
-  for (const id of ARCHIVED_QUEUES) assert.ok(block[0].includes(String(id)), `归档队列定义里缺少 ${id}`)
-  assert.match(read('src/client/game/ResultScreen.jsx'), /status === 'unsupported'/, '未收录模式有明确说明')
+test('结算明细：读服务器战绩、不限模式；按队伍分我方与对方', () => {
+  const screen = read('src/client/game/ResultScreen.jsx')
+  assert.doesNotMatch(screen, /ARCHIVED_QUEUES|isArchivedQueue|status === 'unsupported'/, '不再按「本机归档收录的模式」限制结算')
+  assert.match(screen, /loadSelfRecentGame\(api, \{ puuid: selfPuuid, minCreationMs \}\)/, '先读服务器战绩里自己最近的一局')
+  assert.match(screen, /findGameInLocalArchive/, '服务器战绩通道不可用时退回本机归档')
+  assert.match(screen, /res\.offline/, '服务器没响应、拿到缓存时不当成「还没有战绩」')
+  assert.match(screen, /数据来源：服务器战绩/, '页面写明数据来源')
+  assert.match(screen, /数据来源：本机战绩归档/, '退回本机归档时写明')
+  const lib = read('src/lib/matchStats.js')
+  assert.match(lib, /api\.matchSelfRecentGame\(\{ puuid, minCreationMs, count \}\)/)
+  assert.match(read('electron/preload.js'), /matchSelfRecentGame: \(opts\) => ipcRenderer\.invoke\('matches:self:recent', opts\)/)
+  assert.match(read('electron/match-stats-ipc.js'), /handle\('matches:self:recent', \(options\) => core\.matchesSelfRecentGame\(options \|\| \{\}\)\)/)
+  const player = read('core/matches/player.js')
+  assert.match(player, /async function getSelfRecentGame/, '核心层提供「自己最近一局」查询')
+  const fn = /async function getSelfRecentGame[\s\S]*?\n}\n/.exec(player)
+  assert.ok(fn, '找不到 getSelfRecentGame 的函数体')
+  assert.doesNotMatch(fn[0], /kind === 'matched'|MODE_QUEUES|ARCHIVED_QUEUES/, '查询不按模式过滤')
+  assert.match(fn[0], /refresh: true/, '每次都向服务器重新读取，刚打完的一局不会卡在缓存里')
+  assert.match(fn[0], /Number\(item\.creation\) >= minCreationMs/, '只认开局时间不早于指定时刻的对局')
+
+  const { resultRows, groupResultTeams } = loadBundled('src/client/game/ResultScreen.jsx')
+  const raw = [
+    { puuid: 'me', side: 'red', teamId: 200, position: 'MIDDLE', championId: 84, kills: 9, deaths: 1, assists: 4, killParticipation: 0.6, gameName: '晚风不渡', tagLine: '0520', items: [3006] },
+    { puuid: 'mate', side: 'red', teamId: 200, position: 'TOP', championId: 1, kills: 2, deaths: 5, assists: 9 },
+    { puuid: 'foe-a', side: 'blue', teamId: 100, position: 'JUNGLE', championId: 2, kills: 3, deaths: 6, assists: 2 },
+    { puuid: 'foe-b', side: 'blue', teamId: 100, position: 'BOTTOM', championId: 3, kills: 4, deaths: 6, assists: 2 },
+  ]
+  const rows = resultRows(raw, true)
+  assert.equal(rows[0].name, '晚风不渡#0520')
+  assert.equal(rows[0].side, 'r')
+  assert.equal(rows[0].kp, 60)
+  assert.equal(rows[0].teamId, 200)
+  assert.equal(resultRows(raw, false)[0].name, '●●●●●●', '关闭显示名字时打码')
+  const two = groupResultTeams(rows, 'me')
+  assert.deepEqual(two.ally.map((p) => p.puuid), ['mate', 'me'], '自己在红方时红方是我方，按分路排序')
+  assert.equal(two.allyLabel, '我方 · 红色方')
+  assert.equal(two.enemyLabel, '敌方 · 蓝色方')
+  assert.deepEqual(two.enemy.map((p) => p.puuid), ['foe-a', 'foe-b'])
+  assert.equal(two.allyKills, 11)
+  assert.equal(two.enemyKills, 7)
+  assert.equal(two.me.puuid, 'me')
+  assert.ok(two.ally.every((p) => p.side === 'b') && two.enemy.every((p) => p.side === 'r'), '表格行按我方 / 对方着色')
+
+  // 多队伍模式（斗魂竞技场等）没有蓝红方：按队伍分组，自己的队伍在前
+  const arena = resultRows([
+    { puuid: 'me', teamId: 100, position: 'INVALID', kills: 5, deaths: 2, assists: 1 },
+    { puuid: 'p2', teamId: 100, position: 'INVALID', kills: 4, deaths: 3, assists: 1 },
+    { puuid: 'p3', teamId: 200, position: 'INVALID', kills: 2, deaths: 4, assists: 2 },
+    { puuid: 'p4', teamId: 300, position: 'INVALID', kills: 1, deaths: 5, assists: 0 },
+  ], true)
+  const many = groupResultTeams(arena, 'me')
+  assert.equal(many.allyLabel, '我方')
+  assert.equal(many.enemyLabel, '其他队伍')
+  assert.deepEqual(many.ally.map((p) => p.puuid), ['me', 'p2'])
+  assert.deepEqual(many.enemy.map((p) => p.puuid), ['p3', 'p4'], '其余玩家按队伍排列')
+  assert.deepEqual(groupResultTeams(arena, '').ally.map((p) => p.puuid), ['me', 'p2'], '名单里找不到自己时把第一队当作我方')
+  const empty = groupResultTeams([], 'me')
+  assert.equal(empty.ally.length + empty.enemy.length, 0)
+})
+
+test('结算明细：演示数据提供「自己最近一局」，任意模式都有结算', () => {
+  const mock = read('src/mock.js')
+  assert.match(mock, /matchSelfRecentGame: async/, '演示模式实现同一接口')
+  assert.doesNotMatch(mock.slice(mock.indexOf('matchSelfRecentGame: async'), mock.indexOf('matchSelfRecentGame: async') + 700), /queueId === 420|ARCHIVED/, '演示数据同样不按模式限制')
 })
 
 test('模式目录读取提示：读不到客户端列表时明示原因、标出内置模式并提供重新读取', () => {
