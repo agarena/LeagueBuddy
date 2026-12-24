@@ -5,6 +5,7 @@ import ChatStatusPanel from '../components/chat/ChatStatusPanel.jsx'
 import GameplayCards from '../components/settings/GameplayCards.jsx'
 import DiagnosticExport from '../components/DiagnosticExport.jsx'
 import AiRulesPanel from '../components/AiRulesPanel.jsx'
+import AiActionLog from '../components/AiActionLog.jsx'
 import { useAppSettings, LOAD_COUNT_OPTIONS } from '../lib/settings.js'
 import { useClientLink } from '../lib/clientLink.js'
 import { buildUpdateDiagnostic, copyDiagnosticText, formatUpdateBytes } from '../lib/update.js'
@@ -415,6 +416,8 @@ export default function SettingsPage({
         </div>
 
         <AiRulesPanel api={api} />
+
+        <AiActionLog api={api} />
 
         <DiagnosticExport api={api} />
 

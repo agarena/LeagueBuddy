@@ -813,7 +813,24 @@ let mockAppSettings = {
 }
 
 let mockAiGate = { writeEnabled: false, stopped: false, stoppedAt: null, stopReason: '' }
-let mockAiActions = []
+let mockAiActions = [
+  {
+    at: Date.now() - 60000,
+    capability: 'lobby.startMatchmaking',
+    params: '模式=排位单排 队列=420',
+    ok: true,
+    error: '',
+    ruleId: 'rule-auto-start',
+  },
+  {
+    at: Date.now() - 150000,
+    capability: 'champSelect.lockIn',
+    params: '英雄=九尾妖狐(103)',
+    ok: false,
+    error: '客户端拒绝锁定（模拟）',
+    ruleId: '',
+  },
+]
 
 let mockAiConfig = {
   version: 1,
@@ -885,10 +902,14 @@ export const mockApi = {
     mockAiGate.stopReason = ''
     return { ok: true, data: mockAiGateData() }
   },
-  aiRecentActions: async (limit = 20) => ({ ok: true, data: mockAiActions.slice(0, Number(limit) || 20) }),
+  aiRecentActions: async (limit = 20) => {
+    const n = Number(limit)
+    const max = Number.isFinite(n) && n > 0 ? Math.floor(n) : 20
+    return { ok: true, data: mockAiActions.slice(0, max).map((item) => ({ ...item })) }
+  },
   aiClearActions: async () => {
     mockAiActions = []
-    return { ok: true, data: mockAiGateData() }
+    return { ok: true, data: { recentActions: [] } }
   },
   aiConfigGet: async () => ({ ok: true, data: mockAiConfigData() }),
   aiConfigSave: async (patch) => {
