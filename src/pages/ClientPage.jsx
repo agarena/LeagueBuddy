@@ -526,7 +526,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         startedAt={gameRef.current.startedAt}
         showName={showName}
         assets={assets}
-        onOpenStats={onOpenStats ? () => onOpenStats() : null}
+        onOpenStats={onOpenStats}
       />
     )
   }

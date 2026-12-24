@@ -6,7 +6,7 @@ import { fmtGameTime, pctText, positionLabel, wrClass } from '../lib/playerCardS
 import { queueLabel } from '../lib/matchStats.js'
 
 const RECENT_GAP_PX = 3
-const RECENT_MIN_ROW_PX = 28
+const RECENT_MIN_ROW_PX = 27
 const RECENT_MAX_ROWS = 8
 
 export function recentRowLimitFor(height, max = RECENT_MAX_ROWS) {
@@ -144,6 +144,7 @@ export default function PlayerStatsCard({
               <span>KDA</span>
             </span>
           </span>
+          {extra ? <span className="d-tc-extra">{extra}</span> : null}
           <span className="d-tc-boxes">
             <span className="d-tc-box">
               <span className="k">
@@ -188,7 +189,6 @@ export default function PlayerStatsCard({
             ))}
             {!champs.length ? <span className="none">暂无记录</span> : null}
           </span>
-          {extra ? <span className="d-tc-extra">{extra}</span> : null}
           <span className="d-tc-recent" ref={recentRef}>
             {recent.length ? recent.map((game, index) => recentRow(game, index, labelOf)) : <span className="d-tc-empty">近期没有对局记录</span>}
           </span>

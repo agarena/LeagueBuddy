@@ -957,7 +957,7 @@ export const mockApi = {
   ingameSuggest: async () => ({ ok: false, error: 'mock 模式不发送' }),
   onIngameState: () => () => {},
   onIngameNotice: () => () => {},
-  ingameRulesState: async () => ({ ok: true, data: { active: false, enabled: false, gameTime: 0, mapName: '', watched: [], recent: [] } }),
+  ingameRulesState: async () => ({ ok: true, data: mockIngameRulesStateData() }),
   onIngameRulesState: () => () => {},
   ingamePartyState: async () => ({ ok: true, data: mockIngamePartyData() }),
   onIngameParty: (listener) => {
@@ -2729,6 +2729,14 @@ function mockIngamePartyData() {
       }
     }
   }
+  if (!Object.keys(ally).length && state && (state.phase === 'InProgress' || state.stage === 'ingame')) {
+    const allyPuuids = [MOCK_SELF_PUUID, 'mock-live-player-1', 'mock-live-player-2', 'mock-live-player-3', 'mock-live-player-4']
+    for (const puuid of allyPuuids.slice(0, 3)) ally[puuid] = { id: 1, kind: 'party', size: 3 }
+    for (const puuid of allyPuuids.slice(3, 5)) ally[puuid] = { id: 2, kind: 'inferred', size: 2 }
+    const enemyPuuids = ['mock-live-player-5', 'mock-live-player-6', 'mock-live-player-7', 'mock-live-player-8', 'mock-live-player-9']
+    for (const puuid of enemyPuuids.slice(0, 3)) enemy[puuid] = { id: 3, kind: 'inferred', size: 3 }
+    for (const puuid of enemyPuuids.slice(3, 5)) enemy[puuid] = { id: 4, kind: 'inferred', size: 2 }
+  }
   return { queueId, ally, enemy }
 }
 
@@ -3182,6 +3190,9 @@ function mockLiveHistory(playerIndex, championId) {
       assists,
       win,
       result: win ? 'win' : 'loss',
+      isSurrender: !win && seed % 4 === 0,
+      visionScore: 12 + (seed % 28),
+      soloKills: seed % 5 === 0 ? 1 : 0,
     })
   }
   const wins = recent.filter((row) => row.win).length
@@ -3219,6 +3230,25 @@ function mockLiveHistory(playerIndex, championId) {
   }
 }
 
+function mockIngameRulesStateData() {
+  return {
+    active: true,
+    enabled: true,
+    gameTime: 767,
+    mapName: '召唤师峡谷',
+    watched: [
+      { puuid: 'mock-live-player-5', name: '暗影猎手#7501', championId: 86, championName: '盖伦', teamKey: 'TEAM-200', alive: true, respawnTimer: 0 },
+      { puuid: 'mock-live-player-7', name: '辅助只跟ADC#1188', championId: 92, championName: '锐雯', teamKey: 'TEAM-200', alive: true, respawnTimer: 0 },
+      { puuid: 'mock-live-player-3', name: '中路法王#0817', championId: 64, championName: '李青', teamKey: 'TEAM-100', alive: false, respawnTimer: 14 },
+    ],
+    recent: [
+      { key: 'hit-1', gameTime: 700, text: '敌方打野 出现在上半野区', player: { puuid: 'mock-live-player-5', displayName: '暗影猎手#7501', championId: 86 } },
+      { key: 'hit-2', gameTime: 720, text: '敌方中单 回城补装', player: { puuid: 'mock-live-player-7', displayName: '辅助只跟ADC#1188', championId: 92 } },
+      { key: 'hit-3', gameTime: 750, text: '我方上单 阵亡，14 秒后复活', player: { puuid: 'mock-live-player-3', displayName: '中路法王#0817', championId: 64 } },
+    ],
+  }
+}
+
 function mockLiveGame() {
   const names = [
     ['测试召唤师', '0823'], ['午夜狐狸', '5211'], ['峡谷钓鱼佬', '6616'], ['中路法王', '0817'], ['打野不背锅', '2233'],
@@ -3227,10 +3257,20 @@ function mockLiveGame() {
   const champs = [103, 157, 99, 64, 51, 86, 67, 92, 53, 17]
   const positions = ['MIDDLE', 'JUNGLE', 'BOTTOM', 'TOP', 'UTILITY', 'TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
   const selfPuuid = MOCK_SELF_PUUID
+  const liveKills = [2, 5, 3, 4, 6, 3, 4, 2, 3, 0]
+  const liveDeaths = [1, 2, 3, 2, 1, 4, 3, 4, 2, 5]
+  const liveAssists = [4, 9, 6, 8, 7, 5, 7, 6, 4, 8]
+  const liveLevels = [11, 13, 12, 12, 11, 12, 11, 12, 12, 10]
+  const liveItemGold = [4200, 6100, 5200, 5600, 5300, 5000, 4600, 4800, 4400, 3000]
+  const liveDead = { 2: 14, 8: 9 }
   const players = names.map(([gameName, tagLine], index) => {
     const teamKey = index < 5 ? 'TEAM-100' : 'TEAM-200'
     const puuid = index === 0 ? selfPuuid : `mock-live-player-${index}`
     const championId = champs[index]
+    const level = liveLevels[index]
+    const itemGold = liveItemGold[index]
+    const levelGold = level * 380
+    const respawnTimer = liveDead[index] || 0
     return {
       puuid,
       teamKey,
@@ -3253,6 +3293,12 @@ function mockLiveGame() {
       ranked: mockLiveRanked(index),
       history: mockLiveHistory(index, championId),
       loading: false,
+      kills: liveKills[index],
+      deaths: liveDeaths[index],
+      assists: liveAssists[index],
+      liveDead: respawnTimer > 0,
+      respawnTimer,
+      economy: { level, itemGold, levelGold, totalValue: itemGold + levelGold, dead: respawnTimer > 0, respawnTimer, items: [] },
     }
   })
   const summarize = (list) => {
@@ -3284,16 +3330,26 @@ function mockLiveGame() {
       summary: summarize(players.slice(5, 10)),
     },
   ]
+  const allyValue = players.slice(0, 5).reduce((sum, player) => sum + player.economy.totalValue, 0)
+  const enemyValue = players.slice(5, 10).reduce((sum, player) => sum + player.economy.totalValue, 0)
   return {
     connected: true,
     fetchedAt: Date.now(),
     stage: 'in-game',
     phase: 'InProgress',
+    game: { time: 767, mode: 'CLASSIC', mapName: '召唤师峡谷', mapNumber: 11 },
     gameInfo: { gameId: 123456789, queueId: 420, gameMode: 'CLASSIC' },
     selfPuuid,
     handoff: false,
     teams,
     players,
+    economy: {
+      available: true,
+      allyValue,
+      enemyValue,
+      diff: allyValue - enemyValue,
+      note: '装备价值按商店价累计、等级价值按成长属性折算；不含未花金币与其他 9 人总经济',
+    },
     summary: {
       allyTeam: 'TEAM-100',
       allyWinRate: teams[0].summary.winRate,
@@ -3656,7 +3712,11 @@ function buildMockClientState(stageKey) {
       ],
     }
   }
-  if (key === 'ingame') return { ...base, phase: 'InProgress', lobby: { exists: false } }
+  if (key === 'ingame') {
+    const lobby = mockClientLobby('flex', [self])
+    lobby.canStartActivity = false
+    return { ...base, phase: 'InProgress', lobby }
+  }
   if (key === 'result') return { ...base, phase: 'EndOfGame', lobby: { exists: false } }
   return { ...base, lobby: mockClientLobby('flex', [self, mate1, mate2]) }
 }

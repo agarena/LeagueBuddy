@@ -1,62 +1,218 @@
-/* 进入游戏页的样式。
-   现在这一版是「旧对局页」的原样样式（从 flow.css 搬过来），只保证重做前不掉样式；
-   新的「历史 / 对局」两个页签做好后整体替换本文件。 */
-.lb-lineups { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: 12px; margin-top: 26px; text-align: left; align-self: center; }
-.lb-lineup { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; }
-.lb-lineup .lb-col-head { margin-bottom: 2px; }
-.lb-lineup .lb-col-head.enemy { color: rgb(var(--cd-hx-enemy-rgb)); }
-.lb-lrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 46px; padding: 0 10px 0 6px; border-left: 2px solid rgb(var(--cd-hx-ally-rgb)); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 48%); }
-.lb-lrow.r { border-left-color: rgb(var(--cd-hx-enemy-rgb)); }
-.lb-lrow.me { box-shadow: inset 0 0 0 1px rgb(var(--cd-hx-gold-rgb) / 60%); }
-.lb-lrow > span { display: block; min-width: 0; }
-.lb-lrow img { width: 32px; height: 32px; border-radius: var(--cd-hx-r-s); object-fit: cover; }
-.lb-lrow img.lb-role { object-fit: contain; padding: 6px; }
-.lb-lrow svg.role { width: 32px; height: 32px; opacity: .6; }
-.lb-lrow .nm { display: flex; align-items: center; gap: 6px; font: 700 var(--cd-fs-3)/1.2 var(--cd-sans); color: rgb(var(--cd-hx-text-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-lrow .lb-tag { margin-left: 6px; vertical-align: 1px; }
-.lb-lrow .st { display: block; text-align: right; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-lrow .st small { display: block; margin-top: 2px; font: 700 var(--cd-fs-1)/1.1 var(--cd-display-num); color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-econ-tag { margin-left: 6px; padding: 1px 5px; border: 1px solid rgb(var(--cd-hx-gold-rgb) / 45%); border-radius: 3px; color: var(--cd-hx-gold-2); font: 700 var(--cd-fs-1) var(--cd-display-num); white-space: nowrap; }
-.lb-econ-summary { align-self: center; margin-top: 10px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; font-size: var(--cd-fs-2); color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-econ-summary b { color: var(--cd-hx-gold-2); font-size: var(--cd-fs-3); }
-.lb-econ-summary strong { font: 700 var(--cd-fs-3) var(--cd-display-num); }
-.lb-econ-summary strong.lead { color: rgb(var(--cd-hx-win-rgb)); }
-.lb-econ-summary strong.behind { color: rgb(var(--cd-hx-danger-rgb)); }
-.lb-econ-summary small { width: 100%; color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-1); }
+/* 进入游戏（方向 A）：顶栏 + 十人战绩板 + 实时阵容 / 经济估值差 / 局内事件 / 谁没投降。
+   预览令牌通过 .lb-ingame 作用域映射到项目 --lb-* 令牌；字号统一不低于 12px。 */
+.lb-ingame {
+  --amber: var(--lb-amber); --amber-2: var(--lb-amber-2); --amber-line: var(--lb-amber-line); --amber-soft: var(--lb-amber-soft);
+  --blue: var(--lb-blue); --blue-soft: var(--lb-blue-soft);
+  --dim: var(--lb-dim); --muted: var(--lb-muted); --text: var(--lb-text); --text-2: var(--lb-text-2);
+  --line: var(--lb-line); --line-soft: var(--lb-line-soft); --line-strong: var(--lb-line-strong);
+  --panel: var(--lb-panel); --panel-2: var(--lb-panel-2); --panel-hi: var(--lb-panel-hi);
+  --teal: var(--lb-teal); --teal-soft: var(--lb-teal-soft); --teal-line: var(--lb-teal-line);
+  --red: var(--lb-red); --red-soft: var(--lb-red-soft); --red-line: var(--lb-red-line);
+  --win: var(--lb-win); --loss: var(--lb-loss);
+  --squad-a: var(--lb-squad-a); --squad-b: var(--lb-squad-b); --squad-c: var(--lb-squad-c); --squad-d: var(--lb-squad-d);
+  --fs-1: var(--cd-fs-1); --fs-2: var(--cd-fs-2); --fs-3: var(--cd-fs-3); --fs-4: var(--cd-fs-4); --fs-5: var(--cd-fs-5);
+  --font-num: var(--cd-display-num); --font-sans: var(--cd-sans);
+  --r-xs: var(--lb-r-xs); --r-sm: var(--lb-r-sm); --r-md: var(--lb-r-md); --r-lg: var(--lb-r-lg); --r-pill: var(--lb-r-pill);
+  --shadow-1: var(--lb-shadow-1); --shadow-2: var(--lb-shadow-2);
+  --dur-1: var(--lb-dur-1); --dur-2: var(--lb-dur-2); --dur-3: var(--lb-dur-3); --ease-out: var(--lb-ease-out);
+  --page-pad-x: var(--lb-page-pad-x);
+}
 
-/* 局内事件提醒（个性化规则） */
-.lb-rules { align-self: center; width: min(612px, 100%); margin-top: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.lb-rules-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.lb-rules-head b { font: 700 var(--cd-fs-3) var(--cd-sans); color: var(--cd-hx-gold-2); }
-.lb-rules-head span { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); line-height: 1.5; }
-.lb-rules-list { display: flex; flex-direction: column; gap: 4px; }
-.lb-rules-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 32px; padding: 2px 8px 2px 4px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-2); }
-.lb-rules-row img { width: 26px; height: 26px; border-radius: 3px; object-fit: cover; }
-.lb-rules-row .nm { color: rgb(var(--cd-hx-text-rgb)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-rules-tag { justify-self: end; padding: 2px 7px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 3px; font-size: var(--cd-fs-1); font-weight: 700; white-space: nowrap; color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-rules-tag.alive { border-color: rgb(var(--cd-hx-win-rgb) / 55%); color: rgb(var(--cd-hx-win-rgb)); }
-.lb-rules-tag.dead { border-color: rgb(var(--cd-hx-danger-rgb) / 65%); color: rgb(var(--cd-hx-danger-rgb)); }
-.lb-rules-hits { display: flex; flex-direction: column; gap: 3px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-rules-hit { display: flex; gap: 8px; align-items: baseline; }
-.lb-rules-hit time { flex: none; color: rgb(var(--cd-hx-text-3-rgb)); font: 700 var(--cd-fs-1) var(--cd-display-num); }
+.cl-page.lb-ingame { padding: 0; display: block; }
+.lb-ingame .ig-app { height: 100%; display: grid; grid-template-rows: 60px minmax(0, 1fr); position: relative; isolation: isolate; overflow: hidden; background: var(--lb-bg-0); }
+.lb-ingame .ig-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.lb-ingame .ig-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: blur(24px) saturate(1.05) brightness(0.4); transform: scale(1.14); }
+.lb-ingame .ig-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(1200px 760px at 50% 45%, rgba(5, 9, 13, 0.4), rgba(5, 9, 13, 0.94) 78%); }
+.lb-ingame .ig-head, .lb-ingame .ig-body { position: relative; z-index: 1; }
+
+/* 顶栏 */
+.ig-head { display: flex; align-items: center; gap: 14px; padding: 0 var(--page-pad-x); background: rgba(7, 13, 20, 0.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line-soft); }
+.ig-mode { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--line); font-size: var(--fs-2); white-space: nowrap; }
+.ig-mode b { font-size: var(--fs-3); }
+.ig-mode span { color: var(--muted); }
+.ig-pill { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--teal-soft); border: 1px solid var(--teal-line); color: var(--teal); font-size: var(--fs-2); font-weight: 700; white-space: nowrap; }
+.ig-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); animation: ig-pulse 1.8s ease-out infinite; }
+@keyframes ig-pulse { 0% { box-shadow: 0 0 0 0 rgba(79, 227, 193, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(79, 227, 193, 0); } }
+.ig-clock { display: flex; align-items: baseline; gap: 6px; margin-left: 4px; }
+.ig-clock b { font-family: var(--font-num); font-weight: 800; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ig-clock span { font-size: var(--fs-1); color: var(--dim); }
+.ig-head .spacer { flex: 1; }
+.ig-diff { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--line); font-size: var(--fs-2); white-space: nowrap; }
+.ig-diff b { font-family: var(--font-num); font-size: 18px; font-weight: 800; }
+.ig-diff .blue { color: var(--blue); }
+.ig-diff .red { color: var(--red); }
+.ig-tabs { margin-left: 6px; display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--line); }
+.ig-tabs button { height: 28px; padding: 0 16px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font-size: var(--fs-2); font-family: var(--font-sans); cursor: pointer; }
+.ig-tabs button:hover { color: var(--text); }
+.ig-tabs button.on { background: var(--amber-soft); color: var(--amber-2); font-weight: 700; }
+
+.ig-body { min-height: 0; padding: 12px var(--page-pad-x) 14px; position: relative; }
+.ig-error { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 5; margin: 0; padding: 3px 12px; border-radius: var(--r-pill); background: var(--red-soft); border: 1px solid var(--red-line); color: var(--red); font-size: var(--fs-1); white-space: nowrap; }
+.ig-view { height: 100%; min-height: 0; }
+.ig-view[hidden] { display: none; }
+.ig-empty { flex: 1; display: grid; place-items: center; padding: 8px; text-align: center; color: var(--dim); font-size: var(--fs-1); }
+
+/* 历史页签：十人战绩板 */
+.lb-ingame .d-tcard { color: var(--lb-text); }
+.lb-ingame .d-tcard .d-tc-top .nm b { color: var(--lb-text); }
+.ig-board { height: 100%; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+.ig-board .d-trow { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.ig-board .d-trow-head { height: 28px; flex: none; }
+.ig-board .d-trow-head b { font-size: 17px; }
+.ig-board .d-trow-head .wr { font-size: 24px; }
+.ig-board .d-trow-head .kda { font-size: 20px; }
+.ig-board .d-trow-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.ig-board .d-tcard { padding: 10px 10px 8px; gap: 5px; min-height: 0; }
+.ig-board .d-tcard > * { flex: none; }
+.ig-board .d-tcard > .d-tc-recent { flex: 1 1 0; min-height: 0; }
+.ig-board .d-tc-top .avatar { width: 40px; height: 40px; }
+.ig-board .d-tc-top .nm b { font-size: 14px; }
+.ig-board .d-tc-wr b { font-size: 28px; }
+.ig-board .d-tc-kda b { font-size: 21px; }
+.ig-board .d-tc-metrics { gap: 4px; }
+.ig-board .d-tc-wr { gap: 3px; }
+.ig-board .d-tc-wr .k { font-size: var(--fs-1); }
+.ig-board .d-tc-wr span { font-size: var(--fs-1); }
+.ig-board .d-tc-kda span { font-size: var(--fs-1); }
+.ig-board .d-tc-box { padding: 4px 6px; gap: 1px; }
+.ig-board .d-tc-box .k { font-size: var(--fs-1); }
+.ig-board .d-tc-box .v b { font-size: 18px; }
+.ig-board .d-tc-box .v i { font-size: var(--fs-1); }
+.ig-board .d-tc-tags { gap: 4px; }
+.ig-board .d-tc-tags em { font-size: var(--fs-1); padding: 3px 5px; }
+.ig-board .d-tc-lanes > .k { font-size: var(--fs-1); }
+.ig-board .d-tc-lanes .lane { font-size: var(--fs-1); padding: 2px 5px; }
+.ig-board .d-tc-lanes .lane i { font-size: 12px; }
+.ig-board .d-tc-lanes .lane em { font-size: var(--fs-1); }
+.ig-board .d-tc-champs > img, .ig-board .d-tc-champs > .lb-champ-fallback:not(.none) { width: 27px; height: 27px; border-radius: 5px; display: block; flex: none; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.06); }
+.ig-board .d-tr { min-height: 26px; }
+.ig-board .d-tr .tr-icon { width: 28px; height: 28px; border-radius: 5px; display: block; flex: none; object-fit: cover; }
+.ig-board .d-tr .tr-kda { font-size: 17px; }
+.ig-board .d-tr .tr-mode { font-size: var(--fs-1); }
+.ig-board .d-tr .tr-sub { font-size: var(--fs-1); }
+.ig-board .d-tr .tr-time { font-size: 12px; }
+.ig-board .d-tc-noData { padding: 14px 4px; font-size: var(--fs-1); }
+
+/* 本局实时信息条（历史卡片里，紧跟胜率 / KDA 之后） */
+.ig-live { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ig-live em { font-style: normal; font-size: var(--fs-1); line-height: 1; padding: 3px 5px; border-radius: 4px; background: rgba(132, 164, 186, 0.12); border: 1px solid var(--line-soft); color: var(--text-2); white-space: nowrap; }
+.ig-live em.kda { background: var(--amber-soft); color: var(--amber-2); border-color: var(--amber-line); font-family: var(--font-num); font-size: 12px; font-weight: 700; }
+.ig-live em.alive { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-line); }
+.ig-live em.dead { background: var(--red-soft); color: var(--red); border-color: var(--red-line); }
+
+/* 对局页签：双方实时阵容 + 底部三块 */
+.ig-live-grid { height: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) 152px; gap: 10px; }
+.ig-lineup { border-radius: var(--r-md); background: rgba(10, 20, 30, 0.84); border: 1px solid var(--line); backdrop-filter: blur(12px); padding: 10px 12px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ig-lineup.blue { border-top: 2px solid var(--blue); }
+.ig-lineup.red { border-top: 2px solid var(--red); }
+.ig-panel { border-radius: var(--r-md); background: rgba(10, 20, 30, 0.84); border: 1px solid var(--line); backdrop-filter: blur(12px); padding: 9px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; }
+.ig-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; flex: none; }
+.ig-panel-head b { font-size: var(--fs-2); white-space: nowrap; }
+.ig-panel-head b.blue { color: var(--blue); }
+.ig-panel-head b.red { color: var(--red); }
+.ig-panel-head span { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ig-lrows { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ig-lrow { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; border-radius: var(--r-md); background: rgba(5, 9, 13, 0.5); border: 1px solid var(--line-soft); text-align: left; cursor: pointer; color: var(--text); font-family: var(--font-sans); transition: border-color var(--dur-1), background var(--dur-1), transform var(--dur-1) var(--ease-out); }
+.ig-lrow:hover:not(:disabled), .ig-lrow:focus-visible { border-color: var(--amber-line); background: rgba(23, 43, 60, 0.7); transform: translateX(2px); outline: none; }
+.ig-lrow:disabled { cursor: default; opacity: 1; }
+.ig-lrow .champ { width: 54px; height: 54px; border-radius: 10px; display: block; flex: none; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); object-fit: cover; }
+.ig-lrow .who { flex: 1; min-width: 0; line-height: 1.3; }
+.ig-lrow .who b { display: flex; align-items: center; gap: 6px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-lrow .who b em { font-style: normal; font-size: var(--fs-1); padding: 1px 5px; border-radius: 4px; background: var(--amber-soft); color: var(--amber-2); border: 1px solid var(--amber-line); font-weight: 700; flex: none; }
+.ig-lrow .who span { display: block; font-size: var(--fs-1); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-lrow .kda { text-align: right; line-height: 1.15; flex: none; }
+.ig-lrow .kda b { display: block; font-family: var(--font-num); font-weight: 800; font-size: 28px; letter-spacing: 0.3px; }
+.ig-lrow .kda span { font-size: var(--fs-1); color: var(--dim); }
+.ig-lrow .meta { text-align: right; line-height: 1.25; flex: none; min-width: 64px; }
+.ig-lrow .meta b { display: block; font-family: var(--font-num); font-size: 17px; font-weight: 800; }
+.ig-lrow .meta span { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; }
+.ig-lrow .tag { flex: none; font-size: var(--fs-1); font-weight: 700; padding: 4px 8px; border-radius: 5px; white-space: nowrap; }
+.ig-lrow .tag.alive { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-line); }
+.ig-lrow .tag.dead { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-line); }
+.ig-lchamps { display: flex; gap: 4px; flex: none; }
+.ig-lchamps .lb-champ-img, .ig-lchamps .lb-champ-fallback { width: 28px; height: 28px; border-radius: 5px; display: block; object-fit: cover; }
+.ig-live-bottom { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; gap: 10px; min-height: 0; }
+
+/* 经济估值差 */
+.ig-econ-bars { display: flex; flex-direction: column; gap: 6px; justify-content: center; flex: 1; min-height: 0; }
+.ig-ebar { display: grid; grid-template-columns: 38px 1fr 52px; align-items: center; gap: 8px; font-size: var(--fs-1); }
+.ig-ebar .lbl { color: var(--muted); }
+.ig-ebar .track { height: 12px; border-radius: 4px; background: rgba(132, 164, 186, 0.14); overflow: hidden; }
+.ig-ebar .track i { display: block; height: 100%; border-radius: 4px; }
+.ig-ebar.blue .track i { background: linear-gradient(90deg, rgba(86, 160, 246, 0.45), var(--blue)); }
+.ig-ebar.red .track i { background: linear-gradient(90deg, rgba(255, 111, 107, 0.45), var(--red)); }
+.ig-ebar .val { font-family: var(--font-num); font-weight: 800; font-size: 16px; text-align: right; }
+.ig-ebar.blue .val { color: var(--blue); }
+.ig-ebar.red .val { color: var(--red); }
+.ig-econ-note { font-size: var(--fs-1); color: var(--dim); text-align: center; }
+
+/* 局内事件提醒 */
+.ig-events-list { display: flex; flex-direction: column; gap: 4px; justify-content: center; flex: 1; min-height: 0; overflow: hidden; }
+.ig-ev { display: flex; align-items: center; gap: 6px; height: 26px; font-size: var(--fs-1); color: var(--text-2); white-space: nowrap; overflow: hidden; flex: none; }
+.ig-ev .lb-champ-img, .ig-ev .lb-champ-fallback { width: 24px; height: 24px; border-radius: 4px; flex: none; display: block; object-fit: cover; }
+.ig-ev b { color: var(--text); font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 140px; flex: none; }
+.ig-ev .tag { font-size: var(--fs-1); padding: 2px 5px; border-radius: 4px; flex: none; }
+.ig-ev .tag.alive { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-line); }
+.ig-ev .tag.dead { background: var(--red-soft); color: var(--red); border: 1px solid var(--red-line); }
+.ig-ev .txt { overflow: hidden; text-overflow: ellipsis; color: var(--muted); min-width: 0; }
 
 /* 谁没投降 */
-.lb-surrender { align-self: center; width: min(612px, 100%); margin-top: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.lb-surrender-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.lb-surrender-head b { font: 700 var(--cd-fs-3) var(--cd-sans); color: var(--cd-hx-gold-2); }
-.lb-surrender-head span { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); line-height: 1.5; }
-.lb-surrender-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-surrender-ctrl input { width: 54px; height: 28px; padding: 0 6px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 50%); color: rgb(var(--cd-hx-text-rgb)); font: 700 var(--cd-fs-2) var(--cd-display-num); text-align: center; }
-.lb-surrender-ctrl .lb-btn { height: 28px; padding: 0 10px; font-size: var(--cd-fs-1); }
-.lb-surrender-ctrl small { color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-surrender-note { color: var(--cd-hx-gold-2) !important; }
-.lb-surrender-list { display: flex; flex-direction: column; gap: 4px; }
-.lb-surrender-row { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1.4fr) 54px; align-items: center; gap: 8px; min-height: 36px; padding: 3px 8px 3px 5px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-2); }
-.lb-surrender-row img { width: 26px; height: 26px; border-radius: 3px; object-fit: cover; }
-.lb-surrender-empty { width: 26px; height: 26px; border: 1px dashed rgb(var(--cd-white-rgb) / 14%); border-radius: 3px; }
-.lb-surrender-row .nm { color: rgb(var(--cd-hx-text-rgb)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-surrender-row .rate { color: rgb(var(--cd-hx-text-2-rgb)); font-size: var(--cd-fs-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-surrender-row .tag { justify-self: end; padding: 2px 7px; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 3px; color: rgb(var(--cd-hx-text-2-rgb)); font-size: var(--cd-fs-1); white-space: nowrap; }
-.lb-surrender-row.is-no { border-color: rgb(var(--cd-hx-danger-rgb) / 55%); }
-.lb-surrender-row.is-no .tag { border-color: rgb(var(--cd-hx-danger-rgb) / 65%); color: rgb(var(--cd-hx-danger-rgb)); }
-.lb-surrender-row.is-agree .tag { border-color: rgb(var(--cd-hx-win-rgb) / 60%); color: rgb(var(--cd-hx-win-rgb)); }
+.ig-sur-ctrl { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex: none; }
+.ig-sur-ctrl label { font-size: var(--fs-1); color: var(--text-2); white-space: nowrap; }
+.ig-sur-ctrl input { width: 52px; height: 28px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(5, 9, 13, 0.6); color: var(--text); text-align: center; font-family: var(--font-num); font-size: 16px; font-weight: 700; outline: none; }
+.ig-sur-ctrl input:focus { border-color: var(--amber-line); }
+.ig-sur-ctrl .btn { height: 28px; padding: 0 12px; border: 1px solid var(--amber-line); border-radius: var(--r-sm); background: var(--amber-soft); color: var(--amber-2); font-size: var(--fs-1); font-weight: 700; font-family: var(--font-sans); cursor: pointer; white-space: nowrap; }
+.ig-sur-ctrl .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ig-sur-ctrl .note { font-size: var(--fs-1); color: var(--dim); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-sur-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; flex: 1; min-height: 0; }
+.ig-sur { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 2px; border-radius: var(--r-sm); background: rgba(5, 9, 13, 0.5); border: 1px solid var(--line-soft); min-width: 0; text-align: center; overflow: hidden; }
+.ig-sur > * { flex: none; }
+.ig-sur b, .ig-sur span, .ig-sur em { line-height: 1.2; }
+.ig-sur.is-agree { border-color: rgba(79, 227, 193, 0.35); }
+.ig-sur.is-no { border-color: rgba(255, 111, 107, 0.5); background: rgba(255, 111, 107, 0.08); }
+.ig-sur .ig-sur-avatar { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; object-fit: cover; font-size: 12px; flex: none; }
+.ig-sur b { font-size: var(--fs-1); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ig-sur span { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ig-sur em { font-style: normal; font-size: var(--fs-1); font-weight: 700; }
+.ig-sur.is-agree em { color: var(--teal); }
+.ig-sur.is-no em { color: var(--red); }
+.ig-sur em.idle { color: var(--muted); }
+
+@media (max-width: 1599px) {
+  .ig-clock b { font-size: 28px; }
+  .ig-head { gap: 10px; }
+  .ig-tabs button { padding: 0 12px; }
+  .ig-board { gap: 10px; }
+  .ig-board .d-trow-head { height: 22px; }
+  .ig-board .d-trow-head b { font-size: 15px; }
+  .ig-board .d-trow-head .wr { font-size: 20px; }
+  .ig-board .d-trow-head .kda { font-size: 17px; }
+  .ig-board .d-trow-cards { gap: 7px; }
+  .ig-board .d-tcard { padding: 7px 7px 5px; gap: 3px; }
+  .ig-board .d-tc-top .avatar { width: 34px; height: 34px; }
+  .ig-board .d-tc-top .nm b { font-size: 12px; }
+  .ig-board .d-tc-wr b { font-size: 25px; }
+  .ig-board .d-tc-kda b { font-size: 18px; }
+  .ig-board .d-tc-box { padding: 3px 5px; }
+  .ig-board .d-tc-box .v b { font-size: 16px; }
+  .ig-board .d-tc-tags em { padding: 2px 4px; }
+  .ig-board .d-tc-lanes .lane { padding: 1px 4px; }
+  .ig-board .d-tc-champs > img, .ig-board .d-tc-champs > .lb-champ-fallback:not(.none) { width: 23px; height: 23px; }
+  .ig-board .d-tr { min-height: 24px; }
+  .ig-board .d-tr .tr-icon { width: 24px; height: 24px; }
+  .ig-board .d-tr .tr-kda { font-size: 15px; }
+  .ig-live em { padding: 2px 4px; }
+  .ig-live-grid { grid-template-rows: minmax(0, 1fr) 150px; }
+  .ig-lrow { gap: 8px; padding: 0 10px 0 8px; }
+  .ig-lrow .champ { width: 42px; height: 42px; border-radius: 8px; }
+  .ig-lrow .who b { font-size: 13px; }
+  .ig-lrow .kda b { font-size: 22px; }
+  .ig-lrow .meta b { font-size: 14px; }
+  .ig-lrow .tag { padding: 3px 6px; }
+  .ig-lchamps .lb-champ-img, .ig-lchamps .lb-champ-fallback { width: 22px; height: 22px; }
+  .ig-sur-ctrl .note { display: none; }
+  .ig-panel { padding: 8px 10px; }
+  .ig-panel-head span { display: none; }
+  .ig-ev b { max-width: 110px; }
+}
