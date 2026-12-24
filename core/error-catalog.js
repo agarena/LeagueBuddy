@@ -226,6 +226,46 @@ const ERRORS = Object.freeze({
     ],
     actions: ['manualDownload', 'copyError'],
   },
+  GPU_ACCEL_UNAVAILABLE: {
+    title: '图形加速异常',
+    reason: '图形进程崩溃或硬件加速不可用，可能导致窗口黑屏、花屏、白屏或界面卡顿。',
+    solutions: [
+      '在设置中开启「低配兼容模式」并重启程序，让程序改用软件渲染。',
+      '更新显卡驱动；如果最近更新过驱动或超频，先恢复默认后重试。',
+      '仍然黑屏或崩溃时，请导出诊断包或复制 startup.log 发给开发者。',
+    ],
+    actions: ['retry', 'copyError', 'openLogFolder'],
+  },
+  SINGLE_INSTANCE_EXISTS: {
+    title: '已有实例或残留进程',
+    reason: '已经有一个 LeagueBuddy 在运行，或上次异常退出留下了残留进程，本次启动被接管或直接退出。',
+    solutions: [
+      '如果之前打开的 LeagueBuddy 窗口还在，直接切换到那个窗口即可。',
+      '在任务管理器中结束所有 LeagueBuddy / LeagueBuddyCore 进程后重新打开。',
+      '如果仍然没有窗口，请复制 startup.log 发给开发者。',
+    ],
+    actions: ['retry', 'copyError', 'openLogFolder'],
+  },
+  SHUTDOWN_TIMEOUT: {
+    title: '退出等待超时',
+    reason: '关闭程序时后台服务未在限定时间内停止，程序强制结束了进程，可能留下未保存的数据或残留进程。',
+    solutions: [
+      '确认没有残留的 LeagueBuddy / LeagueBuddyCore 进程；必要时在任务管理器中结束。',
+      '重新打开程序后检查设置和数据是否正常。',
+      '如果反复出现，请复制 startup.log 发给开发者。',
+    ],
+    actions: ['copyError', 'openLogFolder'],
+  },
+  PERMISSION_DENIED: {
+    title: '权限不足',
+    reason: '当前权限不足，程序无法访问或启动目标文件或目录。',
+    solutions: [
+      '点击「以管理员身份重启」，或在关闭程序后右键 LeagueBuddy.exe 选择「以管理员身份运行」。',
+      '把程序解压到当前用户可写的目录（例如 D:\\Tools\\LeagueBuddy），不要放在 Program Files 或只读盘。',
+      '检查安全软件是否拦截了程序或目标程序；必要时加入白名单后重试。',
+    ],
+    actions: ['elevate', 'retry', 'copyError'],
+  },
 })
 
 const CODE_ALIASES = Object.freeze({
@@ -245,6 +285,18 @@ const CODE_ALIASES = Object.freeze({
   EBUSY: 'UPDATE_APPLY_LOCKED',
   EACCES: 'UPDATE_APPLY_PERMISSION',
   EPERM: 'UPDATE_APPLY_PERMISSION',
+  ACCESS_DENIED: 'PERMISSION_DENIED',
+  PERMISSION_ERROR: 'PERMISSION_DENIED',
+  GPU_CRASH: 'GPU_ACCEL_UNAVAILABLE',
+  GPU_CRASHED: 'GPU_ACCEL_UNAVAILABLE',
+  GPU_PROCESS_CRASHED: 'GPU_ACCEL_UNAVAILABLE',
+  HARDWARE_ACCELERATION_FAILED: 'GPU_ACCEL_UNAVAILABLE',
+  SINGLE_INSTANCE: 'SINGLE_INSTANCE_EXISTS',
+  SECOND_INSTANCE: 'SINGLE_INSTANCE_EXISTS',
+  RESIDUAL_PROCESS: 'SINGLE_INSTANCE_EXISTS',
+  EXIT_WAIT_TIMEOUT: 'SHUTDOWN_TIMEOUT',
+  ELEVATION_DENIED: 'ELEVATE_CANCELED',
+  WEGAME_EACCES: 'WEGAME_LAUNCH_FAILED',
 })
 
 function normalizeCode(code) {
