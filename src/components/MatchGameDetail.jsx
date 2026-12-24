@@ -375,6 +375,19 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
   const teams = useMemo(() => groupTeams(participants), [participants])
   const teamStatMap = adapted?.teams?.teamStatMap || {}
   const frames = adapted?.frames || []
+  const perksAvailable = useMemo(
+    () => participants.some((p) => (p.perks?.styles || []).some((s) => (s.selections || []).some((sel) => sel.perk !== 0))),
+    [participants]
+  )
+  const tabs = useMemo(
+    () => TABS.filter(([key]) => {
+      if (key === 'runes') return perksAvailable
+      if (key === 'builds') return adapted?.basicInfo?.dataSource === 'sgp'
+      return true
+    }),
+    [perksAvailable, adapted]
+  )
+  const activeTab = tabs.some(([key]) => key === tab) ? tab : 'summary'
 
   if (loading) {
     return <div className="mg-detail loading"><span className="spin" aria-label="加载中" /> 正在读取对局详情…</div>
@@ -401,13 +414,13 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
     <div className="mg-detail mg2-detail">
       <div className="mg2-head">
         <div className="mg2-tabs" role="tablist" aria-label="对局详情页签">
-          {TABS.map(([key, label]) => (
+          {tabs.map(([key, label]) => (
             <button
               key={key}
               type="button"
               role="tab"
-              aria-selected={tab === key}
-              className={'mg2-tab' + (tab === key ? ' is-on' : '')}
+              aria-selected={activeTab === key}
+              className={'mg2-tab' + (activeTab === key ? ' is-on' : '')}
               onClick={() => setTab(key)}
             >
               {label}
@@ -419,7 +432,7 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
         </div>
       </div>
 
-      {tab === 'summary' ? (
+      {activeTab === 'summary' ? (
         <div className="mg2-summary">
           {teams.map((team) => (
             <TeamSummary
@@ -433,11 +446,11 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
           ))}
         </div>
       ) : null}
-      {tab === 'details' ? <DetailsTable participants={participants} assets={assets} /> : null}
-      {tab === 'runes' ? <RunesTab participants={participants} assets={assets} /> : null}
-      {tab === 'events' ? <EventsTab frames={frames} participants={participants} assets={assets} /> : null}
-      {tab === 'builds' ? <BuildsTab participants={participants} frames={frames} assets={assets} /> : null}
-      {tab === 'timeline' ? <TimelineTab frames={frames} participants={participants} /> : null}
+      {activeTab === 'details' ? <DetailsTable participants={participants} assets={assets} /> : null}
+      {activeTab === 'runes' ? <RunesTab participants={participants} assets={assets} /> : null}
+      {activeTab === 'events' ? <EventsTab frames={frames} participants={participants} assets={assets} /> : null}
+      {activeTab === 'builds' ? <BuildsTab participants={participants} frames={frames} assets={assets} /> : null}
+      {activeTab === 'timeline' ? <TimelineTab frames={frames} participants={participants} /> : null}
     </div>
   )
 }
