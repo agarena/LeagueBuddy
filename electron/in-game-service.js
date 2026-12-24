@@ -17,6 +17,7 @@ const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-w
 const { createSurrenderProbe, PROBE_SUBSCRIPTIONS } = require('../core/in-game/surrender-probe')
 const { createEventRuleEngine, extractSnapshot } = require('../core/in-game/event-rules')
 const { createClipTriggerDetector } = require('../core/in-game/clip-trigger')
+const { createEventEmitter } = require('../core/ai/event-log')
 const { getFriendSnapshot } = require('../core/matches/friends')
 const {
   PLAY_AGAIN_DELAYS,
@@ -85,6 +86,9 @@ function createInGameService(options = {}) {
   const teammateStoreLoader = typeof options.loadTeammateStore === 'function' ? options.loadTeammateStore : loadTeammateStore
   const names = loadNames()
   if (options.dataDir) opgg.configure({ dataDir: options.dataDir })
+  const eventLog = options.eventLog || options.aiEventLog || null
+  const events = createEventEmitter({ eventLog, now })
+  const EVENT_SOURCE = 'in-game-service'
 
   let stopped = true
   let ticking = false
@@ -133,6 +137,8 @@ function createInGameService(options = {}) {
   let lastReconnectFailed = false
   let lastSuggestion = null
   let lastSelfChampionId = 0
+  let liveGameSession = null
+  let lastLiveSummary = null
 
   // 对局中状态：LCU 阵容 + Live Client Data（时间/KDA/补刀）
   let inGameRoster = null
@@ -376,6 +382,54 @@ function createInGameService(options = {}) {
         assists: selfLive.assists,
       } : null,
     }
+  }
+
+  // ---- AI 事件上报：只在进入 / 离开对局时写事实；未注入 eventLog 时 emitter 自动跳过 ----
+  function emitLiveEvent(type, facts, meta = {}) {
+    try {
+      return events.emit(type, facts, { source: EVENT_SOURCE, ...meta })
+    } catch {
+      return null
+    }
+  }
+
+  function emitGameStarted(roster, flow) {
+    const gameId = flow && flow.gameData && flow.gameData.gameId != null ? flow.gameData.gameId : null
+    const self = roster && Array.isArray(roster.members) ? roster.members.find((member) => member && member.isSelf) : null
+    const selfChampionId = Number(self && self.championId) || 0
+    const queueId = Number(inGameQueueId) || Number(roster && roster.gameInfo && roster.gameInfo.queueId) || 0
+    const gameMode = String(
+      (roster && roster.gameInfo && roster.gameInfo.gameMode) ||
+      (liveSnapshot && liveSnapshot.mode) ||
+      (lastSelectRoster && lastSelectRoster.state && lastSelectRoster.state.gameMode) ||
+      ''
+    )
+    const mapName = String((liveSnapshot && liveSnapshot.mapName) || '')
+    const at = now()
+    liveGameSession = { at, gameId }
+    emitLiveEvent('live.game_started', {
+      at,
+      queueId,
+      gameMode,
+      mapName,
+      selfChampionId,
+      selfChampionName: selfChampionId ? (championName(selfChampionId, names) || '') : '',
+    }, { gameId })
+  }
+
+  function emitGameEnded() {
+    const summary = lastLiveSummary || buildInGameSummary()
+    const gameId = liveGameSession && liveGameSession.gameId != null ? liveGameSession.gameId : null
+    emitLiveEvent('live.game_ended', {
+      at: now(),
+      queueId: Number(inGameQueueId) || 0,
+      gameTime: Math.max(0, Math.round(Number(summary && summary.time) || 0)),
+      result: 'unknown',
+      allyKills: Number(summary && summary.allyKills) || 0,
+      enemyKills: Number(summary && summary.enemyKills) || 0,
+    }, { gameId })
+    liveGameSession = null
+    lastLiveSummary = null
   }
 
   function buildInGamePanelPayload() {
@@ -654,6 +708,7 @@ function createInGameService(options = {}) {
       .then((raw) => {
         if (stopped) return
         liveSnapshot = raw ? normalizeLiveGame(raw) : null
+        if (liveSnapshot) lastLiveSummary = buildInGameSummary()
         try { processLiveRules(raw) } catch { /* 规则失败不影响对局数据 */ }
         try { processClipTriggers(raw) } catch { /* 录制失败不影响对局数据 */ }
         if (isInGamePhase(currentPhase)) publishCurrent()
@@ -1033,6 +1088,8 @@ function createInGameService(options = {}) {
         if (inGamePhaseActive) {
           inGamePhaseActive = false
           inGameRoster = null
+          liveGameSession = null
+          lastLiveSummary = null
           setLiveLoop(false)
         }
         publishCapsule({ phase: '', readyCheck: null, lobby: null, searching: false })
@@ -1062,6 +1119,8 @@ function createInGameService(options = {}) {
       // 对局中：保持胶囊在线，收起播放实时数据；进入对局时自动收起，避免挡住画面
       if (inGameNow && !inGamePhaseActive) {
         inGamePhaseActive = true
+        liveGameSession = null
+        lastLiveSummary = null
         if (panelExpanded) {
           panelExpanded = false
           try { settingsStore && settingsStore.save({ champSelect: { floatExpanded: false } }) } catch { /* ignore */ }
@@ -1070,6 +1129,7 @@ function createInGameService(options = {}) {
         }
         setLiveLoop(!isLowSpec())
       } else if (!inGameNow && inGamePhaseActive) {
+        try { emitGameEnded() } catch { /* 事件上报失败不影响对局状态 */ }
         inGamePhaseActive = false
         inGameRoster = null
         setLiveLoop(false)
@@ -1305,6 +1365,9 @@ function createInGameService(options = {}) {
           if (roster) inGameQueueId = Number(roster.gameInfo && roster.gameInfo.queueId) || inGameQueueId
         }
         if (roster) inGameRoster = roster
+        if (inGameNow && inGameRoster && !liveGameSession) {
+          try { emitGameStarted(inGameRoster, flow) } catch { /* 事件上报失败不影响对局状态 */ }
+        }
         if (prefetchTeammates && inGameRoster) {
           const mode = modeForQueue(inGameQueueId || (lastSelectRoster && lastSelectRoster.state && lastSelectRoster.state.queueId) || 0)
           const limit = Math.max(1, Number(s.defaultLoadCount) || 50)
@@ -1411,6 +1474,8 @@ function createInGameService(options = {}) {
     playAgainTimer = null
     inGamePhaseActive = false
     inGameRoster = null
+    liveGameSession = null
+    lastLiveSummary = null
     setLiveLoop(false)
     try { watch.stop() } catch { /* ignore */ }
     if (floatWindow && typeof floatWindow.hide === 'function') floatWindow.hide()

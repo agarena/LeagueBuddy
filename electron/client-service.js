@@ -3,11 +3,15 @@
 // 主窗口「客户端」页面的数据服务：监听 LCU 阶段事件并整理房间 / 匹配 / BP / 结算状态，
 // 同时提供页面按钮对应的 LCU 操作（建房、邀请、准备、排队、接受对局、选人禁用等）。
 
+const fs = require('node:fs')
+const path = require('node:path')
 const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const { createBenchHoldTracker } = require('../core/client/bench-hold')
 const { getAutoStartPause, clearAutoStartPause } = require('../core/in-game/auto-start-pause')
+const { createEventEmitter } = require('../core/ai/event-log')
+const { readyCheckDeclinedBySelf } = require('../core/in-game/lobby-automation')
 const {
   MODE_GROUPS,
   getQueueCatalog,
@@ -37,6 +41,26 @@ const QUEUE_CATALOG_RETRY_MS = 20 * 1000
 const SUMMONER_TTL_MS = 60 * 1000
 const REJOIN_TTL_MS = 12 * 1000
 const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
+const RETURN_TO_LOBBY_PHASES = new Set(['Matchmaking', 'ReadyCheck', 'ChampSelect', 'GameStart', 'InProgress', 'Reconnect', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame'])
+const POST_GAME_PHASES = new Set(['GameStart', 'InProgress', 'Reconnect', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame'])
+const EVENT_SOURCE = 'client-service'
+
+let championNames = null
+function loadChampionNames() {
+  if (championNames) return championNames
+  championNames = {}
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'champion-names.json'), 'utf8'))
+    if (raw && raw.names && typeof raw.names === 'object') championNames = raw.names
+  } catch { /* 读不到英雄名表时留空，事件里只记 ID */ }
+  return championNames
+}
+
+function championNameOf(id) {
+  const key = String(Number(id) || 0)
+  if (!key || key === '0') return ''
+  return String(loadChampionNames()[key] || '')
+}
 
 // 操作失败日志里的请求体摘要：截断并隐藏房间密码
 function bodySummary(body) {
@@ -55,6 +79,8 @@ function createClientService(options = {}) {
   const broadcast = typeof options.broadcast === 'function' ? options.broadcast : () => {}
   const now = typeof options.now === 'function' ? options.now : Date.now
   const log = typeof options.log === 'function' ? options.log : () => {}
+  const eventLog = options.eventLog || options.aiEventLog || null
+  const events = createEventEmitter({ eventLog, now })
 
   let stopped = true
   let ticking = false
@@ -124,10 +150,284 @@ function createClientService(options = {}) {
     if (tickTimer && typeof tickTimer.unref === 'function') tickTimer.unref()
   }
 
-  function publish(next) {
-    state = next
+  // ---- AI 事件上报：只在状态前后变化时写事实，未注入 eventLog 时 emitter 自动跳过 ----
+  let matchmakingStartedAt = 0
+  let lastDeclineAt = 0
+  let lockedCells = new Map()
+  let lastTurnKey = ''
+
+  function emitEvent(type, facts, meta = {}) {
+    try {
+      return events.emit(type, facts, { source: EVENT_SOURCE, ...meta })
+    } catch {
+      return null
+    }
+  }
+
+  function memberKey(member) {
+    if (!member) return ''
+    return String(member.puuid || `sid:${member.summonerId || ''}`)
+  }
+
+  function selectCellKey(member, tag) {
+    if (!member) return ''
+    if (member.cellId != null) return `${tag}:${member.cellId}`
+    if (member.puuid) return `${tag}:${member.puuid}`
+    return ''
+  }
+
+  function readyCheckIdOf(readyCheck, ctx, at) {
+    const raw = ctx && ctx.readyCheckRaw && typeof ctx.readyCheckRaw === 'object' ? ctx.readyCheckRaw : null
+    const rawId = raw ? (raw.id != null ? raw.id : (raw.readyCheckId != null ? raw.readyCheckId : (raw.readyCheck && raw.readyCheck.id))) : ''
+    if (rawId != null && rawId !== '') return String(rawId)
+    if (ctx && ctx.readyCheckId) return String(ctx.readyCheckId)
+    const deadline = Number(readyCheck && readyCheck.deadlineAt) || 0
+    return deadline ? `deadline-${deadline}` : `ready-check-${at}`
+  }
+
+  function declineSignature(readyCheck) {
+    if (!readyCheck || !readyCheck.active) return ''
+    const ids = Array.isArray(readyCheck.declinerIds) ? readyCheck.declinerIds.filter((id) => Number(id) > 0) : []
+    const declined = readyCheck.declined === true || String(readyCheck.playerResponse || '') === 'Declined'
+    if (!declined && !ids.length) return ''
+    return `${declined ? 'declined' : 'ids'}|${ids.join(',')}`
+  }
+
+  function resetEventTracking() {
+    matchmakingStartedAt = 0
+    lockedCells = new Map()
+    lastTurnKey = ''
+  }
+
+  function trackStateEvents(before, next, ctx = {}) {
+    const at = now()
+    const prev = before && typeof before === 'object' ? before : {}
+    const prevConnected = prev.connected === true
+    const nextConnected = next && next.connected === true
+    const prevPhase = String(prev.phase || '')
+    const nextPhase = String(next && next.phase || '')
+
+    if (!prevConnected && nextConnected) {
+      const conn = ctx.conn || {}
+      const summoner = (next && next.summoner) || {}
+      emitEvent('connection.lcu_established', {
+        at,
+        port: Number(conn.port) || 0,
+        source: String(conn.source || ''),
+        summonerName: String(summoner.gameName || summoner.displayName || ''),
+        summonerTag: String(summoner.tagLine || ''),
+      })
+    } else if (prevConnected && !nextConnected) {
+      resetEventTracking()
+      const facts = {
+        at,
+        reason: String(ctx.reason || '与英雄联盟客户端的连接已断开'),
+        code: String(ctx.code || 'LCU_CONNECT_FAILED'),
+      }
+      if (typeof ctx.clientRunning === 'boolean') facts.clientRunning = ctx.clientRunning
+      emitEvent('connection.lcu_lost', facts, { severity: 'warn' })
+    }
+
+    if (!nextConnected) return
+
+    const prevLobby = prev.lobby && prev.lobby.exists ? prev.lobby : null
+    const nextLobby = next.lobby && next.lobby.exists ? next.lobby : null
+    const lobby = nextLobby || prevLobby || {}
+
+    // 房间成员：只在同一个房间内比较，换房不报全员进出
+    if (prevLobby && nextLobby) {
+      const prevParty = String(prevLobby.partyId || prevLobby.lobbyId || '')
+      const nextParty = String(nextLobby.partyId || nextLobby.lobbyId || '')
+      if (!prevParty || !nextParty || prevParty === nextParty) {
+        const partyId = nextParty || prevParty
+        const prevMembers = new Map((Array.isArray(prevLobby.members) ? prevLobby.members : []).map((m) => [memberKey(m), m]))
+        const nextMembers = new Map((Array.isArray(nextLobby.members) ? nextLobby.members : []).map((m) => [memberKey(m), m]))
+        const memberCount = nextMembers.size
+        for (const [key, member] of nextMembers) {
+          if (!key || prevMembers.has(key)) continue
+          emitEvent('room.member_joined', {
+            at,
+            summonerId: Number(member.summonerId) || 0,
+            puuid: String(member.puuid || ''),
+            name: String(member.name || ''),
+            gameName: String(member.gameName || ''),
+            tagLine: String(member.tagLine || ''),
+            isLeader: member.isLeader === true,
+            partyId,
+            memberCount,
+          })
+        }
+        for (const [key, member] of prevMembers) {
+          if (!key || nextMembers.has(key)) continue
+          emitEvent('room.member_left', {
+            at,
+            summonerId: Number(member.summonerId) || 0,
+            puuid: String(member.puuid || ''),
+            name: String(member.name || ''),
+            partyId,
+            memberCount,
+          })
+        }
+      }
+    }
+
+    // 匹配开始 / 取消（匹配成功进入准备确认或选人算找到，不算取消）
+    if (prevPhase !== 'Matchmaking' && nextPhase === 'Matchmaking') {
+      matchmakingStartedAt = at
+      emitEvent('lobby.matchmaking_started', {
+        at,
+        queueId: Number(lobby.queueId) || 0,
+        queueName: String(lobby.queueName || ''),
+        partyId: String(lobby.partyId || ''),
+        memberCount: Array.isArray(lobby.members) ? lobby.members.length : 0,
+      })
+    } else if (prevPhase === 'Matchmaking' && nextPhase !== 'Matchmaking') {
+      const found = nextPhase === 'ReadyCheck' || nextPhase === 'ChampSelect'
+      if (!found) {
+        const startedAt = matchmakingStartedAt || Number(next && next.search && next.search.startedAt) || 0
+        emitEvent('lobby.matchmaking_cancelled', {
+          at,
+          queueId: Number(lobby.queueId) || 0,
+          elapsedSec: startedAt ? Math.max(0, Math.round((at - startedAt) / 1000)) : 0,
+        })
+      }
+      matchmakingStartedAt = 0
+    }
+
+    // 确认对局：出现 / 接受 / 拒绝
+    const prevReady = prev.readyCheck && typeof prev.readyCheck === 'object' ? prev.readyCheck : {}
+    const nextReady = next.readyCheck && typeof next.readyCheck === 'object' ? next.readyCheck : {}
+    const readyId = readyCheckIdOf(nextReady, ctx, at)
+    if (!prevReady.active && nextReady.active) {
+      emitEvent('lobby.ready_check_shown', {
+        at,
+        readyCheckId: readyId,
+        deadlineAt: Number(nextReady.deadlineAt) || 0,
+        queueId: Number(lobby.queueId) || 0,
+      })
+    }
+    if (nextReady.active && nextReady.accepted === true && prevReady.accepted !== true) {
+      const raw = ctx.readyCheckRaw && typeof ctx.readyCheckRaw === 'object' ? ctx.readyCheckRaw : {}
+      const acceptedRaw = raw.acceptedCount != null ? raw.acceptedCount : raw.numAccepted
+      emitEvent('lobby.ready_check_accepted', {
+        at,
+        readyCheckId: readyId,
+        bySelf: true,
+        acceptedCount: Number.isFinite(Number(acceptedRaw)) ? Number(acceptedRaw) : 0,
+      })
+    }
+    const prevDecline = declineSignature(prevReady)
+    const nextDecline = declineSignature(nextReady)
+    if (nextDecline && nextDecline !== prevDecline) {
+      const ids = Array.isArray(nextReady.declinerIds) ? nextReady.declinerIds.filter((id) => Number(id) > 0) : []
+      const selfSummonerId = Number((next.summoner && next.summoner.summonerId) || ctx.selfSummonerId) || 0
+      const bySelf = readyCheckDeclinedBySelf({ readyCheck: nextReady, selfSummonerId })
+      const declinerId = ids.length ? Number(ids[0]) : (bySelf ? selfSummonerId : 0)
+      const member = nextLobby && Array.isArray(nextLobby.members)
+        ? nextLobby.members.find((m) => m && Number(m.summonerId) === declinerId)
+        : null
+      lastDeclineAt = at
+      emitEvent('lobby.ready_check_declined', {
+        at,
+        readyCheckId: readyId,
+        bySelf,
+        declinerSummonerId: declinerId,
+        declinerName: member ? String(member.name || '') : (bySelf && next.summoner ? String(next.summoner.gameName || '') : ''),
+      })
+    }
+
+    // 回到大厅：从匹配 / 准备确认 / 选人 / 对局返回
+    if (nextPhase === 'Lobby' && prevPhase !== 'Lobby' && RETURN_TO_LOBBY_PHASES.has(prevPhase)) {
+      let reason = 'other'
+      if (prevPhase === 'Matchmaking') reason = 'matchmaking-cancelled'
+      else if (prevPhase === 'ChampSelect') reason = 'dodge'
+      else if (prevPhase === 'ReadyCheck') {
+        const declined = declineSignature(prevReady) !== '' || (lastDeclineAt > 0 && at - lastDeclineAt <= 15000)
+        reason = declined ? 'ready-check-declined' : 'other'
+      } else if (POST_GAME_PHASES.has(prevPhase)) reason = 'post-game'
+      emitEvent('lobby.returned_to_lobby', {
+        at,
+        queueId: Number(nextLobby && nextLobby.queueId) || Number(prevLobby && prevLobby.queueId) || 0,
+        reason,
+      })
+      lastDeclineAt = 0
+    }
+
+    // 选人阶段：进入选人 / 轮到我 / 英雄锁定
+    const prevSelect = prev.champSelect && prev.champSelect.active ? prev.champSelect : null
+    const nextSelect = next.champSelect && next.champSelect.active ? next.champSelect : null
+    if (!nextSelect) {
+      lockedCells = new Map()
+      lastTurnKey = ''
+    } else {
+      const myTeam = Array.isArray(nextSelect.myTeam) ? nextSelect.myTeam : []
+      const theirTeam = Array.isArray(nextSelect.theirTeam) ? nextSelect.theirTeam : []
+      const teamRows = [
+        ...myTeam.map((member) => ({ member, tag: 'ally' })),
+        ...theirTeam.map((member) => ({ member, tag: 'enemy' })),
+      ]
+      if (!prevSelect) {
+        emitEvent('champSelect.started', {
+          at,
+          queueId: Number(nextSelect.queueId) || 0,
+          gameMode: String(nextSelect.gameMode || ''),
+          side: String(nextSelect.side || 'unknown'),
+          localCellId: Number(nextSelect.localCellId) || 0,
+        })
+        lockedCells = new Map()
+        lastTurnKey = ''
+        // 中途接入（客户端已在选人）时把已锁定的格子记为基线，不补报「刚刚锁定」
+        for (const row of teamRows) {
+          if (row.member && row.member.isLocked && Number(row.member.championId) > 0) {
+            const cellKey = selectCellKey(row.member, row.tag)
+            if (cellKey) lockedCells.set(cellKey, Number(row.member.championId))
+          }
+        }
+      }
+      const localAction = nextSelect.localAction ||
+        (Array.isArray(nextSelect.actions) ? nextSelect.actions.find((a) => a && a.isLocal && a.isInProgress) : null) || null
+      const turnKey = localAction ? `${localAction.id}|${localAction.type}` : ''
+      if (turnKey && turnKey !== lastTurnKey) {
+        emitEvent('champSelect.my_turn', {
+          at,
+          actionId: Number(localAction.id) || 0,
+          actionType: String(localAction.type || 'pick'),
+          championId: Number(localAction.championId) || Number(nextSelect.currentChampion) || 0,
+          remainingMs: Math.max(0, Number(nextSelect.timer && nextSelect.timer.leftMs) || 0),
+        })
+      }
+      lastTurnKey = turnKey
+      const actions = Array.isArray(nextSelect.actions) ? nextSelect.actions : []
+      for (const row of teamRows) {
+        const member = row.member
+        if (!member || !member.isLocked || !(Number(member.championId) > 0)) continue
+        const cellKey = selectCellKey(member, row.tag)
+        if (!cellKey || lockedCells.has(cellKey)) continue
+        lockedCells.set(cellKey, Number(member.championId))
+        const championId = Number(member.championId) || 0
+        const action = actions.find((a) => a && a.type === 'pick' && a.completed &&
+          Number(a.actorCellId) === Number(member.cellId) && Number(a.championId) === championId)
+        emitEvent('champSelect.champion_locked', {
+          at,
+          actionId: Number(action && action.id) || 0,
+          championId,
+          championName: String(member.championName || championNameOf(championId) || ''),
+          bySelf: member.isSelf === true,
+        })
+      }
+    }
+  }
+
+  function publish(next, ctx) {
     const json = JSON.stringify(next)
-    if (json === lastJson) return
+    if (json === lastJson) {
+      state = next
+      return
+    }
+    try {
+      trackStateEvents(state, next, ctx || {})
+    } catch { /* 事件上报失败不影响状态发布 */ }
+    state = next
     lastJson = json
     broadcast('client:state', next)
   }
@@ -395,7 +695,7 @@ function createClientService(options = {}) {
       let conn = await discover({ force: false })
       if (!conn) {
         markDisconnected()
-        publish(disconnectedState())
+        publish(disconnectedState(), { reason: '未发现可用的客户端连接（客户端已关闭或尚未就绪）', code: 'CLIENT_NOT_RUNNING' })
         return state
       }
 
@@ -408,13 +708,13 @@ function createClientService(options = {}) {
         const fresh = await discover({ force: true }).catch(() => null)
         if (!fresh) {
           markDisconnected()
-          publish(disconnectedState())
+          publish(disconnectedState(), { reason: '客户端未响应游戏流程状态查询，连接已断开', code: 'LCU_CONNECT_FAILED' })
           return state
         }
         phaseRaw = await lcu(fresh, '/lol-gameflow/v1/gameflow-phase')
         if (phaseRaw == null) {
           markDisconnected()
-          publish(disconnectedState())
+          publish(disconnectedState(), { reason: '客户端未响应游戏流程状态查询，连接已断开', code: 'LCU_CONNECT_FAILED' })
           return state
         }
         conn = fresh
@@ -545,6 +845,10 @@ function createClientService(options = {}) {
         queueCatalog: { ...queueStatus },
         pendingRejoin: !!pendingRejoin,
         autoStartPause: getAutoStartPause(),
+      }, {
+        conn,
+        readyCheckRaw: readyRaw,
+        selfSummonerId: (summoner && summoner.summonerId) || (conn.summoner && conn.summoner.summonerId) || 0,
       })
 
       if (ACTIVE_PHASES.has(phase)) scheduleHeartbeat()
