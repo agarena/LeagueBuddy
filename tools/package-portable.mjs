@@ -55,6 +55,41 @@ for (const name of fs.readdirSync(unpacked)) {
   }
 }
 
+console.log('[pack] 检查语言包与运行库')
+const keepLanguages = Array.isArray(pkg.build.electronLanguages) ? pkg.build.electronLanguages : []
+if (keepLanguages.length) {
+  const localesDir = path.join(appDir, 'locales')
+  if (!fs.existsSync(localesDir)) fail('缺少 locales 目录：' + localesDir)
+  let removed = 0
+  let removedBytes = 0
+  for (const name of fs.readdirSync(localesDir)) {
+    if (!name.endsWith('.pak')) continue
+    const language = name.slice(0, -'.pak'.length)
+    if (keepLanguages.includes(language)) continue
+    const file = path.join(localesDir, name)
+    removedBytes += fs.statSync(file).size
+    fs.rmSync(file, { force: true })
+    removed += 1
+  }
+  for (const language of keepLanguages) {
+    if (!fs.existsSync(path.join(localesDir, `${language}.pak`))) fail(`语言包缺失：locales/${language}.pak`)
+  }
+  console.log(`[pack] 语言包只保留 ${keepLanguages.join('/')}，清理 ${removed} 个（${(removedBytes / 1048576).toFixed(2)} MB）`)
+} else {
+  console.log('[pack] 未配置 build.electronLanguages，跳过语言包裁剪')
+}
+
+const requiredRuntimeFiles = [
+  path.join('resources', 'app.asar.unpacked', 'node_modules', 'sherpa-onnx-win-x64', 'onnxruntime.dll'),
+  path.join('resources', 'app.asar.unpacked', 'node_modules', 'sherpa-onnx-win-x64', 'onnxruntime_providers_shared.dll'),
+  path.join('resources', 'app.asar.unpacked', 'node_modules', 'sherpa-onnx-win-x64', 'sherpa-onnx-c-api.dll'),
+  path.join('resources', 'app.asar.unpacked', 'node_modules', 'sherpa-onnx-win-x64', 'sherpa-onnx.node'),
+  path.join('resources', 'app.asar.unpacked', 'core', 'vendor', 'akari', 'akari-input-win64.node'),
+]
+for (const rel of requiredRuntimeFiles) {
+  if (!fs.existsSync(path.join(appDir, rel))) fail('缺少运行库：' + rel)
+}
+
 const innerReadme = path.join(appDir, '使用说明.txt')
 if (fs.existsSync(innerReadme)) fs.rmSync(innerReadme, { force: true })
 fs.copyFileSync(path.join(ROOT, 'docs', '使用说明.txt'), path.join(stage, '使用说明.txt'))

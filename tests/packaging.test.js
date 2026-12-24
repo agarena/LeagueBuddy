@@ -82,6 +82,69 @@ test('optional ASR models stay out of the main portable package', () => {
   )
 })
 
+test('安装包语言包只保留 zh-CN 与 en-US（build.electronLanguages 存在时校验）', () => {
+  const languages = pkg.build.electronLanguages
+  if (languages === undefined) return
+  assert.ok(Array.isArray(languages), 'build.electronLanguages 必须是数组')
+  assert.ok(languages.length > 0, 'build.electronLanguages 不能为空')
+  assert.equal(new Set(languages).size, languages.length, 'electronLanguages 不应有重复项')
+  for (const language of languages) {
+    assert.ok(
+      ['zh-CN', 'en-US'].includes(language),
+      `electronLanguages 只允许 zh-CN、en-US，实际包含 ${language}`
+    )
+  }
+  assert.ok(languages.includes('zh-CN'), '必须保留 zh-CN 语言包')
+  assert.ok(languages.includes('en-US'), '必须保留 en-US 回退语言包')
+})
+
+test('打包脚本按 electronLanguages 清理多余语言包，并校验语音模型与原生输入运行库仍在', () => {
+  const pack = fs.readFileSync(path.join(ROOT, 'tools', 'package-portable.mjs'), 'utf8')
+  assert.match(pack, /pkg\.build\.electronLanguages/)
+  assert.match(pack, /localesDir = path\.join\(appDir, 'locales'\)/)
+  assert.match(pack, /\.endsWith\('\.pak'\)/)
+  assert.match(pack, /语言包缺失/)
+  for (const dll of ['onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'sherpa-onnx-c-api.dll', 'sherpa-onnx.node']) {
+    assert.ok(pack.includes(dll), `打包脚本缺少语音模型运行库校验：${dll}`)
+  }
+  assert.match(pack, /akari-input-win64\.node/)
+  assert.match(pack, /缺少运行库/)
+})
+
+test('语音模型运行库随主包打包，且不会被 build.files 排除规则误删', () => {
+  const sherpaDir = path.join(ROOT, 'node_modules', 'sherpa-onnx-win-x64')
+  for (const name of ['onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'sherpa-onnx-c-api.dll', 'sherpa-onnx.node']) {
+    assert.ok(fs.existsSync(path.join(sherpaDir, name)), `缺少语音模型运行库源文件：${name}`)
+  }
+  assert.ok(pkg.build.asarUnpack.includes('node_modules/sherpa-onnx-win-x64/**'))
+  assert.ok(pkg.build.asarUnpack.includes('node_modules/sherpa-onnx-node/**'))
+  const excludes = pkg.build.files.filter((pattern) => pattern.startsWith('!'))
+  assert.equal(
+    excludes.some((pattern) => /sherpa|\.dll|\.node/i.test(pattern)),
+    false,
+    'build.files 的排除规则不得命中语音模型 dll 或原生模块'
+  )
+  assert.ok(pkg.build.files.includes('electron/**/*'))
+})
+
+test('zip 重排规则未被破坏：非 PE 在前、PE 按路径深度垫底、UTF-8 标记与内容校验', () => {
+  const reorder = fs.readFileSync(path.join(ROOT, 'tools', 'reorder-zip.py'), 'utf8')
+  assert.match(reorder, /PE_EXTS = \{'\.exe', '\.dll', '\.node'\}/)
+  assert.match(reorder, /return \(0, 0, index\)/)
+  assert.match(reorder, /depth = info\.filename\.count\('\/'\)/)
+  assert.match(reorder, /return \(1, depth, index\)/)
+  assert.match(reorder, /flag_bits \| 0x800/)
+  assert.match(reorder, /重排后条目顺序校验失败/)
+  assert.match(reorder, /重排后文件内容校验失败/)
+  assert.match(reorder, /重排后 UTF-8 标记缺失/)
+  const pack = fs.readFileSync(path.join(ROOT, 'tools', 'package-portable.mjs'), 'utf8')
+  const reorderIndex = pack.indexOf("path.join(ROOT, 'tools', 'reorder-zip.py')")
+  const shaIndex = pack.indexOf('[pack] SHA256=')
+  assert.ok(reorderIndex > 0 && shaIndex > reorderIndex, '打包流程必须先重排 zip 再输出 SHA256')
+  assert.match(pack, /if \(reorder\.status !== 0\) fail\('zip 条目重排失败'\)/)
+  assert.match(pack, /buildZipName\(version, stamp\)/)
+})
+
 test('third-party notices and vendored Akari license are included in the package', () => {
   assert.ok(pkg.build.files.includes('core/**/*'))
   assert.ok(
