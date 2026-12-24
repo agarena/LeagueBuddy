@@ -42,7 +42,7 @@ test('P2 统一层提供卡片、弹层、空态与控件反馈的共享规则',
     '.ban-card', '.claim-card', '.loot-card', '.cd-wallet-pop', '.cd-refresh-pop',
     '.dc-panel', '.rd-player-results', '.empty', '.cd-state', '.chat-empty',
     '.ban-empty', '.btn', '.cd-seg-btn', '.status-table tbody tr:hover',
-    '.lb-seat:focus-visible', '.dc-check input:focus-visible + span',
+    '.lb-pcard:focus-visible', '.dc-check input:focus-visible + span',
     '::-webkit-scrollbar-track',
   ]) {
     assert.ok(css.includes(selector), `polish.css missing ${selector}`)
@@ -69,7 +69,7 @@ test('所有 deck 样式引用的 --cd-* 令牌都有定义', () => {
 
 test('主要页面的补漏类与设置页细节已存在', () => {
   const room = readDeck('room.css')
-  for (const selector of ['.lb-games-empty', '.lb-detail-sample', '.lb-mains em']) {
+  for (const selector of ['.lb-pcard-nodata', '.lb-pcard-recent', '.lb-team-note']) {
     assert.ok(room.includes(selector), `room.css missing ${selector}`)
   }
   const shell = readDeck('shell.css')

@@ -433,6 +433,14 @@ export async function loadPlayerGames(api, { puuid, mode = 'all', count = PLAYER
   return response.data
 }
 
+// 队伍合体：当前房间成员一起组队的战绩（只统计本人参加过的对局）
+export async function loadTeamSynergy(api, { puuids = [], mode = 'all', count = 1000 } = {}) {
+  if (!api || typeof api.matchTeamSynergy !== 'function') return null
+  const response = await api.matchTeamSynergy({ puuids, mode, count })
+  if (!response?.ok) throw new Error(response?.error || '队伍合体战绩读取失败')
+  return response.data
+}
+
 export async function loadPlayerGameDetail(api, { puuid, gameId, count = PLAYER_DEFAULT_LOAD } = {}) {
   const response = await api.matchPlayerGameDetail({ puuid, gameId, count })
   if (!response?.ok) throw new Error(response?.error || '玩家对局详情读取失败')

@@ -288,7 +288,7 @@
 .switch .track { transition: background-color 0.16s var(--cd-ease); }
 
 /* 客户端流程：焦点环沿用海克斯金，与可操作态一致 */
-.lb-seat:focus-visible,
+.lb-pcard:focus-visible,
 .lb-seat-empty:focus-visible,
 .lb-pc:focus-visible,
 .lb-champ:focus-visible,

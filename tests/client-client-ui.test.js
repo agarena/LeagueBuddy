@@ -12,7 +12,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 function loadBundled(relativePath) {
   const filename = path.join(ROOT, relativePath)
-  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', loader: { '.css': 'empty' }, external: ['react', 'react-dom'], write: false, logLevel: 'silent' })
+  const out = buildSync({ entryPoints: [filename], bundle: true, format: 'cjs', platform: 'node', target: 'node18', jsx: 'automatic', loader: { '.css': 'empty' }, external: ['react', 'react-dom'], write: false, logLevel: 'silent' })
   const loaded = new Module(filename, module)
   loaded.filename = filename
   loaded.paths = Module._nodeModulePaths(path.dirname(filename))
@@ -59,8 +59,6 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     'clientNotify',
     'ModeMenu',
     'RoomScreen',
-    'SearchScreen',
-    'ReadyCheckScreen',
     'DraftScreen',
     'IngameScreen',
     'ResultScreen',
@@ -83,16 +81,10 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     assert.equal(picker.includes(forbidden), false, `选模式不再显示写死的等待时间：${forbidden}`)
   }
 
-  // 房间：角色卡只放结论，明细单独一张面板；总览固定按当前模式 1000 场，历史列表最多 50 场
+  // 房间：英雄卡墙 + 好友列 + 队伍合体；匹配与接受对局都在房间内完成
   const room = read('src/client/room/RoomScreen.jsx')
-  for (const text of ['lb-room-head', 'lb-seats', 'lb-seat-empty', 'startBlockReason', 'AutomationSwitches', 'FriendList', 'MemberDetail', 'useRoomStats', '切换模式', '离开房间', '开始匹配', '开始游戏', '取消准备']) {
+  for (const text of ['lb-room-head', 'lb-wall', 'lb-seat-empty', 'startBlockReason', 'AutomationSwitches', 'FriendList', 'PlayerCard', 'TeamBar', 'ReadyCheckDialog', 'useRoomStats', 'useTeamSynergy', '切换模式', '离开房间', '开始匹配', '开始游戏', '取消准备', '正在匹配', '取消匹配']) {
     assert.ok(room.includes(text), `RoomScreen missing ${text}`)
-  }
-  const seat = read('src/client/room/SeatCard.jsx')
-  for (const text of ['lb-seat', 'lb-seat-form', 'seatSummary', 'Splash']) assert.ok(seat.includes(text), `SeatCard missing ${text}`)
-  const detail = read('src/client/room/MemberDetail.jsx')
-  for (const text of ['lb-kpis', '常用英雄', 'lb-games', '最近 50 场', '当前模式', '完整战绩', 'onOpenStats', 'onOpenGame', 'lb-game']) {
-    assert.ok(detail.includes(text), `MemberDetail missing ${text}`)
   }
   const stats = read('src/client/room/roomStats.js')
   assert.match(stats, /ROOM_STATS_COUNT = 1000/, '房间角色固定按 1000 场分析')
@@ -101,29 +93,25 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   assert.match(stats, /loadPlayerStats\(api, \{ puuid, mode, count: ROOM_STATS_COUNT, refresh/, '队友按当前模式 1000 场拉取并支持增量刷新')
   assert.match(stats, /loadPlayerGames/, '队友历史战绩有兜底读取')
   assert.match(room, /statsModeForQueue\(activeQueue\)/, '总览按大厅当前模式取数据')
-  assert.match(room, /selfSummary\.lastChampionId/, '底图优先取自己上一把英雄')
+  assert.match(room, /cardFromStats\(/, '成员卡由统计数据生成')
   const hook = read('src/client/room/useRoomStats.js')
   assert.match(hook, /refreshNonce/, '每局结束后触发增量刷新')
   assert.match(page, /api\.onMatchAuto/, '每局结束后自动刷新房间卡片')
   assert.match(page, /refreshNonce=\{roomRefreshNonce\}/)
   const friends = read('src/client/room/FriendList.jsx')
-  for (const text of ['lb-search', '已在房间', '已邀请', '离线', '对局中', '已满', '邀请']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
+  for (const text of ['lb-fr-search', '已在房间', '已邀请', '离线', '对局中', '房间已满', '邀请']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
   const switches = read('src/client/room/AutomationSwitches.jsx')
   for (const text of ['autoAccept', 'autoStartMatchmaking', 'role="switch"', 'autoStartPause', '手动拒绝', '临时停止', 'is-paused']) assert.ok(switches.includes(text), `AutomationSwitches missing ${text}`)
   assert.match(read('src/client/room/RoomScreen.jsx'), /autoStartPause=\{autoStartPause\}/)
   assert.match(page, /autoStartPause=\{state\.autoStartPause \|\| null\}/, '房间页拿到自动匹配临时暂停状态')
 
   // 匹配 / 接受对局：只显示真实状态，不做假的进度点
-  const search = read('src/client/match/SearchScreen.jsx')
-  for (const text of ['lb-clock', '已等待', '取消匹配']) assert.ok(search.includes(text), `SearchScreen missing ${text}`)
-  const ready = read('src/client/match/ReadyCheckScreen.jsx')
-  for (const src of [search, ready]) {
-    assert.equal(src.includes('estimate'), false, '匹配页不再显示预计等待')
-  }
-  for (const text of ['lb-ring', '接受对局', '拒绝这局', '拒绝（取消接受）', '自动接受已开启', '自动接受未开启', 'EveryoneReady']) {
-    assert.ok(ready.includes(text), `ReadyCheckScreen missing ${text}`)
+  const ready = read('src/client/room/ReadyCheckDialog.jsx')
+  for (const text of ['lb-ready-ring', '接受对局', '拒绝（取消接受）', '自动接受已开启', '自动接受未开启', 'EveryoneReady']) {
+    assert.ok(ready.includes(text), `ReadyCheckDialog missing ${text}`)
   }
   assert.equal(ready.includes('pips'), false, '接受对局不再显示假的进度点')
+  assert.equal(ready.includes('estimate'), false, '接受对局不显示预计等待')
 
   // 选人：顺序条 + 舞台 + 队员卡 + 队伍聊天，三个页签
   const draft = read('src/client/draft/DraftScreen.jsx')
@@ -441,8 +429,8 @@ test('各屏原画按固定英雄编号取，不依赖素材表里的英文代�
   assert.match(read('src/client/game/IngameScreen.jsx'), /计时从检测到对局开始算起/, '拿不到局内时长时写明计时是估算的')
   assert.match(read('src/client/game/IngameScreen.jsx'), /className="lb-lineup lb-glass"/, '阵容有面板底')
   assert.match(read('src/client/draft/DraftParts.jsx'), /className="lb-pool-wrap"/, '英雄池外层占满面板，窗口小时在池内滚动')
-  const flow = read('src/styles/deck/flow.css')
-  assert.match(flow, /\.lb-ring \{[^}]*81%, transparent 82%/, '倒计时环变细')
+  const roomCss = read('src/styles/deck/room.css')
+  assert.match(roomCss, /\.lb-ready-ring \{[^}]*conic-gradient\(var\(--lb-amber\)/, '倒计时环按剩余时间比例着色')
   const modes = read('src/styles/deck/modes.css')
   assert.match(modes, /\.lb-mode-popover \{[^}]*position: fixed;/, '模式选择是锚定按钮的下拉')
   assert.match(modes, /\.lb-mode-body \{[^}]*grid-template-columns: 156px minmax\(0, 1fr\);/, '下拉内使用二级分组布局')

@@ -21,8 +21,6 @@ import IngameScreen from '../client/game/IngameScreen.jsx'
 import ResultScreen from '../client/game/ResultScreen.jsx'
 import ModeMenu from '../client/modes/ModeMenu.jsx'
 import ModeSwitchConfirm from '../client/modes/ModeSwitchConfirm.jsx'
-import ReadyCheckScreen from '../client/match/ReadyCheckScreen.jsx'
-import SearchScreen from '../client/match/SearchScreen.jsx'
 import RoomScreen from '../client/room/RoomScreen.jsx'
 
 // 各阶段在顶栏上的会话状态；null 表示不需要显示
@@ -389,8 +387,10 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
     )
   }
 
-  /* ---------------- 房间：始终显示房间；没有真实房间时使用自己的虚拟座位 ---------------- */
-  if (stage === 'lobby') {
+  /* ---------------- 房间：始终显示房间；没有真实房间时使用自己的虚拟座位。
+     匹配中与找到对局也在房间里完成：按钮变成计时 / 取消，找到对局时弹接受提醒 ---------------- */
+  if (stage === 'lobby' || stage === 'searching' || stage === 'found') {
+    const flowLocked = stage !== 'lobby'
     const queues = Array.isArray(state.queues) && state.queues.length ? state.queues : []
     const groups = Array.isArray(state.queueGroups) && state.queueGroups.length ? state.queueGroups : []
     // 模式目录的来源与读取结果：读不到客户端列表时选模式页要明示当前显示的是内置模式
@@ -447,7 +447,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
       )
     }
     const onInvite = (friend) => {
-      if (busy || !actualLobby || (!activeQueue && !actualLobby.isCustom) || !friend || !friend.summonerId) return
+      if (busy || flowLocked || !actualLobby || (!activeQueue && !actualLobby.isCustom) || !friend || !friend.summonerId) return
       act({ type: 'lobby:invite', summonerId: friend.summonerId }, `已邀请 ${friend.name}`)
         .then((res) => { if (res && res.ok !== false) setInvited((prev) => (prev.includes(friend.summonerId) ? prev : [...prev, friend.summonerId])) })
     }
@@ -495,6 +495,13 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
           onReady={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}
           onStart={() => act({ type: 'queue:start' }, actualLobby && actualLobby.isCustom ? '已开始自定义对局，正在进入选人' : `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
           onOpenStats={onOpenStats}
+          modeLocked={flowLocked}
+          search={stage === 'searching' ? { searching: true, elapsedSec: Math.max(0, (tickNow - (Number(state.search && state.search.startedAt) || 0)) / 1000) } : null}
+          readyCheck={stage === 'found' ? (state.readyCheck || {}) : null}
+          tickNow={tickNow}
+          onCancelMatch={() => act({ type: 'queue:cancel' }, '已取消匹配')}
+          onAccept={() => act({ type: 'ready:accept' }, '已接受对局')}
+          onDecline={() => act({ type: 'ready:decline' }, state.readyCheck && state.readyCheck.accepted ? '已取消接受并拒绝对局' : '已拒绝对局')}
         />
         {pendingModeAction ? (
           <ModeSwitchConfirm
@@ -509,40 +516,6 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
           />
         ) : null}
       </>
-    )
-  }
-
-  /* ---------------- 匹配中 ---------------- */
-  if (stage === 'searching') {
-    const startedAt = Number(state.search && state.search.startedAt) || 0
-    const elapsed = startedAt ? Math.max(0, (tickNow - startedAt) / 1000) : 0
-    return (
-      <SearchScreen
-        queue={queue}
-        members={Array.isArray(lobby.members) ? lobby.members : []}
-        showName={showName}
-        summoner={summoner}
-        assets={assets}
-        busy={busy}
-        elapsedSec={elapsed}
-        onCancel={() => act({ type: 'queue:cancel' }, '已取消匹配')}
-      />
-    )
-  }
-
-  /* ---------------- 找到对局（准备确认） ---------------- */
-  if (stage === 'found') {
-    return (
-      <ReadyCheckScreen
-        readyCheck={state.readyCheck || {}}
-        queue={queue}
-        assets={assets}
-        automation={automation}
-        busy={busy}
-        tickNow={tickNow}
-        onAccept={() => act({ type: 'ready:accept' }, '已接受对局')}
-        onDecline={() => act({ type: 'ready:decline' }, state.readyCheck && state.readyCheck.accepted ? '已取消接受并拒绝对局' : '已拒绝对局')}
-      />
     )
   }
 

@@ -1,15 +1,17 @@
-// 房间：顶栏（模式名 + 开始 / 准备 + 自动化开关）→ 角色卡一行（只放结论）→ 选中队员明细 + 好友列。
+// 房间（含匹配）：顶栏（模式 + 开始 / 取消匹配 + 自动化开关 + 离开）→ 英雄卡墙 + 好友列 → 队伍合体战绩。
+// 匹配不再单独做页面：匹配中时「开始匹配」变成计时按钮，找到对局时在房间上方弹接受提醒。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconBot, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
-import { STATS_MODE_LABELS, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, statsModeForQueue } from '../../lib/clientRoom.js'
-import { Backdrop, artChampionFor } from '../ui.jsx'
+import { STATS_MODE_LABELS, formatClock, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, statsModeForQueue } from '../../lib/clientRoom.js'
+import { cardFromStats, currentTimeSlot, winRateOf } from '../../lib/playerCardStats.js'
 import ModeSelect from '../modes/ModeSelect.jsx'
 import AutomationSwitches from './AutomationSwitches.jsx'
 import FriendList from './FriendList.jsx'
-import MemberDetail from './MemberDetail.jsx'
-import SeatCard from './SeatCard.jsx'
+import PlayerCard from './PlayerCard.jsx'
+import ReadyCheckDialog from './ReadyCheckDialog.jsx'
+import TeamBar from './TeamBar.jsx'
 import { useRoomStats } from './useRoomStats.js'
-import { seatSummary } from './roomStats.js'
+import { useTeamSynergy } from './useTeamSynergy.js'
 
 const CATEGORY_GLYPHS = { pvp: IconSwords, ai: IconBot, training: IconTarget, custom: IconSliders }
 
@@ -27,33 +29,39 @@ export function startBlockReason({ lobby, activeQueue, members, readyInfo }) {
   return ''
 }
 
+// 当前模式没有记录时，卡片上要写明全部模式的场次：从统计结果自带的各模式汇总里加总
+export function allModeSummary(stats) {
+  const modes = stats && stats.modeOverview ? Object.values(stats.modeOverview).filter((item) => item && typeof item === 'object') : []
+  if (!modes.length) return null
+  const games = modes.reduce((sum, item) => sum + (Number(item.games) || 0), 0)
+  const wins = modes.reduce((sum, item) => sum + (Number(item.wins) || 0), 0)
+  return { games, wins, winRate: winRateOf(games, wins) }
+}
+
 export default function RoomScreen({
   api, visible, lobby, summoner, showName, assets, members, maxMembers, activeQueue, localMember, busy,
   friends, invited, onInvite, automation, onAutomationChange, autoStartPause, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onOpenStats,
+  search, readyCheck, tickNow, onCancelMatch, onAccept, onDecline, modeLocked = false,
 }) {
   const readyInfo = partyReadySummary(lobby)
   const activeMode = useMemo(() => statsModeForQueue(activeQueue), [activeQueue && activeQueue.queueId, activeQueue && activeQueue.key])
-  const modeLabel = STATS_MODE_LABELS[activeMode] || '全部模式'
-  const memberStats = useRoomStats({ api, visible, lobbyExists: !!lobby.exists, members, activeMode, refreshNonce, summoner })
-  const [scope, setScope] = useState('all')
-  const [selectedKey, setSelectedKey] = useState(() => (localMember && (localMember.puuid || localMember.summonerId)) || '')
+  const modeKey = activeMode === 'all' ? 'all' : activeMode
+  // 当前模式没有记录时可以切到全部模式看；换了模式就回到按当前模式
+  const [scopeAll, setScopeAll] = useState(false)
+  useEffect(() => { setScopeAll(false) }, [modeKey])
+  const statsMode = activeMode === 'all' || scopeAll ? 'all' : activeMode
+  const scopeLabel = STATS_MODE_LABELS[statsMode] || '全部模式'
+  const memberStats = useRoomStats({ api, visible, lobbyExists: !!lobby.exists, members, activeMode: statsMode, refreshNonce, summoner })
+  const puuids = useMemo(() => members.map((m) => m.puuid).filter(Boolean), [members])
+  const synergy = useTeamSynergy({ api, visible, puuids, mode: statsMode, refreshNonce })
   const [focusNonce, setFocusNonce] = useState(0)
   const searchRef = useRef(null)
-
-  // 选中的队员离开房间后回到自己
-  const selected = members.find((m) => (m.puuid || m.summonerId || '') === selectedKey) || localMember || members[0] || null
-  useEffect(() => {
-    if (!selected) return
-    const key = selected.puuid || selected.summonerId || ''
-    if (key !== selectedKey) setSelectedKey(key)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [members])
 
   const memberName = useCallback((member, index) =>
     member.name || (member.isSelf && summoner ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '') || `玩家 ${index + 1}`,
   [summoner])
 
-  const openPlayerStats = useCallback((member, game) => {
+  const openPlayerStats = useCallback((member) => {
     if (typeof onOpenStats !== 'function' || !member || !member.puuid) return
     const isSelf = !!member.isSelf || (!!summoner && summoner.puuid === member.puuid)
     onOpenStats({
@@ -62,10 +70,10 @@ export default function RoomScreen({
       gameName: member.gameName || '',
       tagLine: member.tagLine || '',
       profileIconId: Number(member.iconId) || 0,
-      mode: scope === 'mode' ? activeMode : 'all',
-      gameId: game ? game.gameId : null,
+      mode: statsMode,
+      gameId: null,
     })
-  }, [onOpenStats, scope, activeMode, summoner])
+  }, [onOpenStats, statsMode, summoner])
 
   const isCustom = !!lobby.isCustom
   const hasMode = !!activeQueue || isCustom
@@ -73,110 +81,122 @@ export default function RoomScreen({
   const Glyph = CATEGORY_GLYPHS[category] || IconSwords
   const title = isCustom ? (lobby.lobbyName || '自定义对局') : ((activeQueue && activeQueue.name) || '选择模式')
   const sizes = activeQueue ? premadeSizesOf(activeQueue) : []
-  const subtitleParts = [
-    <b key="n">{members.length} / {maxMembers}</b>,
-    '人在房间',
-    isCustom ? `${maxMembers} 人房` : ((activeQueue && (activeQueue.mode || activeQueue.detail)) || '匹配'),
-  ]
-  if (!isCustom && sizes.length) subtitleParts.push(premadeText(sizes))
+  const modeSub = isCustom
+    ? `${maxMembers} 人房`
+    : `${(activeQueue && (activeQueue.mode || activeQueue.detail)) || '匹配'}${sizes.length ? ` · ${premadeText(sizes)}` : ''}`
   const startWhy = startBlockReason({ lobby, activeQueue, members, readyInfo })
-  const slots = Math.max(5, Math.min(maxMembers, 10))
-  const emptyCount = Math.max(0, slots - members.length)
+  const matching = !!(search && search.searching)
+  const slots = Math.max(1, Math.min(maxMembers || 5, 10))
+  const cols = Math.min(5, slots)
+  const emptyCount = Math.max(0, Math.min(slots, 10) - members.length)
   const canInvite = hasMode && (!isCustom || members.length < maxMembers)
-  const selfStats = localMember && localMember.puuid ? memberStats[localMember.puuid] : null
-  const selfSummary = seatSummary(selfStats)
-  const groupKey = (activeQueue && activeQueue.group) || 'sr'
-  // 底图取自己上一把用的英雄，没有记录时用当前玩法的代表英雄
-  const artChampion = (selfSummary && selfSummary.lastChampionId) || artChampionFor(groupKey, assets)
+  const slot = currentTimeSlot(tickNow || Date.now())
+  const now = tickNow || Date.now()
 
   return (
-    <section className="cl-page lb-screen lb-room">
-      <Backdrop championId={artChampion} assets={assets} dim />
+    <section className={'cl-page lb-screen lb-room' + (slots > 5 ? ' has-many' : '')} aria-label="房间">
       <header className="lb-room-head">
-        <div className="lb-room-title">
-          {hasMode ? <span className="lb-room-glyph" aria-hidden="true"><Glyph size={28} /></span> : null}
-          <div>
-            <ModeSelect title={title} hasMode={hasMode} busy={busy} renderModeMenu={renderModeMenu} triggerTitle="切换模式" />
-            {hasMode ? <p>{subtitleParts.reduce((acc, part, i) => (i === 0 ? [part] : [...acc, ' · ', part]), [])}</p> : null}
-          </div>
+        <div className="lb-room-mode">
+          <ModeSelect
+            title={(
+              <>
+                {hasMode ? <span className="glyph" aria-hidden="true"><Glyph size={18} /></span> : null}
+                <b>{title}</b>
+                {hasMode ? <small>{modeSub}</small> : null}
+              </>
+            )}
+            hasMode={hasMode}
+            busy={busy || modeLocked}
+            renderModeMenu={renderModeMenu}
+            triggerTitle="切换模式"
+          />
         </div>
-        <div className="lb-room-head-right">
-          {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} autoStartPause={autoStartPause} /> : null}
-          {lobby.isLeader ? (
+        <span className="lb-room-count"><b>{members.length} / {maxMembers}</b> 人在房间</span>
+        <span className="spacer" />
+        {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} autoStartPause={autoStartPause} /> : null}
+        {hasMode && lobby.isLeader && startWhy && !matching ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
+        <div className="lb-room-actions">
+          {matching ? (
+            <>
+              <span className="lb-b2 lb-matching-btn" role="timer" aria-label="已等待时间">
+                <i className="dot" aria-hidden="true" />正在匹配 <b className="lb-fig">{formatClock(search.elapsedSec)}</b>
+              </span>
+              <button type="button" className="lb-b2" disabled={!!busy} onClick={onCancelMatch}>
+                {busy === 'queue:cancel' ? '正在取消…' : '取消匹配'}
+              </button>
+            </>
+          ) : lobby.isLeader ? (
             <button
               type="button"
-              className="lb-btn lb-btn-gold start"
+              className="lb-b2 lb-b2-gold start"
               disabled={!hasMode || !!busy || !!startWhy}
-              title={!hasMode ? '请先选择模式' : (startWhy || '开始匹配')}
+              title={!hasMode ? '请先选择模式' : (startWhy || (isCustom ? '开始游戏' : '开始匹配'))}
               onClick={onStart}
             >
               {busy === 'queue:start' ? '正在开始…' : isCustom ? '开始游戏' : '开始匹配'}
             </button>
           ) : (
-            <button type="button" className="lb-btn lb-btn-gold start" disabled={!hasMode || !!busy} title={!hasMode ? '请先选择模式' : undefined} onClick={onReady}>
+            <button type="button" className="lb-b2 lb-b2-gold start" disabled={!hasMode || !!busy} title={!hasMode ? '请先选择模式' : undefined} onClick={onReady}>
               {busy === 'lobby:ready' ? '正在提交…' : localMember && localMember.ready !== false ? '取消准备' : '准备'}
             </button>
           )}
-          {hasMode && lobby.isLeader && startWhy ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
-          <button type="button" className="lb-btn lb-btn-text" disabled={!hasMode || !!busy} onClick={onLeave}>离开房间</button>
+          <button type="button" className="lb-b2 lb-b2-ghost" disabled={!hasMode || !!busy || matching || modeLocked} onClick={onLeave}>离开房间</button>
         </div>
       </header>
 
       <div className="lb-room-body">
-        <div className="lb-room-left">
-          <div className={'lb-seats' + (slots > 5 ? ' many' : '')} style={{ '--slots': slots }}>
-            {members.map((member, index) => {
-              const puuid = member.puuid
-              const key = member.puuid || member.summonerId || String(index)
-              return (
-                <SeatCard
-                  key={key}
-                  member={member}
-                  index={index}
-                  stats={puuid ? memberStats[puuid] : null}
-                  loading={!!puuid && !Object.prototype.hasOwnProperty.call(memberStats, puuid)}
-                  displayName={memberName(member, index)}
-                  showName={showName}
-                  assets={assets}
-                  selected={!!selected && key === (selected.puuid || selected.summonerId)}
-                  onSelect={() => setSelectedKey(key)}
-                />
-              )
-            })}
-            {Array.from({ length: emptyCount }).map((_, i) => hasMode ? (
-              <button
-                key={'empty-' + i}
-                type="button"
-                className="lb-seat lb-seat-empty"
-                style={{ '--i': members.length + i }}
-                disabled={!canInvite}
-                onClick={() => { setFocusNonce((n) => n + 1) }}
-                title={canInvite ? '在右侧好友列表里邀请' : '空位会由系统匹配补齐'}
-              >
-                <IconPlus size={28} />
-                <b>{canInvite ? '邀请好友' : '等待匹配补齐'}</b>
-                <span>{canInvite ? `空位 ${members.length + i + 1} / ${maxMembers}` : '开始匹配后自动组队'}</span>
-              </button>
-            ) : <div key={'empty-' + i} className="lb-seat lb-seat-empty is-idle" style={{ '--i': members.length + i }} />)}
-          </div>
-          {selected ? (
-            <MemberDetail
-              member={selected}
-              stats={selected.puuid ? memberStats[selected.puuid] : null}
-              loading={!!selected.puuid && !Object.prototype.hasOwnProperty.call(memberStats, selected.puuid)}
-              displayName={memberName(selected, members.indexOf(selected))}
-              showName={showName}
-              assets={assets}
-              modeLabel={modeLabel}
-              scope={scope}
-              modeDisabled={activeMode === 'all'}
-              showModeScope={hasMode}
-              onScope={setScope}
-              onOpenStats={openPlayerStats}
-              onOpenGame={openPlayerStats}
-            />
-          ) : null}
-        </div>
+        <main className={'lb-wall' + (slots > 5 ? ' many' : '')} style={{ '--cols': cols }} aria-label="房间成员">
+          {members.map((member, index) => {
+            const stats = member.puuid ? memberStats[member.puuid] : null
+            return (
+              <PlayerCard
+                key={member.puuid || member.summonerId || index}
+                member={member}
+                index={index}
+                card={member.puuid && stats && !stats.__failed ? cardFromStats(stats, { mode: activeMode, scope: statsMode === 'all' && activeMode !== 'all' ? 'all' : 'mode', now }) : null}
+                loading={!!member.puuid && !stats}
+                allSummary={stats && !stats.__failed ? allModeSummary(stats) : null}
+                scopeLabel={scopeLabel}
+                slotLabel={slot.label}
+                displayName={memberName(member, index)}
+                showName={showName}
+                assets={assets}
+                now={now}
+                canViewAll={activeMode !== 'all'}
+                onOpen={() => openPlayerStats(member)}
+                onViewAll={() => setScopeAll(true)}
+              />
+            )
+          })}
+          {Array.from({ length: emptyCount }).map((_, i) => hasMode ? (
+            <button
+              key={'empty-' + i}
+              type="button"
+              className="lb-seat-empty"
+              style={{ '--i': members.length + i }}
+              disabled={!canInvite}
+              onClick={() => { setFocusNonce((n) => n + 1) }}
+              title={canInvite ? '在右侧好友列表里邀请' : '空位会由系统匹配补齐'}
+            >
+              <span className="plus" aria-hidden="true">+</span>
+              <b>{canInvite ? '邀请好友' : '等待匹配补齐'}</b>
+              <span>{canInvite ? `空位 ${members.length + i + 1} / ${maxMembers} · 点击去好友列表邀请` : '开始匹配后自动组队'}</span>
+            </button>
+          ) : (
+            <button
+              key={'empty-' + i}
+              type="button"
+              className="lb-seat-empty"
+              style={{ '--i': members.length + i }}
+              onClick={() => { setFocusNonce((n) => n + 1) }}
+              title="先选一个模式，再邀请好友"
+            >
+              <span className="plus" aria-hidden="true"><IconPlus size={28} /></span>
+              <b>空位</b>
+              <span>选好模式后可以邀请好友</span>
+            </button>
+          ))}
+        </main>
         <FriendList
           friends={friends}
           lobby={lobby}
@@ -187,9 +207,31 @@ export default function RoomScreen({
           onInvite={onInvite}
           inputRef={searchRef}
           focusNonce={focusNonce}
-          inviteEnabled={hasMode}
+          inviteEnabled={hasMode && !modeLocked}
         />
       </div>
+
+      <TeamBar
+        synergy={synergy.data}
+        loading={synergy.loading}
+        error={synergy.error}
+        scopeLabel={scopeLabel}
+        memberCount={members.length}
+        assets={assets}
+        now={now}
+      />
+
+      {readyCheck && readyCheck.active ? (
+        <ReadyCheckDialog
+          readyCheck={readyCheck}
+          queue={activeQueue}
+          automation={automation}
+          busy={busy}
+          tickNow={tickNow || Date.now()}
+          onAccept={onAccept}
+          onDecline={onDecline}
+        />
+      ) : null}
     </section>
   )
 }

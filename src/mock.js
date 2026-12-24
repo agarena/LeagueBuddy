@@ -878,7 +878,7 @@ function mockAiGateData() {
     ...mockAiGate,
     lastError: '',
     recentActions: mockAiActions.slice(0, 20),
-    version: '1.1.71',
+    version: '1.1.72',
     userDataDir: 'C:\\mock',
     at: Date.now(),
   }
@@ -959,6 +959,11 @@ export const mockApi = {
   onIngameNotice: () => () => {},
   ingameRulesState: async () => ({ ok: true, data: { active: false, enabled: false, gameTime: 0, mapName: '', watched: [], recent: [] } }),
   onIngameRulesState: () => () => {},
+  ingamePartyState: async () => ({ ok: true, data: mockIngamePartyData() }),
+  onIngameParty: (listener) => {
+    mockIngamePartyListeners.add(listener)
+    return () => mockIngamePartyListeners.delete(listener)
+  },
   onClipRecordStart: () => () => {},
   onClipRecordStop: () => () => {},
   onClipSaved: () => () => {},
@@ -982,7 +987,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.71', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.72', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -1080,7 +1085,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.71' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.72' }, logFile: 'C:\\mock\\startup.log' } }),
   diagnosticExport: async () => ({
     ok: true,
     path: 'C:\\mock\\LeagueBuddy-诊断包.zip',
@@ -1441,9 +1446,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.71', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.72', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.71', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.72', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -1479,6 +1484,10 @@ export const mockApi = {
   // ---------- M2 战绩（本地对局库） ----------
   matchStatsLoad: async () => ({ ok: true, data: mockLocalStats('normal', 1000) }),
   matchLocal: async ({ mode, count } = {}) => ({ ok: true, data: mockLocalStats(mode || 'normal', count || 1000) }),
+  matchTeamSynergy: async ({ puuids = [], mode = 'all', count = 1000 } = {}) => ({
+    ok: true,
+    data: mockTeamSynergyData(puuids, mode, count),
+  }),
   matchGames: async ({ mode, count } = {}) => ({ ok: true, data: mockGameList(mode || 'normal', count || 1000) }),
   matchGameDetail: async ({ gameId } = {}) => {
     const item = MOCK_MATCH_GAMES.find((g) => g.game.gameId === Number(gameId))
@@ -2467,6 +2476,8 @@ function mockCompactRecentGame(item, self) {
     win: self.win === true,
     isCherrySubteam: item.game.isCherrySubteam === true,
     selfLp: item.game.selfLp || null,
+    visionScore: self.visionScore ?? null,
+    soloKills: self.soloKills ?? null,
   }
 }
 
@@ -2489,6 +2500,7 @@ function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
   let kpKnown = 0
   let damageShareSum = 0
   let damageShareKnown = 0
+  const lanes = new Map()
   for (const { item, self } of rows) {
     const row = byMode.get(item.game.gameMode) || { mode: item.game.gameMode, label: (MOCK_MODE_ROWS.find((m) => m.mode === item.game.gameMode) || {}).label || item.game.gameMode, games: 0, wins: 0, losses: 0, winRate: 0 }
     row.games += 1
@@ -2513,6 +2525,14 @@ function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
     if (self.killParticipation != null) { kpSum += Number(self.killParticipation) || 0; kpKnown += 1 }
     damageShareSum += mockDamageShare(item, self)
     damageShareKnown += 1
+    if (self.position) {
+      const lane = lanes.get(self.position) || { position: self.position, games: 0, wins: 0, losses: 0, winRate: 0 }
+      lane.games += 1
+      if (self.win) lane.wins += 1
+      lane.losses = lane.games - lane.wins
+      lane.winRate = lane.wins / lane.games
+      lanes.set(self.position, lane)
+    }
     for (const p of item.participants) {
       if (p.puuid === subjectPuuid || p.teamId !== self.teamId || item.game.isCherrySubteam) continue
       const t = teammates.get(p.puuid) || { puuid: p.puuid, gameName: p.gameName, tagLine: p.tagLine, games: 0, wins: 0, losses: 0 }
@@ -2574,8 +2594,135 @@ function mockLocalStats(mode, count, subjectPuuid = MOCK_SELF_PUUID) {
     recentGamesAll: key === 'all'
       ? rows.slice(0, 50).map(({ item, self }) => mockCompactRecentGame(item, self))
       : mockValidGames('all', 50, subjectPuuid).rows.slice(0, 50).map(({ item, self }) => mockCompactRecentGame(item, self)),
+    lanes: [...lanes.values()].sort((a, b) => b.games - a.games),
     excluded,
   }
+}
+
+function mockTeamSynergyData(puuids, mode = 'all', count = 1000) {
+  const selfPuuid = MOCK_SELF_PUUID
+  const members = []
+  const seen = new Set()
+  for (const value of [selfPuuid, ...(Array.isArray(puuids) ? puuids : [])]) {
+    const puuid = String(value || '')
+    if (!puuid || seen.has(puuid)) continue
+    seen.add(puuid)
+    members.push(puuid)
+  }
+  const emptyBucket = () => ({ games: 0, wins: 0, losses: 0, winRate: null })
+  const result = {
+    selfPuuid,
+    memberPuuids: members,
+    memberCount: members.length,
+    togetherGames: 0,
+    togetherWins: 0,
+    togetherWinRate: null,
+    fullTeam: emptyBucket(),
+    bySize: {},
+    pairs: [],
+    recentTogether: [],
+    names: {},
+  }
+  if (!members.length) return result
+  const memberSet = new Set(members)
+  const pairMap = new Map()
+  const addPair = (a, b, win) => {
+    const key = a < b ? `${a}|${b}` : `${b}|${a}`
+    const row = pairMap.get(key) || { key, a: a < b ? a : b, b: a < b ? b : a, games: 0, wins: 0 }
+    row.games += 1
+    if (win) row.wins += 1
+    pairMap.set(key, row)
+  }
+  const { rows } = mockValidGames(mode || 'all', count || 1000, selfPuuid)
+  for (const { item, self } of rows) {
+    for (const p of item.participants) {
+      if (p && memberSet.has(p.puuid) && p.gameName) result.names[p.puuid] = p.tagLine ? `${p.gameName}#${p.tagLine}` : p.gameName
+    }
+    const mates = item.participants.filter((p) => p && p.puuid !== selfPuuid && memberSet.has(p.puuid) && p.teamId === self.teamId)
+    if (!mates.length) continue
+    const win = self.win === true
+    const lineup = [self, ...mates]
+    result.togetherGames += 1
+    if (win) result.togetherWins += 1
+    const size = lineup.length
+    const bucket = result.bySize[size] || emptyBucket()
+    bucket.games += 1
+    result.bySize[size] = bucket
+    if (win) bucket.wins += 1
+    if (size === 5) {
+      result.fullTeam.games += 1
+      if (win) result.fullTeam.wins += 1
+    }
+    for (let i = 0; i < lineup.length; i += 1) {
+      for (let j = i + 1; j < lineup.length; j += 1) addPair(lineup[i].puuid, lineup[j].puuid, win)
+    }
+    if (result.recentTogether.length < 8) {
+      result.recentTogether.push({
+        gameId: item.game.gameId,
+        creation: item.game.creation,
+        queueId: item.game.queueId,
+        gameMode: item.game.gameMode,
+        durationSec: item.game.durationSec,
+        win,
+        members: lineup.map((p) => ({
+          puuid: p.puuid,
+          name: result.names[p.puuid] || p.puuid,
+          championId: Number(p.championId) || 0,
+          position: p.position || '',
+          kills: Number(p.kills) || 0,
+          deaths: Number(p.deaths) || 0,
+          assists: Number(p.assists) || 0,
+        })),
+      })
+    }
+  }
+  result.togetherWinRate = result.togetherGames ? result.togetherWins / result.togetherGames : null
+  const finish = (bucket) => {
+    bucket.losses = bucket.games - bucket.wins
+    bucket.winRate = bucket.games ? bucket.wins / bucket.games : null
+    return bucket
+  }
+  finish(result.fullTeam)
+  for (const key of Object.keys(result.bySize)) finish(result.bySize[key])
+  result.pairs = [...pairMap.values()]
+    .map((row) => ({
+      a: row.a,
+      b: row.b,
+      aName: result.names[row.a] || row.a,
+      bName: result.names[row.b] || row.b,
+      games: row.games,
+      wins: row.wins,
+      winRate: row.games ? row.wins / row.games : null,
+    }))
+    .sort((a, b) => b.games - a.games || (b.winRate || 0) - (a.winRate || 0) || String(a.a).localeCompare(String(b.a)))
+    .slice(0, 10)
+  return result
+}
+
+const mockIngamePartyListeners = new Set()
+
+function mockIngamePartyData() {
+  const state = mockClientCache || null
+  const ally = {}
+  const enemy = {}
+  let queueId = 0
+  if (state) {
+    queueId = Number(state.champSelect && state.champSelect.queueId) || Number(state.lobby && state.lobby.queueId) || 0
+    const team = state.champSelect && Array.isArray(state.champSelect.myTeam) ? state.champSelect.myTeam : null
+    if (team) {
+      const allyPuuids = [...new Set(team.map((m) => m && m.puuid).filter(Boolean))]
+      const roomMembers = new Set((state.lobby && Array.isArray(state.lobby.members) ? state.lobby.members : []).map((m) => m && m.puuid).filter(Boolean))
+      const partyMembers = allyPuuids.filter((puuid) => roomMembers.has(puuid))
+      if (partyMembers.length >= 2) {
+        for (const puuid of partyMembers) ally[puuid] = { id: 1, kind: 'party', size: partyMembers.length }
+      }
+      const rest = allyPuuids.filter((puuid) => !partyMembers.includes(puuid))
+      if (rest.length >= 2) {
+        for (const puuid of rest.slice(0, 2)) ally[puuid] = { id: 2, kind: 'inferred', size: 2 }
+      }
+    }
+  }
+  return { queueId, ally, enemy }
 }
 
 function mockTimeGrid(records) {
@@ -2644,6 +2791,8 @@ function mockGameList(mode, count, subjectPuuid = MOCK_SELF_PUUID, viewerPuuid =
       kda: self.kda,
       killParticipation: self.killParticipation,
       damageShare: Math.round(mockDamageShare(item, self) * 100),
+      visionScore: self.visionScore ?? null,
+      soloKills: self.soloKills ?? null,
       tags: mockTagsFor(item, self),
       cs: self.cs,
       goldEarned: self.goldEarned,

@@ -67,9 +67,9 @@ test('客户端房间首页：未选模式只显示“选择模式”，右侧�
   assert.match(html, /离开房间/)
   assert.match(html, /自动接受/)
   assert.match(html, /自动开始匹配/)
-  assert.match(html, /class="lb-btn lb-btn-gold start" disabled="" title="请先选择模式"/)
-  assert.match(html, /class="lb-btn lb-btn-text" disabled=""/)
-  assert.doesNotMatch(html, /邀请好友/)
+  assert.match(html, /class="lb-b2 lb-b2-gold start" disabled="" title="请先选择模式"/)
+  assert.match(html, /class="lb-b2 lb-b2-ghost" disabled=""/)
+  assert.doesNotMatch(html, />邀请</, '好友列表不显示邀请按钮')
   assert.doesNotMatch(html, /当前模式/)
 })
 
