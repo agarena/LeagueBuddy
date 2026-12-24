@@ -52,6 +52,7 @@
     "appId": "com.yg.leaguebuddy",
     "productName": "LeagueBuddy",
     "executableName": "LeagueBuddyCore",
+    "electronLanguages": ["zh-CN", "en-US"],
     "asarUnpack": [
       "**/*.node",
       "**/*.dll",
