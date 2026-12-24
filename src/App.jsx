@@ -783,17 +783,6 @@ export default function App() {
               <i />{clientSession.label}
             </button>
           ) : null}
-          {connected ? (
-            <div className="cd-statbar">
-              <span className="stat" title="已拥有英雄">
-                英雄 <b>{stats.championOwned ?? '—'}</b>
-              </span>
-              <span className="stat" title="已拥有皮肤">
-                皮肤 <b>{stats.skinOwned ?? '—'}</b>
-              </span>
-            </div>
-          ) : null}
-
           <div
             className="cd-account"
             title={connected ? `${summoner.gameName || '已登录'}${summoner.tagLine ? `#${summoner.tagLine}` : ''}${summoner.level ? ` · Lv.${summoner.level}` : ''} · 已连接` : '客户端未连接'}
@@ -832,18 +821,28 @@ export default function App() {
             )}
           </div>
 
-          <div className="cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产" title="点券 / 蓝色精粹 / 橙色精粹 / 神话精萃（悬停查看明细）">
-            <span className="rp">
-              <small>点券</small>
-              <b>{summoner.rp != null ? Number(summoner.rp).toLocaleString('zh-CN') : '—'}</b>
-            </span>
+          <div className="cd-assets cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产" title="精粹 / 英雄 / 皮肤 / 点券（悬停查看明细）">
             {[summoner.ip, summoner.orange, summoner.mythic].some((v) => v != null) ? (
-              <span className="essence-group" title="蓝色精粹 / 橙色精粹 / 神话精萃">
-                <span className="essence blue" title="蓝色精粹">{formatWalletEssence(summoner.ip ?? 0)}</span>
-                <span className="essence orange" title="橙色精粹">{formatWalletEssence(summoner.orange ?? 0)}</span>
-                <span className="essence purple" title="神话精萃">{formatWalletEssence(summoner.mythic ?? 0)}</span>
-              </span>
+              <div className="cd-assets-row cd-assets-essence">
+                <span className="essence-group" title="蓝色精粹 / 橙色精粹 / 神话精萃">
+                  <span className="essence blue" title="蓝色精粹">{formatWalletEssence(summoner.ip ?? 0)}</span>
+                  <span className="essence orange" title="橙色精粹">{formatWalletEssence(summoner.orange ?? 0)}</span>
+                  <span className="essence purple" title="神话精萃">{formatWalletEssence(summoner.mythic ?? 0)}</span>
+                </span>
+              </div>
             ) : null}
+            <div className="cd-assets-row cd-assets-main">
+              {connected ? (
+                <>
+                  <span className="stat" title="已拥有英雄">英雄 <b>{stats.championOwned ?? '—'}</b></span>
+                  <span className="stat" title="已拥有皮肤">皮肤 <b>{stats.skinOwned ?? '—'}</b></span>
+                </>
+              ) : null}
+              <span className="rp" title="点券">
+                <small>点券</small>
+                <b>{summoner.rp != null ? Number(summoner.rp).toLocaleString('zh-CN') : '—'}</b>
+              </span>
+            </div>
             {connected ? (
               <span className="cd-wallet-pop" role="tooltip">
                 <span className="cd-wallet-pop-row"><span>点券</span><b>{Number(summoner.rp || 0).toLocaleString('zh-CN')}</b></span>

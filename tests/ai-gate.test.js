@@ -292,12 +292,13 @@ test('mock.js 新增 AI 护栏 mock 方法且默认关闭', () => {
 
 test('AiGateControl 组件：按钮文案齐全、调用护栏接口、样式不写字体声明', () => {
   const component = fs.readFileSync(path.join(ROOT, 'src/components/AiGateControl.jsx'), 'utf8')
-  for (const text of ['AI 操作：', '已开启', '已关闭', '一键停止', '已停止 · 点击恢复']) {
+  for (const text of ['AI ', '已开启', '已关闭', '关闭并立即停止所有自动操作']) {
     assert.ok(component.includes(text), `AiGateControl 缺少文案：${text}`)
   }
-  for (const call of ['aiGateGet', 'aiGateSetWrite', 'aiStopAll', 'aiResume']) {
+  for (const call of ['aiGateGet', 'aiGateSetWrite', 'aiResume']) {
     assert.ok(component.includes(call), `AiGateControl 缺少接口调用：${call}`)
   }
+  assert.equal(component.includes('aiStopAll'), false, '顶栏只保留一个总开关，关闭即停止，不再单独放一键停止按钮')
   assert.match(component, /typeof client\.aiGateGet === 'function'/, '缺少接口缺失兜底')
   assert.match(component, /catch\s*\(/, '缺少调用失败兜底')
 

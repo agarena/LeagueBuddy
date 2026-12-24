@@ -13,7 +13,7 @@ test('AiRulesPanel 包含各区块文案、默认配置与操作入口', () => {
   const src = read('src/components/AiRulesPanel.jsx')
   for (const text of [
     'AI 规则与习惯',
-    '写操作总开关和一键停止在顶栏；这里只管规则与偏好。',
+    'AI 自动操作总开关在顶栏（关闭即停止）；这里只管规则与偏好。',
     '自动开局',
     '启用自动开局',
     '好友 ID 列表',

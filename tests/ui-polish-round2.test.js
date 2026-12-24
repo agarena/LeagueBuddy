@@ -130,7 +130,7 @@ test('AI 护栏控件：聚焦环、按压与悬停反馈统一', () => {
   assert.match(css, /\.ai-gate-toggle\.is-off:hover:not\(:disabled\)\s*\{[^}]*border-color:\s*var\(--cd-teal-line\)/s)
   assert.match(css, /\.ai-gate-btn\s*\{[^}]*min-width:\s*0/s)
   assert.match(css, /\.ai-gate-btn > span\s*\{[^}]*text-overflow:\s*ellipsis/s)
-  assert.match(css, /@media \(max-width: 1080px\)[\s\S]*?\.ai-gate-stop\s*\{[^}]*padding:\s*0 9px/s)
+  assert.match(css, /@media \(max-width: 1080px\)[\s\S]*?\.ai-gate-toggle\s*\{[^}]*padding:\s*0 9px/s)
 })
 
 test('AI 规则设置：窄屏、长文本、禁用态与区块标题统一', () => {

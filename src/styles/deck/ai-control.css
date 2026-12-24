@@ -1,4 +1,4 @@
-/* AI 操作护栏：顶栏总开关 + 一键停止。沿用 --cd-* 令牌，不声明字体相关属性。 */
+/* AI 操作总开关：顶栏单个按钮，关闭即停止所有自动操作。沿用 --cd-* 令牌，不声明字体相关属性。 */
 
 .ai-gate {
   display: inline-flex;
@@ -28,20 +28,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.ai-gate-label-short {
-  display: none;
-}
-
-@media (max-width: 1420px) {
-  .ai-gate-label-full {
-    display: none;
-  }
-
-  .ai-gate-label-short {
-    display: inline;
-  }
 }
 
 .ai-gate-btn:hover:not(:disabled) {
@@ -99,41 +85,6 @@
   box-shadow: 0 0 6px var(--cd-teal);
 }
 
-.ai-gate-stop {
-  color: var(--cd-red);
-  border-color: var(--cd-red-line);
-  background: var(--cd-red-soft);
-}
-
-.ai-gate-stop:hover:not(:disabled) {
-  color: var(--cd-red);
-  border-color: var(--cd-red);
-  background: var(--cd-red-soft);
-}
-
-.ai-gate-stop.is-stopped {
-  color: var(--cd-amber);
-  border-color: var(--cd-amber-line);
-  background: var(--cd-amber-soft);
-}
-
-.ai-gate-stop.is-stopped:hover:not(:disabled) {
-  color: var(--cd-amber);
-  border-color: var(--cd-amber);
-  background: var(--cd-amber-soft);
-}
-
-.ai-gate.is-stopped .ai-gate-toggle.is-on {
-  color: var(--cd-amber);
-  border-color: var(--cd-amber-line);
-  background: var(--cd-amber-soft);
-}
-
-.ai-gate.is-stopped .ai-gate-toggle.is-on .ai-gate-dot {
-  background: var(--cd-amber);
-  box-shadow: 0 0 6px var(--cd-amber);
-}
-
 .ai-gate-err {
   color: var(--cd-red);
   min-width: 0;
@@ -148,12 +99,7 @@
     gap: 3px;
   }
 
-  .ai-gate-toggle .ai-gate-label-short {
-    display: none;
-  }
-
-  .ai-gate-toggle,
-  .ai-gate-stop {
+  .ai-gate-toggle {
     padding: 0 9px;
   }
 }

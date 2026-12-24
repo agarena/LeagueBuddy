@@ -340,7 +340,7 @@ export default function AiRulesPanel({ api }) {
     <div className="card ai-rules">
       <h3>AI 规则与习惯</h3>
       <div className="hint">
-        写操作总开关和一键停止在顶栏；这里只管规则与偏好。
+        AI 自动操作总开关在顶栏（关闭即停止）；这里只管规则与偏好。
       </div>
       {missingActionText ? (
         <div className="hint ai-rules-warn" role="status">{missingActionText}</div>

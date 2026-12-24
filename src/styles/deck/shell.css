@@ -450,6 +450,114 @@
   color: #e6f4f8;
 }
 
+/* 顶栏资产：上行三种精粹，下行英雄 / 皮肤 / 点券；窄窗口只收起英雄与皮肤 */
+.cd-assets {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3px;
+  height: 38px;
+  padding: 0 11px 0 0;
+  border: 0;
+  border-right: 1px solid var(--cd-line);
+  flex: 0 0 auto;
+  outline: none;
+}
+
+.cd-assets:focus-visible {
+  box-shadow: 0 0 0 1px var(--cd-teal);
+}
+
+.cd-assets-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cd-assets .essence-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  color: #c3d7df;
+}
+
+.cd-assets .essence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 0;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e1eef3;
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-assets .essence::before {
+  width: 5px;
+  height: 5px;
+}
+
+.cd-assets .stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  color: var(--cd-dim);
+  white-space: nowrap;
+}
+
+.cd-assets .stat b {
+  font-family: var(--cd-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #e8f3f6;
+}
+
+.cd-assets .rp {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cd-amber);
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.cd-assets .rp small {
+  font-family: var(--cd-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--cd-amber);
+}
+
+.cd-assets .rp b {
+  font-family: var(--cd-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cd-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-assets .cd-wallet-pop {
+  top: calc(100% + 6px);
+}
+
 .cd-top-actions {
   display: flex;
   align-items: center;
@@ -654,42 +762,34 @@
   border-color: transparent;
 }
 
-/* 中等宽度（笔记本常见 1100–1500）：先压缩辅助信息，保证主导航不被挤没 */
+/* 中等宽度（笔记本常见 1100–1900）：收起账号第二行与品牌占位，资产改双行展示 */
 @media (max-width: 1900px) {
   .cd-topbar { gap: 10px; padding: 0 16px; }
   .cd-top-right { gap: 8px; }
-  .cd-statbar { display: none; }
   .cd-account-text span { display: none; }
   .cd-account-text b { max-width: 92px; }
-  .cd-wallet .essence-group { display: none; }
-  .cd-wallet .rp { padding: 0 8px; }
   .cd-win-controls { margin-right: -16px; }
 }
 
-/* 再窄一档：签到改为图标按钮，AI 开关缩短为「AI 已关闭」 */
-@media (max-width: 1420px) {
+/* 页签字号收紧一档，给双行资产留出空间 */
+@media (max-width: 1450px) {
+  .cd-nav-item { padding: 0 7px; font-size: 13px; }
+}
+
+/* 窄窗口：资产第二行只留点券，账号收紧 */
+@media (max-width: 1380px) {
+  .cd-assets .stat { display: none; }
+  .cd-account-text b { max-width: 96px; font-size: 12px; }
+  .cd-win-controls { margin-right: -16px; }
+}
+
+/* 再窄一档：签到只留图标（悬停有完整说明） */
+@media (max-width: 1320px) {
   .dc-label { display: none; }
   .dc-main { padding: 0 9px; }
 }
 
-/* 窄窗口：收紧顶栏辅助信息，页签仍可横向滚动 */
-@media (max-width: 1380px) {
-  .cd-topbar { gap: 10px; padding: 0 16px; }
-  .cd-topbar::after { left: 16px; right: 16px; }
-  .cd-nav-item { padding: 0 7px; font-size: 13px; }
-  .cd-top-right { gap: 8px; }
-  .cd-account-text b { max-width: 96px; font-size: 12px; }
-  .cd-wallet .rp { padding: 0 7px; gap: 4px; }
-  .cd-wallet .rp b { font-size: 15px; }
-  .cd-wallet .essence-group { padding: 0 6px; gap: 3px; }
-  .cd-wallet .essence { font-size: 13px; margin-right: 3px; }
-  .cd-statbar { display: none; }
-  .cd-win-controls { margin-right: -16px; }
-}
-
 @media (max-width: 1240px) {
-  .cd-account-text span { display: none; }
-  .cd-brand-text span { display: none; }
   .cd-top-actions { padding-left: 6px; }
   .cd-win-controls { padding-left: 6px; margin-left: 2px; }
   .cd-account { padding-right: 8px; }
@@ -698,7 +798,6 @@
 @media (max-width: 1120px) {
   .cd-account-text { display: none; }
   .cd-account-eye { display: none; }
-  .cd-wallet .essence-group { display: none; }
 }
 
 /* 顶栏全局刷新按钮：放在资产统计左侧，统一刷新所有页面的数据 */
