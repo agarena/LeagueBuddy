@@ -99,4 +99,4 @@ skills/      Agent Skill
 
 ## 许可
 
-项目代码采用 [MIT](LICENSE)。第三方源码、模型、图标与数据分别遵循其原始许可，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) 和 [LICENSE](LICENSE) 中的数据来源声明。
+项目代码采用 [MIT](LICENSE)。第三方源码、模型、图标与数据分别遵循其原始许可，详见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) 和 [DATA_NOTICES](DATA_NOTICES.md) 中的数据来源声明。
