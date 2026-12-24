@@ -115,19 +115,24 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
 
   // 选人：顺序条 + 舞台 + 队员卡 + 队伍聊天，三个页签
   const draft = read('src/client/draft/DraftScreen.jsx')
-  for (const text of ['lb-draft', 'lb-bans', 'lb-order', 'lb-bp-grid', 'lb-stage', '英雄池', '战绩查询', 'OP.GG', '退出并回房间', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit']) {
+  for (const text of ['d-bans', 'd-order', 'd-body', 'd-stage', 'd-tabs', '英雄池', '战绩查询', 'OP.GG', '退出选人', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit']) {
     assert.ok(draft.includes(text), `DraftScreen missing ${text}`)
   }
   for (const forbidden of ['任务', '私聊', '语音', '占位', '即将接入']) {
     assert.equal(draft.includes(forbidden), false, `选人页不再放占位按钮或占位说明：${forbidden}`)
   }
   const parts = read('src/client/draft/DraftParts.jsx')
-  assert.match(parts, /lb-pc/, '队员卡')
-  assert.match(parts, /lb-chat-input/, '队伍聊天可以输入')
+  assert.match(parts, /d-pc/, '队员卡')
+  assert.match(parts, /d-chat-input/, '队伍聊天可以输入')
   assert.match(parts, /Enter/, '回车发送')
   const statsTab = read('src/client/draft/StatsTab.jsx')
-  for (const text of ['PlayerProfilePanel', 'MatchLogPanel', 'MatchListCard', 'buildDashboard', 'loadPlayerStats', 'loadPlayerGames', 'cl-record-modal', 'rd-archive-shell', 'CLIENT_LOAD_OPTIONS']) {
+  for (const text of ['PlayerStatsCard', 'HiddenPlayerCard', 'cardFromStats', 'teamSummaryOf', 'onOpenStats', 'd-board']) {
     assert.ok(statsTab.includes(text), `StatsTab missing ${text}`)
+  }
+  assert.equal(statsTab.includes('cl-record-modal'), false, '战绩查询不再使用旧弹窗，点卡片跳到已有战绩详情页')
+  const statsCard = read('src/client/PlayerStatsCard.jsx')
+  for (const text of ['recentRowLimitFor', 'recentRowCapFor', 'ResizeObserver', 'HiddenPlayerCard', '暂无记录']) {
+    assert.ok(statsCard.includes(text), `PlayerStatsCard missing ${text}`)
   }
   const opgg = read('src/client/draft/OpggTab.jsx')
   for (const text of ['按梯队', '按胜率', '按登场率', 'ChampIcon', 'reload']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
@@ -428,7 +433,7 @@ test('各屏原画按固定英雄编号取，不依赖素材表里的英文代�
   assert.equal(whenText(0), '', '没有开始时间时不显示')
   assert.match(read('src/client/game/IngameScreen.jsx'), /计时从检测到对局开始算起/, '拿不到局内时长时写明计时是估算的')
   assert.match(read('src/client/game/IngameScreen.jsx'), /className="lb-lineup lb-glass"/, '阵容有面板底')
-  assert.match(read('src/client/draft/DraftParts.jsx'), /className="lb-pool-wrap"/, '英雄池外层占满面板，窗口小时在池内滚动')
+  assert.match(read('src/client/draft/DraftParts.jsx'), /className="d-pool-wrap"/, '英雄池外层占满面板，窗口小时在池内滚动')
   const roomCss = read('src/styles/deck/room.css')
   assert.match(roomCss, /\.lb-ready-ring \{[^}]*conic-gradient\(var\(--lb-amber\)/, '倒计时环按剩余时间比例着色')
   const modes = read('src/styles/deck/modes.css')

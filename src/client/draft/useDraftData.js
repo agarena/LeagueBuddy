@@ -79,6 +79,29 @@ export function useDraftPlayers({ api, visible, champSelect, namesHint = null, c
   return { names, summaries, nameOf, iconOf, summaryOf, loading, allPuuids }
 }
 
+// 局内 / 选人阶段的小队分组：主进程按房间成员与近期同队推断给出 { ally: {puuid:{id,kind,size}}, enemy: ... }
+export function useIngameParty({ api, visible }) {
+  const [state, setState] = useState(null)
+  useEffect(() => {
+    if (!visible || !api) return undefined
+    let alive = true
+    if (typeof api.ingamePartyState === 'function') {
+      api.ingamePartyState()
+        .then((res) => {
+          if (!alive) return
+          const payload = res && res.ok === false ? null : (res && res.data !== undefined ? res.data : res)
+          if (payload && typeof payload === 'object') setState(payload)
+        })
+        .catch(() => {})
+    }
+    const off = typeof api.onIngameParty === 'function'
+      ? api.onIngameParty((payload) => { if (alive && payload && typeof payload === 'object') setState(payload) })
+      : null
+    return () => { alive = false; if (typeof off === 'function') off() }
+  }, [api, visible])
+  return state
+}
+
 export function useOpgg({ api, visible, active, mode }) {
   const [state, setState] = useState({ data: null, status: 'idle', error: '' })
   const cache = useRef({})

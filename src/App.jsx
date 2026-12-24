@@ -989,7 +989,8 @@ export default function App() {
         </div>
       ) : null}
 
-      {/* 底部：关于与分享链接（占位，等链接提供后替换 href） */}
+      {/* 底部：关于与分享链接（占位，等链接提供后替换 href）；客户端页全屏占满，不显示底栏 */}
+      {tab === 'client' ? null : (
       <footer className="cd-footer">
         <span className="ft-brand">LeagueBuddy</span>
         <span className="ft-sep" />
@@ -1006,6 +1007,7 @@ export default function App() {
         <span className="ft-sep" />
         <span className="ft-ver">v{info && info.version ? info.version : '…'}</span>
       </footer>
+      )}
 
       {plansOpen ? (
         <div className="plans-modal-mask" onClick={() => setPlansOpen(false)}>

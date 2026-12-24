@@ -126,15 +126,13 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
   // 英雄素材 / 好友索引（选人英雄池与战绩名单用）：切回客户端页时 5 分钟内复用已读数据；
   // 顶栏手动刷新时强制重读，请求进行中不重复发
   useEffect(() => {
-    if (!visible || !api) return undefined
-    let alive = true
+    if (!visible || !api) return
     const now = Date.now()
     const force = refreshToken !== refreshTokenRef.current
     refreshTokenRef.current = refreshToken
     if (typeof api.matchAssets === 'function' && !assetsBusyRef.current && (force || !assets || now - assetsAtRef.current > 300000)) {
       assetsBusyRef.current = true
       Promise.resolve(api.matchAssets()).then((res) => {
-        if (!alive) return
         const data = res && res.ok ? res.data : null
         if (data) {
           assetsAtRef.current = Date.now()
@@ -145,7 +143,6 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
     if (typeof api.matchFriends === 'function' && !friendsBusyRef.current && (force || !friendIndex || now - friendsAtRef.current > 300000)) {
       friendsBusyRef.current = true
       Promise.resolve(api.matchFriends()).then((res) => {
-        if (!alive) return
         const data = res && res.ok ? res.data : null
         const list = data && Array.isArray(data.friends) ? data.friends : []
         const index = {}
@@ -156,7 +153,6 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         setFriendIndex(index)
       }).catch(() => {}).finally(() => { friendsBusyRef.current = false })
     }
-    return () => { alive = false }
   }, [visible, api, assets, friendIndex, refreshToken])
 
   if (assets) setIconAssets(assets)
@@ -578,6 +574,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         namesHint={names}
         friendIndex={friendIndex}
         act={act}
+        onOpenStats={onOpenStats}
       />
     )
   }
