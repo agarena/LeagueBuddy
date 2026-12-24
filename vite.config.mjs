@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import vue from '@vitejs/plugin-vue'
+import vueJsx from '@vitejs/plugin-vue-jsx'
+import tailwindcss from '@tailwindcss/vite'
+import { parse as parseYaml } from 'yaml'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
@@ -9,6 +13,30 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    vue(),
+    vueJsx(),
+    tailwindcss(),
+    {
+      name: 'akari-yaml',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!/\.ya?ml(\?|$)/.test(id)) return null
+        const parsed = parseYaml(code)
+        return { code: `export default ${JSON.stringify(parsed ?? {})}\n`, map: null }
+      }
+    },
+    {
+      name: 'akari-css-reference',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!id.includes('.vue') || !code.includes('@reference')) return null
+        const target = path.resolve(ROOT, 'src/vendor-ui/akari.css').replace(/\\/g, '/')
+        return {
+          code: code.replace(/@reference\s+['"]@renderer-shared\/assets\/css\/tailwind\.css['"]/g, `@reference '${target}'`),
+          map: null
+        }
+      }
+    },
     {
 
       name: 'chat-voice-cjs-esm',
@@ -36,6 +64,16 @@ export default defineConfig({
       },
     },
   ],
+
+  resolve: {
+    alias: [
+      { find: /^@renderer-shared\/shards\/app-common\/store$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/app-common-store.js') },
+      { find: /^@renderer-shared\/providers\/akari-resource$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/akari-resource-index.js') },
+      { find: /^@renderer-shared\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer-shared') + '/' },
+      { find: /^@secondary-window\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer/src-secondary-window') + '/' },
+      { find: /^@shared\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/shared') + '/' }
+    ]
+  },
 
   build: {
     outDir: 'dist',

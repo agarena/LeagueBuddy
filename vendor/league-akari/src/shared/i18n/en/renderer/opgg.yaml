@@ -1,0 +1,258 @@
+opgg:
+  automation:
+    currentGame: 'Current game'
+    enabled: 'Automatically apply recommended runes'
+    description: 'Apply the default source after locking a champion while this window is open. Saved rune presets take priority.'
+    preferences: 'Current-game query defaults'
+    preferencesDescription: 'Mode and lane follow the game; data uses the latest version. Changes reload these pages without reapplying successful runes.'
+    retryApply: 'Retry application'
+    status:
+      disabled: 'Automatic runes are disabled'
+      waiting-champion: 'Waiting for a champion'
+      waiting-lock: 'Waiting for champion lock-in'
+      loading: 'Loading recommendations'
+      idle: 'Refresh to load recommendations'
+      missing-position: 'Lane is unavailable; automatic runes are skipped'
+      unsupported-mode: 'This mode does not support automatic runes'
+      source-unavailable: 'The default source is unavailable; automatic runes are skipped'
+      preset: 'A saved rune preset takes priority; online runes will not be applied'
+      paused: 'Window hidden; automatic application paused'
+      disconnected: 'Client disconnected; automatic application paused'
+      in-game: 'Game started; recommendations are for viewing only'
+      applied: 'Recommended runes applied'
+      manual: 'Runes applied manually; automatic overwrite stopped for this selection'
+      applying: 'Applying runes'
+      load-error: 'Recommendations failed to load; refresh to retry'
+      apply-error: 'Rune application failed'
+      empty: 'No usable rune recommendation in this version'
+      other-source: 'Automatic application uses the default source; this source is for browsing'
+  tabs:
+    label: OP.GG pages
+    close: Close tab
+    closeOthers: Close other tabs
+  filters:
+    refresh: Refresh
+    champions: Tier
+    champion: Champion
+    empty: None
+    mode: Mode
+    region: Region
+    rankTier: Rank Tier
+    position: Position
+    version: Version
+    sources:
+      opgg: OP.GG
+      qq101: 101
+    modes:
+      ranked: Ranked Solo/Duo
+      flex: Ranked Flex
+      classic: Classic
+      aram: ARAM
+      aram_mayhem: 'ARAM: Mayhem'
+      arena: Arena
+      nexus_blitz: Nexus Blitz
+      urf: URF
+      none: None
+    positions:
+      all: All positions
+      top: Top
+      jungle: Jungle
+      mid: Mid
+      adc: Adc
+      support: Support
+      none: None
+    regions:
+      global: Global
+      na: North America
+      euw: Europe West
+      kr: Korea
+      br: Brazil
+      eune: Europe Nordic & East
+      jp: Japan
+      lan: Latin America North
+      las: Latin America South
+      oce: Oceania
+      tr: Turkey
+      ru: Russia
+      sea: Southeast Asia
+      sg: Singapore
+      id: Indonesia
+      ph: Philippines
+      th: Thailand
+      vn: Vietnam
+      tw: Taiwan
+      me: Middle East
+    tiers:
+      all: All Tiers
+      ibsg: Gold -
+      gold_plus: Gold +
+      platinum_plus: Platinum +
+      emerald_plus: Emerald +
+      diamond_plus: Diamond +
+      master: Master
+      master_plus: Master +
+      grandmaster: Grandmaster
+      challenger: Challenger
+    settings:
+      button: Settings
+  mayhemOverview:
+    dataDate: Data date {{date}}
+    noDataToday: No data available for this date
+    sections:
+      champions: Champions
+      augments: Augments
+      synergies: Combinations
+    columns:
+      augment: Augment
+      rarity: Rarity
+      bestChampions: Best Champions
+      combination: Combination
+  sources:
+    emptyTitle: No data sources available
+    disabledDescription: Data sources are turned off. Enable a source in Settings to browse champion data.
+    unavailableDescription: Champion data is currently unavailable. Please check back later.
+    disabled: Disabled
+    noneEnabled: No data sources enabled
+    enableDescription: Enable OP.GG or 101 to view champion data.
+    openSettings: Open settings
+    qq101Placeholder: The independent 101 data view is still being designed and is not shown yet
+    unavailable: No champion data source is currently available
+    updateRequired: Update to version {{version}} or later
+  statistics:
+    winRate:
+      label: Win rate
+    matchupWinRate:
+      label: Matchup win rate
+    pickRate:
+      label: Selection rate
+    championPickRate:
+      label: Pick rate
+    synergyPickRate:
+      label: Pairing rate
+    banRate:
+      label: Ban rate
+    plays:
+      label: Sample size
+    averagePlace:
+      label: Average placement
+    firstPlaceRate:
+      label: First-place rate
+    performance:
+      label: Performance score
+      description: Augment performance reported by OP.GG.
+    popular:
+      label: Popularity score
+      description: Augment popularity reported by OP.GG.
+    wins: Wins
+    losses: Losses
+  championTable:
+    searchPlaceholder: Search for name
+    columns:
+      champion: Name
+      tier: Tier
+      winRate: W/R
+      pickRate: P/R
+      counter: Counters
+      banRate: B/R
+    cancel: Cancel
+  view:
+    loading: Loading data…
+    notLoaded: No data loaded yet
+    loadFailed: Failed to load
+    retry: Retry
+    replace: Provide
+    create: Create
+    noVersionFound: No version found
+    dataUnavailable: The selected source does not support this mode or is unavailable
+    settings:
+      sections:
+        window: Window
+        sources: Data Sources
+        preferences: Preferences
+      sources:
+        label: Data Sources
+        description: Enable sources independently, or turn both off. The default source opens whenever the window is shown.
+        default: Default
+        defaultLabel: Set {{source}} as the default source
+        enableLabel: Enable {{source}}
+        enableDescription: Enable champion data queries and recommendations from this source.
+        defaultSource: Default Source
+        defaultDescription: Used for the default champion data view and automatic rune recommendations.
+        saveFailed: Failed to save data source settings. Please try again.
+      temporarilyUnavailable: Temporarily unavailable
+      flashPosition:
+        label: Flash Position Preference
+        options:
+          d: D (Left)
+          f: F (Right)
+          auto: Automatic
+    success: 'Request sent: {{reason}}'
+    summonerSpells: Summoner Spells
+    runes: Rune Builds
+    setSpellsFailedMessage: 'Failed to set summoner spells: {{reason}}'
+    setRunesFailedMessage: 'Failed to set rune builds: {{reason}}'
+    spellsSet: '[$t(common:appName)] Summoner spells set: {{spell1}} | {{spell2}}'
+    runesSet: '[$t(common:appName)] {{action}} rune build: {{name}}'
+  itemProgression:
+    title: Build order
+    combined: Builds
+    build: Build
+    help: About build statistics
+    description: Items are grouped by purchase order. Builds show the full sequence from the first item.
+    note: Samples differ by build stage. Compare win rates alongside game counts.
+  champion:
+    boots: Boots
+    adorableRabi: Kawaii Bunny
+    avgPlace: Avg. Rank
+    1st: 1st Place
+    winRate: Win Rate
+    pickRate: Pick Rate
+    plays: Total Games
+    banRate: Ban Rate
+    matchups: Matchups
+    counter: Unfavorable matchups
+    advantage: Favorable matchups
+    empty: No Data Available
+    times: '{{times}} Games'
+    expand: Expand
+    collapse: Collapse
+    spells: Summoner Spells
+    apply: Apply
+    runes: Rune Builds
+    abilityBuild: Ability Leveling
+    skillEvolution: 'Level {{level}}: level R and evolve {{skill}}'
+    runesFooter: Applying a build creates or replaces a rune page in the client.
+    starterItemText: Starting Items
+    prismItemText: Prism Tier Items
+    coreItemText: Core Items
+    itemText: Items
+    augments: Augments
+    augmentAll: All
+    augmentGold: Gold
+    augmentSilver: Silver
+    augmentPrism: Prism
+    augmentPerformance: Perf.
+    augmentPopular: Popular
+    augmentSort:
+      default: Default
+      performance: Performance
+      popular: Popularity
+    showAdvancedStats: Show Advanced
+    synergies: Synergies
+    balance:
+      title: Balance
+      attack_speed: Attack Speed
+      damage_dealt: Damage Dealt
+      damage_taken: Damage Taken
+      cooldown_reduction: CDR
+      healing: Healing
+      tenacity: Tenacity
+      shield_amount: Shield Amount
+      energy_regen: Energy Regen
+      area_of_effect_damage: AoE Damage
+    bootsDesc: Boots (sorted by pick rate)
+    prismItemsDesc: Prism Tier Items (sorted by pick rate)
+    itemsDesc: Items (sorted by pick rate)
+    coreItem: 'Core Item #{{index}} | Pick Rate {{pickRate}}%'
+    starterItem: 'Starting Item #{{index}} | Pick Rate {{pickRate}}%'
+    cancel: Cancel

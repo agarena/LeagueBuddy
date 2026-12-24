@@ -3117,3 +3117,7 @@
   .rd-page .mg-player-spells, .rd-page .mg-player-items, .rd-page .mg-player-stats, .rd-page .mg-player-badges { grid-column: 1 / -1; }
   .rd-page .mg-player-badges { justify-content: flex-start; }
 }
+
+/* 展开详情改用阿卡丽 MatchCardDetails：外层只做定位，卡片样式由阿卡丽组件自己负责 */
+.rd-page .mg-detail.akari-detail { margin: 8px 0 2px; padding: 0; border: 0; background: transparent; border-radius: 0; }
+.rd-page .mg-detail.akari-detail .akari-island { border-radius: 10px; overflow: hidden; }

@@ -509,6 +509,7 @@ function MatchListCard({
           loading={detailState?.loading}
           error={detailState?.error}
           onRetry={onRetryDetail ? () => onRetryDetail(row.gameId) : undefined}
+          onPlayerClick={onPlayerClick}
         />
       ) : null}
     </div>

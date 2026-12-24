@@ -1,0 +1,122 @@
+@layer theme {
+  :root {
+    --la-color-foreground: rgb(from var(--la-color-text-primary) r g b / 1);
+    --la-color-tint: rgb(var(--la-card-tint-rgb));
+    --la-color-line: rgb(var(--la-card-border-rgb));
+    --la-draft-grid-bg-color: light-dark(
+      rgb(from var(--la-color-tint) r g b / 4%),
+      rgb(from var(--la-color-tint) r g b / 5%)
+    );
+    --la-draft-grid-line-color: rgb(from var(--la-color-line) r g b / 17%);
+    --la-color-surface: rgb(from var(--la-card-surface-95) r g b / 1);
+    --la-color-control-hover: rgb(var(--la-card-tint-rgb) / 12%);
+    --la-color-control-pressed: rgb(var(--la-card-tint-rgb) / 18%);
+    --la-color-brand: #f83f6f;
+    --la-color-brand-light: #ffa0b6;
+    --la-color-brand-highlight: #ff6e91;
+    --la-color-brand-dark: #c20e3a;
+    --la-color-brand-text: light-dark(var(--la-color-brand-dark), var(--la-color-brand-light));
+    --la-match-history-filter-active-dot: #f59e0b;
+    --la-champion-icon-ring: #2a947d;
+    --la-window-controls-close-hover: #cc3047;
+    --la-window-controls-hover: color-mix(in oklch, var(--la-color-link) 22%, transparent);
+    --la-color-text-selection: color-mix(in srgb, var(--la-color-accent) 30%, transparent);
+    --la-color-text-selection-solid: var(--la-color-text-selection);
+    --la-secondary-titlebar-active-tab: var(--la-color-accent);
+    --la-sidebar-indicator: var(--la-color-link);
+    --la-sidebar-test-indicator: var(--la-color-brand);
+    --la-respawn-timer-progress: var(--la-color-brand-text);
+    --la-update-status-progress: var(--la-color-brand-text);
+    --la-sidebar-item-hover: var(--la-color-control-hover);
+    --la-sidebar-item-active: var(--la-color-control-pressed);
+    --la-search-button-text: color-mix(in oklch, var(--la-color-text-primary) 72%, transparent);
+    --la-search-button-text-hover: color-mix(
+      in oklch,
+      var(--la-color-text-primary) 92%,
+      transparent
+    );
+    --la-search-button-border: rgb(var(--la-card-border-rgb) / 38%);
+    --la-search-button-border-hover: rgb(var(--la-card-border-rgb) / 55%);
+    --la-search-button-bg: rgb(var(--la-card-tint-rgb) / 15%);
+    --la-search-button-bg-hover: rgb(var(--la-card-tint-rgb) / 22%);
+    --la-search-button-bg-pressed: color-mix(in oklch, var(--la-color-link) 18%, transparent);
+    --la-search-button-shortcut-text: color-mix(
+      in oklch,
+      var(--la-color-text-primary) 52%,
+      transparent
+    );
+    --la-search-button-shortcut-border: rgb(var(--la-card-border-rgb) / 28%);
+    --la-search-button-shortcut-bg: rgb(var(--la-card-tint-rgb) / 10%);
+    --la-search-button-shadow: 0 1px 2px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 16%);
+    --la-search-button-shortcut-shadow: 0 1px 0 rgb(0 0 0 / 4%);
+    --la-player-history-win-bg: var(--la-match-card-win-bg);
+    --la-match-card-win-border: light-dark(var(--color-blue-600), var(--color-blue-300));
+    --la-match-card-loss-border: light-dark(var(--color-red-600), var(--color-red-300));
+    --la-match-card-win-selected-bg: light-dark(
+      color-mix(in oklab, var(--color-blue-700) 80%, transparent),
+      rgb(255 255 255 / 20%)
+    );
+    --la-match-card-loss-selected-bg: light-dark(
+      color-mix(in oklab, var(--color-red-700) 80%, transparent),
+      rgb(255 255 255 / 20%)
+    );
+    --la-match-card-win-hover-bg: light-dark(
+      color-mix(in oklab, var(--color-blue-600) 20%, transparent),
+      rgb(255 255 255 / 10%)
+    );
+    --la-match-card-loss-hover-bg: light-dark(
+      color-mix(in oklab, var(--color-red-700) 20%, transparent),
+      rgb(255 255 255 / 10%)
+    );
+    --la-secondary-tab-status-dot: light-dark(var(--color-emerald-600), var(--color-emerald-400));
+    --la-settings-navigation-highlight-bg: color-mix(
+      in srgb,
+      var(--la-color-brand-highlight) 36%,
+      transparent
+    );
+    --la-settings-navigation-highlight-outline: color-mix(
+      in srgb,
+      var(--la-color-brand-highlight) 90%,
+      transparent
+    );
+    --la-player-history-loss-bg: var(--la-match-card-loss-bg);
+    --la-player-history-neutral-bg: var(--la-match-card-neutral-bg);
+  }
+
+  [data-theme='dark'] {
+    --la-search-button-shadow: 0 1px 3px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 8%);
+    --la-search-button-shortcut-shadow: 0 1px 0 rgb(0 0 0 / 12%);
+  }
+
+  [data-theme-id]:not([data-theme-id='classic']) {
+    --la-color-control-hover: color-mix(in srgb, var(--la-color-accent) 12%, transparent);
+    --la-color-control-pressed: color-mix(in srgb, var(--la-color-accent) 18%, transparent);
+  }
+}
+
+::selection {
+  background-color: var(--la-color-text-selection);
+  text-shadow: none;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--la-scrollbar-thumb);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--la-scrollbar-thumb-hover);
+}
+
+[data-theme-id]:not([data-theme-id='classic']) {
+  .n-switch.n-switch--active .n-switch__rail {
+    box-shadow:
+      0 0 0 1px var(--la-selection-control-ring, rgb(var(--la-card-border-rgb) / 0.45)),
+      0 0 10px var(--la-switch-glow, rgb(var(--la-card-border-rgb) / 0.32));
+  }
+
+  .n-checkbox.n-checkbox--checked .n-checkbox-box,
+  .n-radio.n-radio--checked .n-radio__dot {
+    box-shadow: 0 0 0 1px var(--la-selection-control-ring, rgb(var(--la-card-border-rgb) / 0.45));
+  }
+}

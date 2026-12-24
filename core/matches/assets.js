@@ -70,6 +70,14 @@ async function fetchJson(conn, request, requestPath, timeout = 8000) {
   }
 }
 
+function normalizeAugmentRarity(value) {
+  if (typeof value === 'string' && value.startsWith('k')) return value
+  const num = Number(value)
+  if (num === 4) return 'kGold'
+  if (num === 8) return 'kPrismatic'
+  return 'kSilver'
+}
+
 function pickId(obj, keys) {
   for (const key of keys) {
     const value = Number(obj && obj[key])
@@ -149,7 +157,12 @@ async function buildAssets(conn, request) {
     for (const entry of perks) {
       const id = pickId(entry, ['id', 'perkId'])
       if (id == null) continue
-      perkMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath) }
+      perkMap[id] = {
+        name: entry.name ? String(entry.name) : '',
+        icon: toIconUrl(entry.iconPath),
+        longDescriptionHtml: entry.longDesc ? String(entry.longDesc) : '',
+        endOfGameStatDescriptions: Array.isArray(entry.endOfGameStatDescs) ? entry.endOfGameStatDescs.map((line) => String(line)) : []
+      }
     }
   }
 
@@ -161,7 +174,7 @@ async function buildAssets(conn, request) {
   for (const entry of styleList) {
     const id = pickId(entry, ['id', 'styleId'])
     if (id == null) continue
-    perkStyleMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath) }
+    perkStyleMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath), tooltip: entry.tooltip ? String(entry.tooltip) : '' }
   }
 
   const spellMap = {}
@@ -169,7 +182,13 @@ async function buildAssets(conn, request) {
     for (const entry of spells) {
       const id = pickId(entry, ['id', 'spellId', 'key'])
       if (id == null) continue
-      spellMap[id] = { name: entry.name ? String(entry.name) : '', icon: toIconUrl(entry.iconPath) }
+      spellMap[id] = {
+        name: entry.name ? String(entry.name) : '',
+        icon: toIconUrl(entry.iconPath),
+        description: entry.description ? String(entry.description) : '',
+        cooldown: Number(entry.cooldown) || 0,
+        summonerLevel: Number(entry.summonerLevel) || 0
+      }
     }
   }
 
@@ -182,7 +201,9 @@ async function buildAssets(conn, request) {
         if (id == null) continue
         augmentMap[id] = {
           name: entry.name ? String(entry.name) : (entry.nameTRA ? String(entry.nameTRA) : ''),
-          icon: toIconUrl(entry.iconPath || entry.icon || entry.augmentSmallIconPath || entry.iconLarge || entry.iconSmall)
+          icon: toIconUrl(entry.iconPath || entry.icon || entry.augmentSmallIconPath || entry.iconLarge || entry.iconSmall),
+          rarity: normalizeAugmentRarity(entry.rarity),
+          tooltipHtml: entry.description ? String(entry.description) : (entry.tooltip ? String(entry.tooltip) : '')
         }
       }
     }
@@ -195,7 +216,12 @@ async function buildAssets(conn, request) {
       if (!Number.isFinite(id) || id <= 0) continue
       itemMap[id] = {
         name: entry.name ? String(entry.name) : '',
-        icon: toIconUrl(entry.iconPath)
+        icon: toIconUrl(entry.iconPath),
+        descriptionHtml: entry.description ? String(entry.description) : '',
+        price: Number(entry.price) || 0,
+        totalPrice: Number(entry.total) || Number(entry.price) || 0,
+        from: Array.isArray(entry.from) ? entry.from.map((v) => Number(v)).filter((v) => v > 0) : [],
+        to: Array.isArray(entry.to) ? entry.to.map((v) => Number(v)).filter((v) => v > 0) : []
       }
     }
   }

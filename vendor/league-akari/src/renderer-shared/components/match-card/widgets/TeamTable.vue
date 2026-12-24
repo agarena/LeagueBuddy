@@ -1,0 +1,389 @@
+<template>
+  <div class="@container overflow-hidden rounded border border-solid" :class="tone.borderClass">
+    <!-- header -->
+    <div class="box-border flex h-8 items-center gap-4 p-2 text-xs" :class="tone.headerClass">
+      <!-- team name -->
+      <div class="flex items-center gap-1">
+        <div
+          class="text-xs font-bold"
+          :class="{
+            'text-blue-700 dark:text-blue-300': team.winResult === 'win',
+            'text-red-700 dark:text-red-300': team.winResult === 'loss',
+            'text-la-fg/80': team.winResult === 'remake' || team.winResult === 'abort'
+          }"
+        >
+          {{
+            gameResultName(
+              team.subteamPlacement,
+              team.winResult,
+              team.isSurrender,
+              resources.runtime.locale
+            )
+          }}
+        </div>
+        <div>{{ teamName(teamIdentifier) }}</div>
+      </div>
+
+      <!-- team kda -->
+      <div class="text-la-fg/80 text-xs">
+        {{ team.totalKills }}/{{ team.totalDeaths }}/{{ team.totalAssists }}
+      </div>
+
+      <div class="text-la-fg/80 text-xs">
+        {{ team.totalGoldEarned.toLocaleString() }}
+      </div>
+
+      <!-- objective -->
+      <div v-if="team.teamInfo" class="flex gap-2">
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.tower')"
+        >
+          <Tower class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.tower.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.inhibitor')"
+        >
+          <Inhibitor class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.inhibitor.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.dragon')"
+        >
+          <Dragon class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.dragon.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.baron')"
+        >
+          <Baron class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.baron.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.voidGrub')"
+        >
+          <VoidGrub class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.horde.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.riftHerald')"
+        >
+          <RiftHerald class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.riftHerald.kills }}</span>
+        </div>
+        <div
+          class="text-la-fg/60 flex items-center gap-1"
+          :title="t('matchCard.teamTable.objectives.atakhan')"
+          v-if="someTeamHasAtakhan && team.teamInfo.objectives.atakhan"
+        >
+          <Atakhan class="size-3.5" />
+          <span>{{ team.teamInfo.objectives.atakhan.kills }}</span>
+        </div>
+      </div>
+
+      <!-- bans -->
+      <div class="ml-auto flex" v-if="team.teamInfo && team.teamInfo.bans.length > 0">
+        <div class="text-la-fg/60 mr-1 text-xs">
+          {{ t('matchCard.teamTable.bans') }}
+        </div>
+        <div class="flex gap-0.5">
+          <ChampionIcon
+            v-for="ban in team.teamInfo.bans.slice(0, 5)"
+            :key="ban.championId"
+            :champion-id="ban.championId"
+            class="size-4 rounded-xs"
+          />
+          <NPopover v-if="team.teamInfo.bans.length > 5">
+            <template #trigger>
+              <div class="text-la-fg/60 text-xs">+{{ team.teamInfo.bans.length - 5 }}</div>
+            </template>
+            <div class="flex gap-0.5">
+              <ChampionIcon
+                v-for="ban in team.teamInfo.bans.slice(5)"
+                :key="ban.championId"
+                :champion-id="ban.championId"
+                class="size-4 rounded-xs"
+              />
+            </div>
+          </NPopover>
+        </div>
+      </div>
+    </div>
+
+    <!-- players -->
+    <div
+      v-for="participant in teamParticipants"
+      :key="participant.puuid"
+      :class="{
+        'bg-la-tint/5 bg-clip-padding': participant.puuid === puuid
+      }"
+      class="border-t-la-line/5 box-border flex h-12 items-center justify-between border-t border-r-0 border-b-0 border-l-0 border-solid px-2 py-1"
+    >
+      <!-- name line -->
+      <div class="flex max-w-66 min-w-0 flex-1 items-center gap-1">
+        <!-- left champion icon -->
+        <NPopover placement="right">
+          <template #trigger>
+            <div class="relative size-8 cursor-pointer">
+              <ChampionIcon :champion-id="participant.championId" class="size-full!" round />
+
+              <div
+                class="absolute right-0 -bottom-1 rounded-full bg-black/70 p-0.5 text-[10px] leading-none text-white/80 dark:bg-black/50"
+              >
+                {{ participant.level }}
+              </div>
+            </div>
+          </template>
+          <RadarChart :puuid="participant.puuid" />
+        </NPopover>
+
+        <!-- spells -->
+        <div v-if="participant.spells[0] || participant.spells[1]" class="flex flex-col gap-0.5">
+          <SummonerSpellDisplay
+            v-for="spell in participant.spells"
+            :key="spell"
+            :spell-id="spell"
+            :size="16"
+          />
+        </div>
+
+        <!-- runes (if exists, ml -0.5rem) -->
+        <div
+          v-if="
+            participant.perks.styles[0]?.selections[0]?.perk ||
+            participant.perks.styles[1]?.selections[0]?.perk
+          "
+          class="-ml-0.5 flex flex-col gap-0.5"
+        >
+          <PerkDisplay :perk-id="participant.perks.styles[0]?.selections[0]?.perk" :size="16" />
+          <PerkstyleDisplay :perkstyle-id="participant.perks.styles[1]?.style" :size="16" />
+        </div>
+
+        <!-- name & position -->
+        <div class="flex min-w-0 flex-1 flex-col">
+          <NTooltip>
+            <template #trigger>
+              <div
+                class="flex cursor-pointer items-center gap-1 text-xs"
+                @click="navigateToSummonerByPuuid(participant.puuid)"
+                @mousedown="handleMouseDown"
+                @mouseup="handleMouseUp($event, participant.puuid)"
+                :class="{ 'text-la-fg font-bold': participant.puuid === puuid }"
+              >
+                <NIcon
+                  class="text-la-fg/80"
+                  v-if="!participant.puuid || participant.puuid === EMPTY_PUUID"
+                >
+                  <Robot />
+                </NIcon>
+
+                <div class="truncate">
+                  <template v-if="hidePrivacy">
+                    {{ resources.champions.name(participant.championId) }}
+                  </template>
+                  <template v-else>
+                    {{ participant.gameName }}
+                    <template v-if="participant.tagLine">#{{ participant.tagLine }}</template>
+                  </template>
+                </div>
+              </div>
+            </template>
+            <div class="flex items-center gap-1 text-xs" v-if="!hidePrivacy">
+              <span class="font-bold">{{ participant.gameName }}</span>
+              <span v-if="participant.tagLine" class="text-white/80"
+                >#{{ participant.tagLine }}</span
+              >
+            </div>
+            <div class="flex items-center gap-1 text-xs" v-else>
+              <span class="font-bold">{{ resources.champions.name(participant.championId) }}</span>
+            </div>
+          </NTooltip>
+          <div
+            v-if="participant.position && participant.position.toLowerCase() !== 'invalid'"
+            class="text-la-fg/60 flex items-center gap-1 text-[11px]"
+          >
+            <span>{{ position(participant.position) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- kda -->
+      <div class="w-25 shrink-0 text-center">
+        <div class="text-xs">
+          {{ participant.kills }}/{{ participant.deaths }}/{{ participant.assists }} ({{
+            (participant.killParticipation * 100).toFixed(0)
+          }}%)
+        </div>
+        <div class="text-la-fg/60 text-[11px]">{{ participant.kda.toFixed(2) }} KDA</div>
+      </div>
+
+      <!-- augments -->
+      <div
+        v-if="augmentSlots"
+        class="grid w-16 shrink-0 grid-cols-[repeat(3,max-content)] justify-center gap-0.5 @[864px]:flex"
+        :class="augmentSlots === 6 ? '@[864px]:w-34' : '@[864px]:w-28'"
+      >
+        <AugmentDisplay
+          v-for="(aug, index) in participant.augments.slice(0, augmentSlots)"
+          :key="index"
+          :augment-id="aug"
+          :size="18"
+          class="@[864px]:size-5!"
+        />
+      </div>
+
+      <!-- dmg dealt / dmg taken -->
+      <div class="flex w-30 shrink-0 justify-center gap-2">
+        <DamageBarWithPopover
+          :total-damage="participant.totalDamageDealtToChampions"
+          :team-total-damage="team.totalDamageDealtToChampions"
+          :physical-damage="participant.physicalDamageDealtToChampions"
+          :magic-damage="participant.magicDamageDealtToChampions"
+          :true-damage="participant.trueDamageDealtToChampions"
+          :baseline-damage="teams.allTeamStats.maxDamageDealtToChampions"
+        />
+        <DamageBarWithPopover
+          metric="taken"
+          :total-damage="participant.totalDamageTaken"
+          :team-total-damage="team.totalDamageTaken"
+          :physical-damage="participant.physicalDamageTaken"
+          :magic-damage="participant.magicDamageTaken"
+          :true-damage="participant.trueDamageTaken"
+          :baseline-damage="teams.allTeamStats.maxDamageTaken"
+        />
+      </div>
+
+      <!-- cs -->
+      <div
+        class="hidden w-14 shrink-0 text-center"
+        :class="augmentSlots ? '@[740px]:block' : '@[700px]:block'"
+      >
+        <div class="text-xs">{{ participant.cs }} {{ t('matchCard.teamTable.cs') }}</div>
+        <div class="text-la-fg/60 text-[11px]">
+          {{ (participant.cs / (basicInfo.gameDuration / 60)).toFixed(1) }}
+          {{ t('matchCard.teamTable.perMinuteSuffix') }}
+        </div>
+      </div>
+
+      <!-- gold -->
+      <div class="w-18 shrink-0 text-center" :class="{ 'hidden @[700px]:block': augmentSlots }">
+        <div class="text-xs">{{ participant.goldEarned.toLocaleString() }}</div>
+        <div class="text-la-fg/60 text-[11px]">
+          {{ (participant.goldEarned / (basicInfo.gameDuration / 60)).toFixed(1) }}
+          {{ t('matchCard.teamTable.perMinuteSuffix') }}
+        </div>
+      </div>
+
+      <!-- items -->
+      <div
+        class="flex shrink-0 justify-center gap-0.5"
+        :class="hasRoleBoundItems ? 'w-45' : 'w-40'"
+      >
+        <ItemDisplay
+          :item-id="item"
+          :size="20"
+          v-for="(item, index) in participant.items.slice(0, 7)"
+          :is-trinket="index === participant.items.length - 1"
+          :key="index"
+        />
+
+        <ItemDisplay v-if="hasRoleBoundItems" :item-id="participant.roleBoundItem" :size="20" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
+import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import ItemDisplay from '@renderer-shared/components/widgets/ItemDisplay.vue'
+import PerkDisplay from '@renderer-shared/components/widgets/PerkDisplay.vue'
+import PerkstyleDisplay from '@renderer-shared/components/widgets/PerkstyleDisplay.vue'
+import SummonerSpellDisplay from '@renderer-shared/components/widgets/SummonerSpellDisplay.vue'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
+import { EMPTY_PUUID } from '@shared/constants/common'
+import { Robot } from '@vicons/fa'
+import { useTranslation } from 'i18next-vue'
+import { NIcon, NPopover, NTooltip } from 'naive-ui'
+import { computed } from 'vue'
+
+import { useMatchCard } from '../context'
+import Atakhan from '../icons/Atakhan.vue'
+import Baron from '../icons/Baron.vue'
+import Dragon from '../icons/Dragon.vue'
+import Inhibitor from '../icons/Inhibitor.vue'
+import RiftHerald from '../icons/RiftHerald.vue'
+import Tower from '../icons/Tower.vue'
+import VoidGrub from '../icons/VoidGrub.vue'
+import { useGameResultName, usePosition, useTeamName } from '../utils/text'
+import DamageBarWithPopover from './DamageBarWithPopover.vue'
+import RadarChart from './RadarChart.vue'
+
+const resources = useAkariResourceProvider()
+const { t } = useTranslation()
+
+const tone = computed(() => {
+  const k = team.value.winResult
+  const borderClass = {
+    win: 'dark:border-blue-200/10 border-blue-600/10',
+    loss: 'dark:border-red-300/10 border-red-700/10',
+    remake: 'border-la-line/10',
+    abort: 'border-la-line/10'
+  }[k]
+
+  const headerClass = {
+    win: 'dark:bg-blue-200/10 bg-blue-600/10',
+    loss: 'dark:bg-red-300/10 bg-red-700/10',
+    remake: 'bg-la-tint/10',
+    abort: 'bg-la-tint/10'
+  }[k]
+
+  return { borderClass, headerClass }
+})
+
+const { teamIdentifier, augmentSlots, hasRoleBoundItems } = defineProps<{
+  teamIdentifier: string
+  augmentSlots: 0 | 5 | 6
+  hasRoleBoundItems: boolean
+}>()
+
+const { basicInfo, teams, participants, puuid, hidePrivacy, navigateToSummonerByPuuid } =
+  useMatchCard()
+
+const team = computed(() => {
+  return teams.value.teamStatMap[teamIdentifier]
+})
+
+// 版本更新后，这个野怪被移除了
+const someTeamHasAtakhan = computed(() => {
+  return teams.value.teamStatsArr.some(
+    (t) => t.teamInfo?.objectives.atakhan && (t.teamInfo.objectives.atakhan.kills || 0) > 0
+  )
+})
+
+const teamParticipants = computed(() => {
+  return participants.value.filter((p) => p.teamIdentifier === teamIdentifier)
+})
+
+const handleMouseDown = (event: MouseEvent) => {
+  if (event.button === 1) {
+    event.preventDefault()
+  }
+}
+
+const handleMouseUp = (event: MouseEvent, puuid: string) => {
+  if (event.button === 1) {
+    navigateToSummonerByPuuid(puuid, false)
+  }
+}
+
+const teamName = useTeamName()
+const gameResultName = useGameResultName()
+const position = usePosition()
+</script>

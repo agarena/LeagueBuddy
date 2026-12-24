@@ -18,6 +18,7 @@ const videoMap = require('./bili-map')
 const appUpdate = require('./app-update')
 const matchStats = require('./matches/service')
 const matchStore = require('./matches/store')
+const matchDetail = require('./matches/detail')
 const matchSync = require('./matches/sync')
 const matchAnalysis = require('./matches/analysis')
 const matchDuo = require('./matches/duo')
@@ -343,7 +344,8 @@ async function matchesPlayerGames(options = {}) {
 }
 
 async function matchesPlayerGameDetail(options = {}) {
-  return playerArchive.getPlayerGameDetail(options)
+  const detail = await playerArchive.getPlayerGameDetail(options)
+  return attachAkariBundle(detail, options)
 }
 
 // 结算页：自己最近结束的一局（服务器战绩，不限模式）
@@ -371,8 +373,23 @@ async function matchesPlayerHistory(options = {}) {
   })
 }
 
+async function attachAkariBundle(detail, options = {}) {
+  if (!detail || !detail.gameId) return detail
+  try {
+    const bundle = await matchDetail.getAkariGameBundle(detail.gameId, {
+      dataDir: options.dataDir,
+      serverId: options.serverId,
+      force: !!options.forceDetail
+    })
+    return { ...detail, akari: { summary: bundle.summary, details: bundle.details } }
+  } catch (err) {
+    return { ...detail, akari: null, akariError: (err && err.message) || '对局详情读取失败' }
+  }
+}
+
 async function matchesGameDetail(options = {}) {
-  return modeAnalysis.findModeGameDetail(options)
+  const detail = await modeAnalysis.findModeGameDetail(options)
+  return attachAkariBundle(detail, options)
 }
 
 async function matchesTeammates(options = {}) {
