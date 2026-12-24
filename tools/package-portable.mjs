@@ -93,6 +93,8 @@ for (const rel of requiredRuntimeFiles) {
 const innerReadme = path.join(appDir, '使用说明.txt')
 if (fs.existsSync(innerReadme)) fs.rmSync(innerReadme, { force: true })
 fs.copyFileSync(path.join(ROOT, 'docs', '使用说明.txt'), path.join(stage, '使用说明.txt'))
+const portableAgents = path.join(ROOT, 'docs', 'AGENTS-portable.md')
+if (fs.existsSync(portableAgents)) fs.copyFileSync(portableAgents, path.join(stage, 'AGENTS.md'))
 
 console.log('[pack] 编译启动器')
 const cscCandidates = [
