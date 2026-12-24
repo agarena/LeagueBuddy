@@ -904,6 +904,55 @@ function planAction(payload) {
         }],
       }
     }
+    case 'champSelect:setSummonerSpells': {
+      const spell1Id = Number(p.spell1Id) || 0
+      const spell2Id = Number(p.spell2Id) || 0
+      if (spell1Id <= 0 || spell2Id <= 0) return { error: '缺少召唤师技能信息' }
+      if (spell1Id === spell2Id) return { error: '两个召唤师技能不能相同' }
+      return {
+        requests: [{
+          method: 'PATCH',
+          path: '/lol-champ-select/v1/session/my-selection',
+          body: { spell1Id, spell2Id },
+        }],
+      }
+    }
+    case 'champSelect:setRunes': {
+      const pageId = parseActionId(p.pageId)
+      if (pageId !== null && pageId > 0) {
+        return { requests: [{ method: 'PUT', path: '/lol-perks/v1/currentpage', body: { id: pageId } }] }
+      }
+      const primaryStyleId = Number(p.primaryStyleId) || 0
+      const subStyleId = Number(p.subStyleId) || 0
+      const selectedPerkIds = Array.isArray(p.selectedPerkIds)
+        ? p.selectedPerkIds.map((id) => Number(id) || 0).filter((id) => id > 0)
+        : []
+      if (!primaryStyleId || !subStyleId || !selectedPerkIds.length) return { error: '缺少符文页信息' }
+      const pageName = String(p.pageName || 'LeagueBuddy').trim().slice(0, 40) || 'LeagueBuddy'
+      return {
+        requests: [{
+          method: 'PUT',
+          path: '/lol-perks/v1/currentpage',
+          body: { name: pageName, primaryStyleId, subStyleId, selectedPerkIds, current: true },
+        }],
+      }
+    }
+    case 'champSelect:setItemSet': {
+      const summonerId = Number(p.summonerId) || 0
+      const itemSet = p.itemSet
+      if (summonerId <= 0 || !itemSet || typeof itemSet !== 'object' || Array.isArray(itemSet)) {
+        return { error: '缺少出装方案信息' }
+      }
+      if (!itemSet.title && !itemSet.id) return { error: '缺少出装方案信息' }
+      if (itemSet.blocks != null && !Array.isArray(itemSet.blocks)) return { error: '出装方案分组格式不正确' }
+      return {
+        requests: [{
+          method: 'POST',
+          path: `/lol-item-sets/v1/item-sets/${summonerId}/sets`,
+          body: itemSet,
+        }],
+      }
+    }
     case 'champSelect:swapAccept':
     case 'champSelect:swapDecline':
     case 'champSelect:swapCancel':
