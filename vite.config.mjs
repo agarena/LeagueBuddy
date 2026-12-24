@@ -69,7 +69,16 @@ export default defineConfig({
     alias: [
       { find: /^@renderer-shared\/shards\/app-common\/store$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/app-common-store.js') },
       { find: /^@renderer-shared\/providers\/akari-resource$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/akari-resource-index.js') },
+      { find: /^@renderer-shared\/shards\/league-client\/store$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/league-client-store.js') },
+      { find: /^@renderer-shared\/shards\/extra-assets\/store$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/extra-assets-store.js') },
+      { find: /^@renderer-shared\/shards\/akari-navigation$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/akari-navigation.js') },
+      { find: /^@renderer-shared\/composables\/useNavigateToTarget$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/akari-navigation.js') },
+      { find: /^@secondary-window\/shards\/champion-data\/store$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/champion-data-store.js') },
+      { find: /^@secondary-window\/context$/, replacement: path.resolve(ROOT, 'src/vendor-ui/akari/shims/secondary-context.js') },
+      { find: /^@main-window\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer/src-main-window') + '/' },
       { find: /^@renderer-shared\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer-shared') + '/' },
+      { find: /^@secondary-window\/components\/query-filter\/select-presentation$/, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer/src-secondary-window/components/query-filter/select-presentation.tsx') },
+      { find: /^@secondary-window\/components\/champion-statistics\/table-presentation$/, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer/src-secondary-window/components/champion-statistics/table-presentation.ts') },
       { find: /^@secondary-window\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/renderer/src-secondary-window') + '/' },
       { find: /^@shared\//, replacement: path.resolve(ROOT, 'vendor/league-akari/src/shared') + '/' }
     ]

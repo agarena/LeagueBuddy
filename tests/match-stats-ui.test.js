@@ -790,9 +790,9 @@ test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览�
   assert.match(card, /title=\{showName \? \(player\.gameName \|\| ''\) : '召唤师名已隐藏'\}/)
 
   const detail = read('src/components/MatchGameDetail.jsx')
-  assert.match(detail, /const showName = useShowSummonerName\(\)/)
-  assert.match(detail, /const name = showName \? rawName : hiddenNameCode\(player\.puuid \|\| rawName\)/)
-  assert.match(detail, /title=\{showName \? player\.puuid : '召唤师名已隐藏'\}/)
+  assert.match(detail, /AkariMatchDetails/)
+  assert.match(detail, /akari\.summary/)
+  assert.match(detail, /akari\.details/)
 
   const teammates = read('src/components/match/TeammatesPanel.jsx')
   assert.match(teammates, /const showName = useShowSummonerName\(\)/)

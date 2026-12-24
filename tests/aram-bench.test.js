@@ -110,9 +110,10 @@ test('客户端接入：主进程读取备选席状态，选人页渲染 Champio
   for (const text of ['FINALIZATION', 'BAN_PICK', 'benchAvailability', 'aramBenchView']) {
     assert.ok(lib.includes(text), `clientRoom lib missing ${text}`)
   }
-  // 大乱斗 BP 走备选池（发牌直接锁定 / 备选池直接换），不再用完整英雄池
-  for (const text of ['aramBenchView', 'benchAvailability', 'champSelect:benchSwap', 'champSelect:benchPick', 'AramPool', 'pick-any']) {
+  // 大乱斗不再单独做备选池页签：常驻备选席条就是唯一入口，仅 pick-any 时回退普通英雄池
+  for (const text of ['aramBenchView', 'aramPoolFallback', 'pick-any', 'tabItems']) {
     assert.ok(screen.includes(text), `DraftScreen missing ${text}`)
   }
+  assert.equal(screen.includes('AramPool'), false, '大乱斗不再渲染备选池页签')
   assert.ok(read('src/styles/deck/draft.css').includes('.lb-bench'))
 })

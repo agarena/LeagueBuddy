@@ -508,7 +508,7 @@
 .lb-bp .d-stage-act .lb-b2 { height: 38px; padding: 0 22px; font-size: var(--fs-3); }
 .lb-bp .d-stage-act .lb-b2.ban { border-color: transparent; background: linear-gradient(180deg, #ff8b88, #d94f4c); color: #1a0606; }
 .lb-bp .d-stage-act .lb-b2:disabled { opacity: .45; }
-.lb-bp .d-exit-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid rgba(255, 111, 107, 0.38); border-radius: var(--lb-r-sm); background: rgba(255, 111, 107, 0.06); color: #ff9a96; font-size: var(--fs-1); font-weight: 600; cursor: pointer; white-space: nowrap; transition: color var(--lb-dur-1), border-color var(--lb-dur-1), background var(--lb-dur-1), box-shadow var(--lb-dur-1); }
+.lb-bp .d-exit-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid rgba(255, 111, 107, 0.38); border-radius: var(--lb-r-sm); background: rgba(255, 111, 107, 0.06); color: #ff9a96; font-size: var(--fs-1); font-weight: 700; cursor: pointer; white-space: nowrap; transition: color var(--lb-dur-1), border-color var(--lb-dur-1), background var(--lb-dur-1), box-shadow var(--lb-dur-1); }
 .lb-bp .d-exit-btn:hover:not(:disabled) { color: #ffd4d2; border-color: var(--lb-red); background: rgba(255, 111, 107, 0.16); box-shadow: 0 0 14px rgba(255, 111, 107, 0.28), inset 0 0 8px rgba(255, 111, 107, 0.1); }
 .lb-bp .d-exit-btn:disabled { opacity: .45; cursor: not-allowed; }
 .lb-bp .d-banslot .lb-champ-fallback { width: 100%; height: 100%; border-radius: 0; }

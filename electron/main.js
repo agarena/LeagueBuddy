@@ -688,6 +688,8 @@ function startLiveBridge() {
 }
 
 function registerIpc() {
+  const { registerOpggIpc } = require('./opgg-ipc')
+  registerOpggIpc(handle)
   const { registerMatchStatsIpc } = require('./match-stats-ipc')
   registerMatchStatsIpc(handle, {
     emit: (channel, payload) => {

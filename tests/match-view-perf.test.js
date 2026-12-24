@@ -24,10 +24,10 @@ test('战绩视图切换复用缓存，不重复读本地对局库', () => {
 test('详细战绩收窄居中，单场展开面板使用 Command Deck 风格', () => {
   const css = read('src/styles/deck/matches.css')
   assert.match(css, /\.rd-archive-shell \{[\s\S]*?max-width: 1320px;[\s\S]*?margin: 0 auto;/)
-  for (const selector of ['.rd-page .mg-detail', '.rd-page .mg-teams', '.rd-page .mg-team-head', '.rd-page .mg-team .mg-player', '.rd-page .mg-player-stats']) {
+  for (const selector of ['.rd-page .mg-detail', '.rd-page .mg-detail.akari-detail']) {
     assert.ok(css.includes(selector), `matches.css missing ${selector}`)
   }
   const detail = read('src/components/MatchGameDetail.jsx')
-  assert.match(detail, /className="mg-teams"/)
-  assert.match(detail, /className="mg-team-body"/)
+  assert.match(detail, /AkariMatchDetails/)
+  assert.match(detail, /className="mg-detail akari-detail"/)
 })

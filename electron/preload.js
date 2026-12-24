@@ -68,6 +68,7 @@ contextBridge.exposeInMainWorld('lol', {
   },
   clientGetState: () => ipcRenderer.invoke('client:getState'),
   clientAction: (payload) => ipcRenderer.invoke('client:action', payload),
+  opggRequest: (payload) => ipcRenderer.invoke('opgg:request', payload || {}),
   clientOpgg: (payload) => ipcRenderer.invoke('client:opgg', payload),
   clientOpggDetail: (payload) => ipcRenderer.invoke('client:opggDetail', payload || {}),
   clientNotify: (payload) => ipcRenderer.invoke('client:notify', payload),

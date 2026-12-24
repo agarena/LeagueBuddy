@@ -31,6 +31,8 @@ export default function DraftScreen({
   const pickIntentAction = isPlanningPhase ? (champSelect.pickIntentAction || null) : null
   const localMember = champSelect.localMember || myTeam.find((m) => m.isSelf) || null
   const mode = isAram ? 'aram' : 'ranked'
+  const isMayhem = !!(queue && (Number(queue.queueId) === 2400 || String(queue.gameMode || '').toUpperCase() === 'KIWI' || /海克斯/.test(String(queue.name || ''))))
+  const opggMode = isAram ? (isMayhem ? 'aram_mayhem' : 'aram') : 'ranked'
 
   const players = useDraftPlayers({ api, visible, champSelect, namesHint, count: loadCount })
   const opgg = useOpgg({ api, visible, active: true, mode })
@@ -227,7 +229,7 @@ export default function DraftScreen({
   const fallbackArt = artChampionFor((queue && queue.group) || 'sr', assets)
   const queueName = (queue && queue.name) || ''
   const tabNote = tab === 'opgg'
-    ? (isAram ? '大乱斗暂无独立数据 · 沿用韩服排位梯队' : `韩服 · ${queueName || '排位'} · 来源 OP.GG`)
+    ? (isAram ? (isMayhem ? '海克斯大乱斗 · 来源 OP.GG' : '大乱斗 · 来源 OP.GG') : `韩服 · ${queueName || '排位'} · 来源 OP.GG`)
     : tab === 'stats'
       ? '战绩来源：本机归档 + OP.GG'
       : (isAram ? '大乱斗 · 随机分配' : '点英雄看原画与 OP.GG 数据')
@@ -412,13 +414,8 @@ export default function DraftScreen({
               ) : null}
               {tab === 'opgg' ? (
                 <OpggTab
-                  api={api}
-                  data={opgg.data}
-                  status={opgg.status}
-                  error={opgg.error}
-                  reload={opgg.reload}
                   assets={assets}
-                  mode={mode}
+                  mode={opggMode}
                   selectedChampionId={stageChampion}
                 />
               ) : null}
