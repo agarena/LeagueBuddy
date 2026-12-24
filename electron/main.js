@@ -716,6 +716,7 @@ function registerIpc() {
   handle('settings:save', async (patch) => {
     const next = settingsStore.save(patch || {})
     broadcast('settings:changed', next)
+    try { clientService?.refresh?.() } catch { /* ignore */ }
     try { inGameService?.refresh() } catch { /* ignore */ }
     try { floatWindow?.syncFromSettings() } catch { /* ignore */ }
     try {

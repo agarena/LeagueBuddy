@@ -49,9 +49,13 @@
 .lb-room-head .lb-switch-note { padding: 1px 5px; border-radius: 3px; background: var(--lb-amber-soft); color: var(--lb-amber-2); font: 700 var(--cd-fs-1) var(--cd-sans); white-space: nowrap; }
 
 /* 匹配中：开始匹配按钮变成计时按钮 */
-.lb-matching-btn { border-color: var(--lb-teal-line); background: var(--lb-teal-soft); color: var(--lb-teal); cursor: default; }
-.lb-matching-btn .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lb-teal); box-shadow: 0 0 8px var(--lb-teal); animation: lb-pulse 1.6s ease-out infinite; }
+.lb-matching-btn { border-color: var(--lb-blue-line); background: var(--lb-blue-soft); color: var(--lb-blue); cursor: pointer; transition: transform var(--lb-dur-1) var(--lb-ease-out), border-color var(--lb-dur-1), background var(--lb-dur-1), color var(--lb-dur-1), box-shadow var(--lb-dur-1); }
+.lb-matching-btn .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lb-blue); box-shadow: 0 0 8px var(--lb-blue); animation: lb-pulse 1.6s ease-out infinite; }
 .lb-matching-btn .lb-fig { font-size: 18px; margin-left: 2px; }
+.lb-matching-btn .lb-match-x { display: grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: var(--lb-blue); transition: background var(--lb-dur-1), color var(--lb-dur-1), box-shadow var(--lb-dur-1); }
+.lb-b2.lb-matching-btn:hover:not(:disabled) { border-color: var(--lb-red); background: var(--lb-red-soft); color: #ffd4d2; box-shadow: 0 0 0 1px var(--lb-red-line), 0 0 20px rgba(255, 111, 107, 0.45), inset 0 0 12px rgba(255, 111, 107, 0.16); transform: none; }
+.lb-b2.lb-matching-btn:hover:not(:disabled) .dot { background: var(--lb-red); box-shadow: 0 0 8px var(--lb-red); }
+.lb-b2.lb-matching-btn:hover:not(:disabled) .lb-match-x { background: var(--lb-red); color: #fff; box-shadow: 0 0 10px rgba(255, 111, 107, 0.7); }
 @keyframes lb-pulse { 0% { box-shadow: 0 0 0 0 rgba(79, 227, 193, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(79, 227, 193, 0); } }
 
 /* ---------- 主体：卡墙 + 好友列 ---------- */

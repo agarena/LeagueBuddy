@@ -151,14 +151,21 @@ export default function RoomScreen({
             </button>
           ) : null}
           {matching ? (
-            <>
-              <span className="lb-b2 lb-matching-btn" role="timer" aria-label="已等待时间">
-                <i className="dot" aria-hidden="true" />正在匹配 <b className="lb-fig">{formatClock(search.elapsedSec)}</b>
+            <button
+              type="button"
+              className="lb-b2 lb-matching-btn"
+              disabled={!!busy}
+              title="点击取消匹配"
+              aria-label={`正在匹配，已等待 ${formatClock(search.elapsedSec)}，点击取消匹配`}
+              onClick={onCancelMatch}
+            >
+              <i className="dot" aria-hidden="true" />
+              <span>{busy === 'queue:cancel' ? '正在取消…' : '匹配中'}</span>
+              <b className="lb-fig">{formatClock(search.elapsedSec)}</b>
+              <span className="lb-match-x" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 0 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z" /></svg>
               </span>
-              <button type="button" className="lb-b2" disabled={!!busy} onClick={onCancelMatch}>
-                {busy === 'queue:cancel' ? '正在取消…' : '取消匹配'}
-              </button>
-            </>
+            </button>
           ) : lobby.isLeader ? (
             <button
               type="button"

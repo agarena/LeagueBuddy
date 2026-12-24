@@ -127,6 +127,15 @@ function createClientService(options = {}) {
   let chatRoomProbe = { at: 0, room: '' }
   let autoCreateAttempted = false
   let autoCreateBusy = false
+  // 自动建房开关上一轮的状态：从关闭拨到打开时重新给一次自动建房机会
+  let autoCreateWasEnabled = (() => {
+    try {
+      const s = getSettings ? getSettings() : null
+      return !!(s && s.automation && s.automation.autoCreateRoom === true)
+    } catch {
+      return false
+    }
+  })()
 
   async function lcu(conn, apiPath, reqOptions = {}) {
     try {
@@ -844,6 +853,16 @@ function createClientService(options = {}) {
       })
 
       if (phase === 'Lobby' || phase === 'None') {
+        const autoCreateNow = (() => {
+          try {
+            const s = getSettings ? getSettings() : null
+            return !!(s && s.automation && s.automation.autoCreateRoom === true)
+          } catch {
+            return false
+          }
+        })()
+        if (autoCreateNow && !autoCreateWasEnabled) autoCreateAttempted = false
+        autoCreateWasEnabled = autoCreateNow
         try { await maybeAutoCreateRoom(conn, phase, lobby) } catch { /* 自动建房失败不影响正常状态刷新 */ }
       }
 
