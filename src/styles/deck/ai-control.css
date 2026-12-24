@@ -30,6 +30,20 @@
   text-overflow: ellipsis;
 }
 
+.ai-gate-label-short {
+  display: none;
+}
+
+@media (max-width: 1420px) {
+  .ai-gate-label-full {
+    display: none;
+  }
+
+  .ai-gate-label-short {
+    display: inline;
+  }
+}
+
 .ai-gate-btn:hover:not(:disabled) {
   color: var(--cd-text);
   border-color: var(--cd-line-strong);
@@ -134,7 +148,7 @@
     gap: 3px;
   }
 
-  .ai-gate-toggle span {
+  .ai-gate-toggle .ai-gate-label-short {
     display: none;
   }
 

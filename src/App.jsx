@@ -752,7 +752,7 @@ export default function App() {
           <div className="cd-refresh-wrap">
             <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
               {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-              <span>刷新</span>
+              <span className="cd-refresh-label">刷新</span>
             </button>
             <div className="cd-refresh-pop" role="tooltip" aria-label="各数据源刷新状态">
               <div className="cd-refresh-pop-head">
@@ -794,7 +794,10 @@ export default function App() {
             </div>
           ) : null}
 
-          <div className="cd-account">
+          <div
+            className="cd-account"
+            title={connected ? `${summoner.gameName || '已登录'}${summoner.tagLine ? `#${summoner.tagLine}` : ''}${summoner.level ? ` · Lv.${summoner.level}` : ''} · 已连接` : '客户端未连接'}
+          >
             <span className={'dot ' + (connected ? 'on' : 'off')} />
             {connected ? (
               <>
@@ -829,7 +832,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产">
+          <div className="cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产" title="点券 / 蓝色精粹 / 橙色精粹 / 神话精萃（悬停查看明细）">
             <span className="rp">
               <small>点券</small>
               <b>{summoner.rp != null ? Number(summoner.rp).toLocaleString('zh-CN') : '—'}</b>

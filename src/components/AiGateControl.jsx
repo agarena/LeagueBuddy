@@ -137,7 +137,8 @@ export default function AiGateControl({ api }) {
         onClick={toggleWrite}
       >
         <i className="ai-gate-dot" aria-hidden="true" />
-        <span>{toggleLabel}</span>
+        <span className="ai-gate-label-full">{toggleLabel}</span>
+        <span className="ai-gate-label-short">AI {state.writeEnabled ? '已开启' : '已关闭'}</span>
       </button>
       <button
         type="button"

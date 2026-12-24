@@ -653,6 +653,27 @@
   border-color: transparent;
 }
 
+/* 中等宽度（笔记本常见 1100–1500）：先压缩辅助信息，保证主导航不被挤没 */
+@media (max-width: 1900px) {
+  .cd-topbar { gap: 10px; padding: 0 16px; }
+  .cd-brand-text { display: none; }
+  .cd-top-right { gap: 8px; }
+  .cd-statbar { display: none; }
+  .cd-account-text span { display: none; }
+  .cd-account-text b { max-width: 92px; }
+  .cd-wallet .essence-group { display: none; }
+  .cd-wallet .rp { padding: 0 8px; }
+  .cd-win-controls { margin-right: -16px; }
+}
+
+/* 再窄一档：每日签到 / 刷新改为图标按钮，保留「AI 已关闭」与「一键停止」 */
+@media (max-width: 1420px) {
+  .dc-label { display: none; }
+  .dc-main { padding: 0 9px; }
+  .cd-icon-btn.cd-refresh-all { width: 30px; padding: 0; justify-content: center; }
+  .cd-refresh-label { display: none; }
+}
+
 /* 窄窗口：收紧顶栏辅助信息，页签仍可横向滚动 */
 @media (max-width: 1380px) {
   .cd-topbar { gap: 10px; padding: 0 16px; }
@@ -679,6 +700,7 @@
 
 @media (max-width: 1120px) {
   .cd-account-text { display: none; }
+  .cd-account-eye { display: none; }
   .cd-wallet .essence-group { display: none; }
 }
 
