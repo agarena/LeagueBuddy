@@ -35,7 +35,7 @@ export function PlayerCard({
 
   let tag
   if (isAram) {
-    tag = enemy ? (picked ? ['locked', '已锁定'] : ['hidden', '未公开']) : (isSelf ? (acting ? ['selecting', '选择中'] : (picked ? ['locked', '已锁定'] : ['selecting', '选择中'])) : (picked ? ['locked', '已锁定'] : ['locked', '随机分配']))
+    tag = enemy ? (picked ? ['locked', '已锁定'] : ['hidden', '未公开']) : (isSelf ? ['selecting', '选择中'] : ['locked', '随机分配'])
   } else if (enemy) {
     tag = picked ? ['locked', '已锁定'] : ['hidden', unrevealedLabel || '未公开']
   } else if (picked) {

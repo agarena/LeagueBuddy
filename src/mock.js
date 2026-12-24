@@ -1987,16 +1987,16 @@ function mockLevelFor(puuid) {
 
 const MOCK_PUBLIC_CHAMPION_IDS = new Set([1, 11, 15, 17, 22, 38, 40, 51, 53, 61, 62, 64, 69, 81, 85, 86, 89, 92, 103, 105, 115, 119, 120, 145, 150, 157, 161, 164, 202, 222, 234, 236, 238, 350, 360, 412, 429, 497, 517, 518, 711, 777, 875])
 const MOCK_CHAMPION_NAMES = {
-  103: '九尾妖狐', 157: '疾风剑豪', 99: '光辉女郎', 64: '盲僧', 51: '赏金猎人',
-  86: '德玛西亚之力', 67: '暗夜猎手', 92: '放逐之刃', 53: '蒸汽机器人', 17: '迅捷斥候',
-  22: '不屈之枪', 412: '魂锁典狱长', 238: '影流之主', 145: '元素女皇', 498: '虚空之女',
-  350: '涤魂圣枪', 110: '狂野女猎手', 236: '刀锋舞者',
+  103: '阿狸', 157: '亚索', 99: '拉克丝', 64: '李青', 51: '凯特琳',
+  86: '盖伦', 67: '薇恩', 92: '锐雯', 53: '布里茨', 17: '提莫',
+  22: '艾希', 412: '锤石', 238: '劫', 145: '卡莎', 498: '霞',
+  350: '悠米', 110: '韦鲁斯', 236: '卢锡安',
 }
 const MOCK_CHAMPION_ALIASES = {
-  103: 'Ahri', 157: 'Yasuo', 99: 'Lux', 64: 'LeeSin', 51: 'MissFortune',
+  103: 'Ahri', 157: 'Yasuo', 99: 'Lux', 64: 'LeeSin', 51: 'Caitlyn',
   86: 'Garen', 67: 'Vayne', 92: 'Riven', 53: 'Blitzcrank', 17: 'Teemo',
-  22: 'Olaf', 412: 'Thresh', 238: 'Zed', 145: 'Qiyana', 498: 'KaiSa',
-  350: 'Senna', 110: 'Nidalee', 236: 'Irelia',
+  22: 'Ashe', 412: 'Thresh', 238: 'Zed', 145: 'KaiSa', 498: 'Xayah',
+  350: 'Yuumi', 110: 'Varus', 236: 'Lucian',
 }
 const MOCK_MAIN_CHAMPS = [103, 157, 99, 64, 51]
 const MOCK_OFF_CHAMPS = [86, 67, 92, 53, 17, 22, 412, 238, 145, 498, 350, 110, 236]
@@ -2023,9 +2023,15 @@ const MOCK_MODE_ROWS = [
 ]
 // 玩法卡与各屏背景原画用的英雄（编号与真实英雄一致），演示模式下按编号取公开原画
 const MOCK_ART_CHAMPIONS = {
-  887: '格温', 86: '德玛西亚之力', 164: '青钢影', 136: '铸星龙王', 7: '诡术妖姬', 222: '暴走萝莉',
-  99: '光辉女郎', 54: '熔岩巨兽', 115: '爆破鬼才', 17: '迅捷斥候', 157: '疾风剑豪', 84: '九尾妖狐',
-  22: '寒冰射手', 875: '腕豪', 163: '岩雀',
+  887: '格温', 164: '卡蜜尔', 136: '奥瑞利安·索尔', 7: '乐芙兰', 222: '金克丝',
+  54: '墨菲特', 115: '吉格斯', 84: '阿卡丽', 875: '瑟提', 163: '塔莉垭',
+}
+const MOCK_CHAMPION_TITLES = {
+  103: '九尾妖狐', 157: '疾风剑豪', 99: '光辉女郎', 64: '盲僧', 51: '皮城女警', 86: '德玛西亚之力',
+  67: '暗夜猎手', 92: '放逐之刃', 53: '蒸汽机器人', 17: '迅捷斥候', 22: '寒冰射手', 412: '魂锁典狱长',
+  238: '影流之主', 145: '虚空之女', 498: '逆羽', 350: '魔法猫咪', 110: '惩戒之箭', 236: '圣枪游侠',
+  887: '灵罗娃娃', 164: '青钢影', 136: '铸星龙王', 7: '诡术妖姬', 222: '暴走萝莉', 54: '熔岩巨兽',
+  115: '爆破鬼才', 84: '离群之刺', 875: '腕豪', 163: '岩雀',
 }
 const D2 = 'https://ddragon.leagueoflegends.com/cdn/15.1.1/img'
 const PERK = 'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles'
@@ -2036,6 +2042,7 @@ const MOCK_MATCH_ASSETS = {
   // 多带几个只用于原画的英雄：选模式等页面按固定英雄编号取原画
   champions: Object.fromEntries([...Object.entries(MOCK_CHAMPION_NAMES), ...Object.entries(MOCK_ART_CHAMPIONS)].map(([id, name]) => [Number(id), {
     name,
+    title: MOCK_CHAMPION_TITLES[Number(id)] || '',
     alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
     icon: MOCK_PUBLIC_CHAMPION_IDS.has(Number(id)) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,
     splash: `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`,
@@ -3525,6 +3532,53 @@ function mockClientChampSelect() {
   }
 }
 
+function mockClientChampSelectAram() {
+  const friends = mockClientFriends()
+  const teamPuuids = [MOCK_SELF_PUUID, friends[0].puuid, friends[1].puuid, friends[2].puuid, 'mock-friend-jungle']
+  const myTeam = [
+    mockClientTeamMember(1, 'top', { puuid: teamPuuids[1], championId: 103 }),
+    mockClientTeamMember(3, 'jungle', { puuid: teamPuuids[4], championId: 64 }),
+    mockClientTeamMember(2, 'mid', { puuid: teamPuuids[0], isSelf: true, championId: 412 }),
+    mockClientTeamMember(4, 'bottom', { puuid: teamPuuids[2], championId: 350 }),
+    mockClientTeamMember(5, 'utility', { puuid: teamPuuids[3], championId: 67 }),
+  ]
+  for (const m of myTeam) m.isActing = false
+  const theirTeam = [
+    mockClientTeamMember(6, 'top', { enemy: true }),
+    mockClientTeamMember(7, 'jungle', { enemy: true }),
+    mockClientTeamMember(8, 'mid', { enemy: true }),
+    mockClientTeamMember(9, 'bottom', { enemy: true }),
+    mockClientTeamMember(10, 'utility', { enemy: true }),
+  ]
+  const benchIds = [17, 22, 99, 86, 157, 51, 92, 53, 145, 498, 110, 236]
+  const currentChampion = 412
+  return {
+    active: true,
+    queueId: 450,
+    gameMode: 'ARAM',
+    side: 'blue',
+    sideLabel: '蓝色方（左下侧）',
+    localCellId: 2,
+    myTeam,
+    theirTeam,
+    localMember: myTeam.find((m) => m.isSelf),
+    bans: { myTeam: [], theirTeam: [] },
+    actions: [],
+    currentAction: null,
+    localAction: null,
+    turn: { active: false, type: '', side: '', actorCellId: null, isLocal: false, championId: 0 },
+    timer: { phase: 'BAN_PICK', leftMs: 0, totalMs: 0, isInfinite: true },
+    chatRoom: 'mock-champ-room',
+    isAram: true,
+    benchEnabled: true,
+    allowSubsetChampionPicks: true,
+    subsetChampionList: [],
+    pickableChampionIds: [currentChampion, ...benchIds],
+    benchChampions: benchIds.map((championId) => ({ championId })),
+    currentChampion,
+  }
+}
+
 function buildMockClientState(stageKey) {
   const summoner = mockClientSummoner()
   const base = {
@@ -3584,6 +3638,21 @@ function buildMockClientState(stageKey) {
         { id: 'm1', fromSummonerId: chatFriends[0].summonerId, fromName: chatFriends[0].name ? String(chatFriends[0].name).split('#')[0] : '队友', isSelf: false, isSystem: false, body: '我打下路，辅助跟我', type: 'chat' },
         { id: 'm2', fromSummonerId: summoner.summonerId, fromName: summoner.gameName || '我', isSelf: true, isSystem: false, body: '中单，别抢', type: 'chat' },
         { id: 'm3', fromSummonerId: chatFriends[1].summonerId, fromName: chatFriends[1].name ? String(chatFriends[1].name).split('#')[0] : '队友', isSelf: false, isSystem: false, body: '稳住，我们能赢！', type: 'chat' },
+      ],
+    }
+  }
+  if (key === 'aram') {
+    const lobby = mockClientLobby('aram', [self, mate1, mate2, mockClientMember(3), mockClientMember(4)])
+    lobby.canStartActivity = false
+    const chatFriends = mockClientFriends()
+    return {
+      ...base,
+      phase: 'ChampSelect',
+      lobby,
+      champSelect: mockClientChampSelectAram(),
+      chat: [
+        { id: 'm1', fromSummonerId: chatFriends[0].summonerId, fromName: chatFriends[0].name ? String(chatFriends[0].name).split('#')[0] : '队友', isSelf: false, isSystem: false, body: '这把随到锤石，能换就换', type: 'chat' },
+        { id: 'm2', fromSummonerId: summoner.summonerId, fromName: summoner.gameName || '我', isSelf: true, isSystem: false, body: '我先看看备选池', type: 'chat' },
       ],
     }
   }
@@ -3872,6 +3941,59 @@ function mockClientApplyAction(payload) {
         mockClientEmit()
       }
     })
+    return { ok: true, type }
+  }
+  if (type === 'champSelect:benchSwap') {
+    const cs = state.champSelect
+    if (!cs || !cs.isAram) return { ok: false, error: '当前不在大乱斗选人阶段' }
+    const id = Number(payload.championId) || 0
+    if (!id) return { ok: false, error: '缺少要换上的英雄' }
+    const self = cs.myTeam.find((m) => m.isSelf)
+    const old = Number(cs.currentChampion || (self && self.championId)) || 0
+    if (id === old) return { ok: true, type }
+    if (Array.isArray(cs.pickableChampionIds) && cs.pickableChampionIds.length && !cs.pickableChampionIds.includes(id)) {
+      return { ok: false, error: '这个英雄当前不可更换' }
+    }
+    const bench = (Array.isArray(cs.benchChampions) ? cs.benchChampions : []).map((item) => ({ championId: Number(item && item.championId) || 0 })).filter((item) => item.championId > 0)
+    const nextBench = bench.filter((item) => item.championId !== id)
+    if (old && !nextBench.some((item) => item.championId === old)) nextBench.push({ championId: old })
+    cs.benchChampions = nextBench
+    cs.currentChampion = id
+    cs.pickableChampionIds = [id, ...nextBench.map((item) => item.championId)]
+    if (self) {
+      self.championId = id
+      self.revealedChampionId = id
+      self.isLocked = true
+    }
+    mockClientEmit()
+    return { ok: true, type }
+  }
+  if (type === 'champSelect:benchPick') {
+    const cs = state.champSelect
+    if (!cs) return { ok: false, error: '当前不在选人阶段' }
+    const id = Number(payload.championId) || 0
+    if (!id) return { ok: false, error: '缺少要锁定的英雄' }
+    const action = cs.actions && cs.actions.find((a) => a && a.id === payload.actionId) ? cs.actions.find((a) => a && a.id === payload.actionId) : cs.localAction
+    if (action) {
+      action.completed = true
+      action.isInProgress = false
+      action.championId = id
+    }
+    const self = cs.myTeam.find((m) => m.isSelf)
+    if (self) {
+      self.championId = id
+      self.revealedChampionId = id
+      self.isLocked = true
+      self.isActing = false
+    }
+    cs.currentChampion = id
+    cs.localAction = null
+    cs.turn = { active: false, type: '', side: '', actorCellId: null, isLocal: false, championId: 0 }
+    if (cs.timer) cs.timer = { ...cs.timer, phase: 'FINALIZATION' }
+    const bench = (Array.isArray(cs.benchChampions) ? cs.benchChampions : []).map((item) => ({ championId: Number(item && item.championId) || 0 })).filter((item) => item.championId > 0 && item.championId !== id)
+    cs.benchChampions = bench
+    cs.pickableChampionIds = [id, ...bench.map((item) => item.championId)]
+    mockClientEmit()
     return { ok: true, type }
   }
   if (type === 'champSelect:exit' || type === 'champSelect:dodge') {

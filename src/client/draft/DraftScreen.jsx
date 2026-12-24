@@ -49,7 +49,7 @@ function AramPool({ view, assets, opggData, busy, currentId, selectedId, availab
                 {rolePos && tier ? <span className={'d-tier ' + tierClass(tier) + ' bslot-tier'}>{rolePos.tier || TIER_LABEL[tier] || '—'}</span> : null}
                 <ChampIcon id={championId} size={null} />
                 <b>{name}</b>
-                <span className="tt">{entry && entry.title ? entry.title : (rolePos ? ROLE_LABELS[normalizeRoleKey(rolePos.role)] || '' : '')}</span>
+                <span className="tt">{entry && entry.title && entry.title !== name ? entry.title : (rolePos ? ROLE_LABELS[normalizeRoleKey(rolePos.role)] || '' : '')}</span>
               </button>
             )
           })}
@@ -400,7 +400,7 @@ export default function DraftScreen({
               <div className="t">{isAram ? '极地大乱斗 · 随机分配' : (roleLabel ? `${roleLabel} · ${queueName || phaseLabel}` : (queueName || phaseLabel))}</div>
               <div className="n">
                 {stageChampion ? stageName : (isAram ? '随机分配中' : (actType === 'ban' ? '选择要禁用的英雄' : actType === 'pick' ? '选择要使用的英雄' : '等待选择英雄'))}
-                {stageChampion && stageTitle ? <small>{stageTitle}</small> : null}
+                {stageChampion && stageTitle && stageTitle !== stageName ? <small>{stageTitle}</small> : null}
               </div>
               <div className="m">
                 {stagePos ? (
