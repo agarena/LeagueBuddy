@@ -1,0 +1,351 @@
+/* Command Deck 界面质感统一层。
+   只做跨页面一致性：卡片表面与圆角、弹层、空态、控件悬停/按压/聚焦反馈、滚动条。
+   不写任何字体声明（font-family / font-size / font-weight 由 P1 统一处理）。 */
+:root {
+  --cd-radius-sm: 3px;
+  --cd-radius-md: 4px;
+  --cd-radius-lg: 6px;
+  --cd-surface: #0f1822;
+  --cd-surface-subtle: rgba(7, 14, 21, 0.55);
+  --cd-surface-pop: #0c141d;
+  --cd-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 8px rgba(0, 0, 0, 0.16);
+  --cd-shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --cd-focus-ring: 0 0 0 3px var(--cd-teal-soft);
+  --cd-transition: color 0.16s var(--cd-ease), background-color 0.16s var(--cd-ease), border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease), transform 0.12s var(--cd-ease);
+}
+
+/* ---------- 卡片表面：统一为深墨底、4px 圆角、同一条描边与阴影 ---------- */
+.card,
+.cd-panel,
+.cd-scope-head,
+.cd-kpi,
+.nc-card,
+.rd-scope,
+.act-card,
+.poro-card,
+.ban-card,
+.plan-side,
+.plan-main,
+.claim-card,
+.chat-page .card,
+.filter-panel,
+.filter-panel.cd-filter-panel,
+.rd-live-team,
+.rd-live-card,
+.rd-page .mc-card,
+.rd-archive-drawer .mc-card,
+.loot-card {
+  border-radius: var(--cd-radius-md);
+  border-color: var(--cd-line);
+  background: var(--cd-surface);
+  box-shadow: var(--cd-shadow-card);
+}
+
+.card:hover { border-color: var(--cd-line-strong); }
+
+.claim-card {
+  transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease), transform 0.16s var(--cd-ease);
+}
+.claim-card:hover {
+  border-color: var(--cd-line-strong);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+}
+.act-card:hover { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); }
+
+/* 卡片内部的小区块：统一 3px 圆角、弱描边与次级底色 */
+.fav-card-v2,
+.plan-item,
+.chat-item,
+.ban-result,
+.ban-batch-row,
+.ban-fav-row,
+.rd-submetric,
+.rd-time-bar-row,
+.claim-auto-option,
+.claim-auto-last,
+.claim-result-hero,
+.claim-confirm-row,
+.claim-result-row,
+.claim-game-col,
+.claim-goods-row,
+.claim-auto-row,
+.loot-tier-row,
+.loot-rail-rule,
+.dc-cat {
+  border-radius: var(--cd-radius-sm);
+  border-color: var(--cd-line-soft);
+  background: var(--cd-surface-subtle);
+  transition: border-color 0.16s var(--cd-ease), background-color 0.16s var(--cd-ease);
+}
+
+.fav-card-v2:hover,
+.plan-item:hover,
+.chat-item:hover,
+.ban-batch-row:hover,
+.ban-fav-row:hover,
+.claim-goods-row:hover,
+.claim-auto-row:hover,
+.claim-auto-option:hover,
+.loot-tier-row:hover,
+.rd-submetric:hover,
+.rd-time-bar-row:hover {
+  border-color: var(--cd-line-strong);
+}
+
+/* ---------- 弹层：统一 6px 圆角、浮层底色与阴影 ---------- */
+.cd-wallet-pop,
+.cd-refresh-pop,
+.dc-panel,
+.be-cart-panel,
+.rd-player-results,
+.plans-modal,
+.lb-mode-popover {
+  border-radius: var(--cd-radius-lg);
+  box-shadow: var(--cd-shadow-pop);
+}
+
+.cd-wallet-pop,
+.cd-refresh-pop,
+.dc-panel,
+.be-cart-panel,
+.rd-player-results {
+  background: var(--cd-surface-pop);
+  border-color: var(--cd-line-strong);
+}
+
+.cd-refresh-pop,
+.dc-panel,
+.rd-player-results {
+  animation: cd-pop-in 0.16s var(--cd-ease);
+}
+
+@keyframes cd-pop-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 空态：统一虚线描边、圆角、底色与留白 ---------- */
+.empty,
+.cd-state,
+.act-state,
+.poro-state,
+.chat-empty,
+.ban-empty,
+.plan-empty-skins,
+.loot-rail-empty,
+.rd-duo-empty {
+  padding: 24px 16px;
+  border: 1px dashed var(--cd-line-strong);
+  border-radius: var(--cd-radius-md);
+  background: rgba(11, 20, 29, 0.5);
+  color: var(--cd-muted);
+}
+
+.rd-empty-cta { border-radius: var(--cd-radius-md); }
+
+/* ---------- 提示条：统一圆角 ---------- */
+.claim-bar,
+.loot-inline-bar,
+.rd-notice,
+.rd-sync-banner,
+.chat-banner {
+  border-radius: var(--cd-radius-md);
+}
+
+/* ---------- 控件：统一过渡、悬停、按压与聚焦反馈 ---------- */
+.btn,
+.icon-btn,
+.cd-icon-btn,
+.cd-seg-btn,
+.act-refresh,
+.poro-refresh,
+.chat-refresh,
+.ban-btn,
+.plan-mini-btn,
+.pia-btn,
+.act-go,
+.act-filter-btn,
+.chat-tabs .tab,
+.ds-plus,
+.ds-send,
+.plans-modal-close,
+.be-selected-toggle,
+.dc-panel-link,
+.dc-qty button,
+.skin-advisor-send,
+.loot-sound-toggle,
+.rd-mode,
+.rd-tab,
+.rd-back-btn,
+.claim-small-btn,
+.claim-qty button,
+.cq-collapse,
+.cq-job-detail,
+.claim-queue-pill,
+.dc-main,
+.dc-caret,
+.fg-head,
+.fg-opt,
+.fg-more,
+.fp-tag,
+.fp-champ,
+.lb-switch,
+.lb-roletab,
+.lb-seg button,
+.lb-btn-text,
+.lb-friend,
+.lb-game,
+.lb-seat-empty,
+.lb-pc,
+.lb-champ,
+.lb-sc,
+.rd-player-result,
+.rd-player-results-close,
+.ft-link {
+  transition: var(--cd-transition);
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.cd-icon-btn:active:not(:disabled),
+.cd-seg-btn:active:not(:disabled),
+.act-refresh:active:not(:disabled),
+.poro-refresh:active:not(:disabled),
+.chat-refresh:active:not(:disabled),
+.ban-btn:active:not(:disabled),
+.plan-mini-btn:active:not(:disabled),
+.pia-btn:active:not(:disabled),
+.act-go:active:not(:disabled),
+.act-filter-btn:active:not(:disabled),
+.chat-tabs .tab:active:not(:disabled),
+.ds-plus:active:not(:disabled),
+.ds-send:active:not(:disabled),
+.plans-modal-close:active,
+.be-selected-toggle:active,
+.dc-panel-link:active,
+.dc-qty button:active:not(:disabled),
+.skin-advisor-send:active:not(:disabled),
+.rd-back-btn:active,
+.claim-small-btn:active:not(:disabled),
+.claim-qty button:active:not(:disabled),
+.cq-collapse:active,
+.cq-job-detail:active,
+.claim-queue-pill:active,
+.dc-main:active:not(:disabled),
+.dc-caret:active,
+.fg-head:active,
+.fg-opt:active,
+.fg-more:active,
+.fp-tag:active,
+.lb-switch:active,
+.lb-roletab:active,
+.lb-seg button:active,
+.lb-btn-text:active,
+.lb-seat-empty:active:not(:disabled),
+.lb-pc:active,
+.lb-champ:active,
+.lb-sc:active,
+.rd-player-result:active,
+.ft-link:active {
+  transform: translateY(1px);
+}
+
+/* 悬停会上浮的按钮：按压时落回原位，避免抖动 */
+.claim-primary:active:not(:disabled),
+.nc-card .nc-btn:active:not(:disabled),
+.rd-mode:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.act-filter-btn:hover:not(:disabled),
+.chat-tabs .tab:hover:not(:disabled),
+.lb-seg button:hover:not(:disabled),
+.lb-roletab:hover:not(:disabled) {
+  color: var(--cd-text);
+}
+
+.ds-send:hover:not(:disabled) {
+  background: var(--cd-teal);
+  border-color: var(--cd-teal);
+  color: #04130f;
+}
+
+.be-selected-toggle:hover:not(:disabled) {
+  border-color: var(--cd-teal-line);
+  color: var(--cd-teal);
+}
+
+.rd-player-results-close:hover { color: var(--cd-text); }
+
+/* 自定义勾选框与开关：补齐键盘聚焦环 */
+.dc-check input:focus-visible + span,
+.switch input:focus-visible + .track {
+  outline: 2px solid var(--cd-teal);
+  outline-offset: 2px;
+}
+.dc-check > span { transition: background-color 0.14s var(--cd-ease), border-color 0.14s var(--cd-ease); }
+.dc-check-row:hover .dc-check > span { border-color: var(--cd-teal-line); }
+.switch .track { transition: background-color 0.16s var(--cd-ease); }
+
+/* 客户端流程：焦点环沿用海克斯金，与可操作态一致 */
+.lb-seat:focus-visible,
+.lb-seat-empty:focus-visible,
+.lb-pc:focus-visible,
+.lb-champ:focus-visible,
+.lb-sc:focus-visible,
+.lb-roletab:focus-visible,
+.lb-tabs .tab:focus-visible,
+.lb-seg button:focus-visible {
+  outline: 2px solid rgb(var(--cd-hx-gold-rgb));
+  outline-offset: 2px;
+}
+
+/* 战绩页玩家搜索结果：保留键盘焦点可见性 */
+.rd-player-result:focus-visible {
+  outline: 2px solid var(--cd-teal);
+  outline-offset: -2px;
+}
+
+/* ---------- 每日签到下拉 ---------- */
+.dc-split {
+  transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease), background-color 0.16s var(--cd-ease);
+}
+.dc-split:hover { border-color: var(--cd-teal-line); }
+.dc-wrap.is-open .dc-split {
+  border-color: var(--cd-teal-line);
+  box-shadow: var(--cd-focus-ring);
+}
+.dc-check-row,
+.dc-sub-row {
+  border-radius: var(--cd-radius-sm);
+  transition: background-color 0.14s var(--cd-ease);
+}
+.dc-check-row:hover,
+.dc-sub-row:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+.dc-shop-row { transition: border-color 0.16s var(--cd-ease), background-color 0.16s var(--cd-ease); }
+
+/* ---------- 设置页 ---------- */
+.pane { padding: 14px 18px 26px; }
+.status-table tbody tr { transition: background-color 0.14s var(--cd-ease); }
+.status-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+.upd-progress-box,
+.upd-ready-box,
+.upd-hint-box,
+.upd-error-box {
+  border-radius: var(--cd-radius-md);
+}
+
+/* ---------- 皮肤页 ---------- */
+.skin-advisor-input:focus { box-shadow: var(--cd-focus-ring); }
+.skin-card.cd-skin-card:focus-visible {
+  outline: 2px solid var(--cd-teal);
+  outline-offset: 2px;
+}
+
+/* ---------- 滚动条：轨道与角落统一使用深墨底 ---------- */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--cd-bg-2);
+}

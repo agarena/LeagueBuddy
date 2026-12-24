@@ -1426,7 +1426,7 @@
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 .rd-player-results-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 4px; color: var(--cd-dim); font-size: 11.5px; }
-.rd-player-results-close { border: 0; background: none; color: var(--cd-gold, #c8aa6e); cursor: pointer; font-size: 11.5px; }
+.rd-player-results-close { border: 0; background: none; color: var(--cd-amber); cursor: pointer; font-size: 11.5px; }
 .rd-player-results-empty { padding: 10px 6px; color: var(--cd-muted); font-size: 12px; }
 .rd-player-results-note { padding: 4px 4px 0; color: var(--cd-dim); font-size: 11px; }
 .rd-player-result {

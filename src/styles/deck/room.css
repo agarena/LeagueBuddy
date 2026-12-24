@@ -169,3 +169,8 @@
   .lb-seat-top { padding-right: 62px; }
 }
 .lb-friend .lb-btn.ghost:disabled { opacity: 1; }
+
+/* 补充：好友列表 / 队员明细的空态与说明文字，之前没有样式 */
+.lb-games-empty { padding: 20px 10px; text-align: center; color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-2); line-height: 1.5; border: 1px dashed rgb(var(--cd-white-rgb) / 12%); border-radius: var(--cd-hx-r-s); background: rgb(var(--cd-hx-black-rgb) / 30%); }
+.lb-detail-sample { margin: 0; color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-1); line-height: 1.45; }
+.lb-mains em { margin-left: auto; font-style: normal; color: rgb(var(--cd-hx-text-3-rgb)); font-size: var(--cd-fs-1); }
