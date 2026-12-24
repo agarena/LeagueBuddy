@@ -1,15 +1,15 @@
 'use strict'
 
 // 大乱斗备选席「卡英雄」状态机：
-// 1) 观察本地当前英雄变化；用户在两个英雄之间快速来回切换（A→B→A→B…）时自动进入卡英雄状态。
+// 1) 观察本地当前英雄变化；用户在两个英雄之间快速来回切换（3 秒内来回 4 次，两个英雄各点两次）时自动进入卡英雄状态。
 // 2) 卡英雄期间不停在这两个英雄之间来回换（对方拿不到被卡住的那个），最后几秒（默认 2 秒）不再来回换，
 //    落回「最终锁定」的英雄。
 // 纯状态机，不直接发 LCU 请求：由 client-service 每轮把当前英雄与可换列表喂进来。
 
 const DEFAULT_FINAL_LOCK_MS = 2000
-const DETECT_SWITCH_COUNT = 3
-const DETECT_WINDOW_MS = 12000
-const MAX_SWITCH_GAP_MS = 6000
+const DETECT_SWITCH_COUNT = 4
+const DETECT_WINDOW_MS = 3000
+const MAX_SWITCH_GAP_MS = 3000
 const AUTO_SWAP_TTL_MS = 5000
 const SWAP_RETRY_MS = 350
 

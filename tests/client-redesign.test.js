@@ -136,6 +136,96 @@ test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济�
   }
 })
 
+test('最新皮肤：背景原画优先取最新皮肤，房间卡显示最新皮肤名而不是原皮', () => {
+  const ui = loadBundled('src/client/ui.jsx')
+  const assets = {
+    champions: {
+      236: {
+        name: '卢锡安',
+        alias: 'Lucian',
+        splash: 'lcu://base.jpg',
+        latestSkin: { id: 236072, name: '沉溺暗影 卢锡安', splash: 'lcu://latest.jpg' },
+      },
+    },
+  }
+  assert.equal(ui.splashCandidatesFor(236, assets)[0], 'lcu://latest.jpg', '背景优先取最新皮肤原画')
+  assert.equal(ui.latestSkinOf(assets, 236).id, 236072)
+
+  const PlayerCard = loadBundled('src/client/room/PlayerCard.jsx').default
+  const card = {
+    hasData: true,
+    lastChampionId: 236,
+    kda: 2,
+    recent: { games: 20, winRate: 50, wins: 10 },
+    total: { games: 20, winRate: 50 },
+    timeSlot: { games: 2, winRate: 50, label: '12:00–18:00' },
+    lanes: [],
+    champs: [],
+    recentGames: [],
+  }
+  const html = renderToStaticMarkup(React.createElement(PlayerCard, {
+    member: { isSelf: true, isLeader: true },
+    index: 0,
+    card,
+    loading: false,
+    allSummary: null,
+    scopeLabel: '全部模式',
+    slotLabel: '12:00–18:00',
+    displayName: '测试召唤师#0001',
+    showName: true,
+    assets,
+    now: Date.now(),
+    canViewAll: false,
+    onOpen: () => {},
+    onViewAll: () => {},
+  }))
+  assert.ok(html.includes('lcu://latest.jpg'), '卡背使用最新皮肤')
+  assert.ok(html.includes('沉溺暗影'), '皮肤标签显示最新皮肤名')
+  assert.equal(html.includes('原皮'), false, '不再显示原皮')
+})
+
+test('隐藏昵称：房间卡、选人聊天与结算不再显示圆点，改用随机代码', () => {
+  const PlayerCard = loadBundled('src/client/room/PlayerCard.jsx').default
+  const cardHtml = renderToStaticMarkup(React.createElement(PlayerCard, {
+    member: { isSelf: false, isLeader: false, puuid: 'p-hidden', name: '真实昵称#1234', iconId: 1 },
+    index: 1,
+    card: null,
+    loading: false,
+    allSummary: null,
+    scopeLabel: '全部模式',
+    slotLabel: '12:00–18:00',
+    displayName: '真实昵称#1234',
+    showName: false,
+    assets: null,
+    now: Date.now(),
+    canViewAll: false,
+    onOpen: () => {},
+    onViewAll: () => {},
+  }))
+  assert.match(cardHtml, /玩家[A-Z2-9]{4}/)
+  assert.equal(cardHtml.includes('真实昵称'), false)
+  assert.equal(cardHtml.includes('●●●●●●'), false)
+
+  const DraftParts = loadBundled('src/client/draft/DraftParts.jsx')
+  const chatHtml = renderToStaticMarkup(React.createElement(DraftParts.TeamChat, {
+    messages: [
+      { id: '1', fromName: '甲', body: '我打野', type: 'chat', isSelf: false, isSystem: false },
+      { id: '2', fromName: '乙', body: '我来中', type: 'chat', isSelf: true, isSystem: false },
+      { id: '3', fromName: '系统', body: '甲 加入了队伍聊天', type: 'system', isSelf: false, isSystem: true },
+    ],
+    available: true,
+    sending: false,
+    error: '',
+    onSend: () => {},
+  }))
+  assert.match(chatHtml, /class="msg player type-chat"/)
+  assert.match(chatHtml, /class="msg player me type-chat"/)
+  assert.match(chatHtml, /class="msg sys type-system" data-type="system"/)
+  assert.ok(chatHtml.includes('我打野') && chatHtml.includes('甲 加入了队伍聊天'))
+  const draftCss = read('src/styles/deck/draft.css')
+  for (const color of ['#f0e6d2', '#cdbe91', '#c8aa6e', '#0ac8b9']) assert.ok(draftCss.includes(color), `聊天配色缺少 ${color}`)
+})
+
 test('大乱斗与局内演示数据：mock 支持 aram 备选池换英雄与局内实时数据', () => {
   const mock = read('src/mock.js')
   for (const text of ["key === 'aram'", 'mockClientChampSelectAram', "type === 'champSelect:benchSwap'", "type === 'champSelect:benchPick'", 'mockIngameRulesStateData', 'ingamePartyState', 'matchTeamSynergy']) {

@@ -195,20 +195,20 @@ test('report：hideNames 隐藏档案主人、好友、搭档与对手的召唤�
   assert.ok(shown.partners.length > 0)
   assert.ok(shown.rivals.length > 0)
   const hidden = buildReportData(store, { friendPuuids: [B], hideNames: true })
-  assert.equal(hidden.profile.gameName, '●●●●●●')
+  assert.match(hidden.profile.gameName, /^玩家[A-Z2-9]{4}$/)
   assert.equal(hidden.profile.tagLine, '')
   assert.ok(hidden.duo.friends.length > 0)
   for (const f of hidden.duo.friends) {
-    assert.equal(f.name, '●●●●●●')
-    assert.equal(f.gameName, '●●●●●●')
+    assert.match(f.name, /^玩家[A-Z2-9]{4}$/)
+    assert.equal(f.gameName, f.name)
     assert.equal(f.tagLine, '')
   }
   for (const p of [...hidden.partners, ...hidden.rivals]) {
-    assert.equal(p.name, '●●●●●●')
-    assert.equal(p.gameName, '●●●●●●')
+    assert.match(p.name, /^玩家[A-Z2-9]{4}$/)
+    assert.equal(p.gameName, p.name)
     assert.equal(p.tagLine, '')
   }
-  assert.ok(hidden.champions.every((c) => typeof c.name !== 'string' || c.name !== '●●●●●●'), '英雄名称不受影响')
+  assert.ok(hidden.champions.every((c) => typeof c.name !== 'string' || !/^玩家[A-Z2-9]{4}$/.test(c.name)), '英雄名称不受影响')
   assert.equal(hidden.duo.self.aloneWinRate, shown.duo.self.aloneWinRate, '非名字统计不受影响')
 })
 

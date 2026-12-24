@@ -148,6 +148,7 @@ export function championSplashUrl(id) {
   const n = Number(id) || 0
   if (!n) return ''
   const hit = iconAssets && iconAssets.champions && iconAssets.champions[n]
+  if (hit && hit.latestSkin && hit.latestSkin.splash) return String(hit.latestSkin.splash)
   if (hit && hit.splash) return String(hit.splash)
   return `lcu://lol-game-data/assets/v1/champion-splashes/${n}/${n * 1000}.jpg`
 }
@@ -385,4 +386,16 @@ export function buildChampionPool(collection, assets) {
 export function draftActionKey(action) {
   if (!action) return ''
   return `${action.id}:${action.type}:${action.championId || 0}`
+}
+
+// 房间成员名字：优先用按 puuid 查到的召唤师名（客户端 lobby 成员有时只带英文 Riot ID 或空名）
+export function roomMemberDisplayName(member, index, resolvedNames, summoner) {
+  const info = member && member.puuid && resolvedNames ? resolvedNames[member.puuid] : null
+  const resolved = info
+    ? (info.displayName || (info.gameName ? `${info.gameName}${info.tagLine ? `#${info.tagLine}` : ''}` : '') || info.name || '')
+    : ''
+  if (resolved) return resolved
+  if (member && member.name) return member.name
+  if (member && member.isSelf && summoner) return `${summoner.gameName || ''}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` || '你'
+  return `玩家 ${index + 1}`
 }

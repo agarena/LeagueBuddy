@@ -218,7 +218,10 @@ export default function DraftScreen({
   const commitChampion = useCallback(() => {
     if (!localAction || !selectedChampionId) return
     const name = championNameOf(assets, selectedChampionId)
-    act({ type: 'champSelect:commit', actionId: localAction.id, championId: selectedChampionId }, localAction.type === 'ban' ? `已禁用 ${name}` : `已锁定 ${name}`)
+    act(
+      { type: 'champSelect:commit', actionId: localAction.id, championId: selectedChampionId, actionType: localAction.type },
+      localAction.type === 'ban' ? `已禁用 ${name}` : `已锁定 ${name}`
+    )
   }, [act, localAction, selectedChampionId, assets])
 
   const sendChat = useCallback((text) => {

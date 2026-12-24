@@ -57,6 +57,16 @@ test('客户端房间首页：无房间时构建虚拟单房主房间', () => {
   assert.equal(lobby.members[0].ready, true)
 })
 
+test('客户端房间首页：成员名字优先用按 puuid 查到的召唤师名，避免显示英文 Riot ID', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  const member = { puuid: 'p-2', name: 'RiotUser123', gameName: 'RiotUser123', isSelf: false }
+  assert.equal(lib.roomMemberDisplayName(member, 0, { 'p-2': { gameName: '晚风不渡', tagLine: '0520' } }, summoner), '晚风不渡#0520')
+  assert.equal(lib.roomMemberDisplayName(member, 0, { 'p-2': { displayName: '晚风不渡#0520' } }, summoner), '晚风不渡#0520')
+  assert.equal(lib.roomMemberDisplayName(member, 0, {}, summoner), 'RiotUser123', '查不到时退回 lobby 自带名字')
+  assert.equal(lib.roomMemberDisplayName({ puuid: 'p-self', name: '', isSelf: true }, 0, {}, summoner), '测试召唤师#0001')
+  assert.equal(lib.roomMemberDisplayName({ puuid: 'p-3', name: '' }, 2, {}, summoner), '玩家 3')
+})
+
 test('客户端房间首页：未选模式只显示“选择模式”，右侧操作区保留但开始与离开禁用', () => {
   const lib = loadBundled('src/lib/clientRoom.js')
   const RoomScreen = loadBundled('src/client/room/RoomScreen.jsx').default
@@ -71,6 +81,24 @@ test('客户端房间首页：未选模式只显示“选择模式”，右侧�
   assert.match(html, /class="lb-b2 lb-b2-ghost" disabled=""/)
   assert.doesNotMatch(html, />邀请</, '好友列表不显示邀请按钮')
   assert.doesNotMatch(html, /当前模式/)
+})
+
+test('客户端房间首页：常规模式固定 5 个卡位，自定义 10 人横向排列', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  const RoomScreen = loadBundled('src/client/room/RoomScreen.jsx').default
+  const queue = { key: 'solo', queueId: 420, name: '单排/双排', category: 'pvp', group: 'sr', maxParty: 2, premadeSizes: [1, 2] }
+  const lobby = { ...virtualLobby(lib), virtual: false, queueId: 420, queueKey: 'solo', canStartActivity: true, maxLobbySize: 2 }
+  const html = renderToStaticMarkup(React.createElement(RoomScreen, roomProps(lib, { lobby, activeQueue: queue, maxMembers: 2 })))
+  assert.match(html, /style="--cols:5"/, '常规模式始终按 5 列卡墙')
+  assert.equal((html.match(/class="lb-pcard(?:\s|")/g) || []).length, 1)
+  assert.equal((html.match(/class="lb-seat-empty(?:\s|")/g) || []).length, 4, '单人/双人房仍显示 5 个固定卡位')
+  assert.match(html, /空位 2 \/ 2/)
+  assert.match(html, /等待匹配补齐/)
+
+  const custom = { ...virtualLobby(lib), virtual: false, isCustom: true, maxLobbySize: 10 }
+  const customHtml = renderToStaticMarkup(React.createElement(RoomScreen, roomProps(lib, { lobby: custom, maxMembers: 10 })))
+  assert.match(customHtml, /class="lb-wall many"/, '自定义 10 人房走横向滚动卡墙')
+  assert.equal((customHtml.match(/class="lb-seat-empty(?:\s|")/g) || []).length, 9)
 })
 
 test('客户端房间首页：已选模式显示模式名和开始匹配', () => {

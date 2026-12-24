@@ -299,6 +299,12 @@ test('选人队伍聊天：消息整理与发送请求', () => {
   assert.equal(tolerant[0].fromSummonerId, 33)
   assert.equal(tolerant[1].fromName, '丁')
   assert.equal(normalizeChampChat([{ body: 'x', fromId: 5 }], [{ id: 'champ-select|room-1' }], 1)[0].fromName, '玩家 5', '会话 id 不是玩家编号')
+  // 部分客户端版本把「加入/离开」标成 chat：按文本兜底识别成系统消息，不能当成玩家发言
+  const joinMsg = normalizeChampChat([{ id: 9, body: '队友甲 加入了队伍聊天', fromSummonerId: 33, type: 'chat' }], [{ summonerId: 33, summonerName: '队友甲' }], 1)[0]
+  assert.equal(joinMsg.isSystem, true)
+  assert.equal(joinMsg.fromName, '系统')
+  assert.equal(joinMsg.type, 'system')
+  assert.equal(joinMsg.isSelf, false)
   // 选人会话里没带聊天房间时，从会话列表里找选人聊天会话
   assert.match(read('electron/client-service.js'), /\/lol-chat\/v1\/conversations'\)/)
   assert.match(read('electron/client-service.js'), /item\.type === 'championSelect'/)
@@ -309,6 +315,7 @@ test('选人队伍聊天：消息整理与发送请求', () => {
   assert.equal(plan.requests[0].body.body, '稳住')
   assert.equal(plan.requests[0].body.type, 'chat')
   assert.equal(plan.requests[0].body.fromSummonerId, 22)
+  assert.equal(plan.requests[0].body.fromId, '22', 'fromId 必须是字符串，否则客户端返回 400')
 })
 
 test('房间开始按钮：人数规则与准备状态前置判断', () => {
@@ -358,7 +365,8 @@ test('结算明细：读服务器战绩、不限模式；按队伍分我方与�
   assert.equal(rows[0].side, 'r')
   assert.equal(rows[0].kp, 60)
   assert.equal(rows[0].teamId, 200)
-  assert.equal(resultRows(raw, false)[0].name, '●●●●●●', '关闭显示名字时打码')
+  assert.match(resultRows(raw, false)[0].name, /^玩家[A-Z2-9]{4}$/, '关闭显示名字时用随机代码打码')
+  assert.notEqual(resultRows(raw, false)[0].name, '晚风不渡#0520')
   const two = groupResultTeams(rows, 'me')
   assert.deepEqual(two.ally.map((p) => p.puuid), ['mate', 'me'], '自己在红方时红方是我方，按分路排序')
   assert.equal(two.allyLabel, '我方 · 红色方')

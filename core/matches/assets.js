@@ -9,6 +9,7 @@ const path = require('node:path')
 
 const connection = require('../lcu/connection')
 const { lcuRequest } = require('../lcu/api')
+const releaseDb = require('../release')
 
 const TTL_MS = 24 * 60 * 60 * 1000
 let cache = { at: 0, data: null, inflight: null }
@@ -59,9 +60,9 @@ function toIconUrl(iconPath) {
   return 'lcu://lol-game-data/assets/v1/' + p
 }
 
-async function fetchJson(conn, request, requestPath) {
+async function fetchJson(conn, request, requestPath, timeout = 8000) {
   try {
-    const r = await request(conn, requestPath, { timeout: 8000 })
+    const r = await request(conn, requestPath, { timeout })
     return r && r.status === 200 ? r.json : null
   } catch {
     return null
@@ -77,8 +78,9 @@ function pickId(obj, keys) {
 }
 
 async function buildAssets(conn, request) {
-  const [championSummary, perks, perkStyles, spells, cherryAugments, items] = await Promise.all([
+  const [championSummary, skins, perks, perkStyles, spells, cherryAugments, items] = await Promise.all([
     fetchJson(conn, request, '/lol-game-data/assets/v1/champion-summary.json'),
+    fetchJson(conn, request, '/lol-game-data/assets/v1/skins.json', 20000),
     fetchJson(conn, request, '/lol-game-data/assets/v1/perks.json'),
     fetchJson(conn, request, '/lol-game-data/assets/v1/perkstyles.json'),
     fetchJson(conn, request, '/lol-game-data/assets/v1/summoner-spells.json'),
@@ -93,6 +95,36 @@ async function buildAssets(conn, request) {
       if (id == null || !entry.name) continue
       champions[id] = { name: String(entry.name), alias: entry.alias ? String(entry.alias) : '' }
     }
+  }
+
+  // 每个英雄取最新发布的皮肤（按 data/skin-release.json 的上线日期；缺日期时用皮肤编号兜底），
+  // 供客户端背景/卡背展示——拿不到用户实际使用的皮肤，固定展示最新皮肤。
+  const latestSkins = {}
+  if (skins && typeof skins === 'object') {
+    const skinList = Array.isArray(skins) ? skins : Object.values(skins)
+    for (const entry of skinList) {
+      if (!entry) continue
+      const skinId = Number(entry.id)
+      if (!Number.isFinite(skinId) || skinId <= 0 || skinId % 1000 === 0 || entry.isBase) continue
+      const championId = Math.floor(skinId / 1000)
+      if (!champions[championId]) continue
+      const release = releaseDb.getRelease(skinId)
+      const releaseAt = Number(release && release.releaseAt) || 0
+      const current = latestSkins[championId]
+      if (!current || releaseAt > current.releaseAt || (releaseAt === current.releaseAt && skinId > current.id)) {
+        const splash = toIconUrl(entry.uncenteredSplashPath || entry.centeredSplashPath || entry.splashPath)
+          || `lcu://lol-game-data/assets/v1/champion-splashes/${championId}/${skinId}.jpg`
+        latestSkins[championId] = {
+          id: skinId,
+          name: entry.name ? String(entry.name) : '',
+          releaseAt,
+          splash
+        }
+      }
+    }
+  }
+  for (const id of Object.keys(latestSkins)) {
+    if (champions[id]) champions[id].latestSkin = latestSkins[id]
   }
 
   const perkMap = {}

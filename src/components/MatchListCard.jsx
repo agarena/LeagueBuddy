@@ -146,7 +146,7 @@ function ManyTags({ tags }) {
 }
 
 function playerDisplayName(player, assets, showName = true) {
-  return summonerNameText(showName, player.gameName || getChampionName(assets, player.championId), '未知玩家')
+  return summonerNameText(showName, player.gameName || getChampionName(assets, player.championId), '未知玩家', player.puuid || player.gameName)
 }
 
 function championImg(assets, championId) {

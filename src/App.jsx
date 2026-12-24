@@ -13,7 +13,7 @@ import { loadVideoMap } from './lib/videos.js'
 import { setupClipRecorder } from './lib/clipRecorder.js'
 import { applyTheme, normalizeTheme, readQueryTheme } from './lib/theme.js'
 import { REFRESH_SOURCES, formatRefreshTime, getRefreshSnapshot, reportRefresh, subscribeRefresh } from './lib/refreshStatus.js'
-import { ShowSummonerNameContext } from './lib/nameVisibility.js'
+import { ShowSummonerNameContext, hiddenNameCode } from './lib/nameVisibility.js'
 import { AppSettingsContext, DEFAULT_APP_SETTINGS, mergeAppSettings } from './lib/settings.js'
 import { VoiceProvider } from './lib/voiceContext.jsx'
 import { ClientLinkContext } from './lib/clientLink.js'
@@ -798,7 +798,7 @@ export default function App() {
                         {summoner.tagLine ? <em>#{summoner.tagLine}</em> : null}
                       </>
                     ) : (
-                      <span className="name-hidden">●●●●●●</span>
+                      <span className="name-hidden">{hiddenNameCode(summoner.puuid || summoner.gameName || 'self')}</span>
                     )}
                   </b>
                   <span>{summoner.level ? `Lv.${summoner.level} · ` : ''}已连接</span>

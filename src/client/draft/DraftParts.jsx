@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IconSearch, IconSend } from '../../components/Icon.jsx'
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { ChampIcon, PositionIcon, championNameOf } from '../ui.jsx'
+import { hiddenNameCode } from '../../lib/nameVisibility.js'
 import { opggPositionOf, pctTextOf, tierNumOf } from './useDraftData.js'
 
 const ROLE_TABS = [
@@ -26,11 +27,12 @@ export function PlayerCard({
   member, index, enemy, isAram, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, assets, unrevealedLabel, unrevealedTitle, onClick,
 }) {
   const roleKey = normalizeRoleKey(member.roleKey || member.assignedPosition)
-  const picked = Number(member.revealedChampionId || member.championId) || 0
+  // 只有客户端确认的 championId 才算已锁定；悬停/预选阶段的动作英雄不能标成已锁定
+  const picked = Number(member.championId) || 0
   const acting = !!member.isActing
   const isSelf = !!member.isSelf
   const hover = !enemy && isSelf && acting ? Number(hoveredChampionId) || 0 : 0
-  const intent = !picked ? Number(member.pickIntentId || member.pickActionChampionId) || 0 : 0
+  const intent = !picked ? Number(member.pickIntentId) || 0 : 0
   const shown = picked || hover || intent
 
   let tag
@@ -49,7 +51,7 @@ export function PlayerCard({
   }
 
   const full = nameHint || ''
-  const displayName = showName ? (full || `${enemy ? '敌方' : '玩家'} ${index + 1}`) : '●●●●●●'
+  const displayName = showName ? (full || `${enemy ? '敌方' : '玩家'} ${index + 1}`) : hiddenNameCode(member.puuid || full || index)
   const champName = shown ? championNameOf(assets, shown) : ''
   const statusText = picked ? '' : (acting ? '选择中' : (isAram ? '随机分配中' : '等待选择'))
   const rowText = [ROLE_LABELS[roleKey] || member.assignedPositionLabel || '分路未知', champName || statusText].filter(Boolean).join(' · ')
@@ -111,13 +113,17 @@ export function TeamChat({ messages, available, sending, error, onSend }) {
     <div className="d-chat" aria-label="队伍聊天">
       <div className="d-chat-head">队伍聊天<span>{available ? '仅队伍内可见' : '当前阶段没有聊天房间'}</span></div>
       <div className="d-chat-list" ref={listRef} aria-live="polite">
-        {messages.map((msg) => (
-          msg.isSystem
-            ? <p key={msg.id} className="sys">{msg.body}</p>
-            : <p key={msg.id} className={msg.isSelf ? 'me' : ''}><b>{msg.fromName}</b>{msg.body}</p>
-        ))}
-        {!messages.length ? <p className="sys">{available ? '还没有人发言' : '进入选人后这里会显示队伍聊天'}</p> : null}
-        {error ? <p className="sys err">{error}</p> : null}
+        {messages.map((msg) => {
+          const type = String(msg.type || (msg.isSystem ? 'system' : 'chat')).toLowerCase()
+          const cls = ['msg', msg.isSystem ? 'sys' : 'player', msg.isSelf ? 'me' : '', `type-${type}`].filter(Boolean).join(' ')
+          return (
+            <p key={msg.id} className={cls} data-type={type}>
+              {msg.isSystem ? msg.body : <><b>{msg.fromName}</b><span className="body">{msg.body}</span></>}
+            </p>
+          )
+        })}
+        {!messages.length ? <p className="sys type-system">{available ? '还没有人发言' : '进入选人后这里会显示队伍聊天'}</p> : null}
+        {error ? <p className="sys type-error err">{error}</p> : null}
       </div>
       <div className="d-chat-input">
         <input

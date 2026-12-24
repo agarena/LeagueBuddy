@@ -361,14 +361,27 @@ function buildReportData(store, options = {}) {
   return data
 }
 
-const HIDDEN_REPORT_NAME = '●●●●●●'
+const REPORT_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+function randomReportCode() {
+  let code = ''
+  for (let i = 0; i < 4; i += 1) code += REPORT_CODE_CHARS[Math.floor(Math.random() * REPORT_CODE_CHARS.length)]
+  return `玩家${code}`
+}
 
 function maskRows(list) {
   if (!Array.isArray(list)) return
+  const codes = new Map()
+  const codeFor = (row) => {
+    const key = [row.gameName, row.tagLine, row.name, row.puuid].filter((v) => v != null && v !== '').join('|')
+    if (!codes.has(key)) codes.set(key, randomReportCode())
+    return codes.get(key)
+  }
   for (const row of list) {
     if (!row || typeof row !== 'object') continue
-    if ('name' in row) row.name = HIDDEN_REPORT_NAME
-    if ('gameName' in row) row.gameName = HIDDEN_REPORT_NAME
+    const code = codeFor(row)
+    if ('name' in row) row.name = code
+    if ('gameName' in row) row.gameName = code
     if ('tagLine' in row) row.tagLine = ''
   }
 }
@@ -377,7 +390,7 @@ function maskRows(list) {
 function maskReportNames(data) {
   if (!data || typeof data !== 'object') return data
   if (data.profile) {
-    data.profile.gameName = HIDDEN_REPORT_NAME
+    data.profile.gameName = randomReportCode()
     data.profile.tagLine = ''
   }
   if (data.duo) maskRows(data.duo.friends)

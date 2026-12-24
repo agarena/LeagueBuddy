@@ -7,7 +7,7 @@ import {
   loadPlayerSummoners,
   queueLabel,
 } from '../../lib/matchStats.js'
-import { summonerNameText, useShowSummonerName } from '../../lib/nameVisibility.js'
+import { hiddenNameCode, summonerNameText, useShowSummonerName } from '../../lib/nameVisibility.js'
 import { MatchIcon } from '../MatchGameDetail.jsx'
 import ProfileAvatar from './ProfileAvatar.jsx'
 
@@ -226,7 +226,7 @@ function RecentsSection({ client, games, selfPuuid, assets, onOpenPlayer }) {
   const rowHtml = (peer) => {
     const info = { ...peer, ...(summoners[peer.puuid] || {}) }
     const rawName = info.gameName ? `${info.gameName}${info.tagLine ? `#${info.tagLine}` : ''}` : '未知玩家'
-    const display = summonerNameText(showName, rawName, '未知玩家')
+    const display = summonerNameText(showName, rawName, '未知玩家', peer.puuid || rawName)
     return (
       <button
         type="button"
@@ -330,7 +330,7 @@ export default function PlayerProfilePanel({
   const level = summoner ? summoner.level : null
   const nameText = showName
     ? (gameName || (isSelf ? '我的战绩' : '未知玩家'))
-    : '●●●●●●'
+    : hiddenNameCode((summoner && summoner.puuid) || subjectPuuid || viewerPuuid || 'profile')
   const ranked = (profile && profile.ranked) || { solo: null, flex: null }
   const overviewData = overview || (stats && stats.overview) || null
   const peerPuuid = isSelf ? viewerPuuid : subjectPuuid

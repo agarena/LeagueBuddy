@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { IconSearch } from '../../components/Icon.jsx'
 import { friendRows } from '../../lib/clientRoom.js'
+import { hiddenNameCode } from '../../lib/nameVisibility.js'
 import { Avatar } from '../ui.jsx'
 
 export default function FriendList({ friends, lobby, maxMembers = 10, invited, busy, showName, onInvite, inputRef, focusNonce, inviteEnabled = true }) {
@@ -50,7 +51,7 @@ export default function FriendList({ friends, lobby, maxMembers = 10, invited, b
             <div key={(friend.puuid || friend.summonerId) + ''} className={'lb-fr-row' + (friend.online ? ' is-online' : '') + (inGame && friend.online ? ' is-busy' : '')}>
               <Avatar iconId={friend.iconId} name={friend.name} size={32} />
               <div className="info">
-                <b>{showName ? friend.name : '●●●●●●'}</b>
+                <b>{showName ? friend.name : hiddenNameCode(friend.puuid || friend.summonerId || friend.name)}</b>
                 <span>{friend.inLobby ? '在房间里' : friend.online ? (inGame ? '对局中' : '在线') : '离线'}</span>
               </div>
               {friend.inLobby ? (

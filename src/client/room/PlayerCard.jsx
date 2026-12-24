@@ -1,8 +1,17 @@
-// 房间玩家卡：卡背是最近使用英雄的原皮原画，上面是身份、近期胜率、时段与总胜率、常用英雄与分路、最近 4 场。
+// 房间玩家卡：卡背是最近使用英雄的最新皮肤原画，上面是身份、近期胜率、时段与总胜率、常用英雄与分路、最近 4 场。
 // 数字全部来自真实统计；没有记录时显示「暂无记录」，不拿别的模式冒充。
-import { Avatar, ChampIcon, Splash, championNameOf } from '../ui.jsx'
+import { Avatar, ChampIcon, Splash, championNameOf, latestSkinOf } from '../ui.jsx'
 import { kdaText, pctText, positionLabel, relativeTime, wrClass } from '../../lib/playerCardStats.js'
 import { formatGameClock, queueLabel } from '../../lib/matchStats.js'
+import { hiddenNameCode } from '../../lib/nameVisibility.js'
+
+function skinLabel(skinName, championName) {
+  const skin = String(skinName || '').trim()
+  const champ = String(championName || '').trim()
+  if (!skin || !champ) return skin
+  const pattern = champ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[·\s]+/g, '[\\s·]*')
+  return skin.replace(new RegExp(pattern, 'i'), '').replace(/^[\s·\-]+|[\s·\-]+$/g, '') || skin
+}
 
 const LANE_ARROW = (
   <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
@@ -26,10 +35,12 @@ export default function PlayerCard({ member, index, card, loading, allSummary, s
   const wrSub = card && card.recent.games ? `最近 ${card.recent.games} 场 · ${card.recent.wins} 胜` : ''
   const lastChampionId = card ? card.lastChampionId : 0
   const lastName = lastChampionId ? championNameOf(assets, lastChampionId) : ''
+  const latestSkin = lastChampionId ? latestSkinOf(assets, lastChampionId) : null
+  const skinTag = latestSkin ? (skinLabel(latestSkin.name, lastName) || '最新皮肤') : ''
   const recent = card ? card.recentGames.slice(0, 4) : []
 
   const open = () => { if (typeof onOpen === 'function') onOpen() }
-  const name = showName ? displayName : '●●●●●●'
+  const name = showName ? displayName : hiddenNameCode(member.puuid || displayName || index)
 
   let body = null
   if (!hasData) {
@@ -53,7 +64,7 @@ export default function PlayerCard({ member, index, card, loading, allSummary, s
   } else {
     body = (
       <>
-        <div className="lb-pcard-hero">最近使用 · {lastName || '暂无记录'} <i>原皮</i></div>
+        <div className="lb-pcard-hero">最近使用 · {lastName || '暂无记录'} {skinTag ? <i>{skinTag}</i> : null}</div>
         <div className="lb-pcard-wr">
           <span className={'lb-fig wr ' + wrClass(recentWinRate)}>{pctText(recentWinRate)}</span>
           <div className="wr-side">

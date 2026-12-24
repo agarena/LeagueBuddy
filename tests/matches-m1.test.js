@@ -522,6 +522,16 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
       }
     }
     if (apiPath === '/lol-game-data/assets/v1/perks.json') return { status: 200, json: [{ id: 8005, name: '强攻', iconPath: '/lol-game-data/assets/v1/perk-images/x.png' }] }
+    if (apiPath === '/lol-game-data/assets/v1/skins.json') {
+      return {
+        status: 200,
+        json: {
+          '164000': { id: 164000, name: '卡蜜尔 默认', isBase: true, uncenteredSplashPath: '/lol-game-data/assets/ASSETS/Characters/Camille/Skins/Base/Images/Camille_Splash_Uncentered.jpg' },
+          '164031': { id: 164031, name: 'Winterblessed', isBase: false, uncenteredSplashPath: '/lol-game-data/assets/ASSETS/Characters/Camille/Skins/Skin31/Images/Camille_Splash_Uncentered.jpg' },
+          '164044': { id: 164044, name: '踏雪寻梅 卡蜜尔', isBase: false, uncenteredSplashPath: '/lol-game-data/assets/ASSETS/Characters/Camille/Skins/Skin44/Images/Camille_Splash_Uncentered.jpg' }
+        }
+      }
+    }
     if (apiPath === '/lol-game-data/assets/v1/perkstyles.json') {
       return { status: 200, json: { schemaVersion: 1, styles: [{ id: 8000, name: '精密', iconPath: '/lol-game-data/assets/v1/perk-images/y.png' }] } }
     }
@@ -537,6 +547,9 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
   try {
     const data = await assetsMod.getGameAssets({ force: true }, { request, getConnection: async () => ({ port: 1, token: 't' }) })
     assert.equal(data.champions[164].name, '青钢影')
+    assert.equal(data.champions[164].latestSkin.id, 164044, '取最新发布的皮肤')
+    assert.equal(data.champions[164].latestSkin.name, '踏雪寻梅 卡蜜尔')
+    assert.equal(data.champions[164].latestSkin.splash, 'lcu://lol-game-data/assets/ASSETS/Characters/Camille/Skins/Skin44/Images/Camille_Splash_Uncentered.jpg')
     assert.equal(data.champions[-1], undefined)
     assert.equal(data.perks[8005].name, '强攻')
     assert.equal(data.perkStyles[8000].icon, 'lcu://lol-game-data/assets/v1/perk-images/y.png')
@@ -547,6 +560,7 @@ test('assets：通过 LCU assets 路径加载英雄/符文/技能/海克斯名�
     assert.equal(data.items[3006].icon, 'lcu://lol-game-data/assets/ASSETS/Items/Icons2D/3006.png')
     for (const p of [
       '/lol-game-data/assets/v1/champion-summary.json',
+      '/lol-game-data/assets/v1/skins.json',
       '/lol-game-data/assets/v1/perks.json',
       '/lol-game-data/assets/v1/perkstyles.json',
       '/lol-game-data/assets/v1/summoner-spells.json',

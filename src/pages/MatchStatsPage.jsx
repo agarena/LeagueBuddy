@@ -11,6 +11,7 @@ import PlayerTabs from '../components/match/PlayerTabs.jsx'
 import PlayerProfilePanel from '../components/match/PlayerProfilePanel.jsx'
 import ProfileAvatar from '../components/match/ProfileAvatar.jsx'
 import { StateView } from '../components/deck/index.js'
+import { hiddenNameCode } from '../lib/nameVisibility.js'
 import {
   MATCH_SAMPLE_COUNT,
   PLAYER_LOAD_OPTIONS,
@@ -846,7 +847,7 @@ export default function MatchStatsPage({ api, visible = true, connected = false,
           {playerSearchState.results.map((item) => (
             <button key={item.puuid} type="button" role="option" className="rd-player-result" onClick={() => openPlayer(item)}>
               <ProfileAvatar profileIconId={item.profileIconId} assets={assets} size={26} rounded={4} title={item.gameName} />
-              <span className="rd-player-result-name">{showName ? `${item.gameName || '未知玩家'}${item.tagLine ? `#${item.tagLine}` : ''}` : '●●●●●●'}</span>
+              <span className="rd-player-result-name">{showName ? `${item.gameName || '未知玩家'}${item.tagLine ? `#${item.tagLine}` : ''}` : hiddenNameCode(item.puuid || item.gameName)}</span>
               {item.level ? <small>Lv.{item.level}</small> : null}
               {item.privacy === 'PRIVATE' ? <em>隐藏</em> : null}
             </button>

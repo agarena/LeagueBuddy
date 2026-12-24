@@ -96,10 +96,14 @@
 .d-chat-head { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 11px 7px; font-size: var(--fs-2); font-weight: 700; border-bottom: 1px solid var(--line-soft); flex: none; }
 .d-chat-head span { font-size: var(--fs-1); font-weight: 400; color: var(--dim); }
 .d-chat-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-1); }
-.d-chat-list p { margin: 0; color: var(--text-2); line-height: 1.45; }
-.d-chat-list p b { color: var(--amber-2); font-weight: 700; margin-right: 4px; }
-.d-chat-list p.me b { color: var(--teal); }
-.d-chat-list p.sys { color: var(--dim); }
+.d-chat-list p { margin: 0; color: #f0e6d2; line-height: 1.45; }
+.d-chat-list p b { color: #cdbe91; font-weight: 700; margin-right: 4px; }
+.d-chat-list p.player .body { color: #f0e6d2; }
+.d-chat-list p.me b { color: #0ac8b9; }
+.d-chat-list p.sys { color: #c8aa6e; }
+.d-chat-list p.sys.type-system { color: #c8aa6e; }
+.d-chat-list p.sys.type-celebration { color: #0ac8b9; }
+.d-chat-list p.sys.type-error { color: var(--red); }
 .d-chat-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line-soft); flex: none; }
 .d-chat-input input { flex: 1; min-width: 0; height: 30px; padding: 0 9px; border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(5, 9, 13, 0.6); color: var(--text); font-family: inherit; font-size: var(--fs-1); outline: none; }
 .d-chat-input input:focus { border-color: var(--amber-line); }

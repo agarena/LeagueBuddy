@@ -98,7 +98,7 @@ function TeamColumn({ title, team, players, summary, isAlly }) {
               <div className="elo-player-main">
                 <div className="elo-player-name">
                   {p.isSelf ? <Badge tone="gold">我</Badge> : null}
-                  <span title={showName ? p.puuid : '召唤师名已隐藏'}>{summonerNameText(showName, p.name, '未知玩家')}</span>
+                  <span title={showName ? p.puuid : '召唤师名已隐藏'}>{summonerNameText(showName, p.name, '未知玩家', p.puuid || p.name)}</span>
                 </div>
                 <div className="elo-player-sub">
                   英雄 {p.championId || '—'}

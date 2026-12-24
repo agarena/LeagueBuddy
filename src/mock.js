@@ -1997,6 +1997,8 @@ const MOCK_CHAMPION_ALIASES = {
   86: 'Garen', 67: 'Vayne', 92: 'Riven', 53: 'Blitzcrank', 17: 'Teemo',
   22: 'Ashe', 412: 'Thresh', 238: 'Zed', 145: 'KaiSa', 498: 'Xayah',
   350: 'Yuumi', 110: 'Varus', 236: 'Lucian',
+  887: 'Gwen', 164: 'Camille', 136: 'AurelionSol', 7: 'Leblanc', 222: 'Jinx',
+  54: 'Malphite', 115: 'Ziggs', 84: 'Akali', 875: 'Sett', 163: 'Taliyah',
 }
 const MOCK_MAIN_CHAMPS = [103, 157, 99, 64, 51]
 const MOCK_OFF_CHAMPS = [86, 67, 92, 53, 17, 22, 412, 238, 145, 498, 350, 110, 236]
@@ -2033,6 +2035,37 @@ const MOCK_CHAMPION_TITLES = {
   887: '灵罗娃娃', 164: '青钢影', 136: '铸星龙王', 7: '诡术妖姬', 222: '暴走萝莉', 54: '熔岩巨兽',
   115: '爆破鬼才', 84: '离群之刺', 875: '腕豪', 163: '岩雀',
 }
+// 每个英雄最新发布的皮肤（与 data/skin-release.json 对齐），演示模式背景/卡背固定展示最新皮肤
+const MOCK_LATEST_SKINS = {
+  7: { id: 7059, name: '至臻 恶魔假日 乐芙兰' },
+  17: { id: 17054, name: 'Spirit Blossom Springs' },
+  22: { id: 22084, name: '龙马烈焰 艾希' },
+  51: { id: 51054, name: '龙马烈焰 凯特琳' },
+  53: { id: 53076, name: '铁锈浓浓 布里茨' },
+  54: { id: 54048, name: 'Pool Party' },
+  64: { id: 64072, name: 'Inkshadow' },
+  67: { id: 67067, name: '恶魔诅咒 薇恩' },
+  84: { id: 84102, name: 'K/DA 生来惹火 焰火杀缭乱 阿卡丽' },
+  86: { id: 86046, name: '暗裔英雄 盖伦' },
+  92: { id: 92063, name: 'Primal Ambush' },
+  99: { id: 99072, name: '熊猫娃娃 拉克丝' },
+  103: { id: 103097, name: 'K/DA 生来惹火 阿狸' },
+  110: { id: 110069, name: 'T1 韦鲁斯' },
+  115: { id: 115043, name: '龙马烈焰 吉格斯' },
+  136: { id: 136038, name: '开天龙神 青花瓷 奥瑞利安 · 索尔' },
+  145: { id: 145083, name: 'K/DA 生来惹火 卡莎' },
+  157: { id: 157097, name: '2026 全球总决赛 真实伤害 亚索' },
+  163: { id: 163024, name: '杜朗传人 塔莉垭' },
+  164: { id: 164044, name: '踏雪寻梅 卡蜜尔' },
+  222: { id: 222065, name: '海之歌 金克丝' },
+  236: { id: 236072, name: '沉溺暗影 卢锡安' },
+  238: { id: 238069, name: 'Prestige Spirit Blossom' },
+  350: { id: 350070, name: '龙马烈焰 悠米' },
+  412: { id: 412059, name: 'Janitor' },
+  498: { id: 498057, name: 'Battle Academia' },
+  875: { id: 875076, name: '至臻 心之钢 我行我路 瑟提' },
+  887: { id: 887048, name: '花仙子 格温' },
+}
 const D2 = 'https://ddragon.leagueoflegends.com/cdn/15.1.1/img'
 const PERK = 'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles'
 
@@ -2040,13 +2073,19 @@ const MOCK_MATCH_ASSETS = {
   fetchedAt: new Date().toISOString(),
   profileIcons: Object.fromEntries(MOCK_PROFILE_ICON_IDS.map((id) => [id, `${D2}/profileicon/${id}.png`])),
   // 多带几个只用于原画的英雄：选模式等页面按固定英雄编号取原画
-  champions: Object.fromEntries([...Object.entries(MOCK_CHAMPION_NAMES), ...Object.entries(MOCK_ART_CHAMPIONS)].map(([id, name]) => [Number(id), {
-    name,
-    title: MOCK_CHAMPION_TITLES[Number(id)] || '',
-    alias: MOCK_CHAMPION_ALIASES[Number(id)] || '',
-    icon: MOCK_PUBLIC_CHAMPION_IDS.has(Number(id)) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,
-    splash: `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`,
-  }])),
+  champions: Object.fromEntries([...Object.entries(MOCK_CHAMPION_NAMES), ...Object.entries(MOCK_ART_CHAMPIONS)].map(([id, name]) => {
+    const num = Number(id)
+    const alias = MOCK_CHAMPION_ALIASES[num] || ''
+    const latest = MOCK_LATEST_SKINS[num]
+    return [num, {
+      name,
+      title: MOCK_CHAMPION_TITLES[num] || '',
+      alias,
+      icon: MOCK_PUBLIC_CHAMPION_IDS.has(num) ? `champion-icons/${id}.png` : `https://cdn.communitydragon.org/latest/champion/${id}/square`,
+      splash: `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`,
+      latestSkin: latest ? { ...latest, splash: ddragonSplash(alias, latest.id) } : null,
+    }]
+  })),
   perks: {
     8005: { name: '强攻', icon: `${PERK}/7204_Precision/PressTheAttack/PressTheAttack.png` },
     8008: { name: '致命节奏', icon: `${PERK}/7204_Precision/LethalTempo/LethalTempo.png` },

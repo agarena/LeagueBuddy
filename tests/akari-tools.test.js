@@ -99,8 +99,16 @@ test('设置规范化：自动点赞与断线重连默认关闭且可开启', ()
 
 test('进行时工具：选人退出/秒退与 Akari 一致走 quitV2，退出结算/退出房间沿用已有动作', () => {
   const quit = { method: 'POST', path: CHAMP_SELECT_QUIT_PATH, body: { data: ['', 'teambuilder-draft', 'quitV2', ''] } }
-  assert.deepEqual(planAction({ type: 'champSelect:dodge' }), { requests: [quit] })
-  assert.deepEqual(planAction({ type: 'champSelect:exit' }), { requests: [quit] })
+  const dodge = planAction({ type: 'champSelect:dodge' })
+  const exit = planAction({ type: 'champSelect:exit' })
+  assert.deepEqual(dodge, exit)
+  assert.equal(dodge.requests[0].method, quit.method)
+  assert.equal(dodge.requests[0].path, quit.path)
+  assert.deepEqual(dodge.requests[0].body, quit.body)
+  assert.equal(dodge.requests[0].alternates[0].path, '/lol-gameflow/v1/session/dodge')
+  assert.equal(dodge.requests[0].alternates[0].body.phase, 'ChampSelect')
+  assert.equal(dodge.requests[0].alternates[1].method, 'DELETE')
+  assert.ok(exit.requests[0].path.includes('+'))
   assert.ok(CHAMP_SELECT_QUIT_PATH.startsWith('/lol-login/v1/session/invoke?'))
   assert.ok(CHAMP_SELECT_QUIT_PATH.includes('destination=lcdsServiceProxy'))
   assert.ok(CHAMP_SELECT_QUIT_PATH.includes('method=call'))
@@ -206,7 +214,7 @@ test('主进程接入：Reconnect 阶段延迟后自动请求重连', async () =
     extra: { reconnectDelayMs: 20 },
   })
   service.start()
-  await delay(80)
+  await delay(250)
   assert.equal(calls.filter((c) => c.apiPath === '/lol-gameflow/v1/reconnect' && c.method === 'POST').length, 1)
   await service.tick()
   await delay(60)

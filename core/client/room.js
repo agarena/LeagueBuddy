@@ -49,12 +49,20 @@ const FALLBACK_QUEUE_IDS = [430, 480, 420, 440, 4310, 450, 2400, 1750, 1090, 110
 
 // 自定义对局预设（与阿卡丽（League Akari）一致：customGameLobby + isCustom 通过 /lol-lobby/v2/lobby 创建）
 const CUSTOM_PRESETS = Object.freeze([
-  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
-  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
-  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
-  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
-  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
+  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', safeName: '峡谷自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
+  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', safeName: '峡谷征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
+  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', safeName: '峡谷单挑', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
+  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', safeName: '嚎哭深渊', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
+  { key: 'practice', name: '训练模式', safeName: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ])
+
+// 客户端可能因房间名过滤返回 437 INVALID_LOBBY_NAME：改用预设的安全名 + 随机短码重试
+function safeLobbyName(preset) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  let code = ''
+  for (let i = 0; i < 4; i += 1) code += chars[Math.floor(Math.random() * chars.length)]
+  return `${(preset && preset.safeName) || '自定义对局'}${code}`
+}
 
 // 目前验证通过、允许建房的模式分组；其余特殊模式先只展示并标注「暂未支持」，测通后再放开
 const BUILDABLE_GROUPS = new Set(['sr', 'aram', 'ai-sr', 'ai-aram'])
@@ -389,9 +397,12 @@ function describeLcuError(code, fallback) {
 
 // 退出选人：与阿卡丽一致，调用登录会话的 quitV2，客户端会按正常秒退流程回到原房间并取消匹配。
 // 不要用 DELETE /lol-lobby/v2/lobby：那会直接销毁房间，选人中途使用后客户端可能停在空闲阶段无法再开局。
+// args 的编码必须与 axios params 一致（空格编码为 +，不是 %20），否则客户端会返回 404 Invalid URI format。
 const CHAMP_SELECT_QUIT_ARGS = '["", "teambuilder-draft", "quitV2", ""]'
-const CHAMP_SELECT_QUIT_PATH = `/lol-login/v1/session/invoke?destination=lcdsServiceProxy&method=call&args=${encodeURIComponent(CHAMP_SELECT_QUIT_ARGS)}`
+const CHAMP_SELECT_QUIT_PATH = `/lol-login/v1/session/invoke?destination=lcdsServiceProxy&method=call&args=${encodeURIComponent(CHAMP_SELECT_QUIT_ARGS).replace(/%20/g, '+')}`
 const CHAMP_SELECT_QUIT_BODY = { data: ['', 'teambuilder-draft', 'quitV2', ''] }
+const CHAMP_SELECT_DODGE_PATH = '/lol-gameflow/v1/session/dodge'
+const CHAMP_SELECT_DODGE_BODY = { dodgeIds: [1145141919810], phase: 'ChampSelect' }
 
 const ROLE_ORDER = { top: 0, jungle: 1, mid: 2, bottom: 3, utility: 4 }
 
@@ -743,17 +754,21 @@ function normalizeChampChat(messagesRaw, participantsRaw, selfSummonerId = 0) {
   return list.slice(-CHAT_HISTORY_MAX).map((message, index) => {
     const from = Number(message && (message.fromSummonerId != null ? message.fromSummonerId : (message.fromId != null ? message.fromId : message.summonerId))) || 0
     const type = String((message && message.type) || 'chat')
+    const body = String((message && message.body) || '')
     const person = people.get(from) || null
+    // 部分客户端版本会把「加入了队伍聊天 / 离开」也标成 chat，按文本再兜底识别成系统消息
+    const systemText = /(?:加入了?队伍聊天|加入(?:了)?(?:队伍|房间|大厅)|离开了?(?:队伍|房间|大厅)|joined|left)/i.test(body)
+    const isSystem = type !== 'chat' || !from || systemText
     return {
       id: String((message && message.id != null ? message.id : index)),
       fromSummonerId: from,
-      fromName: (person && person.name) || String((message && (message.summonerName || message.name)) || '') || (from ? `玩家 ${from}` : '系统'),
+      fromName: isSystem ? '系统' : ((person && person.name) || String((message && (message.summonerName || message.name)) || '') || (from ? `玩家 ${from}` : '系统')),
       fromIconId: person ? person.iconId : 0,
       fromPuuid: person ? person.puuid : '',
-      isSelf: !!from && Number(selfSummonerId) > 0 && from === Number(selfSummonerId),
-      isSystem: type !== 'chat' || !from,
-      type,
-      body: String((message && message.body) || ''),
+      isSelf: !isSystem && !!from && Number(selfSummonerId) > 0 && from === Number(selfSummonerId),
+      isSystem,
+      type: systemText && type === 'chat' ? 'system' : type,
+      body,
       timestamp: Number(message && message.timestamp) || 0,
     }
   })
@@ -815,9 +830,13 @@ function planAction(payload) {
       const queueId = customQueue.queueId
       const modeOptions = { queueId, gameMode: customQueue.gameMode || preset.gameMode, mapId: customQueue.mapId || preset.mapId }
       const body = customLobbyBody(preset, lobbyName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'LobbyAllowed', nullPassword: true })
-      // 客户端版本差异：保留同一 queueId 的另一种观战策略 / 密码写法作为备用
+      // 客户端版本差异：保留同一 queueId 的另一种观战策略 / 密码写法作为备用；
+      // 若原房间名被客户端过滤（437 INVALID_LOBBY_NAME），再用安全名 + 随机短码兜底。
+      const fallbackName = safeLobbyName(preset)
       const alternates = [
         { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, lobbyName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'AllAllowed', nullPassword: false }) },
+        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, fallbackName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'LobbyAllowed', nullPassword: true }) },
+        { method: 'POST', path: '/lol-lobby/v2/lobby', body: customLobbyBody(preset, fallbackName, lobbyPassword, { ...modeOptions, spectatorPolicy: 'AllAllowed', nullPassword: false }) },
       ]
       const requests = []
       if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true, waitGone: true })
@@ -886,11 +905,19 @@ function planAction(payload) {
       const actionId = parseActionId(p.actionId)
       const championId = Number(p.championId) || 0
       if (actionId === null || !championId) return { error: '缺少选人或英雄信息' }
+      const actionType = p.actionType === 'ban' ? 'ban' : 'pick'
+      // 与阿卡丽一致：PATCH action 同时带 type/championId/completed=true 才会真正锁定或禁用。
+      // 旧写法先 PATCH championId 再 POST /complete 在新版客户端会返回 2xx 但动作不生效。
       return {
-        requests: [
-          { method: 'PATCH', path: `/lol-champ-select/v1/session/actions/${actionId}`, body: { championId } },
-          { method: 'POST', path: `/lol-champ-select/v1/session/actions/${actionId}/complete`, body: {} },
-        ],
+        requests: [{
+          method: 'PATCH',
+          path: `/lol-champ-select/v1/session/actions/${actionId}`,
+          body: { type: actionType, championId, completed: true },
+          alternates: [
+            { method: 'POST', path: `/lol-champ-select/v1/session/actions/${actionId}/complete`, body: { championId, completed: true } },
+            { method: 'PATCH', path: `/lol-champ-select/v1/session/actions/${actionId}`, body: { championId, completed: true } },
+          ],
+        }],
       }
     }
     case 'champSelect:benchSwap': {
@@ -978,15 +1005,25 @@ function planAction(payload) {
       return {
         requests: [{
           method: 'POST',
-          // 会话 id 原样放进路径，与聊天功能里已在使用的发送方式一致
+          // 会话 id 原样放进路径，与聊天功能里已在使用的发送方式一致；fromId 必须是字符串
           path: `/lol-chat/v1/conversations/${room}/messages`,
-          body: { body: text, fromId: summonerId, fromPid: '', fromSummonerId: summonerId, id: room, isHistorical: false, timestamp: '', type: 'chat' },
+          body: { body: text, fromId: String(summonerId), fromPid: '', fromSummonerId: summonerId, id: room, isHistorical: false, timestamp: '', type: 'chat' },
         }],
       }
     }
     case 'champSelect:exit':
     case 'champSelect:dodge':
-      return { requests: [{ method: 'POST', path: CHAMP_SELECT_QUIT_PATH, body: CHAMP_SELECT_QUIT_BODY }] }
+      return {
+        requests: [{
+          method: 'POST',
+          path: CHAMP_SELECT_QUIT_PATH,
+          body: CHAMP_SELECT_QUIT_BODY,
+          alternates: [
+            { method: 'POST', path: CHAMP_SELECT_DODGE_PATH, body: CHAMP_SELECT_DODGE_BODY },
+            { method: 'DELETE', path: '/lol-lobby/v2/lobby' },
+          ],
+        }],
+      }
     default:
       return { error: '不支持的操作' }
   }

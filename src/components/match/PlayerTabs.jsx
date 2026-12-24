@@ -1,8 +1,8 @@
 import ProfileAvatar from './ProfileAvatar.jsx'
-import { HIDDEN_SUMMONER_NAME, useShowSummonerName } from '../../lib/nameVisibility.js'
+import { hiddenNameCode, useShowSummonerName } from '../../lib/nameVisibility.js'
 
-function displayName(showName, info, fallback) {
-  if (!showName) return HIDDEN_SUMMONER_NAME
+function displayName(showName, info, fallback, seed = '') {
+  if (!showName) return hiddenNameCode(seed || fallback)
   if (info && info.gameName) return `${info.gameName}${info.tagLine ? `#${info.tagLine}` : ''}`
   return fallback
 }
@@ -15,7 +15,7 @@ export default function PlayerTabs({ tabs = [], activeKey = 'self', view = 'arch
         const isSelf = tab.key === 'self'
         const info = isSelf ? selfInfo : tab
         const active = tab.key === activeKey
-        const name = displayName(showName, info, isSelf ? '我' : '玩家')
+        const name = displayName(showName, info, isSelf ? '我' : '玩家', (info && info.puuid) || tab.key)
         return (
           <button
             key={tab.key}

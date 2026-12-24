@@ -28,7 +28,7 @@ export default function TeammatesPanel({ dash, teammateSync, onSyncTeammates }) 
   const progressText = busy
     ? progress
       ? progress.stage === 'teammate-start'
-        ? `正在拉取 ${progress.name ? summonerNameText(showName, progress.name) : '常驻队友'} 的单排数据…`
+        ? `正在拉取 ${progress.name ? summonerNameText(showName, progress.name, '', progress.puuid || progress.name) : '常驻队友'} 的单排数据…`
         : progress.stage === 'teammate-done'
           ? `${progress.name ? summonerNameText(showName, progress.name) : '常驻队友'}：${progress.soloGames} 场单排已更新`
           : progress.stage === 'teammates-start'
@@ -81,7 +81,7 @@ export default function TeammatesPanel({ dash, teammateSync, onSyncTeammates }) 
                   <div className="rd-duo-person" role="cell">
                     <span className="rd-duo-rank">{String(row.rank || 0).padStart(2, '0')}</span>
                     <div>
-                      <b title={showName ? row.name : '召唤师名已隐藏'}>{summonerNameText(showName, row.name || row.gameName || String(row.puuid).slice(0, 8))}</b>
+                      <b title={showName ? row.name : '召唤师名已隐藏'}>{summonerNameText(showName, row.name || row.gameName || String(row.puuid).slice(0, 8), '', row.puuid || row.name)}</b>
                       <small title={hint || `队友单排样本 ${row.soloGames} 场`}>{hint || `单排样本 ${row.soloGames} 场`}</small>
                     </div>
                   </div>

@@ -1,4 +1,13 @@
 
+const HIDDEN_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const hiddenCodeCache = new Map()
+function hiddenNameCode(seed = '') {
+  const key = String(seed || '')
+  if (!key) return `玩家${Array.from({ length: 4 }, () => HIDDEN_CODE_CHARS[Math.floor(Math.random() * HIDDEN_CODE_CHARS.length)]).join('')}`
+  if (!hiddenCodeCache.has(key)) hiddenCodeCache.set(key, `玩家${Array.from({ length: 4 }, () => HIDDEN_CODE_CHARS[Math.floor(Math.random() * HIDDEN_CODE_CHARS.length)]).join('')}`)
+  return hiddenCodeCache.get(key)
+}
+
 export const MATCH_MODES = [
   ['normal', '匹配'],
   ['solo', '单双'],
@@ -570,7 +579,7 @@ export function describeSyncStage(progress, showName = true) {
   }
   if (progress.stage === 'teammates') {
     const p = progress.teammate || {}
-    const teammateName = p.name ? (showName ? p.name : '●●●●●●') : ''
+    const teammateName = p.name ? (showName ? p.name : hiddenNameCode(p.puuid || p.name)) : ''
     if (p.stage === 'teammate-start') return `正在刷新常驻队友单排数据：${teammateName || '队友'}…`
     if (p.stage === 'teammate-done') return `${teammateName || '常驻队友'} 单排数据已更新`
     if (p.stage === 'teammates-start') {

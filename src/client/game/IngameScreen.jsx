@@ -9,8 +9,9 @@ import { Avatar, ChampIcon, Splash, artChampionFor, championNameOf, splitDisplay
 import PlayerStatsCard from '../PlayerStatsCard.jsx'
 import { useIngameParty } from '../draft/useDraftData.js'
 import { roomCardCache } from '../room/roomStats.js'
+import { hiddenNameCode } from '../../lib/nameVisibility.js'
 
-const mask = (showName, text) => (showName ? text : '●●●●●●')
+const mask = (showName, text, seed = '') => (showName ? text : hiddenNameCode(seed || text))
 
 function formatGold(value) {
   const n = Number(value) || 0
@@ -181,7 +182,7 @@ function EventsPanel({ rulesState, showName, assets }) {
           {rows.slice(0, 4).map((row, index) => (
             <div key={(row.key || index) + ':' + index} className="ig-ev" title={row.text || undefined}>
               {row.championId ? <ChampIcon id={row.championId} size={null} /> : <span className="lb-champ-fallback ig-ev-empty" aria-hidden="true" />}
-              <b>{mask(showName, row.name)}</b>
+              <b>{mask(showName, row.name, row.puuid || row.name)}</b>
               {row.alive === true ? <span className="tag alive">存活</span> : null}
               {row.alive === false ? <span className="tag dead">阵亡{row.respawnTimer ? ` ${row.respawnTimer}s` : ''}</span> : null}
               <span className="txt">{row.text || (row.alive === true ? '存活' : (row.alive === false ? '阵亡' : ''))}</span>
@@ -478,7 +479,7 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     return {
       key: puuid || `row-${index}`,
       puuid,
-      name: mask(showName, row.name || `玩家 ${index + 1}`),
+      name: mask(showName, row.name || `玩家 ${index + 1}`, row.puuid || row.name || index),
       championId: row.championId,
       iconId: row.profileIconId,
       rate: summary ? summary.rate : null,
@@ -645,14 +646,14 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
                 type="button"
                 className="ig-lrow"
                 disabled={!clickable}
-                title={clickable ? `查看 ${mask(showName, row.name)} 的战绩详情` : undefined}
+                title={clickable ? `查看 ${mask(showName, row.name, row.puuid || row.name)} 的战绩详情` : undefined}
                 onClick={clickable ? () => openStatsFor(row) : undefined}
               >
                 {row.championId
                   ? <ChampIcon id={row.championId} size={null} className="champ" />
                   : <span className="lb-champ-fallback champ" aria-hidden="true" />}
                 <span className="who">
-                  <b>{mask(showName, row.name)}{row.isSelf ? <em>你</em> : null}</b>
+                  <b>{mask(showName, row.name, row.puuid || row.name)}{row.isSelf ? <em>你</em> : null}</b>
                   <span>{[row.championName || '英雄未知', row.roleLabel, `历史胜率 ${winRate}`].filter(Boolean).join(' · ')}</span>
                 </span>
                 <span className="ig-lchamps">

@@ -151,11 +151,14 @@ test('模式目录：抓取客户端全部可见队列并按玩家对战 / 人�
   assert.equal(body.customGameLobby.configuration.spectatorPolicy, 'LobbyAllowed')
   assert.equal(body.customGameLobby.lobbyName, '测试房间')
   assert.equal(body.customGameLobby.lobbyPassword, '123')
-  assert.equal(customPlan.requests[0].alternates.length, 1, '带备用请求体，观战策略/密码写法不同时可重试')
+  assert.equal(customPlan.requests[0].alternates.length, 3, '带备用请求体：观战策略/密码写法不同、或房间名被过滤时重试')
   assert.equal(customPlan.requests[0].alternates[0].method, 'POST')
   assert.equal(customPlan.requests[0].alternates[0].path, '/lol-lobby/v2/lobby')
   assert.equal(customPlan.requests[0].alternates[0].body.queueId, 3130, '备用请求体保持同一个自定义队列 id')
   assert.equal(customPlan.requests[0].alternates[0].body.customGameLobby.configuration.spectatorPolicy, 'AllAllowed')
+  assert.notEqual(customPlan.requests[0].alternates[1].body.customGameLobby.lobbyName, '测试房间', '房间名被过滤时用安全名 + 随机短码兜底')
+  assert.match(customPlan.requests[0].alternates[1].body.customGameLobby.lobbyName, /^嚎哭深渊[A-Z2-9]{4}$/)
+  assert.equal(customPlan.requests[0].alternates[2].body.customGameLobby.configuration.spectatorPolicy, 'AllAllowed')
   const practicePlan = planAction({ type: 'lobby:createCustom', preset: 'practice', name: '训练模式' })
   assert.equal(practicePlan.requests[0].body.queueId, 3140, '训练模式用客户端的训练模式自定义队列 3140')
   assert.equal(practicePlan.requests[0].body.customGameLobby.configuration.gameMode, 'PRACTICETOOL')
@@ -353,18 +356,28 @@ test('LCU 请求规划：各操作的方法、路径与请求体', () => {
   assert.equal(planAction({ type: 'playAgain' }).requests[0].path, '/lol-lobby/v2/play-again')
   const hover = planAction({ type: 'champSelect:hover', actionId: 9, championId: 84 })
   assert.deepEqual(hover.requests, [{ method: 'PATCH', path: '/lol-champ-select/v1/session/actions/9', body: { championId: 84 } }])
-  const commit = planAction({ type: 'champSelect:commit', actionId: 9, championId: 84 })
-  assert.equal(commit.requests.length, 2)
-  assert.equal(commit.requests[1].method, 'POST')
-  assert.equal(commit.requests[1].path, '/lol-champ-select/v1/session/actions/9/complete')
+  const commit = planAction({ type: 'champSelect:commit', actionId: 9, championId: 84, actionType: 'ban' })
+  assert.equal(commit.requests.length, 1)
+  assert.equal(commit.requests[0].method, 'PATCH')
+  assert.equal(commit.requests[0].path, '/lol-champ-select/v1/session/actions/9')
+  assert.deepEqual(commit.requests[0].body, { type: 'ban', championId: 84, completed: true }, '禁用与锁定都走一次 PATCH 带 completed:true')
+  assert.equal(commit.requests[0].alternates[0].path, '/lol-champ-select/v1/session/actions/9/complete')
+  assert.equal(commit.requests[0].alternates[1].path, '/lol-champ-select/v1/session/actions/9')
   assert.equal(planAction({ type: 'champSelect:commit', actionId: 9 }).error, '缺少选人或英雄信息')
   // 客户端动作 id 从 0 开始：训练模式/自定义房第一个选人动作就是 id 0
   const zeroCommit = planAction({ type: 'champSelect:commit', actionId: 0, championId: 84 })
   assert.equal(zeroCommit.requests[0].path, '/lol-champ-select/v1/session/actions/0')
-  assert.equal(zeroCommit.requests[1].path, '/lol-champ-select/v1/session/actions/0/complete')
+  assert.equal(zeroCommit.requests[0].body.type, 'pick')
+  assert.equal(zeroCommit.requests[0].alternates[0].path, '/lol-champ-select/v1/session/actions/0/complete')
   assert.equal(planAction({ type: 'champSelect:hover', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
   assert.equal(planAction({ type: 'champSelect:benchPick', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
   assert.equal(planAction({ type: 'champSelect:commit', championId: 84 }).error, '缺少选人或英雄信息')
+  for (const [type, action] of [['champSelect:swapRequest', 'request'], ['champSelect:swapAccept', 'accept'], ['champSelect:swapDecline', 'decline'], ['champSelect:swapCancel', 'cancel']]) {
+    const swap = planAction({ type, swapId: 7 })
+    assert.equal(swap.requests[0].method, 'POST')
+    assert.equal(swap.requests[0].path, `/lol-champ-select/v1/session/champion-swaps/7/${action}`)
+    assert.equal(planAction({ type }).error, '缺少交换请求信息')
+  }
   assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, CHAMP_SELECT_QUIT_PATH)
   assert.equal(planAction({ type: 'wat' }).error, '不支持的操作')
 })
@@ -507,9 +520,9 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   res = await service.runAction({ type: 'champSelect:hover', actionId: 31, championId: 84 })
   assert.equal(res.ok, true)
   assert.ok(calls.includes('PATCH /lol-champ-select/v1/session/actions/31 {"championId":84}'))
-  res = await service.runAction({ type: 'champSelect:commit', actionId: 31, championId: 84 })
+  res = await service.runAction({ type: 'champSelect:commit', actionId: 31, championId: 84, actionType: 'pick' })
   assert.equal(res.ok, true)
-  assert.ok(calls.includes('POST /lol-champ-select/v1/session/actions/31/complete {}'))
+  assert.ok(calls.includes('PATCH /lol-champ-select/v1/session/actions/31 {"type":"pick","championId":84,"completed":true}'))
 
   // 退出选人并回到房间：走 quitV2（视同秒退），客户端自己回到原房间，不再删除重建房间
   res = await service.runAction({ type: 'champSelect:exit', returnToRoom: true })
@@ -617,7 +630,7 @@ test('client-service：操作全部失败时日志带请求体（隐藏密码）
   const res = await service.runAction({ type: 'lobby:createCustom', preset: 'aram', name: '测试', password: 'secret-pw', refresh: false })
   assert.equal(res.ok, false)
   assert.equal(res.code, 'INVALID_LOBBY')
-  assert.equal(logs.filter((line) => line.includes('客户端操作失败：lobby:createCustom')).length, 2, '两种请求体都失败时逐条记录')
+  assert.equal(logs.filter((line) => line.includes('客户端操作失败：lobby:createCustom')).length, 4, '四种请求体都失败时逐条记录')
   assert.ok(logs.some((line) => line.includes('请求体=')), '日志带请求体摘要')
   assert.ok(logs.every((line) => !line.includes('secret-pw')), '日志隐藏房间密码')
   service.stop()
@@ -694,4 +707,58 @@ test('client-service：自动匹配临时暂停出现在状态里，自己开始
   assert.equal(service.getState().autoStartPause, null, '自己重新开始匹配后清掉临时暂停')
   service.stop()
   resetAutoStartPause()
+})
+
+test('client-service：大乱斗自定义房名被过滤时改用安全名重试成功', async () => {
+  const calls = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'Lobby' }
+    if (apiPath === '/lol-game-queues/v1/queues') return { status: 200, json: [{ id: 3130, gameMode: 'ARAM', mapId: 12, isCustom: true, queueAvailability: 'Available', name: '极地大乱斗' }] }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') {
+      const name = opts.body && opts.body.customGameLobby && opts.body.customGameLobby.lobbyName
+      calls.push(name)
+      if (!/^嚎哭深渊[A-Z2-9]{4}$/.test(String(name || ''))) return { status: 400, json: { errorCode: 'INVALID_LOBBY_NAME', message: 'INVALID_LOBBY_NAME' } }
+      return { status: 200, json: { gameConfig: { isCustom: true, queueId: 3130 }, localMember: { summonerId: 1, summonerName: '甲', isLeader: true }, members: [] } }
+    }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false, log: (line) => logs.push(line) })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'lobby:createCustom', preset: 'aram', name: '嚎哭深渊 5v5 大乱斗', refresh: false })
+  assert.equal(res.ok, true)
+  assert.equal(calls.length, 3, '原房间名与 AllAllowed 同名校验失败后，第三次用安全名成功')
+  assert.match(calls[2], /^嚎哭深渊[A-Z2-9]{4}$/)
+  assert.ok(logs.some((line) => line.includes('客户端操作成功：lobby:createCustom') && line.includes('第 3 种请求方式')))
+  service.stop()
+})
+
+test('client-service：退出选人 quitV2 失败时自动回退 dodge，避免退出按钮失效', async () => {
+  const calls = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push(`${method} ${apiPath}`)
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'ChampSelect' }
+    if (apiPath.startsWith(CHAMP_SELECT_QUIT_PATH.split('?')[0])) return { status: 404, json: { message: 'Invalid URI format' } }
+    if (apiPath === '/lol-gameflow/v1/session/dodge' && method === 'POST') return { status: 204, json: {} }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false, log: (line) => logs.push(line) })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'champSelect:exit', refresh: false })
+  assert.equal(res.ok, true)
+  assert.ok(calls.some((line) => line.startsWith('POST /lol-gameflow/v1/session/dodge')))
+  assert.ok(logs.some((line) => line.includes('客户端操作失败：champSelect:exit') && line.includes('Invalid URI format')))
+  assert.ok(logs.some((line) => line.includes('客户端操作重试：champSelect:exit')))
+  assert.ok(logs.some((line) => line.includes('客户端操作成功：champSelect:exit') && line.includes('第 2 种请求方式')))
+  service.stop()
 })

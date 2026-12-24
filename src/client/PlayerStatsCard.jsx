@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Avatar, ChampIcon, championNameOf } from './ui.jsx'
 import { fmtGameTime, pctText, positionLabel, wrClass } from '../lib/playerCardStats.js'
 import { queueLabel } from '../lib/matchStats.js'
+import { hiddenNameCode } from '../lib/nameVisibility.js'
 
 const RECENT_GAP_PX = 3
 const RECENT_MIN_ROW_PX = 27
@@ -90,7 +91,7 @@ export default function PlayerStatsCard({
   const games = card && Array.isArray(card.recentGames) ? card.recentGames : []
   const limit = useRecentRowLimit(recentRef, games.length)
   const hasData = !!(card && card.hasData)
-  const displayName = showName ? (name || '玩家') : '●●●●●●'
+  const displayName = showName ? (name || '玩家') : hiddenNameCode(name || roleLabel || 'card')
   const sub = [roleLabel, championName].filter(Boolean).join(' · ')
   const recent = games.slice(0, limit)
   const winRate = card && card.recent && card.recent.games ? card.recent.winRate : (card ? card.total.winRate : null)

@@ -8,7 +8,7 @@ import {
   positionLabel,
   queueLabel,
 } from '../lib/matchStats.js'
-import { HIDDEN_SUMMONER_NAME, useShowSummonerName } from '../lib/nameVisibility.js'
+import { hiddenNameCode, useShowSummonerName } from '../lib/nameVisibility.js'
 
 // 中性图标占位：几何纹样，不使用文字（避免"汉字头像"式占位）
 export function IconTile({ size = 24, radius = 4 }) {
@@ -61,7 +61,7 @@ function PlayerRow({ player, assets, isSelf, isFriend = false, isSubject = false
   const rawName = player.gameName
     ? `${player.gameName}${player.tagLine ? '#' + player.tagLine : ''}`
     : championName || `召唤师 ${String(player.puuid || '').slice(0, 6)}`
-  const name = showName ? rawName : HIDDEN_SUMMONER_NAME
+  const name = showName ? rawName : hiddenNameCode(player.puuid || rawName)
   const perkStyles = player.perks?.styles || []
   const primaryStyle = perkStyles[0]
   const subStyle = perkStyles[1]

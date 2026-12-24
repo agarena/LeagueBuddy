@@ -954,7 +954,8 @@ function createClientService(options = {}) {
         const ok = !!res && res.status >= 200 && res.status < 300
         if (ok) {
           outcomes.push({ method: current.method, path: current.path, status: res.status, ok: true })
-          if (index > 0) log(`客户端操作成功：${type} ${label}（第 ${index + 1} 种请求方式，HTTP ${res.status}）`)
+          if (index > 0) log(`客户端操作成功：${type} ${label}（第 ${index + 1} 种请求方式，HTTP ${res.status}）${bodySummary(current.body)}`)
+          else log(`客户端操作成功：${type} ${label}（HTTP ${res.status}）${bodySummary(current.body)}`)
           if (step.capture && res.json !== undefined) captured = res.json
           break
         }

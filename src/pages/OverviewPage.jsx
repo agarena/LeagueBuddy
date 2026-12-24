@@ -388,7 +388,7 @@ export default function OverviewPage({ status, onRefresh, onElevate, collection,
           </>
         }
         strip={[
-          { label: '召唤师', value: sm.gameName ? summonerNameText(showName, `${sm.gameName}${sm.tagLine ? `#${sm.tagLine}` : ''}`, '已连接') : '已连接' },
+          { label: '召唤师', value: sm.gameName ? summonerNameText(showName, `${sm.gameName}${sm.tagLine ? `#${sm.tagLine}` : ''}`, '已连接', sm.puuid || sm.gameName) : '已连接' },
           { label: '藏品目录', value: `${Number(s.skinTotal || 0).toLocaleString('en-US')} 款皮肤` },
           { label: '英雄名册', value: `${s.championTotal || 0} 位英雄` },
           { label: '数据源', value: '本地藏品库' }

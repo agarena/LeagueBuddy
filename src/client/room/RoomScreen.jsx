@@ -2,7 +2,8 @@
 // 匹配不再单独做页面：匹配中时「开始匹配」变成计时按钮，找到对局时在房间上方弹接受提醒。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconBot, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
-import { STATS_MODE_LABELS, formatClock, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, statsModeForQueue } from '../../lib/clientRoom.js'
+import { STATS_MODE_LABELS, formatClock, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, roomMemberDisplayName, statsModeForQueue } from '../../lib/clientRoom.js'
+import { loadPlayerSummoners } from '../../lib/matchStats.js'
 import { cardFromStats, currentTimeSlot, winRateOf } from '../../lib/playerCardStats.js'
 import ModeSelect from '../modes/ModeSelect.jsx'
 import AutomationSwitches from './AutomationSwitches.jsx'
@@ -56,10 +57,19 @@ export default function RoomScreen({
   const synergy = useTeamSynergy({ api, visible, puuids, mode: statsMode, refreshNonce })
   const [focusNonce, setFocusNonce] = useState(0)
   const searchRef = useRef(null)
+  const [memberNames, setMemberNames] = useState({})
+  const memberPuuidKey = useMemo(() => members.map((m) => m && m.puuid).filter(Boolean).join(','), [members])
 
-  const memberName = useCallback((member, index) =>
-    member.name || (member.isSelf && summoner ? `${summoner.gameName}${summoner.tagLine ? `#${summoner.tagLine}` : ''}` : '') || `玩家 ${index + 1}`,
-  [summoner])
+  useEffect(() => {
+    if (!visible || !api || typeof api.matchPlayerSummoners !== 'function' || !memberPuuidKey) return undefined
+    let alive = true
+    loadPlayerSummoners(api, { puuids: memberPuuidKey.split(',') })
+      .then((data) => { if (alive && data && data.players) setMemberNames((prev) => ({ ...prev, ...data.players })) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [visible, api, memberPuuidKey])
+
+  const memberName = useCallback((member, index) => roomMemberDisplayName(member, index, memberNames, summoner), [memberNames, summoner])
 
   const openPlayerStats = useCallback((member) => {
     if (typeof onOpenStats !== 'function' || !member || !member.puuid) return
@@ -86,15 +96,16 @@ export default function RoomScreen({
     : `${(activeQueue && (activeQueue.mode || activeQueue.detail)) || '匹配'}${sizes.length ? ` · ${premadeText(sizes)}` : ''}`
   const startWhy = startBlockReason({ lobby, activeQueue, members, readyInfo })
   const matching = !!(search && search.searching)
-  const slots = Math.max(1, Math.min(maxMembers || 5, 10))
-  const cols = Math.min(5, slots)
-  const emptyCount = Math.max(0, Math.min(slots, 10) - members.length)
+  // 常规模式固定按 5 人卡墙设计；自定义房按实际人数（最多 10 人）横向排列
+  const wallSlots = isCustom ? Math.max(1, Math.min(maxMembers || 10, 10)) : 5
+  const cols = 5
+  const emptyCount = Math.max(0, wallSlots - members.length)
   const canInvite = hasMode && (!isCustom || members.length < maxMembers)
   const slot = currentTimeSlot(tickNow || Date.now())
   const now = tickNow || Date.now()
 
   return (
-    <section className={'cl-page lb-screen lb-room' + (slots > 5 ? ' has-many' : '')} aria-label="房间">
+    <section className={'cl-page lb-screen lb-room' + (wallSlots > 5 ? ' has-many' : '')} aria-label="房间">
       <header className="lb-room-head">
         <div className="lb-room-mode">
           <ModeSelect
@@ -145,7 +156,7 @@ export default function RoomScreen({
       </header>
 
       <div className="lb-room-body">
-        <main className={'lb-wall' + (slots > 5 ? ' many' : '')} style={{ '--cols': cols }} aria-label="房间成员">
+        <main className={'lb-wall' + (wallSlots > 5 ? ' many' : '')} style={{ '--cols': cols }} aria-label="房间成员">
           {members.map((member, index) => {
             const stats = member.puuid ? memberStats[member.puuid] : null
             return (
@@ -168,34 +179,47 @@ export default function RoomScreen({
               />
             )
           })}
-          {Array.from({ length: emptyCount }).map((_, i) => hasMode ? (
-            <button
-              key={'empty-' + i}
-              type="button"
-              className="lb-seat-empty"
-              style={{ '--i': members.length + i }}
-              disabled={!canInvite}
-              onClick={() => { setFocusNonce((n) => n + 1) }}
-              title={canInvite ? '在右侧好友列表里邀请' : '空位会由系统匹配补齐'}
-            >
-              <span className="plus" aria-hidden="true">+</span>
-              <b>{canInvite ? '邀请好友' : '等待匹配补齐'}</b>
-              <span>{canInvite ? `空位 ${members.length + i + 1} / ${maxMembers} · 点击去好友列表邀请` : '开始匹配后自动组队'}</span>
-            </button>
-          ) : (
-            <button
-              key={'empty-' + i}
-              type="button"
-              className="lb-seat-empty"
-              style={{ '--i': members.length + i }}
-              onClick={() => { setFocusNonce((n) => n + 1) }}
-              title="先选一个模式，再邀请好友"
-            >
-              <span className="plus" aria-hidden="true"><IconPlus size={28} /></span>
-              <b>空位</b>
-              <span>选好模式后可以邀请好友</span>
-            </button>
-          ))}
+          {Array.from({ length: emptyCount }).map((_, i) => {
+            const slotNo = members.length + i + 1
+            const beyondParty = hasMode && !isCustom && slotNo > maxMembers
+            if (beyondParty) {
+              return (
+                <div key={'empty-' + i} className="lb-seat-empty is-wait" style={{ '--i': members.length + i }} aria-label="等待匹配补齐">
+                  <span className="plus" aria-hidden="true">+</span>
+                  <b>等待匹配补齐</b>
+                  <span>开始匹配后自动组队</span>
+                </div>
+              )
+            }
+            return hasMode ? (
+              <button
+                key={'empty-' + i}
+                type="button"
+                className="lb-seat-empty"
+                style={{ '--i': members.length + i }}
+                disabled={!canInvite}
+                onClick={() => { setFocusNonce((n) => n + 1) }}
+                title={canInvite ? '在右侧好友列表里邀请' : '空位会由系统匹配补齐'}
+              >
+                <span className="plus" aria-hidden="true">+</span>
+                <b>{canInvite ? '邀请好友' : '等待匹配补齐'}</b>
+                <span>{canInvite ? `空位 ${slotNo} / ${maxMembers} · 点击去好友列表邀请` : '开始匹配后自动组队'}</span>
+              </button>
+            ) : (
+              <button
+                key={'empty-' + i}
+                type="button"
+                className="lb-seat-empty"
+                style={{ '--i': members.length + i }}
+                onClick={() => { setFocusNonce((n) => n + 1) }}
+                title="先选一个模式，再邀请好友"
+              >
+                <span className="plus" aria-hidden="true"><IconPlus size={28} /></span>
+                <b>空位</b>
+                <span>选好模式后可以邀请好友</span>
+              </button>
+            )
+          })}
         </main>
         <FriendList
           friends={friends}

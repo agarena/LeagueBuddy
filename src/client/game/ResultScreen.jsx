@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { formatGameClock, itemIconUrls, loadGameDetail, loadGameList, loadSelfRecentGame, queueLabel } from '../../lib/matchStats.js'
 import { normalizeRoleKey } from '../../lib/clientRoom.js'
+import { hiddenNameCode } from '../../lib/nameVisibility.js'
 import { AssetIcon, Avatar, Backdrop, ChampIcon, PositionIcon, artChampionFor } from '../ui.jsx'
 
 const MAX_TRIES = 15
@@ -65,7 +66,7 @@ export function resultRows(participants, showName) {
       role: normalizeRoleKey(p.position),
       championId: Number(p.championId) || 0,
       iconId: Number(p.profileIconId) || 0,
-      name: showName ? [p.gameName, p.tagLine ? `#${p.tagLine}` : ''].join('') || `玩家 ${index + 1}` : '●●●●●●',
+      name: showName ? [p.gameName, p.tagLine ? `#${p.tagLine}` : ''].join('') || `玩家 ${index + 1}` : hiddenNameCode(p.puuid || index),
       kills: num(p.kills), deaths: num(p.deaths), assists: num(p.assists),
       kp: pct(p.killParticipation),
       cs: num(p.cs), gold: num(p.goldEarned), damageDealt: num(p.damageDealt),

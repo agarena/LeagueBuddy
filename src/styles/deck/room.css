@@ -54,12 +54,13 @@
 
 /* ---------- 主体：卡墙 + 好友列 ---------- */
 .lb-room-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; padding: 18px var(--lb-page-pad-x) 16px; }
-.lb-wall { min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; }
-.lb-wall.many { grid-template-rows: repeat(2, minmax(470px, 1fr)); overflow-y: auto; padding-right: 2px; }
+.lb-wall { min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 12px; }
+.lb-wall.many { display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.lb-wall.many > * { flex: 0 0 calc((100% - 48px) / 5); }
 
-/* 玩家卡：卡背是最近使用英雄的原皮原画，信息浮在画上 */
+/* 玩家卡：固定 5 列卡墙里的固定大小卡片；卡背是最近使用英雄的最新皮肤原画 */
 .lb-pcard {
-  position: relative; min-width: 0; min-height: 0; overflow: hidden; isolation: isolate;
+  position: relative; min-width: 0; height: 600px; max-height: 100%; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column;
   border: 1px solid var(--lb-line); border-radius: var(--lb-r-xl); background: var(--lb-panel);
   box-shadow: var(--lb-shadow-1); color: var(--lb-text); text-align: left; cursor: pointer; padding: 0;
@@ -123,9 +124,11 @@
 .lb-pcard-recent .lb-rg-mid .lb-rg-meta { display: none; }
 
 /* 空位 */
-.lb-seat-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; border: 1.5px dashed var(--lb-line-strong); border-radius: var(--lb-r-xl); background: rgba(12, 22, 32, 0.4); color: var(--lb-muted); cursor: pointer; font: inherit; transition: border-color var(--lb-dur-2), background var(--lb-dur-2), color var(--lb-dur-2), transform var(--lb-dur-2) var(--lb-ease-out); animation: lb-card-in var(--lb-dur-3) var(--lb-ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.lb-seat-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 600px; max-height: 100%; border: 1.5px dashed var(--lb-line-strong); border-radius: var(--lb-r-xl); background: rgba(12, 22, 32, 0.4); color: var(--lb-muted); cursor: pointer; font: inherit; transition: border-color var(--lb-dur-2), background var(--lb-dur-2), color var(--lb-dur-2), transform var(--lb-dur-2) var(--lb-ease-out); animation: lb-card-in var(--lb-dur-3) var(--lb-ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
 .lb-seat-empty:hover:not(:disabled) { border-color: var(--lb-amber-line); color: var(--lb-amber-2); background: rgba(232, 184, 106, 0.06); transform: translateY(-2px); }
-.lb-seat-empty:disabled { cursor: default; }
+.lb-seat-empty:disabled, .lb-seat-empty.is-wait { cursor: default; }
+.lb-seat-empty.is-wait { border-style: dashed; opacity: 0.72; }
+.lb-seat-empty.is-wait:hover { border-color: var(--lb-line-strong); color: var(--lb-muted); background: rgba(12, 22, 32, 0.4); transform: none; }
 .lb-seat-empty .plus { font-size: 28px; line-height: 1; font-weight: 400; }
 .lb-seat-empty b { font-size: var(--cd-fs-3); font-weight: 700; }
 .lb-seat-empty span { font-size: var(--cd-fs-1); color: var(--lb-dim); text-align: center; }

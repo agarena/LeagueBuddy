@@ -17,7 +17,7 @@ function seed(tracker, ids, startAt = 0, gap = 300) {
   return at
 }
 
-test('卡英雄：用户在两英雄间快速来回切换 3 次后自动进入，最终锁定为开始前手上的英雄', () => {
+test('卡英雄：用户在两英雄间 3 秒内来回切换 4 次后自动进入，最终锁定为开始前手上的英雄', () => {
   const tracker = createBenchHoldTracker({ now: () => 0 })
   seed(tracker, [JAYCE])
   assert.equal(tracker.getState().active, false)
@@ -26,28 +26,31 @@ test('卡英雄：用户在两英雄间快速来回切换 3 次后自动进入�
   seed(tracker, [JAYCE], 2000)
   assert.equal(tracker.getState().active, false, '只来回切 2 次还不触发')
   seed(tracker, [ASHE], 3000)
+  assert.equal(tracker.getState().active, false, '只来回切 3 次还不触发')
+  seed(tracker, [JAYCE], 3200)
   const state = tracker.getState()
   assert.equal(state.active, true)
   assert.deepEqual(state.pair, [JAYCE, ASHE])
   assert.equal(state.finalId, JAYCE)
   assert.equal(state.denyId, ASHE)
 
-  // 慢速切换（每次间隔超过 6 秒）不触发
+  // 4 次切换跨度超过 3 秒不触发
   const slow = createBenchHoldTracker({ now: () => 0 })
-  seed(slow, [JAYCE, ASHE, JAYCE, ASHE], 0, 7000)
-  assert.equal(slow.getState().active, false)
+  seed(slow, [JAYCE, ASHE, JAYCE, ASHE, JAYCE], 0, 1100)
+  assert.equal(slow.getState().active, false, '切换超过 3 秒窗口不触发')
 
   // 三个英雄轮流换不触发
   const tri = createBenchHoldTracker({ now: () => 0 })
-  seed(tri, [JAYCE, ASHE, LUX, JAYCE], 0, 300)
+  seed(tri, [JAYCE, ASHE, LUX, JAYCE, ASHE], 0, 300)
   assert.equal(tri.getState().active, false)
 })
 
 test('卡英雄：在最终锁定与卡住英雄之间不停来回换，自动换不算手动切换', () => {
   const tracker = createBenchHoldTracker({ now: () => 0 })
-  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE], 0, 200)
+  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE, JAYCE], 0, 200)
   assert.equal(tracker.getState().active, true)
   assert.equal(tracker.getState().finalId, JAYCE)
+  tracker.observe({ currentId: ASHE, at: 4900 })
 
   // 当前是 ASHE（被卡住的英雄），下一步换回 JAYCE
   let plan = tracker.plan({ currentId: ASHE, timerPhase: 'FINALIZATION', remainingMs: 15000, pickable: [JAYCE, ASHE], at: 5000 })
@@ -80,7 +83,7 @@ test('卡英雄：在最终锁定与卡住英雄之间不停来回换，自动�
 
 test('卡英雄：最后 2 秒落回最终锁定，且可以切换最终锁定的英雄', () => {
   const tracker = createBenchHoldTracker({ now: () => 0 })
-  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE], 0, 200)
+  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE, JAYCE], 0, 200)
   assert.equal(DEFAULT_FINAL_LOCK_MS, 2000)
 
   // 剩余 1900ms，当前 ASHE，应立刻换回 JAYCE
@@ -110,7 +113,7 @@ test('卡英雄：最后 2 秒落回最终锁定，且可以切换最终锁定�
 
 test('卡英雄：取消/重置与失败后重试', () => {
   const tracker = createBenchHoldTracker({ now: () => 0 })
-  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE], 0, 200)
+  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE, JAYCE], 0, 200)
   let plan = tracker.plan({ currentId: ASHE, timerPhase: 'FINALIZATION', remainingMs: 15000, pickable: [JAYCE, ASHE], at: 3000 })
   assert.equal(plan.swapTo, JAYCE)
   tracker.noteAutoSwap(JAYCE, 3000)
@@ -125,12 +128,12 @@ test('卡英雄：取消/重置与失败后重试', () => {
   assert.equal(tracker.getState().active, false)
   assert.deepEqual(tracker.getState().pair, [])
 
-  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE], 4000, 200)
+  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE, JAYCE], 4000, 200)
   assert.equal(tracker.getState().active, true)
   tracker.reset()
   assert.equal(tracker.getState().active, false)
-  // 重置后需要重新积累 3 次切换才再次触发
-  seed(tracker, [JAYCE, ASHE, JAYCE], 6000, 200)
+  // 重置后需要重新积累 4 次切换才再次触发
+  seed(tracker, [JAYCE, ASHE, JAYCE, ASHE], 6000, 200)
   assert.equal(tracker.getState().active, false)
 })
 
@@ -191,7 +194,7 @@ test('client-service：快速来回切换自动进入卡英雄，自动来回换
   })
   service.start()
   await delay(120)
-  // 手动来回切：JAYCE → ASHE → JAYCE → ASHE
+  // 手动来回切：JAYCE → ASHE → JAYCE → ASHE → JAYCE（3 秒内 4 次）
   stateRef.current = ASHE
   await service.tick()
   await delay(40)
@@ -199,6 +202,9 @@ test('client-service：快速来回切换自动进入卡英雄，自动来回换
   await service.tick()
   await delay(40)
   stateRef.current = ASHE
+  await service.tick()
+  await delay(40)
+  stateRef.current = JAYCE
   await service.tick()
   await delay(40)
   const state = service.getState()

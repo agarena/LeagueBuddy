@@ -87,7 +87,7 @@ export default function MatchLogPanel({
       : friendsSource === 'cache'
         ? '绿色框 = 我（加粗）/ 我的好友（上次缓存）'
         : '绿色框 = 我（加粗）/ 我的好友'
-  const subjectText = summonerNameText(showName, subjectName, '该玩家')
+  const subjectText = summonerNameText(showName, subjectName, '该玩家', subjectPuuid || subjectName)
   const countOptions = Array.isArray(loadOptions) && loadOptions.length ? loadOptions : [10, 20, 40, 100, 200, 500, 1000]
   const scopeText = windowInfo
     ? `当前加载最近 ${windowInfo.count} 场${windowInfo.count < loadCount ? `（请求 ${loadCount} 场，历史只有 ${windowInfo.count} 场）` : ''}`

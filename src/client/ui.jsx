@@ -93,12 +93,21 @@ export function championNameOf(assets, id) {
   return (hit && hit.name) || `英雄 ${n}`
 }
 
-// 原画候选地址：素材表里的地址 → 加载界面原画 → 客户端原画接口，依次尝试
+// 最近使用英雄的皮肤信息（素材表由 LCU skins.json 计算；拿不到时返回 null）
+export function latestSkinOf(assets, championId) {
+  const n = Number(championId) || 0
+  if (!n) return null
+  const hit = assets && assets.champions && assets.champions[n]
+  return (hit && hit.latestSkin) || null
+}
+
+// 背景原画候选地址：最新皮肤 → 素材表地址 → 加载界面原画 → 客户端原画接口，依次尝试
 export function splashCandidatesFor(championId, assets) {
   const n = Number(championId) || 0
   if (!n) return []
   const hit = assets && assets.champions && assets.champions[n]
   const list = []
+  if (hit && hit.latestSkin && hit.latestSkin.splash) list.push(String(hit.latestSkin.splash))
   if (hit && hit.splash) list.push(String(hit.splash))
   if (hit && hit.alias) list.push(`lcu://lol-game-data/assets/ASSETS/Characters/${hit.alias}/Skins/Base/${hit.alias}LoadScreen.jpg`)
   list.push(championSplashUrl(n))
