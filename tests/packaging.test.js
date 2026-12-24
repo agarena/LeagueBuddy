@@ -370,6 +370,11 @@ test('窗口状态在提权重启、退出与会话结束时都会落盘，且�
   assert.match(source, /persistWindowStateNow\?\.\('session-end'\)/)
   assert.match(source, /窗口状态：记录=/)
   assert.match(source, /窗口状态已保存（/)
+  assert.match(source, /收到关闭主窗口请求（标题栏关闭按钮）/)
+  assert.match(source, /主窗口收到关闭事件/)
+  assert.match(source, /主窗口已关闭，退出应用/)
+  assert.match(source, /后台服务已停止，结束进程退出/)
+  assert.match(source, /app\.exit\(0\)\n\}\)\n\napp\.on\('window-all-closed'/) 
   const setPathIndex = source.indexOf("app.setPath('userData'")
   const lockIndex = source.indexOf('const gotSingleInstanceLock = app.requestSingleInstanceLock()')
   assert.ok(setPathIndex > 0 && lockIndex > setPathIndex, '单实例锁应在 userData 重定向之后获取')
@@ -414,6 +419,7 @@ function loadMainShutdownHarness(options = {}) {
   const quits = []
   app.requestSingleInstanceLock = () => false
   app.quit = () => quits.push('quit')
+  app.exit = () => quits.push('exit')
   app.setAppUserModelId = () => {}
   if (options.logDir) {
     app.isPackaged = false
@@ -528,7 +534,7 @@ for (const failing of ['voice', 'chat']) {
     })
     assert.equal(prevented, true)
     assert.deepEqual(calls, ['voice', 'chat'])
-    assert.deepEqual(harness.quits, ['quit'])
+    assert.deepEqual(harness.quits, ['exit'])
     assert.ok(harness.logs.some((entry) => entry[0] === 'error' && entry.join(' ').includes('persist failed')))
     assert.equal(vm.runInContext('voiceService === null && chatService === null', harness.context), true)
   })
@@ -544,7 +550,7 @@ test('before-quit force-stops native input only after every service stop succeed
   })
   assert.equal(prevented, true)
   assert.deepEqual(calls, ['voice', 'chat', 'force'])
-  assert.deepEqual(harness.quits, ['quit'])
+  assert.deepEqual(harness.quits, ['exit'])
   assert.deepEqual(harness.logs, [])
 })
 

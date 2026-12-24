@@ -518,6 +518,7 @@ function createWindow({ load = true } = {}) {
     thisWin.on('maximize', schedulePersist)
     thisWin.on('unmaximize', schedulePersist)
     thisWin.on('close', () => {
+      appendStartupLog('主窗口收到关闭事件')
       if (saveTimer) clearTimeout(saveTimer)
       saveTimer = null
       persistWindowState('close')
@@ -562,6 +563,7 @@ function createWindow({ load = true } = {}) {
   })
 
   thisWin.on('closed', () => {
+    appendStartupLog('主窗口已关闭，退出应用')
     if (win === thisWin) win = null
     if (process.platform !== 'darwin') app.quit()
   })
@@ -1714,7 +1716,10 @@ function registerIpc() {
     else win.maximize()
     return win.isMaximized()
   })
-  handle('win:close', async () => (win ? win.close() : null))
+  handle('win:close', async () => {
+    appendStartupLog('收到关闭主窗口请求（标题栏关闭按钮）')
+    return win ? win.close() : null
+  })
 
   handle('analyze', async (payload) => {
     const conn = await connection.discover()
@@ -2061,6 +2066,7 @@ if (!gotSingleInstanceLock) {
 }
 
 app.on('before-quit', async (event) => {
+  appendStartupLog('应用开始退出（before-quit）')
   try { persistWindowStateNow?.('quit') } catch { /* ignore */ }
   try { if (aiStateTimer) clearInterval(aiStateTimer) } catch { /* ignore */ }
   aiStateTimer = null
@@ -2090,6 +2096,7 @@ app.on('before-quit', async (event) => {
   connectionManager = null
   if (!chatService && !voiceService && !blueEssenceService && !claimService) return
   event.preventDefault()
+  appendStartupLog('等待后台服务停止后退出')
   const forceExitTimer = setTimeout(() => {
     console.error('[shutdown] 服务停止超过 8 秒，强制退出')
     writeEarlyStartupLog('退出等待服务停止超过 8 秒，强制结束进程，避免残留后台进程挡住下次启动')
@@ -2121,10 +2128,13 @@ app.on('before-quit', async (event) => {
     }
   }
   clearTimeout(forceExitTimer)
-  app.quit()
+  appendStartupLog('后台服务已停止，结束进程退出')
+  // 与阿卡丽一致：before-quit 里再调用 app.quit() 在部分版本不生效，直接 app.exit(0) 结束进程
+  app.exit(0)
 })
 
 app.on('window-all-closed', () => {
+  appendStartupLog('全部窗口已关闭，退出应用')
   if (process.platform !== 'darwin') app.quit()
 })
 
