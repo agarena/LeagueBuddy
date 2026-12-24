@@ -746,7 +746,8 @@
 .champ-pop-title { color: var(--cd-text); font-size: 14px; }
 .champ-pop-count { color: var(--cd-muted); font-family: var(--cd-mono); font-size: 11px; }
 .champ-pop-grid { background: rgba(5, 10, 15, 0.45); }
-.popover-mask { z-index: 90; }
+.popover-mask { z-index: 70; }
+.champ-pop-wide { z-index: 71; }
 
 .sp-mask {
   position: fixed;
