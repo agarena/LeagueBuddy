@@ -812,7 +812,43 @@ let mockAppSettings = {
   clipRecorder: { enabled: false, onPentakill: true, onDeath: true, durationSec: 20 },
 }
 
+let mockAiGate = { writeEnabled: false, stopped: false, stoppedAt: null, stopReason: '' }
+let mockAiActions = []
+
+function mockAiGateData() {
+  return {
+    ...mockAiGate,
+    lastError: '',
+    recentActions: mockAiActions.slice(0, 20),
+    version: '1.1.60',
+    userDataDir: 'C:\\mock',
+    at: Date.now(),
+  }
+}
+
 export const mockApi = {
+  aiGateGet: async () => ({ ok: true, data: mockAiGateData() }),
+  aiGateSetWrite: async (enabled) => {
+    mockAiGate.writeEnabled = !!enabled
+    return { ok: true, data: mockAiGateData() }
+  },
+  aiStopAll: async (reason) => {
+    mockAiGate.stopped = true
+    mockAiGate.stoppedAt = Date.now()
+    mockAiGate.stopReason = typeof reason === 'string' ? reason : (reason && reason.reason) || ''
+    return { ok: true, data: mockAiGateData() }
+  },
+  aiResume: async () => {
+    mockAiGate.stopped = false
+    mockAiGate.stoppedAt = null
+    mockAiGate.stopReason = ''
+    return { ok: true, data: mockAiGateData() }
+  },
+  aiRecentActions: async (limit = 20) => ({ ok: true, data: mockAiActions.slice(0, Number(limit) || 20) }),
+  aiClearActions: async () => {
+    mockAiActions = []
+    return { ok: true, data: mockAiGateData() }
+  },
   settingsGet: async () => ({ ok: true, data: { ...mockAppSettings } }),
   settingsSave: async (patch) => {
     for (const [key, value] of Object.entries(patch || {})) {
