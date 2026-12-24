@@ -151,7 +151,54 @@ function parseLockfile(file) {
   return { port, token, protocol: parts[4] || 'https', lockfile: file, pid: null }
 }
 
-function fromClientLogs() {
+const LOG_HEAD_BYTES = 128 * 1024
+const LOG_CACHE_TTL = 2500
+let logCache = { at: 0, value: null }
+
+function parseClientLogText(raw) {
+  const text = String(raw || '')
+  if (!text) return null
+  const ports = [...text.matchAll(/--app-port=(\d+)/g)]
+  const tokens = [...text.matchAll(/--remoting-auth-token=([^\s"&]+)/g)]
+  const port = Number(ports.length ? ports[ports.length - 1][1] : 0)
+  const token = tokens.length ? tokens[tokens.length - 1][1] : ''
+  if (!port || !token) return null
+  const pidMatch = text.match(/--app-pid=(\d+)/)
+  return {
+    port,
+    token,
+    protocol: 'https',
+    source: 'client-log',
+    pid: pidMatch ? Number(pidMatch[1]) : null,
+    region: (text.match(/--region=([A-Za-z0-9_]+)/) || [])[1] || null,
+    rsoPlatformId: (text.match(/--rso[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
+    originalRsoPlatformId: (text.match(/--rso[_-]original[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
+  }
+}
+
+// 只读日志开头：启动参数在前 128KB 内，避免把整个日志读进内存
+function readLogHead(file) {
+  let fd = null
+  try {
+    fd = fs.openSync(file, 'r')
+    const size = Math.min(fs.fstatSync(fd).size, LOG_HEAD_BYTES)
+    const buf = Buffer.alloc(size)
+    const read = fs.readSync(fd, buf, 0, size, 0)
+    return buf.toString('utf8', 0, read)
+  } catch {
+    return ''
+  } finally {
+    if (fd != null) {
+      try { fs.closeSync(fd) } catch { /* ignore */ }
+    }
+  }
+}
+
+// 非管理员权限读不到 LeagueClientUx 进程命令行、且国服 lockfile 为空时的兜底：
+// 客户端自己的 LeagueClientUx.log 开头会记录 --app-port 与 --remoting-auth-token。
+function fromClientLogs({ force = false } = {}) {
+  const t = Date.now()
+  if (!force && t - logCache.at < LOG_CACHE_TTL) return logCache.value
   const dirs = [...new Set(lockfileCandidates().map((file) => path.dirname(file)))]
   for (const dir of dirs) {
     let files = []
@@ -171,30 +218,14 @@ function fromClientLogs() {
       continue
     }
     for (const entry of files.slice(0, 3)) {
-      let raw = ''
-      try {
-        if (fs.statSync(entry.file).size > 30 * 1024 * 1024) continue
-        raw = fs.readFileSync(entry.file, 'utf8')
-      } catch {
-        continue
-      }
-      const ports = [...raw.matchAll(/--app-port=(\d+)/g)]
-      const tokens = [...raw.matchAll(/--remoting-auth-token=([^\s"&]+)/g)]
-      const port = Number(ports.length ? ports[ports.length - 1][1] : 0)
-      const token = tokens.length ? tokens[tokens.length - 1][1] : ''
-      if (port && token) {
-        return {
-          port,
-          token,
-          protocol: 'https',
-          source: 'client-log',
-          region: (raw.match(/--region=([A-Za-z0-9_]+)/) || [])[1] || null,
-          rsoPlatformId: (raw.match(/--rso[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
-          originalRsoPlatformId: (raw.match(/--rso[_-]original[_-]platform[_-]id=([A-Za-z0-9_]+)/) || [])[1] || null,
-        }
+      const conn = parseClientLogText(readLogHead(entry.file))
+      if (conn) {
+        logCache = { at: t, value: conn }
+        return conn
       }
     }
   }
+  logCache = { at: t, value: null }
   return null
 }
 
@@ -254,6 +285,14 @@ async function probeClients({ force = false } = {}) {
       seen.add(key)
       merged.push(c)
     }
+    // 客户端在运行但拿不到进程命令行 / lockfile 为空（非管理员常见）：从客户端日志兜底读取凭据
+    if (!merged.length && (proc.uxProcessCount || 0) + (proc.clientProcessCount || 0) > 0) {
+      const fromLog = fromClientLogs({ force })
+      if (fromLog) {
+        const uxPid = Array.isArray(proc.ux) && proc.ux.length ? Number(proc.ux[0].pid) || null : null
+        merged.push({ ...fromLog, pid: uxPid || fromLog.pid || null })
+      }
+    }
     const data = {
       ok: proc.ok || merged.length > 0,
       clients: merged,
@@ -304,9 +343,6 @@ async function doDiscover({ force = false } = {}) {
       }
     }
   }
-  if (!ok && process.env.LEAGUEBUDDY_LOG_FALLBACK === '1') {
-    ok = await verify(fromClientLogs())
-  }
   if (!ok) {
     cache = { at: Date.now(), conn: null }
     return null
@@ -319,6 +355,7 @@ async function doDiscover({ force = false } = {}) {
 function invalidate() {
   cache = { at: 0, conn: null }
   clientsCache = { at: 0, data: null }
+  logCache = { at: 0, value: null }
 }
 
 let elevatedCache = null
@@ -379,6 +416,18 @@ function diagnose() {
     }
   }
   if (!present.length) {
+    const fromLog = fromClientLogs()
+    if (fromLog) {
+      return {
+        code: 'LCU_CONNECT_FAILED',
+        clientRunning: true,
+        pid,
+        needsElevation: false,
+        elevated,
+        lockfile: null,
+        reason: '客户端在运行，正在从客户端日志读取连接信息并自动连接。',
+      }
+    }
     return {
       code: elevated ? 'LOCKFILE_EMPTY' : 'CLIENT_RUNNING_NO_ACCESS',
       clientRunning: true,
@@ -411,6 +460,8 @@ module.exports = {
   invalidate,
   parseLockfile,
   parseUxCommandLine,
+  parseClientLogText,
+  fromClientLogs,
   lockfileCandidates,
   diagnose,
   isElevated,
