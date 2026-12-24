@@ -55,6 +55,19 @@ test('字号一律整数像素：令牌与 base/typography 不出现小数 px', 
   }
 })
 
+test('全站样式不出现小数像素字号与 500/600 中间字重', () => {
+  const files = fs.readdirSync(DECK).filter((name) => name.endsWith('.css')).map((name) => path.join(DECK, name))
+  files.push(path.join(ROOT, 'src/styles.css'), path.join(ROOT, 'src/float/capsule.css'))
+  for (const file of files) {
+    const css = stripComments(fs.readFileSync(file, 'utf8'))
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/')
+    const decimal = css.match(/font-size:\s*\d*\.\d+px/g)
+    assert.equal(decimal, null, `${rel} 存在小数像素字号：${decimal && decimal.join(', ')}`)
+    const midWeight = css.match(/font(?:-weight)?:\s*(500|550|600|650)\b/g)
+    assert.equal(midWeight, null, `${rel} 存在中间字重声明：${midWeight && midWeight.join(', ')}`)
+  }
+})
+
 test('typography.css 经 base.css 顶部引入并落在入口链上', () => {
   const index = readDeck('index.css')
   assert.match(index, /@import '\.\/base\.css';/)

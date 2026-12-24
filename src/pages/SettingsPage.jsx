@@ -110,7 +110,7 @@ export default function SettingsPage({
           </div>
           <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
             <span className="k" style={{ minWidth: 80 }}>WeGame</span>
-            <span className="mono" style={{ fontSize: 11.5, wordBreak: 'break-all' }}>
+            <span className="mono" style={{ fontSize: 12, wordBreak: 'break-all' }}>
               {gameInfo?.executablePath || gameInfo?.weGamePath || gameInfo?.weGameLauncherPath || (gameInfo && !gameInfo.ok ? '未找到 WeGame' : '检测中…')}
             </span>
             <div className="spacer" />
@@ -271,7 +271,7 @@ export default function SettingsPage({
                   {probe.endpoints.map((e) => (
                     <tr key={e.key}>
                       <td>{e.label}</td>
-                      <td className="mono dim" style={{ fontSize: 11.5 }}>
+                      <td className="mono dim" style={{ fontSize: 12 }}>
                         {e.path}
                       </td>
                       <td className={e.ok ? 'ok' : 'bad'}>{e.status || 'ERR'}</td>
@@ -432,7 +432,7 @@ export default function SettingsPage({
               <span className="k">Electron</span>
               <span className="v">{info.electron}</span>
               <span className="k">数据目录</span>
-              <span className="v mono" style={{ fontSize: 11.5 }}>
+              <span className="v mono" style={{ fontSize: 12 }}>
                 {info.userData}
               </span>
             </div>

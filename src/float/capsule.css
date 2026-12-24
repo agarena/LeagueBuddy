@@ -82,8 +82,8 @@
 }
 
 .fl-phase {
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--fl-ivory-2);
   flex: 0 0 auto;
 }
@@ -101,7 +101,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--fl-muted);
   flex: 0 1 auto;
   min-width: 0;
@@ -119,7 +119,7 @@
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .fl-combat em {
@@ -231,7 +231,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 13px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--fl-muted);
   border-bottom: 1px solid var(--fl-line);
   white-space: nowrap;
@@ -239,16 +239,16 @@
 }
 
 .fl-meta span { flex: 0 0 auto; }
-.fl-meta span:first-child { color: var(--fl-ivory); font-weight: 600; }
+.fl-meta span:first-child { color: var(--fl-ivory); font-weight: 700; }
 .fl-meta .fl-meta-summary { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fl-ivory); }
-.fl-meta .fl-meta-hint { margin-left: auto; color: var(--fl-dim); font-size: 10.5px; }
+.fl-meta .fl-meta-hint { margin-left: auto; color: var(--fl-dim); font-size: 11px; }
 .fl-meta .fl-scoreline { color: var(--fl-ivory); }
 .fl-meta .fl-scoreline b {
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   margin: 0 2px;
 }
 
@@ -258,7 +258,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fl-muted);
   text-align: center;
 }
@@ -284,8 +284,8 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px;
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--fl-ivory);
 }
 
@@ -347,7 +347,7 @@
   background: rgba(255, 255, 255, .025);
   color: #e9eee9;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: .02em;
 }
 
@@ -446,8 +446,8 @@
   padding: 0 4px;
   border: 1px solid currentColor;
   border-radius: 3px;
-  font-size: 9.5px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: .02em;
 }
 .fl-party-tag.is-g1 { color: #7ab0ff; }
@@ -503,7 +503,7 @@
 }
 
 .fl-mate-champ {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--fl-ivory-2);
   overflow: hidden;
@@ -564,7 +564,7 @@
   line-height: 14px;
   border: 1px solid rgba(255, 255, 255, .34);
   border-radius: 2px;
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--fl-ivory);
 }
 
@@ -591,8 +591,8 @@
 .fl-scope b {
   font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei UI", sans-serif;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: 11.5px;
+  font-weight: 700;
+  font-size: 12px;
   color: var(--fl-ivory);
   margin: 0 1px;
 }
@@ -600,7 +600,7 @@
 .fl-scope-note { margin-left: 4px; color: var(--fl-dim); }
 
 .fl-pos {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 17px;
   color: var(--fl-ivory);
   opacity: .9;
@@ -621,7 +621,7 @@
 .fl-champ b {
   color: var(--fl-ivory-2);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   margin-right: 4px;
 }
 
@@ -713,7 +713,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--fl-dim);
 }
 
@@ -725,8 +725,8 @@
 }
 
 .fl-enemy-head b {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--fl-ivory-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -735,7 +735,7 @@
 
 .fl-tier {
   font-family: "Bahnschrift", "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 14px;
   padding: 0 4px;
@@ -758,7 +758,7 @@
   border: 1px solid rgba(255, 255, 255, .22);
   background: transparent;
   color: var(--fl-ivory);
-  font-size: 10.5px;
+  font-size: 11px;
   font-family: inherit;
   line-height: 20px;
   transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
@@ -781,7 +781,7 @@
   margin-top: 2px;
 }
 
-.fl-eline.fl-pos { color: var(--fl-ivory); font-size: 11.5px; opacity: .9; }
+.fl-eline.fl-pos { color: var(--fl-ivory); font-size: 12px; opacity: .9; }
 .fl-eline.fl-loading, .fl-eline.fl-note { color: var(--fl-dim); }
 
 .fl-counters {
@@ -793,7 +793,7 @@
 }
 
 .fl-counter-label {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--fl-dim);
   margin-right: 2px;
 }
@@ -856,7 +856,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 17px;
   white-space: nowrap;
   overflow: hidden;
@@ -864,14 +864,14 @@
 
 .fl-gamerow-l1 b {
   color: var(--fl-ivory-2);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   flex: 0 0 auto;
 }
 
 .fl-gamerow-l1 .fl-player {
   color: var(--fl-dim);
-  font-size: 10.5px;
+  font-size: 11px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -887,7 +887,7 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 15px;
   color: var(--fl-dim);
   margin-top: 1px;
@@ -900,7 +900,7 @@
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--fl-ivory);
-  font-weight: 600;
+  font-weight: 700;
 }
 .fl-gamerow-l2 .up { color: var(--fl-teal); }
 .fl-gamerow-l2 .down { color: var(--fl-coral); }
@@ -924,7 +924,7 @@
   display: block;
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 15px;
   color: var(--fl-ivory-2);
   font-weight: 700;
@@ -999,7 +999,7 @@
 
 .fl-lobby-name {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--fl-ivory-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1009,7 +1009,7 @@
 
 .fl-lobby-l1 .fl-rank {
   flex: 0 0 auto;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--fl-muted);
 }
 
@@ -1029,7 +1029,7 @@
 }
 
 .fl-lobby-kda small {
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--fl-dim);
 }
 
@@ -1039,7 +1039,7 @@
   gap: 6px;
   height: 19px;
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--fl-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1051,7 +1051,7 @@
   gap: 4px;
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", "Microsoft YaHei UI", sans-serif;
   font-variant-numeric: tabular-nums;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   flex: 0 0 auto;
 }
@@ -1074,7 +1074,7 @@
 }
 
 .fl-lobby-common .fl-counter-label {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--fl-dim);
 }
 
@@ -1087,7 +1087,7 @@
   max-width: 540px;
   padding: 7px 12px;
   border-radius: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #c8f7ee;
   background: rgba(10, 30, 28, .97);
   border: 1px solid rgba(99, 216, 182, .7);
