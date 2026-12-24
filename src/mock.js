@@ -815,6 +815,47 @@ let mockAppSettings = {
 let mockAiGate = { writeEnabled: false, stopped: false, stoppedAt: null, stopReason: '' }
 let mockAiActions = []
 
+let mockAiConfig = {
+  version: 1,
+  habits: { flashSlot: 'F', runePageId: 0, itemSetId: 0, preferredChampions: { all: [] } },
+  autoStart: { enabled: false, friendIds: [], restartOnDecline: true },
+  champSelect: { enabled: false, autoPick: true, autoSummonerSpells: true, autoRunes: true, autoItemSet: true, coachAdvice: true },
+  live: { jungleGankReminder: true, equipmentLeadThreshold: 1500, equipmentLeadRepeatStep: 1500, cooldownSec: 60 },
+  rules: [],
+}
+let mockAiConfigBackups = []
+
+function cloneMockAiConfig(config) {
+  return JSON.parse(JSON.stringify(config))
+}
+
+function mockAiConfigData(errors) {
+  const data = { config: cloneMockAiConfig(mockAiConfig) }
+  if (errors && errors.length) data.errors = errors
+  return data
+}
+
+function mockAiConfigClone(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value))
+}
+
+function mergeMockAiConfig(patch) {
+  const next = cloneMockAiConfig(mockAiConfig)
+  for (const [key, value] of Object.entries(patch || {})) {
+    if (key === 'version' || key === 'rules') {
+      if (value !== undefined) next[key] = mockAiConfigClone(value)
+      continue
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      next[key] = { ...(next[key] || {}), ...mockAiConfigClone(value) }
+    } else if (value !== undefined) {
+      next[key] = mockAiConfigClone(value)
+    }
+  }
+  mockAiConfig = next
+  return next
+}
+
 function mockAiGateData() {
   return {
     ...mockAiGate,
@@ -848,6 +889,38 @@ export const mockApi = {
   aiClearActions: async () => {
     mockAiActions = []
     return { ok: true, data: mockAiGateData() }
+  },
+  aiConfigGet: async () => ({ ok: true, data: mockAiConfigData() }),
+  aiConfigSave: async (patch) => {
+    mergeMockAiConfig(patch || {})
+    return { ok: true, data: mockAiConfigData() }
+  },
+  aiConfigReset: async () => {
+    mockAiConfig = {
+      version: 1,
+      habits: { flashSlot: 'F', runePageId: 0, itemSetId: 0, preferredChampions: { all: [] } },
+      autoStart: { enabled: false, friendIds: [], restartOnDecline: true },
+      champSelect: { enabled: false, autoPick: true, autoSummonerSpells: true, autoRunes: true, autoItemSet: true, coachAdvice: true },
+      live: { jungleGankReminder: true, equipmentLeadThreshold: 1500, equipmentLeadRepeatStep: 1500, cooldownSec: 60 },
+      rules: [],
+    }
+    return { ok: true, data: mockAiConfigData() }
+  },
+  aiConfigBackup: async () => {
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+    const name = `coach-rules-${stamp}.json`
+    mockAiConfigBackups.unshift({ name, config: cloneMockAiConfig(mockAiConfig) })
+    if (mockAiConfigBackups.length > 10) mockAiConfigBackups.length = 10
+    return { ok: true, data: { name } }
+  },
+  aiConfigRestore: async (nameOrLatest) => {
+    const wanted = typeof nameOrLatest === 'string' ? nameOrLatest : 'latest'
+    const backup = wanted === 'latest' || !wanted
+      ? mockAiConfigBackups[0]
+      : mockAiConfigBackups.find((item) => item.name === wanted) || null
+    if (!backup) return { ok: false, error: '没有可用的配置备份' }
+    mockAiConfig = cloneMockAiConfig(backup.config)
+    return { ok: true, data: { config: cloneMockAiConfig(mockAiConfig), name: backup.name } }
   },
   settingsGet: async () => ({ ok: true, data: { ...mockAppSettings } }),
   settingsSave: async (patch) => {
