@@ -183,6 +183,10 @@ let chatContext = null
 let connectionManager = null
 let weGameService = null
 let updateDownloader = null
+let aiEventLog = null
+let aiGate = null
+let aiStateWriter = null
+let aiStateTimer = null
 let startupErrorShown = false
 let firstIpcLogged = false
 let startupHeaderLogged = false
@@ -754,6 +758,8 @@ function registerIpc() {
   const { createInGameService } = require('./in-game-service')
   // 桌面胶囊已移除：房间 / 匹配 / 自动接受 / 自动开始等都在主窗口「客户端」页面里
   floatWindow = null
+  const { createEventLog } = require('../core/ai/event-log')
+  aiEventLog = createEventLog({ dir: app.getPath('userData') })
   inGameService = createInGameService({
     dataDir: path.join(app.getPath('userData'), 'data'),
     probeLogPath: path.join(app.getPath('userData'), 'surrender-probe.log'),
@@ -762,6 +768,7 @@ function registerIpc() {
     chatService,
     floatWindow,
     clipService,
+    eventLog: aiEventLog,
     getLowSpecMode: isLowSpecMode,
   })
   handle('ingame:getState', async () => inGameService.getState())
@@ -782,7 +789,39 @@ function registerIpc() {
     broadcast,
     // 模式目录读取成功 / 失败及原因写进启动日志，便于排查「模式比客户端少」的反馈
     log: (msg) => appendStartupLog(String(msg)),
+    eventLog: aiEventLog,
   })
+  // AI 化第二波：护栏（总开关 / 执行日志 / 一键停止）+ 状态快照持续写出
+  const { createGate } = require('../core/ai/gate')
+  const { createAiService, registerAiIpc } = require('./ai-service')
+  const { createStateWriter } = require('../core/ai/state')
+  aiGate = createGate({ dir: app.getPath('userData') })
+  const aiService = createAiService({ gate: aiGate, userDataDir: app.getPath('userData'), version: app.getVersion() })
+  registerAiIpc(ipcMain, aiService, (state) => broadcast('ai:gate:state', state))
+  aiStateWriter = createStateWriter({ dir: app.getPath('userData'), throttleMs: 300 })
+  const writeAiState = () => {
+    try {
+      let status = null
+      try { status = connectionManager && typeof connectionManager.getStatus === 'function' ? connectionManager.getStatus() : null } catch { status = null }
+      let live = null
+      try { live = liveGameService && typeof liveGameService.getState === 'function' ? liveGameService.getState() : null } catch { live = null }
+      let gateState = null
+      try {
+        const g = aiGate.getState()
+        gateState = { writeEnabled: g.writeEnabled === true, stopped: g.stopped === true, reason: g.stopReason || '' }
+      } catch { gateState = null }
+      aiStateWriter.update({
+        clientState: clientService ? clientService.getState() : null,
+        ingameState: inGameService && typeof inGameService.getState === 'function' ? inGameService.getState() : null,
+        settings: settingsStore ? settingsStore.get() : null,
+        gate: gateState,
+        extra: { connection: status, live },
+      })
+    } catch { /* 快照写出失败不影响主流程 */ }
+  }
+  aiStateTimer = setInterval(writeAiState, 500)
+  if (aiStateTimer && typeof aiStateTimer.unref === 'function') aiStateTimer.unref()
+  writeAiState()
   handle('client:getState', async () => clientService.getState())
   handle('client:action', async (payload) => clientService.runAction(payload || {}))
   // 客户端流程提醒（匹配成功、轮到自己选人）：窗口不在前台时只闪任务栏，不弹 Windows 系统通知
@@ -1816,6 +1855,12 @@ if (!gotSingleInstanceLock) {
     })
   }).catch((error) => {
     console.error('[startup] 应用启动失败', error)
+    try {
+      aiEventLog?.append('app.startup_failed', {
+        code: (error && error.code) || 'STARTUP_INIT_FAILED',
+        message: String((error && error.message) || error || '').slice(0, 300),
+      }, { source: 'main', severity: 'error' })
+    } catch { /* ignore */ }
     showStartupErrorPage(error, '应用启动失败', { code: (error && error.code) || 'STARTUP_INIT_FAILED' })
     if (!win || win.isDestroyed()) app.quit()
   })
@@ -1823,6 +1868,11 @@ if (!gotSingleInstanceLock) {
 
 app.on('before-quit', async (event) => {
   try { persistWindowStateNow?.('quit') } catch { /* ignore */ }
+  try { if (aiStateTimer) clearInterval(aiStateTimer) } catch { /* ignore */ }
+  aiStateTimer = null
+  try { aiStateWriter?.flush?.() } catch { /* ignore */ }
+  try { aiStateWriter?.dispose?.() } catch { /* ignore */ }
+  aiStateWriter = null
   try { chatStatusService?.stop() } catch { /* ignore */ }
   chatStatusService = null
   try { voiceHotkey?.stop() } catch { /* ignore */ }

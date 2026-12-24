@@ -19,6 +19,7 @@ import { VoiceProvider } from './lib/voiceContext.jsx'
 import { ClientLinkContext } from './lib/clientLink.js'
 import UpdateModal from './components/UpdateModal.jsx'
 import DailyCheckin from './components/claim/DailyCheckin.jsx'
+import AiGateControl from './components/AiGateControl.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
 import {
   IconEye,
@@ -746,6 +747,7 @@ export default function App() {
         </div>
 
         <div className="cd-top-right">
+          <AiGateControl api={api} />
           <DailyCheckinMemo api={api} connected={connected} notify={notify} refreshToken={refreshToken} openSignal={dailyOpenSignal} />
           <div className="cd-refresh-wrap">
             <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>

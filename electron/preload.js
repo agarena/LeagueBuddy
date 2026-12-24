@@ -65,6 +65,15 @@ contextBridge.exposeInMainWorld('lol', {
   clientOpgg: (payload) => ipcRenderer.invoke('client:opgg', payload),
   clientOpggDetail: (payload) => ipcRenderer.invoke('client:opggDetail', payload || {}),
   clientNotify: (payload) => ipcRenderer.invoke('client:notify', payload),
+  aiGateGet: () => ipcRenderer.invoke('ai:getState'),
+  aiGateSetWrite: (enabled) => ipcRenderer.invoke('ai:setWriteEnabled', !!enabled),
+  aiStopAll: (reason) => ipcRenderer.invoke('ai:stopAll', reason || ''),
+  aiResume: () => ipcRenderer.invoke('ai:resume'),
+  onAiGateState: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('ai:gate:state', handler)
+    return () => ipcRenderer.removeListener('ai:gate:state', handler)
+  },
   onClientState: (listener) => {
     const handler = (_event, state) => listener(state)
     ipcRenderer.on('client:state', handler)
