@@ -951,6 +951,13 @@ export const mockApi = {
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
   diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.59' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticExport: async () => ({
+    ok: true,
+    path: 'C:\\mock\\LeagueBuddy-诊断包.zip',
+    fileName: 'LeagueBuddy-诊断包.zip',
+    size: 2048,
+    entries: ['环境信息.txt', 'startup.log', '错误归类.txt', '状态摘要.json'],
+  }),
   retryMainUI: async () => ({ ok: true, data: true }),
   collection: async () => ({ ok: true, data: mockCollection }),
   catalogLoad: async () => ({ ok: true, data: { source: 'lcu-game-data', skinCount: 2008, championCount: 168, fetchedAt: Date.now() } }),

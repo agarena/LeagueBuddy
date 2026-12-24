@@ -257,6 +257,7 @@ contextBridge.exposeInMainWorld('lol', {
   copyText: (text) => ipcRenderer.invoke('app:copyText', text),
   openLogFolder: () => ipcRenderer.invoke('app:openLogFolder'),
   diagnosticInfo: () => ipcRenderer.invoke('app:diagnosticInfo'),
+  diagnosticExport: () => ipcRenderer.invoke('app:diagnosticExport'),
   retryMainUI: () => ipcRenderer.invoke('app:retryUI'),
   winMinimize: () => ipcRenderer.invoke('win:minimize'),
   winToggleMaximize: () => ipcRenderer.invoke('win:toggleMaximize'),

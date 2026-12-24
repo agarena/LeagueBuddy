@@ -1422,6 +1422,51 @@ function registerIpc() {
     const { collectEnvironment } = require('./diagnostics')
     return { env: collectEnvironment({ app, isElevated: isElevatedSafe }), logFile: startupLogPath() }
   })
+  ipcMain.handle('app:diagnosticExport', async () => {
+    try {
+      const { exportDiagnosticBundle, buildBundleOptions } = require('./diagnostics')
+      let display = null
+      try {
+        const { screen } = require('electron')
+        if (screen && typeof screen.getPrimaryDisplay === 'function') display = screen.getPrimaryDisplay()
+      } catch { /* 显示器信息不可用时忽略 */ }
+      let connectionStatus = null
+      try {
+        connectionStatus = connectionManager && typeof connectionManager.getStatus === 'function'
+          ? connectionManager.getStatus()
+          : null
+      } catch { /* 连接状态读取失败时忽略 */ }
+      let settings = null
+      try {
+        settings = settingsStore && typeof settingsStore.get === 'function' ? settingsStore.get() : null
+      } catch { /* 设置读取失败时忽略 */ }
+      let info = null
+      try {
+        info = {
+          version: app.getVersion(),
+          electron: process.versions.electron,
+          chrome: process.versions.chrome,
+          userData: app.getPath('userData'),
+          dev: isDev,
+        }
+      } catch { /* ignore */ }
+      const bundleOptions = buildBundleOptions({
+        app,
+        isElevated: isElevatedSafe,
+        settings,
+        connectionStatus,
+        display,
+        info,
+        userDataChoice,
+      })
+      return await exportDiagnosticBundle({
+        pickSavePath: (options) => pickSavePath(options),
+        bundleOptions,
+      })
+    } catch (error) {
+      return { ok: false, cancelled: false, error: redactSensitive((error && error.message) || String(error)) }
+    }
+  })
   handle('app:retryUI', async () => {
     startupErrorShown = false
     uiReady = false
