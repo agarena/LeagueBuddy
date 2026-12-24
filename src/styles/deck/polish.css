@@ -349,3 +349,64 @@
 ::-webkit-scrollbar-corner {
   background: var(--cd-bg-2);
 }
+
+/* ---------- 第二轮打磨：过渡、聚焦、空态与窄窗口细节 ---------- */
+
+/* 卡片表面统一过渡：描边、阴影、底色变化不再跳变（claim-card 自带更强反馈，保留原样） */
+.card,
+.cd-panel,
+.cd-scope-head,
+.cd-kpi,
+.nc-card,
+.rd-scope,
+.act-card,
+.poro-card,
+.ban-card,
+.plan-side,
+.plan-main,
+.chat-page .card,
+.filter-panel,
+.filter-panel.cd-filter-panel,
+.rd-live-team,
+.rd-live-card,
+.rd-page .mc-card,
+.rd-archive-drawer .mc-card,
+.loot-card {
+  transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease), background-color 0.16s var(--cd-ease);
+}
+
+/* 卡片悬停统一：可交互卡片给同一档描边反馈 */
+.loot-card:hover,
+.poro-card:hover,
+.ban-card:hover,
+.plan-side:hover {
+  border-color: var(--cd-line-strong);
+}
+
+/* AI 规则操作记录空态：沿用统一虚线空态的字距与居中 */
+.ai-rules-action-empty {
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 皮肤页顾问输入框：补齐与全局输入框一致的过渡 */
+.skin-advisor-input {
+  transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease);
+}
+
+/* 客户端流程搜索框与表单：键盘聚焦时给一圈海克斯金反馈，与其它可操作控件一致 */
+.lb-search:focus-within,
+.lb-mode-search:focus-within {
+  box-shadow: 0 0 0 2px rgb(var(--cd-hx-gold-rgb) / 28%);
+}
+.lb-mode-select:focus-visible,
+.lb-mode-field select:focus-visible,
+.lb-mode-field input:focus-visible {
+  outline: 2px solid rgb(var(--cd-hx-gold-rgb));
+  outline-offset: 1px;
+}
+
+/* 卡片允许在窄窗口内收缩，避免内部表格/长文本撑破布局 */
+.card {
+  min-width: 0;
+}

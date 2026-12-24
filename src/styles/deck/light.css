@@ -3,6 +3,19 @@
 html[data-theme='light'] {
   background: #f7f4ec;
   color-scheme: light;
+
+  /* 反色会同时反掉令牌颜色：这里把对比不足的令牌换成「反色后正好落在浅色可读区间」的值。
+     深色模式下的 --cd-red / --cd-dim 反色后对比度只有约 3.2:1 / 3.3:1，低于小字 4.5:1；
+     换成预反色值后，渲染到浅色面板上约 5.6:1 / 5.2:1。 */
+  --cd-red: #ff9a94;
+  --cd-red-soft: rgba(255, 154, 148, 0.16);
+  --cd-red-line: rgba(255, 154, 148, 0.48);
+  --cd-dim: #919faa;
+
+  /* 阴影在反色后会变成白色光晕而丢失层级：这里用预反色的浅色阴影，反色后落回深色投影。 */
+  --cd-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 8px rgba(255, 255, 255, 0.18);
+  --cd-shadow-pop: 0 18px 44px rgba(255, 255, 255, 0.36);
+  --shadow: 0 12px 32px rgba(255, 255, 255, 0.3);
 }
 
 html[data-theme='light'] body {
@@ -24,3 +37,34 @@ html[data-theme='light'] .lb-banslot img { filter: invert(1) hue-rotate(180deg) 
 html[data-theme='light'] .lb-champ.used img { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.36); }
 html[data-theme='light'] .lb-seat img.art { filter: invert(1) hue-rotate(180deg) brightness(.92) saturate(1.05); }
 html[data-theme='light'] .skin-card.cd-skin-card.owned .cd-skin-art { filter: invert(1) hue-rotate(180deg) saturate(.82) brightness(.86); }
+
+/* 浮层（抽屉、弹窗、提示条）的硬编码阴影同样会被反色成白色，单独补回深色投影 */
+html[data-theme='light'] .cd-drawer,
+html[data-theme='light'] .drawer-panel {
+  box-shadow: -24px 0 64px rgba(255, 255, 255, 0.45);
+}
+html[data-theme='light'] .cd-modal,
+html[data-theme='light'] .an-panel,
+html[data-theme='light'] .cf-panel {
+  box-shadow: 0 28px 80px rgba(255, 255, 255, 0.42);
+}
+html[data-theme='light'] .toast {
+  box-shadow: 0 12px 36px rgba(255, 255, 255, 0.55), 0 0 24px rgba(255, 255, 255, 0.3);
+}
+
+/* 根滚动条不在 body 滤镜范围内，单独给浅色轨道与滑块 */
+html[data-theme='light']::-webkit-scrollbar-track,
+html[data-theme='light']::-webkit-scrollbar-corner {
+  background: #f1ece4;
+}
+html[data-theme='light']::-webkit-scrollbar-thumb {
+  background: rgba(86, 100, 111, 0.36);
+}
+html[data-theme='light']::-webkit-scrollbar-thumb:hover {
+  background: rgba(86, 100, 111, 0.52);
+}
+
+/* AI 护栏按钮：关闭态在浅色顶栏上描边偏弱，补一档更清晰的边框 */
+html[data-theme='light'] .ai-gate-toggle.is-off {
+  border-color: var(--cd-line-strong);
+}

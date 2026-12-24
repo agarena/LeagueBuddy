@@ -348,7 +348,7 @@ export default function AiRulesPanel({ api }) {
 
       {/* 自动开局 */}
       <section className="ai-rules-section">
-        <div className="ai-rules-section-title">自动开局</div>
+        <div className="ai-rules-section-title cd-fw-strong">自动开局</div>
         <ToggleRow
           label="启用自动开局"
           checked={config.autoStart.enabled}
@@ -378,7 +378,7 @@ export default function AiRulesPanel({ api }) {
 
       {/* 选人自动配置 */}
       <section className="ai-rules-section">
-        <div className="ai-rules-section-title">选人自动配置</div>
+        <div className="ai-rules-section-title cd-fw-strong">选人自动配置</div>
         <ToggleRow
           label="启用选人自动配置"
           checked={config.champSelect.enabled}
@@ -421,7 +421,7 @@ export default function AiRulesPanel({ api }) {
 
       {/* 我的习惯 */}
       <section className="ai-rules-section">
-        <div className="ai-rules-section-title">我的习惯</div>
+        <div className="ai-rules-section-title cd-fw-strong">我的习惯</div>
         <div className="ai-rules-field">
           <label className="ai-rules-field-label" htmlFor="ai-rules-flash-slot">闪现位置</label>
           <select
@@ -455,7 +455,7 @@ export default function AiRulesPanel({ api }) {
 
       {/* 局内提醒 */}
       <section className="ai-rules-section">
-        <div className="ai-rules-section-title">局内提醒</div>
+        <div className="ai-rules-section-title cd-fw-strong">局内提醒</div>
         <ToggleRow
           label="打野抓人提醒"
           checked={config.live.jungleGankReminder}
@@ -533,7 +533,7 @@ export default function AiRulesPanel({ api }) {
       {/* 最近操作记录 */}
       <section className="ai-rules-section ai-rules-recent">
         <div className="ai-rules-section-head">
-          <div className="ai-rules-section-title">最近操作记录</div>
+          <div className="ai-rules-section-title cd-fw-strong">最近操作记录</div>
           <button
             type="button"
             className="btn ghost ai-rules-refresh"
