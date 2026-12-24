@@ -39,10 +39,16 @@ const QUEUE_CATALOG_TTL_MS = 5 * 60 * 1000
 const QUEUE_CATALOG_TIMEOUT_MS = 15 * 1000
 const QUEUE_CATALOG_RETRY_MS = 20 * 1000
 const SUMMONER_TTL_MS = 60 * 1000
-const REJOIN_TTL_MS = 12 * 1000
 const ACTIVE_PHASES = new Set(['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'])
 const RETURN_TO_LOBBY_PHASES = new Set(['Matchmaking', 'ReadyCheck', 'ChampSelect', 'GameStart', 'InProgress', 'Reconnect', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame'])
 const POST_GAME_PHASES = new Set(['GameStart', 'InProgress', 'Reconnect', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame'])
+// 进行时应急工具只在对应阶段生效，阶段不符时不发请求，避免无效调用把客户端留在异常状态
+const EMERGENCY_TOOL_PHASES = {
+  playAgain: { phases: ['WaitingForStats', 'PreEndOfGame', 'EndOfGame'], reason: '当前不在结算阶段，无法退出结算页面' },
+  'lobby:leave': { phases: ['Lobby'], reason: '当前不在房间中，无法退出房间' },
+  'champSelect:exit': { phases: ['ChampSelect'], reason: '当前不在选人阶段，无法退出选人' },
+  'champSelect:dodge': { phases: ['ChampSelect'], reason: '当前不在选人阶段，无法选人秒退' },
+}
 const EVENT_SOURCE = 'client-service'
 
 let championNames = null
@@ -97,7 +103,6 @@ function createClientService(options = {}) {
   let lobbyCache = { at: 0, value: null }
   let searchStartedAt = 0
   let readyDeadlineAt = 0
-  let pendingRejoin = null
   const benchHold = options.benchHoldTracker || createBenchHoldTracker({ now })
   let benchHoldSessionActive = false
   let benchHoldTimer = null
@@ -459,7 +464,6 @@ function createClientService(options = {}) {
       queues: getQueueCatalog(),
       queueGroups: MODE_GROUPS,
       queueCatalog: { ...queueStatus },
-      pendingRejoin: false,
       autoStartPause: null,
     }
   }
@@ -468,7 +472,6 @@ function createClientService(options = {}) {
     resetBenchHoldSession()
     summonerCache = { at: 0, value: null }
     lobbyCache = { at: 0, value: null }
-    pendingRejoin = null
     // 断开后模式目录作废：下次连上重新读取，进行中的读取结果不再采用
     queueGeneration += 1
     resetQueueCatalog()
@@ -601,34 +604,6 @@ function createClientService(options = {}) {
     return lobby
   }
 
-  async function handlePendingRejoin(conn, phase, lobby) {
-    if (!pendingRejoin) return
-    if (now() > pendingRejoin.expireAt) {
-      pendingRejoin = null
-      return
-    }
-    if (phase === 'ChampSelect') return
-    if (phase === 'Lobby' && lobby && lobby.exists) {
-      pendingRejoin = null
-      return
-    }
-    if (phase === 'Lobby' || phase === 'None' || phase === 'Matchmaking' || phase === 'ReadyCheck' || !phase) {
-      if (lobby && lobby.exists) {
-        pendingRejoin = null
-        return
-      }
-      const target = pendingRejoin
-      pendingRejoin = null
-      const created = await lcu(conn, '/lol-lobby/v2/lobby', { method: 'POST', body: { queueId: target.queueId } })
-      if (created && typeof created === 'object') {
-        lobbyCache = { at: now(), value: normalizeLobby(created, selfInfo(conn)) }
-      } else {
-        lobbyCache = { at: 0, value: null }
-      }
-      scheduleTick(300)
-    }
-  }
-
   function stopBenchHoldLoop() {
     if (benchHoldTimer) clearTimeout(benchHoldTimer)
     benchHoldTimer = null
@@ -751,7 +726,7 @@ function createClientService(options = {}) {
       let lobby = { exists: false }
       let searchRaw = ''
       let readyRaw = null
-      if (ACTIVE_PHASES.has(phase) || pendingRejoin) {
+      if (ACTIVE_PHASES.has(phase)) {
         const [lobbyValue, searchValue, readyValue] = await Promise.all([
           fetchLobby(conn),
           (phase === 'Matchmaking' || phase === 'ReadyCheck') ? lcu(conn, '/lol-lobby/v2/lobby/matchmaking/search/state') : Promise.resolve(''),
@@ -760,10 +735,6 @@ function createClientService(options = {}) {
         lobby = lobbyValue
         searchRaw = searchValue || ''
         readyRaw = readyValue
-      }
-      if (pendingRejoin) {
-        await handlePendingRejoin(conn, phase, lobby)
-        if (lobbyCache.value) lobby = lobbyCache.value
       }
 
       const readyCheck = normalizeReadyCheck(readyRaw, phase, now())
@@ -855,7 +826,6 @@ function createClientService(options = {}) {
         queues: getQueueCatalog(),
         queueGroups: MODE_GROUPS,
         queueCatalog: { ...queueStatus },
-        pendingRejoin: !!pendingRejoin,
         autoStartPause: getAutoStartPause(),
       }, {
         conn,
@@ -939,16 +909,22 @@ function createClientService(options = {}) {
       if (Array.isArray(rawQueues)) setCustomQueues(customQueuesFromClient(rawQueues))
     }
 
+    // 进行时应急工具按当前阶段生效：阶段不符直接说明原因，避免发出无效请求
+    const toolRule = EMERGENCY_TOOL_PHASES[type]
+    if (toolRule) {
+      const phaseRes = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+      const currentPhase = typeof phaseRes === 'string' ? phaseRes : (phaseRes && phaseRes.phase) || ''
+      if (!currentPhase) return { ok: false, error: '暂时读不到客户端当前阶段，请稍后再试', type }
+      if (!toolRule.phases.includes(currentPhase)) {
+        log(`客户端操作跳过：${type} 当前阶段=${currentPhase}（${toolRule.reason}）`)
+        return { ok: false, error: toolRule.reason, type, skipped: true, phase: currentPhase }
+      }
+    }
+
     // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口
     const planPayload = type === 'queue:start' && isCustomLobbyState() ? { ...p, custom: true } : p
     const plan = planAction(planPayload)
     if (plan.error) return { ok: false, error: plan.error }
-
-    if (type === 'champSelect:exit' && p.returnToRoom !== false) {
-      const prev = state && state.champSelect
-      const queueId = Number(prev && prev.queueId) || Number(state && state.lobby && state.lobby.queueId) || 0
-      if (queueId) pendingRejoin = { queueId, at: now(), expireAt: now() + REJOIN_TTL_MS }
-    }
 
     const outcomes = []
     let captured = null

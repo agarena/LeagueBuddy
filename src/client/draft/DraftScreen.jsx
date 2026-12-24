@@ -407,7 +407,7 @@ export default function DraftScreen({
         <div className="lb-mask" role="dialog" aria-modal="true" aria-label="退出选人确认">
           <div className="lb-dialog">
             <b>退出当前选人？</b>
-            <p>退出后客户端会离开这次选人（视同秒退）。LeagueBuddy 会用相同模式重新创建房间，方便你和队友重新开始。</p>
+            <p>退出后客户端会离开这次选人（视同秒退），并回到当前房间。</p>
             <div className="acts">
               <button type="button" className="lb-btn" onClick={() => setConfirmExit(false)}>继续选人</button>
               <button

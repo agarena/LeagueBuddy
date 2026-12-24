@@ -566,7 +566,7 @@ export default function BattlePage({ visible = true }) {
             </CfgSection>
 
             <CfgSection index="08" title="进行时应急工具" hint="照搬阿卡丽「进行时」工具：客户端卡住时强制退出结算页面、退出房间或选人秒退">
-              <p className="btx-note">按钮按当前客户端阶段生效，正常情况下不需要点。选人秒退视同主动退出选人，可能触发客户端的队列惩罚。</p>
+              <p className="btx-note">按钮只在对应阶段生效（结算页 / 房间 / 选人），其它阶段点击会直接提示原因，不会发出请求。选人秒退视同主动退出选人，可能触发客户端的队列惩罚。</p>
               <div className="btx-rule-add">
                 <button type="button" className="btx-btn" disabled={!!toolBusy} onClick={() => runTool('playAgain', '退出结算页面', '已请求退出结算页面（回到房间）')}>
                   {toolBusy === 'playAgain' ? '处理中…' : '退出结算页面'}

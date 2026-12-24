@@ -16,7 +16,7 @@ const {
   preEndMissionDecision,
 } = require('../core/in-game/lobby-automation')
 const { normalizeSettings } = require('../core/app-settings')
-const { planAction } = require('../core/client/room')
+const { planAction, CHAMP_SELECT_QUIT_PATH } = require('../core/client/room')
 const { createInGameService } = require('../electron/in-game-service')
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -97,9 +97,15 @@ test('设置规范化：自动点赞与断线重连默认关闭且可开启', ()
   assert.equal(on.automation.autoReturnToLobby, false)
 })
 
-test('进行时工具：选人秒退接口与 Akari 一致，退出结算/退出房间沿用已有动作', () => {
-  const dodge = planAction({ type: 'champSelect:dodge' })
-  assert.deepEqual(dodge, { requests: [{ method: 'POST', path: '/lol-gameflow/v1/session/dodge', body: { dodgeIds: [1145141919810], phase: 'ChampSelect' } }] })
+test('进行时工具：选人退出/秒退与 Akari 一致走 quitV2，退出结算/退出房间沿用已有动作', () => {
+  const quit = { method: 'POST', path: CHAMP_SELECT_QUIT_PATH, body: { data: ['', 'teambuilder-draft', 'quitV2', ''] } }
+  assert.deepEqual(planAction({ type: 'champSelect:dodge' }), { requests: [quit] })
+  assert.deepEqual(planAction({ type: 'champSelect:exit' }), { requests: [quit] })
+  assert.ok(CHAMP_SELECT_QUIT_PATH.startsWith('/lol-login/v1/session/invoke?'))
+  assert.ok(CHAMP_SELECT_QUIT_PATH.includes('destination=lcdsServiceProxy'))
+  assert.ok(CHAMP_SELECT_QUIT_PATH.includes('method=call'))
+  assert.ok(decodeURIComponent(CHAMP_SELECT_QUIT_PATH).includes('"teambuilder-draft"'))
+  assert.ok(decodeURIComponent(CHAMP_SELECT_QUIT_PATH).includes('"quitV2"'))
   assert.deepEqual(planAction({ type: 'playAgain' }).requests, [{ method: 'POST', path: '/lol-lobby/v2/play-again' }])
   assert.deepEqual(planAction({ type: 'lobby:leave' }).requests, [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }])
 })

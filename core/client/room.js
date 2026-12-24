@@ -383,8 +383,15 @@ function describeLcuError(code, fallback) {
   if (/^RPC_ERROR$/i.test(text)) return fallback || '客户端暂时无法完成这个操作，请稍后再试'
   if (/LOBBY_PASSWORD|PASSWORD_INCORRECT|INVALID_PASSWORD/i.test(text)) return '房间密码不正确，请确认后再加入'
   if (/PARTY_NOT_FOUND|LOBBY_NOT_FOUND|CUSTOM_GAME_NOT_FOUND/i.test(text)) return '这个自定义房间已经关闭或不存在了，刷新列表后再试'
+  if (/play-again is currently unavailable/i.test(text)) return '当前模式不支持直接再来一局，请回到房间重新开始'
   return fallback || text || '操作失败'
 }
+
+// 退出选人：与阿卡丽一致，调用登录会话的 quitV2，客户端会按正常秒退流程回到原房间并取消匹配。
+// 不要用 DELETE /lol-lobby/v2/lobby：那会直接销毁房间，选人中途使用后客户端可能停在空闲阶段无法再开局。
+const CHAMP_SELECT_QUIT_ARGS = '["", "teambuilder-draft", "quitV2", ""]'
+const CHAMP_SELECT_QUIT_PATH = `/lol-login/v1/session/invoke?destination=lcdsServiceProxy&method=call&args=${encodeURIComponent(CHAMP_SELECT_QUIT_ARGS)}`
+const CHAMP_SELECT_QUIT_BODY = { data: ['', 'teambuilder-draft', 'quitV2', ''] }
 
 const ROLE_ORDER = { top: 0, jungle: 1, mid: 2, bottom: 3, utility: 4 }
 
@@ -978,9 +985,8 @@ function planAction(payload) {
       }
     }
     case 'champSelect:exit':
-      return { requests: [{ method: 'DELETE', path: '/lol-lobby/v2/lobby' }] }
     case 'champSelect:dodge':
-      return { requests: [{ method: 'POST', path: '/lol-gameflow/v1/session/dodge', body: { dodgeIds: [1145141919810], phase: 'ChampSelect' } }] }
+      return { requests: [{ method: 'POST', path: CHAMP_SELECT_QUIT_PATH, body: CHAMP_SELECT_QUIT_BODY }] }
     default:
       return { error: '不支持的操作' }
   }
@@ -1018,4 +1024,5 @@ module.exports = {
   readyTimerMs,
   buildChampSelectView,
   planAction,
+  CHAMP_SELECT_QUIT_PATH,
 }

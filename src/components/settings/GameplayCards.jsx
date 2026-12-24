@@ -230,7 +230,7 @@ export default function GameplayCards({ api, settings, updateSettings }) {
       <div className="card">
         <h3>进行时应急工具</h3>
         <div className="hint" style={{ marginBottom: 8 }}>
-          照搬阿卡丽「进行时」工具：客户端卡住时强制退出结算页面、退出房间或选人秒退。按钮按当前客户端阶段生效；选人秒退视同主动退出选人，可能触发队列惩罚。
+          照搬阿卡丽「进行时」工具：客户端卡住时强制退出结算页面、退出房间或选人秒退。按钮只在对应阶段生效（结算页 / 房间 / 选人），其它阶段点击会直接提示原因；选人秒退视同主动退出选人，可能触发队列惩罚。
         </div>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn" disabled={!!toolBusy} onClick={() => runTool('playAgain', '退出结算页面', '已请求退出结算页面（回到房间）')}>

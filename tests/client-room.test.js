@@ -13,6 +13,7 @@ const {
   normalizeSearch,
   buildChampSelectView,
   planAction,
+  CHAMP_SELECT_QUIT_PATH,
 } = require('../core/client/room')
 const { createClientService } = require('../electron/client-service')
 
@@ -364,7 +365,7 @@ test('LCU 请求规划：各操作的方法、路径与请求体', () => {
   assert.equal(planAction({ type: 'champSelect:hover', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
   assert.equal(planAction({ type: 'champSelect:benchPick', actionId: 0, championId: 84 }).requests[0].path, '/lol-champ-select/v1/session/actions/0')
   assert.equal(planAction({ type: 'champSelect:commit', championId: 84 }).error, '缺少选人或英雄信息')
-  assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, '/lol-lobby/v2/lobby')
+  assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, CHAMP_SELECT_QUIT_PATH)
   assert.equal(planAction({ type: 'wat' }).error, '不支持的操作')
 })
 
@@ -387,6 +388,7 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') { phase = 'Lobby'; lobby = { ...(lobby || {}), gameConfig: { queueId: opts.body.queueId, maxLobbySize: 5 }, localMember: { summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }, members: [{ summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }], canStartActivity: true }; return { status: 200, json: lobby } }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'DELETE') { lobby = null; return { status: 204, json: {} } }
+    if (apiPath === CHAMP_SELECT_QUIT_PATH) { phase = 'Lobby'; session = null; return { status: 204, json: {} } }
     if (apiPath === '/lol-lobby/v2/lobby/invitations') return { status: 204, json: {} }
     if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: searchState }
     if (apiPath === '/lol-matchmaking/v1/ready-check') return { status: 200, json: readyCheck }
@@ -420,6 +422,15 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   assert.equal(st.connected, true)
   assert.equal(st.stage, 'lobby')
   assert.equal(st.lobby.exists, false)
+
+  // 应急工具阶段保护：不在选人阶段时不发请求，直接返回原因
+  const skippedDodge = await service.runAction({ type: 'champSelect:dodge' })
+  assert.equal(skippedDodge.ok, false)
+  assert.match(skippedDodge.error, /不在选人阶段/)
+  assert.equal(calls.some((c) => c.includes(CHAMP_SELECT_QUIT_PATH)), false)
+  const skippedAgain = await service.runAction({ type: 'playAgain' })
+  assert.equal(skippedAgain.ok, false)
+  assert.match(skippedAgain.error, /不在结算阶段/)
 
   // 建房
   let res = await service.runAction({ type: 'lobby:create', queueKey: 'flex' })
@@ -500,20 +511,20 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   assert.equal(res.ok, true)
   assert.ok(calls.includes('POST /lol-champ-select/v1/session/actions/31/complete {}'))
 
-  // 退出选人并回到房间：DELETE 后阶段离开选人、房间消失 → 自动重建同队列房间
+  // 退出选人并回到房间：走 quitV2（视同秒退），客户端自己回到原房间，不再删除重建房间
   res = await service.runAction({ type: 'champSelect:exit', returnToRoom: true })
   assert.equal(res.ok, true)
-  assert.ok(calls.includes('DELETE /lol-lobby/v2/lobby'))
-  assert.equal(service.getState().pendingRejoin, true)
-  lobby = null
-  phase = 'Lobby'
-  session = null
+  assert.ok(calls.some((c) => c.startsWith(`POST ${CHAMP_SELECT_QUIT_PATH} `)))
+  assert.equal(calls.includes('DELETE /lol-lobby/v2/lobby'), false)
   await service.tick()
   st = service.getState()
-  assert.equal(st.pendingRejoin, false)
+  assert.equal(st.stage, 'lobby')
   assert.equal(st.lobby.exists, true)
   assert.equal(st.lobby.queueId, 420)
-  assert.ok(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby {"queueId":420}').length === 1, '退出后只用原队列重建一次房间')
+  assert.equal(calls.some((c) => c === 'POST /lol-lobby/v2/lobby {"queueId":420}'), false, '退出选人不再重建房间')
+  const skippedExit = await service.runAction({ type: 'champSelect:exit' })
+  assert.equal(skippedExit.ok, false)
+  assert.match(skippedExit.error, /不在选人阶段/)
 
   // 操作失败时透传错误
   const bad = await service.runAction({ type: 'lobby:leave', refresh: false })
