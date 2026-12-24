@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('lol', {
   clientOpggDetail: (payload) => ipcRenderer.invoke('client:opggDetail', payload || {}),
   clientNotify: (payload) => ipcRenderer.invoke('client:notify', payload),
   aiGateGet: () => ipcRenderer.invoke('ai:getState'),
+  aiRecentActions: (limit) => ipcRenderer.invoke('ai:recentActions', limit == null ? 20 : limit),
+  aiClearActions: () => ipcRenderer.invoke('ai:clearActions'),
   aiConfigGet: () => ipcRenderer.invoke('ai:configGet'),
   aiConfigSave: (patch) => ipcRenderer.invoke('ai:configSave', patch || {}),
   aiConfigReset: () => ipcRenderer.invoke('ai:configReset'),

@@ -5,6 +5,7 @@ const path = require('node:path')
 const zlib = require('node:zlib')
 const { redactSensitive } = require('./diagnostics')
 const { ERRORS, CODE_ALIASES } = require('./error-catalog')
+const { diagnoseStartupLog } = require('./startup-diagnosis')
 
 const STARTUP_LOG_MAX_BYTES = 200 * 1024
 const LAUNCHER_LOG_MAX_BYTES = 128 * 1024
@@ -487,6 +488,19 @@ function collectDiagnosticBundle({
     fsImpl,
   })
   if (launcherText) add('启动器日志.txt', launcherText)
+
+  try {
+    const diagnosis = diagnoseStartupLog(startupText || '')
+    const lines = [`结论：${diagnosis.summary || '没有可分析的启动日志。'}`]
+    for (const finding of Array.isArray(diagnosis.findings) ? diagnosis.findings : []) {
+      lines.push('')
+      lines.push(`[${String(finding.severity || 'info').toUpperCase()}] ${finding.code} ${finding.title || ''}`)
+      if (finding.reason) lines.push(`原因：${finding.reason}`)
+      if (finding.evidence) lines.push(`证据：${finding.evidence}`)
+      for (const step of Array.isArray(finding.solutions) ? finding.solutions : []) lines.push(`- ${step}`)
+    }
+    add('启动诊断.txt', lines.join('\n') + '\n')
+  } catch { /* 诊断生成失败不影响诊断包 */ }
 
   add('错误归类.txt', buildErrorCatalogText())
 

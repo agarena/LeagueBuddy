@@ -23,7 +23,8 @@
     "site:sync": "node tools/sync-release-site.mjs",
     "verify:online": "node tools/check-online-release.mjs",
     "start": "node tools/start-electron.js .",
-    "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs"
+    "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs",
+    "mcp": "node tools/mcp-server.mjs"
   },
   "dependencies": {
     "axios": "^1.22.0",
@@ -52,7 +53,10 @@
     "appId": "com.yg.leaguebuddy",
     "productName": "LeagueBuddy",
     "executableName": "LeagueBuddyCore",
-    "electronLanguages": ["zh-CN", "en-US"],
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
     "asarUnpack": [
       "**/*.node",
       "**/*.dll",
@@ -71,7 +75,8 @@
       "data/**/*",
       "package.json",
       "!**/*.map",
-      "!**/node_modules/**/{test,__tests__,tests,powered-test,example,examples}/**"
+      "!**/node_modules/**/{test,__tests__,tests,powered-test,example,examples}/**",
+      "tools/mcp-server.mjs"
     ],
     "extraResources": [
       {

@@ -905,10 +905,20 @@ function registerIpc() {
   }
   const aiMastery = () => core.getTopChampions({ limit: 200, force: false })
   const aiCollection = () => core.getCollection({ force: false })
+  const { fetchEnemyJunglerAnalysis } = require('../core/ai/jungle-data')
   aiScenarios = {
     autoStart: createAutoStartScenario({ getConfig: getAiConfig, execute: aiExecute, notify: aiNotify, gate: aiGate }),
     champSelect: createChampSelectScenario({ getConfig: getAiConfig, execute: aiExecute, notify: aiNotify, gate: aiGate, getMastery: aiMastery, getOpgg: getOpggForAi, getCollection: aiCollection }),
-    liveRemind: createLiveRemindScenario({ getConfig: getAiConfig, notify: aiNotify, getEnemyJunglerGames: () => null, getEconomy: () => aiLiveEconomy }),
+    liveRemind: createLiveRemindScenario({
+      getConfig: getAiConfig,
+      notify: aiNotify,
+      getEconomy: () => aiLiveEconomy,
+      getEnemyJunglerGames: (championId, ctx) => {
+        const puuid = ctx && ctx.facts ? String(ctx.facts.puuid || '') : ''
+        if (!puuid) return null
+        return fetchEnemyJunglerAnalysis({ enemyPuuid: puuid })
+      },
+    }),
   }
   aiRuleEngine = createRuleEngine({ store: aiConfigStore, gate: aiGate, execute: aiExecute, notify: aiNotify, log: (msg) => appendStartupLog(String(msg)) })
   // 事件同时喂给规则引擎与三个场景；不改事件日志本身的行为

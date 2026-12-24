@@ -156,6 +156,7 @@ test('collectDiagnosticBundle includes all entries and redacts secrets', async (
       '环境信息.txt',
       'startup.log',
       '启动器日志.txt',
+      '启动诊断.txt',
       '错误归类.txt',
       '客户端日志尾部.txt',
       '状态摘要.json',
@@ -227,6 +228,7 @@ test('collectDiagnosticBundle omits launcher/client logs when absent and handles
     assert.deepEqual(bundle.entries.map((entry) => entry.name), [
       '环境信息.txt',
       'startup.log',
+      '启动诊断.txt',
       '错误归类.txt',
       '状态摘要.json',
     ])
@@ -327,7 +329,7 @@ test('exportDiagnosticBundle writes a readable zip to the chosen path', async ()
     assert.equal(result.path, destination)
     assert.equal(result.fileName, 'chosen.zip')
     assert.ok(result.size > 0)
-    assert.deepEqual(result.entries, ['环境信息.txt', 'startup.log', '错误归类.txt', '状态摘要.json'])
+    assert.deepEqual(result.entries, ['环境信息.txt', 'startup.log', '启动诊断.txt', '错误归类.txt', '状态摘要.json'])
     assert.ok(fs.existsSync(destination))
     const entries = readZipEntries(fs.readFileSync(destination))
     assert.deepEqual(entries.map((entry) => entry.name), result.entries)
