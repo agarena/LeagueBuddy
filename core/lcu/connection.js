@@ -76,6 +76,34 @@ function listDrives() {
   return out
 }
 
+let registryInstallDirsCache = null
+// HKCU 的 InstallPath 普通权限可读，能覆盖装在自定义目录（不叫 WeGameApps 等）的客户端
+function registryInstallDirs() {
+  if (registryInstallDirsCache) return registryInstallDirsCache
+  registryInstallDirsCache = []
+  if (process.platform !== 'win32') return registryInstallDirsCache
+  try {
+    const buf = execFileSync('reg', ['query', 'HKCU\\Software\\Tencent\\LOL', '/v', 'InstallPath'], {
+      timeout: 3000,
+      windowsHide: true,
+    })
+    let text = ''
+    try {
+      text = new TextDecoder('gbk').decode(buf)
+    } catch {
+      text = buf.toString('utf8')
+    }
+    const match = text.match(/InstallPath\s+REG_\w+\s+(.+)/)
+    const dir = match ? match[1].trim() : ''
+    if (dir) {
+      if (!registryInstallDirsCache.includes(dir)) registryInstallDirsCache.push(dir)
+      const clientDir = path.join(dir, 'LeagueClient')
+      if (!registryInstallDirsCache.includes(clientDir)) registryInstallDirsCache.push(clientDir)
+    }
+  } catch { /* 读不到注册表时仍走常规路径 */ }
+  return registryInstallDirsCache
+}
+
 function installDirCandidates() {
   const out = []
   const add = (dir) => {
@@ -89,6 +117,7 @@ function installDirCandidates() {
       if (!out.includes(p)) out.push(p)
     }
   }
+  for (const dir of registryInstallDirs()) add(dir)
   for (const dir of extraInstallDirs) add(dir)
   return out
 }
