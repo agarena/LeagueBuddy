@@ -92,7 +92,8 @@ export default function AiGateControl({ api }) {
     }
   }, [busy, canSetWrite, canResume, client, state.stopped, enabled, applyResult])
 
-  const label = `AI ${enabled ? '已开启' : '已关闭'}`
+  const label = 'AI'
+  const ariaLabel = `AI 操作总开关：${enabled ? '已开启' : '已关闭'}`
   const title = enabled
     ? 'AI 自动操作：当前已开启，AI 与规则可以执行会改动游戏的操作（写能力）。点击关闭并立即停止所有自动操作；不影响「自动接受」「自动开始匹配」等单独开关。'
     : state.stopped
@@ -105,7 +106,7 @@ export default function AiGateControl({ api }) {
         type="button"
         className={'ai-gate-btn ai-gate-toggle ' + (enabled ? 'is-on' : 'is-off')}
         title={title}
-        aria-label={label}
+        aria-label={ariaLabel}
         aria-pressed={enabled}
         disabled={!canSetWrite || busy === 'toggle'}
         onClick={toggleWrite}
