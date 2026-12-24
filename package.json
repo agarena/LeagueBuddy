@@ -18,6 +18,7 @@
     "build": "vite build",
     "build:demo": "vite build --config vite.demo.config.mjs",
     "test:site": "node tools/check-site.mjs",
+    "check:layout": "node tools/check-client-layout.mjs",
     "release:current": "node tools/update-current.mjs",
     "zip:reorder": "python tools/reorder-zip.py",
     "site:sync": "node tools/sync-release-site.mjs",
