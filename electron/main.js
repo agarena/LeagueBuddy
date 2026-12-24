@@ -1357,7 +1357,10 @@ function registerIpc() {
     return core.getUsage({ force: !!force })
   })
 
-  handle('app:relaunchElevated', async () => {
+  let relaunchElevatedInFlight = null
+  handle('app:relaunchElevated', () => {
+    if (relaunchElevatedInFlight) return relaunchElevatedInFlight
+    relaunchElevatedInFlight = (async () => {
     if (core.connection.isElevated()) {
       throw new Error('当前已经是管理员权限，重启不会改变结果。请按提示重启游戏客户端后再点右上角刷新。')
     }
@@ -1441,6 +1444,8 @@ function registerIpc() {
         reject(error)
       }
     })
+    })().finally(() => { relaunchElevatedInFlight = null })
+    return relaunchElevatedInFlight
   })
 
   handle('lcu:collection', async (force) => {

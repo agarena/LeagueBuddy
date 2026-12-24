@@ -69,6 +69,16 @@ const ERRORS = Object.freeze({
     ],
     actions: ['elevate', 'copyError'],
   },
+  PROCESS_PROBE_FAILED: {
+    title: '暂时无法检测客户端进程',
+    reason: '程序尝试原生接口、客户端日志、tasklist 和 PowerShell 多种方式，仍无法确认客户端进程状态，可能是安全软件拦截或系统接口异常。',
+    solutions: [
+      '稍等几秒，程序会自动重试；已打开客户端时请保持在登录后的大厅界面。',
+      '检查安全软件（如火绒）是否拦截了 LeagueBuddy 或系统命令，可将程序加入白名单后重试。',
+      '点击「复制错误信息」或查看 startup.log 发给开发者排查。',
+    ],
+    actions: ['retry', 'copyError', 'openLogFolder'],
+  },
   CLIENT_STARTING: {
     title: '检测到客户端，正在等待连接',
     reason: '检测到英雄联盟客户端，正在等待客户端就绪后自动连接。',
@@ -271,6 +281,8 @@ const ERRORS = Object.freeze({
 const CODE_ALIASES = Object.freeze({
   NO_CLIENT: 'CLIENT_NOT_RUNNING',
   NEEDS_ELEVATION: 'CLIENT_RUNNING_NO_ACCESS',
+  PROBE_FAILED: 'PROCESS_PROBE_FAILED',
+  CLIENT_PROBE_FAILED: 'PROCESS_PROBE_FAILED',
   ELEVATION_CANCELED: 'ELEVATE_CANCELED',
   ELEVATION_FAILED: 'ELEVATE_FAILED',
   UPDATE_CANCELED: 'UPDATE_DOWNLOAD_FAILED',

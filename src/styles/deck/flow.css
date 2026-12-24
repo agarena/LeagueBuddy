@@ -222,3 +222,6 @@
 .cd-session-chip.live i { background: rgb(var(--cd-hx-win-rgb)); }
 .cd-session-chip.done { color: rgb(var(--cd-hx-text-2-rgb)); }
 .cd-session-chip:hover { background: rgb(var(--cd-white-rgb) / 10%); }
+.lb-off-error { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(255, 111, 107, 0.35); border-radius: var(--cd-hx-r-l); background: rgb(var(--cd-hx-black-rgb) / 55%); }
+.lb-off-error pre { margin: 0; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-family: var(--cd-mono); font-size: 12px; line-height: 1.5; color: rgb(var(--cd-hx-text-2-rgb)); }
+.lb-off-error-actions { display: flex; gap: 8px; margin-top: 10px; }

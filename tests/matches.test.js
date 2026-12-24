@@ -311,8 +311,17 @@ test('LCU disk cache contains no credentials and a fresh process rediscovers the
       fs.existsSync = (file) => String(file).toLowerCase().endsWith('lockfile')
         ? false
         : originalExistsSync(file)
+      // 本用例验证 PowerShell 兜底路径：禁用原生模块/客户端日志，并让 tasklist 失败
+      for (const nativePath of [${JSON.stringify(path.join(ROOT, 'core/vendor/akari/akari-input-win64.node'))}, ${JSON.stringify(path.join(ROOT, 'vendor/league-akari/native/win32-x64/addons/akari-input-win64.node'))}]) {
+        require.cache[nativePath] = { id: nativePath, filename: nativePath, loaded: true, exports: {} }
+      }
+      fs.readdirSync = () => []
       const childProcess = require('node:child_process')
-      childProcess.execFile = (_cmd, _args, _options, callback) => {
+      childProcess.execFile = (cmd, _args, _options, callback) => {
+        if (cmd === 'tasklist') {
+          process.nextTick(() => callback(Object.assign(new Error('tasklist blocked'), { code: 1 }), '', 'blocked'))
+          return
+        }
         process.nextTick(() => callback(null, ${JSON.stringify(credentialsAvailable
           ? 'LeagueClientUx.exe --app-port=5999 --remoting-auth-token=secret-lcu-token --region=TENCENT --rso_platform_id=HN1'
           : '')}))

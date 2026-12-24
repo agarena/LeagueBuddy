@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const WebSocket = require('ws')
 const connection = require('./connection')
+const { attemptSummary } = require('./process-probe')
 const { getKnownError } = require('../error-catalog')
 const { redactSensitive } = require('../diagnostics')
 
@@ -11,6 +12,9 @@ const DEFAULT_DISCONNECTED_POLL_MS = 1000
 const DEFAULT_CONNECTED_POLL_MS = 6000
 const DEFAULT_RETRY_MS = 2000
 const DEFAULT_CONNECT_TIMEOUT_MS = 8000
+const PROBE_FAILURE_THRESHOLD = 3
+const NO_COMMAND_LINE_THRESHOLD = 3
+const PROBE_FAILURE_LOG_INTERVAL_MS = 30000
 const LAST_CONNECTED_FILE = 'last-connected-lcu.json'
 
 function defaultCreateSocket(conn) {
@@ -89,6 +93,12 @@ function defaultLastConnectedStore(userDataDir) {
   }
 }
 
+function formatProbeAttempts(probed) {
+  const attempts = Array.isArray(probed && probed.attempts) ? probed.attempts : []
+  if (attempts.length) return attempts.map(attemptSummary).join('；')
+  return String((probed && probed.error) || '未知错误')
+}
+
 function createConnectionManager(options = {}) {
   const listClients = options.listClients || (() => connection.probeClients())
   const verifyClient = options.verifyClient || ((client, timeout) => connection.verify(client, timeout))
@@ -138,6 +148,9 @@ function createConnectionManager(options = {}) {
   let resumeAttempted = false
   let multiProbe = { key: '', at: 0, live: [] }
   let multiLogKey = ''
+  let probeFailureStreak = 0
+  let noCommandLineStreak = 0
+  let lastProbeFailureLogAt = -Infinity
 
   function notify() {
     state.at = now()
@@ -422,13 +435,70 @@ function createConnectionManager(options = {}) {
       }
       if (stopped) return getStatus()
       const clients = Array.isArray(probed.clients) ? probed.clients : []
-      state.clients = clients
-      state.uxProcessCount = Number(probed.uxProcessCount) || 0
-      state.clientProcessCount = Number(probed.clientProcessCount) || 0
-      state.hasClientWithoutCommandLine = !!probed.hasClientWithoutCommandLine
+      const uxCount = Number(probed.uxProcessCount) || 0
+      const clientCount = Number(probed.clientProcessCount) || 0
+      const probeFailed = probed.ok === false && clients.length === 0 && uxCount + clientCount === 0
+
+      if (probeFailed) {
+        probeFailureStreak += 1
+        if (now() - lastProbeFailureLogAt >= PROBE_FAILURE_LOG_INTERVAL_MS) {
+          lastProbeFailureLogAt = now()
+          const detail = formatProbeAttempts(probed)
+          log(`探测客户端进程失败（连续 ${probeFailureStreak} 次）：${detail}`)
+        }
+        if (probeFailureStreak < PROBE_FAILURE_THRESHOLD) {
+          // 单次抖动不影响已连接/连接中/未连接状态，保留上次成功结果
+          schedulePoll(state.state === 'connected' ? connectedPollMs : disconnectedPollMs)
+          return getStatus()
+        }
+      } else {
+        probeFailureStreak = 0
+      }
+
+      const hasNoCommandLine = !!probed.hasClientWithoutCommandLine && clients.length === 0
+      if (hasNoCommandLine) noCommandLineStreak += 1
+      else noCommandLineStreak = 0
+      const noCommandLineConfirmed = noCommandLineStreak >= NO_COMMAND_LINE_THRESHOLD
+      if (!probeFailed && hasNoCommandLine && !noCommandLineConfirmed) {
+        // 连续确认前先保留上次状态，避免一次抖动就弹管理员权限提示或切到未运行
+        schedulePoll(state.state === 'connected' ? connectedPollMs : disconnectedPollMs)
+        return getStatus()
+      }
+
+      if (probeFailed) {
+        state.clients = []
+        state.uxProcessCount = 0
+        state.clientProcessCount = 0
+        state.hasClientWithoutCommandLine = false
+      } else {
+        state.clients = clients
+        state.uxProcessCount = uxCount
+        state.clientProcessCount = clientCount
+        state.hasClientWithoutCommandLine = hasNoCommandLine
+      }
       state.elevated = !!probed.elevated
       const processCount = state.uxProcessCount + state.clientProcessCount
-      state.clientRunning = clients.length > 0 || processCount > 0
+      state.clientRunning = state.clients.length > 0 || processCount > 0
+
+      if (probeFailed) {
+        if (state.state === 'connected' || state.state === 'connecting') {
+          generation += 1
+          closeSocket()
+          connecting = false
+          connectingPid = null
+        }
+        setDisconnected({
+          code: 'PROCESS_PROBE_FAILED',
+          reason: '暂时无法检测客户端进程，请稍后重试或查看日志。',
+          error: probed.error || '',
+          clientRunning: false,
+          needsElevation: false,
+          elevated: state.elevated,
+        })
+        notify()
+        schedulePoll(disconnectedPollMs)
+        return getStatus()
+      }
 
       if (state.state === 'connected' && state.auth) {
         const pid = state.auth.pid
@@ -530,7 +600,7 @@ function createConnectionManager(options = {}) {
               notify()
             }
           }
-        } else if (state.hasClientWithoutCommandLine || (processCount > 0 && clients.length === 0)) {
+        } else if (state.hasClientWithoutCommandLine) {
           const elevated = state.elevated
           setDisconnected({
             code: elevated ? 'LOCKFILE_EMPTY' : 'CLIENT_RUNNING_NO_ACCESS',
@@ -557,17 +627,6 @@ function createConnectionManager(options = {}) {
             })
             notify()
           }
-        } else if (!probed.ok && processCount === 0) {
-          const elevated = state.elevated
-          setDisconnected({
-            code: elevated ? 'LCU_CONNECT_FAILED' : 'CLIENT_RUNNING_NO_ACCESS',
-            reason: elevated ? '无法检测客户端进程，请稍后重试。' : '暂时无法检测客户端进程，如客户端已打开请尝试以管理员身份重启。',
-            error: probed.error || '',
-            clientRunning: false,
-            needsElevation: !elevated,
-            elevated,
-          })
-          notify()
         } else {
           setDisconnected({
             code: 'CLIENT_NOT_RUNNING',
@@ -605,6 +664,9 @@ function createConnectionManager(options = {}) {
     stopped = false
     manualDisconnected = false
     resumeAttempted = false
+    probeFailureStreak = 0
+    noCommandLineStreak = 0
+    lastProbeFailureLogAt = -Infinity
     pollNow({ force: true }).catch((error) => log('首次连接探测失败: ' + ((error && error.message) || error)))
   }
 
@@ -615,6 +677,8 @@ function createConnectionManager(options = {}) {
     generation += 1
     connecting = false
     connectingPid = null
+    probeFailureStreak = 0
+    noCommandLineStreak = 0
     closeSocket()
     if (state.state !== 'disconnected' || state.auth) {
       setDisconnected({ code: '', reason: '', clientRunning: false })

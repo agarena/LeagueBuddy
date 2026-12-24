@@ -3,7 +3,8 @@
         {
             "target_name": "akari-input-win64",
             "sources": [
-                "./src/input/input.cc"
+                "./src/input/input.cc",
+                "./src/process/process.cc"
             ],
             "cflags!": ["-fno-exceptions"],
             "cflags_cc!": ["-fno-exceptions"],

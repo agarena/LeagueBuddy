@@ -280,7 +280,7 @@ async function probeClients({ force = false } = {}) {
   pendingClients = (async () => {
     let proc = { ok: false, clients: [], uxProcessCount: 0, clientProcessCount: 0, hasClientWithoutCommandLine: false, error: '' }
     try {
-      proc = await processProbe.probeClients({ force })
+      proc = await processProbe.probeClients({ force, readClientLog: fromClientLogs })
     } catch (error) {
       proc.error = (error && error.message) || String(error)
     }
@@ -314,8 +314,9 @@ async function probeClients({ force = false } = {}) {
       seen.add(key)
       merged.push(c)
     }
-    // 客户端在运行但拿不到进程命令行 / lockfile 为空（非管理员常见）：从客户端日志兜底读取凭据
-    if (!merged.length && (proc.uxProcessCount || 0) + (proc.clientProcessCount || 0) > 0) {
+    // 客户端在运行但拿不到进程命令行 / lockfile 为空（非管理员常见），或进程探测失败时：
+    // 直接从客户端日志兜底读取凭据，不依赖 PowerShell/WMI
+    if (!merged.length && (!proc.ok || (proc.uxProcessCount || 0) + (proc.clientProcessCount || 0) > 0 || proc.hasClientWithoutCommandLine)) {
       const fromLog = fromClientLogs({ force })
       if (fromLog) {
         const uxPid = Array.isArray(proc.ux) && proc.ux.length ? Number(proc.ux[0].pid) || null : null
@@ -330,6 +331,10 @@ async function probeClients({ force = false } = {}) {
       hasClientWithoutCommandLine: !!proc.hasClientWithoutCommandLine,
       elevated: isElevated(),
       error: proc.error || '',
+      channel: proc.channel || '',
+      attempts: Array.isArray(proc.attempts) ? proc.attempts : [],
+      probeElapsedMs: Number(proc.elapsedMs) || 0,
+      stale: !!proc.stale,
       at: Date.now(),
     }
     clientsCache = { at: Date.now(), data }

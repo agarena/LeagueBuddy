@@ -39,6 +39,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const [state, setState] = useState(null)
   const [elevateBusy, setElevateBusy] = useState(false)
+  const [copiedError, setCopiedError] = useState(false)
   const [busy, setBusy] = useState('')
   const [tickNow, setTickNow] = useState(() => Date.now())
   const [pendingModeAction, setPendingModeAction] = useState(null)
@@ -66,6 +67,36 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
     const current = (settings && settings.automation) || {}
     updateSettings({ automation: { ...current, ...patch } })
   }, [updateSettings, settings])
+
+  const copyStatus = useCallback(async () => {
+    const s = status || {}
+    const clients = Array.isArray(s.clients) ? s.clients : []
+    const text = JSON.stringify({
+      time: new Date().toISOString(),
+      code: s.code,
+      reason: s.reason,
+      error: s.error,
+      state: s.state,
+      clientRunning: s.clientRunning,
+      needsElevation: s.needsElevation,
+      elevated: s.elevated,
+      clients: clients.map((item) => ({
+        pid: item.pid,
+        port: item.port,
+        source: item.source,
+        region: item.region,
+        account: item.summoner ? `${item.summoner.gameName || ''}#${item.summoner.tagLine || ''}` : '',
+      })),
+    }, null, 2)
+    try {
+      if (window.lol && typeof window.lol.copyText === 'function') await window.lol.copyText(text)
+      else if (navigator.clipboard) await navigator.clipboard.writeText(text)
+      setCopiedError(true)
+      setTimeout(() => setCopiedError(false), 1800)
+    } catch {
+      /* ignore */
+    }
+  }, [status])
 
   const handleElevate = useCallback(async () => {
     if (!api || typeof api.relaunchElevated !== 'function' || elevateBusy) return
@@ -308,8 +339,10 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
     const elevated = status && typeof status.elevated === 'boolean' ? status.elevated : true
     const clientRunning = !!(status && status.clientRunning)
     const checking = !status || status.state === 'connecting'
-    const noAdmin = needsElevation || (!!status && !elevated && !status.connected)
-    const noClient = !!status && !clientRunning && !status.connected && !needsElevation
+    const probeFailed = !!(status && status.code === 'PROCESS_PROBE_FAILED')
+    const showError = !!(status && (probeFailed || status.error))
+    const noAdmin = needsElevation || (!showError && !!status && !elevated && !status.connected)
+    const noClient = !!status && !clientRunning && !status.connected && !needsElevation && !showError
     const missingGame = !!(gameInfo && gameInfo.ok === false)
     const known = status && status.known
     const clients = Array.isArray(status && status.clients) ? status.clients : []
@@ -320,22 +353,26 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         ? '还差两步，完成后自动进入房间'
         : multipleClients
           ? '检测到多个英雄联盟客户端'
-          : noAdmin
-            ? '需要管理员权限才能读取客户端凭据'
-            : noClient
-              ? '连接英雄联盟客户端后开始'
-              : '已检测到客户端，正在等待连接'
+          : showError
+            ? (known && known.title) || '连接客户端失败'
+            : noAdmin
+              ? '需要管理员权限才能读取客户端凭据'
+              : noClient
+                ? '连接英雄联盟客户端后开始'
+                : '已检测到客户端，正在等待连接'
     const desc = checking
       ? '正在后台自动检测英雄联盟客户端与登录状态。检测完成后这里会自动进入房间，不需要任何手动操作。'
       : noAdmin && noClient
         ? '请按下面两步操作：先以管理员权限重启 LeagueBuddy，再启动英雄联盟客户端。完成后这边会自动连接并进入房间。'
         : multipleClients
           ? '同时有多个客户端在运行，点击下方列表里要连接的一个即可。'
-          : noAdmin
-            ? '客户端正在运行，但读取连接凭据需要管理员权限。按下面步骤以管理员权限重启后会继续自动连接。'
-            : noClient
-              ? '在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的选人禁用流程。启动并登录客户端后这里会自动就绪。'
-              : (known && known.reason) || (status && status.reason) || '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
+          : showError
+            ? (status && status.reason) || (known && known.reason) || '连接客户端失败，请稍后重试或复制错误信息发给开发者。'
+            : noAdmin
+              ? '客户端正在运行，但读取连接凭据需要管理员权限。按下面步骤以管理员权限重启后会继续自动连接。'
+              : noClient
+                ? '在 LeagueBuddy 里可以直接创建房间、邀请好友、准备、开始匹配、接受对局，并完成完整的选人禁用流程。启动并登录客户端后这里会自动就绪。'
+                : (known && known.reason) || (status && status.reason) || '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
     let stepNo = 0
     const nextStep = () => String((stepNo += 1)).padStart(2, '0')
     const steps = [
@@ -369,6 +406,14 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
             <span className="lb-pill"><i />客户端 · {checking ? '检测中' : '未连接'}</span>
             <h1>{title}</h1>
             <p>{desc}</p>
+            {!checking && showError ? (
+              <div className="lb-off-error">
+                {status.error ? <pre>{status.error}</pre> : null}
+                <div className="lb-off-error-actions">
+                  <button type="button" className="lb-btn" onClick={copyStatus}>{copiedError ? '已复制错误信息' : '复制错误信息'}</button>
+                </div>
+              </div>
+            ) : null}
             {multipleClients ? <ClientPicker clients={clients} api={api} /> : null}
             {!checking && (noAdmin || noClient) ? (
               <ol className={'lb-off-steps' + ((noAdmin ? 1 : 0) + (noClient ? 1 : 0) === 1 ? ' single' : '')}>{steps}</ol>

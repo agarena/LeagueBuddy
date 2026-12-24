@@ -1,4 +1,5 @@
 #include "input.h"
+#include "process/process.h"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -707,6 +708,7 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("modifierKeysDown", Napi::Function::New(env, ModifierKeysDown));
   exports.Set("getForegroundInfo", Napi::Function::New(env, GetForegroundInfo));
   exports.Set("getLeagueClientWindow", Napi::Function::New(env, GetLeagueClientWindow));
+  InitProcess(env, exports);
   return exports;
 }
 

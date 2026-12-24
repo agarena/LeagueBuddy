@@ -230,7 +230,7 @@ test('multiple candidates all unreachable wait and auto-connect once one is read
   }
 })
 
-test('needs elevation is reported when client is running but command line is unreadable', async () => {
+test('needs elevation is reported only after 3 consecutive command-line failures', async () => {
   const h = createHarness()
   try {
     h.setClients([], { uxProcessCount: 1, hasClientWithoutCommandLine: true, elevated: false })
@@ -238,6 +238,14 @@ test('needs elevation is reported when client is running but command line is unr
     await h.manager.flush()
     await wait(10)
     let status = h.manager.getStatus()
+    assert.notEqual(status.code, 'CLIENT_RUNNING_NO_ACCESS', '单次读不到命令行先不弹权限提示')
+    assert.equal(status.needsElevation, false)
+
+    await h.manager.pollNow({ force: true })
+    status = h.manager.getStatus()
+    assert.notEqual(status.code, 'CLIENT_RUNNING_NO_ACCESS', '第 2 次仍不确认')
+    await h.manager.pollNow({ force: true })
+    status = h.manager.getStatus()
     assert.equal(status.connected, false)
     assert.equal(status.needsElevation, true)
     assert.equal(status.code, 'CLIENT_RUNNING_NO_ACCESS')
@@ -313,5 +321,124 @@ test('target disappearing while connecting aborts cleanly', async () => {
     }
   } finally {
     // no temp resources
+  }
+})
+
+test('probed.ok=false 连续 3 次才报 PROCESS_PROBE_FAILED，不再误判为需要管理员权限', async () => {
+  const h = createHarness()
+  try {
+    h.setClients([], {
+      ok: false,
+      uxProcessCount: 0,
+      clientProcessCount: 0,
+      hasClientWithoutCommandLine: false,
+      elevated: false,
+      error: '通道=native 耗时=1ms 结果=失败；通道=powershell 耗时=15000ms 结果=失败 killed=true signal=SIGTERM',
+      attempts: [
+        { channel: 'native', ok: false, elapsedMs: 1, error: '原生进程模块不可用', exitCode: null, killed: false, signal: null },
+        { channel: 'powershell', ok: false, elapsedMs: 15000, error: 'timeout', exitCode: null, killed: true, signal: 'SIGTERM' },
+      ],
+    })
+    h.manager.start()
+    await h.manager.flush()
+    await wait(10)
+    let status = h.manager.getStatus()
+    assert.notEqual(status.code, 'PROCESS_PROBE_FAILED', '单次探测失败不立即切换状态')
+    await h.manager.pollNow({ force: true })
+    assert.notEqual(h.manager.getStatus().code, 'PROCESS_PROBE_FAILED')
+    await h.manager.pollNow({ force: true })
+    status = h.manager.getStatus()
+    assert.equal(status.connected, false)
+    assert.equal(status.code, 'PROCESS_PROBE_FAILED')
+    assert.equal(status.needsElevation, false, '探测失败不能引导提权')
+    assert.equal(status.clientRunning, false)
+    assert.ok(status.known)
+    assert.equal(status.known.title, '暂时无法检测客户端进程')
+    assert.match(status.reason, /无法检测客户端进程/)
+    assert.match(status.error, /killed=true/)
+
+    // 已经是管理员时同样报 PROCESS_PROBE_FAILED，保留真实原因
+    h.setProbe({ elevated: true })
+    await h.manager.pollNow({ force: true })
+    status = h.manager.getStatus()
+    assert.equal(status.code, 'PROCESS_PROBE_FAILED')
+    assert.equal(status.needsElevation, false)
+    assert.match(status.reason, /无法检测客户端进程/)
+    assert.match(status.error, /通道=powershell/)
+  } finally {
+    h.manager.stop()
+  }
+})
+
+test('已连接时单次探测失败不打断连接，连续 3 次失败才切到 PROCESS_PROBE_FAILED', async () => {
+  const h = createHarness()
+  try {
+    h.setClients([{ pid: 701, port: 55001, token: 'tok', source: 'process' }], { uxProcessCount: 1 })
+    h.manager.start()
+    await h.manager.flush()
+    await wait(10)
+    await h.manager.flush()
+    assert.equal(await waitFor(() => h.manager.getStatus().connected), true)
+
+    h.setClients([], { ok: false, uxProcessCount: 0, clientProcessCount: 0, error: '通道=native 结果=失败' })
+    await h.manager.pollNow({ force: true })
+    assert.equal(h.manager.getStatus().connected, true, '第 1 次抖动保持连接')
+    await h.manager.pollNow({ force: true })
+    assert.equal(h.manager.getStatus().connected, true, '第 2 次抖动保持连接')
+    await h.manager.pollNow({ force: true })
+    const status = h.manager.getStatus()
+    assert.equal(status.connected, false)
+    assert.equal(status.code, 'PROCESS_PROBE_FAILED')
+    assert.equal(status.needsElevation, false)
+  } finally {
+    h.manager.stop()
+  }
+})
+
+test('探测失败限频写日志（约 30 秒一次），包含通道、耗时、exitCode、killed、signal', async () => {
+  let current = 1000
+  const logs = []
+  const manager = createConnectionManager({
+    listClients: async () => ({
+      ok: false,
+      clients: [],
+      uxProcessCount: 0,
+      clientProcessCount: 0,
+      hasClientWithoutCommandLine: false,
+      elevated: false,
+      error: '探测失败',
+      attempts: [
+        { channel: 'native', ok: false, elapsedMs: 2, error: '原生进程模块不可用', exitCode: null, killed: false, signal: null },
+        { channel: 'powershell', ok: false, elapsedMs: 15000, error: 'timeout', exitCode: 1, killed: true, signal: 'SIGTERM' },
+      ],
+    }),
+    verifyClient: async () => null,
+    createSocket: () => makeSocket(),
+    lastStore: { load: () => null, save: () => {}, clear: () => {} },
+    logger: (line) => logs.push(line),
+    now: () => current,
+    disconnectedPollMs: 60_000,
+    connectedPollMs: 60_000,
+  })
+  try {
+    manager.start()
+    await manager.flush()
+    await manager.pollNow({ force: true })
+    await manager.pollNow({ force: true })
+    const failures = () => logs.filter((line) => line.includes('探测客户端进程失败'))
+    assert.equal(failures().length, 1, '连续失败只在首轮写一条限频日志')
+    assert.match(failures()[0], /连续 1 次/)
+    assert.match(failures()[0], /通道=native/)
+    assert.match(failures()[0], /耗时=15000ms/)
+    assert.match(failures()[0], /exitCode=1/)
+    assert.match(failures()[0], /killed=true/)
+    assert.match(failures()[0], /signal=SIGTERM/)
+    assert.match(failures()[0], /通道=powershell/)
+
+    current += 31000
+    await manager.pollNow({ force: true })
+    assert.equal(failures().length, 2, '超过 30 秒后再次记录')
+  } finally {
+    manager.stop()
   }
 })

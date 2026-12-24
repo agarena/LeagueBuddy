@@ -5,12 +5,26 @@ import { useClientLink } from '../lib/clientLink.js'
 
 export default function NotConnected({ status, onElevate, hint }) {
   const [copied, setCopied] = useState(false)
+  const [elevateBusy, setElevateBusy] = useState(false)
   const { gameInfo, gameBusy, onLaunchWeGame, onChooseWeGamePath } = useClientLink()
   const needsElevation = !!(status && status.needsElevation)
   const initialConnecting = !status || status.state === 'connecting'
-  const offline = !initialConnecting && !needsElevation && !(status && status.clientRunning)
+  const probeFailed = !!(status && status.code === 'PROCESS_PROBE_FAILED')
+  const offline = !initialConnecting && !needsElevation && !probeFailed && !(status && status.clientRunning)
   const connecting = status && status.state === 'connecting'
   const known = status && status.known
+
+  const elevate = async () => {
+    if (!onElevate || elevateBusy) return
+    setElevateBusy(true)
+    try {
+      await onElevate()
+    } catch {
+      /* 错误由上层提示 */
+    } finally {
+      setElevateBusy(false)
+    }
+  }
   const clients = Array.isArray(status && status.clients) ? status.clients : []
   const multipleClients = !initialConnecting && !needsElevation && !connecting && clients.length > 1
   const hasGame = !!(gameInfo && gameInfo.executablePath)
@@ -51,17 +65,15 @@ export default function NotConnected({ status, onElevate, hint }) {
         ? '正在连接客户端…'
         : multipleClients
           ? '检测到多个英雄联盟客户端'
-          : status && status.clientRunning
-            ? '已检测到客户端，但连接失败'
-            : '未检测到英雄联盟客户端'
+          : (known && known.title) || (status && status.clientRunning ? '已检测到客户端，但连接失败' : '未检测到英雄联盟客户端')
 
   const desc = initialConnecting || connecting
     ? '正在自动检测英雄联盟客户端与登录状态，连接完成后会自动读取页面数据。'
     : needsElevation
-      ? (known && known.reason) || '客户端凭据只能从进程启动参数读取，需要管理员权限。点击下方按钮重启即可。'
+      ? (status && status.reason) || (known && known.reason) || '客户端凭据只能从进程启动参数读取，需要管理员权限。点击下方按钮重启即可。'
       : multipleClients
         ? '同时有多个客户端在运行，点击下方列表里要连接的一个即可。'
-        : (known && known.reason) || status?.reason || hint || '点击下方按钮启动 WeGame，登录英雄联盟后会自动连接。'
+        : (status && status.reason) || (known && known.reason) || hint || '点击下方按钮启动 WeGame，登录英雄联盟后会自动连接。'
 
   return (
     <div className="nc-wrap">
@@ -73,7 +85,7 @@ export default function NotConnected({ status, onElevate, hint }) {
           <div className="nc-heading">
             <div className="cd-eyebrow">
               <i className="cd-eyebrow-tick" aria-hidden="true" />
-              CLIENT LINK <em>//</em> {initialConnecting || connecting ? 'CONNECTING' : needsElevation ? 'ELEVATION REQUIRED' : offline ? 'OFFLINE' : 'CONNECTION ISSUE'}
+              CLIENT LINK <em>//</em> {initialConnecting || connecting ? 'CONNECTING' : needsElevation ? 'ELEVATION REQUIRED' : probeFailed ? 'PROBE FAILED' : offline ? 'OFFLINE' : 'CONNECTION ISSUE'}
             </div>
             <h2 className="nc-title">{title}</h2>
           </div>
@@ -125,8 +137,8 @@ export default function NotConnected({ status, onElevate, hint }) {
 
         <div className="nc-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {needsElevation && onElevate ? (
-            <button className="btn primary nc-btn" onClick={onElevate}>
-              以管理员身份重启
+            <button className="btn primary nc-btn" onClick={elevate} disabled={elevateBusy}>
+              {elevateBusy ? '正在重启…' : '以管理员身份重启'}
             </button>
           ) : offline && missingGame ? (
             <button className="btn primary nc-btn" onClick={onChooseWeGamePath} disabled={gameBusy}>
@@ -142,7 +154,7 @@ export default function NotConnected({ status, onElevate, hint }) {
           ) : null}
         </div>
 
-        {status && status.reason && !needsElevation && !known && status.reason !== desc ? (
+        {status && status.reason && !known && status.reason !== desc ? (
           <div className="nc-detail">{status.reason}</div>
         ) : null}
       </div>

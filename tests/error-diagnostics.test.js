@@ -74,4 +74,13 @@ test('error catalog maps aliases and returns structured known errors', () => {
   assert.equal(getKnownError('NOT_A_REAL_CODE'), null)
   assert.ok(listErrorCodes().includes('WEGAME_NOT_FOUND'))
   assert.ok(listErrorCodes().includes('UPDATE_CHECKSUM_MISMATCH'))
+
+  assert.equal(normalizeCode('PROBE_FAILED'), 'PROCESS_PROBE_FAILED')
+  assert.equal(normalizeCode('CLIENT_PROBE_FAILED'), 'PROCESS_PROBE_FAILED')
+  const probe = getKnownError('PROCESS_PROBE_FAILED')
+  assert.ok(probe)
+  assert.equal(probe.title, '暂时无法检测客户端进程')
+  assert.ok(probe.actions.includes('retry') && probe.actions.includes('copyError'))
+  assert.equal(probe.actions.includes('elevate'), false, '探测失败不应引导管理员重启')
+  assert.ok(listErrorCodes().includes('PROCESS_PROBE_FAILED'))
 })
