@@ -804,7 +804,7 @@ let mockAppSettings = {
   defaultLoadCount: 50,
   champSelect: { overlayEnabled: true, showTeammates: true, showEnemies: true, showSide: true, showItems: true, showCommonChampions: true, inGameCapsule: true, suggestButton: true, sendSideHint: false, xOffset: 0, yOffset: 0, scale: 1 },
   autoPickBan: { enabled: false, mode: 'just-show', pickDelayMs: 0, banDelayMs: 0, picks: { top: [], jungle: [], mid: [], bottom: [], utility: [] }, bans: [] },
-  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoHonor: false, autoReconnect: false, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
+  automation: { autoAccept: false, autoStartMatchmaking: false, autoReturnToLobby: false, autoHonor: false, autoReconnect: false, autoCreateRoom: true, autoAcceptDelaySec: 0, autoStartDelaySec: 0 },
   inGameSend: { openChatKey: 'Enter', sendKey: 'Enter', preOpenDelayMs: 20, prePasteDelayMs: 20, preSendDelayMs: 100, preferClipboardPaste: false, blockKeyProtection: true, channel: 'team', lineIntervalMs: 65, tauntEnabled: false },
   voiceInput: { mode: 'hold', channel: 'current', hotkey: 'CapsLock', autoSend: true, hotkeyEnabled: true, hotwords: '', processEnabled: true, filter: true, polish: false, translate: false, recordsMode: 'capped', recordsMax: 1000, recordsAudio: false },
   game: { weGamePath: '' },
@@ -878,7 +878,7 @@ function mockAiGateData() {
     ...mockAiGate,
     lastError: '',
     recentActions: mockAiActions.slice(0, 20),
-    version: '1.1.76',
+    version: '1.1.77',
     userDataDir: 'C:\\mock',
     at: Date.now(),
   }
@@ -987,7 +987,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.76', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.77', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -1085,7 +1085,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.76' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.77' }, logFile: 'C:\\mock\\startup.log' } }),
   diagnosticExport: async () => ({
     ok: true,
     path: 'C:\\mock\\LeagueBuddy-诊断包.zip',
@@ -1446,9 +1446,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.76', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.77', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.76', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.77', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -3455,11 +3455,13 @@ for (const queue of MOCK_CLIENT_QUEUES) {
 }
 
 const MOCK_CUSTOM_PRESETS = [
-  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
-  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10 },
-  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2 },
-  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10 },
-  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'sr-blind', queueId: 3100, name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'sr-draft', queueId: 3110, name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10 },
+  { key: 'sr-1v1', queueId: 3100, name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2 },
+  { key: 'aram', queueId: 3200, name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'aram-draft', queueId: 3210, name: '嚎哭深渊 5v5 征召', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 2, maxParty: 10 },
+  { key: 'hex-aram', queueId: 3270, name: '海克斯大乱斗 5v5', gameMode: 'KIWI', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10 },
+  { key: 'practice', queueId: 3140, name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10 },
 ]
 
 const MOCK_CUSTOM_GAMES = [

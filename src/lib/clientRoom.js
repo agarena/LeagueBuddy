@@ -25,11 +25,13 @@ export const MODE_GROUPS = [
 ]
 
 export const CUSTOM_PRESETS = [
-  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
-  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
-  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
-  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
-  { key: 'practice', name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '训练模式房间，可以拉好友一起练习英雄、技能与连招' },
+  { key: 'sr-blind', queueId: 3100, name: '召唤师峡谷 5v5 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
+  { key: 'sr-draft', queueId: 3110, name: '召唤师峡谷 5v5 征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
+  { key: 'sr-1v1', queueId: 3100, name: '召唤师峡谷 1v1 自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
+  { key: 'aram', queueId: 3200, name: '嚎哭深渊 5v5 大乱斗', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
+  { key: 'aram-draft', queueId: 3210, name: '嚎哭深渊 5v5 征召', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '极地大乱斗征召模式' },
+  { key: 'hex-aram', queueId: 3270, name: '海克斯大乱斗 5v5', gameMode: 'KIWI', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '海克斯大乱斗自定义' },
+  { key: 'practice', queueId: 3140, name: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '训练模式房间，可以拉好友一起练习英雄、技能与连招' },
 ]
 
 // 大乱斗备选席：按阿卡丽（League Akari）的规则判断某个英雄现在能不能换

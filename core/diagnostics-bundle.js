@@ -240,6 +240,7 @@ function summarizeSettings(settings) {
       autoReturnToLobby: !!automation.autoReturnToLobby,
       autoHonor: !!automation.autoHonor,
       autoReconnect: !!automation.autoReconnect,
+      autoCreateRoom: automation.autoCreateRoom !== false,
       autoAcceptDelaySec: Number(automation.autoAcceptDelaySec) || 0,
       autoStartDelaySec: Number(automation.autoStartDelaySec) || 0,
     },

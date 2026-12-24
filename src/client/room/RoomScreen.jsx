@@ -41,9 +41,10 @@ export function allModeSummary(stats) {
 
 export default function RoomScreen({
   api, visible, lobby, summoner, showName, assets, members, maxMembers, activeQueue, localMember, busy,
-  friends, invited, onInvite, automation, onAutomationChange, autoStartPause, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onOpenStats,
+  friends, invited, onInvite, automation, onAutomationChange, autoStartPause, refreshNonce, renderModeMenu, onLeave, onReady, onStart, onFillBots, onOpenStats,
   search, readyCheck, tickNow, onCancelMatch, onAccept, onDecline, modeLocked = false,
 }) {
+  const autoCreateRoom = !!(automation && automation.autoCreateRoom)
   const readyInfo = partyReadySummary(lobby)
   const activeMode = useMemo(() => statsModeForQueue(activeQueue), [activeQueue && activeQueue.queueId, activeQueue && activeQueue.key])
   const modeKey = activeMode === 'all' ? 'all' : activeMode
@@ -121,12 +122,34 @@ export default function RoomScreen({
             renderModeMenu={renderModeMenu}
             triggerTitle="切换模式"
           />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoCreateRoom}
+            aria-label="自动建房"
+            title="启动时根据上一局模式自动创建房间"
+            className={'lb-switch lb-room-autocreate' + (autoCreateRoom ? ' on' : '')}
+            onClick={() => { if (typeof onAutomationChange === 'function') onAutomationChange({ autoCreateRoom: !autoCreateRoom }) }}
+          >
+            <i aria-hidden="true" />自动建房
+          </button>
         </div>
         <span className="lb-room-count"><b>{members.length} / {maxMembers}</b> 人在房间</span>
         <span className="spacer" />
         {!isCustom ? <AutomationSwitches automation={automation} onChange={onAutomationChange} autoStartPause={autoStartPause} /> : null}
         {hasMode && lobby.isLeader && startWhy && !matching ? <span className="lb-start-why" role="status">{startWhy}</span> : null}
         <div className="lb-room-actions">
+          {isCustom && lobby.isLeader && !matching ? (
+            <button
+              type="button"
+              className="lb-b2"
+              disabled={!!busy || !!modeLocked}
+              title="用中等难度人机补满房间空位"
+              onClick={onFillBots}
+            >
+              {busy === 'lobby:fillBots' ? '正在加满…' : '一键加满'}
+            </button>
+          ) : null}
           {matching ? (
             <>
               <span className="lb-b2 lb-matching-btn" role="timer" aria-label="已等待时间">

@@ -15,6 +15,9 @@ const {
   planAction,
   CHAMP_SELECT_SESSION_QUIT_PATH,
   CHAMP_SELECT_QUIT_PATH,
+  autoCreatePlanForLastGame,
+  botFillPlan,
+  setCustomQueues,
 } = require('../core/client/room')
 const { createClientService } = require('../electron/client-service')
 
@@ -817,5 +820,178 @@ test('client-service：退出选人 session/quit 失败时自动回退 dodge，�
   assert.ok(logs.some((line) => line.includes('客户端操作失败：champSelect:exit') && line.includes('Wrong HTTP method')))
   assert.ok(logs.some((line) => line.includes('客户端操作重试：champSelect:exit')))
   assert.ok(logs.some((line) => line.includes('客户端操作成功：champSelect:exit') && line.includes('第 2 种请求方式')))
+  service.stop()
+})
+
+test('自定义预设按 queueId 精确匹配，自动建房能还原上一局模式', () => {
+  const { setCustomQueues, planAction, autoCreatePlanForLastGame } = require('../core/client/room')
+  setCustomQueues([
+    { queueId: 3100, gameMode: 'CLASSIC', mapId: 11, name: '召唤师峡谷 自选 自定义' },
+    { queueId: 3110, gameMode: 'CLASSIC', mapId: 11, name: '召唤师峡谷 征召 自定义' },
+    { queueId: 3140, gameMode: 'PRACTICETOOL', mapId: 11, name: '多人 训练模式 自定义' },
+    { queueId: 3200, gameMode: 'ARAM', mapId: 12, name: '嚎哭深渊 自选 自定义' },
+    { queueId: 3270, gameMode: 'KIWI', mapId: 12, name: '海克斯大乱斗' },
+  ])
+  assert.equal(planAction({ type: 'lobby:createCustom', preset: 'sr-blind' }).requests[0].body.queueId, 3100)
+  assert.equal(planAction({ type: 'lobby:createCustom', preset: 'sr-draft' }).requests[0].body.queueId, 3110)
+  assert.equal(planAction({ type: 'lobby:createCustom', preset: 'aram' }).requests[0].body.queueId, 3200)
+  assert.equal(planAction({ type: 'lobby:createCustom', preset: 'hex-aram' }).requests[0].body.queueId, 3270)
+  assert.deepEqual(autoCreatePlanForLastGame({ queueId: 3110, gameMode: 'CLASSIC', gameType: 'CUSTOM_GAME', mapId: 11 }), { kind: 'custom', preset: 'sr-draft', queueId: 3110, label: '召唤师峡谷 5v5 征召' })
+  assert.deepEqual(autoCreatePlanForLastGame({ queueId: 3270, gameMode: 'KIWI', gameType: 'CUSTOM_GAME', mapId: 12 }), { kind: 'custom', preset: 'hex-aram', queueId: 3270, label: '海克斯大乱斗 5v5' })
+  assert.deepEqual(autoCreatePlanForLastGame({ queueId: 3140, gameMode: 'PRACTICETOOL', gameType: 'CUSTOM_GAME', mapId: 11 }), { kind: 'custom', preset: 'practice', queueId: 3140, label: '训练模式' })
+  assert.equal(autoCreatePlanForLastGame({ queueId: 420, gameMode: 'CLASSIC', gameType: 'MATCHED_GAME', mapId: 11 }).kind, 'queue')
+  assert.equal(autoCreatePlanForLastGame({ queueId: 420 }).queueId, 420)
+  assert.match(autoCreatePlanForLastGame(null).error, /没有读取到上一局/)
+  assert.equal(planAction({ type: 'lobby:create', queueId: 1750, auto: true }).error, undefined, '自动建房可尝试客户端队列，不受页面暂未支持限制')
+  assert.match(planAction({ type: 'lobby:create', queueId: 1750 }).error, /暂未支持/)
+  setCustomQueues([])
+})
+
+test('房间整理：自定义房容量按队伍人数计算，不采用客户端的 14 人上限', () => {
+  const lobby = normalizeLobby({
+    isCustom: true,
+    isLeader: true,
+    localMember: { summonerId: 1, summonerName: '甲', isLeader: true },
+    members: [{ summonerId: 1, summonerName: '甲', isLeader: true }],
+    gameConfig: { isCustom: true, queueId: 3110, gameMode: 'CLASSIC', maxLobbySize: 14, maxTeamSize: 5, numberOfTeamsInLobby: 2 },
+  })
+  assert.equal(lobby.isCustom, true)
+  assert.equal(lobby.maxLobbySize, 10)
+  const withBots = normalizeLobby({
+    isCustom: true,
+    isLeader: true,
+    localMember: { summonerId: 1, summonerName: '甲', isLeader: true },
+    members: [{ summonerId: 1, summonerName: '甲', isLeader: true }],
+    gameConfig: {
+      isCustom: true,
+      queueId: 3110,
+      maxTeamSize: 5,
+      numberOfTeamsInLobby: 2,
+      customTeam100: [{ summonerId: 1, summonerName: '甲', isLeader: true }],
+      customTeam200: [{ isBot: true, botId: 'b1', botChampionId: 1, botDifficulty: 'RSINTERMEDIATE' }, { isBot: true, botId: 'b2', botChampionId: 3, botDifficulty: 'RSINTERMEDIATE' }],
+    },
+  })
+  assert.equal(withBots.members.length, 3)
+  assert.equal(withBots.members.filter((m) => m.isBot).length, 2)
+  assert.equal(withBots.members.find((m) => m.botId === 'b1').teamId, 200)
+})
+
+test('一键加满：按房间空位分配双方人机，不重复选英雄，满房不再添加', () => {
+  const lobby = {
+    isCustom: true,
+    gameConfig: { isCustom: true, maxTeamSize: 5, numberOfTeamsInLobby: 2, customTeam100: [{ summonerId: 1 }], customTeam200: [] },
+  }
+  const bots = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: 'Bot' + (i + 1), active: true, botDifficulties: ['RSINTRO', 'RSBEGINNER', 'RSINTERMEDIATE'] }))
+  const plan = botFillPlan({ lobby, availableBots: bots })
+  assert.equal(plan.full, false)
+  assert.equal(plan.bots.length, 9)
+  assert.equal(plan.bots.filter((b) => b.teamId === '100').length, 4)
+  assert.equal(plan.bots.filter((b) => b.teamId === '200').length, 5)
+  assert.equal(new Set(plan.bots.map((b) => b.championId)).size, 9)
+  assert.ok(plan.bots.every((b) => b.botDifficulty === 'RSINTERMEDIATE'))
+  assert.deepEqual(plan.bots.filter((b) => b.teamId === '100').map((b) => b.position), ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM'])
+  assert.deepEqual(plan.bots.filter((b) => b.teamId === '200').map((b) => b.position), ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'])
+  const full = botFillPlan({ lobby: { ...lobby, gameConfig: { ...lobby.gameConfig, customTeam100: Array(5).fill({}), customTeam200: Array(5).fill({}) } }, availableBots: bots })
+  assert.equal(full.full, true)
+  assert.equal(full.bots.length, 0)
+  const notCustom = botFillPlan({ lobby: { gameConfig: { isCustom: false, maxTeamSize: 5 } }, availableBots: bots })
+  assert.match(notCustom.error, /自定义房间或训练模式/)
+  const few = botFillPlan({ lobby, availableBots: bots.slice(0, 2) })
+  assert.equal(few.bots.length, 2)
+  assert.equal(few.remaining, 7)
+})
+
+test('client-service：启动自动建房按上一局模式创建房间，且同一会话只执行一次', async () => {
+  let phase = 'None'
+  let lobby = null
+  const calls = []
+  const notices = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push(`${method} ${apiPath}${opts.body ? ' ' + JSON.stringify(opts.body) : ''}`)
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-game-queues/v1/queues') return { status: 200, json: [
+      { id: 3100, gameMode: 'CLASSIC', mapId: 11, isCustom: true, queueAvailability: 'Available', name: '召唤师峡谷 自选 自定义' },
+      { id: 3110, gameMode: 'CLASSIC', mapId: 11, isCustom: true, queueAvailability: 'Available', name: '召唤师峡谷 征召 自定义' },
+    ] }
+    if (apiPath.startsWith('/lol-match-history/v1/products/lol/current-summoner/matches')) return { status: 200, json: { games: { games: [{ gameId: 1, queueId: 3110, gameMode: 'CLASSIC', gameType: 'CUSTOM_GAME', mapId: 11 }] } } }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') {
+      phase = 'Lobby'
+      lobby = {
+        gameConfig: { queueId: opts.body.queueId, isCustom: true, gameMode: 'CLASSIC', customLobbyName: opts.body.customGameLobby.lobbyName, maxLobbySize: 10 },
+        isLeader: true,
+        localMember: { summonerId: 1, summonerName: '甲', isLeader: true },
+        members: [{ summonerId: 1, summonerName: '甲', isLeader: true }],
+      }
+      return { status: 200, json: lobby }
+    }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({
+    request,
+    discover: async () => ({ port: 1, token: 't' }),
+    broadcast: (channel, payload) => { if (channel === 'ingame:notice') notices.push(payload) },
+    now: () => 1000,
+    watch: false,
+    log: (line) => logs.push(line),
+    getSettings: () => ({ automation: { autoCreateRoom: true } }),
+  })
+  service.start()
+  await service.tick()
+  const posts = calls.filter((c) => c.startsWith('POST /lol-lobby/v2/lobby'))
+  assert.equal(posts.length, 1, '启动后只自动建一次房')
+  assert.ok(posts[0].includes('"queueId":3110'), '上一局是峡谷征召自定义，使用队列 3110')
+  assert.ok(posts[0].includes('"mutators":{"id":2}'))
+  assert.ok(logs.some((line) => line.includes('自动建房成功')))
+  assert.ok(notices.some((n) => n.type === 'auto-create' && n.ok === true && n.text.includes('召唤师峡谷 5v5 征召')))
+  await service.tick()
+  assert.equal(calls.filter((c) => c.startsWith('POST /lol-lobby/v2/lobby')).length, 1, '不会重复建房')
+  service.stop()
+})
+
+test('client-service：自定义房一键加满按空位逐个添加人机', async () => {
+  const phase = 'Lobby'
+  const rawLobby = {
+    isCustom: true,
+    isLeader: true,
+    localMember: { summonerId: 1, summonerName: '甲', isLeader: true },
+    members: [{ summonerId: 1, summonerName: '甲', isLeader: true }],
+    gameConfig: { isCustom: true, queueId: 3140, gameMode: 'PRACTICETOOL', maxTeamSize: 5, numberOfTeamsInLobby: 2, customTeam100: [{ summonerId: 1 }], customTeam200: [] },
+  }
+  const bots = Array.from({ length: 9 }, (_, i) => ({ active: true, id: i + 1, name: 'Bot' + (i + 1), botDifficulties: ['RSINTRO', 'RSBEGINNER', 'RSINTERMEDIATE'] }))
+  const calls = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push({ method, apiPath, body: opts.body })
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-game-queues/v1/queues') return { status: 200, json: [] }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 200, json: rawLobby }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    if (apiPath === '/lol-lobby/v2/lobby/custom/bots-enabled') return { status: 200, json: true }
+    if (apiPath === '/lol-lobby/v2/lobby/custom/available-bots') return { status: 200, json: bots }
+    if (apiPath === '/lol-lobby/v1/lobby/custom/bots' && method === 'POST') return { status: 204, json: {} }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false, log: (line) => logs.push(line) })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'lobby:fillBots' })
+  assert.equal(res.ok, true)
+  assert.equal(res.added, 9)
+  assert.equal(res.failed, 0)
+  const posts = calls.filter((c) => c.apiPath === '/lol-lobby/v1/lobby/custom/bots' && c.method === 'POST')
+  assert.equal(posts.length, 9)
+  assert.equal(posts.filter((c) => c.body.teamId === '100').length, 4)
+  assert.equal(posts.filter((c) => c.body.teamId === '200').length, 5)
+  assert.ok(posts.every((c) => c.body.botDifficulty === 'RSINTERMEDIATE'))
+  assert.ok(posts.every((c) => ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'].includes(c.body.position)))
+  assert.equal(new Set(posts.map((c) => c.body.championId)).size, 9)
+  assert.ok(logs.some((line) => line.includes('lobby:fillBots') && line.includes('添加 9/9')))
   service.stop()
 })

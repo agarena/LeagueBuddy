@@ -49,11 +49,16 @@ const FALLBACK_QUEUE_IDS = [430, 480, 420, 440, 4310, 450, 2400, 1750, 1090, 110
 
 // 自定义对局预设（与阿卡丽（League Akari）一致：customGameLobby + isCustom 通过 /lol-lobby/v2/lobby 创建）
 const CUSTOM_PRESETS = Object.freeze([
-  { key: 'sr-blind', name: '召唤师峡谷 5v5 自选', safeName: '峡谷自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
-  { key: 'sr-draft', name: '召唤师峡谷 5v5 征召', safeName: '峡谷征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
-  { key: 'sr-1v1', name: '召唤师峡谷 1v1 自选', safeName: '峡谷单挑', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
-  { key: 'aram', name: '嚎哭深渊 5v5 大乱斗', safeName: '嚎哭深渊', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
-  { key: 'practice', name: '训练模式', safeName: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
+  { key: 'sr-blind', queueId: 3100, name: '召唤师峡谷 5v5 自选', safeName: '峡谷自选', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '经典召唤师峡谷，10 人自选模式' },
+  { key: 'sr-draft', queueId: 3110, name: '召唤师峡谷 5v5 征召', safeName: '峡谷征召', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '带禁用与轮选顺序的 5v5 对战' },
+  { key: 'sr-random', queueId: 3120, name: '召唤师峡谷 全随机', safeName: '峡谷随机', gameMode: 'CLASSIC', mapId: 11, teamSize: 5, mutatorsId: 4, maxParty: 10, desc: '召唤师峡谷全随机自定义' },
+  { key: 'sr-1v1', queueId: 3100, name: '召唤师峡谷 1v1 自选', safeName: '峡谷单挑', gameMode: 'CLASSIC', mapId: 11, teamSize: 1, mutatorsId: 1, maxParty: 2, desc: '单挑练习，2 人房' },
+  { key: 'aram', queueId: 3200, name: '嚎哭深渊 5v5 大乱斗', safeName: '嚎哭深渊', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '极地大乱斗，随机英雄单线团战' },
+  { key: 'aram-draft', queueId: 3210, name: '嚎哭深渊 5v5 征召', safeName: '嚎哭征召', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 2, maxParty: 10, desc: '极地大乱斗征召模式' },
+  { key: 'aram-random', queueId: 3220, name: '嚎哭深渊 全随机', safeName: '嚎哭全随机', gameMode: 'ARAM', mapId: 12, teamSize: 5, mutatorsId: 4, maxParty: 10, desc: '极地大乱斗全随机自定义' },
+  { key: 'hex-aram', queueId: 3270, name: '海克斯大乱斗 5v5', safeName: '海克斯大乱斗', gameMode: 'KIWI', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '海克斯大乱斗自定义' },
+  { key: 'hex-aram-jade', queueId: 3280, name: '海克斯大乱斗 经典模式版', safeName: '海克斯经典', gameMode: 'KIWI_JADE', mapId: 12, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '海克斯大乱斗经典模式自定义' },
+  { key: 'practice', queueId: 3140, name: '训练模式', safeName: '训练模式', gameMode: 'PRACTICETOOL', mapId: 11, teamSize: 5, mutatorsId: 1, maxParty: 10, desc: '单人训练房，自由练习英雄、技能与连招' },
 ])
 
 // 客户端可能因房间名过滤返回 437 INVALID_LOBBY_NAME：改用预设的安全名 + 随机短码重试
@@ -354,9 +359,127 @@ function resetQueueCatalog() {
 // 按预设的 gameMode + mapId 精确匹配客户端里启用的自定义队列（不跨模式回退，避免把经典自定义建成训练模式）
 function customQueueForPreset(preset) {
   if (!preset) return null
+  const queueId = Number(preset.queueId) || 0
+  if (queueId > 0) {
+    const exact = activeCustomQueues.find((q) => Number(q.queueId) === queueId)
+    if (exact) return exact
+  }
   const mode = String(preset.gameMode || '').toUpperCase()
   const mapId = Number(preset.mapId) || 0
   return activeCustomQueues.find((q) => q.gameMode === mode && q.mapId === mapId) || null
+}
+
+function customPresetForQueueId(queueId) {
+  const id = Number(queueId) || 0
+  if (!id) return null
+  return CUSTOM_PRESETS.find((p) => p.key !== 'sr-1v1' && Number(p.queueId) === id) || null
+}
+
+function autoCreatePlanForLastGame(lastGame) {
+  if (!lastGame || typeof lastGame !== 'object') return { error: '没有读取到上一局对局记录' }
+  const queueId = Number(lastGame.queueId) || 0
+  const gameMode = String(lastGame.gameMode || '').toUpperCase()
+  const gameType = String(lastGame.gameType || '').toUpperCase()
+  const mapId = Number(lastGame.mapId) || 0
+  const isCustom = gameType === 'CUSTOM_GAME' || gameType === 'PRACTICETOOL' || gameMode === 'PRACTICETOOL' || queueId >= 3000
+  if (isCustom) {
+    const preset = customPresetForQueueId(queueId)
+    if (preset) return { kind: 'custom', preset: preset.key, queueId, label: preset.name }
+    if (gameMode === 'PRACTICETOOL') {
+      const practice = CUSTOM_PRESETS.find((p) => p.key === 'practice')
+      return { kind: 'custom', preset: practice.key, queueId: practice.queueId, label: practice.name }
+    }
+    if (gameMode === 'CLASSIC' && mapId === 11) {
+      const draft = CUSTOM_PRESETS.find((p) => p.key === 'sr-draft')
+      return { kind: 'custom', preset: draft.key, queueId: draft.queueId, label: draft.name }
+    }
+    if (gameMode === 'ARAM' && mapId === 12) {
+      const aram = CUSTOM_PRESETS.find((p) => p.key === 'aram')
+      return { kind: 'custom', preset: aram.key, queueId: aram.queueId, label: aram.name }
+    }
+    if (gameMode === 'KIWI' && mapId === 12) {
+      const hex = CUSTOM_PRESETS.find((p) => p.key === 'hex-aram')
+      return { kind: 'custom', preset: hex.key, queueId: hex.queueId, label: hex.name }
+    }
+    if (gameMode === 'KIWI_JADE' && mapId === 12) {
+      const hex = CUSTOM_PRESETS.find((p) => p.key === 'hex-aram-jade')
+      return { kind: 'custom', preset: hex.key, queueId: hex.queueId, label: hex.name }
+    }
+    return { error: `上一局自定义模式暂不支持自动建房（${gameMode || '未知'} / 地图 ${mapId || '未知'}）` }
+  }
+  if (queueId > 0) return { kind: 'queue', queueId, label: queueNameOf(queueId) || `队列 ${queueId}` }
+  return { error: '上一局没有可用的模式信息' }
+}
+
+const BOT_DIFFICULTY_PREFERENCE = ['RSINTERMEDIATE', 'MEDIUM', 'RSBEGINNER', 'RSINTRO']
+const BOT_POSITIONS = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY']
+
+function pickBotDifficulty(bot, fallback) {
+  const options = Array.isArray(bot && bot.botDifficulties) ? bot.botDifficulties.map((d) => String(d || '').toUpperCase()) : []
+  const wanted = String(fallback || 'RSINTERMEDIATE').toUpperCase()
+  for (const candidate of [wanted, ...BOT_DIFFICULTY_PREFERENCE]) {
+    if (options.includes(candidate)) return candidate
+  }
+  return wanted
+}
+
+function botFillPlan({ lobby, availableBots, difficulty = 'RSINTERMEDIATE' } = {}) {
+  const raw = lobby && typeof lobby === 'object' ? lobby : null
+  if (!raw || raw.errorCode) return { error: '当前没有房间' }
+  const config = raw.gameConfig && typeof raw.gameConfig === 'object' ? raw.gameConfig : {}
+  const isCustom = config.isCustom === true || raw.isCustom === true
+  if (!isCustom) return { error: '只有自定义房间或训练模式可以一键加满' }
+  const teamSize = Math.max(1, Number(config.maxTeamSize) || 5)
+  const teamCount = Math.max(1, Number(config.numberOfTeamsInLobby) || 2)
+  const teamIds = ['100', '200'].slice(0, teamCount)
+  const occupied = { '100': 0, '200': 0 }
+  const hasTeamArrays = Array.isArray(config.customTeam100) || Array.isArray(config.customTeam200)
+  if (hasTeamArrays) {
+    occupied['100'] = (Array.isArray(config.customTeam100) ? config.customTeam100 : []).filter(Boolean).length
+    occupied['200'] = (Array.isArray(config.customTeam200) ? config.customTeam200 : []).filter(Boolean).length
+  } else {
+    for (const member of Array.isArray(raw.members) ? raw.members : []) {
+      if (!member) continue
+      const teamId = String(member.teamId) === '200' ? '200' : '100'
+      if (occupied[teamId] < teamSize) occupied[teamId] += 1
+    }
+  }
+  const slots = []
+  for (const teamId of teamIds) {
+    for (let i = occupied[teamId]; i < teamSize; i += 1) slots.push(teamId)
+  }
+  if (!slots.length) return { full: true, slots: [], bots: [], teamSize, teamCount, occupied }
+  const teamPositions = {}
+  for (const teamId of teamIds) {
+    const rows = teamId === '100' ? config.customTeam100 : config.customTeam200
+    const used = new Set()
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!row || row.isBot) continue
+      const pos = String(row.firstPositionPreference || '').toUpperCase()
+      if (BOT_POSITIONS.includes(pos)) used.add(pos)
+    }
+    const available = BOT_POSITIONS.filter((pos) => !used.has(pos))
+    teamPositions[teamId] = available.length ? available : BOT_POSITIONS
+  }
+  const seen = new Set()
+  const bots = []
+  for (const item of Array.isArray(availableBots) ? availableBots : []) {
+    if (!item || typeof item !== 'object' || item.active === false) continue
+    const id = Number(item.id) || 0
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    bots.push({ id, name: String(item.name || ''), difficulty: pickBotDifficulty(item, difficulty) })
+  }
+  const picks = []
+  const cursor = { '100': 0, '200': 0 }
+  for (let i = 0; i < slots.length && i < bots.length; i += 1) {
+    const teamId = slots[i]
+    const positions = teamPositions[teamId] || BOT_POSITIONS
+    const position = positions[cursor[teamId] % positions.length] || 'TOP'
+    cursor[teamId] += 1
+    picks.push({ teamId, championId: bots[i].id, botDifficulty: bots[i].difficulty, position, name: bots[i].name })
+  }
+  return { full: false, slots, bots: picks, remaining: slots.length - picks.length, teamSize, teamCount, occupied }
 }
 
 function getQueueCatalog() {
@@ -432,29 +555,34 @@ function memberName(raw) {
   return ''
 }
 
-function normalizeLobbyMember(raw, self = {}) {
+function normalizeLobbyMember(raw, self = {}, teamIdOverride = 0) {
   if (!raw || typeof raw !== 'object') return null
   const summonerId = Number(raw.summonerId != null ? raw.summonerId : raw.id) || null
   const puuid = raw.puuid ? String(raw.puuid) : ''
   const selfSummonerId = Number(self.selfSummonerId) || 0
   const selfPuuid = self.selfPuuid ? String(self.selfPuuid) : ''
-  const isSelf = raw.isLocalPlayer === true ||
+  const isBot = raw.isBot === true
+  const isSelf = !isBot && (raw.isLocalPlayer === true ||
     (selfSummonerId > 0 && summonerId === selfSummonerId) ||
-    (!!selfPuuid && puuid === selfPuuid)
+    (!!selfPuuid && puuid === selfPuuid))
   const position = String(raw.firstPositionPreference || '').toLowerCase()
   return {
     summonerId,
     puuid,
-    name: memberName(raw),
+    name: memberName(raw) || (isBot ? '人机' : ''),
     gameName: raw.gameName ? String(raw.gameName) : '',
     tagLine: raw.tagLine ? String(raw.tagLine) : '',
     level: Number(raw.summonerLevel) || null,
     iconId: Number(raw.summonerIconId) || 0,
     isSelf,
-    isLeader: raw.isLeader === true || raw.isOwner === true,
-    ready: raw.ready !== false,
+    isBot,
+    botId: raw.botId ? String(raw.botId) : '',
+    championId: Number(raw.botChampionId) || 0,
+    botDifficulty: String(raw.botDifficulty || ''),
+    isLeader: !isBot && (raw.isLeader === true || raw.isOwner === true),
+    ready: isBot ? true : raw.ready !== false,
     allowedStartActivity: raw.allowedStartActivity !== false,
-    teamId: Number(raw.teamId) || 0,
+    teamId: Number(raw.teamId) || Number(teamIdOverride) || 0,
     position,
   }
 }
@@ -471,7 +599,7 @@ function normalizeLobby(raw, self = {}) {
   for (const row of memberRows) {
     const member = normalizeLobbyMember(row, self)
     if (!member) continue
-    const key = member.puuid || `sid:${member.summonerId || ''}`
+    const key = member.isBot ? `bot:${member.botId || `${member.championId}:${members.length}`}` : (member.puuid || `sid:${member.summonerId || ''}`)
     if (seen.has(key)) continue
     seen.add(key)
     members.push(member)
@@ -479,9 +607,22 @@ function normalizeLobby(raw, self = {}) {
   if (localRaw) {
     const local = normalizeLobbyMember(localRaw, self)
     if (local) {
-      const key = local.puuid || `sid:${local.summonerId || ''}`
+      const key = local.isBot ? `bot:${local.botId || 'local'}` : (local.puuid || `sid:${local.summonerId || ''}`)
       if (!seen.has(key)) members.unshift({ ...local, isSelf: true })
     }
+  }
+  const teamRows = [
+    ...(Array.isArray(config.customTeam100) ? config.customTeam100.map((row) => ({ row, teamId: 100 })) : []),
+    ...(Array.isArray(config.customTeam200) ? config.customTeam200.map((row) => ({ row, teamId: 200 })) : []),
+  ]
+  for (const { row, teamId } of teamRows) {
+    if (!row || row.isBot !== true) continue
+    const bot = normalizeLobbyMember(row, self, teamId)
+    if (!bot) continue
+    const key = `bot:${bot.botId || `${teamId}:${bot.championId}:${members.length}`}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    members.push(bot)
   }
   members.sort((a, b) => Number(b.isLeader) - Number(a.isLeader) || Number(b.isSelf) - Number(a.isSelf))
   const localMember = members.find((m) => m.isSelf) || null
@@ -508,7 +649,9 @@ function normalizeLobby(raw, self = {}) {
     isCustom: isCustomLobby,
     lobbyName: String(config.customLobbyName || raw.lobbyName || '').trim(),
     gameMode: String(config.gameMode || ''),
-    maxLobbySize: Number(config.maxLobbySize) || Number(config.maxHumanPlayers) || customMax || (queue ? queue.maxParty : (isCustomLobby ? 10 : 5)),
+    maxLobbySize: isCustomLobby
+      ? (customMax || Number(config.maxLobbySize) || Number(config.maxHumanPlayers) || 10)
+      : (Number(config.maxLobbySize) || Number(config.maxHumanPlayers) || customMax || (queue ? queue.maxParty : 5)),
     isLeader,
     canStartActivity: raw.canStartActivity === true && (isLeader || (localMember ? localMember.allowedStartActivity : false)),
     localReady: localMember ? localMember.ready !== false : false,
@@ -833,7 +976,7 @@ function planAction(payload) {
       const queueId = Number(p.queueId) || (queue ? Number(queue.queueId) : 0) || 0
       if (!queueId) return { error: '未知的排队模式' }
       if (queue && queue.available === false) return { error: '这个模式当前客户端暂未开放，请换一个可用的模式' }
-      if (queue && queue.buildable === false) return { error: '这个模式暂未支持建房，后续测试通过后会开放' }
+      if (queue && queue.buildable === false && p.auto !== true) return { error: '这个模式暂未支持建房，后续测试通过后会开放' }
       const requests = []
       // 已经在房间里时先离开旧房间再创建，否则部分客户端版本会保留原房间（点了模式没变化）
       if (p.replace === true) requests.push({ method: 'DELETE', path: '/lol-lobby/v2/lobby', optional: true, waitGone: true })
@@ -1067,6 +1210,10 @@ module.exports = {
   setCustomQueues,
   getCustomQueues,
   customQueueForPreset,
+  customPresetForQueueId,
+  autoCreatePlanForLastGame,
+  botFillPlan,
+  pickBotDifficulty,
   queueByKey,
   queueById,
   queueNameOf,

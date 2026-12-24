@@ -30,6 +30,9 @@ const {
   customQueuesFromClient,
   setCustomQueues,
   getCustomQueues,
+  CUSTOM_PRESETS,
+  autoCreatePlanForLastGame,
+  botFillPlan,
   planAction,
 } = require('../core/client/room')
 
@@ -85,6 +88,7 @@ function createClientService(options = {}) {
   const broadcast = typeof options.broadcast === 'function' ? options.broadcast : () => {}
   const now = typeof options.now === 'function' ? options.now : Date.now
   const log = typeof options.log === 'function' ? options.log : () => {}
+  const getSettings = typeof options.getSettings === 'function' ? options.getSettings : null
   const eventLog = options.eventLog || options.aiEventLog || null
   const events = createEventEmitter({ eventLog, now })
 
@@ -121,6 +125,8 @@ function createClientService(options = {}) {
   // 选人会话里没带聊天房间时，从会话列表里找；5 秒内不重复找
   const CHAT_ROOM_PROBE_MS = 5 * 1000
   let chatRoomProbe = { at: 0, room: '' }
+  let autoCreateAttempted = false
+  let autoCreateBusy = false
 
   async function lcu(conn, apiPath, reqOptions = {}) {
     try {
@@ -837,6 +843,10 @@ function createClientService(options = {}) {
         selfSummonerId: (summoner && summoner.summonerId) || (conn.summoner && conn.summoner.summonerId) || 0,
       })
 
+      if (phase === 'Lobby' || phase === 'None') {
+        try { await maybeAutoCreateRoom(conn, phase, lobby) } catch { /* 自动建房失败不影响正常状态刷新 */ }
+      }
+
       if (ACTIVE_PHASES.has(phase)) scheduleHeartbeat()
     } finally {
       ticking = false
@@ -881,6 +891,188 @@ function createClientService(options = {}) {
     return false
   }
 
+  async function fetchLastGame(conn) {
+    let res = null
+    try {
+      res = await request(conn, '/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=1', { timeout: 8000 })
+    } catch (error) {
+      return { error: (error && error.message) || '读取上一局记录失败' }
+    }
+    if (!res || res.status < 200 || res.status >= 300) return { error: `读取上一局记录失败（HTTP ${res ? res.status : 0}）` }
+    const games = res.json && res.json.games && res.json.games.games
+    const game = Array.isArray(games) ? games.find(Boolean) : null
+    return game ? { game } : { error: '没有读取到上一局对局记录' }
+  }
+
+  async function executeAutoPlan(conn, plan) {
+    for (const step of plan.requests) {
+      const attempts = [step, ...(Array.isArray(step.alternates) ? step.alternates : [])]
+      let ok = false
+      let status = 0
+      let message = ''
+      for (let index = 0; index < attempts.length; index += 1) {
+        const current = attempts[index] === step ? step : { method: step.method, path: step.path, ...attempts[index] }
+        let res = null
+        try {
+          res = await request(conn, current.path, { method: current.method, body: current.body == null ? null : current.body, timeout: current.timeout || 6000 })
+        } catch (error) {
+          message = (error && error.message) || '请求失败'
+          continue
+        }
+        if (res && res.status >= 200 && res.status < 300) {
+          ok = true
+          break
+        }
+        status = res ? res.status : 0
+        try {
+          if (res && res.json && (res.json.message || res.json.errorCode)) message = String(res.json.message || res.json.errorCode)
+          else if (res && typeof res.text === 'string' && res.text) message = res.text.slice(0, 120)
+        } catch {
+          message = ''
+        }
+        log(`自动建房重试：${current.method} ${current.path} → HTTP ${status} ${message || '无响应'}`)
+      }
+      if (!ok) return { ok: false, status, error: describeLcuError(message, message || `客户端返回 ${status || '无响应'}`) }
+    }
+    return { ok: true }
+  }
+
+  async function maybeAutoCreateRoom(conn, phase, lobby) {
+    if (autoCreateAttempted || autoCreateBusy) return
+    if (phase !== 'Lobby' && phase !== 'None') return
+    const settings = getSettings ? getSettings() : null
+    const auto = settings && settings.automation
+    if (!auto || auto.autoCreateRoom !== true) return
+    autoCreateAttempted = true
+    if (lobby && lobby.exists) return
+    autoCreateBusy = true
+    try {
+      const last = await fetchLastGame(conn)
+      if (last.error) {
+        log(`自动建房跳过：${last.error}`)
+        return
+      }
+      const planInfo = autoCreatePlanForLastGame(last.game)
+      if (planInfo.error) {
+        log(`自动建房跳过：${planInfo.error}`)
+        broadcast('ingame:notice', { type: 'auto-create', ok: false, text: `自动建房失败：${planInfo.error}` })
+        return
+      }
+      let planPayload
+      if (planInfo.kind === 'custom') {
+        const preset = CUSTOM_PRESETS.find((item) => item.key === planInfo.preset) || null
+        if (!preset) {
+          log(`自动建房跳过：未找到自定义模式预设 ${planInfo.preset}`)
+          return
+        }
+        if (!getCustomQueues().length) {
+          try {
+            const queuesRes = await request(conn, '/lol-game-queues/v1/queues', { timeout: 8000 })
+            if (queuesRes && queuesRes.status >= 200 && queuesRes.status < 300 && Array.isArray(queuesRes.json)) {
+              const customQueues = customQueuesFromClient(queuesRes.json)
+              if (customQueues.length) setCustomQueues(customQueues)
+            }
+          } catch { /* 下面 planAction 会给出明确错误 */ }
+        }
+        planPayload = { type: 'lobby:createCustom', preset: preset.key, name: preset.name, replace: false }
+      } else {
+        planPayload = { type: 'lobby:create', queueId: planInfo.queueId, auto: true, replace: false }
+      }
+      const plan = planAction(planPayload)
+      if (plan.error) {
+        log(`自动建房失败：${plan.error}`)
+        broadcast('ingame:notice', { type: 'auto-create', ok: false, text: `自动建房失败：${plan.error}` })
+        return
+      }
+      const result = await executeAutoPlan(conn, plan)
+      if (!result.ok) {
+        log(`自动建房失败：上一局队列=${planInfo.queueId || ''} ${result.error}`)
+        broadcast('ingame:notice', { type: 'auto-create', ok: false, text: `自动建房失败：${result.error}` })
+        return
+      }
+      log(`自动建房成功：上一局队列=${planInfo.queueId || ''}，已创建「${planInfo.label}」房间`)
+      broadcast('ingame:notice', { type: 'auto-create', ok: true, text: `已自动创建「${planInfo.label}」房间` })
+      scheduleTick(80)
+    } catch (error) {
+      const message = (error && error.message) || '未知错误'
+      log(`自动建房失败：${message}`)
+      broadcast('ingame:notice', { type: 'auto-create', ok: false, text: `自动建房失败：${message}` })
+    } finally {
+      autoCreateBusy = false
+    }
+  }
+
+  async function fillLobbyWithBots(conn) {
+    const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
+    const phase = typeof phaseRaw === 'string' ? phaseRaw : (phaseRaw && phaseRaw.phase) || ''
+    if (phase !== 'Lobby') return { ok: false, type: 'lobby:fillBots', error: '当前不在房间中，无法一键加满' }
+    const lobbyRes = await request(conn, '/lol-lobby/v2/lobby', { timeout: 6000 })
+    if (!lobbyRes || lobbyRes.status < 200 || lobbyRes.status >= 300 || !lobbyRes.json) {
+      return { ok: false, type: 'lobby:fillBots', error: '当前没有房间' }
+    }
+    const raw = lobbyRes.json
+    const config = raw.gameConfig && typeof raw.gameConfig === 'object' ? raw.gameConfig : {}
+    const isCustom = config.isCustom === true || raw.isCustom === true
+    if (!isCustom) return { ok: false, type: 'lobby:fillBots', error: '只有自定义房间或训练模式可以一键加满' }
+    const local = raw.localMember && typeof raw.localMember === 'object'
+      ? raw.localMember
+      : (Array.isArray(raw.members) ? raw.members.find((m) => m && m.isLocalPlayer) : null)
+    const isLeader = raw.isLeader === true || config.isLeader === true || !!(local && (local.isLeader === true || local.isOwner === true))
+    if (!isLeader) return { ok: false, type: 'lobby:fillBots', error: '只有房主可以添加人机' }
+    const [enabledRes, botsRes] = await Promise.all([
+      request(conn, '/lol-lobby/v2/lobby/custom/bots-enabled', { timeout: 5000 }),
+      request(conn, '/lol-lobby/v2/lobby/custom/available-bots', { timeout: 6000 }),
+    ])
+    if (enabledRes && enabledRes.status >= 200 && enabledRes.status < 300 && enabledRes.json === false) {
+      return { ok: false, type: 'lobby:fillBots', error: '当前房间不允许添加人机' }
+    }
+    if (!botsRes || botsRes.status < 200 || botsRes.status >= 300 || !Array.isArray(botsRes.json)) {
+      return { ok: false, type: 'lobby:fillBots', error: '读取可用人机列表失败，请稍后再试' }
+    }
+    const plan = botFillPlan({ lobby: raw, availableBots: botsRes.json })
+    if (plan.error) return { ok: false, type: 'lobby:fillBots', error: plan.error }
+    if (plan.full) return { ok: true, type: 'lobby:fillBots', added: 0, failed: 0, planned: 0, full: true, message: '房间已经满了，不需要加人' }
+    if (!plan.bots.length) return { ok: false, type: 'lobby:fillBots', error: '客户端暂时没有可用人机' }
+    let added = 0
+    let failed = 0
+    let lastError = ''
+    for (const bot of plan.bots) {
+      let res = null
+      try {
+        res = await request(conn, '/lol-lobby/v1/lobby/custom/bots', {
+          method: 'POST',
+          body: { botDifficulty: bot.botDifficulty, championId: bot.championId, teamId: bot.teamId, position: bot.position },
+          timeout: 5000,
+        })
+      } catch (error) {
+        lastError = (error && error.message) || '请求失败'
+      }
+      if (res && res.status >= 200 && res.status < 300) {
+        added += 1
+        continue
+      }
+      failed += 1
+      let code = lastError
+      try {
+        if (res && res.json && (res.json.message || res.json.errorCode)) code = String(res.json.message || res.json.errorCode)
+        else if (res) code = `HTTP ${res.status}`
+      } catch { /* ignore */ }
+      lastError = code || '添加人机失败'
+      log(`客户端操作失败：lobby:fillBots POST /lol-lobby/v1/lobby/custom/bots → ${lastError}`)
+    }
+    if (!added && failed) return { ok: false, type: 'lobby:fillBots', error: describeLcuError(lastError, lastError || '添加人机失败'), added, failed, planned: plan.bots.length }
+    log(`客户端操作成功：lobby:fillBots 添加 ${added}/${plan.bots.length} 个人机`)
+    return {
+      ok: true,
+      type: 'lobby:fillBots',
+      added,
+      failed,
+      planned: plan.bots.length,
+      remaining: plan.remaining,
+      message: failed ? `已添加 ${added} 个人机，${failed} 个添加失败` : `已添加 ${added} 个人机`,
+    }
+  }
+
   async function runAction(payload) {
     const p = payload && typeof payload === 'object' ? payload : {}
     const type = String(p.type || '')
@@ -904,6 +1096,15 @@ function createClientService(options = {}) {
     }
     const conn = await discover({ force: false })
     if (!conn) return { ok: false, error: '客户端未连接' }
+
+    if (type === 'lobby:fillBots') {
+      const result = await fillLobbyWithBots(conn)
+      if (result.ok && p.refresh !== false) {
+        await tick().catch(() => {})
+        scheduleTick(80)
+      }
+      return result
+    }
 
     // 自己开始匹配 / 建房 / 离开房间：清掉「手动拒绝」导致的自动匹配临时暂停
     if (type === 'queue:start' || type === 'lobby:create' || type === 'lobby:createCustom' || type === 'lobby:leave' || type === 'customGames:join') {

@@ -215,3 +215,17 @@ test('客户端房间首页：多人时队伍合体栏保持原有合体战绩�
   const loading = renderTeamBar({ memberCount: 2, loading: true, synergy: null })
   assert.match(loading, /正在统计队伍合体战绩/)
 })
+
+test('客户端房间首页：模式选择旁有自动建房开关，自定义房房主有一键加满按钮', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  const RoomScreen = loadBundled('src/client/room/RoomScreen.jsx').default
+  const html = renderToStaticMarkup(React.createElement(RoomScreen, roomProps(lib, { automation: { autoCreateRoom: true } })))
+  assert.match(html, /role="switch" aria-checked="true" aria-label="自动建房"/)
+  assert.match(html, /自动建房/)
+  assert.doesNotMatch(html, /一键加满/)
+
+  const custom = { ...virtualLobby(lib), virtual: false, isCustom: true, maxLobbySize: 10, isLeader: true }
+  const customHtml = renderToStaticMarkup(React.createElement(RoomScreen, roomProps(lib, { lobby: custom, maxMembers: 10, automation: { autoCreateRoom: false } })))
+  assert.match(customHtml, /aria-checked="false" aria-label="自动建房"/)
+  assert.match(customHtml, /一键加满/)
+})

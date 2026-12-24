@@ -9,6 +9,8 @@
   background: linear-gradient(180deg, rgba(8, 17, 26, 0.96), rgba(8, 17, 26, 0.72));
   border-bottom: 1px solid var(--lb-line-soft);
 }
+.lb-room-head .lb-room-mode { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.lb-room-head .lb-room-autocreate { white-space: nowrap; }
 .lb-room-head .lb-mode-select {
   display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
   border: 1px solid var(--lb-line); border-radius: var(--lb-r-md); background: var(--lb-panel);

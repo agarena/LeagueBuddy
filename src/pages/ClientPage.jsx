@@ -478,6 +478,11 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         p.name || preset.name
       )
     }
+    const onFillBots = async () => {
+      const res = await act({ type: 'lobby:fillBots' }, '')
+      if (res && res.ok !== false && res.message) notifySafe(res.message)
+      return res
+    }
     const onListCustomGames = () => act({ type: 'customGames:list' })
     const onJoinCustom = (payload) => {
       const p = payload || {}
@@ -532,6 +537,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
           autoStartPause={state.autoStartPause || null}
           refreshNonce={roomRefreshNonce}
           renderModeMenu={renderModeMenu}
+          onFillBots={onFillBots}
           onLeave={() => act({ type: 'lobby:leave' }, '已离开房间')}
           onReady={() => act({ type: 'lobby:ready', ready: !(localMember && localMember.ready !== false) }, localMember && localMember.ready !== false ? '已取消准备' : '已准备')}
           onStart={() => act({ type: 'queue:start' }, actualLobby && actualLobby.isCustom ? '已开始自定义对局，正在进入选人' : `已开始匹配 · ${activeQueue ? activeQueue.name : ''}`)}
