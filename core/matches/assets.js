@@ -9,6 +9,7 @@ const path = require('node:path')
 
 const connection = require('../lcu/connection')
 const { lcuRequest } = require('../lcu/api')
+const { isClassicChampion, filterChampions } = require('../lcu/filters')
 const releaseDb = require('../release')
 
 const TTL_MS = 24 * 60 * 60 * 1000
@@ -90,10 +91,26 @@ async function buildAssets(conn, request) {
 
   const champions = {}
   if (Array.isArray(championSummary)) {
+    // champion-summary 会带上经典/Jade 变体（如 60105、alias 以 Jade_ 开头），
+    // 它们在英雄池里与正常英雄同名，导致大量重复；复用藏品侧的经典判定做源头过滤，
+    // 并按名称去重（filterChampions 保留较小 id，即正常英雄）。
+    const candidates = []
     for (const entry of championSummary) {
       const id = pickId(entry, ['championId', 'id'])
       if (id == null || !entry.name) continue
-      champions[id] = { name: String(entry.name), alias: entry.alias ? String(entry.alias) : '' }
+      const candidate = {
+        id,
+        name: String(entry.name),
+        alias: entry.alias ? String(entry.alias) : '',
+        relatedPrimeItemId: entry.relatedPrimeItemId,
+        relatedPrimeContentId: entry.relatedPrimeContentId
+      }
+      if (isClassicChampion(candidate)) continue
+      candidates.push(candidate)
+    }
+    const { list } = filterChampions(candidates)
+    for (const entry of list) {
+      champions[entry.id] = { name: entry.name, alias: entry.alias }
     }
   }
 

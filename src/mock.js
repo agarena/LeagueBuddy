@@ -878,7 +878,7 @@ function mockAiGateData() {
     ...mockAiGate,
     lastError: '',
     recentActions: mockAiActions.slice(0, 20),
-    version: '1.1.75',
+    version: '1.1.76',
     userDataDir: 'C:\\mock',
     at: Date.now(),
   }
@@ -987,7 +987,7 @@ export const mockApi = {
     mockPinned = !mockPinned
     return { ok: true, data: { ok: true, pinned: mockPinned } }
   },
-  info: async () => ({ ok: true, data: { version: '1.1.75', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
+  info: async () => ({ ok: true, data: { version: '1.1.76', electron: '33.x', chrome: '130', userData: 'C:\\mock', dev: true } }),
   status: async () => {
     let stage = ''
     let offline = ''
@@ -1085,7 +1085,7 @@ export const mockApi = {
   launchWeGame: async () => ({ ok: true, data: { ok: true, executablePath: 'C:\\Program Files (x86)\\Tencent\\WeGame\\wegame.exe' } }),
   chooseWeGamePath: async () => ({ ok: true, data: { canceled: false } }),
   openLogFolder: async () => ({ ok: true, data: true }),
-  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.75' }, logFile: 'C:\\mock\\startup.log' } }),
+  diagnosticInfo: async () => ({ ok: true, data: { env: { version: '1.1.76' }, logFile: 'C:\\mock\\startup.log' } }),
   diagnosticExport: async () => ({
     ok: true,
     path: 'C:\\mock\\LeagueBuddy-诊断包.zip',
@@ -1446,9 +1446,9 @@ export const mockApi = {
     else if (op === 'clear') mockPoroConfig = { items: [], updatedAt: new Date().toISOString() }
     return { ok: true, data: mockPoroConfig }
   },
-  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.75', latest: null, releases: [], skipped: true } }),
+  checkUpdate: async () => ({ ok: true, data: { hasUpdate: false, currentVersion: '1.1.76', latest: null, releases: [], skipped: true } }),
   updateState: async () => ({ ok: true, data: { status: 'idle', progress: 0, lastResult: null } }),
-  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.75', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
+  updateDownload: async (version) => ({ ok: true, data: { status: 'ready', version: version || '1.1.76', progress: 100, received: 0, total: 0, stagedPath: 'C:\\mock\\updates\\mock.zip' } }),
   updateCancel: async () => ({ ok: true, data: true }),
   updateApply: async () => ({ ok: true, data: { started: true } }),
   updateOpenLog: async () => ({ ok: true, data: { opened: 'file', path: 'C:\\mock\\update.log' } }),
@@ -2660,6 +2660,9 @@ function mockTeamSynergyData(puuids, mode = 'all', count = 1000) {
     selfPuuid,
     memberPuuids: members,
     memberCount: members.length,
+    selfGames: 0,
+    selfWins: 0,
+    selfWinRate: null,
     togetherGames: 0,
     togetherWins: 0,
     togetherWinRate: null,
@@ -2681,6 +2684,8 @@ function mockTeamSynergyData(puuids, mode = 'all', count = 1000) {
   }
   const { rows } = mockValidGames(mode || 'all', count || 1000, selfPuuid)
   for (const { item, self } of rows) {
+    result.selfGames += 1
+    if (self.win === true) result.selfWins += 1
     for (const p of item.participants) {
       if (p && memberSet.has(p.puuid) && p.gameName) result.names[p.puuid] = p.tagLine ? `${p.gameName}#${p.tagLine}` : p.gameName
     }
@@ -2722,6 +2727,7 @@ function mockTeamSynergyData(puuids, mode = 'all', count = 1000) {
       })
     }
   }
+  result.selfWinRate = result.selfGames ? result.selfWins / result.selfGames : null
   result.togetherWinRate = result.togetherGames ? result.togetherWins / result.togetherGames : null
   const finish = (bucket) => {
     bucket.losses = bucket.games - bucket.wins

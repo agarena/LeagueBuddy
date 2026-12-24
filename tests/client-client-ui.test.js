@@ -115,9 +115,12 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
 
   // 选人：顺序条 + 舞台 + 队员卡 + 队伍聊天，三个页签
   const draft = read('src/client/draft/DraftScreen.jsx')
-  for (const text of ['d-bans', 'd-order', 'd-body', 'd-stage', 'd-tabs', '英雄池', '战绩查询', 'OP.GG', '退出选人', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit']) {
+  for (const text of ['d-bans', 'd-order', 'd-body', 'd-stage', 'd-tabs', '英雄池', '战绩查询', 'OP.GG', '退出选人', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit', 'isPlanningPhase', 'pickIntentAction', 'playableActions', '准备阶段']) {
     assert.ok(draft.includes(text), `DraftScreen missing ${text}`)
   }
+  assert.equal(draft.includes('退出当前选人'), false, '退出选人不再弹二次确认')
+  assert.equal(draft.includes('confirmExit'), false, '退出选人直接执行')
+  assert.equal(draft.includes('d-mask'), false, '选人页不再有退出确认遮罩')
   for (const forbidden of ['任务', '私聊', '语音', '占位', '即将接入']) {
     assert.equal(draft.includes(forbidden), false, `选人页不再放占位按钮或占位说明：${forbidden}`)
   }
@@ -210,6 +213,8 @@ test('客户端页面辅助函数：阶段判断、倒计时、房间准备、�
   assert.equal(lib.turnText({ turn: { active: true, isLocal: true, type: 'pick' } }), '轮到你选择')
   assert.equal(lib.turnText({ turn: { active: true, isLocal: false, side: 'enemy', type: 'pick' } }), '敌方正在选择')
   assert.equal(lib.turnText({ turn: { active: false } }), '等待其他玩家操作')
+  assert.equal(lib.turnText({ turn: { active: true, isLocal: true, type: 'ban' }, timer: { phase: 'PLANNING' } }), '准备阶段 · 可预选英雄')
+  assert.equal(lib.turnText({ turn: { active: false }, isPlanningPhase: true }), '准备阶段 · 可预选英雄')
   assert.equal(lib.timerRatio({ leftMs: 15000, totalMs: 30000 }), 0.5)
   assert.equal(lib.timerRatio({ leftMs: 1000, totalMs: 0 }), 0)
   assert.equal(lib.timerRatio({ leftMs: 1000, totalMs: 30000, isInfinite: true }), 0)
@@ -234,6 +239,44 @@ test('客户端页面辅助函数：阶段判断、倒计时、房间准备、�
   assert.equal(lib.championIconUrl(84), 'lcu://lol-game-data/assets/v1/champion-icons/84.png')
   assert.equal(lib.profileIconUrl(7), 'lcu://lol-game-data/assets/v1/profile-icons/7.jpg')
   assert.equal(lib.championIconUrl(0), '')
+})
+
+test('buildChampionPool：过滤经典/Jade 变体并按名称去重（collection 优先）', () => {
+  const lib = loadBundled('src/lib/clientRoom.js')
+  const pool = lib.buildChampionPool(
+    {
+      champions: [
+        { id: 67, name: '暗夜猎手', alias: 'Vayne', roles: ['bottom'], owned: true },
+        { id: 105, name: '法外狂徒', alias: 'Graves', roles: ['bottom'], owned: false },
+        { id: 60105, name: '法外狂徒', alias: 'Jade_Graves', roles: [], owned: true },
+        { id: 103, name: '九尾妖狐', alias: 'Jade_Ahri', roles: [], owned: true }
+      ]
+    },
+    {
+      champions: {
+        67: { name: '暗夜猎手', alias: 'Vayne' },
+        60067: { name: '暗夜猎手', alias: 'Jade_Vayne' },
+        105: { name: '法外狂徒', alias: 'Graves' },
+        60105: { name: '法外狂徒', alias: 'Jade_Graves' },
+        103: { name: '九尾妖狐', alias: 'Jade_Ahri' },
+        266: { name: '暗裔剑魔', alias: 'Aatrox' },
+        60266: { name: '暗裔剑魔', alias: 'Jade_Aatrox' },
+        9999: { name: '暗裔剑魔', alias: 'AatroxAlt' },
+        34: { name: '冰晶凤凰', alias: 'Anivia' }
+      }
+    }
+  )
+  const names = pool.map((c) => c.name)
+  assert.equal(new Set(names).size, names.length, '英雄池不应有重复名称')
+  assert.equal(pool.some((c) => c.id >= 60000 && c.id < 62000), false, '不应包含 60000+ 经典变体')
+  assert.equal(pool.some((c) => /^Jade_/i.test(c.alias || '')), false, '不应包含 Jade_ 别名')
+  assert.deepEqual(pool.map((c) => c.id).sort((a, b) => a - b), [34, 67, 105, 266])
+  assert.equal(pool.find((c) => c.name === '法外狂徒').id, 105)
+  assert.equal(pool.find((c) => c.name === '法外狂徒').owned, false, '同名优先保留 collection 数据')
+  assert.deepEqual(pool.map((c) => c.name), ['暗夜猎手', '暗裔剑魔', '冰晶凤凰', '法外狂徒'].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN')))
+  for (const champ of pool) {
+    assert.deepEqual(Object.keys(champ).sort(), ['alias', 'id', 'name', 'owned', 'roles'])
+  }
 })
 
 test('顶栏移除对局页，客户端页面补齐四类模式与创建/加入自定义对局', () => {

@@ -34,6 +34,9 @@ test('队伍合体：只统计自己参加、且至少两名房间成员同队�
   assert.equal(result.togetherGames, 2)
   assert.equal(result.togetherWins, 1)
   assert.equal(result.togetherWinRate, 0.5)
+  assert.equal(result.selfGames, 3, '本人整体有效对局包含没有房间队友的场次')
+  assert.equal(result.selfWins, 2)
+  assert.equal(result.selfWinRate, 2 / 3)
   assert.equal(result.bySize[3].games, 1)
   assert.equal(result.bySize[2].games, 1)
   assert.equal(result.fullTeam.games, 0, '没有五人齐的对局')
@@ -59,8 +62,45 @@ test('队伍合体：排除人机、重开与中断的对局，没有记录时�
   const result = computeTeamSynergy(store, SELF, [A])
   assert.equal(result.togetherGames, 0)
   assert.equal(result.togetherWinRate, null)
+  assert.equal(result.selfGames, 0, '重开、中断与人机都不算有效对局')
+  assert.equal(result.selfWins, 0)
+  assert.equal(result.selfWinRate, null, '0 场时整体胜率为空')
   assert.deepEqual(result.pairs, [])
   assert.deepEqual(result.recentTogether, [])
+})
+
+test('队伍合体：单人房间没有房间队友时也统计本人整体有效对局', () => {
+  const win = [player(SELF, 100, { win: true }), player('stranger', 200)]
+  const lose = [player(SELF, 100, { win: false }), player('stranger', 100)]
+  const remake = [player(SELF, 100, { remake: true, win: true })]
+  const abort = [player(SELF, 100, { abort: true, win: true })]
+  const pve = [player(SELF, 100, { win: true })]
+  const noSelf = [player('stranger', 100, { win: true })]
+  const store = storeOf(
+    [
+      game(1, 5000, win),
+      game(2, 4000, lose),
+      game(3, 3000, remake),
+      game(4, 2000, abort),
+      game(5, 1000, pve, { kind: 'pve' }),
+      game(6, 500, noSelf)
+    ],
+    { 1: win, 2: lose, 3: remake, 4: abort, 5: pve, 6: noSelf }
+  )
+  const result = computeTeamSynergy(store, SELF, [])
+  assert.equal(result.memberCount, 1)
+  assert.equal(result.selfGames, 2)
+  assert.equal(result.selfWins, 1)
+  assert.equal(result.selfWinRate, 0.5)
+  assert.equal(result.togetherGames, 0)
+  assert.equal(result.togetherWinRate, null)
+})
+
+test('队伍合体：没有任何对局时整体胜率为空', () => {
+  const result = computeTeamSynergy(storeOf([], {}), SELF, [])
+  assert.equal(result.selfGames, 0)
+  assert.equal(result.selfWins, 0)
+  assert.equal(result.selfWinRate, null)
 })
 
 test('队伍合体：五人齐单独统计，窗口上限按有效场数计', () => {
@@ -76,6 +116,9 @@ test('队伍合体：五人齐单独统计，窗口上限按有效场数计', ()
   const store = storeOf(games, participants)
   const result = computeTeamSynergy(store, SELF, all.slice(1), { count: 4 })
   assert.equal(result.togetherGames, 4, '只看最近 4 场有效对局')
+  assert.equal(result.selfGames, 4, '本人整体场次同样按窗口上限计')
+  assert.equal(result.selfWins, 2)
+  assert.equal(result.selfWinRate, 0.5)
   assert.equal(result.fullTeam.games, 4)
   assert.equal(result.fullTeam.winRate, 0.5)
   assert.equal(result.recentTogether.length, 4)

@@ -172,3 +172,46 @@ test('客户端房间首页：ClientPage 始终渲染房间，模式选择改为
   assert.doesNotMatch(page, /ModeDrawer/, '不能再使用侧边抽屉')
   assert.match(page, /renderModeMenu=/, '模式菜单由房间内下拉承载')
 })
+
+function renderTeamBar(props) {
+  const TeamBar = loadBundled('src/client/room/TeamBar.jsx').default
+  return renderToStaticMarkup(React.createElement(TeamBar, {
+    synergy: null, loading: false, error: '', scopeLabel: '全部模式', memberCount: 1, assets: null, now: 0, ...props,
+  }))
+}
+
+test('客户端房间首页：单人时队伍合体栏显示本人整体胜率与场次', () => {
+  const html = renderTeamBar({ memberCount: 1, synergy: { selfGames: 12, selfWins: 7, selfWinRate: 7 / 12, togetherGames: 0, togetherWins: 0, togetherWinRate: null, memberCount: 1 } })
+  assert.match(html, /个人整体战绩 · 全部模式/)
+  assert.match(html, /58%/)
+  assert.match(html, /<b>12<\/b> 场有效对局/)
+  assert.match(html, /7 胜/)
+  assert.doesNotMatch(html, /暂无记录/)
+})
+
+test('客户端房间首页：单人无对局时显示暂无记录，加载与出错如实提示', () => {
+  const empty = renderTeamBar({ memberCount: 1, synergy: { selfGames: 0, selfWins: 0, selfWinRate: null, togetherGames: 0, togetherWins: 0, togetherWinRate: null, memberCount: 1 } })
+  assert.match(empty, /个人整体战绩/)
+  assert.match(empty, /暂无记录/)
+
+  const loading = renderTeamBar({ memberCount: 1, loading: true, synergy: null })
+  assert.match(loading, /正在统计个人整体战绩/)
+
+  const failed = renderTeamBar({ memberCount: 1, error: '读取超时', synergy: null })
+  assert.match(failed, /个人整体战绩读取失败：读取超时/)
+})
+
+test('客户端房间首页：多人时队伍合体栏保持原有合体战绩逻辑', () => {
+  const html = renderTeamBar({
+    memberCount: 2,
+    synergy: { selfGames: 10, selfWins: 5, selfWinRate: 0.5, togetherGames: 3, togetherWins: 2, togetherWinRate: 2 / 3, memberCount: 2, pairs: [], recentTogether: [], fullTeam: { games: 0, wins: 0, winRate: null } },
+  })
+  assert.match(html, /队伍合体战绩 · 全部模式/)
+  assert.match(html, /67%/)
+  assert.match(html, /<b>3<\/b> 场一起组队/)
+  assert.doesNotMatch(html, /个人整体战绩/)
+  assert.doesNotMatch(html, /暂无记录/)
+
+  const loading = renderTeamBar({ memberCount: 2, loading: true, synergy: null })
+  assert.match(loading, /正在统计队伍合体战绩/)
+})

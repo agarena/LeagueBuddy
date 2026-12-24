@@ -38,11 +38,19 @@ function analyzeActions(session) {
   const isPickingNow = currentGroup.some((a) => a && a.type === 'pick' && a.isInProgress && !a.completed)
   const isBanningNow = currentGroup.some((a) => a && a.type === 'ban' && a.isInProgress && !a.completed)
   const firstUnfinishedPick = flat.find((a) => a && a.type === 'pick' && !a.completed) || null
-  const isPlanningPhase = !!session && (session.isPlanningPhase === true || (!isPickingNow && !isBanningNow && !!firstUnfinishedPick))
+  const timerPhase = String((session && session.timer && session.timer.phase) || '')
+  // 客户端在 PLANNING 阶段仍会把第一个 ban 标成 isInProgress，必须以真实阶段为准，不能自动禁用/锁定
+  const isPlanningPhase = !!session && (
+    timerPhase === 'PLANNING' ||
+    session.isPlanningPhase === true ||
+    (!isPickingNow && !isBanningNow && !!firstUnfinishedPick)
+  )
   const localCellId = Number(session && session.localPlayerCellId)
   const localGroupActions = currentGroup.filter((a) => a && Number(a.actorCellId) === localCellId)
-  const localAction = localGroupActions.find((a) => a.isInProgress && !a.completed) ||
-    localGroupActions.find((a) => !a.completed) || null
+  const localAction = isPlanningPhase
+    ? null
+    : (localGroupActions.find((a) => a.isInProgress && !a.completed) ||
+      localGroupActions.find((a) => !a.completed) || null)
   return {
     currentGroup,
     flat,

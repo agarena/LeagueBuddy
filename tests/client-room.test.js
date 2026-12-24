@@ -13,6 +13,7 @@ const {
   normalizeSearch,
   buildChampSelectView,
   planAction,
+  CHAMP_SELECT_SESSION_QUIT_PATH,
   CHAMP_SELECT_QUIT_PATH,
 } = require('../core/client/room')
 const { createClientService } = require('../electron/client-service')
@@ -337,6 +338,23 @@ test('BP 状态整理：我方按分路排序、禁用位、当前行动与本�
   assert.equal(enemyTurn.turn.isLocal, false)
   assert.equal(enemyTurn.localAction, null)
 
+  // 准备阶段（PLANNING）：ban 动作即使被客户端标成 isInProgress 也不能当成本地可提交动作
+  session.actions = [
+    [{ id: 30, actorCellId: 2, type: 'ban', championId: 0, completed: false, isInProgress: true }],
+    [{ id: 31, actorCellId: -1, type: 'ten_bans_reveal', championId: 0, completed: false, isInProgress: false }],
+    [{ id: 32, actorCellId: 2, type: 'pick', championId: 115, completed: false, isInProgress: false }],
+  ]
+  session.timer = { phase: 'PLANNING', adjustedTimeLeftInPhase: 14725, totalTimeInPhase: 15000, isInfinite: false }
+  const planning = buildChampSelectView({ session, selfPuuid: 'p-self' })
+  assert.equal(planning.isPlanningPhase, true)
+  assert.equal(planning.timer.phase, 'PLANNING')
+  assert.equal(planning.localAction, null, '准备阶段不能提交禁用或锁定')
+  assert.equal(planning.currentAction, null)
+  assert.equal(planning.turn.active, false)
+  assert.equal(planning.pickIntentAction.id, 32, '准备阶段只保留预选用的 pick 动作')
+  assert.equal(planning.actions.find((a) => a.id === 31).type, 'ten_bans_reveal', '仪式动作保留原类型，不能误当成 pick')
+  assert.equal(planning.actions.find((a) => a.id === 31).playable, false)
+
   // 空会话
   assert.equal(buildChampSelectView({ session: null }), null)
 })
@@ -378,7 +396,11 @@ test('LCU 请求规划：各操作的方法、路径与请求体', () => {
     assert.equal(swap.requests[0].path, `/lol-champ-select/v1/session/champion-swaps/7/${action}`)
     assert.equal(planAction({ type }).error, '缺少交换请求信息')
   }
-  assert.equal(planAction({ type: 'champSelect:exit' }).requests[0].path, CHAMP_SELECT_QUIT_PATH)
+  const exit = planAction({ type: 'champSelect:exit' })
+  assert.equal(exit.requests[0].method, 'POST')
+  assert.equal(exit.requests[0].path, CHAMP_SELECT_SESSION_QUIT_PATH)
+  assert.equal(exit.requests[0].alternates[0].path, '/lol-gameflow/v1/session/dodge')
+  assert.equal(exit.requests[0].alternates[1].path, CHAMP_SELECT_QUIT_PATH)
   assert.equal(planAction({ type: 'wat' }).error, '不支持的操作')
 })
 
@@ -401,6 +423,7 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return lobby ? { status: 200, json: lobby } : { status: 404, json: { errorCode: 'RESOURCE_NOT_FOUND' } }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'POST') { phase = 'Lobby'; lobby = { ...(lobby || {}), gameConfig: { queueId: opts.body.queueId, maxLobbySize: 5 }, localMember: { summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }, members: [{ summonerId: 100, summonerName: '晚风不渡', isLeader: true, ready: true }], canStartActivity: true }; return { status: 200, json: lobby } }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'DELETE') { lobby = null; return { status: 204, json: {} } }
+    if (apiPath === CHAMP_SELECT_SESSION_QUIT_PATH) { phase = 'Lobby'; session = null; return { status: 204, json: {} } }
     if (apiPath === CHAMP_SELECT_QUIT_PATH) { phase = 'Lobby'; session = null; return { status: 204, json: {} } }
     if (apiPath === '/lol-lobby/v2/lobby/invitations') return { status: 204, json: {} }
     if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: searchState }
@@ -440,7 +463,7 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   const skippedDodge = await service.runAction({ type: 'champSelect:dodge' })
   assert.equal(skippedDodge.ok, false)
   assert.match(skippedDodge.error, /不在选人阶段/)
-  assert.equal(calls.some((c) => c.includes(CHAMP_SELECT_QUIT_PATH)), false)
+  assert.equal(calls.some((c) => c.includes(CHAMP_SELECT_SESSION_QUIT_PATH)), false)
   const skippedAgain = await service.runAction({ type: 'playAgain' })
   assert.equal(skippedAgain.ok, false)
   assert.match(skippedAgain.error, /不在结算阶段/)
@@ -524,10 +547,10 @@ test('client-service：未连接、房间、匹配、准备确认、选人与退
   assert.equal(res.ok, true)
   assert.ok(calls.includes('PATCH /lol-champ-select/v1/session/actions/31 {"type":"pick","championId":84,"completed":true}'))
 
-  // 退出选人并回到房间：走 quitV2（视同秒退），客户端自己回到原房间，不再删除重建房间
+  // 退出选人并回到房间：优先走 session/quit，客户端自己回到原房间，不再删除重建房间
   res = await service.runAction({ type: 'champSelect:exit', returnToRoom: true })
   assert.equal(res.ok, true)
-  assert.ok(calls.some((c) => c.startsWith(`POST ${CHAMP_SELECT_QUIT_PATH} `)))
+  assert.ok(calls.some((c) => c === `POST ${CHAMP_SELECT_SESSION_QUIT_PATH}`))
   assert.equal(calls.includes('DELETE /lol-lobby/v2/lobby'), false)
   await service.tick()
   st = service.getState()
@@ -738,7 +761,7 @@ test('client-service：大乱斗自定义房名被过滤时改用安全名重试
   service.stop()
 })
 
-test('client-service：退出选人 quitV2 失败时自动回退 dodge，避免退出按钮失效', async () => {
+test('client-service：准备阶段（PLANNING）拒绝禁用/锁定提交，不发出 PATCH', async () => {
   const calls = []
   const logs = []
   const request = async (_conn, apiPath, opts = {}) => {
@@ -746,7 +769,41 @@ test('client-service：退出选人 quitV2 失败时自动回退 dodge，避免�
     calls.push(`${method} ${apiPath}`)
     if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
     if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'ChampSelect' }
-    if (apiPath.startsWith(CHAMP_SELECT_QUIT_PATH.split('?')[0])) return { status: 404, json: { message: 'Invalid URI format' } }
+    if (apiPath === '/lol-champ-select/v1/session') {
+      return {
+        status: 200,
+        json: {
+          localPlayerCellId: 1,
+          timer: { phase: 'PLANNING', adjustedTimeLeftInPhase: 14000, totalTimeInPhase: 15000 },
+          actions: [[{ id: 0, actorCellId: 1, type: 'ban', championId: 0, completed: false, isInProgress: true }]],
+        },
+      }
+    }
+    if (apiPath.startsWith('/lol-champ-select/v1/session/actions/')) return { status: 204, json: {} }
+    if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
+    return { status: 404, json: null }
+  }
+  const service = createClientService({ request, discover: async () => ({ port: 1, token: 't' }), broadcast: () => {}, now: () => 1000, watch: false, log: (line) => logs.push(line) })
+  service.start()
+  await service.tick()
+  const res = await service.runAction({ type: 'champSelect:commit', actionId: 0, championId: 67, actionType: 'ban' })
+  assert.equal(res.ok, false)
+  assert.equal(res.code, 'PLANNING_PHASE')
+  assert.match(res.error, /准备阶段/)
+  assert.equal(calls.some((line) => line.startsWith('PATCH /lol-champ-select/v1/session/actions/')), false)
+  assert.ok(logs.some((line) => line.includes('准备阶段只能预选')))
+  service.stop()
+})
+
+test('client-service：退出选人 session/quit 失败时自动回退 dodge，避免退出按钮失效', async () => {
+  const calls = []
+  const logs = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    const method = opts.method || 'GET'
+    calls.push(`${method} ${apiPath}`)
+    if (apiPath === '/lol-summoner/v1/current-summoner') return { status: 200, json: { summonerId: 1, puuid: 'p-self', gameName: '甲', tagLine: '1', summonerLevel: 10 } }
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: calls.some((line) => line.startsWith('POST /lol-gameflow/v1/session/dodge')) ? 'Lobby' : 'ChampSelect' }
+    if (apiPath === CHAMP_SELECT_SESSION_QUIT_PATH && method === 'POST') return { status: 405, json: { message: 'Wrong HTTP method for this URI' } }
     if (apiPath === '/lol-gameflow/v1/session/dodge' && method === 'POST') return { status: 204, json: {} }
     if (apiPath === '/lol-lobby/v2/lobby' && method === 'GET') return { status: 404, json: null }
     return { status: 404, json: null }
@@ -757,7 +814,7 @@ test('client-service：退出选人 quitV2 失败时自动回退 dodge，避免�
   const res = await service.runAction({ type: 'champSelect:exit', refresh: false })
   assert.equal(res.ok, true)
   assert.ok(calls.some((line) => line.startsWith('POST /lol-gameflow/v1/session/dodge')))
-  assert.ok(logs.some((line) => line.includes('客户端操作失败：champSelect:exit') && line.includes('Invalid URI format')))
+  assert.ok(logs.some((line) => line.includes('客户端操作失败：champSelect:exit') && line.includes('Wrong HTTP method')))
   assert.ok(logs.some((line) => line.includes('客户端操作重试：champSelect:exit')))
   assert.ok(logs.some((line) => line.includes('客户端操作成功：champSelect:exit') && line.includes('第 2 种请求方式')))
   service.stop()

@@ -57,7 +57,7 @@ export function aramBenchView(champSelect) {
     .map((item) => Number(item && item.championId) || 0)
     .filter(Boolean)
   const actions = Array.isArray(cs.actions) ? cs.actions : []
-  const localAction = cs.localAction || actions.find((a) => a && a.isLocal && a.isInProgress) || null
+  const localAction = cs.localAction || actions.find((a) => a && a.isLocal && a.isInProgress && (a.type === 'ban' || a.type === 'pick')) || null
   const pendingPick = allowSubset && localAction && localAction.type === 'pick' && !localAction.completed ? localAction : null
   const currentId = Number(cs.currentChampion || (cs.localMember && cs.localMember.championId)) || 0
   if (pendingPick) {
@@ -292,6 +292,7 @@ export function partyReadySummary(lobby) {
 
 export function turnText(champSelect) {
   if (!champSelect || !champSelect.turn) return '等待选人开始'
+  if (champSelect.isPlanningPhase || (champSelect.timer && champSelect.timer.phase === 'PLANNING')) return '准备阶段 · 可预选英雄'
   const turn = champSelect.turn
   if (!turn.active) return '等待其他玩家操作'
   if (turn.isLocal) return turn.type === 'ban' ? '轮到你禁用' : '轮到你选择'
@@ -352,32 +353,63 @@ export function buildOpggRoleMap(data) {
   return map
 }
 
+// 英雄池兜底过滤：经典/Jade 变体（60000–62000、Jade_ 别名）与正常英雄同名，直接剔除
+function isClassicPoolChampion(id, alias) {
+  const n = Number(id) || 0
+  if (n >= 60000 && n < 62000) return true
+  if (/^Jade_/i.test(String(alias || ''))) return true
+  return false
+}
+
 export function buildChampionPool(collection, assets) {
   const byId = new Map()
+  const nameToId = new Map()
   const collectionChampions = collection && Array.isArray(collection.champions) ? collection.champions : []
   for (const champ of collectionChampions) {
     const id = Number(champ && champ.id) || 0
     if (!id) continue
+    const name = String(champ.name || '')
+    const alias = String(champ.alias || '')
+    if (isClassicPoolChampion(id, alias)) continue
+    if (byId.has(id)) continue
+    if (name && nameToId.has(name)) {
+      // 同名去重：优先保留已拥有（collection）的条目，否则保留先出现的
+      const prevId = nameToId.get(name)
+      const prev = byId.get(prevId)
+      const owned = champ.owned !== false
+      if (!prev || prev.owned || !owned) continue
+      byId.delete(prevId)
+    }
     byId.set(id, {
       id,
-      name: String(champ.name || ''),
-      alias: String(champ.alias || ''),
+      name,
+      alias,
       roles: Array.isArray(champ.roles) ? champ.roles.map(normalizeRoleKey).filter(Boolean) : [],
       owned: champ.owned !== false,
     })
+    if (name) nameToId.set(name, id)
   }
   const assetChampions = assets && assets.champions && typeof assets.champions === 'object' ? assets.champions : null
   if (assetChampions) {
     for (const [idKey, entry] of Object.entries(assetChampions)) {
       const id = Number(idKey) || 0
       if (!id || !entry || !entry.name) continue
+      const alias = String(entry.alias || '')
+      if (isClassicPoolChampion(id, alias)) continue
       const prev = byId.get(id)
       if (prev) {
-        if (!prev.name) prev.name = String(entry.name)
-        if (!prev.alias && entry.alias) prev.alias = String(entry.alias)
-      } else {
-        byId.set(id, { id, name: String(entry.name), alias: String(entry.alias || ''), roles: [], owned: true })
+        if (!prev.name) {
+          prev.name = String(entry.name)
+          if (prev.name) nameToId.set(prev.name, prev.id)
+        }
+        if (!prev.alias && entry.alias) prev.alias = alias
+        continue
       }
+      const name = String(entry.name)
+      // 同名只保留一个：collection 数据与正常 id 已先入池，这里跳过重复
+      if (nameToId.has(name)) continue
+      byId.set(id, { id, name, alias, roles: [], owned: true })
+      nameToId.set(name, id)
     }
   }
   return Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'))

@@ -395,9 +395,9 @@ function describeLcuError(code, fallback) {
   return fallback || text || '操作失败'
 }
 
-// 退出选人：与阿卡丽一致，调用登录会话的 quitV2，客户端会按正常秒退流程回到原房间并取消匹配。
-// 不要用 DELETE /lol-lobby/v2/lobby：那会直接销毁房间，选人中途使用后客户端可能停在空闲阶段无法再开局。
-// args 的编码必须与 axios params 一致（空格编码为 +，不是 %20），否则客户端会返回 404 Invalid URI format。
+// 退出选人：当前客户端在自定义/征召选人阶段可用的是 session/quit（实测 204 并回到房间）。
+// quitV2 / dodge 作为旧版本或其他模式的兜底；不要用 DELETE /lol-lobby/v2/lobby，选人阶段会返回 405。
+const CHAMP_SELECT_SESSION_QUIT_PATH = '/lol-lobby-team-builder/champ-select/v1/session/quit'
 const CHAMP_SELECT_QUIT_ARGS = '["", "teambuilder-draft", "quitV2", ""]'
 const CHAMP_SELECT_QUIT_PATH = `/lol-login/v1/session/invoke?destination=lcdsServiceProxy&method=call&args=${encodeURIComponent(CHAMP_SELECT_QUIT_ARGS).replace(/%20/g, '+')}`
 const CHAMP_SELECT_QUIT_BODY = { data: ['', 'teambuilder-draft', 'quitV2', ''] }
@@ -629,37 +629,56 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
   const localCellId = Number(session.localPlayerCellId)
   const teamCellIds = new Set((base.myTeam || []).map((m) => Number(m.cellId)))
   const actions = []
+  const actionGroups = []
   const groups = Array.isArray(session.actions) ? session.actions : []
   for (const group of groups) {
     const list = Array.isArray(group) ? group : [group]
+    const parsedGroup = []
     for (const action of list) {
       if (!action || typeof action !== 'object') continue
       const actorCellId = Number(action.actorCellId)
-      const rawType = String(action.type || action.kind || 'pick').toLowerCase()
-      const type = rawType === 'ban' ? 'ban' : 'pick'
-      const championId = Number(action.championId) || 0
-      const completed = action.completed === true
-      const isInProgress = action.isInProgress === true
       if (!Number.isFinite(actorCellId)) continue
-      actions.push({
+      const rawType = String(action.type || action.kind || 'pick').toLowerCase()
+      const type = rawType === 'ban' ? 'ban' : (rawType === 'pick' ? 'pick' : rawType)
+      const playable = type === 'ban' || type === 'pick'
+      const item = {
         id: Number(action.id),
         actorCellId,
         type,
-        championId,
-        completed,
-        isInProgress,
+        playable,
+        championId: Number(action.championId) || 0,
+        completed: action.completed === true,
+        isInProgress: action.isInProgress === true,
         isAlly: teamCellIds.has(actorCellId),
         isLocal: Number.isFinite(localCellId) && actorCellId === localCellId,
-      })
+      }
+      actions.push(item)
+      parsedGroup.push(item)
     }
+    if (parsedGroup.length) actionGroups.push(parsedGroup)
   }
-  const currentAction = actions.find((a) => a.isInProgress) || null
-  const localAction = actions.find((a) => a.isLocal && a.isInProgress) || null
-  const bansRaw = session.bans && typeof session.bans === 'object' ? session.bans : {}
   const timerRaw = session.timer && typeof session.timer === 'object' ? session.timer : {}
+  const timerPhase = String(timerRaw.phase || '')
+  // 准备阶段（PLANNING）只能预选，客户端此时仍可能把第一个 ban 标成 isInProgress，不能当成可提交动作
+  const isPlanningPhase = timerPhase === 'PLANNING' || session.isPlanningPhase === true
+  const firstUnfinishedGroup = actionGroups.find((group) => group.some((a) => !a.completed)) || null
+  const currentAction = isPlanningPhase
+    ? null
+    : (actions.find((a) => a.playable && a.isInProgress && !a.completed) || null)
+  // 与阿卡丽一致：取第一个未完成动作组里属于本地玩家的动作，避免把仪式动作/别人的动作当成本地动作
+  const localGroupActions = firstUnfinishedGroup
+    ? firstUnfinishedGroup.filter((a) => a.isLocal && a.playable)
+    : []
+  const localAction = isPlanningPhase
+    ? null
+    : (localGroupActions.find((a) => a.isInProgress && !a.completed) ||
+      localGroupActions.find((a) => !a.completed) ||
+      null)
+  const pickIntentAction = actions.find((a) => a.isLocal && a.type === 'pick' && !a.completed) || null
+  const bansRaw = session.bans && typeof session.bans === 'object' ? session.bans : {}
   const timer = base.timer ? {
     ...base.timer,
-    phase: String(timerRaw.phase || ''),
+    phase: timerPhase,
   } : null
   const myTeam = sortTeamByRole(base.myTeam).map((m) => ({
     ...m,
@@ -708,6 +727,8 @@ function buildChampSelectView({ session, gameflow, selfPuuid = '', phase = 'Cham
     actions,
     currentAction,
     localAction,
+    pickIntentAction,
+    isPlanningPhase,
     turn: currentAction ? {
       active: true,
       type: currentAction.type,
@@ -1016,11 +1037,10 @@ function planAction(payload) {
       return {
         requests: [{
           method: 'POST',
-          path: CHAMP_SELECT_QUIT_PATH,
-          body: CHAMP_SELECT_QUIT_BODY,
+          path: CHAMP_SELECT_SESSION_QUIT_PATH,
           alternates: [
             { method: 'POST', path: CHAMP_SELECT_DODGE_PATH, body: CHAMP_SELECT_DODGE_BODY },
-            { method: 'DELETE', path: '/lol-lobby/v2/lobby' },
+            { method: 'POST', path: CHAMP_SELECT_QUIT_PATH, body: CHAMP_SELECT_QUIT_BODY },
           ],
         }],
       }
@@ -1061,5 +1081,6 @@ module.exports = {
   readyTimerMs,
   buildChampSelectView,
   planAction,
+  CHAMP_SELECT_SESSION_QUIT_PATH,
   CHAMP_SELECT_QUIT_PATH,
 }

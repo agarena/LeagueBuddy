@@ -716,6 +716,10 @@ function createClientService(options = {}) {
       } else if (benchHoldSessionActive) {
         resetBenchHoldSession()
       }
+      if (phase !== 'ChampSelect') {
+        chatRoomProbe = { at: 0, room: '' }
+        chatPeopleCache = { room: '', at: 0, value: null }
+      }
 
       if (phase === 'Matchmaking') {
         if (!searchStartedAt) searchStartedAt = now()
@@ -866,6 +870,17 @@ function createClientService(options = {}) {
     return false
   }
 
+  // 退出选人后轮询确认 gameflow 已经离开 ChampSelect，最多等 1.2 秒，避免界面继续停留在选人页
+  async function waitChampSelectGone(conn) {
+    for (let i = 0; i < 12; i += 1) {
+      const res = await lcu(conn, '/lol-gameflow/v1/gameflow-phase', { timeout: 1500 })
+      const current = typeof res === 'string' ? res : (res && res.phase) || ''
+      if (current && current !== 'ChampSelect') return true
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    return false
+  }
+
   async function runAction(payload) {
     const p = payload && typeof payload === 'object' ? payload : {}
     const type = String(p.type || '')
@@ -918,6 +933,38 @@ function createClientService(options = {}) {
       if (!toolRule.phases.includes(currentPhase)) {
         log(`客户端操作跳过：${type} 当前阶段=${currentPhase}（${toolRule.reason}）`)
         return { ok: false, error: toolRule.reason, type, skipped: true, phase: currentPhase }
+      }
+    }
+
+    // 禁用/锁定提交前用实时会话再校验一次阶段与动作归属：准备阶段（PLANNING）不能提交
+    if (type === 'champSelect:commit') {
+      const [phaseRes, sessionRes] = await Promise.all([
+        lcu(conn, '/lol-gameflow/v1/gameflow-phase'),
+        lcu(conn, '/lol-champ-select/v1/session'),
+      ])
+      const currentPhase = typeof phaseRes === 'string' ? phaseRes : (phaseRes && phaseRes.phase) || ''
+      if (!currentPhase) return { ok: false, error: '暂时读不到客户端当前阶段，请稍后再试', type }
+      if (currentPhase !== 'ChampSelect') {
+        log(`客户端操作跳过：${type} 当前阶段=${currentPhase}（不在选人阶段）`)
+        return { ok: false, error: '当前不在选人阶段，无法提交禁用或锁定', type, skipped: true, phase: currentPhase }
+      }
+      if (!sessionRes) return { ok: false, error: '读取当前选人会话失败，请稍后再试', type }
+      const timerPhase = String((sessionRes.timer && sessionRes.timer.phase) || '')
+      if (timerPhase === 'PLANNING' || sessionRes.isPlanningPhase === true) {
+        log(`客户端操作跳过：${type} 当前阶段=PLANNING（准备阶段只能预选，不能禁用或锁定）`)
+        return { ok: false, error: '准备阶段只能预选英雄，请等待禁用/选择阶段开始', type, code: 'PLANNING_PHASE', skipped: true, phase: timerPhase }
+      }
+      const actionId = Number(p.actionId)
+      const flatActions = (Array.isArray(sessionRes.actions) ? sessionRes.actions : []).flat().filter(Boolean)
+      const targetAction = flatActions.find((a) => Number(a.id) === actionId) || null
+      if (!targetAction) return { ok: false, error: '没有找到当前选人动作，请刷新后重试', type }
+      const localCellId = Number(sessionRes.localPlayerCellId)
+      if (Number.isFinite(localCellId) && Number(targetAction.actorCellId) !== localCellId) {
+        return { ok: false, error: '还没轮到你操作，请等待你的回合', type }
+      }
+      if (targetAction.completed === true) return { ok: false, error: '这个动作已经完成，请勿重复提交', type }
+      if (targetAction.type !== 'ban' && targetAction.type !== 'pick') {
+        return { ok: false, error: '当前动作不能提交禁用或锁定', type }
       }
     }
 
@@ -1002,6 +1049,9 @@ function createClientService(options = {}) {
     }
 
     if (p.refresh !== false) {
+      if (type === 'champSelect:exit' || type === 'champSelect:dodge') {
+        await waitChampSelectGone(conn)
+      }
       await tick().catch(() => {})
       scheduleTick(type === 'champSelect:exit' ? 300 : 80)
     }

@@ -221,6 +221,21 @@ test('auto pick/ban follows Akari states and strategies', () => {
   assert.equal(intent.kind, 'pick-intent')
   assert.deepEqual(intent.body, { championId: 266 })
 
+  // 客户端 PLANNING 阶段会把第一个 ban 标成 isInProgress，自动选人也不能把它当成本地禁用
+  const planningWithBan = sessionWith({
+    actions: [
+      [{ id: 10, actorCellId: 1, type: 'ban', championId: 0, completed: false, isInProgress: true }],
+      [{ id: 11, actorCellId: -1, type: 'ten_bans_reveal', championId: 0, completed: false, isInProgress: false }],
+      [{ id: 12, actorCellId: 1, type: 'pick', championId: 0, completed: false, isInProgress: false }],
+    ],
+    timer: { phase: 'PLANNING', adjustedTimeLeftInPhase: 14000, internalNowInEpochMs: 1000, totalTimeInPhase: 15000 },
+  })
+  const planningInfo = analyzeActions(planningWithBan)
+  assert.equal(planningInfo.isPlanningPhase, true)
+  assert.equal(planningInfo.localAction, null)
+  const planningPlan = planAutoPickBan({ session: planningWithBan, config, now: 1000 })
+  assert.equal(planningPlan.kind, 'pick-intent', '准备阶段只能预选，不能自动禁用')
+
   const myPick = sessionWith({
     actions: [[{ id: 2, actorCellId: 1, type: 'pick', championId: 0, completed: false, isInProgress: true }]],
   })

@@ -68,8 +68,11 @@ export default function DraftScreen({
   const myBans = pos(champSelect.bans && champSelect.bans.myTeam)
   const theirBans = pos(champSelect.bans && champSelect.bans.theirTeam)
   const actions = Array.isArray(champSelect.actions) ? champSelect.actions : []
+  const playableActions = actions.filter((a) => a && (a.type === 'ban' || a.type === 'pick'))
   const isAram = !!champSelect.isAram
-  const localAction = champSelect.localAction || null
+  const isPlanningPhase = !!champSelect.isPlanningPhase || !!(champSelect.timer && champSelect.timer.phase === 'PLANNING')
+  const localAction = isPlanningPhase ? null : (champSelect.localAction || null)
+  const pickIntentAction = isPlanningPhase ? (champSelect.pickIntentAction || null) : null
   const localMember = champSelect.localMember || myTeam.find((m) => m.isSelf) || null
   const mode = isAram ? 'aram' : 'ranked'
 
@@ -104,30 +107,23 @@ export default function DraftScreen({
   const [poolRole, setPoolRole] = useState('all')
   const [hoverId, setHoverId] = useState(0)
   const [selectedChampionId, setSelectedChampionId] = useState(0)
-  const [confirmExit, setConfirmExit] = useState(false)
   const hoverRef = useRef({ key: '', at: 0 })
   const timerRef = useRef({ leftMs: 0, at: 0 })
   const ratingKeyRef = useRef('')
   const ratingStartedRef = useRef({ key: '', at: 0 })
 
-  const localKey = draftActionKey(localAction)
+  const draftAction = localAction || pickIntentAction
+  const localKey = draftActionKey(draftAction)
   useEffect(() => {
-    setSelectedChampionId(localAction && localAction.championId ? Number(localAction.championId) : 0)
+    setSelectedChampionId(draftAction && draftAction.championId ? Number(draftAction.championId) : 0)
     hoverRef.current = { key: '', at: 0 }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localKey])
 
-  useEffect(() => {
-    if (!confirmExit) return undefined
-    const onKey = (event) => { if (event.key === 'Escape') setConfirmExit(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [confirmExit])
-
   const usedChampions = useMemo(() => {
     const used = new Set([...myBans, ...theirBans])
     for (const member of [...myTeam, ...theirTeam]) if (Number(member.championId) > 0) used.add(Number(member.championId))
-    for (const action of actions) if (action.completed && Number(action.championId) > 0) used.add(Number(action.championId))
+    for (const action of playableActions) if (action.completed && Number(action.championId) > 0) used.add(Number(action.championId))
     return used
   }, [myBans, theirBans, myTeam, theirTeam, actions])
 
@@ -189,13 +185,14 @@ export default function DraftScreen({
     if (usedChampions.has(id)) return
     setSelectedChampionId(id)
     setHoverId(id)
-    if (!localAction || !api || typeof api.clientAction !== 'function') return
-    const key = `${localAction.id}:${id}`
+    const hoverAction = localAction || pickIntentAction
+    if (!hoverAction || !api || typeof api.clientAction !== 'function') return
+    const key = `${hoverAction.id}:${id}`
     const now = Date.now()
     if (hoverRef.current.key === key && now - hoverRef.current.at < 250) return
     hoverRef.current = { key, at: now }
-    api.clientAction({ type: 'champSelect:hover', actionId: localAction.id, championId: id }).catch(() => {})
-  }, [api, localAction, usedChampions, isAram, aram, act, assets])
+    api.clientAction({ type: 'champSelect:hover', actionId: hoverAction.id, championId: id }).catch(() => {})
+  }, [api, localAction, pickIntentAction, usedChampions, isAram, aram, act, assets])
 
   const chooseAramBench = useCallback((champId) => {
     const id = Number(champId) || 0
@@ -216,13 +213,13 @@ export default function DraftScreen({
   }, [aram, busy, assets, act, champSelect])
 
   const commitChampion = useCallback(() => {
-    if (!localAction || !selectedChampionId) return
+    if (isPlanningPhase || !localAction || !selectedChampionId) return
     const name = championNameOf(assets, selectedChampionId)
     act(
       { type: 'champSelect:commit', actionId: localAction.id, championId: selectedChampionId, actionType: localAction.type },
       localAction.type === 'ban' ? `已禁用 ${name}` : `已锁定 ${name}`
     )
-  }, [act, localAction, selectedChampionId, assets])
+  }, [act, isPlanningPhase, localAction, selectedChampionId, assets])
 
   const sendChat = useCallback((text) => {
     act({ type: 'chat:send', text })
@@ -250,13 +247,17 @@ export default function DraftScreen({
   if (timer && timerRef.current.leftMs !== leftMs) timerRef.current = { leftMs, at: tickNow }
   const remainMs = timer ? Math.max(0, timerRef.current.leftMs - (tickNow - timerRef.current.at)) : 0
   const secs = timer && !timer.isInfinite ? Math.ceil(remainMs / 1000) : 0
-  const current = actions.find((a) => a.isInProgress) || null
+  const current = isPlanningPhase ? null : (playableActions.find((a) => a.isInProgress) || null)
   const mine = !!(current && current.isLocal)
-  const allDone = actions.length > 0 && actions.every((a) => a.completed)
-  const phaseLabel = timer && timer.phase === 'FINALIZATION' ? '最终确认阶段' : allDone ? '阵容已确定' : isAram ? '随机分配' : current ? (current.type === 'ban' ? '禁用阶段' : '选择阶段') : '等待选人开始'
-  const turnInfo = turnText(champSelect)
-  const roundText = isAram && !(champSelect.turn && champSelect.turn.active) ? '等待系统分配英雄…' : (allDone ? '已锁定，等待其他玩家' : turnInfo)
-  const pickNo = (index) => actions.slice(0, index).filter((a) => a.type !== 'ban').length + 1
+  const allDone = playableActions.length > 0 && playableActions.every((a) => a.completed)
+  const phaseLabel = isPlanningPhase
+    ? '准备阶段'
+    : (timer && timer.phase === 'FINALIZATION' ? '最终确认阶段' : allDone ? '阵容已确定' : isAram ? '随机分配' : current ? (current.type === 'ban' ? '禁用阶段' : '选择阶段') : '等待选人开始')
+  const turnInfo = isPlanningPhase ? '准备阶段 · 可预选英雄' : turnText(champSelect)
+  const roundText = isPlanningPhase
+    ? '准备阶段 · 禁用尚未开始'
+    : (isAram && !(champSelect.turn && champSelect.turn.active) ? '等待系统分配英雄…' : (allDone ? '已锁定，等待其他玩家' : turnInfo))
+  const pickNo = (index) => playableActions.slice(0, index).filter((a) => a.type !== 'ban').length + 1
 
   /* ---------- 舞台 ---------- */
   const selfPicked = Number((localMember && (localMember.revealedChampionId || localMember.championId)) || (mine && current && current.championId)) || 0
@@ -273,8 +274,8 @@ export default function DraftScreen({
     : (stageEntry && Array.isArray(stageEntry.roles) && stageEntry.roles.length
       ? stageEntry.roles.map((r) => ROLE_LABELS[normalizeRoleKey(r)] || r).filter(Boolean).join(' / ')
       : '')
-  const actType = localAction ? localAction.type : null
-  const activeAction = localAction && !localAction.completed ? localAction : null
+  const activeAction = !isPlanningPhase && localAction && !localAction.completed ? localAction : null
+  const actType = activeAction ? activeAction.type : null
   const fallbackArt = artChampionFor((queue && queue.group) || 'sr', assets)
   const queueName = (queue && queue.name) || ''
   const tabNote = tab === 'opgg'
@@ -285,9 +286,11 @@ export default function DraftScreen({
 
   const stageHint = isAram
     ? (aram && aram.mode === 'swap' ? '点下方公共备选池里的英雄直接换上' : (aram && aram.hint ? aram.hint : '等待系统分配英雄…'))
-    : activeAction
-      ? `轮到你${actType === 'ban' ? '禁用' : '选择'} · 点下方英雄再${actType === 'ban' ? '禁用' : '锁定'}`
-      : (mine ? '正在为你选择…' : (timer && timer.phase === 'FINALIZATION' ? '阵容确认中…' : roundText))
+    : isPlanningPhase
+      ? (pickIntentAction ? '准备阶段 · 点下方英雄预选（还不能禁用/锁定）' : '准备阶段 · 等待预选')
+      : activeAction
+        ? `轮到你${actType === 'ban' ? '禁用' : '选择'} · 点下方英雄再${actType === 'ban' ? '禁用' : '锁定'}`
+        : (mine ? '正在为你选择…' : (timer && timer.phase === 'FINALIZATION' ? '阵容确认中…' : roundText))
 
   const stageButton = !isAram && activeAction ? (
     <button
@@ -348,14 +351,14 @@ export default function DraftScreen({
         <div className="d-order" aria-label="禁用与选人顺序">
           <span className="d-order-note">极地大乱斗 · 系统随机分配英雄 · 选定一个后其余进入公共备选池，可随时换英雄</span>
         </div>
-      ) : actions.length ? (
+      ) : playableActions.length ? (
         <div className="d-order" aria-label="禁用与选人顺序">
-          {actions.map((action, index) => {
-            const cls = 'd-o ' + (action.isAlly ? 'b' : 'r') + (action.isInProgress ? ' cur' : '') + (action.isLocal ? ' mine' : '')
+          {playableActions.map((action, index) => {
+            const cls = 'd-o ' + (action.isAlly ? 'b' : 'r') + (action.isInProgress && !isPlanningPhase ? ' cur' : '') + (action.isLocal && !isPlanningPhase ? ' mine' : '')
             const title = `第 ${index + 1} 手 · ${action.isAlly ? '我方' : '敌方'}${action.type === 'ban' ? '禁用' : '选择'}${action.isLocal ? '（你）' : ''}${action.championId && action.completed ? ` · ${championNameOf(assets, action.championId)}` : ''}`
             return (
               <span key={action.id || index} className="d-o-item">
-                {index > 0 && actions[index - 1].type === 'ban' && action.type !== 'ban' ? <span className="d-o-sep" aria-hidden="true" /> : null}
+                {index > 0 && playableActions[index - 1].type === 'ban' && action.type !== 'ban' ? <span className="d-o-sep" aria-hidden="true" /> : null}
                 <span className={cls} title={title}>
                   {action.completed && Number(action.championId) > 0
                     ? <ChampIcon id={action.championId} size={null} />
@@ -402,7 +405,7 @@ export default function DraftScreen({
             <div className="d-stage-info">
               <div className="t">{isAram ? '极地大乱斗 · 随机分配' : (roleLabel ? `${roleLabel} · ${queueName || phaseLabel}` : (queueName || phaseLabel))}</div>
               <div className="n">
-                {stageChampion ? stageName : (isAram ? '随机分配中' : (actType === 'ban' ? '选择要禁用的英雄' : actType === 'pick' ? '选择要使用的英雄' : '等待选择英雄'))}
+                {stageChampion ? stageName : (isAram ? '随机分配中' : (isPlanningPhase ? '准备阶段 · 预选英雄' : (actType === 'ban' ? '选择要禁用的英雄' : actType === 'pick' ? '选择要使用的英雄' : '等待选择英雄')))}
                 {stageChampion && stageTitle && stageTitle !== stageName ? <small>{stageTitle}</small> : null}
               </div>
               <div className="m">
@@ -514,32 +517,17 @@ export default function DraftScreen({
           </div>
           <OpggMini championId={hoverId || stageChampion} role={myRole} data={opgg.data} status={opgg.status} error={opgg.error} assets={assets} mode={mode} />
           <div className="d-exit">
-            <button type="button" className="d-exit-btn" disabled={!!busy} onClick={() => setConfirmExit(true)}>
-              <IconArrowLeft size={14} />退出选人
+            <button
+              type="button"
+              className="d-exit-btn"
+              disabled={!!busy}
+              onClick={() => act({ type: 'champSelect:exit' }, '已退出选人')}
+            >
+              <IconArrowLeft size={14} />{busy === 'champSelect:exit' ? '正在退出…' : '退出选人'}
             </button>
           </div>
         </div>
       </div>
-
-      {confirmExit ? (
-        <div className="d-mask open" role="dialog" aria-modal="true" aria-label="退出选人确认" onClick={(event) => { if (event.target === event.currentTarget) setConfirmExit(false) }}>
-          <div className="d-dialog">
-            <b>退出当前选人？</b>
-            <p>退出后客户端会离开这次选人（视同秒退），不会自动回到当前房间；需要继续时请重新创建房间并重新开局。</p>
-            <div className="acts">
-              <button type="button" className="lb-b2" onClick={() => setConfirmExit(false)}>继续选人</button>
-              <button
-                type="button"
-                className="lb-b2 lb-b2-danger"
-                disabled={!!busy}
-                onClick={() => { setConfirmExit(false); act({ type: 'champSelect:exit' }, '已退出选人') }}
-              >
-                {busy === 'champSelect:exit' ? '正在退出…' : '退出选人'}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </section>
   )
 }

@@ -43,6 +43,9 @@ function computeTeamSynergy(store, selfPuuid, memberPuuids, { count = 1000 } = {
     selfPuuid: self,
     memberPuuids: members,
     memberCount: members.length,
+    selfGames: 0,
+    selfWins: 0,
+    selfWinRate: null,
     togetherGames: 0,
     togetherWins: 0,
     togetherWinRate: null,
@@ -76,6 +79,9 @@ function computeTeamSynergy(store, selfPuuid, memberPuuids, { count = 1000 } = {
     if (!me || me.remake || me.abort) continue
     scanned += 1
     if (scanned > limit) break
+    // 本人整体有效对局：只要自己参加、非重开/中断的 matched 对局就计入，不要求有房间队友
+    result.selfGames += 1
+    if (me.win === true) result.selfWins += 1
     const team = effectiveTeam(game, me)
     const mates = rows.filter((p) => p && p.puuid !== self && memberSet.has(p.puuid) && effectiveTeam(game, p) === team)
     for (const row of rows) {
@@ -117,6 +123,7 @@ function computeTeamSynergy(store, selfPuuid, memberPuuids, { count = 1000 } = {
       })
     }
   }
+  result.selfWinRate = result.selfGames ? result.selfWins / result.selfGames : null
   result.togetherWinRate = result.togetherGames ? result.togetherWins / result.togetherGames : null
   finishBucket(result.fullTeam)
   for (const key of Object.keys(result.bySize)) finishBucket(result.bySize[key])
