@@ -29,7 +29,7 @@ function readCache(dataDir, gameId) {
   const file = cacheFile(dataDir, gameId)
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (!parsed || Number(parsed.gameId) !== Number(gameId) || !parsed.summary || !parsed.details) return null
+    if (!parsed || Number(parsed.gameId) !== Number(gameId) || !parsed.summary || !parsed.details || !parsed.adapted) return null
     if (Date.now() - Number(parsed.fetchedAt || 0) > TTL_MS) return null
     return parsed
   } catch {
@@ -105,7 +105,7 @@ async function getAkariGameBundle(gameId, options = {}) {
   const dataDir = options.dataDir || matchStore.getDataDir()
 
   const cached = memory.get(`${dataDir}|${id}`) || readCache(dataDir, id)
-  if (cached && !options.force) {
+  if (cached && !options.force && cached.adapted) {
     memory.set(`${dataDir}|${id}`, cached)
     return cached
   }
