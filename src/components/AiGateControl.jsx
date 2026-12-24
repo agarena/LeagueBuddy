@@ -140,17 +140,19 @@ export default function AiGateControl({ api }) {
         <span className="ai-gate-label-full">{toggleLabel}</span>
         <span className="ai-gate-label-short">AI {state.writeEnabled ? '已开启' : '已关闭'}</span>
       </button>
-      <button
-        type="button"
-        className={'ai-gate-btn ai-gate-stop' + (state.stopped ? ' is-stopped' : '')}
-        title={stopTitle}
-        aria-label={stopLabel}
-        aria-pressed={state.stopped}
-        disabled={busy === 'stop' || busy === 'resume' || (state.stopped ? !canResume : !canStop)}
-        onClick={stopOrResume}
-      >
-        <span>{stopLabel}</span>
-      </button>
+      {state.writeEnabled || state.stopped ? (
+        <button
+          type="button"
+          className={'ai-gate-btn ai-gate-stop' + (state.stopped ? ' is-stopped' : '')}
+          title={stopTitle}
+          aria-label={stopLabel}
+          aria-pressed={state.stopped}
+          disabled={busy === 'stop' || busy === 'resume' || (state.stopped ? !canResume : !canStop)}
+          onClick={stopOrResume}
+        >
+          <span>{stopLabel}</span>
+        </button>
+      ) : null}
       {error ? <span className="ai-gate-err" role="status" title={error}>{error}</span> : null}
     </div>
   )

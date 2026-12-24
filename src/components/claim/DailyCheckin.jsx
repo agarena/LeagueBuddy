@@ -335,7 +335,7 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
           title={connected ? '按右侧下拉里的设置执行每日签到与领取' : '连接客户端后可以签到'}
         >
           {running ? <span className="spin" /> : <IconCheck size={14} />}
-          <span className="dc-label">每日签到</span>
+          <span className="dc-label">签到</span>
         </button>
         <button
           type="button"

@@ -715,7 +715,8 @@ export default function App() {
         <div className="cd-brand">
           <BrandLogo size={28} />
           <div className="cd-brand-text">
-            <b>LEAGUEBUDDY</b>
+            <b>LEAGUE</b>
+            <b>BUDDY</b>
           </div>
         </div>
 
@@ -752,7 +753,6 @@ export default function App() {
           <div className="cd-refresh-wrap">
             <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
               {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-              <span className="cd-refresh-label">刷新</span>
             </button>
             <div className="cd-refresh-pop" role="tooltip" aria-label="各数据源刷新状态">
               <div className="cd-refresh-pop-head">

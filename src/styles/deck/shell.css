@@ -41,14 +41,15 @@
 .cd-brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.12;
+  line-height: 1.06;
 }
 
 .cd-brand-text b {
   font-family: var(--cd-sans);
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
+  line-height: 1.06;
   color: #f2fafc;
   white-space: nowrap;
 }
@@ -656,7 +657,6 @@
 /* 中等宽度（笔记本常见 1100–1500）：先压缩辅助信息，保证主导航不被挤没 */
 @media (max-width: 1900px) {
   .cd-topbar { gap: 10px; padding: 0 16px; }
-  .cd-brand-text { display: none; }
   .cd-top-right { gap: 8px; }
   .cd-statbar { display: none; }
   .cd-account-text span { display: none; }
@@ -666,12 +666,10 @@
   .cd-win-controls { margin-right: -16px; }
 }
 
-/* 再窄一档：每日签到 / 刷新改为图标按钮，保留「AI 已关闭」与「一键停止」 */
+/* 再窄一档：签到改为图标按钮，AI 开关缩短为「AI 已关闭」 */
 @media (max-width: 1420px) {
   .dc-label { display: none; }
   .dc-main { padding: 0 9px; }
-  .cd-icon-btn.cd-refresh-all { width: 30px; padding: 0; justify-content: center; }
-  .cd-refresh-label { display: none; }
 }
 
 /* 窄窗口：收紧顶栏辅助信息，页签仍可横向滚动 */
@@ -679,7 +677,6 @@
   .cd-topbar { gap: 10px; padding: 0 16px; }
   .cd-topbar::after { left: 16px; right: 16px; }
   .cd-nav-item { padding: 0 7px; font-size: 13px; }
-  .cd-brand-text b { font-size: 14px; letter-spacing: 0.12em; }
   .cd-top-right { gap: 8px; }
   .cd-account-text b { max-width: 96px; font-size: 12px; }
   .cd-wallet .rp { padding: 0 7px; gap: 4px; }
@@ -705,7 +702,7 @@
 }
 
 /* 顶栏全局刷新按钮：放在资产统计左侧，统一刷新所有页面的数据 */
-.cd-icon-btn.cd-refresh-all { display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 0 10px; border: 1px solid var(--cd-line-strong); border-radius: 999px; color: var(--cd-teal); font: 700 var(--cd-fs-1)/1 var(--cd-sans); white-space: nowrap; }
+.cd-icon-btn.cd-refresh-all { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 30px; padding: 0; border: 1px solid var(--cd-line-strong); border-radius: 999px; color: var(--cd-teal); font: 700 var(--cd-fs-1)/1 var(--cd-sans); white-space: nowrap; }
 .cd-icon-btn.cd-refresh-all:hover:not(:disabled) { border-color: var(--cd-teal-line); background: var(--cd-teal-soft); }
 .cd-icon-btn.cd-refresh-all .spin { width: 13px; height: 13px; }
 
