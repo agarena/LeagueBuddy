@@ -45,6 +45,7 @@ function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
   handle('matches:games', (options) => core.matchesGames(options || {}))
   handle('matches:game', (options) => core.matchesGameDetail(options || {}))
   handle('matches:player:stats', (options) => core.matchesPlayerStats(options || {}))
+  handle('matches:teamSynergy', (options) => core.matchesTeamSynergy(options || {}))
   handle('matches:player:games', (options) => core.matchesPlayerGames(options || {}))
   handle('matches:player:game', (options) => core.matchesPlayerGameDetail(options || {}))
   handle('matches:self:recent', (options) => core.matchesSelfRecentGame(options || {}))

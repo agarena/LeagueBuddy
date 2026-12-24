@@ -34,6 +34,7 @@ const eloLineupMod = require('./matches/elo-lineup')
 const liveGame = require('./matches/live')
 const matchFriends = require('./matches/friends')
 const playerArchive = require('./matches/player')
+const teamSynergy = require('./matches/team-synergy')
 const playerSearch = require('./matches/player-search')
 
 function configure({ cacheDir } = {}) {
@@ -324,6 +325,19 @@ async function matchesPlayerStats(options = {}) {
   return playerArchive.getPlayerStats(options)
 }
 
+// 队伍合体：按模式读自己的归档（全部模式读四模式并集），统计房间成员一起组队的战绩
+async function matchesTeamSynergy(options = {}) {
+  const mode = String(options.mode || 'all').toLowerCase()
+  const loaded = mode === 'all'
+    ? modeAnalysis.loadUnionModeStore({ dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+    : modeAnalysis.loadModeStoreReady({ mode, dataDir: options.dataDir, puuid: options.puuid, serverId: options.serverId })
+  return {
+    ...teamSynergy.computeTeamSynergy(loaded.store, loaded.puuid, options.puuids, { count: options.count }),
+    mode,
+    existed: loaded.existed
+  }
+}
+
 async function matchesPlayerGames(options = {}) {
   return playerArchive.getPlayerGames(options)
 }
@@ -557,6 +571,7 @@ module.exports = {
   matchesGames,
   matchesGameDetail,
   matchesPlayerStats,
+  matchesTeamSynergy,
   matchesPlayerGames,
   matchesPlayerGameDetail,
   matchesSelfRecentGame,

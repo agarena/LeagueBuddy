@@ -867,6 +867,43 @@ function createInGameService(options = {}) {
     if (typeof floatWindow.sendPanel === 'function') floatWindow.sendPanel(payload)
   }
 
+  // 小队分组推给主窗口（选人页 / 对局页战绩卡的小队色条用）：选人阶段每次轮询重算，
+  // 进入对局后沿用最后一次结果，回到房间清空。房间成员是已确认的同队，其余按近期同场次数推断（疑似组队）。
+  function computePartyState() {
+    const state = overlayState
+    if (!state || !state.active || !(state.myTeam || []).length) return null
+    const mode = modeForQueue(state.queueId)
+    const limit = Math.max(1, Number(settings().defaultLoadCount) || 50)
+    const storesByPuuid = {}
+    for (const member of [...state.myTeam, ...state.theirTeam]) {
+      if (!member || !member.puuid) continue
+      const entry = storeCache.get(storeKey(member.puuid, mode, limit))
+      if (entry && entry.store && (!entry.at || now() - entry.at <= STORE_TTL_MS)) storesByPuuid[member.puuid] = entry.store
+    }
+    const common = { storesByPuuid, mode, limit, queueId: state.queueId }
+    return {
+      queueId: Number(state.queueId) || 0,
+      ally: computePartyGroups({ myTeam: state.myTeam, partyPuids: currentPartyPuids, ...common }),
+      enemy: computePartyGroups({ myTeam: state.theirTeam, partyPuids: [], ...common })
+    }
+  }
+
+  let lastParty = null
+  let lastPartyJson = ''
+  function publishPartyGroups() {
+    const next = computePartyState()
+    if (next) lastParty = next
+    const payload = lastParty ? { ...lastParty, phase: currentPhase } : { phase: currentPhase, queueId: 0, ally: {}, enemy: {} }
+    const json = JSON.stringify(payload)
+    if (json === lastPartyJson) return
+    lastPartyJson = json
+    broadcast('ingame:party', payload)
+  }
+
+  function getPartyState() {
+    return lastParty ? { ...lastParty, phase: currentPhase } : { phase: currentPhase, queueId: 0, ally: {}, enemy: {} }
+  }
+
   function publishCapsule({ phase, readyCheck, lobby, searching, force = false } = {}) {
     const s = settings()
     const cs = s.champSelect || {}
@@ -1102,6 +1139,8 @@ function createInGameService(options = {}) {
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
       currentPhase = phase
       if (!['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'].includes(phase)) currentPartyPuids = []
+      // 回到房间：上一局的小队分组作废，避免带进下一局
+      if (phase === 'Lobby' && lastParty) { lastParty = null; lastPartyJson = '' }
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
       const inGameNow = isInGamePhase(phase)
@@ -1385,6 +1424,7 @@ function createInGameService(options = {}) {
         || (phase === 'Reconnect' && s.automation && s.automation.autoReconnect)
       if (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck' || phase === 'ChampSelect' || autoPolling) scheduleHeartbeat()
       publishCapsule({ phase, readyCheck, lobby, searching })
+      publishPartyGroups()
       const hasLobbyPanel = (phase === 'Lobby' || phase === 'Matchmaking' || phase === 'ReadyCheck') && !!(lobby && Array.isArray(lobby.members) && lobby.members.length)
       const hasPanel = (inGameNow && !!inGameRoster) || !!(overlayState && overlayState.active) || hasLobbyPanel
       if (panelExpanded && hasPanel) publishPanel()
@@ -1554,6 +1594,7 @@ function createInGameService(options = {}) {
     getPanel,
     getRoster,
     getRulesState,
+    getPartyState,
     sendSuggestion,
     scheduleTick,
     getLastSuggestion: () => lastSuggestion,

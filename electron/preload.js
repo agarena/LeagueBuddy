@@ -7,6 +7,12 @@ contextBridge.exposeInMainWorld('lol', {
   settingsSave: (patch) => ipcRenderer.invoke('settings:save', patch),
   ingameGetState: () => ipcRenderer.invoke('ingame:getState'),
   ingameRulesState: () => ipcRenderer.invoke('ingame:rulesState'),
+  ingamePartyState: () => ipcRenderer.invoke('ingame:partyState'),
+  onIngameParty: (listener) => {
+    const handler = (_event, state) => listener(state)
+    ipcRenderer.on('ingame:party', handler)
+    return () => ipcRenderer.removeListener('ingame:party', handler)
+  },
   ingameSuggest: (championId) => ipcRenderer.invoke('ingame:suggest', championId),
   knowledgeMeta: () => ipcRenderer.invoke('knowledge:meta'),
   knowledgeQuery: (payload) => ipcRenderer.invoke('knowledge:query', payload || {}),
@@ -130,6 +136,7 @@ contextBridge.exposeInMainWorld('lol', {
   matchGames: (opts) => ipcRenderer.invoke('matches:games', opts),
   matchGameDetail: (opts) => ipcRenderer.invoke('matches:game', opts),
   matchPlayerStats: (opts) => ipcRenderer.invoke('matches:player:stats', opts),
+  matchTeamSynergy: (opts) => ipcRenderer.invoke('matches:teamSynergy', opts),
   matchPlayerGames: (opts) => ipcRenderer.invoke('matches:player:games', opts),
   matchPlayerGameDetail: (opts) => ipcRenderer.invoke('matches:player:game', opts),
   matchSelfRecentGame: (opts) => ipcRenderer.invoke('matches:self:recent', opts),

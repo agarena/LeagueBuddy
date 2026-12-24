@@ -782,6 +782,7 @@ function registerIpc() {
   })
   handle('ingame:getState', async () => inGameService.getState())
   handle('ingame:rulesState', async () => inGameService.getRulesState())
+  handle('ingame:partyState', async () => inGameService.getPartyState())
   const knowledge = require('../core/knowledge')
   knowledgeStore = knowledge.loadKnowledgeStore(path.join(__dirname, '..', 'data', 'knowledge.json'), {
     log: (msg) => console.log(msg),

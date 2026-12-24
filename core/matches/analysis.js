@@ -219,6 +219,21 @@ function computeStatsFromStore(store, options = {}) {
 
   const timeGrid = aggregateTimeGrid(base.map(({ game, self }) => ({ gameCreation: game.creation, win: self.win })))
 
+  // 常用分路：按对局记录里的位置字段聚合场次与胜负（不推断），供战绩卡的「常用分路 + 胜率」使用
+  const byPosition = new Map()
+  for (const { self } of base) {
+    const position = String(self.position || '').toUpperCase()
+    if (!position) continue
+    const row = byPosition.get(position) || { position, games: 0, wins: 0, losses: 0 }
+    row.games += 1
+    if (self.win) row.wins += 1
+    else row.losses += 1
+    byPosition.set(position, row)
+  }
+  const lanes = [...byPosition.values()]
+    .map((row) => ({ ...row, winRate: row.games ? row.wins / row.games : 0 }))
+    .sort((a, b) => b.games - a.games || b.winRate - a.winRate || a.position.localeCompare(b.position))
+
   return {
     source: 'store',
     generatedAt: new Date().toISOString(),
@@ -232,6 +247,7 @@ function computeStatsFromStore(store, options = {}) {
     summary,
     modes: [...byMode.values()].sort((a, b) => b.games - a.games),
     champions,
+    lanes,
     timeGrid,
     recommendation: recommendTimeSlot(timeGrid, minimumSample),
     teammates: buildTeammateRows(store, selfPuuid, base, minimumSample),
@@ -313,6 +329,8 @@ function listGamesFromStore(store, options = {}) {
       cs: self.cs,
       goldEarned: self.goldEarned,
       damageDealt: self.damageDealt,
+      visionScore: self.visionScore ?? null,
+      soloKills: self.soloKills ?? null,
       items: self.items || [],
       spells: self.spells || [],
       perks: self.perks || null,
@@ -375,6 +393,8 @@ function compactRecentGame(game) {
     cs: game.cs,
     goldEarned: game.goldEarned,
     damageDealt: game.damageDealt,
+    visionScore: game.visionScore ?? null,
+    soloKills: game.soloKills ?? null,
     items: Array.isArray(game.items) ? game.items : [],
     spells: Array.isArray(game.spells) ? game.spells : [],
     perks: game.perks || null,

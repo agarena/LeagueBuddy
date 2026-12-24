@@ -91,6 +91,82 @@
   --cd-hx-r-m: 5px;
   --cd-hx-r-l: 6px;
 
+  /* 客户端流程三页（房间含匹配 / BP 选人 / 进入游戏）：深墨底 + 琥珀金 + 冷青信号色。
+     与设计稿令牌一一对应；这三页的业务样式一律引用 --lb-* 变量，不写裸色值。
+     字号沿用全站 --cd-fs-*（取值相同），数字字体沿用 --cd-display-num。 */
+  --lb-bg-0: #05090d;
+  --lb-bg-1: #08111a;
+  --lb-panel: #0c1620;
+  --lb-panel-2: #111e2b;
+  --lb-panel-hi: #172b3c;
+  --lb-glass: rgba(12, 22, 32, 0.72);
+  --lb-line: rgba(132, 164, 186, 0.16);
+  --lb-line-soft: rgba(132, 164, 186, 0.09);
+  --lb-line-strong: rgba(132, 164, 186, 0.34);
+  --lb-text: #eaf2f6;
+  --lb-text-2: #b9c7d2;
+  --lb-muted: #8ba0ae;
+  --lb-dim: #64798a;
+  --lb-teal: #4fe3c1;
+  --lb-teal-soft: rgba(79, 227, 193, 0.14);
+  --lb-teal-line: rgba(79, 227, 193, 0.45);
+  --lb-amber: #e8b86a;
+  --lb-amber-2: #f4dfb4;
+  --lb-amber-soft: rgba(232, 184, 106, 0.14);
+  --lb-amber-line: rgba(232, 184, 106, 0.5);
+  --lb-red: #ff6f6b;
+  --lb-red-soft: rgba(255, 111, 107, 0.14);
+  --lb-red-line: rgba(255, 111, 107, 0.42);
+  --lb-blue: #56a0f6;
+  --lb-blue-soft: rgba(86, 160, 246, 0.14);
+  --lb-blue-line: rgba(86, 160, 246, 0.4);
+  --lb-violet: #a997ff;
+  --lb-win: #56a0f6;
+  --lb-win-soft: rgba(86, 160, 246, 0.16);
+  --lb-loss: #ff6f6b;
+  --lb-loss-soft: rgba(255, 111, 107, 0.14);
+  /* 小队配色：战绩卡顶部色条与「小队X」标签同色，不同小队不同颜色 */
+  --lb-squad-a: #4fe3c1;
+  --lb-squad-b: #a997ff;
+  --lb-squad-c: #56a0f6;
+  --lb-squad-d: #f08bb4;
+  --lb-squad-a-bg: rgba(79, 227, 193, 0.14);
+  --lb-squad-a-line: rgba(79, 227, 193, 0.45);
+  --lb-squad-b-bg: rgba(169, 151, 255, 0.16);
+  --lb-squad-b-line: rgba(169, 151, 255, 0.45);
+  --lb-squad-c-bg: rgba(86, 160, 246, 0.16);
+  --lb-squad-c-line: rgba(86, 160, 246, 0.45);
+  --lb-squad-d-bg: rgba(240, 139, 180, 0.16);
+  --lb-squad-d-line: rgba(240, 139, 180, 0.45);
+  /* 圆角 / 阴影 */
+  --lb-r-xs: 4px;
+  --lb-r-sm: 6px;
+  --lb-r-md: 10px;
+  --lb-r-lg: 14px;
+  --lb-r-xl: 20px;
+  --lb-r-pill: 999px;
+  --lb-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --lb-shadow-2: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --lb-shadow-glow-teal: 0 0 0 1px var(--lb-teal-line), 0 12px 36px rgba(79, 227, 193, 0.16);
+  --lb-shadow-glow-amber: 0 0 0 1px var(--lb-amber-line), 0 12px 36px rgba(232, 184, 106, 0.18);
+  /* 间距 */
+  --lb-sp-1: 4px;
+  --lb-sp-2: 8px;
+  --lb-sp-3: 12px;
+  --lb-sp-4: 16px;
+  --lb-sp-5: 20px;
+  --lb-sp-6: 24px;
+  --lb-sp-7: 32px;
+  --lb-sp-8: 40px;
+  /* 动效 */
+  --lb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lb-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lb-dur-1: 120ms;
+  --lb-dur-2: 220ms;
+  --lb-dur-3: 420ms;
+  /* 页面左右留白 */
+  --lb-page-pad-x: 28px;
+
   /* 桥接旧变量，未重排页面先获得统一色彩与字号 */
   --bg: var(--cd-bg);
   --bg-2: var(--cd-bg-2);
