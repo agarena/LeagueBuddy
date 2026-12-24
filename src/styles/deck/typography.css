@@ -1,0 +1,27 @@
+/* P1 高清屏字体渲染收口：由 base.css 顶部引入，早于各页面样式加载。
+   这里只定全局基线（字体栈、整数基准字号、字重档位、关闭合成加粗与文字缩放）；
+   页面级字号/字重由 P2 按同一口径逐步收敛。 */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--cd-sans);
+  font-size: var(--cd-fs-2);
+  font-weight: var(--cd-fw-regular);
+  line-height: 1.55;
+  /* 覆盖 styles.css 的 antialiased：Windows 下交给系统默认渲染，不强制灰度抗锯齿 */
+  -webkit-font-smoothing: auto;
+  text-rendering: auto;
+  /* 没有对应字面时不合成假粗体，中文保持真实 400/700 */
+  font-synthesis-weight: none;
+}
+
+.cd-fw-regular {
+  font-weight: var(--cd-fw-regular);
+}
+
+.cd-fw-strong {
+  font-weight: var(--cd-fw-strong);
+}

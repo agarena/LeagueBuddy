@@ -1,4 +1,6 @@
 /* 把既有页面的基础控件统一到 Command Deck 语言，后加载覆盖旧规则 */
+@import './typography.css';
+
 html,
 body,
 #root {
@@ -8,9 +10,6 @@ body,
 body {
   background: #0c1117;
   color: var(--cd-text);
-  font-family: var(--cd-sans);
-  font-size: 13px;
-  line-height: 1.55;
 }
 
 body::before {
@@ -69,8 +68,8 @@ body::before {
   background: rgba(16, 29, 41, 0.86);
   color: var(--cd-text);
   font-family: var(--cd-sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--cd-fs-2);
+  font-weight: var(--cd-fw-strong);
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
@@ -92,7 +91,7 @@ body::before {
   background: var(--cd-teal);
   border-color: transparent;
   color: #06130f;
-  font-weight: 700;
+  font-weight: var(--cd-fw-strong);
 }
 
 .btn.primary:hover:not(:disabled) {
@@ -133,7 +132,7 @@ body::before {
   background: rgba(7, 13, 20, 0.9);
   color: var(--cd-text);
   font-family: var(--cd-sans);
-  font-size: 13px;
+  font-size: var(--cd-fs-2);
   padding: 7px 10px;
   transition: border-color 0.16s var(--cd-ease), box-shadow 0.16s var(--cd-ease);
 }
@@ -157,7 +156,7 @@ body::before {
 .ov-card h3,
 .ov-section h3 {
   color: var(--cd-text);
-  font-size: 14px;
+  font-size: var(--cd-fs-3);
   letter-spacing: 0.02em;
 }
 
@@ -176,25 +175,27 @@ body::before {
 .toast {
   position: fixed;
   top: auto;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 28px;
+  width: fit-content;
+  margin: 0 auto;
   max-width: min(560px, 90vw);
   pointer-events: none;
   z-index: 120;
-  transform: translateX(-50%);
   padding: 9px 16px;
   border-radius: 3px;
   border: 1px solid var(--cd-teal-line);
   background: rgba(7, 16, 21, 0.96);
   color: var(--cd-text);
-  font-size: 13px;
+  font-size: var(--cd-fs-2);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(79, 227, 193, 0.1);
   animation: cd-pop 0.18s var(--cd-ease);
 }
 
 @keyframes cd-pop {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 
 .drawer-mask,
@@ -214,7 +215,7 @@ body::before {
 .drawer-head {
   background: rgba(79, 227, 193, 0.04);
   border-bottom: 1px solid var(--cd-line);
-  font-size: 14px;
+  font-size: var(--cd-fs-3);
   letter-spacing: 0.04em;
 }
 

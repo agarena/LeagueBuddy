@@ -43,11 +43,17 @@
   --cd-violet-line: rgba(169, 151, 255, 0.4);
   --cd-mono: 'Cascadia Mono', 'Cascadia Code', 'Consolas', 'SFMono-Regular', monospace;
   --cd-display: 'Bahnschrift', 'DIN Alternate', 'Microsoft YaHei UI', sans-serif;
-  --cd-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
+  /* 中文正文统一字体栈：Windows 优先微软雅黑 UI（只有 Light/Regular/Bold 三档字面，没有 500/600），
+     其他平台依次回退到苹方、思源黑体、Segoe UI。 */
+  --cd-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Segoe UI', sans-serif;
+  /* 字重档位：微软雅黑只有 Regular(400) 与 Bold(700) 两个真实字面。
+     中文界面只用这两档，不写 500/600（Chromium 就近取字面：500→Regular、550/600→Bold，表现不稳定）。 */
+  --cd-fw-regular: 400;
+  --cd-fw-strong: 700;
   --cd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cd-radius: 4px;
 
-  /* 字号阶梯：共 8 级，全站字号只取这 8 个值，最小 12px；窗口变窄时减信息，不减字号 */
+  /* 字号阶梯：共 8 级，全站字号只取这 8 个值，最小 12px，且一律整数像素（小数在 125%/150% 缩放下会落在半像素上发虚）；窗口变窄时减信息，不减字号 */
   --cd-fs-1: 12px;
   --cd-fs-2: 13px;
   --cd-fs-3: 14px;
