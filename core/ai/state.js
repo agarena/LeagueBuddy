@@ -726,7 +726,7 @@ function createStateWriter(options = {}) {
   }
 }
 
-function resolveStateFile({ explicit, cwd = process.cwd(), env = process.env, fsImpl = fs, exePath } = {}) {
+function resolveStateFile({ explicit, cwd = process.cwd(), env = process.env, fsImpl = fs, exePath, appRoot: appRootOverride } = {}) {
   const isFile = (p) => {
     try {
       return fsImpl.existsSync(p) && fsImpl.statSync(p).isFile()
@@ -757,7 +757,7 @@ function resolveStateFile({ explicit, cwd = process.cwd(), env = process.env, fs
     const file = path.join(dir, STATE_FILE)
     if (!candidates.some((item) => item.file === file)) candidates.push({ file, source })
   }
-  const appRoot = path.resolve(__dirname, '..', '..')
+  const appRoot = appRootOverride ? path.resolve(String(appRootOverride)) : path.resolve(__dirname, '..', '..')
   add(path.join(root, 'release', 'current', 'LeagueBuddy', '程序文件', 'userdata'), 'portable-release')
   add(path.join(appRoot, 'release', 'current', 'LeagueBuddy', '程序文件', 'userdata'), 'portable-release')
   add(path.join(root, '程序文件', 'userdata'), 'portable')

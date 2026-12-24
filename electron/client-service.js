@@ -373,6 +373,10 @@ function createClientService(options = {}) {
           gameMode: String(nextSelect.gameMode || ''),
           side: String(nextSelect.side || 'unknown'),
           localCellId: Number(nextSelect.localCellId) || 0,
+          teamChampionIds: myTeam.map((member) => Number(member && member.championId) || 0).filter((id) => id > 0),
+          enemyChampionIds: theirTeam.map((member) => Number(member && member.championId) || 0).filter((id) => id > 0),
+          role: String((nextSelect.localMember && nextSelect.localMember.assignedPosition) || ''),
+          summonerId: Number(next.summoner && next.summoner.summonerId) || 0,
         })
         lockedCells = new Map()
         lastTurnKey = ''
@@ -394,6 +398,14 @@ function createClientService(options = {}) {
           actionType: String(localAction.type || 'pick'),
           championId: Number(localAction.championId) || Number(nextSelect.currentChampion) || 0,
           remainingMs: Math.max(0, Number(nextSelect.timer && nextSelect.timer.leftMs) || 0),
+          teamChampionIds: myTeam.map((member) => Number(member && member.championId) || 0).filter((id) => id > 0),
+          enemyChampionIds: theirTeam.map((member) => Number(member && member.championId) || 0).filter((id) => id > 0),
+          bannedIds: [
+            ...((nextSelect.bans && nextSelect.bans.myTeam) || []),
+            ...((nextSelect.bans && nextSelect.bans.theirTeam) || []),
+          ].map((id) => Number(id) || 0).filter((id) => id > 0),
+          role: String((nextSelect.localMember && nextSelect.localMember.assignedPosition) || ''),
+          summonerId: Number(next.summoner && next.summoner.summonerId) || 0,
         })
       }
       lastTurnKey = turnKey

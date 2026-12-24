@@ -187,6 +187,15 @@ let aiEventLog = null
 let aiGate = null
 let aiStateWriter = null
 let aiStateTimer = null
+let aiConfigStore = null
+let aiRuleEngine = null
+let aiScenarios = null
+let aiLiveEconomy = null
+let aiLivePollAt = 0
+let aiLivePolling = false
+let aiLastGameId = null
+let aiEmittedJungler = false
+let aiLastEconomyKey = ''
 let startupErrorShown = false
 let firstIpcLogged = false
 let startupHeaderLogged = false
@@ -791,13 +800,186 @@ function registerIpc() {
     log: (msg) => appendStartupLog(String(msg)),
     eventLog: aiEventLog,
   })
-  // AI 化第二波：护栏（总开关 / 执行日志 / 一键停止）+ 状态快照持续写出
+  // AI 化第二、三波：护栏 + 状态快照 + 事件分发 + 规则与场景
   const { createGate } = require('../core/ai/gate')
   const { createAiService, registerAiIpc } = require('./ai-service')
   const { createStateWriter } = require('../core/ai/state')
+  const { createConfigStore } = require('../core/ai/config-store')
+  const { createRuleEngine } = require('../core/ai/rules')
+  const { createAutoStartScenario } = require('../core/ai/scenarios/auto-start')
+  const { createChampSelectScenario } = require('../core/ai/scenarios/champ-select')
+  const { createLiveRemindScenario } = require('../core/ai/scenarios/live-remind')
   aiGate = createGate({ dir: app.getPath('userData') })
   const aiService = createAiService({ gate: aiGate, userDataDir: app.getPath('userData'), version: app.getVersion() })
   registerAiIpc(ipcMain, aiService, (state) => broadcast('ai:gate:state', state))
+  aiConfigStore = createConfigStore({ dir: app.getPath('userData') })
+  handle('ai:configGet', async () => ({ config: aiConfigStore.get(), errors: [] }))
+  handle('ai:configSave', async (patch) => {
+    const res = aiConfigStore.save(patch && typeof patch === 'object' ? patch : {})
+    return { config: (res && res.config) || aiConfigStore.get(), errors: (res && res.errors) || [] }
+  })
+  handle('ai:configReset', async () => {
+    const res = aiConfigStore.reset()
+    return { config: (res && res.config) || aiConfigStore.get(), errors: (res && res.errors) || [] }
+  })
+  handle('ai:configBackup', async (label) => {
+    const res = aiConfigStore.backup(label || '')
+    return { name: (res && res.name) || '' }
+  })
+  handle('ai:configRestore', async (name) => {
+    const res = aiConfigStore.restore(name || 'latest')
+    return { config: (res && res.config) || aiConfigStore.get(), errors: (res && res.errors) || [], name: (res && res.name) || '' }
+  })
+
+  const getAiConfig = () => {
+    try { return aiConfigStore.get() } catch { return null }
+  }
+  const aiNotify = (payload, extra) => {
+    const p = typeof payload === 'string' ? { text: payload, ruleId: (extra && (extra.ruleId || extra.kind)) || '' } : (payload && typeof payload === 'object' ? payload : {})
+    const text = String(p.text || '').trim()
+    if (!text) return
+    broadcast('ingame:notice', { type: 'ai-rule', ok: p.blocked !== true, text, ruleId: String(p.ruleId || ''), adviceLevel: p.adviceLevel || '' })
+  }
+  const aiExecute = async (capability, params, meta) => {
+    const p = params && typeof params === 'object' ? params : {}
+    const name = String(capability || '')
+    const actionTypes = {
+      'lobby.startMatchmaking': 'queue:start',
+      'lobby.cancelMatchmaking': 'queue:cancel',
+      'lobby.leave': 'lobby:leave',
+      'ready.accept': 'ready:accept',
+      'ready.decline': 'ready:decline',
+      'champSelect.hover': 'champSelect:hover',
+      'champSelect.lockIn': 'champSelect:commit',
+      'champSelect.setSummonerSpells': 'champSelect:setSummonerSpells',
+      'champSelect.setRunes': 'champSelect:setRunes',
+      'champSelect.setItemSet': 'champSelect:setItemSet',
+    }
+    try {
+      if (name === 'notify.send') {
+        aiNotify({ text: p.text || p.title || '', ruleId: (meta && meta.ruleId) || '' })
+        return { ok: true }
+      }
+      if (actionTypes[name]) {
+        if (!clientService || typeof clientService.runAction !== 'function') return { ok: false, error: '客户端服务不可用' }
+        const payload = { ...p, type: actionTypes[name] }
+        if (name === 'champSelect.setItemSet' && !(Number(payload.summonerId) > 0)) {
+          const st = clientService.getState && clientService.getState()
+          const sid = Number(st && st.summoner && st.summoner.summonerId) || 0
+          if (sid) payload.summonerId = sid
+        }
+        const res = await clientService.runAction(payload)
+        return { ok: !!(res && res.ok), error: (res && res.error) || '', data: res }
+      }
+      if (name === 'status.get') {
+        const status = connectionManager && typeof connectionManager.getStatus === 'function' ? connectionManager.getStatus() : null
+        return { ok: true, data: status || { connected: false } }
+      }
+      if (name === 'lobby.getState' || name === 'champSelect.getState') {
+        const st = clientService && clientService.getState ? clientService.getState() : null
+        return { ok: true, data: name === 'lobby.getState' ? (st && st.lobby) || null : (st && st.champSelect) || null }
+      }
+      if (name === 'live.getState') {
+        return { ok: true, data: liveGameService && liveGameService.getState ? liveGameService.getState() : null }
+      }
+      if (name === 'collection.get') {
+        return { ok: true, data: await core.getCollection({ force: false }) }
+      }
+      if (name === 'matches.list') {
+        return { ok: true, data: await core.matchesGames({ mode: p.mode || 'all', count: Number(p.count) || 300, queue: Number(p.queue) || undefined }) }
+      }
+      if (name === 'mastery.get') {
+        const list = await core.getTopChampions({ limit: Number(p.limit) || 20, force: false })
+        return { ok: true, data: { champions: Array.isArray(list) ? list : [] } }
+      }
+      return { ok: false, error: `未接入能力：${name}` }
+    } catch (error) {
+      return { ok: false, error: (error && error.message) || String(error || '执行失败') }
+    }
+  }
+  const getOpggForAi = async (query) => {
+    const opgg = require('../core/in-game/opgg-kr')
+    const q = query && typeof query === 'object' ? query : {}
+    if (q.detail) return opgg.getChampionDetails({ championId: Number(q.championId) || 0, role: String(q.role || ''), mode: 'ranked', force: false })
+    return opgg.getModeData('ranked', { force: false })
+  }
+  const aiMastery = () => core.getTopChampions({ limit: 200, force: false })
+  const aiCollection = () => core.getCollection({ force: false })
+  aiScenarios = {
+    autoStart: createAutoStartScenario({ getConfig: getAiConfig, execute: aiExecute, notify: aiNotify, gate: aiGate }),
+    champSelect: createChampSelectScenario({ getConfig: getAiConfig, execute: aiExecute, notify: aiNotify, gate: aiGate, getMastery: aiMastery, getOpgg: getOpggForAi, getCollection: aiCollection }),
+    liveRemind: createLiveRemindScenario({ getConfig: getAiConfig, notify: aiNotify, getEnemyJunglerGames: () => null, getEconomy: () => aiLiveEconomy }),
+  }
+  aiRuleEngine = createRuleEngine({ store: aiConfigStore, gate: aiGate, execute: aiExecute, notify: aiNotify, log: (msg) => appendStartupLog(String(msg)) })
+  // 事件同时喂给规则引擎与三个场景；不改事件日志本身的行为
+  const rawEventAppend = aiEventLog && typeof aiEventLog.append === 'function' ? aiEventLog.append.bind(aiEventLog) : null
+  if (rawEventAppend) {
+    aiEventLog.append = (type, facts, meta) => {
+      const envelope = rawEventAppend(type, facts, meta)
+      if (envelope) {
+        try { Promise.resolve(aiRuleEngine.handleEvent(envelope)).catch(() => {}) } catch { /* ignore */ }
+        for (const scenario of [aiScenarios.autoStart, aiScenarios.champSelect, aiScenarios.liveRemind]) {
+          try {
+            const out = scenario && typeof scenario.onEvent === 'function' ? scenario.onEvent(envelope) : null
+            if (out && typeof out.catch === 'function') out.catch(() => {})
+          } catch { /* ignore */ }
+        }
+      }
+      return envelope
+    }
+  }
+  const pollAiLiveEvents = (nowMs) => {
+    try {
+      const cs = clientService && clientService.getState ? clientService.getState() : null
+      const phase = String((cs && cs.phase) || '')
+      if (phase !== 'InProgress' && phase !== 'Reconnect') {
+        aiEmittedJungler = false
+        aiLastEconomyKey = ''
+        aiLiveEconomy = null
+        return
+      }
+      if (aiLivePolling || nowMs - aiLivePollAt < 3000) return
+      aiLivePollAt = nowMs
+      aiLivePolling = true
+      Promise.resolve(core.getLiveGame({})).then((live) => {
+        if (!live || !live.connected) return
+        const gameId = (live.gameInfo && live.gameInfo.gameId) || null
+        if (gameId && gameId !== aiLastGameId) {
+          aiLastGameId = gameId
+          aiEmittedJungler = false
+          aiLastEconomyKey = ''
+        }
+        const teams = Array.isArray(live.teams) ? live.teams : []
+        const enemyTeam = teams.find((team) => team && team.side === 'enemy') || null
+        if (!aiEmittedJungler && enemyTeam && Array.isArray(enemyTeam.players)) {
+          const jungler = enemyTeam.players.find((player) => player && (Number(player.spell1Id) === 11 || Number(player.spell2Id) === 11)) || null
+          if (jungler && Number(jungler.championId) > 0) {
+            aiEmittedJungler = true
+            if (aiEventLog) {
+              aiEventLog.append('live.enemy_jungler_identified', {
+                championId: Number(jungler.championId) || 0,
+                puuid: String(jungler.puuid || ''),
+                name: String(jungler.displayName || jungler.name || ''),
+                spell1Id: Number(jungler.spell1Id) || 0,
+                spell2Id: Number(jungler.spell2Id) || 0,
+              }, { source: 'main', gameId })
+            }
+          }
+        }
+        const eco = live.economy
+        if (eco && eco.available && Number.isFinite(Number(eco.allyValue)) && Number.isFinite(Number(eco.enemyValue))) {
+          const allyValue = Number(eco.allyValue)
+          const enemyValue = Number(eco.enemyValue)
+          aiLiveEconomy = { available: true, allyValue, enemyValue, diff: Number.isFinite(Number(eco.diff)) ? Number(eco.diff) : enemyValue - allyValue }
+          const key = `${Math.round(allyValue / 250)}:${Math.round(enemyValue / 250)}`
+          if (key !== aiLastEconomyKey && aiEventLog) {
+            aiLastEconomyKey = key
+            aiEventLog.append('live.equipment_lead_changed', { allyValue, enemyValue, diff: aiLiveEconomy.diff }, { source: 'main', gameId })
+          }
+        }
+      }).catch(() => {}).finally(() => { aiLivePolling = false })
+    } catch { aiLivePolling = false }
+  }
   aiStateWriter = createStateWriter({ dir: app.getPath('userData'), throttleMs: 300 })
   const writeAiState = () => {
     try {
@@ -817,6 +999,7 @@ function registerIpc() {
         gate: gateState,
         extra: { connection: status, live },
       })
+      pollAiLiveEvents(Date.now())
     } catch { /* 快照写出失败不影响主流程 */ }
   }
   aiStateTimer = setInterval(writeAiState, 500)
