@@ -138,7 +138,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     assert.ok(statsCard.includes(text), `PlayerStatsCard missing ${text}`)
   }
   const opgg = read('src/client/draft/OpggTab.jsx')
-  for (const text of ['AkariOpgg', 'assets', 'mode', 'selectedChampionId']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggRequest', 'selectedChampionId']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 
   // 对局中 / 结算

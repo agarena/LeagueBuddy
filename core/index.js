@@ -381,7 +381,7 @@ async function attachAkariBundle(detail, options = {}) {
       serverId: options.serverId,
       force: !!options.forceDetail
     })
-    return { ...detail, akari: { summary: bundle.summary, details: bundle.details } }
+    return { ...detail, akari: { summary: bundle.summary, details: bundle.details, adapted: bundle.adapted || null } }
   } catch (err) {
     return { ...detail, akari: null, akariError: (err && err.message) || '对局详情读取失败' }
   }

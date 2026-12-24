@@ -3121,3 +3121,49 @@
 /* 展开详情改用阿卡丽 MatchCardDetails：外层只做定位，卡片样式由阿卡丽组件自己负责 */
 .rd-page .mg-detail.akari-detail { margin: 8px 0 2px; padding: 0; border: 0; background: transparent; border-radius: 0; }
 .rd-page .mg-detail.akari-detail .akari-island { border-radius: 10px; overflow: hidden; }
+
+/* 对局详情（React 重画）：页签 + 总览/表格/符文/事件/构建/时间线 */
+.rd-page .mg-detail.mg2-detail { padding: 12px 14px 14px; }
+.mg2-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mg2-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: rgba(5, 11, 17, 0.7); border: 1px solid var(--cd-line-soft); flex-wrap: wrap; }
+.mg2-tab { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--cd-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+.mg2-tab:hover { color: var(--cd-text); background: rgba(255, 255, 255, 0.04); }
+.mg2-tab.is-on { background: var(--cd-teal-soft); color: var(--cd-teal); box-shadow: inset 0 0 0 1px var(--cd-teal-line); }
+.mg2-meta { margin-left: auto; font-size: 11px; color: var(--cd-dim); }
+.mg2-team { border: 1px solid var(--cd-line-soft); border-radius: 8px; overflow: hidden; margin-bottom: 10px; background: rgba(5, 11, 17, 0.55); }
+.mg2-team-head { display: flex; align-items: center; gap: 10px; padding: 7px 10px; font-size: 12px; border-bottom: 1px solid var(--cd-line-soft); }
+.mg2-team[data-result='win'] .mg2-team-head b { color: var(--cd-teal); }
+.mg2-team[data-result='loss'] .mg2-team-head b { color: #ff9a96; }
+.mg2-team-stat { color: var(--cd-muted); font-family: var(--cd-mono); }
+.mg2-rows { display: flex; flex-direction: column; }
+.mg2-row { display: grid; grid-template-columns: 200px 96px minmax(160px, 1fr) 92px 172px 92px; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid rgba(124, 160, 180, 0.07); font-size: 12px; }
+.mg2-row:last-child { border-bottom: 0; }
+.mg2-row.is-self { background: rgba(79, 227, 193, 0.06); }
+.mg2-champ { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--cd-text); cursor: pointer; text-align: left; min-width: 0; }
+.mg2-name { display: flex; flex-direction: column; min-width: 0; }
+.mg2-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.mg2-name small, .mg2-kda small, .mg2-gold small { color: var(--cd-dim); font-size: 11px; }
+.mg2-kda { display: flex; flex-direction: column; }
+.mg2-bars { display: flex; flex-direction: column; gap: 4px; }
+.mg2-bar { position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--cd-muted); }
+.mg2-bar i { display: block; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #ff8a5c, #ffd36e); min-width: 2px; }
+.mg2-bar.is-taken i { background: linear-gradient(90deg, #56a0f6, #7fe3d0); }
+.mg2-gold { display: flex; flex-direction: column; font-family: var(--cd-mono); }
+.mg2-items, .mg2-runes { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.mg2-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--cd-line-soft); border-radius: 8px; }
+.mg2-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mg2-table th { position: sticky; top: 0; background: #0b141e; color: var(--cd-muted); font-weight: 700; text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--cd-line); white-space: nowrap; }
+.mg2-table td { padding: 6px 8px; border-bottom: 1px solid rgba(124, 160, 180, 0.08); white-space: nowrap; font-family: var(--cd-mono); }
+.mg2-table td small { color: var(--cd-dim); }
+.mg2-td-champ { display: flex; align-items: center; gap: 6px; font-family: inherit !important; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.mg2-runes-grid, .mg2-builds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.mg2-rune-card, .mg2-build { padding: 9px 10px; border: 1px solid var(--cd-line-soft); border-radius: 8px; background: rgba(5, 11, 17, 0.55); }
+.mg2-rune-head, .mg2-build-head { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 12px; }
+.mg2-rune-line, .mg2-build-line { display: flex; align-items: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; font-size: 11px; color: var(--cd-muted); }
+.mg2-rune-icons { display: flex; gap: 4px; }
+.mg2-events { max-height: 420px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.mg2-event { display: grid; grid-template-columns: 56px 96px 24px minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: rgba(5, 11, 17, 0.5); font-size: 12px; }
+.mg2-event-time { font-family: var(--cd-mono); color: var(--cd-dim); }
+.mg2-event-type { color: var(--cd-teal); font-weight: 700; }
+.mg2-empty { padding: 26px 10px; text-align: center; color: var(--cd-dim); font-size: 12px; }
+.mg2-timeline { height: 280px; position: relative; }

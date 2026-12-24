@@ -1,8 +1,0 @@
-.card-header-title {
-  font-weight: bold;
-  font-size: 18px;
-}
-
-.card-header-title.disabled {
-  color: color-mix(in srgb, var(--la-color-foreground) 35%, transparent);
-}

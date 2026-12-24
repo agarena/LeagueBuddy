@@ -9,6 +9,7 @@ const connection = require('../lcu/connection')
 const matchStore = require('./store')
 const { createMatchContext } = require('./service')
 const { MatchHistoryQueryHttpApi, URL_PLACEHOLDER_SUB_ID } = require('../vendor/akari/sgp')
+const { toBasicInfo, toParticipants, toTeams, toFrames } = require('../vendor/akari/analysis')
 
 const TTL_MS = 30 * 24 * 60 * 60 * 1000
 const memory = new Map()
@@ -77,11 +78,24 @@ async function fetchBundle(gameId, { conn, serverId, dataDir } = {}) {
   if (!detailsData || !detailsData.json) {
     throw Object.assign(new Error('SGP 对局详情为空'), { code: 'SGP_DETAILS_EMPTY' })
   }
+  const summary = { gameId: Number(gameId), source: 'sgp', data: summaryData }
+  const details = { gameId: Number(gameId), source: 'sgp', data: detailsData }
+  let adapted = null
+  try {
+    const basicInfo = toBasicInfo(summary)
+    const participants = toParticipants(summary, basicInfo)
+    const teams = toTeams(summary, basicInfo, participants)
+    const frames = toFrames(details)
+    adapted = { basicInfo, participants, teams, frames }
+  } catch (err) {
+    adapted = null
+  }
   return {
     gameId: Number(gameId),
     fetchedAt: Date.now(),
-    summary: { gameId: Number(gameId), source: 'sgp', data: summaryData },
-    details: { gameId: Number(gameId), source: 'sgp', data: detailsData }
+    summary,
+    details,
+    adapted
   }
 }
 
