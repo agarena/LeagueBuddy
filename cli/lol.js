@@ -5,6 +5,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
+const { buildStateSnapshot, resolveStateFile } = require('../core/ai/state')
 
 if (process.platform === 'win32') {
   try {
@@ -176,6 +177,92 @@ function humanStatus(s) {
     return `未连接：${s.reason}${s.needsElevation ? '\n（客户端在运行，但读取凭据需要管理员权限）' : ''}`
   }
   return `已连接 ${s.summoner.gameName}#${s.summoner.tagLine}  Lv.${s.summoner.level}  端口 ${s.port}（来源 ${s.source}）`
+}
+
+const STATE_PHASE_NAMES = {
+  disconnected: '未连接',
+  lobby: '大厅',
+  matchmaking: '匹配中',
+  readyCheck: '确认对局',
+  champSelect: '选人',
+  inGame: '对局中',
+  result: '结算',
+}
+
+function humanState(s, target) {
+  const lines = []
+  const at = s.generatedAt ? new Date(s.generatedAt) : null
+  const atText = at && !Number.isNaN(at.getTime()) ? at.toLocaleString('zh-CN') : '未知时间'
+  lines.push(`状态快照（生成于 ${atText}，版本 ${s.version || '未知'}）`)
+  const c = s.connection || {}
+  if (c.connected) {
+    const sm = c.summoner || {}
+    const name = [sm.gameName, sm.tagLine].filter(Boolean).join('#') || sm.displayName || '未知召唤师'
+    lines.push(`连接：已连接 ${name}${sm.level ? ` Lv.${sm.level}` : ''}${c.port ? `  端口 ${c.port}` : ''}${c.source ? `（${c.source}）` : ''}`)
+  } else {
+    lines.push(`连接：未连接${c.reason ? `（${c.reason}）` : ''}${c.needsElevation ? ' · 需要管理员权限' : ''}`)
+  }
+  lines.push(`阶段：${STATE_PHASE_NAMES[s.phase] || s.phase || '未知'}${s.lcuPhase ? `（客户端阶段 ${s.lcuPhase}）` : ''}`)
+  const lobby = s.lobby || {}
+  if (lobby.exists) {
+    const members = Array.isArray(lobby.members) ? lobby.members : []
+    const names = members
+      .map((m) => `${m.name || (m.gameName ? `${m.gameName}${m.tagLine ? `#${m.tagLine}` : ''}` : '未知')}${m.isSelf ? '（自己）' : ''}${m.isLeader ? '（队长）' : ''}`)
+      .join('、')
+    lines.push(
+      `房间：${lobby.queueName || '未知队列'}${lobby.queueId ? `（${lobby.queueId}）` : ''}${lobby.isCustom ? ' · 自定义' : ''} · ${lobby.isLeader ? '队长' : '队员'} · ${members.length} 人${names ? `：${names}` : ''}`
+    )
+  } else {
+    lines.push('房间：不在房间内')
+  }
+  const cs = s.champSelect || {}
+  if (cs.active) {
+    const myTeam = Array.isArray(cs.myTeam) ? cs.myTeam : []
+    const picked = myTeam
+      .map((m) => `${m.isSelf ? '自己' : (m.assignedPosition || `格${m.cellId}`)}:${m.championId || '未选'}${m.isLocked ? '✓' : ''}`)
+      .join(' ')
+    const timer = cs.timer && cs.timer.adjustedTimeLeftInPhase != null
+      ? ` · 剩余 ${Math.ceil((Number(cs.timer.adjustedTimeLeftInPhase) || 0) / 1000)} 秒`
+      : ''
+    const action = cs.localAction
+      ? ` · 我的行动 ${cs.localAction.type || ''}#${cs.localAction.actionId}（英雄 ${cs.localAction.championId || 0}）`
+      : ''
+    lines.push(
+      `选人：${cs.gameMode || '未知模式'}${cs.queueId ? `（${cs.queueId}）` : ''} · ${cs.side || 'unknown'}${cs.localCellId != null ? ` · 格子 ${cs.localCellId}` : ''}${timer}${action}`
+    )
+    lines.push(`  我方：${picked || '暂无'} · 敌方 ${Array.isArray(cs.theirTeam) ? cs.theirTeam.length : 0} 人`)
+  } else {
+    lines.push('选人：未在选人阶段')
+  }
+  const live = s.live || {}
+  if (live.inGame) {
+    const t = Number(live.gameTime) || 0
+    const mm = String(Math.floor(t / 60)).padStart(2, '0')
+    const ss = String(Math.floor(t % 60)).padStart(2, '0')
+    const self = live.self
+    const selfText = self
+      ? `${self.championName || `英雄 ${self.championId || '?'}`}${self.kills != null ? ` ${self.kills}/${self.deaths}/${self.assists}` : ''}`
+      : '未知'
+    const score = live.allyKills != null || live.enemyKills != null ? ` · 击杀 ${live.allyKills ?? '-'}:${live.enemyKills ?? '-'}` : ''
+    lines.push(
+      `对局：对局中${live.gameMode ? ` · ${live.gameMode}` : ''}${live.mapName ? ` · ${live.mapName}` : ''}${live.gameTime != null ? ` · ${mm}:${ss}` : ''}${score} · 自己 ${selfText}`
+    )
+  } else {
+    lines.push('对局：未在对局中')
+  }
+  const auto = s.automation || {}
+  const onOff = (v) => (v ? '开' : '关')
+  const pause = auto.autoStartPaused
+    ? ` · 自动开始已暂停${auto.autoStartPause && auto.autoStartPause.reason ? `（${auto.autoStartPause.reason}）` : ''}`
+    : ''
+  lines.push(
+    `自动化：自动接受 ${onOff(auto.autoAccept)} · 自动开始匹配 ${onOff(auto.autoStartMatchmaking)} · 自动回大厅 ${onOff(auto.autoReturnToLobby)} · 自动点赞 ${onOff(auto.autoHonor)} · 自动重连 ${onOff(auto.autoReconnect)}${pause}`
+  )
+  const gate = s.gate || {}
+  lines.push(`护栏：写能力总开关 ${onOff(gate.writeEnabled)} · 一键停止 ${gate.stopped ? '已停止' : '未停止'}`)
+  if (s.recentError) lines.push(`最近错误：${s.recentError}`)
+  if (target && target.file) lines.push(`快照文件：${target.file}`)
+  return lines.join('\n')
 }
 
 async function main() {
@@ -496,7 +583,52 @@ async function main() {
         }
         process.stderr.write('用法：plan create|show|delete\n')
         process.exit(2)
-      }      case 'current': {
+      }      case 'state': {
+        const target = resolveStateFile({
+          explicit: typeof args.file === 'string' ? args.file : '',
+          cwd: process.cwd(),
+          env: process.env,
+        })
+        let snapshot = null
+        let readError = ''
+        try {
+          const raw = fs.readFileSync(target.file, 'utf8').replace(/^\uFEFF/, '')
+          const parsed = JSON.parse(raw)
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) snapshot = parsed
+          else readError = '状态快照内容不是对象'
+        } catch (e) {
+          readError = e && e.code === 'ENOENT' ? '' : (e && e.message) || '读取失败'
+        }
+        if (snapshot) return out(asJson ? snapshot : humanState(snapshot, target), asJson, outFile)
+        let status = null
+        try {
+          status = await core.status({ force: !!args.force })
+        } catch (e) {
+          status = { connected: false, reason: (e && e.message) || '状态查询失败' }
+        }
+        const fallback = buildStateSnapshot({
+          clientState: {
+            connected: !!(status && status.connected),
+            phase: '',
+            stage: 'lobby',
+            summoner: (status && status.summoner) || null,
+            lobby: { exists: false },
+          },
+          ingameState: null,
+          settings: null,
+          gate: null,
+          extra: {
+            connection: status,
+            recentError: status && status.connected ? null : (status && status.reason) || readError || null,
+          },
+        })
+        const notice = '主程序未运行或尚未写出状态快照'
+        if (asJson) return out({ ...fallback, snapshotAvailable: false, snapshotFile: target.file, notice }, true, outFile)
+        const lines = [humanState(fallback, target), '', `${notice}（查找路径：${target.file}）`]
+        if (readError) lines.push(`读取失败：${readError}`)
+        return out(lines.join('\n'), false, outFile)
+      }
+      case 'current': {
         const s = await core.getCurrentSelection()
         if (!asJson) {
           if (!s.inChampSelect) return out(`不在选人阶段（当前：${s.phase || '未知'}）。${s.reason}`, false, outFile)
@@ -515,6 +647,7 @@ async function main() {
             'LeagueBuddy · 数据层 CLI',
             '',
             '  status                       连接状态',
+            '  state [--json] [--file <路径>] 当前状态快照（userdata/ai-state.json）',
             '  collection [--json] [--full] 藏品（--full 带每款皮肤）',
             '  top [--limit N] [--json]     常用英雄榜（成就 × 对局）',
             '  stats [--mode M] [--count N] [--queue ID] [--min-samples N] [--json]  战绩统计',
