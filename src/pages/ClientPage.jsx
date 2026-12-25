@@ -266,7 +266,7 @@ export default function ClientPage({ api, refreshToken = 0, visible = true, conn
         notifySafe(message)
         return { ok: false, error: message }
       }
-      if (okText) notifySafe(okText)
+      if (okText && !(result && (result.pending || result.cancelled))) notifySafe(okText)
       return result || { ok: true }
     } catch (error) {
       const message = (error && error.message) || '操作失败'

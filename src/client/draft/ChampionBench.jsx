@@ -1,6 +1,7 @@
 // 大乱斗 / 海克斯大乱斗备选席换英雄（机制对齐 LeagueAkari ChampionBenchPanel，MIT）。
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { benchAvailability } from '../../lib/clientRoom.js'
+import { useAppSettings } from '../../lib/settings.js'
 import { ChampIcon, championNameOf } from '../ui.jsx'
 
 const AVAILABILITY_TEXT = { waiting: '等待可换人', locked: '不可换' }
@@ -41,6 +42,7 @@ function BenchPool({ ids, personal, availability, assets, choose, selectingId, b
 
 export default function ChampionBench({ champSelect, assets, busy, act }) {
   const [selectingId, setSelectingId] = useState(0)
+  const { settings, updateSettings } = useAppSettings()
   const benchEnabled = !!(champSelect && champSelect.benchEnabled)
   const timerPhase = (champSelect && champSelect.timer && champSelect.timer.phase) || ''
   const actions = Array.isArray(champSelect && champSelect.actions) ? champSelect.actions : []
@@ -58,6 +60,21 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
     .map((item) => Number(item && item.championId) || 0)
     .filter((id) => id > 0 && !personalIds.includes(id))
   const swap = champSelect && champSelect.ongoingChampionSwap ? champSelect.ongoingChampionSwap : null
+
+  const csSettings = (settings && settings.champSelect) || {}
+  const disguiseOn = csSettings.benchDisguise === true
+  const holdOn = !disguiseOn && csSettings.benchHoldEnabled !== false
+  const disguise = champSelect && champSelect.benchDisguise ? champSelect.benchDisguise : null
+  const pending = disguise && disguise.pending ? disguise.pending : null
+  const pendingKey = pending ? `${pending.championId}:${pending.deadline}` : ''
+  const [nowMs, setNowMs] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!pendingKey) return undefined
+    setNowMs(Date.now())
+    const timer = setInterval(() => setNowMs(Date.now()), 100)
+    return () => clearInterval(timer)
+  }, [pendingKey])
 
   if (!benchEnabled) return null
 
@@ -83,6 +100,16 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
     }
   }
 
+  const toggleHold = () => {
+    if (disguiseOn || typeof updateSettings !== 'function') return
+    updateSettings({ champSelect: { benchHoldEnabled: !holdOn } })
+  }
+  const toggleDisguise = () => {
+    if (typeof updateSettings !== 'function') return
+    if (!disguiseOn) updateSettings({ champSelect: { benchDisguise: true, benchHoldEnabled: false } })
+    else updateSettings({ champSelect: { benchDisguise: false } })
+  }
+
   const swapName = swap
     ? (swap.requesterChampionName || championNameOf(assets, swap.requesterChampionId) || '对方')
     : ''
@@ -92,6 +119,11 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
   const holdFinalName = hold ? (championNameOf(assets, hold.finalId) || `英雄 ${hold.finalId}`) : ''
   const holdNextFinal = hold ? (Number(hold.finalId) === Number(hold.pair[0]) ? hold.pair[1] : hold.pair[0]) : 0
   const holdNextName = hold ? (championNameOf(assets, holdNextFinal) || `英雄 ${holdNextFinal}`) : ''
+  const pendingName = pending ? (championNameOf(assets, pending.championId) || `英雄 ${pending.championId}`) : ''
+  const remainSec = pending ? Math.max(0, (Number(pending.deadline) || 0) - nowMs) / 1000 : 0
+  const holdStateText = disguiseOn
+    ? '伪装模式中已停用'
+    : (holdOn ? '已开启' : '已关闭')
 
   return (
     <div className="lb-bench" aria-label="备选席">
@@ -104,19 +136,24 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
         <BenchPool ids={benchIds} assets={assets} availability={availability} choose={choose} selectingId={selectingId} busy={busy} currentId={currentId} />
         {!personalIds.length && !benchIds.length ? <span className="lb-bench-empty">{selectingId ? '切换中…' : '备选席暂无英雄'}</span> : null}
       </div>
-      {incoming || hold ? (
-        <div className="lb-bench-side">
-          {incoming ? (
-            <div className="lb-bench-swap">
-              <span>队友想用 {swapName} 换你的英雄</span>
-              <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapAccept', swapId: swap.id }, '已接受换英雄')}>接受</button>
-              <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapDecline', swapId: swap.id }, '已拒绝换英雄')}>拒绝</button>
-            </div>
-          ) : null}
+      <div className="lb-bench-side">
+        {incoming ? (
+          <div className="lb-bench-swap">
+            <span>队友想用 {swapName} 换你的英雄</span>
+            <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapAccept', swapId: swap.id }, '已接受换英雄')}>接受</button>
+            <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapDecline', swapId: swap.id }, '已拒绝换英雄')}>拒绝</button>
+          </div>
+        ) : null}
+        <div
+          className={'lb-bench-hold' + (hold ? (hold.locked ? ' locked' : '') : '') + (holdOn ? '' : ' off')}
+          role="status"
+          aria-label="卡英雄"
+        >
+          <i className="lamp" aria-hidden="true" />
+          <span className="lb-bench-label">卡英雄</span>
           {hold ? (
-            <div className={'lb-bench-hold' + (hold.locked ? ' locked' : '')} role="status" aria-label="自动卡英雄">
-              <i className="lamp" aria-hidden="true" />
-              <span>自动卡英雄 <b>{holdDenyName}</b></span>
+            <>
+              <span>卡住 <b>{holdDenyName}</b></span>
               <span className="sep">·</span>
               <span>{hold.locked ? '已锁定' : '最终锁定'} <b>{holdFinalName}</b></span>
               <button
@@ -132,10 +169,39 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
                 disabled={!!busy}
                 onClick={() => act({ type: 'champSelect:benchHoldCancel' }, '已停止自动卡英雄')}
               >停止</button>
-            </div>
-          ) : null}
+            </>
+          ) : (
+            <span className="state">{holdStateText}</span>
+          )}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={holdOn}
+            aria-label="卡英雄开关"
+            title={disguiseOn ? '伪装模式开启时卡英雄停用，先关闭伪装模式' : '开启后，在两个英雄之间快速来回切换 4 次自动进入卡英雄'}
+            className={'lb-bench-toggle' + (holdOn ? ' on' : '')}
+            disabled={disguiseOn}
+            onClick={toggleHold}
+          ><i aria-hidden="true" /></button>
         </div>
-      ) : null}
+        <div className={'lb-bench-disguise' + (disguiseOn ? ' on' : '') + (pending ? ' pending' : '')} aria-label="伪装模式">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={disguiseOn}
+            aria-label="伪装模式开关"
+            title="开启后，点备选席英雄不会立刻换，而是等到 3 秒冷却结束前 0.2 秒再换（真实冷却已过则立刻换）；开启时卡英雄停用"
+            className={'lb-bench-toggle' + (disguiseOn ? ' on' : '')}
+            onClick={toggleDisguise}
+          ><i aria-hidden="true" /></button>
+          <span className="lb-bench-label">伪装模式</span>
+          {pending ? (
+            <span className="count"><b>{remainSec.toFixed(1)}s</b> 后换 <b>{pendingName}</b></span>
+          ) : (
+            <span className="state">{disguiseOn ? '已开启' : '已关闭'}</span>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

@@ -29,6 +29,8 @@ export const DEFAULT_APP_SETTINGS = {
     xOffset: 0,
     yOffset: 0,
     scale: 1,
+    benchHoldEnabled: true,
+    benchDisguise: false,
   },
   autoPickBan: {
     enabled: false,

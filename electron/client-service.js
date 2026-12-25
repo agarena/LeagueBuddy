@@ -9,6 +9,7 @@ const { lcuRequest } = require('../core/lcu/api')
 const connection = require('../core/lcu/connection')
 const { createLcuWatch, DEFAULT_SUBSCRIPTIONS } = require('../core/in-game/lcu-watch')
 const { createBenchHoldTracker } = require('../core/client/bench-hold')
+const { createBenchDisguiseTracker, DISGUISE_LEAD_MS } = require('../core/client/bench-disguise')
 const { getAutoStartPause, clearAutoStartPause } = require('../core/in-game/auto-start-pause')
 const { createEventEmitter } = require('../core/ai/event-log')
 const { readyCheckDeclinedBySelf } = require('../core/in-game/lobby-automation')
@@ -111,6 +112,9 @@ function createClientService(options = {}) {
   let benchHoldSessionActive = false
   let benchHoldTimer = null
   let benchHoldBusy = false
+  const benchDisguise = options.benchDisguiseTracker || createBenchDisguiseTracker({ now })
+  let benchDisguiseTimer = null
+  let benchDisguiseBusy = false
   let queueCatalogAt = 0
   let queueCatalogRetryAt = 0
   let queueCatalogTask = null
@@ -624,15 +628,163 @@ function createClientService(options = {}) {
     benchHoldTimer = null
   }
 
+  function stopBenchDisguiseTimer() {
+    if (benchDisguiseTimer) clearTimeout(benchDisguiseTimer)
+    benchDisguiseTimer = null
+  }
+
   function resetBenchHoldSession() {
     stopBenchHoldLoop()
+    stopBenchDisguiseTimer()
     benchHold.reset()
+    benchDisguise.reset()
     benchHoldSessionActive = false
+  }
+
+  function settingsChampSelect() {
+    try {
+      const s = getSettings ? getSettings() : null
+      return (s && s.champSelect) || {}
+    } catch {
+      return {}
+    }
+  }
+
+  function benchDisguiseEnabled() {
+    return settingsChampSelect().benchDisguise === true
+  }
+
+  function benchHoldEnabled() {
+    return settingsChampSelect().benchHoldEnabled !== false
+  }
+
+  function benchDisguiseView() {
+    const pending = benchDisguise.getState().pending
+    return {
+      enabled: benchDisguiseEnabled(),
+      leadMs: DISGUISE_LEAD_MS,
+      pending: pending ? { championId: pending.championId, deadline: pending.deadline } : null,
+    }
   }
 
   function publishBenchHold() {
     if (!state || !state.champSelect) return
-    if (!stopped) publish({ ...state, champSelect: { ...state.champSelect, benchHold: benchHold.getState() } })
+    if (!stopped) {
+      publish({
+        ...state,
+        champSelect: {
+          ...state.champSelect,
+          benchHold: benchHold.getState(),
+          benchDisguise: benchDisguiseView(),
+        },
+      })
+    }
+  }
+
+  function scheduleBenchDisguiseTimer(delay) {
+    if (stopped) return
+    stopBenchDisguiseTimer()
+    benchDisguiseTimer = setTimeout(() => {
+      benchDisguiseTimer = null
+      benchDisguiseFire().catch(() => {})
+    }, Math.max(0, Math.min(Number(delay) || 0, 5000)))
+    if (benchDisguiseTimer && typeof benchDisguiseTimer.unref === 'function') benchDisguiseTimer.unref()
+  }
+
+  // 会话推送比轮询更早：直接用事件里的会话更新冷却基准（自己换人 / 备选席新增英雄）
+  function handleClientWatchEvent(uri, data) {
+    if (uri !== '/lol-champ-select/v1/session' || !data || typeof data !== 'object') return
+    try {
+      const localCellId = Number(data.localPlayerCellId)
+      const team = Array.isArray(data.myTeam) ? data.myTeam : []
+      const self = team.find((member) => member && Number(member.cellId) === localCellId) || null
+      const currentId = Number(self && self.championId) || 0
+      const benchIds = (Array.isArray(data.benchChampions) ? data.benchChampions : [])
+        .map((item) => Number(item && item.championId) || 0)
+        .filter(Boolean)
+      if (data.benchEnabled !== true && !benchIds.length && !currentId) return
+      benchDisguise.observe({ currentId, benchIds, at: now() })
+      if (!benchDisguise.getState().pending) stopBenchDisguiseTimer()
+    } catch {
+      /* 事件数据异常时忽略，下一次轮询仍会更新 */
+    }
+  }
+
+  async function benchDisguiseFire(attempt = 0) {
+    if (stopped || benchDisguiseBusy) return
+    if (!state || state.phase !== 'ChampSelect' || !state.champSelect) {
+      benchDisguise.cancel()
+      publishBenchHold()
+      return
+    }
+    if (!benchDisguiseEnabled()) {
+      benchDisguise.cancel()
+      publishBenchHold()
+      return
+    }
+    const pending = benchDisguise.getState().pending
+    if (!pending) return
+    const at = now()
+    if (at < pending.deadline) {
+      scheduleBenchDisguiseTimer(pending.deadline - at)
+      return
+    }
+    benchDisguiseBusy = true
+    try {
+      const conn = await discover({ force: false })
+      if (!conn) {
+        benchDisguise.cancel()
+        publishBenchHold()
+        return
+      }
+      const [sessionRaw, currentRaw, pickableRaw] = await Promise.all([
+        lcu(conn, '/lol-champ-select/v1/session'),
+        lcu(conn, '/lol-champ-select/v1/current-champion'),
+        lcu(conn, '/lol-champ-select/v1/pickable-champion-ids'),
+      ])
+      if (!sessionRaw) {
+        benchDisguise.cancel()
+        publishBenchHold()
+        return
+      }
+      const benchIds = (Array.isArray(sessionRaw.benchChampions) ? sessionRaw.benchChampions : [])
+        .map((item) => Number(item && item.championId) || 0)
+        .filter(Boolean)
+      const currentId = Number(currentRaw && typeof currentRaw === 'object' ? (currentRaw.championId != null ? currentRaw.championId : currentRaw.id) : currentRaw) || 0
+      benchDisguise.observe({ currentId, benchIds, at: now() })
+      const stillPending = benchDisguise.getState().pending
+      const target = Number(pending.championId) || 0
+      const pickable = Array.isArray(pickableRaw) ? pickableRaw.map((id) => Number(id) || 0).filter(Boolean) : []
+      if (!stillPending || stillPending.championId !== target || !target || target === currentId || (pickable.length && !pickable.includes(target))) {
+        benchDisguise.cancel()
+        publishBenchHold()
+        return
+      }
+      let ok = false
+      try {
+        const res = await request(conn, `/lol-champ-select/v1/session/bench/swap/${target}`, { method: 'POST', timeout: 3000 })
+        ok = !!res && res.status >= 200 && res.status < 300
+      } catch {
+        ok = false
+      }
+      if (ok) {
+        benchDisguise.noteOwnSwap(now(), target)
+        benchDisguise.cancel()
+        publishBenchHold()
+        if (!stopped) scheduleTick(80)
+        return
+      }
+      // 极少数情况服务器还差一点点才放行：短间隔重试，仍失败就放弃这次等待
+      if (attempt < 4 && !stopped) {
+        benchDisguiseBusy = false
+        scheduleBenchDisguiseTimer(60)
+        return
+      }
+      benchDisguise.cancel()
+      publishBenchHold()
+    } finally {
+      benchDisguiseBusy = false
+    }
   }
 
   function ensureBenchHoldLoop(delay = 240) {
@@ -648,6 +800,12 @@ function createClientService(options = {}) {
     if (stopped || benchHoldBusy) return
     if (!state || state.phase !== 'ChampSelect' || !state.champSelect) return
     if (!benchHold.getState().active) return
+    if (!benchHoldEnabled() || benchDisguiseEnabled()) {
+      benchHold.cancel()
+      stopBenchHoldLoop()
+      publishBenchHold()
+      return
+    }
     benchHoldBusy = true
     let keepGoing = true
     try {
@@ -678,6 +836,7 @@ function createClientService(options = {}) {
           ok = false
         }
         if (!ok) benchHold.noteAutoSwapFailed(decision.swapTo)
+        else benchDisguise.noteOwnSwap(now(), decision.swapTo)
         publishBenchHold()
         if (!stopped) scheduleTick(110)
       }
@@ -824,11 +983,46 @@ function createClientService(options = {}) {
       }
 
       if (champSelect && phase === 'ChampSelect') {
+        const currentId = Number(champSelect.currentChampion) || 0
+        const benchIds = (Array.isArray(champSelect.benchChampions) ? champSelect.benchChampions : [])
+          .map((item) => Number(item && item.championId) || 0)
+          .filter(Boolean)
         try {
-          benchHold.observe({ currentId: Number(champSelect.currentChampion) || 0, at: now() })
+          benchDisguise.observe({ currentId, benchIds, at: now() })
         } catch { /* ignore */ }
-        champSelect = { ...champSelect, benchHold: benchHold.getState() }
-        if (benchHold.getState().active) ensureBenchHoldLoop(140)
+        // 伪装模式：等待中的目标失效就取消；已到点就立刻触发
+        if (!benchDisguiseEnabled()) {
+          if (benchDisguise.getState().pending) {
+            benchDisguise.cancel()
+            stopBenchDisguiseTimer()
+          }
+        } else {
+          const pendingNow = benchDisguise.getState().pending
+          if (!pendingNow) {
+            stopBenchDisguiseTimer()
+          } else if (!benchIds.includes(pendingNow.championId) || pendingNow.championId === currentId) {
+            benchDisguise.cancel()
+            stopBenchDisguiseTimer()
+          } else if (now() >= pendingNow.deadline) {
+            scheduleBenchDisguiseTimer(0)
+          } else if (!benchDisguiseTimer) {
+            scheduleBenchDisguiseTimer(pendingNow.deadline - now())
+          }
+        }
+        const holdOn = benchHoldEnabled() && !benchDisguiseEnabled()
+        if (holdOn) {
+          try {
+            benchHold.observe({ currentId, at: now() })
+          } catch { /* ignore */ }
+          if (benchHold.getState().active) ensureBenchHoldLoop(140)
+        } else {
+          if (benchHold.getState().active) {
+            benchHold.cancel()
+            stopBenchHoldLoop()
+          }
+          benchHold.reset()
+        }
+        champSelect = { ...champSelect, benchHold: benchHold.getState(), benchDisguise: benchDisguiseView() }
       }
 
       publish({
@@ -1188,6 +1382,30 @@ function createClientService(options = {}) {
       }
     }
 
+    // 伪装模式：手动换英雄先等到真实冷却结束前 0.2 秒再发请求；未开启时完全不经过这里
+    if (type === 'champSelect:benchSwap' && benchDisguiseEnabled()) {
+      const targetId = Number(p.championId) || 0
+      const cs = state && state.champSelect
+      if (targetId && cs && cs.benchEnabled) {
+        const pendingNow = benchDisguise.getState().pending
+        if (pendingNow && Number(pendingNow.championId) === targetId) {
+          benchDisguise.cancel()
+          stopBenchDisguiseTimer()
+          publishBenchHold()
+          return { ok: true, type, pending: false, cancelled: true, benchDisguise: benchDisguiseView() }
+        }
+        const decision = benchDisguise.requestSwap(targetId, now())
+        if (!decision.immediate) {
+          publishBenchHold()
+          scheduleBenchDisguiseTimer(decision.pending.deadline - now())
+          return { ok: true, type, pending: true, benchDisguise: benchDisguiseView() }
+        }
+        stopBenchDisguiseTimer()
+        benchDisguise.cancel()
+        publishBenchHold()
+      }
+    }
+
     // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口
     const planPayload = type === 'queue:start' && isCustomLobbyState() ? { ...p, custom: true } : p
     const plan = planAction(planPayload)
@@ -1264,6 +1482,12 @@ function createClientService(options = {}) {
       }
     }
 
+    if (type === 'champSelect:benchSwap') {
+      try {
+        benchDisguise.noteOwnSwap(now(), Number(p.championId) || 0)
+      } catch { /* ignore */ }
+    }
+
     if (type === 'customGames:list') {
       return { ok: true, type, outcomes, customGames: normalizeCustomGames(captured) }
     }
@@ -1291,7 +1515,10 @@ function createClientService(options = {}) {
           fallbackMs: 2500,
           reconnectMs: 800,
           subscriptions: DEFAULT_SUBSCRIPTIONS,
-          onEvent: () => scheduleTick(90),
+          onEvent: (uri, data) => {
+            handleClientWatchEvent(uri, data)
+            scheduleTick(90)
+          },
           onPhase: () => scheduleTick(60),
           onFallback: () => scheduleTick(0),
           onDisconnected: () => scheduleTick(0),

@@ -38,6 +38,8 @@ const DEFAULT_SETTINGS = Object.freeze({
     xOffset: 0,
     yOffset: 0,
     scale: 1,
+    benchHoldEnabled: true,
+    benchDisguise: false,
   }),
   autoPickBan: Object.freeze({
     enabled: false,
@@ -193,6 +195,8 @@ function normalizeSettings(input) {
       floatX: normalizeFloatPos(champ.floatX),
       floatY: normalizeFloatPos(champ.floatY),
       floatExpanded: !!champ.floatExpanded,
+      benchHoldEnabled: champ.benchHoldEnabled == null ? DEFAULT_SETTINGS.champSelect.benchHoldEnabled : !!champ.benchHoldEnabled,
+      benchDisguise: !!champ.benchDisguise,
     },
     autoPickBan: {
       enabled: !!auto.enabled,
