@@ -428,8 +428,8 @@ function createWindow({ load = true } = {}) {
   const saved = demo4x3 ? null : savedWindowState()
   const restored = !!(saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y)) && windowBoundsVisible(saved))
   const windowOptions = {
-    width: demo4x3 ? 1440 : (restored ? Number(saved.width) : 1360),
-    height: demo4x3 ? 1080 : (restored ? Number(saved.height) : 880),
+    width: demo4x3 ? 1440 : (restored ? Number(saved.width) : 1600),
+    height: demo4x3 ? 1080 : (restored ? Number(saved.height) : 900),
     minWidth: demo4x3 ? 1200 : 1100,
     minHeight: demo4x3 ? 900 : 680,
     backgroundColor: '#0a0e14',

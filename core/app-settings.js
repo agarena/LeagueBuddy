@@ -20,7 +20,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   version: 1,
   theme: 'dark',
   defaultLoadCount: DEFAULT_LOAD_COUNT,
-  window: Object.freeze({ x: null, y: null, width: 1360, height: 880, maximized: true }),
+  window: Object.freeze({ x: null, y: null, width: 1600, height: 900, maximized: true }),
   compat: Object.freeze({ lowSpecMode: false }),
   champSelect: Object.freeze({
     overlayEnabled: true,
