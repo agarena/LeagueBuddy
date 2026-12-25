@@ -118,6 +118,28 @@ test('BP 战绩查询：只显示我方战绩板（敌方整排隐藏），点�
   assert.ok(html.includes('暂无记录'))
 })
 
+test('OP.GG：解开主进程 { ok, data } 包装，异常结构返回可读错误', async () => {
+  const mod = loadBundled('src/client/draft/OpggTab.jsx')
+  const prevWindow = global.window
+  try {
+    global.window = { lol: { opggRequest: async () => ({ ok: true, data: { status: 200, data: { data: [{ champion_id: 4, id: 4, tier: 1, rank: 1 }] } } }) } }
+    const body = await mod.opggGet('/api/contents/tiers', { type: 'aram_mayhem' })
+    assert.deepEqual(body.data, [{ champion_id: 4, id: 4, tier: 1, rank: 1 }])
+    global.window = { lol: { opggRequest: async () => ({ ok: true, data: { status: 200, error: 'boom' } }) } }
+    await assert.rejects(() => mod.opggGet('/api/contents/tiers'), /boom/)
+    global.window = { lol: { opggRequest: async () => ({ ok: false, error: 'ipc fail' }) } }
+    await assert.rejects(() => mod.opggGet('/api/contents/tiers'), /ipc fail/)
+  } finally {
+    if (prevWindow === undefined) delete global.window
+    else global.window = prevWindow
+  }
+  assert.deepEqual(mod.listOf([1, 2]), [1, 2])
+  assert.deepEqual(mod.listOf({ champions: [{ id: 1 }] }), [{ id: 1 }])
+  assert.deepEqual(mod.listOf({ a: { id: 1 }, b: { champion_id: 2 } }), [{ id: 1 }, { champion_id: 2 }])
+  assert.equal(mod.listOf({ message: 'error' }), null)
+  assert.equal(mod.listOf('oops'), null)
+})
+
 test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济估值差、事件提醒与谁没投降', () => {
   const IngameScreen = loadBundled('src/client/game/IngameScreen.jsx').default
   const html = renderToStaticMarkup(React.createElement(IngameScreen, {

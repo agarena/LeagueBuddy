@@ -1,7 +1,6 @@
 // 选人（BP）：顶栏禁用位与倒计时 → 真实顺序条 → 我方队员卡与页签面板（英雄池 / 战绩查询 / OP.GG）→ 敌方队员卡、速览与退出选人。
 // 大乱斗沿用同一套框架：禁用区与顺序条换成说明，选人/换英雄统一用上方常驻备选席条。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconArrowLeft } from '../../components/Icon.jsx'
 import { ROLE_LABELS, aramBenchView, buildChampionPool, buildOpggRoleMap, draftActionKey, filterChampions, normalizeRoleKey, turnText } from '../../lib/clientRoom.js'
 import { ChampIcon, Splash, artChampionFor, championNameOf, splitDisplayName } from '../ui.jsx'
 import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
@@ -457,7 +456,7 @@ export default function DraftScreen({
               disabled={!!busy}
               onClick={() => act({ type: 'champSelect:exit' }, '已退出选人')}
             >
-              <IconArrowLeft size={14} />{busy === 'champSelect:exit' ? '正在退出…' : '退出选人'}
+              {busy === 'champSelect:exit' ? '退出中…' : '退出'}
             </button>
           </div>
         </div>

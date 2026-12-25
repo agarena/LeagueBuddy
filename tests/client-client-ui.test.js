@@ -115,9 +115,12 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
 
   // 选人：顺序条 + 舞台 + 队员卡 + 队伍聊天，三个页签
   const draft = read('src/client/draft/DraftScreen.jsx')
-  for (const text of ['d-bans', 'd-order', 'd-body', 'd-stage', 'd-tabs', '英雄池', '战绩查询', 'OP.GG', '退出选人', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit', 'isPlanningPhase', 'pickIntentAction', 'playableActions', '准备阶段']) {
+  for (const text of ['d-bans', 'd-order', 'd-body', 'd-stage', 'd-tabs', '英雄池', '战绩查询', 'OP.GG', '退出', 'TeamChat', 'PlayerCard', 'OpggMini', 'ChampionPool', 'StatsTab', 'OpggTab', 'chat:send', 'champSelect.actions', 'champSelect:hover', 'champSelect:commit', 'champSelect:exit', 'isPlanningPhase', 'pickIntentAction', 'playableActions', '准备阶段']) {
     assert.ok(draft.includes(text), `DraftScreen missing ${text}`)
   }
+  assert.equal(draft.includes('IconArrowLeft'), false, '退出按钮不再带箭头')
+  assert.match(draft, /busy === 'champSelect:exit' \? '退出中…' : '退出'\}/, '退出按钮只显示「退出」两个字')
+  assert.equal(draft.includes('退出选人</button>'), false)
   assert.equal(draft.includes('退出当前选人'), false, '退出选人不再弹二次确认')
   assert.equal(draft.includes('confirmExit'), false, '退出选人直接执行')
   assert.equal(draft.includes('d-mask'), false, '选人页不再有退出确认遮罩')
@@ -138,7 +141,8 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     assert.ok(statsCard.includes(text), `PlayerStatsCard missing ${text}`)
   }
   const opgg = read('src/client/draft/OpggTab.jsx')
-  for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggRequest', 'selectedChampionId']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggRequest', 'selectedChampionId', 'listOf', 'og-retry', '数据格式异常']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*linear-gradient\(180deg, #ff8b88, #d94f4c\)/)
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 
   // 对局中 / 结算

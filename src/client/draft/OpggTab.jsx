@@ -26,9 +26,29 @@ function compact(value) {
 async function opggGet(url, params) {
   const api = typeof window !== 'undefined' && window.lol && window.lol.opggRequest
   if (!api) throw new Error('OP.GG 接口未接入')
-  const res = await api({ baseURL: BASE, url, params })
+  const raw = await api({ baseURL: BASE, url, params })
+  // 主进程 handle() 会把返回值包成 { ok, data }；解开后才是代理层返回的 { status, data: 响应体 }
+  if (raw && raw.ok === false) throw new Error(raw.error || 'OP.GG 请求失败')
+  const res = raw && raw.ok === true && raw.data !== undefined ? raw.data : raw
   if (!res || res.error) throw new Error((res && res.error) || 'OP.GG 请求失败')
   return res.data
+}
+
+function arr(value) {
+  return Array.isArray(value) ? value : []
+}
+
+// OP.GG 偶尔会把列表包成对象或返回异常结构：先尽量取到数组，取不到返回 null 由调用方给出可读错误
+function listOf(value) {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === 'object') {
+    for (const key of ['data', 'list', 'items', 'champions', 'tiers']) {
+      if (Array.isArray(value[key])) return value[key]
+    }
+    const values = Object.values(value)
+    if (values.length && values.every((item) => item && typeof item === 'object' && (item.champion_id != null || item.id != null))) return values
+  }
+  return null
 }
 
 function iconOfItem(assets, id) {
@@ -71,7 +91,7 @@ function BuildBlock({ title, rows, assets }) {
         {list.map((row, idx) => (
           <div className="og-block-row" key={idx}>
             <div className="og-block-icons">
-              {(row.ids || row.spell_ids || row.item_ids || []).map((id, i) => (
+              {arr(row.ids || row.spell_ids || row.item_ids).map((id, i) => (
                 <Ico key={i} src={iconOfItem(assets, id)} size={24} />
               ))}
             </div>
@@ -154,7 +174,7 @@ function ChampionDetail({ championId, mode, position, assets, onClose }) {
               <div><b>{compact(stats.play)}</b><span>场次</span></div>
             </div>
           ) : null}
-          <BuildBlock title="召唤师技能" rows={(data.summoner_spells || []).map((s) => ({ ...s, ids: s.ids || s.spell_ids }))} assets={assets} />
+          <BuildBlock title="召唤师技能" rows={arr(data.summoner_spells).map((s) => ({ ...s, ids: s.ids || s.spell_ids }))} assets={assets} />
           <BuildBlock title="起始装备" rows={data.starter_items} assets={assets} />
           <BuildBlock title="鞋子" rows={data.boots} assets={assets} />
           <BuildBlock title="核心装备" rows={data.core_items} assets={assets} />
@@ -165,10 +185,10 @@ function ChampionDetail({ championId, mode, position, assets, onClose }) {
               {data.runes.slice(0, 3).map((r, idx) => (
                 <div className="og-rune-row" key={idx}>
                   <Ico src={iconOfStyle(assets, r.primary_page_id)} size={24} />
-                  {(r.primary_rune_ids || []).map((id) => <Ico key={`p${id}`} src={iconOfPerk(assets, id)} size={20} />)}
+                  {arr(r.primary_rune_ids).map((id) => <Ico key={`p${id}`} src={iconOfPerk(assets, id)} size={20} />)}
                   <span className="og-rune-sep" />
                   <Ico src={iconOfStyle(assets, r.secondary_page_id)} size={22} />
-                  {(r.secondary_rune_ids || []).map((id) => <Ico key={`s${id}`} src={iconOfPerk(assets, id)} size={18} />)}
+                  {arr(r.secondary_rune_ids).map((id) => <Ico key={`s${id}`} src={iconOfPerk(assets, id)} size={18} />)}
                   <span className="og-block-meta">{pct(r.pick_rate)}</span>
                 </div>
               ))}
@@ -179,7 +199,7 @@ function ChampionDetail({ championId, mode, position, assets, onClose }) {
               <div className="og-block-title">技能加点</div>
               {data.skills.slice(0, 2).map((s, idx) => (
                 <div className="og-skill-row" key={idx}>
-                  {(s.order || []).map((k, i) => <span key={i} className={`og-skill og-skill-${String(k).toLowerCase()}`}>{k}</span>)}
+                  {arr(s.order).map((k, i) => <span key={i} className={`og-skill og-skill-${String(k).toLowerCase()}`}>{k}</span>)}
                   <span className="og-block-meta">{pct(s.pick_rate)}</span>
                 </div>
               ))}
@@ -193,12 +213,15 @@ function ChampionDetail({ championId, mode, position, assets, onClose }) {
   )
 }
 
+export { opggGet, listOf }
+
 export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedChampionId = 0 }) {
   const [mode, setMode] = useState(modeProp)
   const [query, setQuery] = useState('')
   const [listState, setListState] = useState({ loading: true, error: '', rows: [] })
   const [active, setActive] = useState(0)
   const [activePosition, setActivePosition] = useState('')
+  const [reload, setReload] = useState(0)
   const requestRef = useRef(0)
 
   useEffect(() => { setMode(modeProp) }, [modeProp])
@@ -210,11 +233,15 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
     const run = async () => {
       if (mode === 'aram_mayhem') {
         const res = await opggGet('/api/contents/tiers', { type: 'aram_mayhem' })
-        const rows = (res?.data || []).map((e) => ({ id: Number(e.champion_id ?? e.id), tier: e.tier ?? null, rank: e.rank ?? null }))
+        const list = listOf(res?.data)
+        if (!list) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
+        const rows = list.map((e) => ({ id: Number(e.champion_id ?? e.id), tier: e.tier ?? null, rank: e.rank ?? null }))
         return rows
       }
       const res = await opggGet(mode === 'aram' ? '/api/global/champions/aram' : '/api/global/champions/ranked', { tier: 'all' })
-      return (res?.data || []).map((e) => {
+      const list = listOf(res?.data)
+      if (!list) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
+      return list.map((e) => {
         const avg = e.average_stats || {}
         const pos = Array.isArray(e.positions) && e.positions.length
           ? [...e.positions].sort((a, b) => (Number(b?.stats?.play) || 0) - (Number(a?.stats?.play) || 0))[0]
@@ -235,7 +262,7 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
       .then((rows) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: '', rows }) })
       .catch((err) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: err.message || 'OP.GG 读取失败', rows: [] }) })
     return () => { alive = false }
-  }, [mode])
+  }, [mode, reload])
 
   useEffect(() => {
     if (selectedChampionId > 0) setActive(Number(selectedChampionId))
@@ -273,7 +300,12 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
         </div>
         <div className="og-list">
           {listState.loading ? <div className="og-empty">正在读取 OP.GG 数据…</div> : null}
-          {listState.error ? <div className="og-empty is-error">{listState.error}</div> : null}
+          {listState.error ? (
+            <div className="og-empty is-error">
+              <span>{listState.error}</span>
+              <button type="button" className="og-retry" onClick={() => setReload((n) => n + 1)}>重试</button>
+            </div>
+          ) : null}
           {!listState.loading && !listState.error && !filtered.length ? <div className="og-empty">没有符合条件的英雄</div> : null}
           {filtered.map((row) => (
             <button
