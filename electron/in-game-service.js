@@ -1190,20 +1190,12 @@ function createInGameService(options = {}) {
       lastSelfSummonerId = (conn.summoner && conn.summoner.summonerId != null) ? Number(conn.summoner.summonerId) : null
       const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
-      const prevPhase = currentPhase
       currentPhase = phase
       if (!['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'].includes(phase)) currentPartyPuids = []
       // 回到房间：上一局的小队分组作废，避免带进下一局
       if (phase === 'Lobby' && lastParty) { lastParty = null; lastPartyJson = '' }
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
-      // 用户取消匹配（或准备阶段被取消）回到大厅：暂停自动开始匹配，避免刚退出就被重新排上
-      if ((prevPhase === 'Matchmaking' || prevPhase === 'ReadyCheck') && phase === 'Lobby') {
-        const paused = pauseAutoStart({ reason: 'cancelled', partyId: (lastLobby && lastLobby.partyId) || '', at: now() })
-        if (paused) {
-          broadcast('ingame:notice', { type: 'auto-start-paused', ok: true, text: '已退出匹配，自动匹配已临时暂停（下次手动开始匹配后恢复）' })
-        }
-      }
       try { await syncQueueMusic(conn, phase, s) } catch { /* 音频设置同步失败不影响主流程 */ }
       const inGameNow = isInGamePhase(phase)
       const resultNow = !!PLAY_AGAIN_DELAYS[phase]

@@ -303,29 +303,16 @@ test('in-game service：手动拒绝后暂停自动开始匹配（开关不变�
   now += 5000
   await service.tick()
   assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 0, '临时暂停期间不自动开始匹配')
-  // 自己重新开始匹配 → 清掉暂停
+  // 自己重新开始匹配 → 恢复；之后回到大厅仍会自动开始匹配
   phase = 'Matchmaking'
   readyCheck = { state: 'InProgress', playerResponse: 'None' }
   await service.tick()
   assert.equal(autoStartPause.isAutoStartPaused(), false, '重新开始匹配后恢复自动匹配')
-  // 匹配中取消回到大厅：暂停自动开始，不会刚退出就被重新排上
   phase = 'Lobby'
   await service.tick()
-  assert.equal(autoStartPause.isAutoStartPaused(), true, '取消匹配回到大厅后暂停自动开始匹配')
-  assert.equal(autoStartPause.getAutoStartPause().reason, 'cancelled')
   now += 5000
   await service.tick()
-  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 0, '取消匹配后不自动重新开始匹配')
-  // 手动开始匹配（queue:start 会清掉暂停）后回到大厅，仍按自动开始匹配处理
-  autoStartPause.clearAutoStartPause()
-  phase = 'Matchmaking'
-  await service.tick()
-  phase = 'Lobby'
-  await service.tick()
-  autoStartPause.clearAutoStartPause()
-  now += 5000
-  await service.tick()
-  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 1, '恢复后回到大厅会自动开始匹配')
+  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 1, '恢复后回到大厅仍会自动开始匹配')
   service.stop()
   autoStartPause.resetAutoStartPause()
 })

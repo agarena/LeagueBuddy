@@ -1,8 +1,7 @@
 // 房间右上角的两个赛前自动化开关（自动接受对局 / 自动开始匹配），等待时长在设置页配置。
 export default function AutomationSwitches({ automation, onChange, autoStartPause }) {
   const auto = automation || {}
-  const pauseReason = (autoStartPause && autoStartPause.reason) || ''
-  const declinedPause = pauseReason === 'declined' || pauseReason === 'cancelled'
+  const declinedPause = !!(autoStartPause && autoStartPause.reason === 'declined')
   const toggle = (key, value) => {
     if (typeof onChange === 'function') onChange({ [key]: value })
   }
@@ -12,11 +11,9 @@ export default function AutomationSwitches({ automation, onChange, autoStartPaus
       key: 'autoStartMatchmaking',
       label: '自动开始匹配',
       title: declinedPause
-        ? (pauseReason === 'cancelled'
-          ? '已退出匹配，自动匹配已临时暂停；开关仍保持开启，下次开始匹配后恢复'
-          : '你手动拒绝了上一场对局，自动匹配已临时暂停；开关仍保持开启，下次开始匹配后恢复')
+        ? '你手动拒绝了上一场对局，自动匹配已临时暂停；开关仍保持开启，下次开始匹配后恢复'
         : '成为房主且队伍就绪后自动开始匹配（等待时间在设置里配置）',
-      note: declinedPause ? (pauseReason === 'cancelled' ? '已退出匹配 · 临时停止' : '手动拒绝 · 临时停止') : '',
+      note: declinedPause ? '手动拒绝 · 临时停止' : '',
     },
     {
       key: 'queueMusic',
