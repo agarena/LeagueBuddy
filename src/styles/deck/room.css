@@ -1,9 +1,21 @@
 /* 房间（含匹配）：顶栏（模式 + 开始 / 取消匹配 + 自动化开关 + 离开）→ 英雄卡墙 + 好友列 → 队伍合体战绩
    颜色、圆角、动效只取 tokens.css 的 --lb-* 变量；窗口变窄时压缩尺寸与信息，字号不降到 12px 以下。 */
-.cl-page.lb-room { padding: 0; display: grid; grid-template-rows: 68px minmax(0, 1fr) 112px; background: var(--lb-bg-0); }
+.cl-page.lb-room {
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  grid-template-rows: 68px minmax(0, 1fr) 112px;
+  grid-template-areas:
+    "head friends"
+    "wall friends"
+    "team team";
+  column-gap: 14px;
+  background: var(--lb-bg-0);
+}
 
 /* ---------- 顶栏 ---------- */
 .lb-room-head {
+  grid-area: head;
   position: relative; z-index: 3;
   display: flex; align-items: center; gap: 14px; padding: 0 var(--lb-page-pad-x);
   background: linear-gradient(180deg, rgba(8, 17, 26, 0.96), rgba(8, 17, 26, 0.72));
@@ -58,9 +70,9 @@
 .lb-b2.lb-matching-btn:hover:not(:disabled) .lb-match-x { background: var(--lb-red); color: #fff; box-shadow: 0 0 10px rgba(255, 111, 107, 0.7); }
 @keyframes lb-pulse { 0% { box-shadow: 0 0 0 0 rgba(79, 227, 193, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(79, 227, 193, 0); } }
 
-/* ---------- 主体：卡墙 + 好友列 ---------- */
-.lb-room-body { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 14px; padding: 18px var(--lb-page-pad-x) 16px; }
-.lb-wall { min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: center; gap: 12px; }
+/* ---------- 主体：卡墙 + 好友列（好友列独立一列，跨顶栏与卡墙两行） ---------- */
+.lb-room-body { grid-area: wall; min-height: 0; display: flex; padding: 10px var(--lb-page-pad-x) 12px; }
+.lb-wall { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: start; gap: 12px; }
 .lb-wall.many { display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
 .lb-wall.many > * { flex: 0 0 calc((100% - 48px) / 5); }
 
@@ -140,7 +152,7 @@
 .lb-seat-empty span { font-size: var(--cd-fs-1); color: var(--lb-dim); text-align: center; }
 
 /* ---------- 右侧好友列 ---------- */
-.lb-friends { min-height: 0; display: flex; flex-direction: column; padding: 14px 12px 10px; border: 1px solid var(--lb-line); border-radius: var(--lb-r-lg); background: rgba(10, 20, 30, 0.78); }
+.lb-friends { grid-area: friends; min-height: 0; display: flex; flex-direction: column; margin: 14px var(--lb-page-pad-x) 14px 0; padding: 14px 12px 10px; border: 1px solid var(--lb-line); border-radius: var(--lb-r-lg); background: rgba(10, 20, 30, 0.78); }
 .lb-fr-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
 .lb-fr-head .t { font-size: var(--cd-fs-4); font-weight: 700; }
 .lb-fr-head .n { font-size: var(--cd-fs-1); color: var(--lb-muted); }
@@ -169,6 +181,7 @@
 
 /* ---------- 底部：队伍合体 ---------- */
 .lb-team {
+  grid-area: team;
   position: relative; z-index: 2;
   display: grid; grid-template-columns: 280px minmax(0, 1fr) 380px; gap: 20px; align-items: center;
   padding: 0 var(--lb-page-pad-x);
@@ -225,7 +238,7 @@
 /* ---------- 窄窗口（1440 宽一档）：卡片变窄时压缩字号、徽章移到右上角、分路隐藏场次 ---------- */
 @media (max-width: 1599px) {
   .lb-room-head { gap: 10px; }
-  .lb-room-body { grid-template-columns: minmax(0, 1fr) 250px; gap: 12px; }
+  .cl-page.lb-room { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; }
   .lb-friends { padding: 12px 10px 8px; }
   .lb-team { grid-template-columns: 240px minmax(0, 1fr) 330px; gap: 12px; }
   .lb-pcard-top { position: relative; padding: 12px 12px 0; gap: 7px; }

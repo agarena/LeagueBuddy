@@ -251,19 +251,19 @@ export default function RoomScreen({
             )
           })}
         </main>
-        <FriendList
-          friends={friends}
-          lobby={lobby}
-          maxMembers={maxMembers}
-          invited={invited}
-          busy={busy}
-          showName={showName}
-          onInvite={onInvite}
-          inputRef={searchRef}
-          focusNonce={focusNonce}
-          inviteEnabled={hasMode && !modeLocked}
-        />
       </div>
+      <FriendList
+        friends={friends}
+        lobby={lobby}
+        maxMembers={maxMembers}
+        invited={invited}
+        busy={busy}
+        showName={showName}
+        onInvite={onInvite}
+        inputRef={searchRef}
+        focusNonce={focusNonce}
+        inviteEnabled={hasMode && !modeLocked}
+      />
 
       <TeamBar
         synergy={synergy.data}
