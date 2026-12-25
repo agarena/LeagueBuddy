@@ -361,13 +361,14 @@ function ChampionDetail({ championId, mode, position, detailState, assets, act, 
     if (!payload) return
     runApply('rune:' + idx, payload, '已应用符文配法')
   }
+  const itemSetOptions = { mode, position }
   const applyItems = () => {
-    const payload = buildItemSetPayload(detail, championId, name)
+    const payload = buildItemSetPayload(detail, championId, name, itemSetOptions)
     if (!payload) return
     runApply('items', { type: 'champSelect:applyItemSet', championId, title: payload.title, blocks: payload.blocks }, '已导入当前装备方案')
   }
 
-  const itemSetReady = !!(detail && buildItemSetPayload(detail, championId, name))
+  const itemSetReady = !!(detail && buildItemSetPayload(detail, championId, name, itemSetOptions))
 
   const hasAny = !!(detail && (
     detail.augments.length || arenaGroups.length || synergies.length || runes.length || masteries.length
@@ -701,7 +702,7 @@ function ChampionDetail({ championId, mode, position, detailState, assets, act, 
   )
 }
 
-export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedChampionId = 0, act = null }) {
+export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedChampionId = 0, focusChampionId = 0, focusNonce = 0, act = null }) {
   const [mode, setMode] = useState(modeProp)
   const [region, setRegion] = useState('kr')
   const [tier, setTier] = useState('all')
@@ -747,6 +748,14 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
   useEffect(() => {
     if (selectedChampionId > 0) setActive(Number(selectedChampionId))
   }, [selectedChampionId])
+
+  // 点选人页玩家卡上的英雄头像：跳到该英雄的 OP.GG 详情（同一英雄重复点也重新定位）
+  useEffect(() => {
+    const id = Number(focusChampionId) || 0
+    if (!focusNonce || !id) return
+    setActive(id)
+    setActivePosition('')
+  }, [focusChampionId, focusNonce])
 
   const activeRow = useMemo(() => listState.rows.find((row) => row.id === active) || null, [listState.rows, active])
 

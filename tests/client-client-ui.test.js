@@ -161,6 +161,9 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   for (const text of ['CACHE_TTL_MS', 'inflight', 'force']) assert.ok(opggIpc.includes(text), `opgg-ipc missing ${text}`)
   assert.ok(read('core/in-game/opgg-kr.js').includes('Promise.all'), '海克斯榜单与平均数据并行请求')
   assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*border: 1px solid rgba\(255, 111, 107, 0\.55\)[^}]*background: transparent[^}]*color: #ff8f8c/)
+  assert.match(read('src/client/draft/DraftParts.jsx'), /port-btn[\s\S]{0,300}onOpenOpgg\(shown\)/, '点玩家卡英雄头像打开该英雄 OP.GG')
+  assert.match(draft, /onOpenOpgg=\{openChampionOpgg\}/, '选人页把玩家卡英雄头像接到 OP.GG 页签')
+  assert.match(opgg, /focusChampionId/, 'OP.GG 页签支持外部指定英雄')
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 
   // 对局中 / 结算

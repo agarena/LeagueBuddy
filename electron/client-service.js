@@ -151,6 +151,32 @@ function createClientService(options = {}) {
     }
   }
 
+  // OP.GG 装备方案：按阿卡丽的方式写入客户端 Recommended 目录（LCU 的 item-sets POST 在国服返回 204 但不落盘）
+  const OPGG_ITEM_SET_PREFIX = 'lbopgg-'
+  let opggItemSetDir = ''
+  function removeOpggItemSets(dir) {
+    if (!dir) return 0
+    let removed = 0
+    try {
+      if (!fs.existsSync(dir)) return 0
+      for (const name of fs.readdirSync(dir)) {
+        if (!name.startsWith(OPGG_ITEM_SET_PREFIX)) continue
+        try {
+          fs.unlinkSync(path.join(dir, name))
+          removed += 1
+        } catch { /* 单个文件删除失败不影响其余 */ }
+      }
+    } catch { /* 目录不可读时忽略 */ }
+    return removed
+  }
+  function opggItemSetTargetDir(conn, installDir) {
+    const region = String((conn && conn.region) || '').toUpperCase()
+    const dir = region === 'TENCENT'
+      ? path.join(installDir, '..', 'Game', 'Config', 'Global', 'Recommended')
+      : path.join(installDir, 'Config', 'Global', 'Recommended')
+    return path.resolve(dir)
+  }
+
   function scheduleHeartbeat() {
     if (stopped || heartbeatTimer) return
     heartbeatTimer = setTimeout(() => {
@@ -253,6 +279,12 @@ function createClientService(options = {}) {
     }
 
     if (!nextConnected) return
+
+    // 对局结束：清掉本局写进客户端的 OP.GG 装备方案文件（与阿卡丽一致）
+    if (prevPhase !== 'EndOfGame' && nextPhase === 'EndOfGame' && opggItemSetDir) {
+      removeOpggItemSets(opggItemSetDir)
+      opggItemSetDir = ''
+    }
 
     const prevLobby = prev.lobby && prev.lobby.exists ? prev.lobby : null
     const nextLobby = next.lobby && next.lobby.exists ? next.lobby : null
@@ -1458,26 +1490,44 @@ function createClientService(options = {}) {
         .filter((block) => block.items.length)
       if (!blocks.length) return { ok: false, error: '当前没有可导入的装备方案', type }
       const championId = Number(p.championId) || 0
+      const uid = `lbopgg-${championId}-${Date.now()}`
       const itemSet = {
+        uid,
         title,
-        type: 'custom',
+        sortrank: 0,
+        type: 'global',
         map: 'any',
         mode: 'any',
-        priority: false,
-        sortrank: 0,
-        associatedChampions: championId > 0 ? [championId] : [],
-        associatedMaps: [],
         blocks,
-        startedFrom: 'blank',
-        uid: `lb-opgg-${championId}-${Date.now()}`,
+        associatedChampions: [],
+        associatedMaps: [],
+        preferredItemSlots: [],
       }
-      const saved = await lcu(conn, `/lol-item-sets/v1/item-sets/${summonerId}/sets`, { method: 'POST', body: itemSet })
-      if (!saved) {
-        log(`导入装备方案失败：${type} summoner=${summonerId}`)
-        return { ok: false, error: '导入装备方案失败，请稍后再试', type }
+      let writtenFile = ''
+      try {
+        const dirRes = await request(conn, '/data-store/v1/install-dir', { timeout: 4000 })
+        const installDir = dirRes && dirRes.status === 200 && typeof dirRes.json === 'string' ? dirRes.json : ''
+        if (!installDir) throw new Error(`读不到客户端安装目录（HTTP ${dirRes ? dirRes.status : 0}）`)
+        const targetDir = opggItemSetTargetDir(conn, installDir)
+        fs.mkdirSync(targetDir, { recursive: true })
+        removeOpggItemSets(targetDir)
+        const file = path.join(targetDir, `${uid}.json`)
+        fs.writeFileSync(file, JSON.stringify(itemSet), 'utf8')
+        opggItemSetDir = targetDir
+        writtenFile = file
+      } catch (error) {
+        log(`写入装备方案文件失败：${type} ${(error && error.message) || error}`)
+      }
+      if (!writtenFile) {
+        // 兜底：部分客户端版本 LCU 接口可用（成功返回 204 空响应）
+        const res = await request(conn, `/lol-item-sets/v1/item-sets/${summonerId}/sets`, { method: 'POST', body: itemSet, timeout: 4500 })
+        if (!res || res.status < 200 || res.status >= 300) {
+          log(`导入装备方案失败：${type} summoner=${summonerId} status=${res ? res.status : 0}`)
+          return { ok: false, error: '导入装备方案失败：无法写入客户端装备方案目录，请确认客户端安装目录可写', type }
+        }
       }
       scheduleTick(80)
-      return { ok: true, type }
+      return { ok: true, type, file: writtenFile }
     }
 
     // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口

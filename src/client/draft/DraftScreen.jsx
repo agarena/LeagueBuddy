@@ -70,6 +70,7 @@ export default function DraftScreen({
   const [poolRole, setPoolRole] = useState('all')
   const [hoverId, setHoverId] = useState(0)
   const [selectedChampionId, setSelectedChampionId] = useState(0)
+  const [opggFocus, setOpggFocus] = useState({ id: 0, nonce: 0 })
   const hoverRef = useRef({ key: '', at: 0 })
   const timerRef = useRef({ leftMs: 0, at: 0 })
   const ratingKeyRef = useRef('')
@@ -173,6 +174,13 @@ export default function DraftScreen({
   const sendChat = useCallback((text) => {
     act({ type: 'chat:send', text })
   }, [act])
+
+  const openChampionOpgg = useCallback((champId) => {
+    const id = Number(champId) || 0
+    if (!id) return
+    setOpggFocus((prev) => ({ id, nonce: prev.nonce + 1 }))
+    setTab('opgg')
+  }, [])
 
   const openPlayerStats = useCallback((member, index) => {
     if (typeof onOpenStats !== 'function' || !member || !member.puuid) return
@@ -350,6 +358,7 @@ export default function DraftScreen({
                 inParty={!!member.puuid && partyPuuids.has(member.puuid) && (!member.isSelf)}
                 assets={assets}
                 onClick={() => openPlayerStats(member, index)}
+                onOpenOpgg={openChampionOpgg}
               />
             ))}
             {!myTeam.length ? <div className="d-pool-empty">等待玩家加入</div> : null}
@@ -428,6 +437,8 @@ export default function DraftScreen({
                   assets={assets}
                   mode={opggMode}
                   selectedChampionId={stageChampion}
+                  focusChampionId={opggFocus.id}
+                  focusNonce={opggFocus.nonce}
                   act={act}
                 />
               ) : null}
@@ -455,6 +466,7 @@ export default function DraftScreen({
                 unrevealedLabel={isAram ? '未公开' : ''}
                 unrevealedTitle={isAram ? '大乱斗选人阶段通常拿不到敌方英雄，能拿到时会直接显示' : undefined}
                 onClick={() => openPlayerStats(member, index)}
+                onOpenOpgg={openChampionOpgg}
               />
             ))}
             {!theirTeam.length ? <div className="d-pool-empty">等待对手加入</div> : null}

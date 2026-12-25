@@ -24,7 +24,7 @@ function tierClass(tier) {
 
 // 队员卡：头像位放英雄或分路，下面是名字、分路与英雄、近期胜率与 KDA
 export function PlayerCard({
-  member, index, enemy, isAram, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, assets, unrevealedLabel, unrevealedTitle, onClick,
+  member, index, enemy, isAram, nameHint, showName, summary, loading, hoveredChampionId, actingType, inParty, assets, unrevealedLabel, unrevealedTitle, onClick, onOpenOpgg,
 }) {
   const roleKey = normalizeRoleKey(member.roleKey || member.assignedPosition)
   // 只有客户端确认的 championId 才算已锁定；悬停/预选阶段的动作英雄不能标成已锁定
@@ -64,17 +64,31 @@ export function PlayerCard({
   const cls = ['d-pc', picked || hover ? 'locked' : '', acting ? 'acting' : '', isSelf ? 'self' : ''].filter(Boolean).join(' ')
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       className={cls}
       title={unrevealedTitle || (member.puuid ? `查看 ${displayName} 的战绩详情` : '选人阶段暂时拿不到这名玩家的资料')}
       onClick={onClick}
+      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (onClick) onClick() } }}
     >
-      <span className="port">
-        {shown
-          ? <ChampIcon id={shown} size={null} />
-          : <span className="role-ico" aria-hidden="true">{ROLE_CHAR[roleKey] || '?'}</span>}
-      </span>
+      {shown && typeof onOpenOpgg === 'function' ? (
+        <button
+          type="button"
+          className="port port-btn"
+          title={`查看 ${champName || championNameOf(assets, shown)} 的 OP.GG 详情`}
+          aria-label={`查看 ${champName || championNameOf(assets, shown)} 的 OP.GG 详情`}
+          onClick={(event) => { event.stopPropagation(); onOpenOpgg(shown) }}
+        >
+          <ChampIcon id={shown} size={null} />
+        </button>
+      ) : (
+        <span className="port">
+          {shown
+            ? <ChampIcon id={shown} size={null} />
+            : <span className="role-ico" aria-hidden="true">{ROLE_CHAR[roleKey] || '?'}</span>}
+        </span>
+      )}
       <span className="main">
         <b>
           {displayName}
@@ -91,7 +105,7 @@ export function PlayerCard({
         </span>
       </span>
       <span className={'tag ' + tag[0]}>{tag[1]}</span>
-    </button>
+    </div>
   )
 }
 

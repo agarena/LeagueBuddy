@@ -120,9 +120,14 @@ test('OP.GG 整理：海克斯大乱斗详情汇总、出装方案与符文/技�
   assert.equal(detail.skillMasteries[0].builds[0].order.length, 6)
   assert.equal(detail.items.core[0].ids.length, 3)
 
-  const set = data.buildItemSetPayload(detail, 412, '锤石')
-  assert.equal(set.title, 'OP.GG 锤石 出装')
-  assert.deepEqual(set.blocks.map((block) => block.type), ['初始装备', '鞋子', '核心装备', '装备'])
+  const set = data.buildItemSetPayload(detail, 412, '锤石', { mode: 'aram_mayhem', position: '' })
+  assert.equal(set.title, '[OP.GG] 锤石 - 海克斯大乱斗')
+  assert.deepEqual(set.blocks.map((block) => block.type), [
+    '初始装备 #1 | 出场率 30.08%',
+    '鞋子 (按出场率排序)',
+    '核心装备 #1 | 出场率 8.82%',
+    '装备 (按出场率排序)',
+  ])
   assert.deepEqual(set.blocks[0].items, [{ id: '1011', count: 1 }, { id: '2003', count: 1 }, { id: '2003', count: 1 }])
 
   const rune = data.applyRuneParams(detail.runes[0])
@@ -261,32 +266,36 @@ test('OP.GG 应用：符文配法写入/覆盖客户端符文页并切换当前�
   }
 })
 
-test('OP.GG 应用：导入当前装备方案带上召唤师编号与分组', async () => {
-  const { service, calls } = makeService((apiPath, opts) => {
-    if (apiPath.startsWith('/lol-item-sets/v1/item-sets/') && opts.method === 'POST') return { status: 200, json: { id: 1 } }
+test('OP.GG 应用：导入当前装备方案写入客户端 Recommended 目录', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-itemsets-'))
+  const { service } = makeService((apiPath) => {
+    if (apiPath === '/data-store/v1/install-dir') return { status: 200, json: dir }
     return null
   })
   try {
     service.start()
     await service.tick()
-    const res = await service.runAction({
-      type: 'champSelect:applyItemSet',
-      championId: 412,
-      title: 'OP.GG 锤石 出装',
-      blocks: [{ type: '初始装备', items: [{ id: '1011', count: 1 }, { id: '2003', count: 1 }] }, { type: '核心装备', items: [{ id: '3070', count: 1 }] }],
-    })
+    const blocks = [{ type: '初始装备', items: [{ id: '1011', count: 1 }, { id: '2003', count: 1 }] }, { type: '核心装备', items: [{ id: '3070', count: 1 }] }]
+    const res = await service.runAction({ type: 'champSelect:applyItemSet', championId: 412, title: '[OP.GG] 锤石 - 海克斯大乱斗', blocks })
     assert.equal(res.ok, true)
-    const post = calls.find((c) => c.method === 'POST' && c.path.startsWith('/lol-item-sets/v1/item-sets/'))
-    assert.ok(post, '写入装备方案')
-    assert.match(post.path, /^\/lol-item-sets\/v1\/item-sets\/100\/sets$/)
-    assert.equal(post.body.title, 'OP.GG 锤石 出装')
-    assert.deepEqual(post.body.associatedChampions, [412])
-    assert.deepEqual(post.body.blocks.map((b) => b.type), ['初始装备', '核心装备'])
-    assert.deepEqual(post.body.blocks[0].items, [{ id: '1011', count: 1 }, { id: '2003', count: 1 }])
+    const outDir = path.join(dir, 'Config', 'Global', 'Recommended')
+    const files = fs.readdirSync(outDir).filter((name) => name.startsWith('lbopgg-'))
+    assert.equal(files.length, 1, '写入一个 lbopgg- 装备方案文件')
+    const saved = JSON.parse(fs.readFileSync(path.join(outDir, files[0]), 'utf8'))
+    assert.equal(saved.title, '[OP.GG] 锤石 - 海克斯大乱斗')
+    assert.equal(saved.type, 'global')
+    assert.equal(saved.uid, files[0].replace(/\.json$/, ''))
+    assert.deepEqual(saved.blocks.map((b) => b.type), ['初始装备', '核心装备'])
+    assert.deepEqual(saved.blocks[0].items, [{ id: '1011', count: 1 }, { id: '2003', count: 1 }])
+
+    const again = await service.runAction({ type: 'champSelect:applyItemSet', championId: 412, title: '[OP.GG] 锤石 - 海克斯大乱斗', blocks })
+    assert.equal(again.ok, true)
+    assert.equal(fs.readdirSync(outDir).filter((name) => name.startsWith('lbopgg-')).length, 1, '再次导入时清掉旧的 lbopgg- 文件')
 
     const empty = await service.runAction({ type: 'champSelect:applyItemSet', championId: 412, title: '空方案', blocks: [] })
     assert.equal(empty.ok, false)
   } finally {
     service.stop()
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 })

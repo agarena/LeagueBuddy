@@ -504,21 +504,42 @@ export function buildDetail({ mode, championId, json, augmentsJson = null, augme
   }
 }
 
-export function buildItemSetPayload(detail, championId, championName) {
+// 与阿卡丽一致：游戏内商店只认客户端的装备方案 JSON 文件（Recommended 目录），LCU 的 item-sets POST 在国服客户端返回 204 但不落盘
+const RECIPE_MAP = {
+  3042: 3004, 223042: 223004, 323042: 323004,
+  3040: 3003, 223040: 223003, 323040: 323003,
+  3121: 3119, 223121: 223119, 323121: 323119,
+  2530: 2526, 222530: 222526, 322530: 322526,
+}
+
+export function restoreRecipe(itemId) {
+  return RECIPE_MAP[Number(itemId)] || Number(itemId)
+}
+
+const ITEM_SET_MODE_LABELS = { ranked: '单双排', aram: '极地大乱斗', aram_mayhem: '海克斯大乱斗' }
+const ITEM_SET_POSITION_LABELS = { top: '上单', jungle: '打野', mid: '中单', adc: '下路', support: '辅助' }
+
+export function buildItemSetPayload(detail, championId, championName, options = {}) {
   const items = detail && detail.items ? detail.items : {}
   const blocks = []
-  const push = (type, rows) => {
-    const top = arr(rows)[0]
-    const ids = top && Array.isArray(top.ids) ? top.ids : []
-    if (!ids.length) return
-    blocks.push({ type, items: ids.map((id) => ({ id: String(id), count: 1 })) })
+  const pickText = (row) => `${((Number(row && row.pickRate) || 0) * 100).toFixed(2)}%`
+  const addBlock = (type, ids) => {
+    const list = arr(ids).map((id) => Number(id) || 0).filter((id) => id > 0)
+    if (!list.length) return
+    blocks.push({ type, items: list.map((id) => ({ id: String(restoreRecipe(id)), count: 1 })) })
   }
-  push('初始装备', items.starter)
-  push('鞋子', items.boots)
-  push('核心装备', items.core)
-  push('装备', items.last)
+  arr(items.starter).slice(0, 3).forEach((row, i) => addBlock(`初始装备 #${i + 1} | 出场率 ${pickText(row)}`, row.ids))
+  addBlock('鞋子 (按出场率排序)', arr(items.boots).flatMap((row) => arr(row.ids)))
+  addBlock('棱彩阶装备 (按出场率排序)', arr(items.prism).flatMap((row) => arr(row.ids)))
+  arr(items.core).slice(0, 4).forEach((row, i) => addBlock(`核心装备 #${i + 1} | 出场率 ${pickText(row)}`, row.ids))
+  addBlock('装备 (按出场率排序)', arr(items.last).flatMap((row) => arr(row.ids)))
   if (!blocks.length) return null
-  return { title: `OP.GG ${championName || championId} 出装`, blocks }
+  const modeLabel = ITEM_SET_MODE_LABELS[options.mode] || ''
+  const posLabel = options.mode === 'ranked' && options.position && options.position !== 'all' ? (ITEM_SET_POSITION_LABELS[options.position] || '') : ''
+  let title = `[OP.GG] ${championName || championId}`
+  if (modeLabel) title += ` - ${modeLabel}`
+  if (posLabel) title += ` - ${posLabel}`
+  return { title, blocks }
 }
 
 export function applyRuneParams(rune, pageName = 'LeagueBuddy OP.GG') {
