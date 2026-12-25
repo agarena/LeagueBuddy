@@ -4,22 +4,22 @@
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 292px;
-  grid-template-rows: 68px minmax(0, 1fr) 112px;
+  grid-template-rows: minmax(0, 1fr) 68px 112px;
   grid-template-areas:
-    "head friends"
     "wall friends"
+    "head friends"
     "team team";
   column-gap: 14px;
   background: var(--lb-bg-0);
 }
 
-/* ---------- 顶栏 ---------- */
+/* ---------- 操作栏（在人物卡片下方） ---------- */
 .lb-room-head {
   grid-area: head;
   position: relative; z-index: 3;
   display: flex; align-items: center; gap: 14px; padding: 0 var(--lb-page-pad-x);
-  background: linear-gradient(180deg, rgba(8, 17, 26, 0.96), rgba(8, 17, 26, 0.72));
-  border-bottom: 1px solid var(--lb-line-soft);
+  background: linear-gradient(180deg, rgba(8, 17, 26, 0.72), rgba(8, 17, 26, 0.96));
+  border-top: 1px solid var(--lb-line-soft);
 }
 .lb-room-head .lb-room-mode { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .lb-room-head .lb-room-autocreate { white-space: nowrap; }
@@ -259,6 +259,6 @@
 }
 /* 窗口高度不足：压缩顶栏与底栏，给卡墙留高度 */
 @media (max-height: 780px) {
-  .cl-page.lb-room { grid-template-rows: 58px minmax(0, 1fr) 96px; }
-  .lb-room-body { padding-top: 12px; padding-bottom: 10px; }
+  .cl-page.lb-room { grid-template-rows: minmax(0, 1fr) 58px 96px; }
+  .lb-room-body { padding-top: 12px; padding-bottom: 8px; }
 }
