@@ -248,9 +248,9 @@
 }
 
 .cd-status-btn.is-online .cd-status-dot { background: #4fe3c1; box-shadow: 0 0 0 3px rgba(79, 227, 193, 0.14); }
-.cd-status-btn.is-away .cd-status-dot { background: #ffd36e; box-shadow: 0 0 0 3px rgba(255, 211, 110, 0.14); }
+.cd-status-btn.is-away .cd-status-dot { background: #ff7d78; box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.16); }
 .cd-status-btn.is-offline .cd-status-dot { background: #8b98a6; box-shadow: 0 0 0 3px rgba(139, 152, 166, 0.14); }
-.cd-status-btn.is-game .cd-status-dot { background: #ff7d78; box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.16); }
+.cd-status-btn.is-game .cd-status-dot { background: #86b8ff; box-shadow: 0 0 0 3px rgba(126, 176, 255, 0.16); }
 .cd-status-btn.is-spectate .cd-status-dot { background: #86b8ff; box-shadow: 0 0 0 3px rgba(126, 176, 255, 0.16); }
 .cd-status-btn.is-off .cd-status-dot { background: var(--cd-red); box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.14); }
 
@@ -269,9 +269,9 @@
 }
 
 .cd-status-btn.is-online .cd-status-badge { color: #7ff0d6; border-color: rgba(79, 227, 193, 0.38); background: rgba(79, 227, 193, 0.1); }
-.cd-status-btn.is-away .cd-status-badge { color: #ffd98a; border-color: rgba(255, 211, 110, 0.38); background: rgba(255, 211, 110, 0.1); }
+.cd-status-btn.is-away .cd-status-badge { color: #ff9a96; border-color: rgba(255, 111, 107, 0.4); background: rgba(255, 111, 107, 0.1); }
 .cd-status-btn.is-offline .cd-status-badge { color: #b3bec9; border-color: rgba(139, 152, 166, 0.38); background: rgba(139, 152, 166, 0.1); }
-.cd-status-btn.is-game .cd-status-badge { color: #ff9a96; border-color: rgba(255, 111, 107, 0.4); background: rgba(255, 111, 107, 0.1); }
+.cd-status-btn.is-game .cd-status-badge { color: #a9ccff; border-color: rgba(126, 176, 255, 0.4); background: rgba(126, 176, 255, 0.1); }
 .cd-status-btn.is-spectate .cd-status-badge { color: #a9ccff; border-color: rgba(126, 176, 255, 0.4); background: rgba(126, 176, 255, 0.1); }
 
 .cd-status-menu {
@@ -332,9 +332,9 @@
 }
 
 .cd-status-item i.is-online { background: #4fe3c1; }
-.cd-status-item i.is-away { background: #ffd36e; }
+.cd-status-item i.is-away { background: #ff7d78; }
 .cd-status-item i.is-offline { background: #8b98a6; }
-.cd-status-item i.is-game { background: #ff7d78; }
+.cd-status-item i.is-game { background: #86b8ff; }
 .cd-status-item i.is-spectate { background: #86b8ff; }
 
 .cd-status-item em {

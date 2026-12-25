@@ -69,7 +69,13 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
       const data = response.data || {}
       if (data.config) setConfig(normalizeCheckinConfig(data.config))
       if (data.last && Array.isArray(data.last.tasks) && data.last.tasks.length) {
-        setResult((prev) => prev || summarizeRun(data.last.tasks))
+        const at = new Date(data.last.at || data.last.finishedAt || data.last.startedAt || 0)
+        const today = new Date()
+        const isToday = !Number.isNaN(at.getTime())
+          && at.getFullYear() === today.getFullYear()
+          && at.getMonth() === today.getMonth()
+          && at.getDate() === today.getDate()
+        if (isToday) setResult((prev) => prev || summarizeRun(data.last.tasks))
       }
     } catch {
       /* 读取失败保留默认配置 */
@@ -361,7 +367,7 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
           <div className="dc-panel-scroll">
             {resultRows.length ? (
               <section className="dc-section">
-                <h4>最近一次签到 <small>{result.done} 项完成{result.failed ? ` · ${result.failed} 项失败` : ''}</small></h4>
+                <h4>今日 <small>{result.done} 项完成{result.failed ? ` · ${result.failed} 项失败` : ''}</small></h4>
                 <div className="dc-result-list">
                   {resultRows.map((row, index) => (
                     <div key={`${row.key || row.label}-${index}`} className={'dc-result-row ' + (row.failed ? 'is-fail' : row.skipped || row.benign ? 'is-skip' : 'is-ok')}>

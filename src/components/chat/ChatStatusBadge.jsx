@@ -26,6 +26,7 @@ export default function ChatStatusBadge({ api, connected }) {
   const [error, setError] = useState('')
   const mountedRef = useRef(true)
   const rootRef = useRef(null)
+  const savingRef = useRef(false)
 
   const applyState = useCallback((state) => {
     if (!state) return
@@ -56,6 +57,23 @@ export default function ChatStatusBadge({ api, connected }) {
 
   useEffect(() => {
     load()
+  }, [connected, load])
+
+  // 客户端里手动改状态 / 自动离开时，定时同步一次
+  useEffect(() => {
+    if (!connected) return undefined
+    const timer = setInterval(() => {
+      if (document.hidden || savingRef.current) return
+      load()
+    }, 3000)
+    const onVisible = () => {
+      if (!document.hidden && !savingRef.current) load()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [connected, load])
 
   useEffect(() => {
@@ -91,6 +109,7 @@ export default function ChatStatusBadge({ api, connected }) {
     setOpen(false)
     if (!client || typeof client.chatStatusSet !== 'function' || saving || !connected) return
     setSaving(key)
+    savingRef.current = true
     setError('')
     try {
       const response = await client.chatStatusSet(key)
@@ -104,6 +123,7 @@ export default function ChatStatusBadge({ api, connected }) {
     } catch (event) {
       if (mountedRef.current) setError((event && event.message) || '切换聊天状态失败')
     } finally {
+      savingRef.current = false
       if (mountedRef.current) setSaving('')
     }
   }, [client, saving, connected, applyState, load])
