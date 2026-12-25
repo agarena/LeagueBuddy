@@ -1,6 +1,6 @@
 // 房间玩家卡：卡背是最近使用英雄的最新皮肤原画，上面是身份、近期胜率、时段与总胜率、常用英雄与分路、最近 4 场。
 // 数字全部来自真实统计；没有记录时显示「暂无记录」，不拿别的模式冒充。
-import { Avatar, ChampIcon, Splash, championNameOf, latestSkinOf } from '../ui.jsx'
+import { Avatar, ChampIcon, PositionIcon, Splash, championNameOf, latestSkinOf } from '../ui.jsx'
 import { kdaText, pctText, positionLabel, relativeTime, wrClass } from '../../lib/playerCardStats.js'
 import { formatGameClock, queueLabel } from '../../lib/matchStats.js'
 import { hiddenNameCode } from '../../lib/nameVisibility.js'
@@ -12,12 +12,6 @@ function skinLabel(skinName, championName) {
   const pattern = champ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[·\s]+/g, '[\\s·]*')
   return skin.replace(new RegExp(pattern, 'i'), '').replace(/^[\s·\-]+|[\s·\-]+$/g, '') || skin
 }
-
-const LANE_ARROW = (
-  <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-    <path d="M2 10 10 2M10 2H5M10 2v5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-  </svg>
-)
 
 export default function PlayerCard({ member, index, card, loading, allSummary, scopeLabel, slotLabel, displayName, showName, assets, now, canViewAll, onOpen, onViewAll }) {
   const isSelf = !!member.isSelf
@@ -105,7 +99,7 @@ export default function PlayerCard({ member, index, card, loading, allSummary, s
           <div className="lb-pcard-lanes">
             {card.lanes.slice(0, 2).map((lane) => (
               <span key={lane.key} className="lb-badge" title={`${lane.label} · ${lane.games} 场 · 胜率 ${pctText(lane.winRate)}`}>
-                {LANE_ARROW}{lane.label} <b className="lb-fig" style={{ fontSize: 12 }}>{pctText(lane.winRate)}</b> <i style={{ fontStyle: 'normal', color: 'var(--lb-dim)' }}>{lane.games} 场</i>
+                <PositionIcon role={lane.key} />{lane.label} <b className="lb-fig" style={{ fontSize: 12 }}>{pctText(lane.winRate)}</b> <i style={{ fontStyle: 'normal', color: 'var(--lb-dim)' }}>{lane.games} 场</i>
               </span>
             ))}
             {!card.lanes.length ? <span className="lb-k">暂无记录</span> : null}
