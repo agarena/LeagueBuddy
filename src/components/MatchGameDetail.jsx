@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Line } from 'react-chartjs-2'
 import {
   CategoryScale,
@@ -101,6 +102,60 @@ function augmentIcon(assets, id) {
   return entry ? entry.icon : null
 }
 
+const AUGMENT_RARITY = {
+  kBronze: ['青铜阶', 'bronze'],
+  kSilver: ['白银阶', 'silver'],
+  kGold: ['黄金阶', 'gold'],
+  kPrismatic: ['棱彩阶', 'prismatic'],
+  kEventChoice: ['事件选择', 'silver']
+}
+
+// 海克斯强化图标：悬停显示名称、阶级与说明（对应阿卡丽 AugmentDisplay 的 NPopover）
+function AugmentIcon({ assets, id, size = 20 }) {
+  const [rect, setRect] = useState(null)
+  if (!id) return <span className="mg2-augment is-empty" style={{ width: size, height: size }} aria-hidden="true" />
+  const entry = assets?.augments ? assets.augments[Number(id)] : null
+  const rarity = entry?.rarity || 'kSilver'
+  const [rarityLabel, tone] = AUGMENT_RARITY[rarity] || [rarity, 'silver']
+  const tip = entry?.tooltipHtml || ''
+  let popover = null
+  if (rect && typeof document !== 'undefined') {
+    const width = 340
+    let left = rect.right + 10
+    if (left + width > window.innerWidth - 8) left = Math.max(8, rect.left - width - 10)
+    const top = Math.max(8, Math.min(rect.top - 6, window.innerHeight - 240))
+    popover = createPortal(
+      <div className={`mg2-aug-pop is-${tone}`} style={{ left, top, width }} role="tooltip">
+        <div className="mg2-aug-pop-head">
+          <MatchIcon srcs={[augmentIcon(assets, id)]} size={30} radius={4} />
+          <b>{entry?.name || `强化 ${id}`}</b>
+        </div>
+        <div className="mg2-aug-pop-rarity"><i className={tone} />{rarityLabel}</div>
+        {tip ? (
+          <>
+            <div className="mg2-aug-pop-div" />
+            {/<[a-z][\s\S]*>/i.test(tip)
+              ? <div className="mg2-aug-pop-desc" dangerouslySetInnerHTML={{ __html: tip }} />
+              : <div className="mg2-aug-pop-desc">{tip}</div>}
+          </>
+        ) : null}
+      </div>,
+      document.body
+    )
+  }
+  return (
+    <span
+      className={`mg2-augment is-${tone}`}
+      style={{ width: size, height: size }}
+      onMouseEnter={(e) => setRect(e.currentTarget.getBoundingClientRect())}
+      onMouseLeave={() => setRect(null)}
+    >
+      <MatchIcon srcs={[augmentIcon(assets, id)]} size={size} radius={3} />
+      {popover}
+    </span>
+  )
+}
+
 function participantName(p) {
   if (!p) return '—'
   return p.gameName ? `${p.gameName}${p.tagLine ? `#${p.tagLine}` : ''}` : `玩家 ${p.participantId}`
@@ -116,11 +171,12 @@ function groupTeams(participants) {
   return [...map.entries()].map(([key, list]) => ({ key, players: list, win: !!list[0]?.win }))
 }
 
-function TeamSummary({ team, teamStats, assets, onPlayerClick, selfPuuid }) {
+function TeamSummary({ team, teamStats, assets, onPlayerClick, selfPuuid, augmentSlots = 0, gameDuration = 0 }) {
   const players = team.players
   const maxDamage = Math.max(1, ...players.map((p) => Number(p.totalDamageDealtToChampions) || 0))
   const maxTaken = Math.max(1, ...players.map((p) => Number(p.totalDamageTaken) || 0))
   const objectives = teamStats?.teamInfo?.objectives || {}
+  const durationMin = Math.max(1, (Number(gameDuration) || 0) / 60)
   return (
     <div className="mg2-team" data-result={team.win ? 'win' : 'loss'}>
       <div className="mg2-team-head">
@@ -134,7 +190,9 @@ function TeamSummary({ team, teamStats, assets, onPlayerClick, selfPuuid }) {
         {players.map((p) => {
           const dmg = Number(p.totalDamageDealtToChampions) || 0
           const taken = Number(p.totalDamageTaken) || 0
-          const csMin = (Number(p.cs) || 0) / Math.max(1, (Number(p.gameDuration) || 0) / 60)
+          const cs = Number(p.cs) || 0
+          const csMin = cs / durationMin
+          const goldMin = (Number(p.goldEarned) || 0) / durationMin
           const isSelf = p.puuid === selfPuuid
           return (
             <div className={`mg2-row${isSelf ? ' is-self' : ''}`} key={p.puuid || p.participantId}>
@@ -164,9 +222,21 @@ function TeamSummary({ team, teamStats, assets, onPlayerClick, selfPuuid }) {
                   <i style={{ width: `${Math.round((taken / maxTaken) * 100)}%` }} />
                 </div>
               </div>
+              {augmentSlots > 0 ? (
+                <div className="mg2-augments" aria-label="海克斯强化">
+                  {Array.from({ length: augmentSlots }).map((_, idx) => (
+                    <AugmentIcon key={idx} assets={assets} id={(p.augments || [])[idx] || 0} size={19} />
+                  ))}
+                </div>
+              ) : (
+                <div className="mg2-cs">
+                  <b>{cs} 补兵</b>
+                  <small>{csMin.toFixed(1)} / 分钟</small>
+                </div>
+              )}
               <div className="mg2-gold">
                 <b>{fmtNum(p.goldEarned)}</b>
-                <small>{csMin.toFixed(1)} 补刀/分</small>
+                <small>{goldMin.toFixed(1)} / 分钟</small>
               </div>
               <div className="mg2-items">
                 {(p.items || []).slice(0, 7).map((id, idx) => (
@@ -388,6 +458,14 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
     [perksAvailable, adapted]
   )
   const activeTab = tabs.some(([key]) => key === tab) ? tab : 'summary'
+  const gameMode = adapted?.basicInfo?.gameMode
+  const gameDuration = adapted?.basicInfo?.gameDuration || 0
+  const augmentSlots = useMemo(() => {
+    if (gameMode === 'CHERRY' || gameMode === 'KIWI') {
+      return participants.some((p) => (p.augments || [])[5]) ? 6 : 5
+    }
+    return 0
+  }, [gameMode, participants])
 
   if (loading) {
     return <div className="mg-detail loading"><span className="spin" aria-label="加载中" /> 正在读取对局详情…</div>
@@ -442,6 +520,8 @@ export default function MatchGameDetail({ detail, assets, selfPuuid, subjectPuui
               assets={assets}
               selfPuuid={selfPuuid}
               onPlayerClick={onPlayerClick}
+              augmentSlots={augmentSlots}
+              gameDuration={gameDuration}
             />
           ))}
         </div>

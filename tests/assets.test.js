@@ -53,3 +53,22 @@ test('assets：过滤经典/Jade 变体与同名英雄，保留正常英雄最�
     assetsMod.clearGameAssets()
   }
 })
+
+test('assets：海克斯强化合并 gtimg 说明（悬停提示可用，旧磁盘缓存也会补齐）', async () => {
+  assetsMod.clearGameAssets()
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-game-data/assets/v1/cherry-augments.json') {
+      return { status: 200, json: [{ id: 1001, nameTRA: '泰坦的坚决', augmentSmallIconPath: '/lol-game-data/assets/a.png', rarity: 'kPrismatic' }] }
+    }
+    if (apiPath === '/lol-game-data/assets/v1/champion-summary.json') return { status: 200, json: [{ id: 1, name: '测试英雄', alias: 'Test' }] }
+    return { status: 404, json: null }
+  }
+  try {
+    const data = await assetsMod.getGameAssets({ force: true }, { request, getConnection: async () => ({ port: 1, token: 't' }) })
+    assert.equal(data.augments[1001].name, '泰坦的坚决')
+    assert.equal(data.augments[1001].rarity, 'kPrismatic')
+    assert.ok(data.augments[1001].tooltipHtml && data.augments[1001].tooltipHtml.length > 0, '海克斯说明来自 data/augment-tooltips.json')
+  } finally {
+    assetsMod.clearGameAssets()
+  }
+})

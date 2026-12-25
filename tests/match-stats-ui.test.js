@@ -813,3 +813,18 @@ test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览�
   const ipc = read('electron/match-stats-ipc.js')
   assert.match(ipc, /hideNames: !!options\?\.hideNames/)
 })
+
+test('战绩展开区页签与海克斯强化按阿卡丽逻辑：无符文隐藏符文页签，大乱斗总览用强化替代补刀', () => {
+  const detail = fs.readFileSync(path.join(__dirname, '..', 'src/components/MatchGameDetail.jsx'), 'utf8')
+  assert.match(detail, /const perksAvailable = useMemo/)
+  assert.match(detail, /sel\.perk !== 0/)
+  assert.match(detail, /if \(key === 'runes'\) return perksAvailable/)
+  assert.match(detail, /const augmentSlots = useMemo/)
+  assert.match(detail, /gameMode === 'CHERRY' \|\| gameMode === 'KIWI'/)
+  assert.match(detail, /\(p\.augments \|\| \[\]\)\[5\]\) \? 6 : 5/)
+  assert.match(detail, /augmentSlots > 0 \?/)
+  assert.match(detail, /mg2-aug-pop/)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src/styles/deck/matches.css'), 'utf8')
+  assert.match(css, /\.mg2-aug-pop \{ position: fixed;/)
+  assert.match(css, /\.mg2-augment\.is-gold img \{/)
+})

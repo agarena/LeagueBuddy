@@ -12,6 +12,13 @@ const { lcuRequest } = require('../lcu/api')
 const { isClassicChampion, filterChampions } = require('../lcu/filters')
 const releaseDb = require('../release')
 
+let augmentTips = {}
+try {
+  augmentTips = require('../../data/augment-tooltips.json').augments || {}
+} catch {
+  augmentTips = {}
+}
+
 const TTL_MS = 24 * 60 * 60 * 1000
 let cache = { at: 0, data: null, inflight: null }
 let diskCacheDir = ''
@@ -199,13 +206,24 @@ async function buildAssets(conn, request) {
       for (const entry of list) {
         const id = pickId(entry, ['id', 'augmentId'])
         if (id == null) continue
+        const extra = augmentTips[id] || null
         augmentMap[id] = {
-          name: entry.name ? String(entry.name) : (entry.nameTRA ? String(entry.nameTRA) : ''),
-          icon: toIconUrl(entry.iconPath || entry.icon || entry.augmentSmallIconPath || entry.iconLarge || entry.iconSmall),
-          rarity: normalizeAugmentRarity(entry.rarity),
-          tooltipHtml: entry.description ? String(entry.description) : (entry.tooltip ? String(entry.tooltip) : '')
+          name: entry.name ? String(entry.name) : (entry.nameTRA ? String(entry.nameTRA) : (extra?.name || '')),
+          icon: toIconUrl(entry.iconPath || entry.icon || entry.augmentSmallIconPath || entry.iconLarge || entry.iconSmall) || extra?.icon || null,
+          rarity: normalizeAugmentRarity(entry.rarity || extra?.rarity),
+          tooltipHtml: entry.description ? String(entry.description) : (extra?.tooltip || entry.tooltip || '')
         }
       }
+    }
+  }
+  for (const [key, extra] of Object.entries(augmentTips)) {
+    const id = Number(key)
+    if (!Number.isFinite(id) || id <= 0 || augmentMap[id]) continue
+    augmentMap[id] = {
+      name: extra.name || '',
+      icon: extra.icon || null,
+      rarity: normalizeAugmentRarity(extra.rarity),
+      tooltipHtml: extra.tooltip || ''
     }
   }
 
@@ -237,6 +255,28 @@ async function buildAssets(conn, request) {
   }
 }
 
+function applyAugmentTips(data) {
+  if (!data) return data
+  if (!data.augments) data.augments = {}
+  for (const [key, extra] of Object.entries(augmentTips)) {
+    const id = Number(key)
+    if (!Number.isFinite(id) || id <= 0) continue
+    const cur = data.augments[id]
+    if (!cur) {
+      data.augments[id] = {
+        name: extra.name || '',
+        icon: extra.icon || null,
+        rarity: normalizeAugmentRarity(extra.rarity),
+        tooltipHtml: extra.tooltip || ''
+      }
+    } else if (!cur.tooltipHtml && extra.tooltip) {
+      cur.tooltipHtml = extra.tooltip
+      if (!cur.name && extra.name) cur.name = extra.name
+    }
+  }
+  return data
+}
+
 async function getGameAssets({ force = false } = {}, dependencies = {}) {
   const request = dependencies.request || lcuRequest
   const getConnection = dependencies.getConnection || connection.discover
@@ -246,7 +286,7 @@ async function getGameAssets({ force = false } = {}, dependencies = {}) {
     try {
       const conn = await getConnection({ force: false })
       if (conn) {
-        const data = await buildAssets(conn, request)
+        const data = applyAugmentTips(await buildAssets(conn, request))
         if (data && (Object.keys(data.champions).length > 0 || Object.keys(data.items || {}).length > 0)) {
           cache = { at: Date.now(), data, inflight: null }
           writeDiskCache(data)
@@ -259,6 +299,7 @@ async function getGameAssets({ force = false } = {}, dependencies = {}) {
     // 客户端未开或请求失败：回退本地磁盘缓存（不限制新鲜度）
     const disk = readDiskCache()
     if (disk) {
+      applyAugmentTips(disk)
       cache = { at: Date.now(), data: disk, inflight: null }
       return disk
     }

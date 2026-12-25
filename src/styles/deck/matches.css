@@ -3136,19 +3136,39 @@
 .mg2-team[data-result='loss'] .mg2-team-head b { color: #ff9a96; }
 .mg2-team-stat { color: var(--cd-muted); font-family: var(--cd-mono); }
 .mg2-rows { display: flex; flex-direction: column; }
-.mg2-row { display: grid; grid-template-columns: 200px 96px minmax(160px, 1fr) 92px 172px 92px; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid rgba(124, 160, 180, 0.07); font-size: 12px; }
+.mg2-row { display: grid; grid-template-columns: 190px 92px minmax(140px, 1fr) 96px 92px 172px 88px; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgba(124, 160, 180, 0.07); font-size: 12px; }
 .mg2-row:last-child { border-bottom: 0; }
 .mg2-row.is-self { background: rgba(79, 227, 193, 0.06); }
 .mg2-champ { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--cd-text); cursor: pointer; text-align: left; min-width: 0; }
 .mg2-name { display: flex; flex-direction: column; min-width: 0; }
 .mg2-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-.mg2-name small, .mg2-kda small, .mg2-gold small { color: var(--cd-dim); font-size: 11px; }
+.mg2-name small, .mg2-kda small, .mg2-gold small, .mg2-cs small { color: var(--cd-dim); font-size: 11px; }
 .mg2-kda { display: flex; flex-direction: column; }
 .mg2-bars { display: flex; flex-direction: column; gap: 4px; }
 .mg2-bar { position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--cd-muted); }
 .mg2-bar i { display: block; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #ff8a5c, #ffd36e); min-width: 2px; }
 .mg2-bar.is-taken i { background: linear-gradient(90deg, #56a0f6, #7fe3d0); }
-.mg2-gold { display: flex; flex-direction: column; font-family: var(--cd-mono); }
+.mg2-gold, .mg2-cs { display: flex; flex-direction: column; font-family: var(--cd-mono); }
+.mg2-cs b { font-weight: 400; }
+.mg2-augments { display: flex; align-items: center; gap: 3px; }
+.mg2-augment { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; cursor: default; }
+.mg2-augment img { box-sizing: border-box; border: 1px solid transparent; display: block; }
+.mg2-augment.is-empty { border-radius: 3px; background: rgba(124, 160, 180, 0.14); }
+.mg2-augment.is-gold img { border-color: rgb(255, 183, 0); background-color: rgb(50, 37, 5); }
+.mg2-augment.is-prismatic img { border-color: #b453cf; background-color: rgb(45, 37, 66); }
+.mg2-augment.is-silver img { border-color: rgb(180, 180, 180); background-color: rgb(35, 35, 34); }
+.mg2-augment.is-bronze img { border-color: rgb(205, 127, 50); background-color: rgb(50, 30, 15); }
+.mg2-aug-pop { position: fixed; z-index: 120; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; background: #0b141e; border: 1px solid var(--cd-line); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); color: var(--cd-text); font-size: 12px; pointer-events: none; }
+.mg2-aug-pop-head { display: flex; align-items: center; gap: 8px; }
+.mg2-aug-pop-head b { font-size: 13px; }
+.mg2-aug-pop-rarity { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--cd-muted); font-size: 12px; }
+.mg2-aug-pop-rarity i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.mg2-aug-pop-rarity i.silver { background: #f7f7f7; }
+.mg2-aug-pop-rarity i.gold { background: #ffb700; }
+.mg2-aug-pop-rarity i.prismatic { background: linear-gradient(135deg, #f6d7ff, #b453cf); }
+.mg2-aug-pop-rarity i.bronze { background: #cd7f32; }
+.mg2-aug-pop-div { height: 1px; margin: 8px 0; background: rgba(124, 160, 180, 0.18); }
+.mg2-aug-pop-desc { max-height: 220px; overflow: auto; line-height: 1.55; color: var(--cd-muted); }
 .mg2-items, .mg2-runes { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 .mg2-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--cd-line-soft); border-radius: 8px; }
 .mg2-table { width: 100%; border-collapse: collapse; font-size: 12px; }
