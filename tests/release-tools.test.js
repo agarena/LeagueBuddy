@@ -115,14 +115,16 @@ test('sync-release-site.mjs updates site files, preserves models, prunes old zip
     write(path.join(site, 'assets', 'downloads', oldZipName), 'old-main-zip')
     write(path.join(site, 'assets', 'downloads', 'LOL-Skin-Advisor-0.2.0-x64-models.zip'), 'models-zip')
 
-    const zipName = 'LeagueBuddy-1.2.0-202612211230-x64.zip'
+    // 测试目标版本用独立虚构版本号，避免与仓库当前对外发布版本（如 1.2.0）撞名导致替换断言误命中
+    const newVersion = '9.9.9'
+    const zipName = `LeagueBuddy-${newVersion}-202612211230-x64.zip`
     const zipPath = path.join(dir, zipName)
     const zipContent = crypto.randomBytes(64 * 1024)
     write(zipPath, zipContent)
     const expectedSha = crypto.createHash('sha256').update(zipContent).digest('hex').toUpperCase()
     const releasesFile = path.join(dir, 'releases.json')
     write(releasesFile, JSON.stringify([
-      { version: '1.2.0', publishedAt: '2026-12-21T12:30:00+08:00', notes: '最新版本说明', size: 100, sha256: 'a'.repeat(64) },
+      { version: newVersion, publishedAt: '2026-12-21T12:30:00+08:00', notes: '最新版本说明', size: 100, sha256: 'a'.repeat(64) },
       { version: '1.1.2', publishedAt: '2026-12-20T10:00:00+08:00', notes: '中间版本说明' },
     ]))
 
@@ -130,17 +132,17 @@ test('sync-release-site.mjs updates site files, preserves models, prunes old zip
       path.join(ROOT, 'tools', 'sync-release-site.mjs'),
       '--site', site,
       '--zip', zipPath,
-      '--notes', 'v1.2.0 更新\n- 新功能一\n- 修复问题二',
+      '--notes', `v${newVersion} 更新\n- 新功能一\n- 修复问题二`,
       '--releases-file', releasesFile,
     ]
     const run = spawnSync(process.execPath, args, { encoding: 'utf8' })
     assert.equal(run.status, 0, run.stderr || run.stdout)
-    assert.match(run.stdout, /version=1\.2\.0/)
+    assert.match(run.stdout, new RegExp(`version=${newVersion.replace(/\./g, '\\.')}`))
     assert.ok(run.stdout.includes('sha256=' + expectedSha))
 
     const latest = JSON.parse(fs.readFileSync(path.join(site, 'api', 'latest.json'), 'utf8'))
     assert.equal(latest.schemaVersion, 1)
-    assert.equal(latest.version, '1.2.0')
+    assert.equal(latest.version, newVersion)
     assert.equal(latest.sha256, expectedSha)
     assert.equal(latest.size, zipContent.length)
     assert.equal(latest.publishedAt, '2026-12-21T12:30:00+08:00')
@@ -151,7 +153,7 @@ test('sync-release-site.mjs updates site files, preserves models, prunes old zip
 
     const index = fs.readFileSync(path.join(site, 'index.html'), 'utf8')
     assert.ok(index.includes(zipName))
-    assert.ok(index.includes('v1.2.0'))
+    assert.ok(index.includes('v' + newVersion))
     assert.ok(index.includes(expectedSha))
     assert.ok(index.includes((zipContent.length / 1048576).toFixed(1) + ' MB'))
     assert.ok(index.includes('2026-12-21'))
@@ -162,15 +164,15 @@ test('sync-release-site.mjs updates site files, preserves models, prunes old zip
     assert.ok(index.includes('123.1 MB'), 'models pack size must remain untouched')
 
     const changelog = fs.readFileSync(path.join(site, 'changelog.html'), 'utf8')
-    assert.ok(changelog.includes('data-version="1.2.0"'))
-    assert.ok(changelog.includes('id="v1-2-0"'))
+    assert.ok(changelog.includes(`data-version="${newVersion}"`))
+    assert.ok(changelog.includes('id="v9-9-9"'))
     assert.ok(changelog.includes('发布于 2026年12月21日'))
     assert.ok(changelog.includes('<li>新功能一</li>'))
     assert.ok(changelog.includes('<li>修复问题二</li>'))
-    assert.ok(changelog.includes('下载 v1.2.0'))
-    assert.ok(changelog.includes('MIT License · v1.2.0 · 2026-12-21'))
+    assert.ok(changelog.includes(`下载 v${newVersion}`))
+    assert.ok(changelog.includes(`MIT License · v${newVersion} · 2026-12-21`))
     assert.equal((changelog.match(/class="cl-latest"/g) || []).length, 1)
-    assert.equal((changelog.match(/data-version="1\.2\.0"/g) || []).length, 1)
+    assert.equal((changelog.match(/data-version="9\.9\.9"/g) || []).length, 1)
 
     const downloads = fs.readdirSync(path.join(site, 'assets', 'downloads')).sort()
     assert.deepEqual(downloads, [zipName, 'LOL-Skin-Advisor-0.2.0-x64-models.zip'].sort())

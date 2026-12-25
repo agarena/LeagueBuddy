@@ -878,7 +878,7 @@ function mockAiGateData() {
     ...mockAiGate,
     lastError: '',
     recentActions: mockAiActions.slice(0, 20),
-    version: '1.1.110',
+    version: '1.2.0',
     userDataDir: 'C:\\mock',
     at: Date.now(),
   }

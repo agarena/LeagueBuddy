@@ -6,11 +6,11 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.110**（内部更新，尚未发布到下载页；测试版已同步到 `release/current/`） |
+| 本地最新版本（源码 / 测试版） | **1.2.0**（对外发布版，已完整打包并同步到 `release/current/`） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | 1.1.110 快速同步：`release/current/LeagueBuddy/` 已更新为 1.1.110（保留 `程序文件\userdata\`，未生成 zip；上一份完整 zip 为 `LeagueBuddy-1.1.84-202612251030-x64.zip`，SHA256 `62F162CDA2D2A806433BAF0A4758F50EF4D62F5B1B58D8DD8B9C2051C03846A8`） |
-| 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
-| 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
+| 本地测试版产物 | `LeagueBuddy-1.2.0-202612251906-x64.zip`，117,964,526 B，SHA256 `B2413F11B1926D93062519165B3E7F4A11EFE922B49E2B7AEFC62CA7AF15A514`；已用 `release:current` 覆盖到 `release/current/LeagueBuddy/`（保留 `程序文件\userdata\`），桌面「LeagueBuddy 测试版」快捷方式启动验收通过 |
+| 对外发布版（下载页当前版本） | **1.2.0**（2026-12-25 发布） |
+| 线上安装包 | `LeagueBuddy-1.2.0-202612251906-x64.zip`，117,964,526 B，SHA256 `B2413F11B1926D93062519165B3E7F4A11EFE922B49E2B7AEFC62CA7AF15A514` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
 | 线上版本信息来源 | `site/api/latest.json`（`version` / `publishedAt` / `downloadUrl` / `sha256` / `size`） |
 
