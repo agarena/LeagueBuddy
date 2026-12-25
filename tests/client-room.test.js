@@ -251,18 +251,26 @@ test('好友整理：在线优先、解析#标签与离线状态', () => {
     { summonerId: 1, puuid: 'a', gameName: '离线的人', tagLine: '', availability: 'offline', icon: 2 },
     { summonerId: 2, puuid: 'b', displayName: '在线甲#1234', availability: 'chat', icon: 5, lol: { gameStatus: 'outOfGame' } },
     { summonerId: 3, puuid: 'c', gameName: '游戏中', tagLine: '0520', availability: 'dnd', icon: 6, lol: { gameStatus: 'inGame' } },
+    { summonerId: 4, puuid: 'd', gameName: '离开的人', tagLine: '', availability: 'away', icon: 7, lol: { gameStatus: 'outOfGame' } },
     { summonerId: 2, puuid: 'b', gameName: '重复', tagLine: '1', availability: 'chat' },
     null,
   ])
-  assert.equal(list.length, 3)
+  assert.equal(list.length, 4)
   assert.equal(list[0].online, true)
   assert.equal(list[1].online, true)
-  assert.equal(list[2].online, false)
+  assert.equal(list[2].online, true, '离开仍算在线')
+  assert.equal(list[3].online, false)
   assert.equal(list[0].name, '在线甲#1234')
   assert.equal(list[0].gameName, '在线甲')
   assert.equal(list[0].tagLine, '1234')
   assert.equal(list[1].inGame, true)
+  assert.equal(list[1].presence, 'game')
   assert.equal(list[1].name, '游戏中#0520')
+  const away = list.find((item) => item.summonerId === 4)
+  assert.equal(away.presence, 'away', '离开状态不能当成游戏中')
+  assert.equal(away.inGame, false)
+  assert.equal(list[0].presence, 'online')
+  assert.equal(list[3].presence, 'offline')
 })
 
 test('准备确认与匹配状态整理', () => {

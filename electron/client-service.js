@@ -37,7 +37,7 @@ const {
   planAction,
 } = require('../core/client/room')
 
-const FRIENDS_TTL_MS = 15 * 1000
+const FRIENDS_TTL_MS = 5 * 1000
 const QUEUE_CATALOG_TTL_MS = 5 * 60 * 1000
 // 模式目录单独在后台读取：这个接口一次返回几百个队列，客户端繁忙时要好几秒，不能卡住状态刷新
 const QUEUE_CATALOG_TIMEOUT_MS = 15 * 1000

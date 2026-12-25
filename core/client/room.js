@@ -686,6 +686,19 @@ function normalizeFriends(list) {
     const availability = String(raw.availability || 'offline').toLowerCase()
     const lol = raw.lol && typeof raw.lol === 'object' ? raw.lol : {}
     const online = availability !== 'offline' && availability !== 'mobile' ? true : availability === 'mobile'
+    const gameStatus = String(lol.gameStatus || '')
+    const spectating = availability === 'spectating' || gameStatus === 'spectating'
+    const inGame = !spectating && (availability === 'dnd' || gameStatus === 'inGame' || gameStatus === 'championSelect' || gameStatus === 'inQueue')
+    // 与客户端好友列表一致的展示状态：在线 / 离开 / 游戏中 / 观战中 / 离线
+    const presence = availability === 'offline'
+      ? 'offline'
+      : availability === 'away'
+        ? 'away'
+        : spectating
+          ? 'spectate'
+          : availability === 'dnd' || inGame
+            ? 'game'
+            : 'online'
     out.push({
       summonerId,
       puuid,
@@ -694,8 +707,9 @@ function normalizeFriends(list) {
       name: gameName ? (tagLine ? `${gameName}#${tagLine}` : gameName) : (displayName || `好友 ${summonerId || ''}`),
       availability,
       online,
-      inGame: lol.gameStatus === 'inGame' || availability === 'dnd' || availability === 'away',
-      status: String(lol.gameStatus || ''),
+      inGame,
+      presence,
+      status: gameStatus,
       iconId: Number(raw.icon) || 0,
       groupName: String(raw.groupName || raw.displayGroupName || ''),
     })

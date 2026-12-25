@@ -15,11 +15,6 @@ export default function AutomationSwitches({ automation, onChange, autoStartPaus
         : '成为房主且队伍就绪后自动开始匹配（等待时间在设置里配置）',
       note: declinedPause ? '手动拒绝 · 临时停止' : '',
     },
-    {
-      key: 'queueMusic',
-      label: '匹配音乐',
-      title: '开启时匹配中播放客户端音乐；关闭后匹配中自动静音客户端（停掉匹配中循环音乐），匹配结束自动恢复',
-    },
   ]
   return (
     <div className="lb-switches" role="group" aria-label="赛前自动化">

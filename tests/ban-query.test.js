@@ -111,8 +111,9 @@ test('设置与界面接入：封号查询页签、IPC 和 preload 已注册', (
   assert.equal(normalizeSettings({ banQuery: { provider: 'bad' } }).banQuery.provider, '4png')
   const root = path.join(__dirname, '..')
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
-  assert.match(read('src/App.jsx'), /BanQueryPage/)
-  assert.match(read('src/App.jsx'), /key: 'ban', label: '封号查询'/)
+  assert.match(read('src/App.jsx'), /BanQueryPage|TABS/)
+  assert.ok(!read('src/App.jsx').includes("key: 'ban', label: '封号查询'"), '封号查询页签已搁置，不再出现在顶栏')
+  assert.match(read('src/App.jsx'), /handleRefreshAll/)
   assert.match(read('electron/main.js'), /registerBanQueryIpc/)
   for (const text of ['banQuery:', 'banQueryBatch:', 'banFavoritesList:', 'banFavoriteAdd:', 'onBanBatchProgress:']) {
     assert.ok(read('electron/preload.js').includes(text), `preload missing ${text}`)

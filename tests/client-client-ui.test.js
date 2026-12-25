@@ -99,9 +99,11 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   assert.match(page, /api\.onMatchAuto/, '每局结束后自动刷新房间卡片')
   assert.match(page, /refreshNonce=\{roomRefreshNonce\}/)
   const friends = read('src/client/room/FriendList.jsx')
-  for (const text of ['lb-fr-search', '已在房间', '已邀请', '离线', '对局中', '房间已满', '邀请']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
+  for (const text of ['lb-fr-search', '已在房间', '已邀请', '离线', '在线', '离开', '游戏中', '观战中', '房间已满', '邀请', 'lb-fr-status', 'presence-']) assert.ok(friends.includes(text), `FriendList missing ${text}`)
   const switches = read('src/client/room/AutomationSwitches.jsx')
   for (const text of ['autoAccept', 'autoStartMatchmaking', 'role="switch"', 'autoStartPause', '手动拒绝', '临时停止', 'is-paused']) assert.ok(switches.includes(text), `AutomationSwitches missing ${text}`)
+  assert.equal(switches.includes('queueMusic'), false, '匹配音乐开关已移除')
+  assert.equal(switches.includes('匹配音乐'), false, '匹配音乐开关已移除')
   assert.match(read('src/client/room/RoomScreen.jsx'), /autoStartPause=\{autoStartPause\}/)
   assert.match(page, /autoStartPause=\{state\.autoStartPause \|\| null\}/, '房间页拿到自动匹配临时暂停状态')
 

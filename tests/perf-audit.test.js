@@ -10,7 +10,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 test('切页签时隐藏页面不跟着重渲染（页面 memo + 稳定回调）', () => {
   const app = read('src/App.jsx')
-  for (const name of ['ClientPageMemo', 'SkinsPageMemo', 'LootPageMemo', 'MatchStatsPageMemo', 'BanQueryPageMemo', 'BlueEssencePageMemo', 'DailyCheckinMemo']) {
+  for (const name of ['ClientPageMemo', 'SkinsPageMemo', 'LootPageMemo', 'MatchStatsPageMemo', 'BlueEssencePageMemo', 'DailyCheckinMemo']) {
     assert.ok(app.includes(`const ${name}`), `App missing ${name}`)
     assert.ok(app.includes(`<${name}`), `App not rendering ${name}`)
   }
@@ -37,10 +37,9 @@ test('切回页面不重复拉数据：客户端素材/好友、蓝色精粹、�
   assert.match(ban, /Date\.now\(\) - favoritesAtRef\.current > 60000/)
   assert.match(ban, /favoritesBusyRef/)
 
-  // 手动刷新绕过 TTL：客户端素材/好友与封号收藏都监听 refreshToken 强制重读
+  // 手动刷新绕过 TTL：客户端素材/好友与蓝色精粹都监听 refreshToken 强制重读
   const app = read('src/App.jsx')
   assert.match(app, /<ClientPageMemo[\s\S]*?refreshToken=\{refreshToken\}/)
-  assert.match(app, /<BanQueryPageMemo[^>]*refreshToken=\{refreshToken\}/)
   assert.match(client, /const force = refreshToken !== refreshTokenRef\.current/)
   assert.match(client, /assetsBusyRef/)
   assert.match(client, /friendsBusyRef/)

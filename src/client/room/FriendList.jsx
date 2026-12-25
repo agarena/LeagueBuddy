@@ -1,10 +1,25 @@
 // 房间右侧好友列：搜索、在线状态、邀请。能否邀请沿用客户端的限制：
-// 离线 / 对局中 / 已在房间 / 已邀请 / 房间已满时不能邀请，并写明原因。列表不截断，全部列出可滚动。
+// 离线 / 游戏中 / 离开 / 观战中 / 已在房间 / 已邀请 / 房间已满时不能邀请，并写明原因。列表不截断，全部列出可滚动。
 import { useEffect, useMemo, useState } from 'react'
 import { IconSearch } from '../../components/Icon.jsx'
 import { friendRows } from '../../lib/clientRoom.js'
 import { hiddenNameCode } from '../../lib/nameVisibility.js'
 import { Avatar } from '../ui.jsx'
+
+const PRESENCE_LABEL = {
+  online: '在线',
+  away: '离开',
+  offline: '离线',
+  game: '游戏中',
+  spectate: '观战中',
+}
+
+function presenceOf(friend) {
+  if (friend && friend.presence && PRESENCE_LABEL[friend.presence]) return friend.presence
+  if (!friend || !friend.online) return 'offline'
+  if (friend.inGame) return 'game'
+  return 'online'
+}
 
 export default function FriendList({ friends, lobby, maxMembers = 10, invited, busy, showName, onInvite, inputRef, focusNonce, inviteEnabled = true }) {
   const [query, setQuery] = useState('')
@@ -43,16 +58,17 @@ export default function FriendList({ friends, lobby, maxMembers = 10, invited, b
       <div className="lb-fr-list">
         {filtered.map((friend) => {
           const invitedBefore = invited.includes(friend.summonerId)
-          const busyAway = friend.availability === 'dnd' || friend.availability === 'away'
-          const inGame = friend.inGame || busyAway
-          const canInvite = inviteEnabled && !!lobby.exists && !!friend.online && !friend.inLobby && !!friend.summonerId && !invitedBefore && !busyAway && !full
-          const label = friend.inLobby ? '已在房间' : invitedBefore ? '已邀请' : !friend.online ? '离线' : busyAway ? '对局中' : full ? '房间已满' : '邀请'
+          const presence = presenceOf(friend)
+          const presenceLabel = PRESENCE_LABEL[presence] || '在线'
+          const canInvite = inviteEnabled && !!lobby.exists && !!friend.online && presence === 'online' && !friend.inLobby && !!friend.summonerId && !invitedBefore && !full
+          const label = friend.inLobby ? '已在房间' : invitedBefore ? '已邀请' : !friend.online ? '离线' : presence !== 'online' ? presenceLabel : full ? '房间已满' : '邀请'
+          const statusText = friend.inLobby ? '在房间里' : presenceLabel
           return (
-            <div key={(friend.puuid || friend.summonerId) + ''} className={'lb-fr-row' + (friend.online ? ' is-online' : '') + (inGame && friend.online ? ' is-busy' : '')}>
+            <div key={(friend.puuid || friend.summonerId) + ''} className={'lb-fr-row presence-' + presence + (friend.online ? ' is-online' : '')}>
               <Avatar iconId={friend.iconId} name={friend.name} size={32} />
               <div className="info">
                 <b>{showName ? friend.name : hiddenNameCode(friend.puuid || friend.summonerId || friend.name)}</b>
-                <span>{friend.inLobby ? '在房间里' : friend.online ? (inGame ? '对局中' : '在线') : '离线'}</span>
+                <span className={'lb-fr-status tone-' + presence}><i aria-hidden="true" />{statusText}</span>
               </div>
               {friend.inLobby ? (
                 <span className="lb-badge lb-badge-teal">房间中</span>
@@ -62,7 +78,7 @@ export default function FriendList({ friends, lobby, maxMembers = 10, invited, b
                 canInvite ? (
                   <button type="button" className="lb-b2 lb-b2-gold lb-b2-sm" disabled={!!busy} onClick={() => onInvite(friend)} title={`邀请 ${friend.name}`}>邀请</button>
                 ) : (
-                  <span className={'lb-badge' + (busyAway && !invitedBefore && !full ? ' busy' : ' lb-badge-dim')} title={`不能邀请：${label}`}>{label}</span>
+                  <span className={'lb-badge' + (presence !== 'online' && !invitedBefore && !full ? ' lb-fr-tone-' + presence : ' lb-badge-dim')} title={`不能邀请：${label}`}>{label}</span>
                 )
               ) : null}
             </div>

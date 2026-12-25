@@ -3,7 +3,6 @@ import StorePage from './pages/StorePage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import PlanPage from './pages/PlanPage.jsx'
 import MatchStatsPage from './pages/MatchStatsPage.jsx'
-import BanQueryPage from './pages/BanQueryPage.jsx'
 import ClientPage from './pages/ClientPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import LootPage from './pages/LootPage.jsx'
@@ -58,7 +57,6 @@ export const TABS = [
   { key: 'skins', label: '皮肤' },
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
-  { key: 'ban', label: '封号查询' },
   { key: 'blueEssence', label: '蓝色精粹购买' },
 ]
 
@@ -93,7 +91,6 @@ const ClientPageMemo = memo(ClientPage)
 const SkinsPageMemo = SkinsPage
 const LootPageMemo = memo(LootPage)
 const MatchStatsPageMemo = memo(MatchStatsPage)
-const BanQueryPageMemo = memo(BanQueryPage)
 const BlueEssencePageMemo = memo(BlueEssencePage)
 const DailyCheckinMemo = memo(DailyCheckin)
 export default function App() {
@@ -931,9 +928,6 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPageMemo api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
-        </div>
-        <div className="tab-pane" style={{ display: tab === 'ban' ? 'flex' : 'none' }}>
-          <BanQueryPageMemo api={api} visible={tab === 'ban'} notify={notify} refreshToken={refreshToken} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePageMemo api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={handleRefreshAll} />
