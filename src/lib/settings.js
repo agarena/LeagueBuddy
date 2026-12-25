@@ -12,6 +12,7 @@ export const AUTO_PICK_BAN_MODES = [
 export const DEFAULT_APP_SETTINGS = {
   version: 1,
   theme: 'dark',
+  hideSummonerName: false,
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   champSelect: {
     overlayEnabled: true,
@@ -98,6 +99,7 @@ export function mergeAppSettings(current, patch) {
     }
     if (patch.defaultLoadCount != null) next.defaultLoadCount = Number(patch.defaultLoadCount) || DEFAULT_LOAD_COUNT
     if (patch.theme != null) next.theme = patch.theme === 'light' ? 'light' : 'dark'
+    if (patch.hideSummonerName != null) next.hideSummonerName = !!patch.hideSummonerName
   }
   return next
 }

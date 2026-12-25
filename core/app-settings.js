@@ -19,6 +19,7 @@ const THEMES = Object.freeze(['dark', 'light'])
 const DEFAULT_SETTINGS = Object.freeze({
   version: 1,
   theme: 'dark',
+  hideSummonerName: false,
   defaultLoadCount: DEFAULT_LOAD_COUNT,
   window: Object.freeze({ x: null, y: null, width: 1600, height: 900, maximized: true }),
   compat: Object.freeze({ lowSpecMode: false }),
@@ -167,6 +168,7 @@ function normalizeSettings(input) {
   return {
     version: 1,
     theme: THEMES.includes(src.theme) ? src.theme : 'dark',
+    hideSummonerName: !!src.hideSummonerName,
     defaultLoadCount: normalizeLoadCount(src.defaultLoadCount),
     window: {
       x: normalizeFloatPos(winState.x),
@@ -271,6 +273,7 @@ function mergeSettings(base, patch) {
   }
   if (patch.defaultLoadCount != null) next.defaultLoadCount = patch.defaultLoadCount
   if (patch.theme != null) next.theme = patch.theme
+  if (patch.hideSummonerName != null) next.hideSummonerName = patch.hideSummonerName
   return normalizeSettings(next)
 }
 

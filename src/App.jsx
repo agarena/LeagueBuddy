@@ -625,6 +625,11 @@ export default function App() {
     return { ok: false, error: (r && r.error) || '保存设置失败' }
   }, [])
 
+  // 隐藏昵称保存在统一设置里：下次打开或重启后保持上次选择
+  useEffect(() => {
+    setShowName(appSettings.hideSummonerName !== true)
+  }, [appSettings.hideSummonerName])
+
   // 外观主题：设置里的 theme 生效；开发/预览地址带 ?theme=light|dark 时以地址为准
   useEffect(() => {
     const queryTheme = readQueryTheme()
@@ -792,7 +797,11 @@ export default function App() {
                   className="cd-account-eye"
                   title={showName ? '隐藏召唤师名' : '显示召唤师名'}
                   aria-label={showName ? '隐藏召唤师名' : '显示召唤师名'}
-                  onClick={() => setShowName((v) => !v)}
+                  onClick={() => {
+                    const next = !showName
+                    setShowName(next)
+                    updateSettings({ hideSummonerName: !next })
+                  }}
                 >
                   {showName ? <IconEye size={13} /> : <IconEyeOff size={13} />}
                 </button>
