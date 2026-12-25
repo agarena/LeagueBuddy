@@ -79,7 +79,7 @@ test('共用战绩卡：无记录显示占位，有记录显示胜率 / KDA / �
   assert.ok(html.includes('暂无记录'), '没有分路 / 英雄数据时显示暂无记录')
 })
 
-test('BP 战绩查询：双方战绩板渲染不报错，点卡片走 onOpenStats 且不再使用旧弹窗', () => {
+test('BP 战绩查询：只显示我方战绩板（敌方整排隐藏），点卡片走 onOpenStats 且不再使用旧弹窗', () => {
   const StatsTab = loadBundled('src/client/draft/StatsTab.jsx').default
   const source = read('src/client/draft/StatsTab.jsx')
   assert.equal(source.includes('cl-record-modal'), false)
@@ -108,9 +108,12 @@ test('BP 战绩查询：双方战绩板渲染不报错，点卡片走 onOpenStat
     onOpenStats: () => {},
     now: Date.now(),
   }))
-  assert.ok(html.includes('双方战绩'))
-  assert.ok(html.includes('蓝队') && html.includes('红队'))
-  assert.ok(html.includes('未公开'))
+  assert.ok(html.includes('我方战绩'))
+  assert.ok(html.includes('蓝队'))
+  assert.equal(html.includes('红队'), false, '选人阶段看不到敌方，红队整排隐藏')
+  assert.equal(html.includes('未公开'), false, '不再渲染敌方未公开占位卡')
+  assert.equal(html.includes('HiddenPlayerCard'), false)
+  assert.equal(source.includes('HiddenPlayerCard'), false)
   assert.ok(html.includes('测试召唤师#0823'))
   assert.ok(html.includes('暂无记录'))
 })

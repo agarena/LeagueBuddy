@@ -1,9 +1,9 @@
-// 选人页签「战绩查询」：我方 5 张真实战绩卡 + 敌方 5 个「未公开」占位。
+// 选人页签「战绩查询」：只显示我方 5 张真实战绩卡（选人阶段看不到敌方，敌方整排隐藏，把高度让给我方卡片）。
 // 点卡片走 App 的 openStats 进已有战绩详情页；卡片组件与进入游戏「历史」页签共用。
 import { cardFromStats, pctText, teamSummaryOf, wrClass } from '../../lib/playerCardStats.js'
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { splitDisplayName, championNameOf } from '../ui.jsx'
-import PlayerStatsCard, { HiddenPlayerCard } from '../PlayerStatsCard.jsx'
+import PlayerStatsCard from '../PlayerStatsCard.jsx'
 
 function squadChipsOf(members, squads) {
   const map = new Map()
@@ -20,7 +20,6 @@ function squadChipsOf(members, squads) {
 
 export default function StatsTab({ api = null, count = 50, champSelect, assets, players, showName, squads = {}, onOpenStats, now = Date.now(), selectedChampionId = 0 }) {
   const myTeam = champSelect && Array.isArray(champSelect.myTeam) ? champSelect.myTeam : []
-  const theirTeam = champSelect && Array.isArray(champSelect.theirTeam) ? champSelect.theirTeam : []
   const localMember = (champSelect && champSelect.localMember) || myTeam.find((m) => m && m.isSelf) || null
   const selfPuuid = (localMember && localMember.puuid) || ''
 
@@ -69,9 +68,8 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
   return (
     <>
       <div className="d-bar">
-        <span className="d-bar-title">双方战绩</span>
+        <span className="d-bar-title">我方战绩</span>
         <span className="d-bar-chip">我方 {myTeam.length} 人</span>
-        <span className="d-bar-chip dim">敌方 {theirTeam.length || 5} 人未公开</span>
         <span className="d-bar-hint">选人阶段只看我方 · 点卡片查看战绩详情</span>
       </div>
       <div className="d-board">
@@ -116,17 +114,6 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
             {!rows.length ? <div className="d-tc-empty">等待玩家加入</div> : null}
           </div>
         </div>
-        <div className="d-trow red">
-          <div className="d-trow-head">
-            <span className="dot" />
-            <b>红队</b>
-            <span className="party">选人阶段不可见</span>
-          </div>
-          <div className="d-trow-cards">
-            {Array.from({ length: 5 }).map((_, index) => <HiddenPlayerCard key={index} index={index} />)}
-          </div>
-        </div>
-        <div className="d-board-note">选人阶段只能看到我方 5 人；正式进入游戏、知道对面是谁之后，会显示双方 10 人的完整战绩。</div>
       </div>
     </>
   )
