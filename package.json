@@ -1,7 +1,7 @@
 {
   "name": "leaguebuddy",
   "private": true,
-  "version": "1.1.84",
+  "version": "1.1.85",
   "description": "英雄联盟藏品分析与一键代办工具",
   "author": "YG",
   "main": "electron/main.js",
@@ -25,7 +25,8 @@
     "verify:online": "node tools/check-online-release.mjs",
     "start": "node tools/start-electron.js .",
     "pack": "vite build && electron-builder --win --dir && node tools/package-portable.mjs",
-    "mcp": "node tools/mcp-server.mjs"
+    "mcp": "node tools/mcp-server.mjs",
+    "sync:current": "vite build && node tools/sync-current.mjs"
   },
   "dependencies": {
     "axios": "^1.22.0",

@@ -751,34 +751,6 @@ export default function App() {
         <div className="cd-top-right">
           <AiGateControl api={api} />
           <DailyCheckinMemo api={api} connected={connected} notify={notify} refreshToken={refreshToken} openSignal={dailyOpenSignal} />
-          <div className="cd-refresh-wrap">
-            <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
-              {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
-            </button>
-            <div className="cd-refresh-pop" role="tooltip" aria-label="各数据源刷新状态">
-              <div className="cd-refresh-pop-head">
-                <b>刷新状态</b>
-                <span>点「刷新」一次更新全部数据</span>
-              </div>
-              <div className="cd-refresh-pop-list">
-                {REFRESH_SOURCES.map((source) => {
-                  const entry = refreshInfo && refreshInfo[source.key]
-                  return (
-                    <div key={source.key} className="cd-refresh-row">
-                      <div className="cd-refresh-row-main">
-                        <b>{source.label}</b>
-                        <span>{source.frequency}</span>
-                      </div>
-                      <div className="cd-refresh-row-state">
-                        <time>{entry ? formatRefreshTime(entry.at) : '尚未刷新'}</time>
-                        <em className={entry ? (entry.ok ? 'ok' : 'bad') : ''}>{entry ? (entry.note || (entry.ok ? '成功' : '失败')) : '—'}</em>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
           {clientSession && tab !== 'client' ? (
             <button type="button" className={'cd-session-chip ' + (clientSession.tone || '')} title="回到客户端页面" onClick={() => setTab('client')}>
               <i />{clientSession.label}
@@ -788,28 +760,35 @@ export default function App() {
             className="cd-account"
             title={connected ? `${summoner.gameName || '已登录'}${summoner.tagLine ? `#${summoner.tagLine}` : ''}${summoner.level ? ` · Lv.${summoner.level}` : ''} · 已连接` : '客户端未连接'}
           >
-            {connected ? (
-              <div className="cd-account-text">
-                <b>
-                  {showName ? (
-                    <>
-                      {summoner.gameName || '已登录'}
-                      {summoner.tagLine ? <em>#{summoner.tagLine}</em> : null}
-                    </>
-                  ) : (
-                    <span className="name-hidden">{hiddenNameCode(summoner.puuid || summoner.gameName || 'self')}</span>
-                  )}
-                </b>
-                <span>{summoner.level ? `Lv.${summoner.level} · ` : ''}已连接</span>
+            <div className="cd-account-tools">
+              <div className="cd-refresh-wrap">
+                <button type="button" className="cd-icon-btn cd-refresh-all" title="刷新全部数据（悬停查看各数据源刷新频率与上次结果）" aria-label="刷新全部数据" onClick={refreshEverything} disabled={busy === 'refresh'}>
+                  {busy === 'refresh' ? <span className="spin" /> : <IconRefresh size={15} />}
+                </button>
+                <div className="cd-refresh-pop" role="tooltip" aria-label="各数据源刷新状态">
+                  <div className="cd-refresh-pop-head">
+                    <b>刷新状态</b>
+                    <span>点「刷新」一次更新全部数据</span>
+                  </div>
+                  <div className="cd-refresh-pop-list">
+                    {REFRESH_SOURCES.map((source) => {
+                      const entry = refreshInfo && refreshInfo[source.key]
+                      return (
+                        <div key={source.key} className="cd-refresh-row">
+                          <div className="cd-refresh-row-main">
+                            <b>{source.label}</b>
+                            <span>{source.frequency}</span>
+                          </div>
+                          <div className="cd-refresh-row-state">
+                            <time>{entry ? formatRefreshTime(entry.at) : '尚未刷新'}</time>
+                            <em className={entry ? (entry.ok ? 'ok' : 'bad') : ''}>{entry ? (entry.note || (entry.ok ? '成功' : '失败')) : '—'}</em>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className="cd-account-text">
-                <b className="muted">客户端未连接</b>
-                <span>等待客户端启动</span>
-              </div>
-            )}
-            <div className="cd-account-side">
-              <ChatStatusBadge api={api} connected={connected} />
               {connected ? (
                 <button
                   type="button"
@@ -821,6 +800,23 @@ export default function App() {
                   {showName ? <IconEye size={13} /> : <IconEyeOff size={13} />}
                 </button>
               ) : null}
+            </div>
+            <div className="cd-account-info">
+              {connected ? (
+                <b>
+                  {showName ? (
+                    <>
+                      {summoner.gameName || '已登录'}
+                      {summoner.tagLine ? <em>#{summoner.tagLine}</em> : null}
+                    </>
+                  ) : (
+                    <span className="name-hidden">{hiddenNameCode(summoner.puuid || summoner.gameName || 'self')}</span>
+                  )}
+                </b>
+              ) : (
+                <b className="muted">客户端未连接</b>
+              )}
+              <ChatStatusBadge api={api} connected={connected} />
             </div>
           </div>
 

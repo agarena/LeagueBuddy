@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.84**（内部更新，尚未发布到下载页；测试版打包后更新到 `release/current/`） |
+| 本地最新版本（源码 / 测试版） | **1.1.85**（内部更新，尚未发布到下载页；测试版打包后更新到 `release/current/`） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | 1.1.84 已打包：`release/current/LeagueBuddy-1.1.84-202612251030-x64.zip`（117,876,309 B，SHA256 `62F162CDA2D2A806433BAF0A4758F50EF4D62F5B1B58D8DD8B9C2051C03846A8`）；`release/current/LeagueBuddy/` 已更新为 1.1.84（保留 `程序文件\userdata\`），`release/` 下只保留 `current/` |
+| 本地测试版产物 | 1.1.85 快速同步：`release/current/LeagueBuddy/` 已更新为 1.1.85（保留 `程序文件\userdata\`，未生成 zip；上一份完整 zip 为 `LeagueBuddy-1.1.84-202612251030-x64.zip`，SHA256 `62F162CDA2D2A806433BAF0A4758F50EF4D62F5B1B58D8DD8B9C2051C03846A8`） |
 | 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
@@ -142,6 +142,7 @@
 - 下载页静态校验：`npm run test:site`（本机 Chrome 直接打开 `file://.../site/index.html`，跑交互与多视口截图，截图存 `.tmp/site-check/`）
 - 线上发布校验：`npm run verify:online`（核对线上版本/文件名/大小/SHA256 一致，且 `Last-Modified` 与包文件名时间戳差 ≤ 2 小时）
 - 打包便携版：`npm run pack`（产出 `release/portable/LeagueBuddy/` 与已重排的 `release/LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`），随后运行 `npm run release:current` 覆盖 `release/current/` 并清理其余产物
+- 快速同步测试版（不生成 zip）：`npm run sync:current`（vite build + electron-builder --dir，只把新 `app.asar` 覆盖到 `release/current/LeagueBuddy/程序文件/resources/`，保留 userdata，约 1 分钟；用户要求平时改动用它测试，只有用户明确说「打包」时才跑 `npm run pack`）
 - 站点发布同步（不部署）：`npm run site:sync -- --zip <zip路径> --notes "<说明>"`；单独重排 zip：`npm run zip:reorder -- <zip路径>`
 - 从源码启动已构建版本：`npm run start`（需要时再引导提权，不强制一开始就要管理员）
 - 开发模式：`npm run dev`（合成演示数据：`http://127.0.0.1:5199/?mock=1`）

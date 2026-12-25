@@ -205,15 +205,39 @@
   background: var(--cd-dim);
 }
 
-.cd-account-side {
+.cd-account-tools {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   flex: 0 0 auto;
-  height: 36px;
-  min-width: 54px;
+}
+
+.cd-account-tools .cd-refresh-wrap {
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+}
+
+.cd-account-tools .cd-icon-btn.cd-refresh-all {
+  width: 24px;
+  height: 24px;
+}
+
+.cd-account-tools .cd-refresh-pop {
+  left: auto;
+  right: 0;
+  width: 440px;
+}
+
+.cd-account-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  height: 42px;
+  min-width: 0;
 }
 
 .cd-status {
@@ -363,14 +387,7 @@
   color: var(--cd-red);
 }
 
-.cd-account-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-}
-
-.cd-account-text b {
+.cd-account-info b {
   max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -381,28 +398,18 @@
   color: #e8f3f6;
 }
 
-.cd-account-text b em {
+.cd-account-info b em {
   font-style: normal;
   color: var(--cd-dim);
 }
 
-.cd-account-text b .name-hidden {
+.cd-account-info b .name-hidden {
   letter-spacing: 0.08em;
   color: var(--cd-muted);
   font-size: 12px;
 }
 
-.cd-account-text > span:not(.name-hidden) {
-  margin-top: 2px;
-  font-family: var(--cd-mono);
-  font-size: 11px;
-  line-height: 14px;
-  letter-spacing: 0.02em;
-  color: var(--cd-dim);
-  white-space: nowrap;
-}
-
-.cd-account-text b.muted {
+.cd-account-info b.muted {
   color: var(--cd-muted);
 }
 
@@ -913,12 +920,11 @@
   border-color: transparent;
 }
 
-/* 中等宽度（笔记本常见 1100–1900）：收起账号第二行与品牌占位，资产改双行展示 */
+/* 中等宽度（笔记本常见 1100–1900）：账号名收紧，资产改双行展示 */
 @media (max-width: 1900px) {
   .cd-topbar { gap: 10px; padding: 0 16px; }
   .cd-top-right { gap: 8px; }
-  .cd-account-text > span:not(.name-hidden) { display: none; }
-  .cd-account-text b { max-width: 92px; }
+  .cd-account-info b { max-width: 92px; }
   .cd-win-controls { margin-right: -16px; }
 }
 
@@ -930,7 +936,7 @@
 /* 窄窗口：资产第二行只留点券，账号收紧 */
 @media (max-width: 1380px) {
   .cd-assets .stat { display: none; }
-  .cd-account-text b { max-width: 96px; font-size: 12px; }
+  .cd-account-info b { max-width: 96px; font-size: 12px; }
   .cd-win-controls { margin-right: -16px; }
 }
 
@@ -947,7 +953,7 @@
 }
 
 @media (max-width: 1120px) {
-  .cd-account-text { display: none; }
+  .cd-account-info b { display: none; }
   .cd-account-eye { display: none; }
 }
 

@@ -38,7 +38,9 @@ test('AGENTS.md version table stays in sync with package.json and site/api/lates
 
   assert.equal(table.localVersion, pkg.version, 'AGENTS local version must equal package.json')
   assert.equal(table.publicVersion, latest.version, 'AGENTS public version must equal site/api/latest.json')
-  assert.ok(table.localArtifactRow.includes(`LeagueBuddy-${pkg.version}-`), 'local artifact row must mention current version')
+  const hasZip = table.localArtifactRow.includes(`LeagueBuddy-${pkg.version}-`)
+  const fastSynced = table.localArtifactRow.includes('快速同步') && table.localArtifactRow.includes(`已更新为 ${pkg.version}`)
+  assert.ok(hasZip || fastSynced, 'local artifact row must mention current version (zip or fast sync)')
 
   const zipName = path.posix.basename(String(latest.downloadUrl || '').split('?')[0])
   assert.ok(table.onlineRow.includes(zipName), 'online package row must mention current zip')

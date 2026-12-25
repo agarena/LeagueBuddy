@@ -135,7 +135,7 @@ export default function PlayerCard({ member, index, card, loading, allSummary, s
         <Avatar iconId={member.iconId} name={name} size={44} className="gold" />
         <div className="lb-pcard-id">
           <b>{name}</b>
-          <span>{loading ? '正在读取战绩…' : sub}</span>
+          <span>{member.level ? `Lv.${member.level}` : (loading ? '正在读取战绩…' : sub)}</span>
         </div>
         {badge}
       </div>
