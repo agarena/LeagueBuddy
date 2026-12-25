@@ -263,8 +263,10 @@
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.cd-status-btn:hover:not(:disabled) {
-  filter: brightness(1.15);
+.cd-status-btn:hover:not(:disabled),
+.cd-status-btn[aria-expanded='true'] {
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .cd-status-btn:focus-visible {
@@ -284,10 +286,10 @@
   background: var(--cd-dim);
 }
 
-.cd-status-btn.is-online { color: #7ff0d6; border-color: rgba(79, 227, 193, 0.38); background: rgba(79, 227, 193, 0.1); }
-.cd-status-btn.is-away { color: #ff9a96; border-color: rgba(255, 111, 107, 0.4); background: rgba(255, 111, 107, 0.1); }
-.cd-status-btn.is-offline { color: #b3bec9; border-color: rgba(139, 152, 166, 0.38); background: rgba(139, 152, 166, 0.1); }
-.cd-status-btn.is-game, .cd-status-btn.is-spectate { color: #a9ccff; border-color: rgba(126, 176, 255, 0.4); background: rgba(126, 176, 255, 0.1); }
+.cd-status-btn.is-online { color: #7ff0d6; }
+.cd-status-btn.is-away { color: #ff9a96; }
+.cd-status-btn.is-offline { color: #b3bec9; }
+.cd-status-btn.is-game, .cd-status-btn.is-spectate { color: #a9ccff; }
 .cd-status-btn.is-off { padding: 0 4px; border-color: transparent; background: transparent; }
 
 .cd-status-btn.is-online .cd-status-dot { background: #4fe3c1; box-shadow: 0 0 0 2px rgba(79, 227, 193, 0.2); }
