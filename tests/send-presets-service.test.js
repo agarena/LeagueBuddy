@@ -211,20 +211,34 @@ test('跨阶段真实发送：选人阶段合并单条 LCU 消息，非可发送
   assert.equal(typeof handlers['send-presets:send'], 'function')
 })
 
-test('in-game-hotkeys 可选松开触发、本窗口前台不触发、取消快捷键按下即触发', () => {
+test('默认预绑快捷键进入绑定列表，手动清除后不复活', (t) => {
+  const { svc } = makeService(t)
+  const fresh = svc.getHotkeyBindings()
+  const byHotkey = new Map(fresh.map((b) => [b.hotkey, b]))
+  assert.deepEqual(byHotkey.get('F6')?.sendPayload, { kind: 'rating', target: 'friendly' })
+  assert.deepEqual(byHotkey.get('F8')?.sendPayload, { kind: 'rating', target: 'all' })
+  assert.deepEqual(byHotkey.get('Shift+F6')?.sendPayload, { kind: 'jungle', target: 'friendly' })
+  assert.deepEqual(byHotkey.get('Alt+F8')?.sendPayload, { kind: 'premade', target: 'all' })
+
+  svc.updateState({ ratingPresetOptions: { targetShortcuts: { friendly: null } } })
+  assert.ok(!svc.getHotkeyBindings().some((b) => b.hotkey === 'F6'), '清除后全局绑定列表同步移除')
+  assert.equal(svc.store.get().ratingPresetOptions.targetShortcuts.enemy, 'F7', '其他目标默认键不受影响')
+})
+
+test('in-game-hotkeys 对齐 last-active 全键松开触发、组合替换、左右修饰键归一、取消按下即触发', () => {
   const input = new EventEmitter()
   input.isInstalled = true
   input.install = () => { input.isInstalled = true }
   const nativeInputService = { acquire: () => () => {}, get instance() { return input } }
   const fired = []
-  let appFocused = false
 
   const hk = createInGameHotkeys({
     nativeInputService,
     presetTriggerOnKeyUp: true,
-    shouldTriggerPreset: (b) => (b && b.isCancel ? true : !appFocused),
     getBindings: () => [
       { id: 'sp-1', hotkey: 'Ctrl+F8', isSendPreset: true },
+      { id: 'sp-shift-f6', hotkey: 'Shift+F6', isSendPreset: true },
+      { id: 'sp-alt-f6', hotkey: 'Alt+F6', isSendPreset: true },
       { id: 'sp-cancel', hotkey: 'F9', isSendPreset: true, isCancel: true },
     ],
     getSettings: () => ({ inGameSend: { tauntEnabled: false } }),
@@ -236,7 +250,9 @@ test('in-game-hotkeys 可选松开触发、本窗口前台不触发、取消快�
 
   down(17); down(119) // Ctrl+F8 按下时不触发
   assert.deepEqual(fired, [])
-  up(119); up(17) // 松开主键触发一次
+  up(119) // 仅松开主键、Ctrl 未松开时不触发
+  assert.deepEqual(fired, [])
+  up(17) // 所有按键全部松开后触发一次
   assert.deepEqual(fired, ['sp-1'])
 
   // 取消快捷键按下立即触发（无需松开）
@@ -245,9 +261,14 @@ test('in-game-hotkeys 可选松开触发、本窗口前台不触发、取消快�
   up(120)
   assert.deepEqual(fired, ['sp-1', 'sp-cancel'])
 
-  // 本应用前台时预设快捷键不触发
-  appFocused = true
-  down(17); down(119); up(119); up(17)
-  assert.deepEqual(fired, ['sp-1', 'sp-cancel'])
+  // 左 Shift(160) + F6(117)、左 Alt(164) + F6(117) 走同一默认组合
+  down(160); down(117); up(117); up(160)
+  assert.deepEqual(fired, ['sp-1', 'sp-cancel', 'sp-shift-f6'])
+  down(164); down(117); up(117); up(164)
+  assert.deepEqual(fired, ['sp-1', 'sp-cancel', 'sp-shift-f6', 'sp-alt-f6'])
+
+  // 主键松开后若中途按下新的未绑定非修饰键（替换候选组合），全部松开也不触发旧组合
+  down(17); down(119); up(119); down(71); up(71); up(17)
+  assert.deepEqual(fired, ['sp-1', 'sp-cancel', 'sp-shift-f6', 'sp-alt-f6'])
   hk.stop()
 })

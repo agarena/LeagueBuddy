@@ -25,8 +25,15 @@ function getMessages(ctx) {
 }
 `
 
+// 预绑默认快捷键（避开 LOL 默认 F1~F5 镜头键，使用空闲的 F6~F8 及其 Shift/Alt 组合；用户可随时修改或清除）
+const DEFAULT_TARGET_SHORTCUTS = {
+  rating: { friendly: 'F6', enemy: 'F7', all: 'F8' },
+  jungle: { friendly: 'Shift+F6', enemy: 'Shift+F7', all: 'Shift+F8' },
+  premade: { friendly: 'Alt+F6', enemy: 'Alt+F7', all: 'Alt+F8' },
+}
+
 const DEFAULT_RATING_OPTIONS = {
-  targetShortcuts: defaultTargetShortcuts(),
+  targetShortcuts: { ...DEFAULT_TARGET_SHORTCUTS.rating },
   kda: true,
   winRate: true,
   avgSoloKills: true,
@@ -44,7 +51,7 @@ const DEFAULT_RATING_OPTIONS = {
 }
 
 const DEFAULT_JUNGLE_OPTIONS = {
-  targetShortcuts: defaultTargetShortcuts(),
+  targetShortcuts: { ...DEFAULT_TARGET_SHORTCUTS.jungle },
   activityPreference: true,
   firstClearDistribution: true,
   earlyGank: true,
@@ -56,7 +63,7 @@ const DEFAULT_JUNGLE_OPTIONS = {
 }
 
 const DEFAULT_PREMADE_OPTIONS = {
-  targetShortcuts: defaultTargetShortcuts(),
+  targetShortcuts: { ...DEFAULT_TARGET_SHORTCUTS.premade },
   nameDisplayStrategy: 'preferChampionName',
 }
 
@@ -444,6 +451,7 @@ function getPresetScriptCode(kind) {
 
 module.exports = {
   TARGETS,
+  DEFAULT_TARGET_SHORTCUTS,
   defaultTargetShortcuts,
   DEFAULT_CODE,
   DEFAULT_RATING_OPTIONS,

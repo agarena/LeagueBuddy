@@ -114,6 +114,41 @@ test('持久化存储首次预填脚本与固定文案，原子写入、修改�
     assert.equal(normalizeShortcut('ctrl+shift+i'), 'Ctrl+Shift+I') // Ctrl+Shift+I 在 UI 录制弹窗拦截
     assert.equal(normalizeShortcut('Alt+F4'), 'Alt+F4')
     assert.equal(normalizeShortcut('not-a-key'), null)
+
+    // 默认预绑快捷键 + 旧配置迁移补齐 + 用户清除后不复活
+    assert.deepEqual(initial.ratingPresetOptions.targetShortcuts, { friendly: 'F6', enemy: 'F7', all: 'F8' })
+    assert.deepEqual(initial.junglePresetOptions.targetShortcuts, { friendly: 'Shift+F6', enemy: 'Shift+F7', all: 'Shift+F8' })
+    assert.deepEqual(initial.premadePresetOptions.targetShortcuts, { friendly: 'Alt+F6', enemy: 'Alt+F7', all: 'Alt+F8' })
+
+    // 模拟旧版 1.1.110 配置文件（无 hotkeyDefaultsSeeded，快捷键全 null，且用户自占了一个默认键）
+    const legacy = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    delete legacy.hotkeyDefaultsSeeded
+    legacy.ratingPresetOptions.targetShortcuts = { friendly: 'Ctrl+F9', enemy: null, all: null }
+    legacy.junglePresetOptions.targetShortcuts = { friendly: 'F6', enemy: null, all: null } // 用户已占用 F6 时，rating 的 F6 不抢
+    legacy.premadePresetOptions.targetShortcuts = { friendly: null, enemy: null, all: null }
+    fs.writeFileSync(filePath, JSON.stringify(legacy), 'utf8')
+    const migrated = createSendPresetsStore({ filePath }).get()
+    assert.equal(migrated.hotkeyDefaultsSeeded, true)
+    assert.equal(migrated.ratingPresetOptions.targetShortcuts.friendly, 'Ctrl+F9', '保留用户自设快捷键')
+    assert.equal(migrated.ratingPresetOptions.targetShortcuts.enemy, 'F7', '补齐空位默认快捷键')
+    assert.equal(migrated.ratingPresetOptions.targetShortcuts.all, 'F8')
+    assert.equal(migrated.junglePresetOptions.targetShortcuts.friendly, 'F6', '用户已占的 F6 不被覆盖')
+    assert.equal(migrated.premadePresetOptions.targetShortcuts.friendly, 'Alt+F6')
+    assert.equal(JSON.parse(fs.readFileSync(filePath, 'utf8')).hotkeyDefaultsSeeded, true, '迁移结果落盘')
+
+    // 用户手动清除某个默认快捷键后重载保持 null，不复活
+    const migratedStore = createSendPresetsStore({ filePath })
+    migratedStore.update({ junglePresetOptions: { targetShortcuts: { enemy: null } } })
+    assert.equal(createSendPresetsStore({ filePath }).get().junglePresetOptions.targetShortcuts.enemy, null)
+
+    // 全新旧配置（全 null）补齐时不会重复分配同一个候选键
+    legacy.ratingPresetOptions.targetShortcuts = { friendly: null, enemy: null, all: null }
+    legacy.junglePresetOptions.targetShortcuts = { friendly: null, enemy: null, all: null }
+    delete legacy.hotkeyDefaultsSeeded
+    fs.writeFileSync(filePath, JSON.stringify(legacy), 'utf8')
+    const freshMigrated = createSendPresetsStore({ filePath }).get()
+    assert.deepEqual(freshMigrated.ratingPresetOptions.targetShortcuts, { friendly: 'F6', enemy: 'F7', all: 'F8' })
+    assert.deepEqual(freshMigrated.junglePresetOptions.targetShortcuts, { friendly: 'Shift+F6', enemy: 'Shift+F7', all: 'Shift+F8' })
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

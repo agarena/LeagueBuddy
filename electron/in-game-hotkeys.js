@@ -1,6 +1,6 @@
 'use strict'
 
-const { parseHotkeyCombo, createHotkeyMatcher, sameModifiers } = require('../core/chat/hotkeys')
+const { parseHotkeyCombo, createHotkeyMatcher, sameModifiers, isModifierVk, normalizeVk } = require('../core/chat/hotkeys')
 const { tauntKeyOrdinal, loadTauntData } = require('../core/in-game/taunt')
 const { subscribeKeyEvents } = require('./key-events')
 const { isGameProcessForeground } = require('./native-send-ops')
@@ -18,7 +18,8 @@ function createInGameHotkeys(options = {}) {
 
   const matcher = createHotkeyMatcher(() => bindings)
   const pressed = new Set()
-  const pendingPresetUps = new Map()
+  // 对齐阿卡丽 last-active：记录最后按下的非修饰键组合，等所有按键全部松开时再触发
+  let lastComboCandidate = null
   let bindings = []
   let release = null
   let input = null
@@ -38,30 +39,37 @@ function createInGameHotkeys(options = {}) {
   function handleEvent(raw) {
     if (!running) return
     const [vkText, direction] = String(raw || '').split(',')
-    const vk = Number(vkText)
+    const vk = normalizeVk(vkText)
     if (!Number.isInteger(vk) || vk <= 0) return
     const down = direction === 'DOWN'
     if (!down) {
       pressed.delete(vk)
-      const pending = pendingPresetUps.has(vk) ? pendingPresetUps.get(vk) : null
-      pendingPresetUps.delete(vk)
       matcher.handle(vk, false)
-      if (pending) {
-        try { onPreset(pending) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
+      if (presetTriggerOnKeyUp && pressed.size === 0 && lastComboCandidate) {
+        const pending = lastComboCandidate
+        lastComboCandidate = null
+        if (!shouldTriggerPreset || shouldTriggerPreset(pending)) {
+          try { onPreset(pending) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
+        }
       }
+      if (pressed.size === 0) lastComboCandidate = null
       return
     }
     if (pressed.has(vk)) return
     pressed.add(vk)
+    if (!isModifierVk(vk)) {
+      // 与阿卡丽 _lastActiveShortcut 一致：新非修饰键按下后，旧候选组合即被替换
+      lastComboCandidate = null
+    }
     const matched = matcher.handle(vk, true)
     if (matched) {
-      const allowed = !shouldTriggerPreset || shouldTriggerPreset(matched)
-      if (!allowed) return
       if (presetTriggerOnKeyUp && !matched.isCancel) {
-        pendingPresetUps.set(vk, matched)
+        if (!isModifierVk(vk)) lastComboCandidate = matched
         return
       }
-      try { onPreset(matched) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
+      if (!shouldTriggerPreset || shouldTriggerPreset(matched)) {
+        try { onPreset(matched) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
+      }
       return
     }
     const ordinal = tauntKeyOrdinal(vk)
@@ -102,7 +110,7 @@ function createInGameHotkeys(options = {}) {
       running = true
       matcher.reset()
       pressed.clear()
-      pendingPresetUps.clear()
+      lastComboCandidate = null
       refresh()
       return true
     } catch (error) {
@@ -130,7 +138,7 @@ function createInGameHotkeys(options = {}) {
     if (!running && !release) return
     running = false
     pressed.clear()
-    pendingPresetUps.clear()
+    lastComboCandidate = null
     matcher.reset()
     if (unsubscribe) {
       try { unsubscribe() } catch { /* ignore */ }

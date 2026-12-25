@@ -3,7 +3,16 @@
 const MODIFIER_CODES = Object.freeze({ ctrl: 17, control: 17, shift: 16, alt: 18, win: 91, meta: 91 })
 const MODIFIER_ORDER = Object.freeze([17, 16, 18, 91])
 const MODIFIER_NAMES = Object.freeze({ 17: 'Ctrl', 16: 'Shift', 18: 'Alt', 91: 'Win' })
-const MODIFIER_VKS = new Set([16, 17, 18, 91, 92])
+const MODIFIER_VKS = new Set([16, 17, 18, 91, 92, 160, 161, 162, 163, 164, 165])
+
+// 原生钩子可能透传左右修饰键的扩展 VK（如左 Shift 160、左 Ctrl 162、左 Alt 164），统一归一为 16/17/18/91
+const VK_ALIAS = Object.freeze({ 160: 16, 161: 16, 162: 17, 163: 17, 164: 18, 165: 18, 92: 91 })
+
+function normalizeVk(vk) {
+  const n = Number(vk)
+  if (!Number.isInteger(n)) return NaN
+  return Object.prototype.hasOwnProperty.call(VK_ALIAS, n) ? VK_ALIAS[n] : n
+}
 
 const KEY_CODES = (() => {
   const map = {}
@@ -56,15 +65,17 @@ function normalizeHotkeyCombo(input) {
 }
 
 function isModifierVk(vk) {
-  return MODIFIER_VKS.has(Number(vk))
+  return MODIFIER_VKS.has(Number(vk)) || MODIFIER_VKS.has(normalizeVk(vk))
 }
 
 function currentModifiers(held) {
+  const codes = new Set()
+  for (const value of held) codes.add(normalizeVk(value))
   const mods = []
-  if (held.has(16)) mods.push(16)
-  if (held.has(17)) mods.push(17)
-  if (held.has(18)) mods.push(18)
-  if (held.has(91) || held.has(92)) mods.push(91)
+  if (codes.has(16)) mods.push(16)
+  if (codes.has(17)) mods.push(17)
+  if (codes.has(18)) mods.push(18)
+  if (codes.has(91)) mods.push(91)
   return mods.sort((a, b) => MODIFIER_ORDER.indexOf(a) - MODIFIER_ORDER.indexOf(b))
 }
 
@@ -89,7 +100,7 @@ function createHotkeyMatcher(getBindings = () => []) {
   }
 
   function handle(vkInput, down) {
-    const vk = Number(vkInput)
+    const vk = normalizeVk(vkInput)
     if (!Number.isInteger(vk) || vk <= 0 || vk > 255) return null
     if (down) {
       if (held.has(vk)) return null
@@ -106,7 +117,7 @@ function createHotkeyMatcher(getBindings = () => []) {
   }
 
   function isDown(vk) {
-    return held.has(Number(vk))
+    return held.has(normalizeVk(vk))
   }
 
   function modifiers() {
@@ -120,6 +131,7 @@ module.exports = {
   MODIFIER_CODES,
   MODIFIER_VKS,
   KEY_CODES,
+  normalizeVk,
   parseHotkeyCombo,
   normalizeHotkeyCombo,
   keyDisplayName,

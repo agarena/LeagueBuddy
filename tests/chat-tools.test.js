@@ -37,6 +37,20 @@ test('hotkey combos normalize and match modifier combinations without repeat', (
   assert.equal(matcher.handle(119, true).id, 'b')
   matcher.reset()
   assert.equal(matcher.heldCount(), 0)
+
+  // 原生钩子透传的左右修饰键 VK（160/161 Shift、162/163 Ctrl、164/165 Alt、92 Win）统一归一
+  assert.equal(hotkeys.normalizeVk(160), 16)
+  assert.equal(hotkeys.normalizeVk(162), 17)
+  assert.equal(hotkeys.normalizeVk(164), 18)
+  assert.equal(hotkeys.normalizeVk(92), 91)
+  const shiftBindings = [{ id: 's', hotkey: 'Shift+F6' }, { id: 'a', hotkey: 'Alt+F6' }]
+  const leftMatcher = hotkeys.createHotkeyMatcher(() => shiftBindings)
+  assert.equal(leftMatcher.handle(160, true), null)
+  assert.equal(leftMatcher.handle(117, true).id, 's') // F6 = VK 117
+  assert.equal(leftMatcher.handle(117, false), null)
+  assert.equal(leftMatcher.handle(160, false), null)
+  assert.equal(leftMatcher.handle(164, true), null)
+  assert.equal(leftMatcher.handle(117, true).id, 'a')
 })
 
 test('template variables cover time, player, champion select and live game data', () => {

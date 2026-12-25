@@ -1178,13 +1178,8 @@ function registerIpc() {
     getBindings: () => {
       try { return sendPresetsService ? sendPresetsService.getHotkeyBindings() : [] } catch { return [] }
     },
-    // 松开主键后再发送，避免 Ctrl/Alt/Shift 被带进聊天框；取消快捷键仍在按下时立即生效
+    // 对齐阿卡丽 last-active：等所有按键（含修饰键）全部松开后触发，避免修饰键被带进聊天框；取消快捷键按下立即生效
     presetTriggerOnKeyUp: true,
-    shouldTriggerPreset: (binding) => {
-      if (binding && binding.isCancel) return true
-      // 本应用窗口处于前台（如正在输入或录制快捷键）时不触发发送类快捷键，对齐阿卡丽 last-active
-      try { return !BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused()) } catch { return true }
-    },
     getSettings: () => settingsStore.get(),
     onPreset: (binding) => { handlePresetHotkey(binding) },
     onTaunt: (ordinal) => { handleTauntHotkey(ordinal) },

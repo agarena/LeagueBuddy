@@ -5,6 +5,7 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const { parseHotkeyCombo } = require('../chat/hotkeys')
 const {
+  DEFAULT_TARGET_SHORTCUTS,
   defaultTargetShortcuts,
   DEFAULT_RATING_OPTIONS,
   DEFAULT_JUNGLE_OPTIONS,
@@ -164,6 +165,7 @@ function normalizeSelection(value) {
 function createDefaultState(uuid = crypto.randomUUID) {
   return {
     version: 1,
+    hotkeyDefaultsSeeded: true,
     ratingPresetOptions: normalizeRatingOptions(DEFAULT_RATING_OPTIONS),
     junglePresetOptions: normalizeJungleOptions(DEFAULT_JUNGLE_OPTIONS),
     premadePresetOptions: normalizePremadeOptions(DEFAULT_PREMADE_OPTIONS),
@@ -176,11 +178,45 @@ function createDefaultState(uuid = crypto.randomUUID) {
   }
 }
 
+const RESERVED_SEED_SHORTCUTS = new Set(['Alt+F4', 'Ctrl+Shift+R', 'Ctrl+Shift+I'])
+
+// 给旧版已存在的配置文件补齐默认快捷键：只填仍为 null 的空位，不覆盖用户自设，也不抢用户已占用的组合
+function seedDefaultShortcuts(state) {
+  const occupied = new Set()
+  if (state.cancelShortcut) occupied.add(state.cancelShortcut)
+  for (const item of state.fixedTextPresetItems) if (item.shortcut) occupied.add(item.shortcut)
+  for (const item of state.customTemplateItems) {
+    for (const v of Object.values(item.targetShortcuts || {})) if (v) occupied.add(v)
+  }
+  for (const opts of [state.ratingPresetOptions, state.junglePresetOptions, state.premadePresetOptions]) {
+    for (const v of Object.values(opts.targetShortcuts || {})) if (v) occupied.add(v)
+  }
+
+  const groups = [
+    ['rating', state.ratingPresetOptions],
+    ['jungle', state.junglePresetOptions],
+    ['premade', state.premadePresetOptions],
+  ]
+  for (const [kind, opts] of groups) {
+    const defaults = DEFAULT_TARGET_SHORTCUTS[kind] || {}
+    for (const target of ['friendly', 'enemy', 'all']) {
+      if (opts.targetShortcuts[target]) continue
+      const candidate = defaults[target]
+      if (!candidate || occupied.has(candidate) || RESERVED_SEED_SHORTCUTS.has(candidate)) continue
+      opts.targetShortcuts[target] = candidate
+      occupied.add(candidate)
+    }
+  }
+  state.hotkeyDefaultsSeeded = true
+  return state
+}
+
 function normalizeState(raw, uuid = crypto.randomUUID) {
   const src = isPlainObject(raw) ? raw : {}
   const def = createDefaultState(uuid)
-  return {
+  const state = {
     version: 1,
+    hotkeyDefaultsSeeded: src.hotkeyDefaultsSeeded === true,
     ratingPresetOptions: 'ratingPresetOptions' in src ? normalizeRatingOptions(src.ratingPresetOptions) : def.ratingPresetOptions,
     junglePresetOptions: 'junglePresetOptions' in src ? normalizeJungleOptions(src.junglePresetOptions) : def.junglePresetOptions,
     premadePresetOptions: 'premadePresetOptions' in src ? normalizePremadeOptions(src.premadePresetOptions) : def.premadePresetOptions,
@@ -191,6 +227,8 @@ function normalizeState(raw, uuid = crypto.randomUUID) {
     sendInterval: normalizeSendInterval(src.sendInterval),
     selection: normalizeSelection(src.selection),
   }
+  if (!state.hotkeyDefaultsSeeded) return seedDefaultShortcuts(state)
+  return state
 }
 
 function createSendPresetsStore({ filePath, uuid = crypto.randomUUID } = {}) {
@@ -208,7 +246,10 @@ function createSendPresetsStore({ filePath, uuid = crypto.randomUUID } = {}) {
     if (state) return state
     try {
       const text = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '')
-      state = normalizeState(JSON.parse(text), uuid)
+      const parsed = JSON.parse(text)
+      const migrated = !isPlainObject(parsed) || parsed.hotkeyDefaultsSeeded !== true
+      state = normalizeState(parsed, uuid)
+      if (migrated) writeAtomic(state)
       return state
     } catch (error) {
       if (error && error.code === 'ENOENT') {
@@ -231,7 +272,7 @@ function createSendPresetsStore({ filePath, uuid = crypto.randomUUID } = {}) {
   function update(patch) {
     const current = ensureLoaded()
     const src = isPlainObject(patch) ? patch : {}
-    const merged = { ...current }
+    const merged = { ...current, hotkeyDefaultsSeeded: true }
     for (const key of [
       'ratingPresetOptions',
       'junglePresetOptions',
