@@ -73,7 +73,7 @@
 /* ---------- 主体：卡墙 + 好友列（好友列独立一列，跨顶栏与卡墙两行） ---------- */
 .lb-room-body { grid-area: wall; min-height: 0; display: flex; padding: 10px var(--lb-page-pad-x) 12px; }
 .lb-wall { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: start; gap: 12px; }
-.lb-wall.many { display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.lb-wall.many { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
 .lb-wall.many > * { flex: 0 0 calc((100% - 48px) / 5); }
 
 /* 玩家卡：固定 5 列卡墙里的固定大小卡片；卡背是最近使用英雄的最新皮肤原画 */
