@@ -10,19 +10,19 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 test('卡片与物品格固定尺寸，容器按 auto-fill 列数自适应', () => {
   const room = read('src/styles/deck/room.css')
-  assert.match(room, /\.lb-pcard\s*\{[^}]*width:\s*240px;\s*height:\s*600px/, '房间玩家卡固定 240×600')
-  assert.match(room, /\.lb-seat-empty\s*\{[^}]*width:\s*240px;\s*height:\s*600px/, '房间空位卡固定 240×600')
+  assert.match(room, /\.lb-pcard\s*\{[^}]*width:\s*300px;\s*height:\s*600px/, '房间玩家卡固定 300×600')
+  assert.match(room, /\.lb-seat-empty\s*\{[^}]*width:\s*300px;\s*height:\s*600px/, '房间空位卡固定 300×600')
   assert.match(room, /\.lb-wall\s*\{[^}]*display:\s*flex;[^}]*overflow-x:\s*auto/, '房间卡墙保持横向排列并横向滚动')
 
   const draft = read('src/styles/deck/draft.css')
   assert.match(draft, /\.d-pc\s*\{[^}]*width:\s*300px;\s*height:\s*66px/, '选人队员卡固定 300×66')
   assert.match(draft, /\.d-pool\s*\{[^}]*repeat\(auto-fill, 104px\)/, '英雄池按固定列宽排布')
   assert.match(draft, /\.d-champ\s*\{[^}]*width:\s*104px;\s*height:\s*132px/, '英雄池格固定 104×132')
-  assert.match(draft, /\.d-trow-cards\s*\{[^}]*repeat\(auto-fill, 280px\)/, '选人战绩卡按列数自适应换行')
+  assert.match(draft, /\.d-trow-cards\s*\{[^}]*repeat\(auto-fill, 260px\)/, '选人战绩卡按列数自适应换行')
   assert.match(draft, /\.d-tcard\s*\{[^}]*width:\s*280px;\s*height:\s*440px/, '选人战绩卡固定 280×440')
 
   const ingame = read('src/styles/deck/ingame.css')
-  assert.match(ingame, /\.igc-card\s*\{[^}]*width:\s*260px;\s*height:\s*370px/, '对局中玩家卡固定 260×370')
+  assert.match(ingame, /\.igc-card\s*\{[^}]*width:\s*260px;\s*height:\s*440px/, '选人与对局中共用玩家卡固定 260×440')
   assert.match(ingame, /\.ig-team-cards\s*\{[^}]*repeat\(auto-fill, 260px\)/, '对局中卡片按列数自适应换行')
 
   const skins = read('src/styles/deck/skins.css')

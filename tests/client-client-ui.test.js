@@ -134,7 +134,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   assert.match(parts, /d-chat-input/, '队伍聊天可以输入')
   assert.match(parts, /Enter/, '回车发送')
   const statsTab = read('src/client/draft/StatsTab.jsx')
-  for (const text of ['PlayerStatsCard', 'cardFromStats', 'teamSummaryOf', 'onOpenStats', 'd-board']) {
+  for (const text of ['PlayerOngoingCard', 'historyFromStats', 'teamSummaryOfRows', 'onOpenStats', 'd-board']) {
     assert.ok(statsTab.includes(text), `StatsTab missing ${text}`)
   }
   assert.equal(statsTab.includes('cl-record-modal'), false, '战绩查询不再使用旧弹窗，点卡片跳到已有战绩详情页')

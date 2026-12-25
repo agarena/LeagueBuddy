@@ -115,7 +115,7 @@ test('BP 战绩查询：只显示我方战绩板（敌方整排隐藏），点�
   assert.equal(html.includes('HiddenPlayerCard'), false)
   assert.equal(source.includes('HiddenPlayerCard'), false)
   assert.ok(html.includes('测试召唤师#0823'))
-  assert.ok(html.includes('暂无记录'))
+  assert.ok(html.includes('暂无近期战绩'))
 })
 
 test('OP.GG：解开主进程 { ok, data } 包装，异常结构返回可读错误', async () => {
@@ -159,8 +159,12 @@ test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济�
     assert.ok(html.includes(text), `IngameScreen 渲染缺少：${text}`)
   }
   const source = read('src/client/game/IngameScreen.jsx')
-  for (const text of ['ig-live-grid', 'ig-team-cards', 'igc-card', 'igc-history', 'igc-match', 'surrenderVotesSave', 'computeSurrenderMarks', 'ingameRulesState', 'onOpenStats']) {
+  for (const text of ['ig-live-grid', 'ig-team-cards', 'PlayerOngoingCard', 'surrenderVotesSave', 'computeSurrenderMarks', 'ingameRulesState', 'onOpenStats']) {
     assert.ok(source.includes(text), `IngameScreen 缺少：${text}`)
+  }
+  const sharedCard = read('src/client/PlayerOngoingCard.jsx')
+  for (const text of ['igc-card', 'igc-history', 'igc-match', 'historyFromStats']) {
+    assert.ok(sharedCard.includes(text), `PlayerOngoingCard 缺少：${text}`)
   }
 })
 

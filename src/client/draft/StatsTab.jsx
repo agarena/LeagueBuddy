@@ -1,9 +1,9 @@
 // 选人页签「战绩查询」：只显示我方 5 张真实战绩卡（选人阶段看不到敌方，敌方整排隐藏，把高度让给我方卡片）。
-// 点卡片走 App 的 openStats 进已有战绩详情页；卡片组件与进入游戏「历史」页签共用。
-import { cardFromStats, pctText, teamSummaryOf, wrClass } from '../../lib/playerCardStats.js'
+// 卡片与进入游戏「历史」页签共用同一张阿卡丽风格玩家卡（PlayerOngoingCard）；点名字走 App 的 openStats 进战绩详情页。
+import { pctText, wrClass } from '../../lib/playerCardStats.js'
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { splitDisplayName, championNameOf } from '../ui.jsx'
-import PlayerStatsCard from '../PlayerStatsCard.jsx'
+import PlayerOngoingCard, { historyFromStats, teamSummaryOfRows } from '../PlayerOngoingCard.jsx'
 
 function squadChipsOf(members, squads) {
   const map = new Map()
@@ -27,26 +27,32 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
     const puuid = member && member.puuid
     const entry = puuid && players && players.summaries ? players.summaries[puuid] : null
     const stats = entry && entry.stats ? entry.stats : null
-    const card = stats ? cardFromStats(stats, { mode: 'all', scope: 'all', now }) : null
     const isSelf = !!(member && (member.isSelf || (puuid && puuid === selfPuuid)))
     const roleKey = normalizeRoleKey(member && (member.roleKey || member.assignedPosition))
     const picked = Number(member && (member.revealedChampionId || member.championId || member.pickIntentId)) || 0
     const championId = picked || (isSelf ? Number(selectedChampionId) || 0 : 0)
+    const info = puuid && players && players.names ? players.names[puuid] : null
     return {
       member,
       index,
-      card,
+      puuid: puuid || '',
+      history: historyFromStats(stats),
       loading: !!(players && players.loading && players.loading(member)),
       name: players && players.nameOf ? players.nameOf(member, index) : '',
-      iconId: players && players.iconOf ? players.iconOf(member) : 0,
-      roleLabel: ROLE_LABELS[roleKey] || (member && member.assignedPositionLabel) || '分路未知',
-      championName: championId ? championNameOf(assets, championId) : '',
+      profileIconId: players && players.iconOf ? players.iconOf(member) : 0,
+      level: Number(info && info.level) || 0,
+      role: roleKey,
       isSelf,
+      isBot: false,
+      ranked: null,
+      live: null,
+      liveKda: null,
+      championName: championId ? championNameOf(assets, championId) : '',
       squad: puuid ? squads[puuid] || null : null,
     }
   })
 
-  const team = teamSummaryOf(rows.map((row) => row.card).filter(Boolean))
+  const team = teamSummaryOfRows(rows)
   const squadChips = squadChipsOf(myTeam, squads)
 
   const open = (member, index) => {
@@ -70,14 +76,14 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
       <div className="d-bar">
         <span className="d-bar-title">我方战绩</span>
         <span className="d-bar-chip">我方 {myTeam.length} 人</span>
-        <span className="d-bar-hint">选人阶段只看我方 · 点卡片查看战绩详情</span>
+        <span className="d-bar-hint">选人阶段只看我方 · 点名字查看战绩详情</span>
       </div>
       <div className="d-board">
         <div className="d-trow blue">
           <div className="d-trow-head">
             <span className="dot" />
             <b>蓝队</b>
-            <span className={'wr ' + wrClass(team.winRate)}>{pctText(team.winRate)}</span>
+            <span className={'wr ' + wrClass(team.winRate != null ? team.winRate * 100 : null)}>{team.winRate != null ? pctText(team.winRate) : '—'}</span>
             <span className="kda">{team.kda != null && Number.isFinite(Number(team.kda)) ? Number(team.kda).toFixed(2) : '—'}</span>
             {squadChips.length ? (
               <span className="party-list">
@@ -91,24 +97,14 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
           </div>
           <div className="d-trow-cards">
             {rows.map((row) => (
-              <PlayerStatsCard
+              <PlayerOngoingCard
                 key={(row.member && row.member.cellId != null ? row.member.cellId : row.index) + ''}
-                card={row.card}
-                loading={row.loading}
-                name={row.name}
-                iconId={row.iconId}
-                roleLabel={row.roleLabel}
-                championName={row.championName}
-                isSelf={row.isSelf}
-                squad={row.squad}
+                row={row}
                 showName={showName}
-                modeLabel="全部模式"
                 assets={assets}
-                api={api}
-                count={count}
-                puuid={(row.member && row.member.puuid) || ''}
-                selfPuuid={selfPuuid}
-                onClick={row.member && row.member.puuid ? () => open(row.member, row.index) : null}
+                loading={row.loading}
+                onOpen={row.puuid ? () => open(row.member, row.index) : null}
+                index={row.index}
               />
             ))}
             {!rows.length ? <div className="d-tc-empty">等待玩家加入</div> : null}
