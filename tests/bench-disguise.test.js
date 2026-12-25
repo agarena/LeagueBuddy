@@ -196,14 +196,18 @@ test('client-service：开启伪装模式时卡英雄自动停用，关闭后恢
   service.stop()
 })
 
-test('界面接入：备选席常亮显示卡英雄与伪装模式开关，含倒计时与目标英雄名', () => {
+test('界面接入：卡英雄与伪装模式同一行固定宽度，含倒计时与目标英雄名，开关互斥', () => {
   const root = path.join(__dirname, '..')
   const bench = fs.readFileSync(path.join(root, 'src/client/draft/ChampionBench.jsx'), 'utf8')
-  for (const text of ['lb-bench-hold', 'lb-bench-disguise', 'lb-bench-toggle', 'benchDisguise', 'benchHoldEnabled', '伪装模式', '卡英雄', '后换', 'pending.deadline', 'toggleHold', 'toggleDisguise']) {
+  for (const text of ['lb-bench-hold lb-bench-ctrl', 'lb-bench-disguise lb-bench-ctrl', 'lb-bench-status', 'lb-bench-toggle', 'benchDisguise', 'benchHoldEnabled', '伪装模式', '卡英雄', '后换', 'pending.deadline', 'toggleHold', 'toggleDisguise']) {
     assert.ok(bench.includes(text), `ChampionBench missing ${text}`)
   }
+  // 互斥：开伪装模式关掉卡英雄；开/关卡英雄都关掉伪装模式
+  assert.match(bench, /benchDisguise: true, benchHoldEnabled: false/)
+  assert.match(bench, /benchHoldEnabled: true, benchDisguise: false/)
+  assert.match(bench, /benchHoldEnabled: false, benchDisguise: false/)
   const css = fs.readFileSync(path.join(root, 'src/styles/deck/draft.css'), 'utf8')
-  for (const text of ['.lb-bench-disguise', '.lb-bench-toggle', '.lb-bench-hold.off']) {
+  for (const text of ['.lb-bench-side { position: relative; align-self: center; flex: none; display: flex; flex-direction: row;', 'width: 360px', '.lb-bench-status', '.lb-bench-toggle', '.lb-bench-hold.lb-bench-ctrl { width: 79px', '.lb-bench-disguise.lb-bench-ctrl { width: 91px']) {
     assert.ok(css.includes(text), `draft.css missing ${text}`)
   }
   const settings = fs.readFileSync(path.join(root, 'core/app-settings.js'), 'utf8')
@@ -213,5 +217,27 @@ test('界面接入：备选席常亮显示卡英雄与伪装模式开关，含�
   const service = fs.readFileSync(path.join(root, 'electron/client-service.js'), 'utf8')
   for (const text of ['createBenchDisguiseTracker', 'benchDisguiseFire', 'handleClientWatchEvent', 'champSelect:benchSwap', 'benchDisguise: benchDisguiseView()']) {
     assert.ok(service.includes(text), `client-service missing ${text}`)
+  }
+})
+
+test('全局记忆：伪装模式与卡英雄开关保存在统一设置文件，重启后保持上次选择', () => {
+  const os = require('node:os')
+  const { createSettingsStore } = require('../core/app-settings')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lb-settings-'))
+  try {
+    const store = createSettingsStore({ dataDir: dir })
+    const defaults = store.get()
+    assert.equal(defaults.champSelect.benchHoldEnabled, true, '卡英雄默认开启（保持原行为）')
+    assert.equal(defaults.champSelect.benchDisguise, false, '伪装模式默认关闭')
+    store.save({ champSelect: { benchDisguise: true, benchHoldEnabled: false } })
+    // 重新创建 store 模拟重启后读取
+    const reloaded = createSettingsStore({ dataDir: dir }).get()
+    assert.equal(reloaded.champSelect.benchDisguise, true)
+    assert.equal(reloaded.champSelect.benchHoldEnabled, false)
+    // 下一把 / 新会话不会重置开关（开关只存在设置里，选人会话重置不碰设置）
+    const service = fs.readFileSync(path.join(__dirname, '..', 'electron/client-service.js'), 'utf8')
+    assert.ok(service.includes('settingsChampSelect()'), 'client-service 每轮从统一设置读取开关')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 })

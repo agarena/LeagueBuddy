@@ -576,32 +576,39 @@
 .lb-bench-lock { position: absolute; right: 0; bottom: 0; padding: 0 2px; font-size: var(--cd-fs-1); line-height: 1.1; background: rgb(var(--cd-hx-black-rgb) / 82%); color: rgb(var(--cd-hx-text-3-rgb)); }
 .lb-bench-slot { width: 30px; height: 30px; border: 1px solid rgb(var(--cd-white-rgb) / 8%); border-radius: 3px; background: rgb(var(--cd-white-rgb) / 3%); }
 .lb-bench-empty { font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-bench-swap { align-self: center; display: flex; align-items: center; gap: 6px; font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); white-space: nowrap; }
-.lb-bench-swap .lb-btn { height: 26px; padding: 0 10px; font-size: var(--cd-fs-1); }
-/* 备选席「卡英雄」与「伪装模式」：常亮显示，便于控制开关 */
-.lb-bench-side { align-self: center; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
-.lb-bench-hold, .lb-bench-disguise { display: flex; align-items: center; gap: 7px; padding: 3px 5px 3px 9px; border: 1px solid rgb(var(--cd-white-rgb) / 12%); border-radius: var(--cd-hx-r-m); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); white-space: nowrap; }
-.lb-bench-hold { border-color: rgb(var(--cd-hx-win-rgb) / 40%); background: rgb(var(--cd-hx-win-rgb) / 7%); }
-.lb-bench-hold .lamp { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--cd-hx-win-rgb)); box-shadow: 0 0 6px rgb(var(--cd-hx-win-rgb) / 85%); }
-.lb-bench-hold b { font: 700 var(--cd-fs-2) var(--cd-sans); color: rgb(var(--cd-hx-text-rgb)); }
-.lb-bench-hold .sep { color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-bench-hold .lb-btn { height: 24px; padding: 0 8px; font-size: var(--cd-fs-1); }
-.lb-bench-hold.locked { border-color: rgb(var(--cd-hx-gold-rgb) / 55%); background: rgb(var(--cd-hx-gold-rgb) / 10%); }
-.lb-bench-hold.locked .lamp { background: rgb(var(--cd-hx-gold-rgb)); box-shadow: 0 0 6px rgb(var(--cd-hx-gold-rgb) / 85%); }
-.lb-bench-hold.off { border-color: rgb(var(--cd-white-rgb) / 12%); background: rgb(var(--cd-hx-black-rgb) / 45%); color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-bench-hold.off .lamp { background: rgb(var(--cd-white-rgb) / 28%); box-shadow: none; }
-.lb-bench-label { font-weight: 700; color: rgb(var(--cd-hx-text-rgb)); }
-.lb-bench-hold .state, .lb-bench-disguise .state { color: rgb(var(--cd-hx-text-3-rgb)); }
-.lb-bench-disguise { padding-left: 5px; }
-.lb-bench-disguise.on { border-color: rgb(var(--cd-hx-gold-rgb) / 50%); background: rgb(var(--cd-hx-gold-rgb) / 8%); }
-.lb-bench-disguise.pending { border-color: rgb(var(--cd-hx-gold-rgb) / 75%); }
-.lb-bench-disguise .count { color: rgb(var(--cd-hx-text-2-rgb)); }
-.lb-bench-disguise .count b { font: 700 var(--cd-fs-2) var(--cd-display-num); color: var(--cd-hx-gold-2); }
-.lb-bench-toggle { position: relative; flex: none; width: 28px; height: 16px; padding: 0; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 8px; background: rgb(var(--cd-white-rgb) / 8%); cursor: pointer; transition: background .15s, border-color .15s; }
+.lb-bench-swap { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 6; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid rgb(var(--cd-white-rgb) / 14%); border-radius: var(--cd-hx-r-m); background: rgb(var(--cd-hx-bg-1-rgb) / 96%); box-shadow: 0 6px 18px rgb(0 0 0 / 45%); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); white-space: nowrap; }
+.lb-bench-swap .lb-btn { height: 24px; padding: 0 8px; font-size: var(--cd-fs-1); }
+/* 备选席「卡英雄」「伪装模式」与状态：同一行、固定宽度，切换状态时不让备选池左右跳 */
+.lb-bench-side { position: relative; align-self: center; flex: none; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 5px; width: 360px; min-width: 0; }
+.lb-bench-ctrl { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 4px; border: 1px solid rgb(var(--cd-white-rgb) / 12%); border-radius: var(--cd-hx-r-m); background: rgb(var(--cd-hx-black-rgb) / 45%); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-3-rgb)); white-space: nowrap; }
+.lb-bench-hold.lb-bench-ctrl { width: 79px; }
+.lb-bench-disguise.lb-bench-ctrl { width: 91px; }
+.lb-bench-ctrl.on { color: rgb(var(--cd-hx-text-rgb)); }
+.lb-bench-hold.lb-bench-ctrl.on { border-color: rgb(var(--cd-hx-win-rgb) / 40%); background: rgb(var(--cd-hx-win-rgb) / 8%); }
+.lb-bench-disguise.lb-bench-ctrl.on { border-color: rgb(var(--cd-hx-gold-rgb) / 50%); background: rgb(var(--cd-hx-gold-rgb) / 8%); }
+.lb-bench-label { font-weight: 700; }
+.lb-bench-status { box-sizing: border-box; flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 5px; border: 1px solid transparent; border-radius: var(--cd-hx-r-m); font-size: var(--cd-fs-1); color: rgb(var(--cd-hx-text-2-rgb)); white-space: nowrap; overflow: hidden; }
+.lb-bench-status.hold { border-color: rgb(var(--cd-hx-win-rgb) / 40%); background: rgb(var(--cd-hx-win-rgb) / 7%); }
+.lb-bench-status.locked { border-color: rgb(var(--cd-hx-gold-rgb) / 55%); background: rgb(var(--cd-hx-gold-rgb) / 10%); }
+.lb-bench-status.disguise { border-color: rgb(var(--cd-hx-gold-rgb) / 65%); background: rgb(var(--cd-hx-gold-rgb) / 8%); }
+.lb-bench-status .lamp { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--cd-hx-win-rgb)); box-shadow: 0 0 6px rgb(var(--cd-hx-win-rgb) / 85%); }
+.lb-bench-status.locked .lamp { background: rgb(var(--cd-hx-gold-rgb)); box-shadow: 0 0 6px rgb(var(--cd-hx-gold-rgb) / 85%); }
+.lb-bench-status .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lb-bench-status .txt.muted { color: rgb(var(--cd-hx-text-3-rgb)); }
+.lb-bench-status b { font-weight: 700; color: rgb(var(--cd-hx-text-rgb)); }
+.lb-bench-status .num { flex: none; font: 700 var(--cd-fs-2) var(--cd-display-num); color: var(--cd-hx-gold-2); }
+.lb-bench-status .lb-btn { flex: none; height: 20px; padding: 0 5px; font-size: var(--cd-fs-1); }
+.lb-bench-toggle { box-sizing: border-box; position: relative; flex: none; width: 28px; height: 16px; padding: 0; border: 1px solid rgb(var(--cd-white-rgb) / 16%); border-radius: 8px; background: rgb(var(--cd-white-rgb) / 8%); cursor: pointer; transition: background .15s, border-color .15s; }
 .lb-bench-toggle i { position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: rgb(var(--cd-hx-text-3-rgb)); transition: transform .15s, background .15s; }
 .lb-bench-toggle.on { border-color: rgb(var(--cd-hx-win-rgb) / 60%); background: rgb(var(--cd-hx-win-rgb) / 22%); }
 .lb-bench-toggle.on i { transform: translateX(12px); background: rgb(var(--cd-hx-win-rgb)); }
-.lb-bench-toggle:disabled { opacity: .4; cursor: not-allowed; }
+
+/* 窄窗口（≤1599）备选席图标略小，保证 12 个备选英雄仍排一行、备选席不因右侧固定控制区换行 */
+@media (max-width: 1599px) {
+  .lb-bench-pool { gap: 3px; }
+  .lb-bench-icon, .lb-bench-slot { width: 26px; height: 26px; }
+  .lb-bench-hand { width: 18px; height: 18px; }
+}
 
 
 /* ---------- OP.GG 真实详情（出装 / 符文 / 加点） ---------- */

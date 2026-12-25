@@ -100,14 +100,16 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
     }
   }
 
+  // 两个开关互斥：开伪装模式自动关卡英雄；开卡英雄（或关卡英雄）自动关伪装模式
   const toggleHold = () => {
-    if (disguiseOn || typeof updateSettings !== 'function') return
-    updateSettings({ champSelect: { benchHoldEnabled: !holdOn } })
+    if (typeof updateSettings !== 'function') return
+    if (holdOn) updateSettings({ champSelect: { benchHoldEnabled: false, benchDisguise: false } })
+    else updateSettings({ champSelect: { benchHoldEnabled: true, benchDisguise: false } })
   }
   const toggleDisguise = () => {
     if (typeof updateSettings !== 'function') return
-    if (!disguiseOn) updateSettings({ champSelect: { benchDisguise: true, benchHoldEnabled: false } })
-    else updateSettings({ champSelect: { benchDisguise: false } })
+    if (disguiseOn) updateSettings({ champSelect: { benchDisguise: false } })
+    else updateSettings({ champSelect: { benchDisguise: true, benchHoldEnabled: false } })
   }
 
   const swapName = swap
@@ -121,9 +123,6 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
   const holdNextName = hold ? (championNameOf(assets, holdNextFinal) || `英雄 ${holdNextFinal}`) : ''
   const pendingName = pending ? (championNameOf(assets, pending.championId) || `英雄 ${pending.championId}`) : ''
   const remainSec = pending ? Math.max(0, (Number(pending.deadline) || 0) - nowMs) / 1000 : 0
-  const holdStateText = disguiseOn
-    ? '伪装模式中已停用'
-    : (holdOn ? '已开启' : '已关闭')
 
   return (
     <div className="lb-bench" aria-label="备选席">
@@ -144,61 +143,61 @@ export default function ChampionBench({ champSelect, assets, busy, act }) {
             <button type="button" className="lb-btn" disabled={!!busy} onClick={() => act({ type: 'champSelect:swapDecline', swapId: swap.id }, '已拒绝换英雄')}>拒绝</button>
           </div>
         ) : null}
-        <div
-          className={'lb-bench-hold' + (hold ? (hold.locked ? ' locked' : '') : '') + (holdOn ? '' : ' off')}
-          role="status"
-          aria-label="卡英雄"
-        >
-          <i className="lamp" aria-hidden="true" />
+        <div className={'lb-bench-hold lb-bench-ctrl' + (holdOn ? ' on' : '')} aria-label="卡英雄">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={holdOn}
+            aria-label="卡英雄开关"
+            title="开启后，在两个英雄之间快速来回切换 4 次自动进入卡英雄；开启伪装模式会自动关闭卡英雄"
+            className={'lb-bench-toggle' + (holdOn ? ' on' : '')}
+            onClick={toggleHold}
+          ><i aria-hidden="true" /></button>
           <span className="lb-bench-label">卡英雄</span>
+        </div>
+        <div className={'lb-bench-disguise lb-bench-ctrl' + (disguiseOn ? ' on' : '')} aria-label="伪装模式">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={disguiseOn}
+            aria-label="伪装模式开关"
+            title="开启后，点备选席英雄不会立刻换，而是等到 3 秒冷却结束前 0.2 秒再换（真实冷却已过则立刻换）；开启卡英雄会自动关闭伪装模式"
+            className={'lb-bench-toggle' + (disguiseOn ? ' on' : '')}
+            onClick={toggleDisguise}
+          ><i aria-hidden="true" /></button>
+          <span className="lb-bench-label">伪装模式</span>
+        </div>
+        <div
+          className={'lb-bench-status' + (hold ? (hold.locked ? ' locked' : ' hold') : '') + (pending ? ' disguise' : '')}
+          role="status"
+          aria-label="备选席状态"
+        >
           {hold ? (
             <>
-              <span>卡住 <b>{holdDenyName}</b></span>
-              <span className="sep">·</span>
-              <span>{hold.locked ? '已锁定' : '最终锁定'} <b>{holdFinalName}</b></span>
+              <i className="lamp" aria-hidden="true" />
+              <span className="txt" title={`卡住 ${holdDenyName} · 最终锁定 ${holdFinalName}`}>{holdDenyName} → {holdFinalName}</span>
               <button
                 type="button"
                 className="lb-btn"
                 disabled={!!busy || !holdNextFinal}
                 title={`把最终锁定切换为 ${holdNextName}`}
                 onClick={() => act({ type: 'champSelect:benchHoldFinal', championId: holdNextFinal }, `最终锁定已切换为 ${holdNextName}`)}
-              >切换锁定</button>
+              >切换</button>
               <button
                 type="button"
                 className="lb-btn"
                 disabled={!!busy}
+                title="停止自动卡英雄"
                 onClick={() => act({ type: 'champSelect:benchHoldCancel' }, '已停止自动卡英雄')}
               >停止</button>
             </>
+          ) : pending ? (
+            <>
+              <b className="num">{remainSec.toFixed(1)}s</b>
+              <span className="txt" title={`${remainSec.toFixed(1)} 秒后换 ${pendingName}`}>后换 <b>{pendingName}</b></span>
+            </>
           ) : (
-            <span className="state">{holdStateText}</span>
-          )}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={holdOn}
-            aria-label="卡英雄开关"
-            title={disguiseOn ? '伪装模式开启时卡英雄停用，先关闭伪装模式' : '开启后，在两个英雄之间快速来回切换 4 次自动进入卡英雄'}
-            className={'lb-bench-toggle' + (holdOn ? ' on' : '')}
-            disabled={disguiseOn}
-            onClick={toggleHold}
-          ><i aria-hidden="true" /></button>
-        </div>
-        <div className={'lb-bench-disguise' + (disguiseOn ? ' on' : '') + (pending ? ' pending' : '')} aria-label="伪装模式">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={disguiseOn}
-            aria-label="伪装模式开关"
-            title="开启后，点备选席英雄不会立刻换，而是等到 3 秒冷却结束前 0.2 秒再换（真实冷却已过则立刻换）；开启时卡英雄停用"
-            className={'lb-bench-toggle' + (disguiseOn ? ' on' : '')}
-            onClick={toggleDisguise}
-          ><i aria-hidden="true" /></button>
-          <span className="lb-bench-label">伪装模式</span>
-          {pending ? (
-            <span className="count"><b>{remainSec.toFixed(1)}s</b> 后换 <b>{pendingName}</b></span>
-          ) : (
-            <span className="state">{disguiseOn ? '已开启' : '已关闭'}</span>
+            <span className="txt muted">{holdOn ? '来回切换 4 次触发' : disguiseOn ? '点备选席延后 0.2 秒' : '已关闭'}</span>
           )}
         </div>
       </div>
