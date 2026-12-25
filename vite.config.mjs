@@ -32,6 +32,9 @@ export default defineConfig({
         if (/core[\\/]matches[\\/]mvp\.js$/.test(id)) {
           return { code: code.replace(/module\.exports\s*=/, 'const mvpExports = ') + '\nexport default mvpExports\n', map: null }
         }
+        if (/core[\\/]send-presets[\\/]scripts\.js$/.test(id)) {
+          return { code: code.replace(/module\.exports\s*=/, 'const sendPresetScriptsExports = ') + '\nexport default sendPresetScriptsExports\n', map: null }
+        }
         return null
       },
     },
@@ -41,7 +44,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1500,
-    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/, /core\/claim-text\.js/, /core\/matches\/mvp\.js/] },
+    commonjsOptions: { include: [/node_modules/, /core\/chat\/voice\.js/, /core\/chat\/template\.js/, /core\/chat\/hotkeys\.js/, /core\/lcu\/loot-plan\.js/, /core\/claim-text\.js/, /core\/matches\/mvp\.js/, /core\/send-presets\/scripts\.js/] },
     rollupOptions: {
       input: {
         main: path.resolve(ROOT, 'index.html'),

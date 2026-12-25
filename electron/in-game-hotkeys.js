@@ -13,9 +13,12 @@ function createInGameHotkeys(options = {}) {
   const onPreset = typeof options.onPreset === 'function' ? options.onPreset : () => {}
   const onTaunt = typeof options.onTaunt === 'function' ? options.onTaunt : () => {}
   const log = typeof options.log === 'function' ? options.log : () => {}
+  const presetTriggerOnKeyUp = !!options.presetTriggerOnKeyUp
+  const shouldTriggerPreset = typeof options.shouldTriggerPreset === 'function' ? options.shouldTriggerPreset : null
 
   const matcher = createHotkeyMatcher(() => bindings)
   const pressed = new Set()
+  const pendingPresetUps = new Map()
   let bindings = []
   let release = null
   let input = null
@@ -40,13 +43,24 @@ function createInGameHotkeys(options = {}) {
     const down = direction === 'DOWN'
     if (!down) {
       pressed.delete(vk)
+      const pending = pendingPresetUps.has(vk) ? pendingPresetUps.get(vk) : null
+      pendingPresetUps.delete(vk)
       matcher.handle(vk, false)
+      if (pending) {
+        try { onPreset(pending) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
+      }
       return
     }
     if (pressed.has(vk)) return
     pressed.add(vk)
     const matched = matcher.handle(vk, true)
     if (matched) {
+      const allowed = !shouldTriggerPreset || shouldTriggerPreset(matched)
+      if (!allowed) return
+      if (presetTriggerOnKeyUp && !matched.isCancel) {
+        pendingPresetUps.set(vk, matched)
+        return
+      }
       try { onPreset(matched) } catch (error) { log('[hotkeys] 预设快捷键回调失败：' + ((error && error.message) || error)) }
       return
     }
@@ -88,6 +102,7 @@ function createInGameHotkeys(options = {}) {
       running = true
       matcher.reset()
       pressed.clear()
+      pendingPresetUps.clear()
       refresh()
       return true
     } catch (error) {
@@ -115,6 +130,7 @@ function createInGameHotkeys(options = {}) {
     if (!running && !release) return
     running = false
     pressed.clear()
+    pendingPresetUps.clear()
     matcher.reset()
     if (unsubscribe) {
       try { unsubscribe() } catch { /* ignore */ }

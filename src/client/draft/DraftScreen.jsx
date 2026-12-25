@@ -1,6 +1,7 @@
 // 选人（BP）：顶栏禁用位与倒计时 → 真实顺序条 → 我方队员卡与页签面板（英雄池 / 战绩查询 / OP.GG）→ 敌方队员卡、速览与退出选人。
 // 大乱斗沿用同一套框架：禁用区与顺序条换成说明，选人/换英雄统一用上方常驻备选席条。
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { AppSettingsContext } from '../../lib/settings.js'
 import { ROLE_LABELS, aramBenchView, buildChampionPool, buildOpggRoleMap, draftActionKey, filterChampions, normalizeRoleKey, turnText } from '../../lib/clientRoom.js'
 import { ChampIcon, Splash, artChampionFor, championNameOf, splitDisplayName } from '../ui.jsx'
 import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
@@ -75,6 +76,8 @@ export default function DraftScreen({
   const timerRef = useRef({ leftMs: 0, at: 0 })
   const ratingKeyRef = useRef('')
   const ratingStartedRef = useRef({ key: '', at: 0 })
+  const { settings: appSettings } = useContext(AppSettingsContext)
+  const autoRatingOnChampSelect = !!(appSettings && appSettings.inGameSend && appSettings.inGameSend.autoRatingOnChampSelect === true)
 
   const draftAction = localAction || pickIntentAction
   const localKey = draftActionKey(draftAction)
@@ -100,8 +103,9 @@ export default function DraftScreen({
     if (isAram && tab === 'pool' && !aramPoolFallback) setTab('stats')
   }, [isAram, tab, aramPoolFallback])
 
-  // 上等马：选人阶段队友战绩加载完成后自动发一次到队伍聊天（阿卡丽 rating 预设，默认开启）
+  // 上等马自动发评分：默认关闭（由「发送」页统一管理与手动/快捷键触发），可在设置开启
   useEffect(() => {
+    if (!autoRatingOnChampSelect) return
     if (!visible || !champSelect || !champSelect.active) return
     const room = String(champSelect.chatRoom || '')
     if (!room) return
@@ -136,7 +140,7 @@ export default function DraftScreen({
       api.clientAction({ type: 'chat:send', text }).catch(() => {})
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, champSelect, players, assets, api, tickNow])
+  }, [autoRatingOnChampSelect, visible, champSelect, players, assets, api, tickNow])
 
   const chooseChampion = useCallback((champId) => {
     const id = Number(champId) || 0

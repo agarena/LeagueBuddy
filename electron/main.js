@@ -161,6 +161,7 @@ protocol.registerSchemesAsPrivileged([
 let win = null
 let persistWindowStateNow = null
 let chatService = null
+let sendPresetsService = null
 let voiceService = null
 let blueEssenceService = null
 let lootService = null
@@ -787,6 +788,22 @@ function registerIpc() {
     log: (msg) => appendStartupLog(String(msg)),
     eventLog: aiEventLog,
   })
+  const { createSendPresetsService, registerSendPresetsIpc } = require('./send-presets-service')
+  sendPresetsService = createSendPresetsService({
+    userDataDir: app.getPath('userData'),
+    chatService,
+    nativeInputService,
+    clientService,
+    inGameService,
+    broadcast,
+    isElevated: isElevatedSafe,
+    isLowSpec: isLowSpecMode,
+    syncHotkeys: () => {
+      try { if (!isLowSpecMode()) inGameHotkeys?.sync?.() } catch { /* ignore */ }
+    },
+    log: (msg) => appendStartupLog(String(msg)),
+  })
+  registerSendPresetsIpc(handle, sendPresetsService)
   // AI 化第二、三波：护栏 + 状态快照 + 事件分发 + 规则与场景
   const { createGate } = require('../core/ai/gate')
   const { createAiService, registerAiIpc } = require('./ai-service')
@@ -1112,26 +1129,10 @@ function registerIpc() {
     inGameService?.refresh?.()
     return { ok: true, automation: saved.automation }
   })
+  // 全局预设快捷键统一交给「发送」页预设服务处理；旧版未挂载界面的 chat-presets.json 不再绑定全局热键
   async function handlePresetHotkey(binding) {
-    const preset = binding && binding.preset ? binding.preset : binding
-    if (!preset || !preset.text) return
-    try {
-      const vars = await chatContext.collect()
-      const text = renderTemplateMessage(preset.text, vars)
-      if (!text) throw new Error('模板渲染后内容为空')
-      const result = await chatService.sendLines([text], { purpose: 'preset' })
-      const ok = !!(result && result.ok)
-      const firstError = result && Array.isArray(result.results)
-        ? (result.results.find((row) => row && row.error) || {}).error
-        : ''
-      const error = ok ? '' : (firstError || (result && result.error) || '发送失败')
-      broadcast('chat:preset:triggered', { ok, presetId: preset.id || '', text, error })
-      broadcast('ingame:notice', { type: 'preset', ok, text: ok ? `已发送预设：${text}` : `预设发送失败：${error}` })
-    } catch (error) {
-      const message = (error && error.message) || String(error)
-      broadcast('chat:preset:triggered', { ok: false, presetId: preset.id || '', text: '', error: message })
-      broadcast('ingame:notice', { type: 'preset', ok: false, text: `预设发送失败：${message}` })
-    }
+    if (!sendPresetsService || !binding || !binding.isSendPreset) return
+    await sendPresetsService.handleHotkey(binding)
   }
 
   let tauntTriggerRunning = false
@@ -1175,17 +1176,21 @@ function registerIpc() {
   inGameHotkeys = createInGameHotkeys({
     nativeInputService,
     getBindings: () => {
-      try {
-        return chatService.presets.load()
-          .filter((item) => item && item.enabled !== false && item.hotkey)
-          .map((item) => ({ ...item, preset: item }))
-      } catch { return [] }
+      try { return sendPresetsService ? sendPresetsService.getHotkeyBindings() : [] } catch { return [] }
+    },
+    // 松开主键后再发送，避免 Ctrl/Alt/Shift 被带进聊天框；取消快捷键仍在按下时立即生效
+    presetTriggerOnKeyUp: true,
+    shouldTriggerPreset: (binding) => {
+      if (binding && binding.isCancel) return true
+      // 本应用窗口处于前台（如正在输入或录制快捷键）时不触发发送类快捷键，对齐阿卡丽 last-active
+      try { return !BrowserWindow.getAllWindows().some((w) => !w.isDestroyed() && w.isFocused()) } catch { return true }
     },
     getSettings: () => settingsStore.get(),
     onPreset: (binding) => { handlePresetHotkey(binding) },
     onTaunt: (ordinal) => { handleTauntHotkey(ordinal) },
     log: (message) => console.error('[hotkeys]', message),
   })
+  try { sendPresetsService?.start?.() } catch (error) { console.error('[send-presets] 启动服务失败', error) }
 
   const { createVoiceHotkey } = require('./voice-hotkey')
   voiceService = createVoiceService({
@@ -2067,6 +2072,8 @@ app.on('before-quit', async (event) => {
   voiceHotkey = null
   try { inGameHotkeys?.stop() } catch { /* ignore */ }
   inGameHotkeys = null
+  try { sendPresetsService?.stop?.() } catch { /* ignore */ }
+  sendPresetsService = null
   chatContext = null
   try { inGameService?.stop() } catch { /* ignore */ }
   try { clientService?.stop() } catch { /* ignore */ }

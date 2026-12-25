@@ -6,6 +6,7 @@ import MatchStatsPage from './pages/MatchStatsPage.jsx'
 import ClientPage from './pages/ClientPage.jsx'
 import BlueEssencePage from './pages/BlueEssencePage.jsx'
 import LootPage from './pages/LootPage.jsx'
+import SendPresetsPage from './pages/SendPresetsPage.jsx'
 import { mockApi, mockAnalysis, mockUsage } from './mock.js'
 import { formatWalletEssence } from './lib.js'
 import { loadVideoMap } from './lib/videos.js'
@@ -54,6 +55,7 @@ const RELEASES_URL = 'https://github.com/agarena/LeagueBuddy/releases/latest'
 
 export const TABS = [
   { key: 'client', label: '客户端' },
+  { key: 'send', label: '发送' },
   { key: 'skins', label: '皮肤' },
   { key: 'loot', label: '战利品' },
   { key: 'stats', label: '战绩' },
@@ -92,6 +94,7 @@ const SkinsPageMemo = SkinsPage
 const LootPageMemo = memo(LootPage)
 const MatchStatsPageMemo = memo(MatchStatsPage)
 const BlueEssencePageMemo = memo(BlueEssencePage)
+const SendPresetsPageMemo = memo(SendPresetsPage)
 const DailyCheckinMemo = memo(DailyCheckin)
 export default function App() {
   useEffect(() => {
@@ -937,6 +940,9 @@ export default function App() {
         </div>
         <div className="tab-pane" style={{ display: tab === 'stats' ? 'flex' : 'none' }}>
           <MatchStatsPageMemo api={api} connected={connected} collection={collection} visible={tab === 'stats'} focusRequest={statsFocus} refreshToken={refreshToken} />
+        </div>
+        <div className="tab-pane" style={{ display: tab === 'send' ? 'flex' : 'none' }}>
+          <SendPresetsPageMemo api={api} />
         </div>
         <div className="tab-pane" style={{ display: tab === 'blueEssence' ? 'flex' : 'none' }}>
           <BlueEssencePageMemo api={api} visible={tab === 'blueEssence'} refreshToken={refreshToken} collection={collection} usage={usageData} stats={statsData} onPurchased={handlePurchased} connected={connected} status={status} onRefresh={handleRefreshAll} />

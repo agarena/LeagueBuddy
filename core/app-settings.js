@@ -71,6 +71,8 @@ const DEFAULT_SETTINGS = Object.freeze({
     channel: 'team',
     lineIntervalMs: 65,
     tauntEnabled: false,
+    // 选人自动发评分默认关闭：统一由「发送」页的预设与快捷键触发，避免重复发送
+    autoRatingOnChampSelect: false,
   }),
   voiceInput: Object.freeze({
     mode: 'hold',
@@ -227,6 +229,7 @@ function normalizeSettings(input) {
       blockKeyProtection: send.blockKeyProtection == null ? true : !!send.blockKeyProtection,
       channel: IN_GAME_CHANNELS.includes(send.channel) ? send.channel : 'team',
       tauntEnabled: !!send.tauntEnabled,
+      autoRatingOnChampSelect: send.autoRatingOnChampSelect === true,
       lineIntervalMs: clampInt(send.lineIntervalMs, 65, 0, 2000),
     },
     voiceInput: {

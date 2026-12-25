@@ -36,6 +36,27 @@ contextBridge.exposeInMainWorld('lol', {
     ipcRenderer.on('ingame:notice', handler)
     return () => ipcRenderer.removeListener('ingame:notice', handler)
   },
+  sendPresetsGet: () => ipcRenderer.invoke('send-presets:get'),
+  sendPresetsRefresh: () => ipcRenderer.invoke('send-presets:refresh'),
+  sendPresetsUpdate: (patch) => ipcRenderer.invoke('send-presets:update', patch || {}),
+  sendPresetsDryRun: (payload) => ipcRenderer.invoke('send-presets:dryRun', payload || {}),
+  sendPresetsSend: (payload) => ipcRenderer.invoke('send-presets:send', payload || {}),
+  sendPresetsCancel: () => ipcRenderer.invoke('send-presets:cancel'),
+  onSendPresetsContext: (listener) => {
+    const handler = (_event, context) => listener(context)
+    ipcRenderer.on('send-presets:context', handler)
+    return () => ipcRenderer.removeListener('send-presets:context', handler)
+  },
+  onSendPresetsState: (listener) => {
+    const handler = (_event, payload) => listener(payload)
+    ipcRenderer.on('send-presets:state', handler)
+    return () => ipcRenderer.removeListener('send-presets:state', handler)
+  },
+  onSendPresetsErrors: (listener) => {
+    const handler = (_event, errors) => listener(errors)
+    ipcRenderer.on('send-presets:errors', handler)
+    return () => ipcRenderer.removeListener('send-presets:errors', handler)
+  },
   onIngameRulesState: (listener) => {
     const handler = (_event, state) => listener(state)
     ipcRenderer.on('ingame:rules:state', handler)

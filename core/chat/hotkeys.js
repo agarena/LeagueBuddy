@@ -10,6 +10,11 @@ const KEY_CODES = (() => {
   for (let i = 1; i <= 12; i += 1) map[`f${i}`] = 111 + i
   for (let i = 0; i <= 9; i += 1) map[String(i)] = 48 + i
   for (let i = 0; i < 26; i += 1) map[String.fromCharCode(97 + i)] = 65 + i
+  map.space = 32
+  map.up = 38
+  map.down = 40
+  map.left = 37
+  map.right = 39
   return map
 })()
 
@@ -17,6 +22,11 @@ function keyDisplayName(vk) {
   if (vk >= 112 && vk <= 123) return `F${vk - 111}`
   if (vk >= 48 && vk <= 57) return String(vk - 48)
   if (vk >= 65 && vk <= 90) return String.fromCharCode(vk)
+  if (vk === 32) return 'Space'
+  if (vk === 38) return 'Up'
+  if (vk === 40) return 'Down'
+  if (vk === 37) return 'Left'
+  if (vk === 39) return 'Right'
   return `VK${vk}`
 }
 
