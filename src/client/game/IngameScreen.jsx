@@ -22,6 +22,31 @@ function playerEconomyValue(economy) {
   return Number(economy && economy.totalValue) || 0
 }
 
+const LANE_ORDER = ['top', 'jungle', 'mid', 'bottom', 'utility']
+
+function laneRowsOf(rows) {
+  const slots = LANE_ORDER.map((lane) => ({ lane, row: null }))
+  const pending = []
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const index = row && row.role ? LANE_ORDER.indexOf(row.role) : -1
+    if (index >= 0 && !slots[index].row) slots[index].row = row
+    else pending.push(row)
+  }
+  let cursor = 0
+  for (const row of pending) {
+    while (cursor < slots.length && slots[cursor].row) cursor += 1
+    if (cursor >= slots.length) break
+    slots[cursor].row = row
+    cursor += 1
+  }
+  return slots
+}
+
+function economyValueOf(row) {
+  const economy = row && row.live && row.live.economy ? row.live.economy : null
+  return economy ? Number(economy.totalValue) || 0 : null
+}
+
 function clockText(sec) {
   const text = formatGameClock(sec)
   const [m, s] = text.split(':')
@@ -152,6 +177,40 @@ function OngoingTeamBlock({ side, label, list, showName, assets, onOpen, loading
           />
         ))}
         {Array.from({ length: placeholders }).map((_, index) => <SkeletonCard key={'skel-' + side + index} />)}
+      </div>
+    </section>
+  )
+}
+
+function LaneDiffPanel({ allySlots, enemySlots, laneLabels, hasRows }) {
+  return (
+    <section className="ig-lineup ig-lane-diff" aria-label="对位经济差">
+      <div className="ig-panel-head">
+        <b>对位经济差</b>
+        <span title="我方经济估值领先显示红色加号，敌方领先显示绿色减号">红 + · 绿 -</span>
+      </div>
+      <div className="ig-lrows">
+        {hasRows ? allySlots.map((slot, index) => {
+          const allyRow = slot.row
+          const enemyRow = enemySlots[index] ? enemySlots[index].row : null
+          const allyValue = economyValueOf(allyRow)
+          const enemyValue = economyValueOf(enemyRow)
+          const diff = allyValue != null && enemyValue != null ? allyValue - enemyValue : null
+          const tone = diff == null ? 'na' : (diff > 0 ? 'up' : (diff < 0 ? 'down' : 'even'))
+          const note = diff == null
+            ? (allyRow && enemyRow ? '暂无经济数据' : '缺少对位玩家')
+            : (diff > 0 ? '我方领先' : (diff < 0 ? '敌方领先' : '持平'))
+          const title = diff != null
+            ? `我方 ${allyRow.name} ${formatGold(allyValue)} · 敌方 ${enemyRow.name} ${formatGold(enemyValue)}`
+            : undefined
+          return (
+            <div key={`lane-diff-${index}`} className={'ig-lane-row ' + tone} title={title}>
+              <span className="lane">{laneLabels[index]}</span>
+              <b className="num">{diff == null ? '—' : `${diff > 0 ? '+' : diff < 0 ? '-' : ''}${formatGold(Math.abs(diff))}`}</b>
+              <span className="note">{note}</span>
+            </div>
+          )
+        }) : <div className="ig-empty">等待对局数据</div>}
       </div>
     </section>
   )
@@ -485,6 +544,18 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     red: rows.red.map(decorate),
   }), [rows, statsByPuuid, assets, now, squads]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const laneState = useMemo(() => {
+    const allyRows = mySide === 'blue' ? board.blue : board.red
+    const enemyRows = mySide === 'blue' ? board.red : board.blue
+    const allySlots = laneRowsOf(allyRows)
+    const enemySlots = laneRowsOf(enemyRows)
+    const knownRoles = [...allySlots, ...enemySlots].some((slot) => slot.row && slot.row.role)
+    const laneLabels = knownRoles
+      ? LANE_ORDER.map((lane) => ROLE_LABELS[lane])
+      : LANE_ORDER.map((_, index) => `对位 ${index + 1}`)
+    return { allySlots, enemySlots, laneLabels, hasRows: allyRows.length + enemyRows.length > 0 }
+  }, [board, mySide])
+
   const openStatsFor = useCallback((row) => {
     if (typeof onOpenStats !== 'function' || !row || !row.puuid) return
     const { base, tag } = splitDisplayName(row.name || '')
@@ -632,7 +703,8 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     </div>
   )
 
-  const lineupPanel = (side, list) => {
+  const lineupPanel = (side, slots, laneLabels) => {
+    const list = slots.map((slot) => slot.row).filter(Boolean)
     const team = teamSummaryOf(list.map((row) => row.card))
     const ally = side === mySide
     const title = ally ? `我方 · ${side === 'blue' ? '蓝色方' : '红色方'}` : `敌方 · ${side === 'blue' ? '蓝色方' : '红色方'}`
@@ -644,7 +716,16 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
           <span>{sideEn} · 胜率 {pctText(team.winRate)} · 平均 KDA {team.kda != null && Number.isFinite(Number(team.kda)) ? Number(team.kda).toFixed(2) : '—'}</span>
         </div>
         <div className="ig-lrows">
-          {list.map((row, index) => {
+          {slots.map((slot, index) => {
+            const row = slot.row
+            if (!row) {
+              return (
+                <div key={`empty-${side}-${slot.lane}`} className="ig-lrow ig-lrow-empty" aria-label={`${laneLabels[index]} 空位`}>
+                  <span className="lane">{laneLabels[index]}</span>
+                  <span className="empty-note">{ally ? '等待我方玩家' : '等待敌方玩家'}</span>
+                </div>
+              )
+            }
             const liveInfo = row.live
             const econ = liveInfo && liveInfo.economy ? liveInfo.economy : null
             const kda = row.liveKda
@@ -689,7 +770,6 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
               </button>
             )
           })}
-          {!list.length ? <div className="ig-empty">等待对局数据</div> : null}
         </div>
       </section>
     )
@@ -729,8 +809,14 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
           </div>
           <div className="ig-view" hidden={tab !== 'live'}>
             <div className="ig-live-grid lb-lineups">
-              {lineupPanel('blue', board.blue)}
-              {lineupPanel('red', board.red)}
+              {lineupPanel(mySide, laneState.allySlots, laneState.laneLabels)}
+              <LaneDiffPanel
+                allySlots={laneState.allySlots}
+                enemySlots={laneState.enemySlots}
+                laneLabels={laneState.laneLabels}
+                hasRows={laneState.hasRows}
+              />
+              {lineupPanel(mySide === 'blue' ? 'red' : 'blue', laneState.enemySlots, laneState.laneLabels)}
               <div className="ig-live-bottom">
                 <EconPanel economy={economy} blueValue={blueValue} redValue={redValue} allyIsBlue={allyIsBlue} />
                 <EventsPanel rulesState={rulesState} showName={showName} assets={assets} />
