@@ -197,22 +197,20 @@ function normalizeMayhemEntry(entry) {
 
 async function fetchModeList(key, region, request) {
   if (key === 'aram_mayhem') {
-    const json = await request(MAYHEM_TIERS_URL)
+    // 梯队榜单与补胜率用的大乱斗平均数据并行拉，少等一轮
+    const [json, aram] = await Promise.all([
+      request(MAYHEM_TIERS_URL),
+      request(`https://lol-api-champion.op.gg/api/${region}/champions/aram?tier=all`).catch(() => null),
+    ])
     const list = (Array.isArray(json && json.data) ? json.data : []).map(normalizeMayhemEntry).filter(Boolean)
-    // 海克斯榜单只有梯队，补拉大乱斗平均数据带上胜率/登场率/场次
-    try {
-      const aram = await request(`https://lol-api-champion.op.gg/api/${region}/champions/aram?tier=all`)
-      const byId = new Map((Array.isArray(aram && aram.data) ? aram.data : []).map((row) => [Number(row && row.id) || 0, row]))
-      for (const item of list) {
-        const avg = byId.get(item.championId) && byId.get(item.championId).average_stats
-        if (!avg) continue
-        const pos = item.positions[0]
-        pos.play = Number(avg.play) || 0
-        pos.winRate = avg.win_rate == null ? null : Number(avg.win_rate) || 0
-        pos.pickRate = avg.pick_rate == null ? null : Number(avg.pick_rate) || 0
-      }
-    } catch {
-      /* 补数据失败不影响梯队展示 */
+    const byId = new Map((Array.isArray(aram && aram.data) ? aram.data : []).map((row) => [Number(row && row.id) || 0, row]))
+    for (const item of list) {
+      const avg = byId.get(item.championId) && byId.get(item.championId).average_stats
+      if (!avg) continue
+      const pos = item.positions[0]
+      pos.play = Number(avg.play) || 0
+      pos.winRate = avg.win_rate == null ? null : Number(avg.win_rate) || 0
+      pos.pickRate = avg.pick_rate == null ? null : Number(avg.pick_rate) || 0
     }
     return list
   }

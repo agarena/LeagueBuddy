@@ -151,6 +151,13 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   for (const text of ['白银阶', '黄金阶', '棱彩阶', 'champSelect:applyRunePage']) {
     assert.ok(opggData.includes(text), `opggData missing ${text}`)
   }
+  for (const text of ['detailCache', 'loadOpggList', 'loadOpggDetail', 'cachedOpggDetail', 'prefetchOpgg', 'warmRow']) {
+    assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  }
+  assert.ok(draft.includes('prefetchOpgg'), '选人页进入/换英雄时预热 OP.GG')
+  const opggIpc = read('electron/opgg-ipc.js')
+  for (const text of ['CACHE_TTL_MS', 'inflight', 'force']) assert.ok(opggIpc.includes(text), `opgg-ipc missing ${text}`)
+  assert.ok(read('core/in-game/opgg-kr.js').includes('Promise.all'), '海克斯榜单与平均数据并行请求')
   assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*linear-gradient\(180deg, #ff8b88, #d94f4c\)/)
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 

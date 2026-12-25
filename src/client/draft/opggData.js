@@ -95,10 +95,10 @@ export function listOf(value) {
   return null
 }
 
-export async function opggGet(url, params) {
+export async function opggGet(url, params, options = {}) {
   const api = typeof window !== 'undefined' && window.lol && window.lol.opggRequest
   if (!api) throw new Error('OP.GG 接口未接入')
-  const raw = await api({ baseURL: OPGG_BASE, url, params })
+  const raw = await api({ baseURL: OPGG_BASE, url, params, force: !!options.force })
   // 主进程 handle() 会把返回值包成 { ok, data }；解开后才是代理层返回的 { status, data: 响应体 }
   if (raw && raw.ok === false) throw new Error(raw.error || 'OP.GG 请求失败')
   const res = raw && raw.ok === true && raw.data !== undefined ? raw.data : raw

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ROLE_LABELS, aramBenchView, buildChampionPool, buildOpggRoleMap, draftActionKey, filterChampions, normalizeRoleKey, turnText } from '../../lib/clientRoom.js'
 import { ChampIcon, Splash, artChampionFor, championNameOf, splitDisplayName } from '../ui.jsx'
 import { ChampionPool, OpggMini, PlayerCard, TeamChat } from './DraftParts.jsx'
-import OpggTab from './OpggTab.jsx'
+import OpggTab, { prefetchOpgg } from './OpggTab.jsx'
 import ChampionBench from './ChampionBench.jsx'
 import StatsTab from './StatsTab.jsx'
 import { buildRatingLines } from '../../lib/ratingPreset.js'
@@ -212,6 +212,16 @@ export default function DraftScreen({
   const selfPicked = Number((localMember && (localMember.revealedChampionId || localMember.championId)) || (mine && current && current.championId)) || 0
   const aramCurrent = isAram ? Number(champSelect.currentChampion || (localMember && localMember.championId) || 0) : 0
   const stageChampion = ((mine && selectedChampionId) || selfPicked || aramCurrent || 0) || 0
+  // 进入选人 / 换英雄时预热 OP.GG 榜单与当前英雄详情，打开页签即可直接显示
+  useEffect(() => {
+    prefetchOpgg({ mode: opggMode, championId: stageChampion, assets })
+  }, [opggMode, stageChampion, assets])
+  // 鼠标在英雄池停留时提前预热该英雄详情（防抖，避免划过就请求）
+  useEffect(() => {
+    if (!hoverId || hoverId === stageChampion) return undefined
+    const timer = setTimeout(() => prefetchOpgg({ mode: opggMode, championId: hoverId, assets }), 160)
+    return () => clearTimeout(timer)
+  }, [hoverId, stageChampion, opggMode, assets])
   const myRole = normalizeRoleKey(localMember && (localMember.roleKey || localMember.assignedPosition))
   const roleLabel = ROLE_LABELS[myRole] || ''
   const stagePos = stageChampion ? opggPositionOf(opgg.data, stageChampion, myRole || 'all') : null

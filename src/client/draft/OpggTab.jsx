@@ -29,31 +29,136 @@ const MODE_LABELS = Object.fromEntries(OPGG_MODES)
 const POSITION_LABELS = Object.fromEntries(OPGG_POSITIONS)
 
 const listCache = new Map()
+const detailCache = new Map()
 let versionsCache = null
 let balanceCache = null
 let augmentMetaCache = null
 
-async function fetchVersions() {
-  if (versionsCache) return versionsCache
-  const json = await opggGet('/api/meta/versions')
+async function fetchVersions(force = false) {
+  if (!force && versionsCache) return versionsCache
+  const json = await opggGet('/api/meta/versions', undefined, { force })
   versionsCache = arr(json && json.data).map((v) => String(v)).filter(Boolean)
   return versionsCache
 }
 
-async function fetchBalance() {
-  if (balanceCache) return balanceCache
-  const json = await opggGet('/api/contents/aram-balance')
+async function fetchBalance(force = false) {
+  if (!force && balanceCache) return balanceCache
+  const json = await opggGet('/api/contents/aram-balance', undefined, { force })
   const list = listOf(json && json.data) || []
   balanceCache = new Map(list.map((row) => [Number(row && row.champion_id) || 0, row]))
   return balanceCache
 }
 
-async function fetchAugmentMeta() {
-  if (augmentMetaCache) return augmentMetaCache
-  const json = await opggGet('/api/meta/aram-augments', { hl: 'zh_CN' })
+async function fetchAugmentMeta(force = false) {
+  if (!force && augmentMetaCache) return augmentMetaCache
+  const json = await opggGet('/api/meta/aram-augments', { hl: 'zh_CN' }, { force })
   const list = listOf(json && json.data) || []
   augmentMetaCache = new Map(list.map((row) => [Number(row && row.id) || 0, row]))
   return augmentMetaCache
+}
+
+export function opggListKey(mode, { region = 'kr', tier = 'all', version = '' } = {}) {
+  return [mode, region, tier, version || ''].join('|')
+}
+
+export function opggDetailKey({ mode, championId, region = 'kr', tier = 'all', version = '', position = 'all' } = {}) {
+  const pos = mode === 'ranked' ? (position || 'all') : ''
+  return [mode, region, tier || 'all', version || '', Number(championId) || 0, pos].join('|')
+}
+
+export function cachedOpggDetail(params) {
+  return detailCache.get(opggDetailKey(params)) || null
+}
+
+// 榜单：同一模式/地区/段位/版本只请求一次，结果在本次运行内复用
+export async function loadOpggList(mode, options = {}) {
+  const region = options.region || 'kr'
+  const tier = options.tier || 'all'
+  const version = options.version || ''
+  const position = options.position || 'all'
+  const cacheKey = opggListKey(mode, { region, tier, version }) + '|' + position
+  if (!options.force && listCache.has(cacheKey)) return listCache.get(cacheKey)
+  let url
+  let params
+  if (mode === 'aram_mayhem') {
+    url = '/api/contents/tiers'
+    params = { type: 'aram_mayhem' }
+  } else if (mode === 'aram') {
+    url = `/api/${region}/champions/aram`
+    params = { tier: tier || 'all' }
+    if (version) params.version = version
+  } else {
+    url = `/api/${region}/champions/ranked`
+    params = { tier: tier || 'all' }
+    if (version) params.version = version
+  }
+  const json = await opggGet(url, params, { force: !!options.force })
+  const rows = buildListRows(mode, json, { position })
+  if (!rows) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
+  listCache.set(cacheKey, rows)
+  return rows
+}
+
+// 详情：主详情与海克斯附加数据并行请求；同一英雄的详情缓存后切回来立即可见
+export async function loadOpggDetail(options = {}) {
+  const mode = options.mode || 'ranked'
+  const championId = Number(options.championId) || 0
+  const region = options.region || 'kr'
+  const tier = options.tier || 'all'
+  const version = options.version || ''
+  const position = options.position || 'all'
+  const listRow = options.listRow || null
+  const assets = options.assets || null
+  const force = !!options.force
+  const cacheKey = opggDetailKey({ mode, championId, region, tier, version, position })
+  if (!force && detailCache.has(cacheKey)) return detailCache.get(cacheKey)
+  const pos = mode === 'ranked' ? (position || 'all') : ''
+  const detailParams = { tier: tier || 'all' }
+  if (version) detailParams.version = version
+  if (mode === 'ranked') detailParams.is_more = true
+  const detailUrl = mode === 'ranked'
+    ? `/api/${region}/champions/ranked/${championId}/${pos === 'all' ? 'mid' : pos}`
+    : `/api/${region}/champions/aram/${championId}/none`
+  const extraTasks = []
+  if (mode === 'aram_mayhem') {
+    extraTasks.push(opggGet(`/api/contents/stats/champions/${championId}/aram-augments`, undefined, { force }).catch(() => null))
+    extraTasks.push(fetchAugmentMeta(force).catch(() => null))
+    extraTasks.push(fetchBalance(force).catch(() => null))
+  } else if (mode === 'aram') {
+    extraTasks.push(fetchBalance(force).catch(() => null))
+  }
+  const [json, ...extras] = await Promise.all([opggGet(detailUrl, detailParams, { force }), ...extraTasks])
+  let augmentsJson = null
+  let augmentMeta = null
+  let balanceRow = null
+  if (mode === 'aram_mayhem') {
+    augmentsJson = extras[0] || null
+    augmentMeta = extras[1] || null
+    balanceRow = extras[2] && typeof extras[2].get === 'function' ? extras[2].get(championId) : null
+  } else if (mode === 'aram') {
+    balanceRow = extras[0] && typeof extras[0].get === 'function' ? extras[0].get(championId) : null
+  }
+  const detail = buildDetail({ mode, championId, json, augmentsJson, augmentMeta, balanceRow, listRow, position: pos, assets })
+  detailCache.set(cacheKey, detail)
+  return detail
+}
+
+// 预热：BP 进入选人/换英雄时提前拉榜单和当前英雄详情，打开 OP.GG 页签即可直接显示
+export function prefetchOpgg(options = {}) {
+  const mode = options.mode || 'ranked'
+  const region = options.region || 'kr'
+  const tier = options.tier || 'all'
+  const version = options.version || ''
+  const assets = options.assets || null
+  const championId = Number(options.championId) || 0
+  loadOpggList(mode, { region, tier, version })
+    .then((rows) => {
+      if (!championId) return null
+      const row = arr(rows).find((item) => Number(item && item.id) === championId) || null
+      const position = mode === 'ranked' && row && row.position ? row.position : 'all'
+      return loadOpggDetail({ mode, championId, region, tier, version, position, listRow: row, assets })
+    })
+    .catch(() => {})
 }
 
 function Ico({ src, size = 22, title = '' }) {
@@ -468,34 +573,15 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
 
   useEffect(() => {
     const seq = ++requestRef.current
+    const force = reload > 0
+    const cached = !force ? listCache.get(opggListKey(mode, { region, tier, version }) + '|' + position) : null
+    if (cached) {
+      setListState({ loading: false, error: '', rows: cached })
+      return undefined
+    }
     setListState({ loading: true, error: '', rows: [] })
     let alive = true
-    const run = async () => {
-      let url
-      let params
-      if (mode === 'aram_mayhem') {
-        url = '/api/contents/tiers'
-        params = { type: 'aram_mayhem' }
-      } else if (mode === 'aram') {
-        url = `/api/${region}/champions/aram`
-        params = { tier: tier || 'all' }
-        if (version) params.version = version
-      } else {
-        url = `/api/${region}/champions/ranked`
-        params = { tier: tier || 'all' }
-        if (version) params.version = version
-      }
-      const cacheKey = url + '?' + new URLSearchParams(params).toString()
-      let json = !reload ? listCache.get(cacheKey) : null
-      if (!json) {
-        json = await opggGet(url, params)
-        listCache.set(cacheKey, json)
-      }
-      const rows = buildListRows(mode, json, { position })
-      if (!rows) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
-      return rows
-    }
-    run()
+    loadOpggList(mode, { region, tier, position, version, force })
       .then((rows) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: '', rows }) })
       .catch((err) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: (err && err.message) || 'OP.GG 读取失败', rows: [] }) })
     return () => { alive = false }
@@ -512,48 +598,33 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
       setDetailState({ loading: false, error: '', detail: null })
       return undefined
     }
+    // 等榜单就绪后再取详情：海克斯的梯队/排名来自榜单行，提前请求会缺字段
+    if (listState.loading) return undefined
     const seq = ++detailSeqRef.current
     let alive = true
+    const pos = mode === 'ranked' ? (activePosition || (activeRow && activeRow.position) || 'all') : ''
+    const params = { mode, championId: active, region, tier, version, position: pos, listRow: activeRow }
+    const cached = detailReload === 0 ? cachedOpggDetail(params) : null
+    if (cached) {
+      setDetailState({ loading: false, error: '', detail: cached })
+      return undefined
+    }
     setDetailState((prev) => ({
       loading: true,
       error: '',
       detail: prev.detail && prev.detail.championId === active && prev.detail.kind === mode ? prev.detail : null,
     }))
-    const run = async () => {
-      const pos = mode === 'ranked' ? (activePosition || (activeRow && activeRow.position) || 'all') : ''
-      let json
-      if (mode === 'ranked') {
-        const params = { tier: tier || 'all', is_more: true }
-        if (version) params.version = version
-        json = await opggGet(`/api/${region}/champions/ranked/${active}/${pos === 'all' ? 'mid' : pos}`, params)
-      } else {
-        const params = { tier: tier || 'all' }
-        if (version) params.version = version
-        json = await opggGet(`/api/${region}/champions/aram/${active}/none`, params)
-      }
-      let augmentsJson = null
-      let augmentMeta = null
-      let balanceRow = null
-      if (mode === 'aram_mayhem') {
-        const [aug, meta, balance] = await Promise.all([
-          opggGet(`/api/contents/stats/champions/${active}/aram-augments`).catch(() => null),
-          fetchAugmentMeta().catch(() => null),
-          fetchBalance().catch(() => null),
-        ])
-        augmentsJson = aug
-        augmentMeta = meta
-        balanceRow = balance ? balance.get(active) : null
-      } else if (mode === 'aram') {
-        const balance = await fetchBalance().catch(() => null)
-        balanceRow = balance ? balance.get(active) : null
-      }
-      return buildDetail({ mode, championId: active, json, augmentsJson, augmentMeta, balanceRow, listRow: activeRow, position: pos, assets })
-    }
-    run()
+    loadOpggDetail({ ...params, assets, force: detailReload > 0 })
       .then((detail) => { if (alive && seq === detailSeqRef.current) setDetailState({ loading: false, error: '', detail }) })
       .catch((err) => { if (alive && seq === detailSeqRef.current) setDetailState({ loading: false, error: (err && err.message) || 'OP.GG 详情读取失败', detail: null }) })
     return () => { alive = false }
-  }, [active, mode, region, tier, version, activePosition, activeRow, assets, detailReload])
+  }, [active, mode, region, tier, version, activePosition, activeRow, listState.loading, assets, detailReload])
+
+  const warmRow = useCallback((row) => {
+    if (!row || !row.id) return
+    const position = mode === 'ranked' ? (row.position || 'all') : 'all'
+    loadOpggDetail({ mode, championId: row.id, region, tier, version, position, listRow: row, assets }).catch(() => {})
+  }, [mode, region, tier, version, assets])
 
   const openChampion = useCallback((row) => {
     setActive(row.id)
@@ -593,7 +664,7 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
               <button key={key} type="button" role="tab" aria-selected={mode === key} className={'og-mode' + (mode === key ? ' is-on' : '')} onClick={() => setMode(key)}>{label}</button>
             ))}
           </div>
-          <button type="button" className="og-refresh" title="刷新 OP.GG 数据" onClick={() => { listCache.clear(); setReload((n) => n + 1); setDetailReload((n) => n + 1) }}>刷新</button>
+          <button type="button" className="og-refresh" title="刷新 OP.GG 数据" onClick={() => { listCache.clear(); detailCache.clear(); setReload((n) => n + 1); setDetailReload((n) => n + 1) }}>刷新</button>
         </div>
         <div className="og-filters">
           <select className="og-select" aria-label="地区" value={region} onChange={(event) => setRegion(event.target.value)}>
@@ -635,6 +706,8 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
               type="button"
               className={'og-row' + (mode === 'aram_mayhem' ? ' mayhem' : '') + (Number(active) === row.id ? ' is-on' : '')}
               onClick={() => openChampion(row)}
+              onMouseEnter={() => warmRow(row)}
+              onFocus={() => warmRow(row)}
             >
               <TierBadge tier={row.tier} />
               <ChampIcon id={row.id} size={28} />

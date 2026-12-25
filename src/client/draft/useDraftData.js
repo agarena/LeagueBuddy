@@ -119,6 +119,7 @@ export function useOpgg({ api, visible, active, mode }) {
       .then((res) => {
         if (res && res.ok === false) throw new Error(res.error || 'OP.GG 读取失败')
         const payload = res && res.data ? res.data : res
+        if (payload && payload.error && !(Array.isArray(payload.list) && payload.list.length)) throw new Error(payload.error)
         cache.current[mode] = payload
         setState({ data: payload, status: 'success', error: '' })
       })
