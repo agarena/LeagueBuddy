@@ -191,7 +191,7 @@
 .cd-account {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex: 0 0 auto;
   padding-right: 11px;
   border-right: 1px solid var(--cd-line);
@@ -210,8 +210,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   flex: 0 0 auto;
+  height: 36px;
+  min-width: 54px;
 }
 
 .cd-status {
@@ -225,12 +227,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 22px;
+  height: 20px;
   padding: 0 7px 0 6px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   color: var(--cd-muted);
+  font-size: 12px;
+  line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
@@ -250,8 +254,8 @@
 
 .cd-status-dot {
   flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--cd-dim);
 }
@@ -362,7 +366,7 @@
 .cd-account-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.2;
   min-width: 0;
 }
 
@@ -372,6 +376,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
+  line-height: 20px;
   font-weight: 400;
   color: #e8f3f6;
 }
@@ -387,10 +392,11 @@
   font-size: 12px;
 }
 
-.cd-account-text span {
+.cd-account-text > span:not(.name-hidden) {
   margin-top: 2px;
   font-family: var(--cd-mono);
   font-size: 11px;
+  line-height: 14px;
   letter-spacing: 0.02em;
   color: var(--cd-dim);
   white-space: nowrap;
@@ -404,7 +410,7 @@
   display: grid;
   place-items: center;
   width: 22px;
-  height: 22px;
+  height: 14px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 0;
@@ -911,7 +917,7 @@
 @media (max-width: 1900px) {
   .cd-topbar { gap: 10px; padding: 0 16px; }
   .cd-top-right { gap: 8px; }
-  .cd-account-text span { display: none; }
+  .cd-account-text > span:not(.name-hidden) { display: none; }
   .cd-account-text b { max-width: 92px; }
   .cd-win-controls { margin-right: -16px; }
 }

@@ -778,6 +778,10 @@ test('召唤师名隐藏开关统一覆盖所有展示位置（顶栏、总览�
   const app = read('src/App.jsx')
   assert.match(app, /<ShowSummonerNameContext\.Provider value=\{showName\}>/)
   assert.match(app, /const \[showName, setShowName\] = useState\(true\)/)
+  assert.match(app, /className="name-hidden">\{hiddenNameCode\(summoner\.puuid \|\| summoner\.gameName \|\| 'self'\)\}/)
+  const shell = read('src/styles/deck/shell.css')
+  assert.match(shell, /\.cd-account-text > span:not\(\.name-hidden\) \{ display: none; \}/, '窄窗口只收起已连接副标题，不隐藏随机昵称')
+  assert.equal(/\.cd-account-text span \{ display: none; \}/.test(shell), false, '隐藏昵称后仍应显示随机代码')
 
   const overview = read('src/pages/OverviewPage.jsx')
   assert.match(overview, /const showName = useShowSummonerName\(\)/)
