@@ -321,7 +321,7 @@
 .d-trow-head .party.sq-b { background: rgba(169, 151, 255, 0.14); color: var(--squad-b); border-color: rgba(169, 151, 255, 0.42); }
 .d-trow-head .party.sq-c { background: rgba(86, 160, 246, 0.14); color: var(--squad-c); border-color: rgba(86, 160, 246, 0.42); }
 .d-trow-head .party.sq-d { background: rgba(240, 139, 180, 0.14); color: var(--squad-d); border-color: rgba(240, 139, 180, 0.42); }
-.d-trow-cards { display: grid; grid-template-columns: repeat(auto-fill, 260px); align-content: start; gap: 10px; }
+.d-trow-cards { display: grid; grid-template-columns: repeat(auto-fill, 240px); align-content: start; gap: 10px; }
 .d-tcard { flex: none; width: 280px; height: 440px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(16, 29, 42, 0.94), rgba(7, 13, 20, 0.94)); border: 1px solid var(--line); border-top: 2px solid var(--line-strong); text-align: left; min-width: 0; transition: border-color var(--dur-1), background var(--dur-1); }
 .d-tcard.sq-a { border-top-color: var(--squad-a); }
 .d-tcard.sq-b { border-top-color: var(--squad-b); }

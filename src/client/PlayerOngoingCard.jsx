@@ -1,271 +1,268 @@
-// 阿卡丽风格玩家卡：选人「战绩查询」与进入游戏「历史」页签共用同一张卡。
-// 固定尺寸（260×440），内容区依次是身份与段位 / 近期胜率与 KDA / 标签 / 常用英雄 / 近期战绩（内部滚动）。
-import { fmtGameTime, pctText, wrClass } from '../lib/playerCardStats.js'
-import { queueLabel } from '../lib/matchStats.js'
-import { ROLE_LABELS } from '../lib/clientRoom.js'
+// 阿卡丽原版风格玩家卡（React + 纯 CSS 实现）：选人「战绩查询」与对局「历史」页签共用。
+// 数据全部来自当前队列 queueId 对应的战绩（useOngoingCards -> matches:ongoing-cards -> SGP tag=q_${queueId}）。
+import {
+  PREMADE_COLORS,
+  RANKED_MEDALS,
+  buildCardTags,
+  championUsageOf,
+  matchRowView,
+} from '../lib/akariPlayerCard.js'
 import { hiddenNameCode } from '../lib/nameVisibility.js'
+import { normalizeRoleKey } from '../lib/clientRoom.js'
 import { Avatar, ChampIcon, PositionIcon, championNameOf, splitDisplayName } from './ui.jsx'
+import '../styles/deck/akari-player-card.css'
 
 const mask = (showName, text, seed = '') => (showName ? text : hiddenNameCode(seed || text))
 
-const QUEUE_SHORT = {
-  420: '单双排位',
-  440: '灵活组排',
-  450: '极地大乱斗',
-  2400: '海克斯大乱斗',
-  2410: '海克斯大乱斗',
-  2450: '海克斯大乱斗',
-  430: '普通匹配',
-  480: '快速匹配',
-  900: '无限火力',
-  1700: '斗魂竞技场',
-  830: '人机',
-  840: '人机',
-  850: '人机',
+function winRateClass(winRate) {
+  const wr = Number(winRate)
+  if (!Number.isFinite(wr)) return ''
+  if (wr >= 0.53) return 'wr-high'
+  if (wr <= 0.47) return 'wr-low'
+  return ''
 }
 
-export function shortQueueName(queueId) {
-  const id = Number(queueId) || 0
-  return QUEUE_SHORT[id] || queueLabel(id) || '对局'
-}
-
-export function historyFromCard(card) {
-  if (!card || !card.hasData) return null
-  const total = card.total || {}
-  const recent = Array.isArray(card.recentGames) ? card.recentGames : []
-  const champs = Array.isArray(card.champs) ? card.champs : []
-  const lanes = Array.isArray(card.lanes) ? card.lanes : []
-  const winRate = total.winRate != null && Number.isFinite(Number(total.winRate)) ? Number(total.winRate) / 100 : null
-  return {
-    count: Number(total.games) || 0,
-    wins: Number(total.wins) || 0,
-    winRate,
-    avgKda: Number(card.kda) > 0 ? Number(card.kda) : null,
-    recent,
-    champions: champs.map((row) => ({
-      championId: row.championId,
-      games: row.games,
-      wins: row.wins,
-      winRate: Number.isFinite(Number(row.winRate)) ? Number(row.winRate) / 100 : 0,
-    })),
-    positions: lanes.map((lane) => ({ position: String(lane.key || '').toUpperCase(), games: lane.games })),
-    mainPosition: lanes[0] ? String(lanes[0].key || '').toUpperCase() : '',
-  }
-}
-
-// 选人阶段用玩家公开战绩统计（summary / overview / recentGames / champions / lanes）拼出同一份历史结构
-export function historyFromStats(stats) {
-  if (!stats || typeof stats !== 'object') return null
-  const summary = stats.summary && typeof stats.summary === 'object' ? stats.summary : {}
-  const overview = stats.overview && typeof stats.overview === 'object' ? stats.overview : {}
-  const count = Number(summary.games) || 0
-  const wins = Number(summary.wins) || 0
-  const rawRate = Number(summary.winRate)
-  const winRate = count ? wins / count : (Number.isFinite(rawRate) ? (rawRate > 0 && rawRate <= 1 ? rawRate : rawRate / 100) : null)
-  const avgKda = Number(overview.avgKda) > 0 ? Number(overview.avgKda) : (Number(summary.kda) > 0 ? Number(summary.kda) : null)
-  const recent = Array.isArray(stats.recentGames) ? stats.recentGames : []
-  const champions = (Array.isArray(stats.champions) ? stats.champions : [])
-    .map((row) => ({
-      championId: Number(row.championId) || 0,
-      games: Number(row.games) || 0,
-      wins: Number(row.wins) || 0,
-      winRate: Number.isFinite(Number(row.winRate)) ? Number(row.winRate) : 0,
-    }))
-    .filter((row) => row.championId > 0 && row.games > 0)
-  const positions = (Array.isArray(stats.lanes) ? stats.lanes : [])
-    .map((lane) => ({ position: String(lane.position || '').toUpperCase(), games: Number(lane.games) || 0 }))
-    .filter((lane) => lane.games > 0)
-  const mainPosition = String(overview.mainPosition || (positions[0] && positions[0].position) || '').toUpperCase()
-  return { count, wins, winRate, avgKda, recent, champions, positions, mainPosition }
-}
-
-export function historyOfRow(row) {
-  if (!row || row.isBot) return null
-  const hist = row.history
-  if (hist && (Number(hist.count) > 0 || (Array.isArray(hist.recent) && hist.recent.length))) return hist
-  const fallback = historyFromCard(row.card)
-  if (fallback) return fallback
-  return hist || null
-}
-
-export function teamSummaryOfRows(rows) {
-  let games = 0
-  let wins = 0
-  let kdaWeighted = 0
-  let kdaWeight = 0
-  for (const row of rows) {
-    const hist = historyOfRow(row)
-    if (!hist || !Number(hist.count)) continue
-    const count = Number(hist.count) || 0
-    games += count
-    wins += Number(hist.wins) || 0
-    const kda = Number(hist.avgKda)
-    if (Number.isFinite(kda) && kda > 0) {
-      kdaWeighted += kda * count
-      kdaWeight += count
-    }
-  }
-  return { winRate: games ? wins / games : null, kda: kdaWeight ? kdaWeighted / kdaWeight : null }
-}
-
-function streakOfRecent(recent) {
-  const list = (Array.isArray(recent) ? recent : []).filter((game) => game && !game.remake && !game.abort)
-  if (!list.length) return null
-  const first = list[0].win === true
-  let n = 0
-  for (const game of list) {
-    if ((game.win === true) === first) n += 1
-    else break
-  }
-  return n >= 2 ? { win: first, n } : null
-}
-
-function rankText(entry) {
-  if (!entry || !entry.label) return '未定级'
-  return entry.lp != null ? `${entry.label} ${entry.lp}` : entry.label
-}
-
-function MatchRow({ game, assets }) {
-  const win = game && game.win === true
-  const result = game && game.remake ? '重开' : (game && game.abort ? '终止' : (win ? '胜' : '负'))
-  const mode = shortQueueName(game && game.queueId)
-  const time = fmtGameTime(game && game.creation)
-  const title = `${championNameOf(assets, game && game.championId) || '英雄'} · ${mode} · ${time} · ${result}`
-  return (
-    <div className={'igc-match ' + (win ? 'w' : 'l')} role="listitem" title={title}>
-      <ChampIcon id={game && game.championId} size={null} className="igc-mchamp" />
-      <span className="igc-mmeta">
-        <b className="igc-mmode">{mode}</b>
-        <span className="igc-mtime">{time} <em>{result}</em></span>
-      </span>
-      <span className="igc-mkda">{Number(game && game.kills) || 0}<i>/</i>{Number(game && game.deaths) || 0}<i>/</i>{Number(game && game.assists) || 0}</span>
-    </div>
-  )
+function rankCell(entry) {
+  if (!entry) return { isEmpty: true, medal: '', text: '' }
+  const tier = String(entry.tier || '').toUpperCase()
+  const lp = Number(entry.lp != null ? entry.lp : 0)
+  const label = entry.text || (entry.label ? `${entry.label} ${lp}` : '')
+  return { isEmpty: false, medal: RANKED_MEDALS[tier] || '', text: label }
 }
 
 export function SkeletonCard() {
   return (
-    <div className="igc-card is-skel" aria-hidden="true">
-      <div className="igc-head">
-        <span className="igc-skel igc-skel-avatar" />
-        <span className="igc-skel-lines"><i /><i /></span>
+    <div className="akpc-card akpc-skel" aria-hidden="true">
+      <div style={{ display: 'flex', gap: 12 }}>
+        <span className="akpc-avatar" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        <div className="akpc-id">
+          <div className="akpc-skel-line" />
+          <div className="akpc-skel-line short" />
+        </div>
       </div>
-      <span className="igc-skel igc-skel-bar" />
-      <span className="igc-skel igc-skel-bar short" />
-      <span className="igc-skel igc-skel-block" />
+      <div className="akpc-skel-line" />
+      <div className="akpc-skel-line short" />
+      <div className="akpc-skel-line" />
+      <div className="akpc-skel-line" />
     </div>
   )
 }
 
-export default function PlayerOngoingCard({ row, showName, assets, loading, onOpen, index }) {
-  const hist = historyOfRow(row)
-  const recent = Array.isArray(hist && hist.recent) ? hist.recent.slice(0, 10) : []
-  const champs = Array.isArray(hist && hist.champions) ? hist.champions.slice(0, 6) : []
-  const count = hist ? Number(hist.count) || 0 : 0
-  const winRate = hist && hist.winRate != null && Number.isFinite(Number(hist.winRate)) ? Number(hist.winRate) : null
-  const avgKda = hist && Number(hist.avgKda) > 0 ? Number(hist.avgKda) : null
-  const streak = streakOfRecent(recent)
-  const liveInfo = row.live
-  const econ = liveInfo && liveInfo.economy ? liveInfo.economy : null
-  const liveKda = row.liveKda
-  const ranked = row.ranked && typeof row.ranked === 'object' ? row.ranked : null
-  const solo = ranked ? ranked.solo || null : null
-  const flex = ranked ? ranked.flex || null : null
-  const showRanks = !!(solo || flex)
-  const { base, tag } = splitDisplayName(row.isBot ? '电脑' : (row.name || '玩家'))
-  const shownBase = row.isBot ? '电脑' : mask(showName, base || row.name || '玩家', row.puuid || row.name || index)
-  const shownTag = row.isBot ? '' : (showName ? (row.tagLine || tag) : '')
-  const fullName = shownBase + (shownTag ? `#${shownTag}` : '')
-  const clickable = !row.isBot && !!row.puuid && typeof onOpen === 'function'
-  const levelBadge = row.level > 0 ? row.level : (econ && econ.level ? econ.level : 0)
+export default function PlayerOngoingCard({
+  row = {},
+  showName = true,
+  assets,
+  loading = false,
+  onOpen,
+  index = 0,
+  ongoing = null,
+  queueInfo = {},
+  queueId = 0,
+  gameMode = '',
+  kdaOutlier = null,
+  selfPuuid = '',
+  onRetry = null,
+}) {
+  const isBot = !!row.isBot
+  const puuid = String(row.puuid || '')
   const member = row.member && typeof row.member === 'object' ? row.member : {}
   const cardChampionId = Number(row.championId || member.revealedChampionId || member.championId || member.pickIntentId) || 0
-  const roleKey = row.role
-  const wrPct = winRate != null ? winRate * 100 : null
 
-  const tags = []
-  if (row.isSelf) tags.push(<em key="self" className="self">自己</em>)
-  if (row.isBot) tags.push(<em key="bot" className="bot">电脑</em>)
-  if (liveKda) tags.push(<em key="kda" className="kda">{econ && econ.level ? `Lv.${econ.level} ` : ''}{liveKda.kills}/{liveKda.deaths}/{liveKda.assists}</em>)
-  if (liveInfo && liveInfo.alive === false) tags.push(<em key="dead" className="dead">阵亡{econ && econ.respawnTimer ? ` ${econ.respawnTimer}s` : ''}</em>)
-  else if (liveInfo && liveInfo.alive === true) tags.push(<em key="alive" className="alive">存活</em>)
-  if (streak) tags.push(<em key="streak" className={streak.win ? 'streak-w' : 'streak-l'}>{streak.n}{streak.win ? '连胜' : '连败'}</em>)
-  else if (winRate != null && winRate >= 0.55) tags.push(<em key="hot" className="hot">高胜率</em>)
+  const analysis = (ongoing && ongoing.analysis) || null
+  const games = ongoing && Array.isArray(ongoing.games) ? ongoing.games : []
+  const summoner = (ongoing && ongoing.summoner) || {}
+
+  const rawName = isBot ? '电脑' : (row.name || summoner.gameName || '玩家')
+  const { base, tag } = splitDisplayName(rawName)
+  const fullBase = isBot ? '电脑' : (base || '玩家')
+  const shownBase = isBot ? '电脑' : mask(showName, fullBase, puuid || fullBase)
+  const shownTag = showName ? String((row.tagLine || tag || summoner.tagLine) || '—') : ''
+  const fullName = shownBase + (shownTag ? `#${shownTag}` : '')
+
+  const clickable = !isBot && !!puuid && typeof onOpen === 'function'
+  const level = Number(summoner.level || row.level) || 0
+  const squadLetter = (row.squad && row.squad.letter && PREMADE_COLORS[row.squad.letter]) ? row.squad.letter : ''
+  const premadeColor = squadLetter ? PREMADE_COLORS[squadLetter] : null
+
+  const ranked = (ongoing && ongoing.ranked) || row.ranked || {}
+  const soloCell = rankCell(ranked.solo || null)
+  const flexCell = rankCell(ranked.flex || null)
+  const rankTitle = [
+    `单双：${soloCell.isEmpty ? '未定级' : soloCell.text}`,
+    `灵活：${flexCell.isEmpty ? '未定级' : flexCell.text}`,
+  ].join('\n')
+
+  const resolvedMode = gameMode || (queueInfo && queueInfo[queueId] && queueInfo[queueId].gameMode) || ''
+  const isCherry = resolvedMode === 'CHERRY'
+  const laneRoleKey = normalizeRoleKey(row.role || row.roleKey || member.assignedPosition)
+  const showPosition = !isCherry && !!laneRoleKey && !['ARAM', 'KIWI', 'KIWI_JADE'].includes(resolvedMode)
+  const recentPositions = analysis && analysis.positions
+    ? Object.entries(analysis.positions)
+      .filter(([p, count]) => p !== 'NONE' && Number(count) > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+    : []
+
+  const tags = buildCardTags({
+    analysis,
+    isSelf: !!row.isSelf || (!!selfPuuid && puuid === selfPuuid),
+    squadLetter,
+    privacy: summoner.privacy || '',
+  })
+  const champs = championUsageOf(analysis, 9)
+
+  const cardStyle = premadeColor ? { borderColor: premadeColor.border } : undefined
 
   return (
-    <article className={'igc-card' + (row.isSelf ? ' is-self' : '') + (row.isBot ? ' is-bot' : '')} aria-label={`${fullName} 战绩卡`}>
-      <header className="igc-head">
-        <span className="igc-avatar">
-          {cardChampionId > 0
-            ? <ChampIcon id={cardChampionId} size={null} className="igc-avatar-img" />
-            : row.isBot
-              ? <span className="igc-avatar-bot" aria-hidden="true">电脑</span>
-              : <Avatar iconId={row.profileIconId} name={row.name} size={null} className="igc-avatar-img" />}
-          {levelBadge > 0 ? <em className="igc-lv" title={row.level > 0 ? `召唤师等级 ${row.level}` : `局内等级 ${levelBadge}`}>{levelBadge}</em> : null}
-        </span>
-        <span className="igc-id">
-          <span className="igc-name-line">
-            {clickable ? (
-              <button type="button" className="igc-name" title={`查看 ${fullName} 的战绩详情`} onClick={onOpen}>
-                {shownBase}{shownTag ? <i>#{shownTag}</i> : null}
-              </button>
+    <article className="akpc-card" style={cardStyle} aria-label={`${fullName} 战绩卡`}>
+      {premadeColor ? <div className="akpc-deco" style={{ backgroundColor: premadeColor.fg }} /> : null}
+
+      <header className="akpc-head">
+        <button
+          type="button"
+          className="akpc-avatar-btn"
+          disabled={!clickable}
+          title={clickable ? `查看 ${fullName} 的战绩详情` : undefined}
+          onClick={clickable ? onOpen : undefined}
+        >
+          <span className="akpc-avatar">
+            {cardChampionId > 0 ? (
+              <ChampIcon id={cardChampionId} size={null} className="akpc-avatar-img" />
+            ) : isBot ? (
+              <span className="akpc-avatar-bot" aria-hidden="true">电脑</span>
             ) : (
-              <span className="igc-name">{shownBase}{shownTag ? <i>#{shownTag}</i> : null}</span>
+              <Avatar iconId={row.profileIconId} name={rawName} size={null} className="akpc-avatar-img" />
             )}
+            {level > 0 ? <em className="akpc-level" title={`召唤师等级 ${level}`}>{level}</em> : null}
           </span>
-          {showRanks ? (
-            <span className="igc-ranks">
-              <span className={'igc-rank rank-' + String((solo && solo.tier) || 'none').toLowerCase()} title={solo ? `单双排位 ${solo.text || solo.label}` : '单双排位未定级'}>单双 {rankText(solo)}</span>
-              <span className={'igc-rank rank-' + String((flex && flex.tier) || 'none').toLowerCase()} title={flex ? `灵活组排 ${flex.text || flex.label}` : '灵活组排未定级'}>灵活 {rankText(flex)}</span>
-            </span>
-          ) : null}
-        </span>
+        </button>
+
+        <div className="akpc-id">
+          <div className="akpc-name-line">
+            <button
+              type="button"
+              className="akpc-name-btn"
+              style={premadeColor ? { color: premadeColor.fg } : undefined}
+              disabled={!clickable}
+              title={clickable ? `查看 ${fullName} 的战绩详情${premadeColor ? `（小队 ${squadLetter}）` : ''}` : undefined}
+              onClick={clickable ? onOpen : undefined}
+            >
+              <span className="akpc-name-text" style={premadeColor ? { color: premadeColor.fg } : undefined}>{shownBase}</span>
+              {shownTag ? <span className="akpc-tagline">#{shownTag}</span> : null}
+            </button>
+          </div>
+
+          <div className="akpc-ranks" title={rankTitle}>
+            <div className={'akpc-rank-cell' + (soloCell.isEmpty ? ' is-empty' : '')}>
+              {soloCell.isEmpty
+                ? <span className="akpc-rank-unranked">未定级</span>
+                : <>{soloCell.medal ? <img className="akpc-medal" src={soloCell.medal} alt="" /> : null}<span className="akpc-rank-text">{soloCell.text}</span></>}
+            </div>
+            <div className={'akpc-rank-cell' + (flexCell.isEmpty ? ' is-empty' : '')}>
+              {flexCell.isEmpty
+                ? <span className="akpc-rank-unranked">未定级</span>
+                : <>{flexCell.medal ? <img className="akpc-medal" src={flexCell.medal} alt="" /> : null}<span className="akpc-rank-text">{flexCell.text}</span></>}
+            </div>
+          </div>
+        </div>
       </header>
 
-      <div className={'igc-stats' + (roleKey ? '' : ' is-two')}>
-        <span className="igc-stat">
-          <b className={wrClass(wrPct)}>{pctText(winRate)}</b>
-          <i>{count ? `${count} 场` : '近期胜率'}</i>
-        </span>
-        <span className="igc-stat">
-          <b>{avgKda != null ? avgKda.toFixed(2) : '—'}</b>
-          <i>KDA</i>
-        </span>
-        {roleKey ? (
-          <span className="igc-stat igc-role">
-            <PositionIcon role={roleKey} className="igc-role-icon" />
-            <i>{ROLE_LABELS[roleKey] || '分路'}</i>
-          </span>
+      <div className="akpc-stats">
+        {isCherry ? (
+          analysis && analysis.winLoss && analysis.winLoss.cherry ? (
+            <div className={'akpc-stat-main ' + winRateClass(analysis.winLoss.cherry.winRate)} title={`该玩家斗魂竞技场 ${analysis.winLoss.cherry.count} 场，首位率 ${(Number(analysis.winLoss.cherry.top1Rate) * 100).toFixed(1)}%`}>
+              {Math.round(Number(analysis.winLoss.cherry.winRate) * 100)}%
+              <span className="akpc-wr-rate-sub"> / </span>
+              {Math.round(Number(analysis.winLoss.cherry.top1Rate) * 100)}%
+              <span className="akpc-wr-count">({analysis.winLoss.cherry.count})</span>
+            </div>
+          ) : (
+            <div className="akpc-stat-main"><span className="akpc-stat-na">- %</span></div>
+          )
+        ) : analysis && analysis.winLoss && analysis.winLoss.all ? (
+          <div
+            className={'akpc-stat-main ' + winRateClass(analysis.winLoss.all.winRate)}
+            title={`在近期 ${analysis.count} 场对局中，该玩家的胜率为 ${Math.round(Number(analysis.winLoss.all.winRate) * 100)}%，${analysis.winLoss.all.wins || 0} 胜 ${analysis.winLoss.all.losses || 0} 负`}
+          >
+            {Math.round(Number(analysis.winLoss.all.winRate) * 100)}%
+            <span className="akpc-wr-count">({analysis.count})</span>
+          </div>
+        ) : (
+          <div className="akpc-stat-main"><span className="akpc-stat-na">- %</span></div>
+        )}
+
+        {analysis && analysis.summary && Number.isFinite(Number(analysis.summary.avgKda)) ? (
+          <div
+            className={'akpc-stat-main' + (kdaOutlier === 'over' ? ' kda-over' : (kdaOutlier === 'below' ? ' kda-below' : ''))}
+            title={`在近期 ${analysis.count} 场对局中，该玩家的平均 KDA 是 ${Number(analysis.summary.avgKda).toFixed(2)} (${(Number(analysis.summary.kills) / (analysis.count || 1)).toFixed(2)} / ${(Number(analysis.summary.deaths) / (analysis.count || 1)).toFixed(2)} / ${(Number(analysis.summary.assists) / (analysis.count || 1)).toFixed(2)})`}
+          >
+            {Number(analysis.summary.avgKda).toFixed(2)}
+          </div>
+        ) : (
+          <div className="akpc-stat-main"><span className="akpc-stat-na">N/A</span></div>
+        )}
+
+        {showPosition ? (
+          <div className="akpc-pos" title={`当前分路：${laneRoleKey}${recentPositions.length ? '，近期偏好：' + recentPositions.map(([p]) => p).join(' / ') : ''}`}>
+            <PositionIcon role={laneRoleKey} className="akpc-pos-icon" />
+            {recentPositions.length ? <span className="akpc-pos-sep" /> : null}
+            {recentPositions.map(([pos]) => (
+              <PositionIcon key={pos} role={normalizeRoleKey(pos)} className="akpc-pos-icon" />
+            ))}
+          </div>
         ) : null}
       </div>
 
-      <div className="igc-tags">{tags}</div>
+      <div className="akpc-tags">
+        {tags.map((tag) => (
+          <span key={tag.id} className="akpc-tag" style={{ backgroundColor: tag.bg, color: tag.color }} title={tag.title || undefined}>
+            {tag.text}
+          </span>
+        ))}
+      </div>
 
-      <div className="igc-champs">
-        {champs.length ? champs.map((champ) => {
-          const wr = Number(champ.winRate)
-          const good = Number.isFinite(wr) && wr >= 0.5
+      {champs.length ? (
+        <div className="akpc-champs">
+          {champs.map((c) => (
+            <span
+              key={c.id}
+              className="akpc-champ"
+              style={{ boxShadow: `0 0 0 1px ${c.winRate >= 0.5 ? '#2368ca' : '#c94f4f'}` }}
+              title={`${championNameOf(assets, c.id)} · ${c.games} 场 · 胜率 ${Math.round(c.winRate * 100)}%`}
+            >
+              <ChampIcon id={c.id} size={null} className="akpc-champ-img" />
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="akpc-history" role="list" aria-label="近期战绩">
+        {games.map((game, gameIndex) => {
+          const view = matchRowView(game, queueInfo)
           return (
-            <ChampIcon
-              key={champ.championId}
-              id={champ.championId}
-              size={null}
-              className={'igc-champ ' + (good ? 'w' : 'l')}
-              title={`${championNameOf(assets, champ.championId)} · ${champ.games} 场 · 胜率 ${pctText(champ.winRate)}`}
-            />
+            <div key={game.gameId || gameIndex} className={'akpc-match ' + view.theme} role="listitem" title={view.title}>
+              <ChampIcon id={game.championId} size={null} className="akpc-mchamp" />
+              <span className="akpc-mmeta">
+                <b className="akpc-mmode">{view.modeName}</b>
+                <span className="akpc-mtime">{view.timeText}<span className="akpc-mres">{view.resultText}</span></span>
+              </span>
+              <span className="akpc-mkda">{Number(game.kills) || 0} / {Number(game.deaths) || 0} / {Number(game.assists) || 0}</span>
+              <span className="akpc-midx">#{gameIndex + 1}</span>
+            </div>
           )
-        }) : <span className="igc-champs-empty">{row.isBot ? '电脑玩家' : '暂无常用英雄'}</span>}
+        })}
       </div>
 
-      <div className="igc-history" role="list" aria-label="近期战绩">
-        {loading ? (
-          <div className="igc-empty">读取中…</div>
-        ) : recent.length ? (
-          recent.map((game, gameIndex) => <MatchRow key={game.gameId || gameIndex} game={game} assets={assets} />)
-        ) : (
-          <div className="igc-empty">{row.isBot ? '电脑玩家暂无战绩' : (hist && hist.error ? '近期战绩读取失败' : '暂无近期战绩')}</div>
-        )}
-      </div>
+      {loading && !games.length && !isBot ? (
+        <div className="akpc-overlay"><span>加载中...</span></div>
+      ) : ongoing && ongoing.error && !games.length && !isBot ? (
+        <div className="akpc-overlay is-error">
+          <span>无法加载</span>
+          {typeof onRetry === 'function' ? <button type="button" className="akpc-retry" onClick={onRetry}>重新加载</button> : null}
+        </div>
+      ) : !games.length ? (
+        <div className="akpc-overlay"><span>无此队列对局记录</span></div>
+      ) : null}
     </article>
   )
 }

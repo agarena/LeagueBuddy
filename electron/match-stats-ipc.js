@@ -2,8 +2,13 @@
 
 const core = require('../core')
 const { exportReportPng, suggestReportPath } = require('./report-exporter')
+const { createOngoingCardsService } = require('./ongoing-cards-service')
 
-function registerMatchStatsIpc(handle, { emit, pickSavePath } = {}) {
+const sharedOngoingCardsService = createOngoingCardsService()
+
+function registerMatchStatsIpc(handle, { emit, pickSavePath, ongoingCardsService } = {}) {
+  const ongoingCards = ongoingCardsService || sharedOngoingCardsService
+  handle('matches:ongoing-cards', (options) => ongoingCards.loadCards(options || {}))
   const notify = (channel, payload) => {
     if (typeof emit === 'function') emit(channel, payload)
   }

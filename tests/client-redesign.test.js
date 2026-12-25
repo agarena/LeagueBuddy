@@ -115,7 +115,8 @@ test('BP 战绩查询：只显示我方战绩板（敌方整排隐藏），点�
   assert.equal(html.includes('HiddenPlayerCard'), false)
   assert.equal(source.includes('HiddenPlayerCard'), false)
   assert.ok(html.includes('测试召唤师#0823'))
-  assert.ok(html.includes('暂无近期战绩'))
+  assert.ok(html.includes('无此队列对局记录'))
+  assert.ok(html.includes('小队 A'), '预组队玩家显示小队色块标签')
 })
 
 test('OP.GG：解开主进程 { ok, data } 包装，异常结构返回可读错误', async () => {
@@ -163,23 +164,24 @@ test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济�
     assert.ok(source.includes(text), `IngameScreen 缺少：${text}`)
   }
   const sharedCard = read('src/client/PlayerOngoingCard.jsx')
-  for (const text of ['igc-card', 'igc-history', 'igc-match', 'historyFromStats']) {
+  for (const text of ['akpc-card', 'akpc-history', 'akpc-match', 'buildCardTags', 'championUsageOf']) {
     assert.ok(sharedCard.includes(text), `PlayerOngoingCard 缺少：${text}`)
   }
 })
 
-test('战绩卡左上角显示当前英雄头像而不是召唤师资料头像', () => {
+test('战绩卡左上角显示当前英雄头像，外观结构对齐阿卡丽且不包含三点按钮', () => {
   const Card = loadBundled('src/client/PlayerOngoingCard.jsx').default
-  const base = { puuid: 'p-1', name: '玩家甲', showName: true, level: 405, profileIconId: 588, history: null }
+  const base = { puuid: 'p-1', name: '玩家甲', tagLine: '87166', showName: true, level: 655, profileIconId: 588 }
 
   const inGame = renderToStaticMarkup(React.createElement(Card, { row: { ...base, championId: 236 } }))
   assert.ok(inGame.includes('champion-icons/236.png'), '有本局英雄 ID 时显示英雄头像')
   assert.ok(!inGame.includes('profile-icons/588.jpg'), '不再用召唤师资料头像')
-  assert.ok(inGame.includes('igc-lv'), '保留右下角等级角标')
+  assert.ok(inGame.includes('akpc-level'), '保留右下角等级角标')
+  assert.ok(!inGame.includes('akpc-more') && !inGame.includes('⋮'), '不包含三点按钮')
 
   const bot = renderToStaticMarkup(React.createElement(Card, { row: { ...base, puuid: '', name: '电脑', isBot: true, championId: 64 } }))
   assert.ok(bot.includes('champion-icons/64.png'), '电脑玩家的卡片同样显示其英雄头像')
-  assert.ok(!bot.includes('igc-avatar-bot'), '有英雄时不显示「电脑」占位字')
+  assert.ok(!bot.includes('akpc-avatar-bot'), '有英雄时不显示「电脑」占位字')
 
   const champSelect = renderToStaticMarkup(React.createElement(Card, {
     row: { ...base, championId: 0, member: { pickIntentId: 103 } },
@@ -190,7 +192,47 @@ test('战绩卡左上角显示当前英雄头像而不是召唤师资料头像',
   assert.ok(fallback.includes('profile-icons/588.jpg'), '尚未拿到英雄 ID 时回退资料头像')
 
   const botFallback = renderToStaticMarkup(React.createElement(Card, { row: { ...base, puuid: '', isBot: true, championId: 0 } }))
-  assert.ok(botFallback.includes('igc-avatar-bot'), '无英雄 ID 的电脑玩家回退「电脑」占位')
+  assert.ok(botFallback.includes('akpc-avatar-bot'), '无英雄 ID 的电脑玩家回退「电脑」占位')
+
+  // 完整阿卡丽内容渲染：徽章段位、57% (47)、3.72、自己/0.7 单杀/视野分 0、常用英雄、蓝红中性战绩行
+  const champsMap = {}
+  for (let i = 1; i <= 12; i += 1) {
+    champsMap[i] = { championId: i, winLoss: { all: { count: 13 - i, winRate: i % 2 ? 0.6 : 0.4 } } }
+  }
+  const ongoing = {
+    ok: true,
+    error: '',
+    summoner: { level: 655, privacy: 'PUBLIC' },
+    ranked: {
+      solo: { tier: 'EMERALD', division: 'III', lp: 86, text: '翡翠 III 86' },
+      flex: { tier: 'GOLD', division: 'I', lp: 94, text: '黄金 I 94' },
+    },
+    analysis: {
+      count: 47,
+      winLoss: { all: { count: 47, winRate: 27 / 47, wins: 27, losses: 20, winningStreak: 4, losingStreak: 0 } },
+      summary: { avgKda: 3.72, avgSoloKills: 0.7, avgVisionScore: 0, avgKillDamageEfficiency: 1.0, kills: 400, deaths: 108, assists: 600 },
+      champions: champsMap,
+      positions: null,
+    },
+    games: [
+      { gameId: 1, creation: Date.UTC(2026, 11, 24, 9, 9), queueId: 2400, gameMode: 'KIWI', championId: 103, kills: 0, deaths: 0, assists: 0, winResult: 'remake', remake: true },
+      { gameId: 2, creation: Date.UTC(2026, 11, 24, 8, 0), queueId: 2400, gameMode: 'KIWI', championId: 22, kills: 9, deaths: 9, assists: 7, winResult: 'loss' },
+      { gameId: 3, creation: Date.UTC(2026, 11, 23, 8, 0), queueId: 2400, gameMode: 'KIWI', championId: 33, kills: 11, deaths: 12, assists: 9, winResult: 'win' },
+    ],
+  }
+  const html = renderToStaticMarkup(React.createElement(Card, {
+    row: { ...base, name: '123 #87166', championId: 804, isSelf: true },
+    ongoing,
+    queueInfo: { 2400: { name: '海克斯大乱斗', gameMode: 'KIWI' } },
+    queueId: 2400,
+    gameMode: 'KIWI',
+  }))
+  for (const text of ['ranked-icons/emerald.png', 'ranked-icons/gold.png', '翡翠 III 86', '黄金 I 94', '655', '57%', '(47)', '3.72', '自己', '0.7 单杀', '视野分 0', '4 连胜', '海克斯大乱斗', '>重</span>', '>负</span>', '>胜</span>', '9 / 9 / 7', 'akpc-match neutral', 'akpc-match loss', 'akpc-match win']) {
+    assert.ok(html.includes(text), `完整卡片渲染缺少：${text}`)
+  }
+  assert.equal(html.split('class="akpc-champ"').length - 1, 9, '常用英雄最多显示 9 个')
+  assert.ok(!html.includes('队列 2400'), '模式名使用队列官方名称而不是队列 ID')
+  assert.ok(!html.includes('重开'), '结果文案使用原版单字「重」')
 
   const statsTabSource = read('src/client/draft/StatsTab.jsx')
   assert.ok(statsTabSource.includes('championId,'), '选人战绩查询页把 championId 传给共用卡片')

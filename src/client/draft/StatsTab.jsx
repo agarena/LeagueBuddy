@@ -1,9 +1,11 @@
-// 选人页签「战绩查询」：只显示我方 5 张真实战绩卡（选人阶段看不到敌方，敌方整排隐藏，把高度让给我方卡片）。
+// 选人页签「战绩查询」：只显示我方 5 张当前模式战绩卡（选人阶段看不到敌方，敌方整排隐藏，把高度让给我方卡片）。
 // 卡片与进入游戏「历史」页签共用同一张阿卡丽风格玩家卡（PlayerOngoingCard）；点名字走 App 的 openStats 进战绩详情页。
 import { pctText, wrClass } from '../../lib/playerCardStats.js'
-import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
+import { normalizeRoleKey } from '../../lib/clientRoom.js'
+import { teamSummaryFromEntries } from '../../lib/akariPlayerCard.js'
 import { splitDisplayName, championNameOf } from '../ui.jsx'
-import PlayerOngoingCard, { historyFromStats, teamSummaryOfRows } from '../PlayerOngoingCard.jsx'
+import PlayerOngoingCard from '../PlayerOngoingCard.jsx'
+import { useOngoingCards } from '../useOngoingCards.js'
 
 function squadChipsOf(members, squads) {
   const map = new Map()
@@ -18,42 +20,48 @@ function squadChipsOf(members, squads) {
   return [...map.values()].sort((a, b) => a.letter.localeCompare(b.letter))
 }
 
-export default function StatsTab({ api = null, count = 50, champSelect, assets, players, showName, squads = {}, onOpenStats, now = Date.now(), selectedChampionId = 0 }) {
+export default function StatsTab({ api = null, count = 50, champSelect, queueId: queueIdProp = 0, assets, players, showName, squads = {}, onOpenStats, now = Date.now(), selectedChampionId = 0 }) {
   const myTeam = champSelect && Array.isArray(champSelect.myTeam) ? champSelect.myTeam : []
   const localMember = (champSelect && champSelect.localMember) || myTeam.find((m) => m && m.isSelf) || null
   const selfPuuid = (localMember && localMember.puuid) || ''
+  const queueId = Number((champSelect && champSelect.queueId) || queueIdProp) || 0
+  const gameMode = String((champSelect && champSelect.gameMode) || '')
+
+  const myPuuids = myTeam.map((m) => (m && m.puuid) || '').filter(Boolean)
+  const ongoingCards = useOngoingCards({
+    api,
+    puuids: myPuuids,
+    queueId,
+    enabled: queueId > 0,
+    intervalMs: 30000,
+  })
 
   const rows = myTeam.map((member, index) => {
     const puuid = member && member.puuid
-    const entry = puuid && players && players.summaries ? players.summaries[puuid] : null
-    const stats = entry && entry.stats ? entry.stats : null
     const isSelf = !!(member && (member.isSelf || (puuid && puuid === selfPuuid)))
     const roleKey = normalizeRoleKey(member && (member.roleKey || member.assignedPosition))
     const picked = Number(member && (member.revealedChampionId || member.championId || member.pickIntentId)) || 0
     const championId = picked || (isSelf ? Number(selectedChampionId) || 0 : 0)
     const info = puuid && players && players.names ? players.names[puuid] : null
+    const entry = (puuid && ongoingCards.players[puuid]) || null
+    const summoner = (entry && entry.summoner) || {}
     return {
       member,
       index,
       puuid: puuid || '',
-      history: historyFromStats(stats),
-      loading: !!(players && players.loading && players.loading(member)),
       name: players && players.nameOf ? players.nameOf(member, index) : '',
       profileIconId: players && players.iconOf ? players.iconOf(member) : 0,
-      level: Number(info && info.level) || 0,
+      level: Number(summoner.level || (info && info.level)) || 0,
       role: roleKey,
       championId,
       isSelf,
       isBot: false,
-      ranked: null,
-      live: null,
-      liveKda: null,
-      championName: championId ? championNameOf(assets, championId) : '',
       squad: puuid ? squads[puuid] || null : null,
+      __entry: entry,
     }
   })
 
-  const team = teamSummaryOfRows(rows)
+  const team = teamSummaryFromEntries(rows.map((row) => row.__entry))
   const squadChips = squadChipsOf(myTeam, squads)
 
   const open = (member, index) => {
@@ -77,7 +85,7 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
       <div className="d-bar">
         <span className="d-bar-title">我方战绩</span>
         <span className="d-bar-chip">我方 {myTeam.length} 人</span>
-        <span className="d-bar-hint">选人阶段只看我方 · 点名字查看战绩详情</span>
+        <span className="d-bar-hint">只看当前模式战绩 · 点名字查看战绩详情</span>
       </div>
       <div className="d-board">
         <div className="d-trow blue">
@@ -103,9 +111,16 @@ export default function StatsTab({ api = null, count = 50, champSelect, assets, 
                 row={row}
                 showName={showName}
                 assets={assets}
-                loading={row.loading}
+                loading={!row.__entry && ongoingCards.loading}
                 onOpen={row.puuid ? () => open(row.member, row.index) : null}
                 index={row.index}
+                ongoing={row.__entry}
+                queueInfo={ongoingCards.queueInfo}
+                queueId={queueId}
+                gameMode={gameMode}
+                kdaOutlier={row.puuid ? ongoingCards.kdaOutliers[row.puuid] || null : null}
+                selfPuuid={selfPuuid}
+                onRetry={ongoingCards.refresh}
               />
             ))}
             {!rows.length ? <div className="d-tc-empty">等待玩家加入</div> : null}

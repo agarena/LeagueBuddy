@@ -427,6 +427,7 @@ export default function DraftScreen({
                   api={api}
                   count={loadCount}
                   champSelect={champSelect}
+                  queueId={Number(queue && typeof queue === 'object' ? (queue.id || queue.queueId) : queue) || 0}
                   assets={assets}
                   players={players}
                   showName={showName}

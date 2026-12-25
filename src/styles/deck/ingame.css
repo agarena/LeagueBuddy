@@ -68,7 +68,7 @@
 .ig-team-label { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; }
 .ig-team-spacer { flex: 1; }
 .ig-team-chips { display: inline-flex; gap: 6px; flex: none; }
-.ig-team-cards { display: grid; grid-template-columns: repeat(auto-fill, 260px); align-content: start; gap: 8px; }
+.ig-team-cards { display: grid; grid-template-columns: repeat(auto-fill, 240px); align-content: start; gap: 8px; }
 
 .igc-card { flex: none; width: 260px; height: 440px; display: flex; flex-direction: column; gap: 6px; padding: 9px 10px 8px; border-radius: 8px; background: rgba(10, 20, 30, 0.88); border: 1px solid var(--line); overflow: hidden; transition: border-color var(--dur-1), background var(--dur-1); }
 .igc-card:hover { border-color: var(--line-strong); }

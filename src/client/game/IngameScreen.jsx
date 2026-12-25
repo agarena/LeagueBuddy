@@ -4,9 +4,11 @@ import { formatGameClock, loadLiveGame, loadLocalStats, loadPlayerStats } from '
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { computeSurrenderMarks, surrenderRateFromStats } from '../../lib/surrenderVotes.js'
 import { cardFromLiveHistory, cardFromStats, pctText, teamSummaryOf, wrClass } from '../../lib/playerCardStats.js'
+import { teamSummaryFromEntries } from '../../lib/akariPlayerCard.js'
 import { squadChipsOf, squadOf } from '../../lib/squad.js'
 import { Avatar, ChampIcon, championNameOf, splitDisplayName } from '../ui.jsx'
-import PlayerOngoingCard, { SkeletonCard, teamSummaryOfRows } from '../PlayerOngoingCard.jsx'
+import PlayerOngoingCard, { SkeletonCard } from '../PlayerOngoingCard.jsx'
+import { useOngoingCards } from '../useOngoingCards.js'
 import { useIngameParty } from '../draft/useDraftData.js'
 import { roomCardCache } from '../room/roomStats.js'
 import { hiddenNameCode } from '../../lib/nameVisibility.js'
@@ -140,8 +142,8 @@ function squadChipsOfRows(rows) {
   return squadChipsOf(list)
 }
 
-function OngoingTeamBlock({ side, label, list, showName, assets, onOpen, loadingOf }) {
-  const summary = teamSummaryOfRows(list)
+function OngoingTeamBlock({ side, label, list, showName, assets, onOpen, ongoingOf, queueInfo, queueId, gameMode, kdaOutliers, selfPuuid, batchLoading, onRetry }) {
+  const summary = teamSummaryFromEntries(list.map((row) => ongoingOf(row)))
   const chips = squadChipsOfRows(list)
   const placeholders = Math.max(0, 5 - list.length)
   const wrPct = summary.winRate != null ? summary.winRate * 100 : null
@@ -165,17 +167,27 @@ function OngoingTeamBlock({ side, label, list, showName, assets, onOpen, loading
         ) : null}
       </header>
       <div className="ig-team-cards">
-        {list.map((row, index) => (
-          <PlayerOngoingCard
-            key={(row.botKey || row.puuid || side + index) + ''}
-            row={row}
-            showName={showName}
-            assets={assets}
-            loading={loadingOf(row)}
-            onOpen={row.puuid && !row.isBot ? () => onOpen(row) : null}
-            index={index}
-          />
-        ))}
+        {list.map((row, index) => {
+          const entry = row.puuid ? ongoingOf(row) : null
+          return (
+            <PlayerOngoingCard
+              key={(row.botKey || row.puuid || side + index) + ''}
+              row={row}
+              showName={showName}
+              assets={assets}
+              loading={!row.isBot && !entry && batchLoading}
+              onOpen={row.puuid && !row.isBot ? () => onOpen(row) : null}
+              index={index}
+              ongoing={entry}
+              queueInfo={queueInfo}
+              queueId={queueId}
+              gameMode={gameMode}
+              kdaOutlier={row.puuid ? kdaOutliers[row.puuid] || null : null}
+              selfPuuid={selfPuuid}
+              onRetry={onRetry}
+            />
+          )
+        })}
         {Array.from({ length: placeholders }).map((_, index) => <SkeletonCard key={'skel-' + side + index} />)}
       </div>
     </section>
@@ -435,6 +447,19 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
 
   const useLive = liveRows.blue.length + liveRows.red.length > 0
   const rows = useLive ? liveRows : snapshotRows
+  const queueIdFromProp = Number(queue && typeof queue === 'object' ? (queue.id || queue.queueId) : queue) || 0
+  const currentQueueId = Number((live && live.data && live.data.gameInfo && live.data.gameInfo.queueId) || (snapshot && snapshot.queueId) || queueIdFromProp) || 0
+  const currentGameMode = String((live && live.data && live.data.gameInfo && live.data.gameInfo.gameMode) || '')
+  const allPuuids = useMemo(() => [...rows.blue, ...rows.red].map((r) => r.puuid).filter(Boolean), [rows])
+  const selfPuuid = (rows.blue.concat(rows.red).find((r) => r.isSelf) || {}).puuid || (live && live.data && live.data.selfPuuid) || ''
+  const ongoingCards = useOngoingCards({
+    api,
+    puuids: allPuuids,
+    queueId: currentQueueId,
+    enabled: visible && currentQueueId > 0,
+    intervalMs: 30000,
+  })
+  const ongoingOf = useCallback((row) => (row && row.puuid ? ongoingCards.players[row.puuid] || null : null), [ongoingCards.players])
   const mySide = rows.blue.some((row) => row.isSelf) ? 'blue' : (rows.red.some((row) => row.isSelf) ? 'red' : 'blue')
   const allyIsBlue = mySide === 'blue'
   const myTeamRows = useLive ? (mySide === 'blue' ? rows.blue : rows.red) : rows.blue
@@ -689,7 +714,14 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
         showName={showName}
         assets={assets}
         onOpen={openStatsFor}
-        loadingOf={loadingOf}
+        ongoingOf={ongoingOf}
+        queueInfo={ongoingCards.queueInfo}
+        queueId={currentQueueId}
+        gameMode={currentGameMode}
+        kdaOutliers={ongoingCards.kdaOutliers}
+        selfPuuid={selfPuuid}
+        batchLoading={ongoingCards.loading}
+        onRetry={ongoingCards.refresh}
       />
       <OngoingTeamBlock
         side="red"
@@ -698,7 +730,14 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
         showName={showName}
         assets={assets}
         onOpen={openStatsFor}
-        loadingOf={loadingOf}
+        ongoingOf={ongoingOf}
+        queueInfo={ongoingCards.queueInfo}
+        queueId={currentQueueId}
+        gameMode={currentGameMode}
+        kdaOutliers={ongoingCards.kdaOutliers}
+        selfPuuid={selfPuuid}
+        batchLoading={ongoingCards.loading}
+        onRetry={ongoingCards.refresh}
       />
     </div>
   )

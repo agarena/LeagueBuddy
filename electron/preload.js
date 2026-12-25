@@ -158,6 +158,7 @@ contextBridge.exposeInMainWorld('lol', {
   matchGames: (opts) => ipcRenderer.invoke('matches:games', opts),
   matchGameDetail: (opts) => ipcRenderer.invoke('matches:game', opts),
   matchPlayerStats: (opts) => ipcRenderer.invoke('matches:player:stats', opts),
+  matchOngoingCards: (opts) => ipcRenderer.invoke('matches:ongoing-cards', opts || {}),
   matchTeamSynergy: (opts) => ipcRenderer.invoke('matches:teamSynergy', opts),
   matchPlayerGames: (opts) => ipcRenderer.invoke('matches:player:games', opts),
   matchPlayerGameDetail: (opts) => ipcRenderer.invoke('matches:player:game', opts),

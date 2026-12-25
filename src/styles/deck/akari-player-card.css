@@ -1,0 +1,111 @@
+/* 阿卡丽原版玩家卡样式（React + 纯 CSS 实现，不引 Tailwind / Naive UI） */
+.akpc-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  height: 440px;
+  flex: none;
+  padding: 8px;
+  border-radius: 4px;
+  background: rgba(23, 23, 23, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  transition: filter 0.15s ease;
+}
+.akpc-card .akpc-deco {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: 16px;
+  height: 16px;
+  transform: translate(50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* 头部 */
+.akpc-card .akpc-head { position: relative; z-index: 1; display: flex; margin-bottom: 4px; }
+.akpc-card .akpc-avatar-btn { display: block; padding: 0; border: 0; background: none; cursor: pointer; flex: none; margin-right: 12px; }
+.akpc-card .akpc-avatar-btn:disabled { cursor: default; }
+.akpc-card .akpc-avatar { position: relative; display: block; width: 42px; height: 42px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.31); background: rgba(255, 255, 255, 0.08); }
+.akpc-card .akpc-avatar-btn:hover:not(:disabled) .akpc-avatar { filter: brightness(1.1); }
+.akpc-card .akpc-avatar .akpc-avatar-img,
+.akpc-card .akpc-avatar .lb-champ-fallback.akpc-avatar-img,
+.akpc-card .akpc-avatar img.akpc-avatar-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: block; }
+.akpc-card .akpc-avatar-bot { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(132, 164, 186, 0.2); color: rgba(255, 255, 255, 0.7); font-size: 11px; font-weight: 700; }
+.akpc-card .akpc-level { position: absolute; z-index: 2; right: 0; bottom: 0; transform: translateX(35%); border-radius: 4px; background: rgba(0, 0, 0, 0.5); padding: 0 4px; font-size: 10px; line-height: 14px; font-style: normal; color: #ffffff; font-weight: 400; }
+
+.akpc-card .akpc-id { display: flex; width: 0; flex: 1; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.akpc-card .akpc-name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.akpc-card .akpc-name-btn { display: block; min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-name-btn:hover { filter: brightness(1.25); }
+.akpc-card .akpc-name-btn:disabled { cursor: default; }
+.akpc-card .akpc-name-text { font-size: 13px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-tagline { margin-left: 4px; font-size: 12px; font-weight: 400; color: #9ca3af; }
+
+.akpc-card .akpc-ranks { display: flex; gap: 4px; min-width: 0; }
+.akpc-card .akpc-rank-cell { display: flex; width: 0; flex: 1; align-items: center; justify-content: flex-start; min-width: 0; }
+.akpc-card .akpc-rank-cell.is-empty { justify-content: center; }
+.akpc-card .akpc-medal { width: 14px; height: 14px; object-fit: contain; margin-right: 4px; flex: none; }
+.akpc-card .akpc-rank-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 14px; color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-rank-unranked { font-size: 11px; line-height: 14px; color: rgba(255, 255, 255, 0.6); }
+
+/* 胜率 / KDA / 位置 */
+.akpc-card .akpc-stats { position: relative; z-index: 1; display: flex; align-items: center; margin-bottom: 4px; min-height: 20px; }
+.akpc-card .akpc-stat-main { flex: 1; text-align: center; font-size: 13px; font-weight: 700; line-height: 20px; cursor: default; }
+.akpc-card .akpc-stat-main.wr-high { color: #86efac; }
+.akpc-card .akpc-stat-main.wr-low { color: #f87171; }
+.akpc-card .akpc-stat-main.kda-over { color: #86efac; }
+.akpc-card .akpc-stat-main.kda-below { color: #f87171; }
+.akpc-card .akpc-stat-na { color: rgba(255, 255, 255, 0.4); font-size: 13px; font-weight: 400; }
+.akpc-card .akpc-wr-count { font-size: 9px; font-weight: 400; color: rgba(255, 255, 255, 0.9); margin-left: 1px; }
+.akpc-card .akpc-wr-rate-sub { font-size: 11px; font-weight: 400; }
+.akpc-card .akpc-pos { display: flex; flex: 1; align-items: center; justify-content: center; gap: 2px; color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-pos-sep { display: inline-block; width: 1px; height: 12px; background: rgba(255, 255, 255, 0.25); margin: 0 2px; }
+.akpc-card .akpc-pos .akpc-pos-icon { width: 16px; height: 16px; display: block; }
+
+/* 标签 */
+.akpc-card .akpc-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.akpc-card .akpc-tag { display: inline-block; border-radius: 2px; padding: 2px 4px; font-size: 11px; line-height: 11px; font-weight: 400; white-space: nowrap; cursor: default; }
+
+/* 常用英雄（最多 9 个，20x20，蓝/红胜率圈） */
+.akpc-card .akpc-champs { position: relative; z-index: 1; display: flex; width: 100%; gap: 4px; margin-bottom: 4px; }
+.akpc-card .akpc-champ { position: relative; display: inline-block; width: 20px; height: 20px; flex: none; border-radius: 4px; transition: filter 0.15s ease; }
+.akpc-card .akpc-champ:hover { filter: brightness(1.1); }
+.akpc-card .akpc-champ .lb-champ-img.akpc-champ-img { width: 20px; height: 20px; border-radius: 4px; object-fit: cover; display: block; }
+
+/* 近期战绩列表 */
+.akpc-card .akpc-history { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; margin-top: 4px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.akpc-card .akpc-history::-webkit-scrollbar { width: 4px; }
+.akpc-card .akpc-history::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 2px; }
+
+.akpc-card .akpc-match { position: relative; display: flex; align-items: center; height: 34px; min-height: 34px; margin-bottom: 2px; padding: 2px 8px; border-radius: 4px; border: 1px solid transparent; box-sizing: border-box; cursor: default; transition: filter 0.12s ease; }
+.akpc-card .akpc-match:hover { filter: brightness(1.1); }
+.akpc-card .akpc-match.win { background: rgba(59, 130, 246, 0.25); border-color: rgba(59, 130, 246, 0.6); color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-match.loss { background: rgba(243, 73, 72, 0.25); border-color: rgba(243, 73, 72, 0.6); color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-match.neutral { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.6); color: #ffffff; }
+.akpc-card .akpc-match .lb-champ-img.akpc-mchamp { width: 24px; height: 24px; border-radius: 4px; background: #4b5b7d; margin-right: 4px; flex: none; object-fit: cover; display: block; }
+.akpc-card .akpc-mmeta { display: block; width: 100px; margin-right: 4px; min-width: 0; line-height: 1.2; }
+.akpc-card .akpc-mmode { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; line-height: 16px; }
+.akpc-card .akpc-mtime { display: block; font-size: 10px; line-height: 13px; color: inherit; }
+.akpc-card .akpc-mres { font-style: normal; margin-left: 4px; }
+.akpc-card .akpc-match.win .akpc-mres { color: #93c5fd; }
+.akpc-card .akpc-match.loss .akpc-mres { color: #fca5a5; }
+.akpc-card .akpc-match.neutral .akpc-mres { color: rgba(255, 255, 255, 0.8); }
+.akpc-card .akpc-mkda { margin-left: auto; font-size: 12px; line-height: 16px; white-space: nowrap; flex: none; }
+.akpc-card .akpc-midx { position: absolute; right: 0; bottom: 0; font-size: 10px; line-height: 12px; opacity: 0; transition: opacity 0.12s ease; pointer-events: none; }
+.akpc-card .akpc-match:hover .akpc-midx { opacity: 1; }
+
+/* 覆盖层与骨架 */
+.akpc-card .akpc-overlay { position: absolute; left: 0; right: 0; bottom: 0; top: 132px; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.6); font-size: 12px; text-align: center; padding: 8px; }
+.akpc-card .akpc-overlay.is-error { color: #fdba74; }
+.akpc-card .akpc-retry { padding: 2px 10px; font-size: 12px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer; }
+.akpc-card .akpc-retry:hover { background: rgba(255, 255, 255, 0.2); }
+
+.akpc-card.akpc-skel { gap: 8px; }
+.akpc-card .akpc-skel-line { height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.akpc-card .akpc-skel-line.short { width: 60%; }
