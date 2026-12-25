@@ -788,22 +788,29 @@ export default function App() {
             className="cd-account"
             title={connected ? `${summoner.gameName || '已登录'}${summoner.tagLine ? `#${summoner.tagLine}` : ''}${summoner.level ? ` · Lv.${summoner.level}` : ''} · 已连接` : '客户端未连接'}
           >
-            <ChatStatusBadge api={api} connected={connected} />
             {connected ? (
-              <>
-                <div className="cd-account-text">
-                  <b>
-                    {showName ? (
-                      <>
-                        {summoner.gameName || '已登录'}
-                        {summoner.tagLine ? <em>#{summoner.tagLine}</em> : null}
-                      </>
-                    ) : (
-                      <span className="name-hidden">{hiddenNameCode(summoner.puuid || summoner.gameName || 'self')}</span>
-                    )}
-                  </b>
-                  <span>{summoner.level ? `Lv.${summoner.level} · ` : ''}已连接</span>
-                </div>
+              <div className="cd-account-text">
+                <b>
+                  {showName ? (
+                    <>
+                      {summoner.gameName || '已登录'}
+                      {summoner.tagLine ? <em>#{summoner.tagLine}</em> : null}
+                    </>
+                  ) : (
+                    <span className="name-hidden">{hiddenNameCode(summoner.puuid || summoner.gameName || 'self')}</span>
+                  )}
+                </b>
+                <span>{summoner.level ? `Lv.${summoner.level} · ` : ''}已连接</span>
+              </div>
+            ) : (
+              <div className="cd-account-text">
+                <b className="muted">客户端未连接</b>
+                <span>等待客户端启动</span>
+              </div>
+            )}
+            <div className="cd-account-side">
+              <ChatStatusBadge api={api} connected={connected} />
+              {connected ? (
                 <button
                   type="button"
                   className="cd-account-eye"
@@ -813,13 +820,8 @@ export default function App() {
                 >
                   {showName ? <IconEye size={13} /> : <IconEyeOff size={13} />}
                 </button>
-              </>
-            ) : (
-              <div className="cd-account-text">
-                <b className="muted">客户端未连接</b>
-                <span>等待客户端启动</span>
-              </div>
-            )}
+              ) : null}
+            </div>
           </div>
 
           <div className="cd-assets cd-wallet cd-no-drag" tabIndex={0} aria-label="账户资产" title="精粹 / 英雄 / 皮肤 / 点券（悬停查看明细）">
