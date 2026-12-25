@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, ipcMain, protocol, shell, dialog, Notification, session, desktopCapturer } = require('electron')
+const { app, BrowserWindow, ipcMain, protocol, shell, dialog, session, desktopCapturer } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const crypto = require('node:crypto')
@@ -108,7 +108,6 @@ let connection
 let catalog
 let store
 let scheduleTestAutoExit
-let buildClaimNotification
 let createSettingsStore
 let LOAD_COUNT_OPTIONS
 let DEFAULT_LOAD_COUNT
@@ -127,7 +126,6 @@ try {
   catalog = core.catalog
   store = require('../core/lcu/store')
   ;({ scheduleTestAutoExit } = require('./test-auto-exit'))
-  ;({ buildClaimNotification } = require('../core/claim-notify'))
   ;({ createSettingsStore, LOAD_COUNT_OPTIONS, DEFAULT_LOAD_COUNT } = require('../core/app-settings'))
   ;({ formatStartupHeader, formatDiagnostic, formatErrorPageHtml, redactSensitive } = require('./diagnostics'))
   ;({ getKnownError } = require('../core/error-catalog'))
@@ -638,24 +636,6 @@ function handle(channel, fn) {
       }
     }
   })
-}
-
-function showClaimNotification(result) {
-  try {
-    if (!Notification.isSupported()) return
-    const summary = buildClaimNotification(result)
-    const notification = new Notification({ title: summary.title, body: summary.body })
-    notification.on('click', () => {
-      if (!win) return
-      if (win.isMinimized()) win.restore()
-      win.show()
-      win.focus()
-      win.webContents.send('app:navigate', 'daily-checkin')
-    })
-    notification.show()
-  } catch (error) {
-    console.error('[claim] 系统通知发送失败', error)
-  }
 }
 
 // 需要落盘给用户打开的文件（导出 JSON、分享长图等）一律先弹系统另存为窗口
@@ -1238,7 +1218,6 @@ function registerIpc() {
   claimService = createClaimService({
     dataDir: app.getPath('userData'),
     onAutoResult: (result) => {
-      if (!result || !result.manual) showClaimNotification(result)
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send('claim:auto:result', result)
     },
     onQueueUpdate: (state) => {

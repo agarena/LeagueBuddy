@@ -74,9 +74,9 @@ test('领取页覆盖每日领取、游戏内奖励、赏金魄罗任务与商�
   for (const selector of ['.claim-page', '.claim-top-grid', '.claim-shop-layout', '.claim-shop-side', '.claim-task-strip-list', '.claim-modal', '.claim-auto-card', '@media (max-width: 620px)']) {
     assert.ok(css.includes(selector), `claim.css missing ${selector}`)
   }
-  const auto = read('src/components/claim/AutoClaimPanel.jsx')
-  for (const text of ['启动时自动领取', 'claimAutoGet', 'claimAutoSave', 'claimAutoRun', 'onClaimAutoResult', '立即执行一次']) {
-    assert.ok(auto.includes(text), `AutoClaimPanel missing ${text}`)
+  const daily = read('src/components/claim/DailyCheckin.jsx')
+  for (const text of ['自动签到', 'claimAutoGet', 'claimAutoSave', 'claimAutoRun', 'onClaimAutoResult']) {
+    assert.ok(daily.includes(text), `DailyCheckin missing ${text}`)
   }
   const app = read('src/App.jsx')
   assert.equal(/key: 'poro'/.test(app), false, '独立领取页已移除')
@@ -84,7 +84,7 @@ test('领取页覆盖每日领取、游戏内奖励、赏金魄罗任务与商�
   assert.match(app, /<DailyCheckinMemo api=\{api\}/, '顶栏每日签到入口')
   assert.match(app, /onNavigate/)
   const settings = read('src/pages/SettingsPage.jsx')
-  assert.match(settings, /<AutoClaimPanel api=\{api\} \/>/)
+  assert.equal(settings.includes('AutoClaimPanel'), false, '设置页移除自动领取卡片')
 })
 
 test('方案 / 聊天 / 蓝色精粹页面保留原业务入口并统一页面壳样式', () => {

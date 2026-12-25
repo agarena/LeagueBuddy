@@ -177,10 +177,18 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
     if (!client || typeof client.onClaimAutoResult !== 'function') return undefined
     const off = client.onClaimAutoResult((payload) => {
       if (!mountedRef.current || !payload) return
-      if (pendingJobRef.current) finishRun(payload.tasks || [])
+      if (pendingJobRef.current) {
+        finishRun(payload.tasks || [])
+        return
+      }
+      const summary = summarizeRun(payload.tasks || [])
+      if (summary.total) {
+        setResult(summary)
+        if (connected) loadOverview(true)
+      }
     })
     return typeof off === 'function' ? off : undefined
-  }, [client, finishRun])
+  }, [client, connected, finishRun, loadOverview])
 
   const saveConfig = useCallback(async (next) => {
     const normalized = normalizeCheckinConfig(next)
@@ -325,6 +333,11 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
   }, [config, saveConfig])
 
   const resultRows = (result && result.rows) || []
+  const autoState = !result ? 'pending' : (result.failed > 0 ? 'fail' : 'done')
+  const autoStateLabel = autoState === 'fail' ? '失败' : autoState === 'done' ? '已签到' : '签到'
+  const toggleAuto = useCallback(() => {
+    saveConfig({ ...config, enabled: !config.enabled })
+  }, [config, saveConfig])
   const accountKind = overview && overview.credential && overview.credential.kind
   const accountText = accountKind === 'wx' ? '微信登录' : accountKind === 'qq' ? 'QQ 登录' : (connected ? '未取得腾讯登录态' : '未连接客户端')
 
@@ -361,6 +374,20 @@ export default function DailyCheckin({ api, connected = false, notify, refreshTo
             <b>每日签到</b>
             <span>{accountText}</span>
             <div className="spacer" />
+            <label className="switch dc-auto-switch" title="自动签到：每天首次连接客户端后自动执行一次；关闭后仍可手动签到">
+              <input
+                type="checkbox"
+                checked={!!config.enabled}
+                onChange={toggleAuto}
+                disabled={saving}
+                aria-label="自动签到"
+              />
+              <span className="track" />
+              <span className="dc-auto-label">自动签到</span>
+            </label>
+            <span className={`dc-auto-status is-${autoState}`} title={autoState === 'fail' ? '今天自动签到有项目失败' : autoState === 'done' ? '今天已完成签到' : '今天还没有签到'}>
+              {autoStateLabel}
+            </span>
             <button type="button" className="dc-panel-link" onClick={() => setActivityOpen(true)}>活动</button>
           </header>
           {notice ? <div className="dc-panel-notice" role="status">{notice}</div> : null}

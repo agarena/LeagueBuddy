@@ -159,7 +159,6 @@ test('claim page renders the reward center shell and uses real fragment images',
   assert.match(source, /key: 'events', label: '事件中心'/)
   assert.match(source, /ClaimQueueDock/)
   assert.match(source, /taskDisplay\(task\)/, '领取结果弹窗去重标签与说明')
-  assert.match(read('src/components/claim/AutoClaimPanel.jsx'), /taskDisplay\(task\)/, '设置页最近结果去重')
   assert.match(read('src/components/claim/ClaimQueueDock.jsx'), /taskDisplay\(task\)/, '领取队列去重')
   assert.match(read('vite.config.mjs'), /claim-text/, '前端共用 core/claim-text.js')
   assert.match(read('core/claim-notify.js'), /taskDisplay/, '系统通知共用同一套文案整理')
@@ -184,24 +183,15 @@ test('claim page renders the reward center shell and uses real fragment images',
   }
 })
 
-test('auto claim panel renders options and defaults to free claims only', () => {
-  const React = require('react')
-  const { renderToStaticMarkup } = require('react-dom/server')
-  const Panel = load('src/components/claim/AutoClaimPanel.jsx').default
-  const html = renderToStaticMarkup(React.createElement(Panel, { api: {} }))
-  assert.match(html, /启动时自动领取/)
-  assert.match(html, /喜庆魄罗的礼物/)
-  assert.match(html, /商城每日免费宝箱/)
-  assert.match(html, /<b>奖励<\/b>/)
-  assert.match(html, /<b>任务<\/b>/)
-  assert.match(html, /<b>事件中心<\/b>/)
-  assert.match(html, /魄罗商店自动兑换/)
-  assert.match(html, /立即执行一次/)
-  assert.match(html, /claim-auto-switch/)
-
-  const source = read('src/components/claim/AutoClaimPanel.jsx')
-  assert.match(source, /shop: false/)
-  assert.match(source, /danger: true/)
+test('daily checkin panel carries auto sign-in switch and status', () => {
+  const daily = read('src/components/claim/DailyCheckin.jsx')
+  const settings = read('src/pages/SettingsPage.jsx')
+  assert.match(daily, /自动签到/)
+  assert.match(daily, /dc-auto-switch/)
+  assert.match(daily, /dc-auto-status/)
+  assert.match(daily, /autoState === 'fail' \? '失败' : autoState === 'done' \? '已签到' : '签到'/)
+  assert.equal(settings.includes('AutoClaimPanel'), false, '设置页不再显示自动领取面板')
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/components/claim/AutoClaimPanel.jsx')), false)
 })
 
 test('QQ login is not blocked for write actions', () => {

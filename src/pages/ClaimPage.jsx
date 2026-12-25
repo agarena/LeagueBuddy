@@ -243,7 +243,7 @@ function AutoExchangeDialog({ mode, initialRows, shopItems, wallet, onClose, onS
     <Overlay code="SHOP // AUTO CONFIG" title={editing ? '已保存的自动兑换配置' : '保存为启动自动兑换'} meta="拖动调整顺序 · 失败即停" onClose={saving ? undefined : onClose} className="claim-modal claim-auto-modal">
       <div className="claim-auto-head">
         <p className="claim-note is-strong">启动自动兑换时按下面的顺序从上往下逐件兑换；如果余额不足或某一件失败，就立即停止，后面的不再兑换。</p>
-        <span>需要在设置里勾选「魄罗商店自动兑换」才会生效。</span>
+        <span>需要在每日签到下拉里勾选「赏金魄罗商店兑换」并开启自动签到才会生效。</span>
       </div>
       {rows.length ? (
         <div className="claim-auto-list">

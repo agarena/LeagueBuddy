@@ -239,13 +239,12 @@ test('claim IPC, preload and main wire the new claim service, notifications and 
 
   const main = fs.readFileSync(path.join(ROOT, 'electron/main.js'), 'utf8')
   assert.match(main, /setAppUserModelId\('com\.yg\.leaguebuddy'\)/)
-  assert.match(main, /new Notification\(/)
+  assert.equal(main.includes('new Notification('), false, '自动领取不再发 Windows 系统通知')
+  assert.equal(main.includes('showClaimNotification'), false)
   assert.match(main, /onConnectionChange/)
   assert.equal(main.includes('scheduleStartupAutoRun'), false, '不再在软件启动时凭空触发自动领取')
-  assert.equal((main.match(/new Notification\(/g) || []).length, 1, 'Windows 系统通知只保留自动领取一项')
   assert.match(main, /claim:auto:result/)
   assert.match(main, /claim:queue:update/)
-  assert.match(main, /app:navigate/)
   assert.match(main, /registerClaimIpc\(handle, claimService\)/)
 
   // 匹配成功/轮到自己选人的提醒只闪任务栏，不弹系统通知

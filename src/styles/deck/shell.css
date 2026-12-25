@@ -979,6 +979,17 @@
 .dc-panel-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--cd-line); background: rgba(79, 227, 193, 0.04); }
 .dc-panel-head b { font: 700 13px var(--cd-sans); color: var(--cd-text); letter-spacing: 0.03em; }
 .dc-panel-head > span { font-size: 11px; color: var(--cd-dim); }
+.dc-auto-switch { gap: 5px; flex: 0 0 auto; }
+.dc-auto-switch .track { width: 30px; height: 16px; }
+.dc-auto-switch .track::after { top: 2px; left: 2px; width: 12px; height: 12px; }
+.dc-auto-switch input:checked + .track { background: var(--cd-teal-soft); }
+.dc-auto-switch input:checked + .track::after { transform: translateX(14px); background: var(--cd-teal); }
+.dc-auto-switch input:disabled + .track { opacity: 0.5; }
+.dc-auto-label { font-size: 11px; color: var(--cd-muted); white-space: nowrap; }
+.dc-panel-head > .dc-auto-status { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.dc-panel-head > .dc-auto-status.is-pending { color: #4fe3c1; }
+.dc-panel-head > .dc-auto-status.is-fail { color: #ff7d78; }
+.dc-panel-head > .dc-auto-status.is-done { color: var(--cd-dim); }
 .dc-panel-link { height: 24px; padding: 0 8px; border: 1px solid var(--cd-line); border-radius: 3px; background: rgba(5, 10, 15, 0.5); color: var(--cd-muted); font: 400 11px var(--cd-sans); cursor: pointer; }
 .dc-panel-link:hover { color: var(--cd-teal); border-color: var(--cd-teal-line); }
 .dc-panel-notice { flex: 0 0 auto; padding: 7px 12px; border-bottom: 1px solid var(--cd-line-soft); background: var(--cd-amber-soft); color: #f2d6a4; font-size: 12px; line-height: 1.5; }
