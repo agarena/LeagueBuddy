@@ -149,6 +149,8 @@ function createInGameService(options = {}) {
   let liveTimer = null
   let liveFetching = false
   let queueStartedAt = 0
+  let queueMusicMutedByUs = false
+  const queueMusicMarker = options.dataDir ? path.join(options.dataDir, 'queue-music-muted.json') : ''
   const eventRuleEngine = options.eventRuleEngine || createEventRuleEngine()
   const clipService = options.clipService || null
   const clipDetector = options.clipTriggerDetector || createClipTriggerDetector()
@@ -1110,6 +1112,57 @@ function createInGameService(options = {}) {
     reconnectTimer = timer
   }
 
+  function writeQueueMusicMarker(on) {
+    if (!queueMusicMarker) return
+    try {
+      if (on) fs.writeFileSync(queueMusicMarker, JSON.stringify({ at: Date.now() }), 'utf8')
+      else if (fs.existsSync(queueMusicMarker)) fs.unlinkSync(queueMusicMarker)
+    } catch { /* ignore */ }
+  }
+
+  function readQueueMusicMarker() {
+    if (!queueMusicMarker) return false
+    try { return fs.existsSync(queueMusicMarker) } catch { return false }
+  }
+
+  async function setClientSoundEnabled(conn, enabled) {
+    try {
+      const res = await request(conn, '/lol-settings/v1/local/lol-audio', {
+        method: 'PATCH',
+        body: { data: { masterSoundEnabled: !!enabled }, schemaVersion: 5 },
+      })
+      return !!(res && res.status >= 200 && res.status < 300)
+    } catch {
+      return false
+    }
+  }
+
+  // 「匹配音乐」关闭时：匹配中把客户端主声音静音（停掉匹配中循环音乐），离开匹配后恢复。
+  // 用户自己原本就静音时不接管；上次异常退出留下的标记会在下一次非匹配阶段补恢复。
+  async function syncQueueMusic(conn, phase, s) {
+    const mute = !!(s && s.automation && s.automation.queueMusic === false)
+    if (mute && phase === 'Matchmaking') {
+      if (queueMusicMutedByUs) return
+      const cur = await lcu(conn, '/lol-settings/v1/local/lol-audio')
+      if (cur && cur.data && cur.data.masterSoundEnabled === false) return
+      if (await setClientSoundEnabled(conn, false)) {
+        queueMusicMutedByUs = true
+        writeQueueMusicMarker(true)
+      }
+      return
+    }
+    if (!queueMusicMutedByUs) {
+      if (phase && phase !== 'Matchmaking' && readQueueMusicMarker()) {
+        if (await setClientSoundEnabled(conn, true)) writeQueueMusicMarker(false)
+      }
+      return
+    }
+    if (await setClientSoundEnabled(conn, true)) {
+      queueMusicMutedByUs = false
+      writeQueueMusicMarker(false)
+    }
+  }
+
   async function tick() {
     if (ticking || stopped) return
     ticking = true
@@ -1137,12 +1190,21 @@ function createInGameService(options = {}) {
       lastSelfSummonerId = (conn.summoner && conn.summoner.summonerId != null) ? Number(conn.summoner.summonerId) : null
       const phaseRaw = await lcu(conn, '/lol-gameflow/v1/gameflow-phase')
       const phase = typeof phaseRaw === 'string' ? phaseRaw.replace(/"/g, '') : (phaseRaw && phaseRaw.phase) || ''
+      const prevPhase = currentPhase
       currentPhase = phase
       if (!['Lobby', 'Matchmaking', 'ReadyCheck', 'ChampSelect'].includes(phase)) currentPartyPuids = []
       // 回到房间：上一局的小队分组作废，避免带进下一局
       if (phase === 'Lobby' && lastParty) { lastParty = null; lastPartyJson = '' }
       if (watch && typeof watch.setPhase === 'function') watch.setPhase(phase)
       const s = settings()
+      // 用户取消匹配（或准备阶段被取消）回到大厅：暂停自动开始匹配，避免刚退出就被重新排上
+      if ((prevPhase === 'Matchmaking' || prevPhase === 'ReadyCheck') && phase === 'Lobby') {
+        const paused = pauseAutoStart({ reason: 'cancelled', partyId: (lastLobby && lastLobby.partyId) || '', at: now() })
+        if (paused) {
+          broadcast('ingame:notice', { type: 'auto-start-paused', ok: true, text: '已退出匹配，自动匹配已临时暂停（下次手动开始匹配后恢复）' })
+        }
+      }
+      try { await syncQueueMusic(conn, phase, s) } catch { /* 音频设置同步失败不影响主流程 */ }
       const inGameNow = isInGamePhase(phase)
       const resultNow = !!PLAY_AGAIN_DELAYS[phase]
       if (!resultNow) preEndHandledKey = ''
@@ -1502,6 +1564,14 @@ function createInGameService(options = {}) {
   function stop() {
     stopped = true
     pendingTick = false
+    if (queueMusicMutedByUs) {
+      queueMusicMutedByUs = false
+      Promise.resolve()
+        .then(() => discover({ force: false }))
+        .then((conn) => (conn ? setClientSoundEnabled(conn, true) : false))
+        .then((ok) => { if (ok) writeQueueMusicMarker(false) })
+        .catch(() => {})
+    }
     if (probeEnabled) probe.mark('service-stop')
     if (tickTimer) clearTimeout(tickTimer)
     tickTimer = null

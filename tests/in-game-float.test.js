@@ -303,17 +303,89 @@ test('in-game service：手动拒绝后暂停自动开始匹配（开关不变�
   now += 5000
   await service.tick()
   assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 0, '临时暂停期间不自动开始匹配')
-  // 自己重新开始匹配 → 恢复；之后回到大厅仍会自动开始匹配
+  // 自己重新开始匹配 → 清掉暂停
   phase = 'Matchmaking'
   readyCheck = { state: 'InProgress', playerResponse: 'None' }
   await service.tick()
   assert.equal(autoStartPause.isAutoStartPaused(), false, '重新开始匹配后恢复自动匹配')
+  // 匹配中取消回到大厅：暂停自动开始，不会刚退出就被重新排上
   phase = 'Lobby'
   await service.tick()
+  assert.equal(autoStartPause.isAutoStartPaused(), true, '取消匹配回到大厅后暂停自动开始匹配')
+  assert.equal(autoStartPause.getAutoStartPause().reason, 'cancelled')
   now += 5000
   await service.tick()
-  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 1, '恢复后回到大厅仍会自动开始匹配')
+  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 0, '取消匹配后不自动重新开始匹配')
+  // 手动开始匹配（queue:start 会清掉暂停）后回到大厅，仍按自动开始匹配处理
+  autoStartPause.clearAutoStartPause()
+  phase = 'Matchmaking'
+  await service.tick()
+  phase = 'Lobby'
+  await service.tick()
+  autoStartPause.clearAutoStartPause()
+  now += 5000
+  await service.tick()
+  assert.equal(calls.filter((c) => c === 'POST /lol-lobby/v2/lobby/matchmaking/search').length, 1, '恢复后回到大厅会自动开始匹配')
   service.stop()
+  autoStartPause.resetAutoStartPause()
+})
+
+test('in-game service：关闭匹配音乐后匹配中静音客户端，离开匹配自动恢复', async () => {
+  const { createInGameService } = require('../electron/in-game-service')
+  const autoStartPause = require('../core/in-game/auto-start-pause')
+  autoStartPause.resetAutoStartPause()
+  const settings = {
+    defaultLoadCount: 50,
+    champSelect: { overlayEnabled: false },
+    automation: { autoAccept: true, autoStartMatchmaking: false, queueMusic: false },
+    autoPickBan: { enabled: false },
+  }
+  const settingsStore = { get: () => settings, save: (patch) => { Object.assign(settings, patch || {}); return settings } }
+  let phase = 'Lobby'
+  let soundEnabled = true
+  const audioPatches = []
+  const request = async (_conn, apiPath, opts = {}) => {
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: phase }
+    if (apiPath === '/lol-matchmaking/v1/ready-check') return { status: 404, json: null }
+    if (apiPath === '/lol-lobby/v2/lobby') return { status: 200, json: { partyId: 'p1', isLeader: true, canStartActivity: true } }
+    if (apiPath === '/lol-lobby/v2/lobby/matchmaking/search/state') return { status: 200, json: 'Invalid' }
+    if (apiPath === '/lol-settings/v1/local/lol-audio') {
+      if (opts.method === 'PATCH') {
+        soundEnabled = !!(opts.body && opts.body.data && opts.body.data.masterSoundEnabled)
+        audioPatches.push(soundEnabled)
+        return { status: 204, json: null }
+      }
+      return { status: 200, json: { data: { masterSoundEnabled: soundEnabled }, schemaVersion: 5 } }
+    }
+    return { status: 404, json: null }
+  }
+  const service = createInGameService({
+    request,
+    discover: async () => ({ port: 1, token: 't' }),
+    settingsStore,
+    broadcast: () => {},
+    floatWindow: { show() {}, hide() {}, sendState() {}, sendPanel() {} },
+    now: () => 1000,
+    watch: { start() {}, stop() {}, setPhase() {} },
+  })
+  service.start()
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  await service.tick()
+  assert.equal(audioPatches.length, 0, '大厅不动客户端声音')
+  phase = 'Matchmaking'
+  await service.tick()
+  assert.equal(soundEnabled, false, '匹配中静音客户端')
+  await service.tick()
+  assert.equal(audioPatches.length, 1, '已静音后不重复请求')
+  phase = 'ReadyCheck'
+  await service.tick()
+  assert.equal(soundEnabled, true, '离开匹配后恢复客户端声音')
+  phase = 'Matchmaking'
+  await service.tick()
+  assert.equal(soundEnabled, false, '再次匹配重新静音')
+  service.stop()
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(soundEnabled, true, '停止服务时恢复客户端声音')
   autoStartPause.resetAutoStartPause()
 })
 
