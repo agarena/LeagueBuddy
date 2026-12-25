@@ -1,5 +1,5 @@
 // 选人页签「OP.GG」：功能对齐 League Akari 的 OP.GG 页面（榜单 + 英雄详情 + 强化符文 + 平衡性调整 + 出装/符文/技能应用）。
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconSearch } from '../../components/Icon.jsx'
 import { ChampIcon, championNameOf } from '../ui.jsx'
 import {
@@ -18,7 +18,6 @@ import {
   listOf,
   opggGet,
   pct,
-  pctText,
   playText,
   sortAugments,
 } from './opggData.js'
@@ -161,9 +160,9 @@ export function prefetchOpgg(options = {}) {
     .catch(() => {})
 }
 
-function Ico({ src, size = 22, title = '' }) {
-  if (!src) return <span className="og-ico-empty" style={{ width: size, height: size }} aria-hidden="true" />
-  return <img className="og-ico" src={src} width={size} height={size} alt="" title={title || undefined} loading="lazy" draggable={false} />
+function Ico({ src, size = 24, title = '', className = '' }) {
+  if (!src) return <span className={'og-ico-empty ' + className} style={{ width: size, height: size }} aria-hidden="true" />
+  return <img className={'og-ico ' + className} src={src} width={size} height={size} alt="" title={title || undefined} loading="lazy" draggable={false} />
 }
 
 function itemIcon(assets, id, size = 24) {
@@ -171,7 +170,7 @@ function itemIcon(assets, id, size = 24) {
   return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `装备 ${id}`} />
 }
 
-function spellIcon(assets, id, size = 24) {
+function spellIcon(assets, id, size = 28) {
   const entry = assets && assets.spells ? assets.spells[Number(id)] : null
   return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `技能 ${id}`} />
 }
@@ -181,16 +180,16 @@ function perkIcon(assets, id, size = 18) {
   return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `符文 ${id}`} />
 }
 
-function styleIcon(assets, id, size = 22) {
+function styleIcon(assets, id, size = 24) {
   const entry = assets && assets.perkStyles ? assets.perkStyles[Number(id)] : null
   return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `系 ${id}`} />
 }
 
-function ShowAll({ checked, onChange }) {
+function Check({ checked, onChange, children }) {
   return (
     <label className="og-check" onClick={(event) => event.stopPropagation()}>
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      展示全部
+      <input type="checkbox" checked={!!checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>{children}</span>
     </label>
   )
 }
@@ -201,58 +200,155 @@ function TierBadge({ tier, size = '' }) {
   return <span className={'og-tier t' + Math.max(1, Math.min(5, t)) + size}>T{t}</span>
 }
 
-function GradeBadge({ grade }) {
-  if (!grade) return <span className="og-grade none" aria-hidden="true">·</span>
-  return <span className={'og-grade g-' + grade.toLowerCase()}>{grade}</span>
+const TIER_COLORS = ['#ff7300', '#0093ff', '#00bba3', '#ffb900', '#9aa4af', '#a88a67', '#552253']
+const TIER_TEXT = ['OP', 'T1 级别', 'T2 级别', 'T3 级别', 'T4 级别', 'T5 级别', 'T6 级别']
+const AUG_TIER_NAMES = ['S', 'A', 'B', 'C', 'D', 'E', 'F']
+const AUG_TIER_CLASSES = ['s', 'a', 'b', 'c', 'd', 'e', 'f']
+const AUG_RARITY_LABELS = Object.fromEntries(AUG_RARITIES)
+const RARITY_TABS = ['all', 'kSilver', 'kGold', 'kPrismatic']
+
+function tierColor(tier) {
+  const t = Number(tier)
+  return Number.isFinite(t) && t >= 0 && t < TIER_COLORS.length ? TIER_COLORS[t] : '#c9c9c9'
 }
 
-function BuildStats({ row, apply, onApply, applyKey, applying, applyLabel }) {
+function tierTextOf(tier) {
+  const t = Number(tier)
+  if (!Number.isFinite(t) || t < 0 || t > 6) return '-'
+  return TIER_TEXT[t]
+}
+
+function rateText(value) {
+  if (value == null) return '—'
+  const n = Number(value)
+  if (!Number.isFinite(n)) return '—'
+  return `${(n * 100).toFixed(2)}%`
+}
+
+function rowWinRate(row) {
+  if (row && row.play != null && row.win != null) return row.win / (row.play || 1)
+  return row ? row.winRate : null
+}
+
+function PickWin({ row }) {
   return (
     <>
-      <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
-      <span className="og-sub" title="场次">{playText(row.play)}</span>
-      <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
-      {onApply ? (
-        <button
-          type="button"
-          className="og-apply"
-          disabled={!apply || applying === applyKey}
-          title={applyLabel || '应用到客户端'}
-          onClick={() => onApply()}
-        >{applying === applyKey ? '应用中' : '应用'}</button>
-      ) : null}
+      <div className="og-pick">
+        <span className="og-pick-rate" title="登场率">{rateText(row.pickRate)}</span>
+        <span className="og-pick-play" title="总场次">{playText(row.play)}</span>
+      </div>
+      <div className="og-winrate" title="胜率">{rateText(rowWinRate(row))}</div>
     </>
   )
 }
 
-function ChampionDetail({ championId, mode, position, detailState, assets, act, applying, runApply }) {
+function ApplyButton({ disabled, applying, onClick }) {
+  return (
+    <div className="og-btn-wrap">
+      <button type="button" className="og-apply" disabled={!!disabled} onClick={onClick}>{applying ? '应用中' : '应用'}</button>
+    </div>
+  )
+}
+
+function ItemIcons({ assets, ids }) {
+  return arr(ids).map((id, i) => (
+    <Fragment key={id + '-' + i}>
+      {i > 0 ? <span className="og-sep" aria-hidden="true">›</span> : null}
+      {itemIcon(assets, id, 24)}
+    </Fragment>
+  ))
+}
+
+function SortIcon() {
+  return (
+    <svg className="og-sort-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5.5 2.5v11M5.5 2.5L3 5M5.5 2.5L8 5M10.5 13.5v-11M10.5 13.5L8 11M10.5 13.5L13 11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function ChevronIcon() {
+  return (
+    <svg className="og-chev-ico" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function KiwiAugments({ detail, assets, augRarity, setAugRarity, augSort, setAugSort, augAdvanced, setAugAdvanced, expanded, onToggleAll }) {
+  const groups = useMemo(() => {
+    if (!detail || !Array.isArray(detail.augments) || !detail.augments.length) return []
+    const out = []
+    for (const key of RARITY_TABS) {
+      const rows = key === 'all' ? detail.augments : detail.augments.filter((a) => a.rarity === key)
+      if (!rows.length) continue
+      out.push({ key, label: AUG_RARITY_LABELS[key] || key, rows: sortAugments(rows, augSort) })
+    }
+    return out
+  }, [detail, augSort])
+  if (!groups.length) return null
+  const active = groups.find((g) => g.key === augRarity) || groups[0]
+  const visible = expanded ? active.rows : active.rows.slice(0, 16)
+  return (
+    <section className="og-card og-aug-widget">
+      <div className="og-tabs-nav" role="tablist" aria-label="强化符文品质">
+        {groups.map((g) => (
+          <button key={g.key} type="button" role="tab" aria-selected={active.key === g.key} className={'og-tab' + (active.key === g.key ? ' is-on' : '')} onClick={() => setAugRarity(g.key)}>{g.label}</button>
+        ))}
+      </div>
+      <div className="og-aug-tools">
+        <Check checked={augAdvanced} onChange={setAugAdvanced}>显示进阶数据</Check>
+        <Check checked={expanded} onChange={onToggleAll}>展示全部</Check>
+        <label className="og-aug-sort">
+          <SortIcon />
+          <select value={augSort} onChange={(event) => setAugSort(event.target.value)} aria-label="强化符文排序">
+            {AUG_SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          <ChevronIcon />
+        </label>
+      </div>
+      <div className={'og-aug-grid' + (augAdvanced ? ' advanced' : '')}>
+        {visible.map((a, index) => (
+          <div key={a.id} className="og-aug-item">
+            <span className="og-idx">#{index + 1}</span>
+            <span className={'og-aug-tier ' + (AUG_TIER_CLASSES[a.tier] || 'd')}>{AUG_TIER_NAMES[a.tier] || ''}</span>
+            <div className="og-aug-main">
+              <Ico src={a.icon} size={24} title={a.name} className={'og-aug-icon ' + (a.rarity || '')} />
+              <span className="og-aug-name">{a.name}</span>
+            </div>
+            {augAdvanced ? <span className="og-aug-chip">强度<b>{a.performance}</b></span> : null}
+            {augAdvanced ? <span className="og-aug-chip">欢迎度<b>{a.popular}</b></span> : null}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ChampionDetail({ championId, mode, position, detailState, assets, act, applying, runApply, onPickChampion }) {
   const [augRarity, setAugRarity] = useState('all')
   const [augSort, setAugSort] = useState('default')
   const [augAdvanced, setAugAdvanced] = useState(false)
   const [showAll, setShowAll] = useState({})
+  const [countersExpanded, setCountersExpanded] = useState(false)
+  const [arenaAugTab, setArenaAugTab] = useState('')
   const toggleAll = (key) => setShowAll((prev) => ({ ...prev, [key]: !prev[key] }))
   const name = championNameOf(assets, championId) || `英雄 ${championId}`
   const detail = detailState.detail
   const summary = detail && detail.summary ? detail.summary : null
-  const modeLabel = MODE_LABELS[mode] || mode
-  const posLabel = mode === 'ranked' && position && position !== 'all' ? ` · ${POSITION_LABELS[position] || position}` : ''
-
-  const augRows = useMemo(() => {
-    if (!detail || !Array.isArray(detail.augments)) return []
-    const filtered = augRarity === 'all' ? detail.augments : detail.augments.filter((a) => a.rarity === augRarity)
-    return sortAugments(filtered, augSort)
-  }, [detail, augRarity, augSort])
-
-  const augVisible = showAll.augments ? augRows : augRows.slice(0, 16)
+  const posLabel = mode === 'ranked' && position && position !== 'all' ? (POSITION_LABELS[position] || '') : ''
 
   const spells = detail ? detail.spells : []
   const runes = detail ? detail.runes : []
   const masteries = detail ? detail.skillMasteries : []
-  const items = detail && detail.items ? detail.items : { starter: [], boots: [], core: [], last: [] }
+  const items = detail && detail.items ? detail.items : { starter: [], boots: [], prism: [], core: [], last: [] }
   const counters = detail ? detail.counters : []
-  const itemBuilds = detail && detail.itemBuilds ? detail.itemBuilds : { single: [], combined: [] }
+  const allCounters = detail && Array.isArray(detail.allCounters) ? detail.allCounters : []
+  const synergies = detail && Array.isArray(detail.synergies) ? detail.synergies : []
+  const arenaGroups = detail && Array.isArray(detail.augmentGroups) ? detail.augmentGroups : []
+  const arenaActive = arenaGroups.find((g) => g.rarity === arenaAugTab) || arenaGroups[0] || null
 
-  const limit = (key, rows, n = 4) => (showAll[key] ? rows : rows.slice(0, n))
+  const limit = (key, rows, n) => (showAll[key] ? rows : rows.slice(0, n))
 
   const applySpell = (spell, idx) => {
     const payload = applySpellParams(spell)
@@ -273,271 +369,332 @@ function ChampionDetail({ championId, mode, position, detailState, assets, act, 
 
   const itemSetReady = !!(detail && buildItemSetPayload(detail, championId, name))
 
+  const hasAny = !!(detail && (
+    detail.augments.length || arenaGroups.length || synergies.length || runes.length || masteries.length
+    || (mode === 'ranked' && counters.length) || items.starter.length || items.last.length
+    || items.core.length || items.prism.length || items.boots.length
+  ))
+
+  const counterRows = countersExpanded ? allCounters : counters
+  const pickChampion = (id) => { if (typeof onPickChampion === 'function') onPickChampion(Number(id) || 0) }
+
   return (
     <div className="og-detail">
-      <div className="og-detail-head">
-        <ChampIcon id={championId} size={40} />
-        <div className="og-detail-name">
-          <b>{name}</b>
-          <span>{modeLabel}{posLabel}</span>
+      {summary ? (
+        <div className="og-ch-sum">
+          <span className="og-ch-icon" style={{ boxShadow: `0 0 0 2px ${tierColor(summary.tier)}` }}>
+            <ChampIcon id={championId} size={null} />
+          </span>
+          <div className="og-ch-main">
+            <div className="og-ch-name">{name}</div>
+            <div className="og-ch-sub">
+              <span className="og-ch-tier" style={{ color: tierColor(summary.tier) }}>{tierTextOf(summary.tier)}</span>
+              {posLabel ? <span className="og-ch-pos">{posLabel}</span> : null}
+            </div>
+          </div>
+          <div className="og-ch-stats">
+            {summary.winRate ? <div className="og-ch-stat"><span>胜率</span><b>{rateText(summary.winRate)}</b></div> : null}
+            {summary.pickRate ? <div className="og-ch-stat"><span>登场率</span><b>{rateText(summary.pickRate)}</b></div> : null}
+            {summary.banRate ? <div className="og-ch-stat"><span>禁用率</span><b>{rateText(summary.banRate)}</b></div> : null}
+          </div>
         </div>
-        {summary ? <TierBadge tier={summary.tier} size=" big" /> : null}
-        <button type="button" className="og-close" onClick={() => {}} aria-label="关闭英雄详情" style={{ display: 'none' }}>×</button>
-      </div>
+      ) : null}
 
       {detailState.loading && !detail ? <div className="og-empty">正在读取 OP.GG 详情…</div> : null}
       {detailState.error ? <div className="og-empty is-error"><span>OP.GG 详情读取失败：{detailState.error}</span></div> : null}
 
       {detail ? (
         <>
-          {summary ? (
-            <div className="og-head-stats">
-              <div><b>{pct(summary.winRate)}</b><span>胜率</span></div>
-              <div><b>{pct(summary.pickRate)}</b><span>登场率</span></div>
-              {summary.banRate != null ? <div><b>{pct(summary.banRate)}</b><span>禁用率</span></div> : null}
-              <div><b>{summary.play ? Number(summary.play).toLocaleString('zh-CN') : '—'}</b><span>场次</span></div>
-              {summary.rank ? <div><b>#{summary.rank}</b><span>排名</span></div> : null}
-            </div>
-          ) : null}
-
-          {detail.balance.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>平衡性调整</b></div>
+          {mode === 'aram' && detail.balance.length ? (
+            <section className="og-card">
+              <div className="og-card-head"><span>平衡性调整</span></div>
               <div className="og-balance">
                 {detail.balance.map((row) => (
-                  <div key={row.key} className={'og-bal-row ' + row.effect}>
-                    <span>{row.label}</span>
-                    <b>{row.text}</b>
+                  <div key={row.key} className="og-bal-item">
+                    <span className="og-bal-k">{row.label}</span>
+                    <b className={'og-bal-v ' + (row.effect === 'buff' ? 'buff' : 'nerf')}>{row.text}</b>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
+          ) : null}
+
+          {mode === 'ranked' && counters.length ? (
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>{countersExpanded ? '所有对位' : '劣势对位'}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={countersExpanded}
+                  className={'og-switch' + (countersExpanded ? ' is-on' : '')}
+                  onClick={() => setCountersExpanded((v) => !v)}
+                >
+                  <span className="og-switch-knob" aria-hidden="true" />
+                  <span className="og-switch-text">{countersExpanded ? '所有' : '劣势'}</span>
+                </button>
+              </div>
+              <div className="og-counters">
+                {counterRows.map((c) => {
+                  const wr = c.winRate != null ? c.winRate : (c.play ? c.win / c.play : null)
+                  const good = wr != null && wr > 0.5
+                  return (
+                    <button key={c.championId} type="button" className="og-counter" title={`${championNameOf(assets, c.championId) || `英雄 ${c.championId}`} · 对位胜 ${c.win}/${c.play}`} onClick={() => pickChampion(c.championId)}>
+                      <ChampIcon id={c.championId} size={32} />
+                      <span className={'og-counter-wr ' + (countersExpanded ? (good ? 'good' : 'bad') : 'bad')} title="胜率">{rateText(wr)}</span>
+                      <span className="og-counter-play" title="总场次">{playText(c.play)}</span>
+                    </button>
+                  )
+                })}
+                {!counterRows.length ? <div className="og-counters-empty">暂无数据</div> : null}
+              </div>
+            </section>
           ) : null}
 
           {mode === 'aram_mayhem' ? (
-            <div className="og-sec">
-              <div className="og-sec-head">
-                <b>强化符文</b>
-                <div className="og-aug-tabs" role="tablist" aria-label="强化符文品质">
-                  {AUG_RARITIES.map(([key, label]) => (
-                    <button key={key} type="button" role="tab" aria-selected={augRarity === key} className={'og-aug-tab' + (augRarity === key ? ' is-on' : '')} onClick={() => setAugRarity(key)}>{label}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="og-aug-tools">
-                <label className="og-check">
-                  <input type="checkbox" checked={augAdvanced} onChange={(event) => setAugAdvanced(event.target.checked)} />
-                  显示进阶数据
-                </label>
-                <ShowAll checked={!!showAll.augments} onChange={() => toggleAll('augments')} />
-                <select className="og-mini-select" aria-label="强化符文排序" value={augSort} onChange={(event) => setAugSort(event.target.value)}>
-                  {AUG_SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-                </select>
-              </div>
-              {augVisible.length ? (
-                <div className="og-aug-grid">
-                  {augVisible.map((a, index) => (
-                    <div key={a.id} className="og-aug-row" title={a.name}>
-                      <span className="og-aug-idx">#{index + 1}</span>
-                      <GradeBadge grade={a.grade} />
-                      <Ico src={a.icon} size={26} title={a.name} />
-                      <span className="og-aug-name">{a.name}</span>
-                      {augAdvanced ? <span className="og-aug-meta">强度 {a.performance.toFixed(2)} · 热门 {a.popular.toFixed(2)}%</span> : null}
-                    </div>
-                  ))}
-                </div>
-              ) : <div className="og-empty">OP.GG 暂无这个英雄的强化符文数据</div>}
-            </div>
+            <KiwiAugments
+              detail={detail}
+              assets={assets}
+              augRarity={augRarity}
+              setAugRarity={setAugRarity}
+              augSort={augSort}
+              setAugSort={setAugSort}
+              augAdvanced={augAdvanced}
+              setAugAdvanced={setAugAdvanced}
+              expanded={!!showAll.augments}
+              onToggleAll={() => toggleAll('augments')}
+            />
           ) : null}
 
           {spells.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>召唤师技能</b><ShowAll checked={!!showAll.spells} onChange={() => toggleAll('spells')} /></div>
-              <div className="og-rows">
-                {limit('spells', spells).map((row, index) => (
-                  <div key={index} className="og-build-row">
-                    <span className="og-idx">#{index + 1}</span>
-                    <span className="og-build-icons">{arr(row.ids).map((id) => spellIcon(assets, id, 24))}</span>
-                    <BuildStats row={row} apply={act} applying={applying} applyKey={'spell:' + index} onApply={act ? () => applySpell(row, index) : null} applyLabel="设置召唤师技能" />
-                  </div>
-                ))}
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>召唤师技能</span>
+                <Check checked={!!showAll.spells} onChange={() => toggleAll('spells')}>展示全部</Check>
               </div>
-            </div>
+              {limit('spells', spells, 2).map((row, index) => (
+                <div key={index} className="og-line">
+                  <span className="og-idx">#{index + 1}</span>
+                  <span className="og-icons">{arr(row.ids).map((id) => spellIcon(assets, id, 28))}</span>
+                  <div className="og-desc">
+                    <PickWin row={row} />
+                    <ApplyButton disabled={!act || applying === 'spell:' + index} applying={applying === 'spell:' + index} onClick={() => applySpell(row, index)} />
+                  </div>
+                </div>
+              ))}
+            </section>
           ) : null}
 
           {runes.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>符文配法</b><ShowAll checked={!!showAll.runes} onChange={() => toggleAll('runes')} /></div>
-              <div className="og-rows">
-                {limit('runes', runes).map((row, index) => (
-                  <div key={index} className="og-build-row rune">
-                    <span className="og-idx">#{index + 1}</span>
-                    <span className="og-rune-lines">
-                      <span className="og-rune-line">{styleIcon(assets, row.primaryStyleId, 22)}{arr(row.primaryRuneIds).map((id) => perkIcon(assets, id, 18))}</span>
-                      <span className="og-rune-line">{styleIcon(assets, row.subStyleId, 18)}{arr(row.secondaryRuneIds).map((id) => perkIcon(assets, id, 16))}{arr(row.statShardIds).map((id) => perkIcon(assets, id, 14))}</span>
-                    </span>
-                    <BuildStats row={row} apply={act} applying={applying} applyKey={'rune:' + index} onApply={act ? () => applyRunes(row, index) : null} applyLabel="写入并套用符文页" />
-                  </div>
-                ))}
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>符文配法</span>
+                <Check checked={!!showAll.runes} onChange={() => toggleAll('runes')}>展示全部</Check>
               </div>
-              <div className="og-sec-note">应用时会创建或替换客户端符文页。</div>
-            </div>
+              {limit('runes', runes, 2).map((row, index) => (
+                <div key={index} className="og-line og-rune-row">
+                  <span className="og-idx">#{index + 1}</span>
+                  <div className="og-rune-main">
+                    <div className="og-rune-line">
+                      {styleIcon(assets, row.primaryStyleId, 24)}
+                      {arr(row.primaryRuneIds).map((id) => perkIcon(assets, id, 18))}
+                    </div>
+                    <div className="og-rune-line">
+                      {styleIcon(assets, row.subStyleId, 24)}
+                      {arr(row.secondaryRuneIds).map((id) => perkIcon(assets, id, 18))}
+                      <span className="og-rune-gap" aria-hidden="true" />
+                      {arr(row.statShardIds).map((id) => perkIcon(assets, id, 18))}
+                    </div>
+                  </div>
+                  <div className="og-desc">
+                    <PickWin row={row} />
+                    <ApplyButton disabled={!act || applying === 'rune:' + index} applying={applying === 'rune:' + index} onClick={() => applyRunes(row, index)} />
+                  </div>
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {synergies.length ? (
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>搭配</span>
+                <Check checked={!!showAll.synergies} onChange={() => toggleAll('synergies')}>展示全部</Check>
+              </div>
+              {limit('synergies', synergies, 4).map((s, index) => (
+                <div key={s.championId} className="og-line">
+                  <span className="og-idx og-syn-idx">#{index + 1}</span>
+                  <button type="button" className="og-syn-main" onClick={() => pickChampion(s.championId)}>
+                    <ChampIcon id={s.championId} size={24} />
+                    <span>{championNameOf(assets, s.championId) || `英雄 ${s.championId}`}</span>
+                  </button>
+                  <div className="og-desc">
+                    <div className="og-syn-val"><b>{s.avgPlace != null ? s.avgPlace.toFixed(2) : '—'}</b><span>平均排名</span></div>
+                    <div className="og-syn-val"><b>{s.firstRate != null ? rateText(s.firstRate) : '—'}</b><span>第一</span></div>
+                    <div className="og-syn-val"><b>{rateText(s.pickRate)}</b><span title="总场次">{playText(s.play)}</span></div>
+                    <div className="og-syn-val"><b>{rateText(s.winRate)}</b><span>胜率</span></div>
+                  </div>
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {arenaGroups.length && arenaActive ? (
+            <section className="og-card">
+              <div className="og-card-head og-tabs-head">
+                <div className="og-tabs-nav" role="tablist" aria-label="强化符文品质">
+                  {arenaGroups.map((g) => (
+                    <button key={g.rarity} type="button" role="tab" aria-selected={arenaActive.rarity === g.rarity} className={'og-tab' + (arenaActive.rarity === g.rarity ? ' is-on' : '')} onClick={() => setArenaAugTab(g.rarity)}>{AUG_RARITY_LABELS[g.rarity] || g.rarity}</button>
+                  ))}
+                </div>
+                <Check checked={!!showAll.arenaAug} onChange={() => toggleAll('arenaAug')}>展示全部</Check>
+              </div>
+              {limit('arenaAug', arenaActive.rows, 4).map((a, index) => (
+                <div key={a.id} className="og-line">
+                  <span className="og-idx og-arena-idx">#{index + 1}</span>
+                  <div className="og-aug-main">
+                    <Ico src={a.icon} size={24} title={a.name} className={'og-aug-icon ' + a.rarity} />
+                    <span className="og-aug-name">{a.name}</span>
+                  </div>
+                  <div className="og-desc"><PickWin row={a} /></div>
+                </div>
+              ))}
+            </section>
           ) : null}
 
           {masteries.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>技能点法</b><ShowAll checked={!!showAll.skills} onChange={() => toggleAll('skills')} /></div>
-              <div className="og-rows">
-                {limit('skills', masteries, 3).map((row, index) => {
-                  const build = arr(row.builds)[0] || null
-                  const order = build ? build.order : []
-                  const statsRow = build ? { ...row, pickRate: build.pickRate != null ? build.pickRate : row.pickRate, play: build.play || row.play, winRate: build.winRate != null ? build.winRate : row.winRate } : row
-                  return (
-                    <div key={index} className="og-skill-row2">
-                      <div className="og-build-row">
-                        <span className="og-idx">#{index + 1}</span>
-                        <span className="og-skill-prio">{arr(row.ids).map((code, i) => <span key={code + i}>{i ? ' > ' : ''}<b className={'og-skill-code q' + code.toLowerCase()}>{code}</b></span>)}</span>
-                        <BuildStats row={statsRow} apply={null} applying={applying} />
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>技能点法</span>
+                {masteries.length > 2 ? <Check checked={!!showAll.skills} onChange={() => toggleAll('skills')}>展示全部</Check> : null}
+              </div>
+              {limit('skills', masteries, 2).map((row, index) => {
+                const build = arr(row.builds)[0] || null
+                const order = build ? build.order : []
+                return (
+                  <div key={index} className="og-skill-row">
+                    <span className="og-idx og-skill-idx">#{index + 1}</span>
+                    <div className="og-skill-main">
+                      <div className="og-skill-prio">
+                        {arr(row.ids).map((code, i) => (
+                          <Fragment key={code + i}>
+                            {i > 0 ? <span className="og-sep" aria-hidden="true">›</span> : null}
+                            <span className={'og-skill-box ' + String(code).toLowerCase()}>{code}</span>
+                          </Fragment>
+                        ))}
                       </div>
                       {order.length ? (
                         <div className="og-skill-order">
-                          {order.map((code, i) => <span key={i} className={'og-skill og-skill-' + String(code).toLowerCase()}>{code}</span>)}
+                          {order.map((code, i) => (
+                            <span key={i} className={'og-skill-box og-order-box ' + String(code).toLowerCase() + (/^[QWER]$/.test(String(code)) ? ' single' : '')}>{code}</span>
+                          ))}
                         </div>
                       ) : null}
                     </div>
-                  )
-                })}
-              </div>
-            </div>
+                    <div className="og-desc"><PickWin row={row} /></div>
+                  </div>
+                )
+              })}
+            </section>
           ) : null}
 
           {itemSetReady ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>方案应用</b></div>
+            <section className="og-card">
+              <div className="og-card-head"><span>方案应用</span></div>
               <div className="og-set-apply">
                 <span>导入当前装备方案</span>
-                <button type="button" className="og-apply" disabled={!act || applying === 'items'} onClick={applyItems}>{applying === 'items' ? '应用中' : '应用'}</button>
+                <ApplyButton disabled={!act || applying === 'items'} applying={applying === 'items'} onClick={applyItems} />
               </div>
-            </div>
+            </section>
           ) : null}
 
           {items.starter.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>初始装备</b><ShowAll checked={!!showAll.starter} onChange={() => toggleAll('starter')} /></div>
-              <div className="og-rows">
-                {limit('starter', items.starter).map((row, index) => (
-                  <div key={index} className="og-item-row">
-                    <span className="og-idx">#{index + 1}</span>
-                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 24))}</span>
-                    <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
-                    <span className="og-sub" title="场次">{playText(row.play)}</span>
-                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
-                  </div>
-                ))}
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>初始装备</span>
+                {items.starter.length > 4 ? <Check checked={!!showAll.starter} onChange={() => toggleAll('starter')}>展示全部</Check> : null}
               </div>
-            </div>
+              {limit('starter', items.starter, 4).map((row, index) => (
+                <div key={index} className="og-line">
+                  <span className="og-idx">#{index + 1}</span>
+                  <span className="og-icons"><ItemIcons assets={assets} ids={row.ids} /></span>
+                  <div className="og-desc"><PickWin row={row} /></div>
+                </div>
+              ))}
+            </section>
           ) : null}
 
           {items.boots.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>鞋子</b><ShowAll checked={!!showAll.boots} onChange={() => toggleAll('boots')} /></div>
-              <div className="og-item-grid two">
-                {limit('boots', items.boots).map((row, index) => (
-                  <div key={index} className="og-item-row two">
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>鞋子</span>
+                {items.boots.length > 4 ? <Check checked={!!showAll.boots} onChange={() => toggleAll('boots')}>展示全部</Check> : null}
+              </div>
+              <div className="og-item-grid">
+                {limit('boots', items.boots, 4).map((row, index) => (
+                  <div key={index} className="og-line">
                     <span className="og-idx">#{index + 1}</span>
-                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 22))}</span>
-                    <span className="og-item-meta"><b title="出场率">{pct(row.pickRate)}</b><em title="场次">{playText(row.play)}</em></span>
-                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                    <span className="og-icons"><ItemIcons assets={assets} ids={row.ids} /></span>
+                    <div className="og-desc"><PickWin row={row} /></div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
+          ) : null}
+
+          {items.prism.length ? (
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>棱彩阶装备</span>
+                {items.prism.length > 4 ? <Check checked={!!showAll.prism} onChange={() => toggleAll('prism')}>展示全部</Check> : null}
+              </div>
+              <div className="og-item-grid">
+                {limit('prism', items.prism, 4).map((row, index) => (
+                  <div key={index} className="og-line">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-icons"><ItemIcons assets={assets} ids={row.ids} /></span>
+                    <div className="og-desc"><PickWin row={row} /></div>
+                  </div>
+                ))}
+              </div>
+            </section>
           ) : null}
 
           {items.core.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>核心装备</b><ShowAll checked={!!showAll.core} onChange={() => toggleAll('core')} /></div>
-              <div className="og-rows">
-                {limit('core', items.core).map((row, index) => (
-                  <div key={index} className="og-item-row">
-                    <span className="og-idx">#{index + 1}</span>
-                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 24))}</span>
-                    <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
-                    <span className="og-sub" title="场次">{playText(row.play)}</span>
-                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
-                  </div>
-                ))}
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>核心装备</span>
+                {items.core.length > 4 ? <Check checked={!!showAll.core} onChange={() => toggleAll('core')}>展示全部</Check> : null}
               </div>
-            </div>
+              {limit('core', items.core, 4).map((row, index) => (
+                <div key={index} className="og-line">
+                  <span className="og-idx">#{index + 1}</span>
+                  <span className="og-icons"><ItemIcons assets={assets} ids={row.ids} /></span>
+                  <div className="og-desc"><PickWin row={row} /></div>
+                </div>
+              ))}
+            </section>
           ) : null}
 
           {items.last.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>装备</b><ShowAll checked={!!showAll.last} onChange={() => toggleAll('last')} /></div>
-              <div className="og-item-grid two">
-                {limit('last', items.last).map((row, index) => (
-                  <div key={index} className="og-item-row two">
+            <section className="og-card">
+              <div className="og-card-head">
+                <span>装备</span>
+                {items.last.length > 8 ? <Check checked={!!showAll.last} onChange={() => toggleAll('last')}>展示全部</Check> : null}
+              </div>
+              <div className="og-item-grid">
+                {limit('last', items.last, 8).map((row, index) => (
+                  <div key={index} className="og-line">
                     <span className="og-idx">#{index + 1}</span>
-                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 22))}</span>
-                    <span className="og-item-meta"><b title="出场率">{pct(row.pickRate)}</b><em title="场次">{playText(row.play)}</em></span>
-                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                    <span className="og-icons"><ItemIcons assets={assets} ids={row.ids} /></span>
+                    <div className="og-desc"><PickWin row={row} /></div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           ) : null}
 
-          {counters.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>对位数据</b><ShowAll checked={!!showAll.counters} onChange={() => toggleAll('counters')} /></div>
-              <div className="og-counter-grid">
-                {limit('counters', counters, 8).map((row) => (
-                  <div key={row.championId} className="og-counter-row" title={`${championNameOf(assets, row.championId)} · 对位胜 ${row.win}/${row.play}`}>
-                    <ChampIcon id={row.championId} size={22} />
-                    <span className="og-counter-name">{championNameOf(assets, row.championId) || `英雄 ${row.championId}`}</span>
-                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')}>{pct(row.winRate)}</b>
-                    <span className="og-sub">{playText(row.play)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {itemBuilds.single.length || itemBuilds.combined.length ? (
-            <div className="og-sec">
-              <div className="og-sec-head"><b>按顺序出装</b></div>
-              <div className="og-prog">
-                {itemBuilds.single.slice(0, 4).map((stage) => (
-                  <div key={'s' + stage.order} className="og-prog-row">
-                    <span className="og-idx">单件 {stage.order}</span>
-                    <span className="og-prog-builds">
-                      {stage.builds.slice(0, 3).map((build, i) => (
-                        <span key={i} className="og-prog-build" title={`出场率 ${pct(build.pickRate)} · 胜率 ${pct(build.winRate)}`}>
-                          {arr(build.ids).map((id) => itemIcon(assets, id, 20))}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                ))}
-                {itemBuilds.combined.slice(0, 4).map((stage) => (
-                  <div key={'c' + stage.order} className="og-prog-row">
-                    <span className="og-idx">组合 {stage.order}</span>
-                    <span className="og-prog-builds">
-                      {stage.builds.slice(0, 3).map((build, i) => (
-                        <span key={i} className="og-prog-build" title={`出场率 ${pct(build.pickRate)} · 胜率 ${pct(build.winRate)}`}>
-                          {arr(build.ids).map((id) => itemIcon(assets, id, 20))}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {!detail.balance.length && !detail.augments.length && !spells.length && !runes.length && !masteries.length && !items.starter.length && !items.boots.length && !items.core.length && !items.last.length && !counters.length ? (
-            <div className="og-empty">OP.GG 暂无这个英雄的详细数据</div>
-          ) : null}
+          {!hasAny ? <div className="og-card og-card-empty">暂无数据</div> : null}
         </>
       ) : null}
     </div>
@@ -630,6 +787,15 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
     setActive(row.id)
     setActivePosition(row.position || '')
   }, [])
+
+  const pickChampionById = useCallback((id) => {
+    const row = listState.rows.find((item) => Number(item.id) === Number(id))
+    if (row) openChampion(row)
+    else {
+      setActive(Number(id) || 0)
+      setActivePosition('')
+    }
+  }, [listState.rows, openChampion])
 
   const runApply = useCallback(async (key, payload, okText) => {
     if (typeof act !== 'function' || !payload) return
@@ -736,6 +902,7 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
             act={act}
             applying={applying}
             runApply={runApply}
+            onPickChampion={pickChampionById}
           />
         ) : (
           <div className="og-empty">点左侧任意英雄查看 OP.GG 详情</div>

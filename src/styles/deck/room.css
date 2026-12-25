@@ -4,11 +4,10 @@
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 292px;
-  grid-template-rows: minmax(0, max-content) minmax(0, 1fr) 112px;
+  grid-template-rows: minmax(0, max-content) minmax(0, 1fr);
   grid-template-areas:
     "wall friends"
-    "head friends"
-    "team team";
+    "head friends";
   column-gap: 14px;
   background: var(--lb-bg-0);
 }
@@ -259,9 +258,9 @@
   .lb-team { grid-template-columns: 240px minmax(0, 1fr) 330px; gap: 12px; }
   .lb-start-why { display: none; }
 }
-/* 窗口高度不足：压缩顶栏与底栏，给卡墙留高度 */
+/* 窗口高度不足：压缩顶栏，给卡墙留高度 */
 @media (max-height: 780px) {
-  .cl-page.lb-room { grid-template-rows: minmax(0, max-content) minmax(0, 1fr) 96px; }
+  .cl-page.lb-room { grid-template-rows: minmax(0, max-content) minmax(0, 1fr); }
   .lb-room-head { height: 58px; }
   .lb-room-body { padding-top: 12px; padding-bottom: 4px; }
 }

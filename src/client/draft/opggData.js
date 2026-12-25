@@ -383,7 +383,7 @@ export function buildAugmentRows(augmentsJson, augmentMeta, assets) {
 
 export function sortAugments(rows, sort) {
   const list = arr(rows).slice()
-  if (sort === 'popular') return list.sort((a, b) => b.popular - a.popular || b.performance - a.performance)
+  if (sort === 'popular') return list.sort((a, b) => b.popular - a.popular)
   if (sort === 'performance') {
     return list.sort((a, b) => {
       if (a.popular === 0 && b.popular !== 0) return 1
@@ -391,7 +391,59 @@ export function sortAugments(rows, sort) {
       return b.performance - a.performance
     })
   }
-  return list.sort((a, b) => a.tier - b.tier || b.performance - a.performance)
+  return list.sort((a, b) => a.tier - b.tier)
+}
+
+// 强化符文（非海克斯：augment_group 按品质分组，1 白银 / 4 黄金 / 8 棱彩）
+export function buildAugmentGroups(data, assets = null) {
+  const groups = arr(data && data.augment_group)
+    .map((group) => {
+      const rarity = rarityKey(group && group.rarity)
+      const rows = arr(group && group.augments)
+        .map((item) => {
+          const id = Number(item && item.id) || 0
+          if (!id) return null
+          const play = Number(item.play) || 0
+          const win = Number(item.win) || 0
+          const local = assets && assets.augments ? assets.augments[id] : null
+          return {
+            id,
+            name: (local && local.name) || `强化符文 ${id}`,
+            icon: (local && local.icon) || null,
+            play,
+            win,
+            winRate: play > 0 ? win / play : null,
+            pickRate: numOrNull(item.pick_rate),
+          }
+        })
+        .filter(Boolean)
+      if (!rarity || !rows.length) return null
+      return { rarity, rows }
+    })
+    .filter(Boolean)
+  return groups
+}
+
+export function normalizeSynergies(list) {
+  return arr(list)
+    .map((row) => {
+      const championId = Number(row && (row.champion_id != null ? row.champion_id : row.championId)) || 0
+      if (!championId) return null
+      const play = Number(row.play) || 0
+      const win = Number(row.win) || 0
+      const firstPlace = Number(row.first_place) || 0
+      const totalPlace = Number(row.total_place) || 0
+      return {
+        championId,
+        play,
+        win,
+        pickRate: numOrNull(row.pick_rate),
+        winRate: play > 0 ? win / play : null,
+        firstRate: play > 0 ? firstPlace / play : null,
+        avgPlace: play > 0 ? totalPlace / play : null,
+      }
+    })
+    .filter(Boolean)
 }
 
 function summaryOf(data, listRow, position, mode = '') {
@@ -430,6 +482,8 @@ export function buildDetail({ mode, championId, json, augmentsJson = null, augme
     summary,
     balance: mode === 'aram' || mode === 'aram_mayhem' ? buildBalanceAdjustments(balanceRow) : [],
     augments: mode === 'aram_mayhem' ? (buildAugmentRows(augmentsJson, augmentMeta, assets) || []) : [],
+    augmentGroups: buildAugmentGroups(data, assets),
+    synergies: normalizeSynergies(data.synergies),
     spells: normalizePickRows(data.summoner_spells, { withIds: true }),
     runes: normalizeRunes(data.runes),
     skillMasteries: normalizeSkillMasteries(data.skill_masteries),
@@ -437,6 +491,7 @@ export function buildDetail({ mode, championId, json, augmentsJson = null, augme
     items: {
       starter: normalizePickRows(data.starter_items, { withIds: true }),
       boots: normalizePickRows(data.boots, { withIds: true }),
+      prism: normalizePickRows(data.prism_items, { withIds: true }),
       core: normalizePickRows(data.core_items, { withIds: true }),
       last: normalizePickRows(data.last_items, { withIds: true }),
     },
@@ -444,7 +499,8 @@ export function buildDetail({ mode, championId, json, augmentsJson = null, augme
       single: normalizeItemStages(data.single_items),
       combined: normalizeItemStages(data.combination_items),
     },
-    counters: normalizeCounters(countersRaw).sort((a, b) => (b.winRate || 0) - (a.winRate || 0)),
+    counters: normalizeCounters(countersRaw),
+    allCounters: normalizeCounters(data.counters).sort((a, b) => (b.winRate || 0) - (a.winRate || 0)),
   }
 }
 

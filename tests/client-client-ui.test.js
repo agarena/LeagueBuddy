@@ -83,9 +83,11 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
 
   // 房间：英雄卡墙 + 好友列 + 队伍合体；匹配与接受对局都在房间内完成
   const room = read('src/client/room/RoomScreen.jsx')
-  for (const text of ['lb-room-head', 'lb-wall', 'lb-seat-empty', 'startBlockReason', 'AutomationSwitches', 'FriendList', 'PlayerCard', 'TeamBar', 'ReadyCheckDialog', 'useRoomStats', 'useTeamSynergy', '切换模式', '离开房间', '开始匹配', '开始游戏', '取消准备', '正在匹配', '取消匹配']) {
+  for (const text of ['lb-room-head', 'lb-wall', 'lb-seat-empty', 'startBlockReason', 'AutomationSwitches', 'FriendList', 'PlayerCard', 'ReadyCheckDialog', 'useRoomStats', '切换模式', '离开房间', '开始匹配', '开始游戏', '取消准备', '正在匹配', '取消匹配']) {
     assert.ok(room.includes(text), `RoomScreen missing ${text}`)
   }
+  assert.equal(room.includes('TeamBar'), false, '房间底部个人整体战绩条已下线')
+  assert.equal(room.includes('useTeamSynergy'), false, '房间页不再请求队伍合体战绩')
   const stats = read('src/client/room/roomStats.js')
   assert.match(stats, /ROOM_STATS_COUNT = 1000/, '房间角色固定按 1000 场分析')
   assert.match(stats, /ROOM_HISTORY_COUNT = 50/, '历史列表最多展示最近 50 场')
@@ -144,7 +146,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   }
   const opgg = read('src/client/draft/OpggTab.jsx')
   for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggGet', 'selectedChampionId', 'listOf', 'og-retry', '数据格式异常']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
-  for (const text of ['平衡性调整', '强化符文', '召唤师技能', '符文配法', '技能点法', '方案应用', '初始装备', '鞋子', '核心装备', '对位数据', '按顺序出装', '显示进阶数据', '展示全部']) {
+  for (const text of ['平衡性调整', '强化符文', '召唤师技能', '符文配法', '技能点法', '方案应用', '初始装备', '鞋子', '棱彩阶装备', '核心装备', '劣势对位', '所有对位', '显示进阶数据', '展示全部', 'og-ch-sum', 'og-aug-grid', 'og-tabs-nav', 'og-card']) {
     assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
   }
   const opggData = read('src/client/draft/opggData.js')
@@ -158,7 +160,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   const opggIpc = read('electron/opgg-ipc.js')
   for (const text of ['CACHE_TTL_MS', 'inflight', 'force']) assert.ok(opggIpc.includes(text), `opgg-ipc missing ${text}`)
   assert.ok(read('core/in-game/opgg-kr.js').includes('Promise.all'), '海克斯榜单与平均数据并行请求')
-  assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*linear-gradient\(180deg, #ff8b88, #d94f4c\)/)
+  assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*border: 1px solid rgba\(255, 111, 107, 0\.55\)[^}]*background: transparent[^}]*color: #ff8f8c/)
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 
   // 对局中 / 结算

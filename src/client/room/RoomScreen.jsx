@@ -1,5 +1,6 @@
-// 房间（含匹配）：顶栏（模式 + 开始 / 取消匹配 + 自动化开关 + 离开）→ 英雄卡墙 + 好友列 → 队伍合体战绩。
+// 房间（含匹配）：顶栏（模式 + 开始 / 取消匹配 + 自动化开关 + 离开）→ 英雄卡墙 + 好友列。
 // 匹配不再单独做页面：匹配中时「开始匹配」变成计时按钮，找到对局时在房间上方弹接受提醒。
+// 底部「个人整体战绩 / 队伍合体战绩」条已下线（用户反馈过于简陋，待重新设计；战绩条组件与样式保留）。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconBot, IconPlus, IconSliders, IconSwords, IconTarget } from '../../components/Icon.jsx'
 import { STATS_MODE_LABELS, formatClock, partyReadySummary, premadeBlockReason, premadeText, premadeSizesOf, roomMemberDisplayName, statsModeForQueue } from '../../lib/clientRoom.js'
@@ -10,9 +11,7 @@ import AutomationSwitches from './AutomationSwitches.jsx'
 import FriendList from './FriendList.jsx'
 import PlayerCard from './PlayerCard.jsx'
 import ReadyCheckDialog from './ReadyCheckDialog.jsx'
-import TeamBar from './TeamBar.jsx'
 import { useRoomStats } from './useRoomStats.js'
-import { useTeamSynergy } from './useTeamSynergy.js'
 
 const CATEGORY_GLYPHS = { pvp: IconSwords, ai: IconBot, training: IconTarget, custom: IconSliders }
 
@@ -54,8 +53,6 @@ export default function RoomScreen({
   const statsMode = activeMode === 'all' || scopeAll ? 'all' : activeMode
   const scopeLabel = STATS_MODE_LABELS[statsMode] || '全部模式'
   const memberStats = useRoomStats({ api, visible, lobbyExists: !!lobby.exists, members, activeMode: statsMode, refreshNonce, summoner })
-  const puuids = useMemo(() => members.map((m) => m.puuid).filter(Boolean), [members])
-  const synergy = useTeamSynergy({ api, visible, puuids, mode: statsMode, refreshNonce })
   const [focusNonce, setFocusNonce] = useState(0)
   const searchRef = useRef(null)
   const [memberNames, setMemberNames] = useState({})
@@ -263,16 +260,6 @@ export default function RoomScreen({
         inputRef={searchRef}
         focusNonce={focusNonce}
         inviteEnabled={hasMode && !modeLocked}
-      />
-
-      <TeamBar
-        synergy={synergy.data}
-        loading={synergy.loading}
-        error={synergy.error}
-        scopeLabel={scopeLabel}
-        memberCount={members.length}
-        assets={assets}
-        now={now}
       />
 
       {readyCheck && readyCheck.active ? (

@@ -193,7 +193,7 @@ async function main() {
         await page.screenshot({ path: path.join(OUT, `room-${vp.name}.png`) })
         check(info.overflowCount === 0 && !info.overflowX && !info.docOverflow, `房间 ${vp.name}：存在越界/横向溢出 ${info.overflow.slice(0, 4).join(' | ')}`)
         check(info.badCards === 0, `房间 ${vp.name}：${info.badCards} 张玩家卡内容溢出`)
-        check(info.friend && info.team && info.wall && info.friend.h > 0 && info.team.h > 0, `房间 ${vp.name}：好友列 / 队伍合体缺失`)
+        check(info.friend && info.wall && info.friend.h > 0, `房间 ${vp.name}：好友列 / 卡墙缺失`)
         await page.close()
       }
 

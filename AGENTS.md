@@ -6,9 +6,9 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 本地最新版本（源码 / 测试版） | **1.1.106**（内部更新，尚未发布到下载页；测试版打包后更新到 `release/current/`） |
+| 本地最新版本（源码 / 测试版） | **1.1.107**（内部更新，尚未发布到下载页；测试版打包后更新到 `release/current/`） |
 | 本地最新提交 | `main` 分支最新提交（单分支开发，不再列出旧分支；旧分支与临时 worktree 已清理） |
-| 本地测试版产物 | 1.1.106 快速同步：`release/current/LeagueBuddy/` 已更新为 1.1.106（保留 `程序文件\userdata\`，未生成 zip；上一份完整 zip 为 `LeagueBuddy-1.1.84-202612251030-x64.zip`，SHA256 `62F162CDA2D2A806433BAF0A4758F50EF4D62F5B1B58D8DD8B9C2051C03846A8`） |
+| 本地测试版产物 | 1.1.107 快速同步：`release/current/LeagueBuddy/` 已更新为 1.1.107（保留 `程序文件\userdata\`，未生成 zip；上一份完整 zip 为 `LeagueBuddy-1.1.84-202612251030-x64.zip`，SHA256 `62F162CDA2D2A806433BAF0A4758F50EF4D62F5B1B58D8DD8B9C2051C03846A8`） |
 | 对外发布版（下载页当前版本） | **1.1.38**（2026-12-22 发布） |
 | 线上安装包 | `LeagueBuddy-1.1.38-202612222224-x64.zip`，127,899,847 B，SHA256 `441329610B596E87ABF30185CDCEEDD946D09ED41F88C9C638B0E0EDA743B8D4` |
 | 内测版下载入口 | 当前无内测入口；入口页面版本保留在提交 `b26fc4c`，待需要时可原样加回（`tests/site.test.js` 的内测断言为存在才校验） |
@@ -189,3 +189,4 @@ build/       应用图标
 - 特殊模式建房：斗魂竞技场、云顶之弈、经典模式、轮换模式及其他非标准人机分组（`BUILDABLE_GROUPS` 之外的队列）在模式菜单标注「暂未支持」且不提供建房，`planAction('lobby:create')` 会直接拒绝；后续逐个测试通过后在 `core/client/room.js` 的 `BUILDABLE_GROUPS` 放开。
 - 封号查询：顶栏「封号查询」页签已移除（`src/App.jsx` 不再挂载 `BanQueryPage`，页面文件 `src/pages/BanQueryPage.jsx`、IPC、preload、设置与本地存储保留），当前先搁置；恢复时把页签与 `BanQueryPageMemo` 重新挂回 `src/App.jsx`。页面、收藏、批量管理与本地存储已完成；当前接入第三方 4png / cseu 接口，需要填写对应的 Token / Key（4png 注册免费，免费与付费仅查询速率不同；旧的免密接口 `api.zai1.com` 已停用并提示迁移到 4png）。直连官方方案调研结论：腾讯游戏安全中心处罚查询接口 `https://gamesafe.qq.com/api/proxy/punish_query` 支持通过 `user_id` 传 QQ 号查询处罚/冻结记录，但需要有效的腾讯游戏安全中心登录态，未登录返回 `GsError -6 <auth failed>`，不是免鉴权公开接口。该直连方案未实现，封号查询当前先搁置。
 - 匹配音乐：房间顶栏「匹配音乐」开关已移除（`AutomationSwitches.jsx` 不再渲染，`electron/in-game-service.js` 不再在匹配中静音客户端，设置项 `automation.queueMusic` 已删除），后续不再做。
+- 房间底部「个人整体战绩 / 队伍合体战绩」条：已下线（`src/client/room/RoomScreen.jsx` 不再挂载 `TeamBar`，`TeamBar.jsx`、`useTeamSynergy.js` 与 `.lb-team*` 样式保留，房间布局去掉底部固定行），原因：用户反馈当前样式太丑、是减分项。后续重新设计后再决定是否放回，需求记录在 `docs/待办需求.md`。
