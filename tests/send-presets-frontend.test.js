@@ -123,6 +123,47 @@ test('其余面板（打野、组队、固定文案、高级模式脚本）独�
   assert.ok(ctHtml.includes('请先保存当前修改') || !ctHtml.includes('请先保存当前修改'))
 })
 
+function loadVirtualExports(entryCode) {
+  const out = buildSync({
+    stdin: { contents: entryCode, resolveDir: ROOT, loader: 'jsx' },
+    bundle: true,
+    write: false,
+    format: 'cjs',
+    platform: 'node',
+    target: 'node18',
+    jsx: 'automatic',
+    external: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+  })
+  const entry = path.join(ROOT, '__virtual_test_entry__.js')
+  const loaded = new Module(entry, module)
+  loaded.filename = entry
+  loaded.paths = Module._nodeModulePaths(ROOT)
+  loaded._compile(out.outputFiles[0].text, entry)
+  return loaded.exports
+}
+
+test('禁用按钮外层 span 携带原因提示，非管理员禁用状态下悬停即可看到原因', () => {
+  const { PresetSendControls, SendEnvContext } = loadVirtualExports(
+    "export { PresetSendControls } from './src/features/send-presets/ak/PresetWidgets.jsx'; export { SendEnvContext } from './src/features/send-presets/sendEnv.js'"
+  )
+  const reason = '当前未以管理员权限运行，无法使用快捷键功能'
+  const html = renderToString(React.createElement(
+    SendEnvContext.Provider,
+    { value: { shortcutUnavailableReason: reason, inGameNativeReason: reason } },
+    React.createElement(PresetSendControls, {
+      shortcuts: { friendly: null, enemy: null, all: null },
+      onSetShortcut: () => {},
+      gamePhase: 'in-game',
+      canSend: false,
+      onSend: () => {},
+      onDryRun: () => {},
+      occupiedMap: {},
+    })
+  ))
+  assert.ok(html.includes(`<span class="ak-tip-wrap" title="${reason}">`), '发送按钮外层 span 带禁用原因 title')
+  assert.ok(html.includes('disabled=""'), '按钮处于禁用态')
+})
+
 test('样式作用域隔离与 App 顶栏挂载静态检查', () => {
   const css = fs.readFileSync(path.join(ROOT, 'src/styles/send-presets.css'), 'utf8')
   // 不允许出现裸的全局 body / html / * 尺寸规则或全局滚动条覆盖

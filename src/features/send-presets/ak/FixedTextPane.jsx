@@ -210,7 +210,7 @@ export default function FixedTextPane({
                 <span className="ak-char-count">{draftContent.length} / {CONTENT_MAX}</span>
                 <div className="ak-inline-btns">
                   <button type="button" className="ak-btn ak-btn-small" disabled={!isDirty} onClick={handleRevert}>{FIXED_TEXT_TEXT.revert}</button>
-                  <button type="button" className="ak-btn ak-btn-small ak-btn-primary" disabled={!!sendDisabledReason} title={sendDisabledReason || ''} onClick={handleSend}>{getSendButtonText(gamePhase)}</button>
+                  <span className="ak-tip-wrap" title={sendDisabledReason || undefined}><button type="button" className="ak-btn ak-btn-small ak-btn-primary" disabled={!!sendDisabledReason} onClick={handleSend}>{getSendButtonText(gamePhase)}</button></span>
                   <button type="button" className="ak-btn ak-btn-small ak-btn-primary-secondary" disabled={!isDirty} onClick={handleSave}>{FIXED_TEXT_TEXT.save}</button>
                 </div>
               </div>

@@ -234,6 +234,8 @@
 .ak-page *::-webkit-scrollbar-track { background: transparent; }
 
 .ak-footer-warn { color: rgba(253, 230, 138, 0.85); }
+/* 与原版 NPopover 一致：用外层 span 承载 title，保证 disabled 按钮悬停也能立即显示原因，且 flex 布局不变 */
+.ak-page .ak-tip-wrap { display: inline-flex; align-items: center; }
 
 @media (max-width: 1040px) {
   .ak-presets-shell { grid-template-columns: 120px minmax(0, 1fr); }

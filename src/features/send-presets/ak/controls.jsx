@@ -115,13 +115,14 @@ export function ShortcutSelector({ shortcutId, targetId, occupiedMap = {}, onCha
           </div>
         </div>
       ) : null}
-      <button
-        type="button"
-        className="ak-btn ak-btn-tiny ak-btn-primary"
-        disabled={isDisabled}
-        title={nativeDisabled ? env.shortcutUnavailableReason : ''}
-        onClick={() => { if (isDisabled) return; setDraft(shortcutId || null); setReservedHit(false); setOpen(true) }}
-      >{SHORTCUT_TEXT.select}</button>
+      <span className="ak-tip-wrap" title={nativeDisabled ? env.shortcutUnavailableReason : undefined}>
+        <button
+          type="button"
+          className="ak-btn ak-btn-tiny ak-btn-primary"
+          disabled={isDisabled}
+          onClick={() => { if (isDisabled) return; setDraft(shortcutId || null); setReservedHit(false); setOpen(true) }}
+        >{SHORTCUT_TEXT.select}</button>
+      </span>
       <Keycaps combo={shortcutId} unsetLabel={SHORTCUT_TEXT.unset} />
     </span>
   )

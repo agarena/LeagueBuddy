@@ -42,24 +42,26 @@ export function PresetSendControls({ shortcuts, onSetShortcut, gamePhase, canSen
               />
             </div>
             <span className="ak-divider-v" />
-            <button
-              type="button"
-              className="ak-btn ak-btn-small"
-              disabled={sendDisabled}
-              title={sendDisabled ? disabledReason : ''}
-              onClick={() => onSend(t.id)}
-            >
-              <IconSend size={14} />{sendText}
-            </button>
-            <button
-              type="button"
-              className="ak-btn ak-btn-small ak-btn-secondary"
-              disabled={!!executionDisabledReason}
-              title={executionDisabledReason || CONTROLS_TEXT.dryRunDescription}
-              onClick={() => onDryRun(t.id)}
-            >
-              <IconDoc size={14} />{CONTROLS_TEXT.dryRun}
-            </button>
+            <span className="ak-tip-wrap" title={sendDisabled ? disabledReason : undefined}>
+              <button
+                type="button"
+                className="ak-btn ak-btn-small"
+                disabled={sendDisabled}
+                onClick={() => onSend(t.id)}
+              >
+                <IconSend size={14} />{sendText}
+              </button>
+            </span>
+            <span className="ak-tip-wrap" title={executionDisabledReason || CONTROLS_TEXT.dryRunDescription}>
+              <button
+                type="button"
+                className="ak-btn ak-btn-small ak-btn-secondary"
+                disabled={!!executionDisabledReason}
+                onClick={() => onDryRun(t.id)}
+              >
+                <IconDoc size={14} />{CONTROLS_TEXT.dryRun}
+              </button>
+            </span>
           </div>
         </SettingsRow>
       ))}
