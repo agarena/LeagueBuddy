@@ -22,16 +22,19 @@ function loadBundled(relativePath) {
   return loaded.exports
 }
 
-test('共用战绩卡：近期对局行数上限按档位与可用高度自适应', () => {
-  const mod = loadBundled('src/client/PlayerStatsCard.jsx')
-  assert.equal(mod.recentRowCapFor(1440, 900), 5, '1440 宽最多 5 行')
-  assert.equal(mod.recentRowCapFor(1920, 1080), 6, '1920 宽最多 6 行')
-  assert.equal(mod.recentRowCapFor(2539, 1199), 8, '大屏可用高度 >=1100 放开到 8 行')
-  assert.equal(mod.recentRowLimitFor(132, 5), 5)
-  assert.equal(mod.recentRowLimitFor(172, 6), 6)
-  assert.equal(mod.recentRowLimitFor(231, 8), 8)
-  assert.equal(mod.recentRowLimitFor(20, 8), 1, '高度再小也至少显示 1 行')
-  assert.equal(mod.recentRowLimitFor(999, 8), 8, '上限不超过 8 行')
+test('共用战绩卡：固定骨架 + 近期战绩区内部滚动 + 单局详情浮窗', () => {
+  const source = read('src/client/PlayerStatsCard.jsx')
+  for (const text of ['d-tc-main', 'd-tc-stats', 'd-tc-inline', 'd-tc-lanes', 'd-tc-champs', 'd-tc-recent-head', 'd-tc-recent', 'MatchDetailModal', 'd-tc-id']) {
+    assert.ok(source.includes(text), `PlayerStatsCard missing ${text}`)
+  }
+  assert.equal(source.includes('recentRowLimitFor'), false, '不再按高度截断近期战绩行数，改为固定高度内部滚动')
+  const css = read('src/styles/deck/draft.css')
+  assert.match(css, /\.d-tc-recent \{[^}]*overflow-y: auto/, '近期战绩区上下滚动')
+  assert.match(css, /\.d-tr \{[^}]*flex: none; height: \d+px/, '近期战绩行固定高度')
+  const modal = read('src/client/MatchDetailModal.jsx')
+  for (const text of ['MatchGameDetail', 'loadPlayerGameDetail', 'loadGameDetail', 'Escape', 'aria-modal']) {
+    assert.ok(modal.includes(text), `MatchDetailModal missing ${text}`)
+  }
 })
 
 test('共用战绩卡：无记录显示占位，有记录显示胜率 / KDA / 小队色条与近期对局', () => {

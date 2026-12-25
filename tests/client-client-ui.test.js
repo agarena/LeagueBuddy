@@ -134,7 +134,7 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
   }
   assert.equal(statsTab.includes('cl-record-modal'), false, '战绩查询不再使用旧弹窗，点卡片跳到已有战绩详情页')
   const statsCard = read('src/client/PlayerStatsCard.jsx')
-  for (const text of ['recentRowLimitFor', 'recentRowCapFor', 'ResizeObserver', 'HiddenPlayerCard', '暂无记录']) {
+  for (const text of ['d-tc-recent-wrap', 'MatchDetailModal', 'HiddenPlayerCard', '暂无记录', 'd-tc-id']) {
     assert.ok(statsCard.includes(text), `PlayerStatsCard missing ${text}`)
   }
   const opgg = read('src/client/draft/OpggTab.jsx')

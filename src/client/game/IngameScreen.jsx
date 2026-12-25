@@ -428,6 +428,11 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     red: rows.red.map(decorate),
   }), [rows, statsByPuuid, assets, now, squads]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const selfPuuid = useMemo(() => {
+    const self = [...board.blue, ...board.red].find((row) => row.isSelf)
+    return (self && self.puuid) || null
+  }, [board])
+
   const openStatsFor = useCallback((row) => {
     if (typeof onOpenStats !== 'function' || !row || !row.puuid) return
     const { base, tag } = splitDisplayName(row.name || '')
@@ -608,6 +613,9 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
                     showName={showName}
                     modeLabel="全部模式"
                     assets={assets}
+                    api={api}
+                    puuid={row.puuid || ''}
+                    selfPuuid={selfPuuid}
                     onClick={row.puuid ? () => openStatsFor(row) : null}
                     extra={extra}
                   />

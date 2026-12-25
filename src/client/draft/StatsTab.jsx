@@ -18,7 +18,7 @@ function squadChipsOf(members, squads) {
   return [...map.values()].sort((a, b) => a.letter.localeCompare(b.letter))
 }
 
-export default function StatsTab({ champSelect, assets, players, showName, squads = {}, onOpenStats, now = Date.now(), selectedChampionId = 0 }) {
+export default function StatsTab({ api = null, count = 50, champSelect, assets, players, showName, squads = {}, onOpenStats, now = Date.now(), selectedChampionId = 0 }) {
   const myTeam = champSelect && Array.isArray(champSelect.myTeam) ? champSelect.myTeam : []
   const theirTeam = champSelect && Array.isArray(champSelect.theirTeam) ? champSelect.theirTeam : []
   const localMember = (champSelect && champSelect.localMember) || myTeam.find((m) => m && m.isSelf) || null
@@ -106,6 +106,10 @@ export default function StatsTab({ champSelect, assets, players, showName, squad
                 showName={showName}
                 modeLabel="全部模式"
                 assets={assets}
+                api={api}
+                count={count}
+                puuid={(row.member && row.member.puuid) || ''}
+                selfPuuid={selfPuuid}
                 onClick={row.member && row.member.puuid ? () => open(row.member, row.index) : null}
               />
             ))}

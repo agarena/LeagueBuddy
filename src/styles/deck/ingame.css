@@ -62,36 +62,24 @@
 .ig-board .d-trow-head .wr { font-size: 24px; }
 .ig-board .d-trow-head .kda { font-size: 20px; }
 .ig-board .d-trow-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
-.ig-board .d-tcard { padding: 10px 10px 8px; gap: 5px; min-height: 0; }
+.ig-board .d-tcard { padding: 12px 10px 10px; gap: 8px; min-height: 0; }
 .ig-board .d-tcard > * { flex: none; }
-.ig-board .d-tcard > .d-tc-recent { flex: 1 1 0; min-height: 0; }
-.ig-board .d-tc-top .avatar { width: 40px; height: 40px; }
-.ig-board .d-tc-top .nm b { font-size: 14px; }
-.ig-board .d-tc-wr b { font-size: 28px; }
-.ig-board .d-tc-kda b { font-size: 21px; }
-.ig-board .d-tc-metrics { gap: 4px; }
-.ig-board .d-tc-wr { gap: 3px; }
-.ig-board .d-tc-wr .k { font-size: var(--fs-1); }
-.ig-board .d-tc-wr span { font-size: var(--fs-1); }
-.ig-board .d-tc-kda span { font-size: var(--fs-1); }
-.ig-board .d-tc-box { padding: 4px 6px; gap: 1px; }
-.ig-board .d-tc-box .k { font-size: var(--fs-1); }
-.ig-board .d-tc-box .v b { font-size: 18px; }
-.ig-board .d-tc-box .v i { font-size: var(--fs-1); }
-.ig-board .d-tc-tags { gap: 4px; }
+.ig-board .d-tcard > .d-tc-recent-wrap { flex: 1 1 0; min-height: 0; }
+.ig-board .d-tc-top .avatar { width: 38px; height: 38px; }
+.ig-board .d-tc-top .nm b { font-size: 13px; }
+.ig-board .d-tc-wr .v b { font-size: 30px; }
+.ig-board .d-tc-kda b { font-size: 19px; }
+.ig-board .d-tc-stats { padding: 6px 0; }
+.ig-board .d-tc-stat { padding: 0 8px; }
+.ig-board .d-tc-stat .v b { font-size: 17px; }
 .ig-board .d-tc-tags em { font-size: var(--fs-1); padding: 3px 5px; }
-.ig-board .d-tc-lanes > .k { font-size: var(--fs-1); }
-.ig-board .d-tc-lanes .lane { font-size: var(--fs-1); padding: 2px 5px; }
-.ig-board .d-tc-lanes .lane i { font-size: 12px; }
-.ig-board .d-tc-lanes .lane em { font-size: var(--fs-1); }
-.ig-board .d-tc-champs > img, .ig-board .d-tc-champs > .lb-champ-fallback:not(.none) { width: 27px; height: 27px; border-radius: 5px; display: block; flex: none; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.06); }
-.ig-board .d-tr { min-height: 26px; }
-.ig-board .d-tr .tr-icon { width: 28px; height: 28px; border-radius: 5px; display: block; flex: none; object-fit: cover; }
-.ig-board .d-tr .tr-kda { font-size: 17px; }
-.ig-board .d-tr .tr-mode { font-size: var(--fs-1); }
-.ig-board .d-tr .tr-sub { font-size: var(--fs-1); }
-.ig-board .d-tr .tr-time { font-size: 12px; }
-.ig-board .d-tc-noData { padding: 14px 4px; font-size: var(--fs-1); }
+.ig-board .d-tc-lanes .lane { font-size: var(--fs-1); padding: 3px 5px; }
+.ig-board .d-tc-champs { gap: 6px; }
+.ig-board .d-tc-champs .ch img, .ig-board .d-tc-champs .ch .lb-champ-fallback { width: 26px; height: 26px; border-radius: 5px; }
+.ig-board .d-tr { height: 34px; gap: 6px; }
+.ig-board .d-tr .tr-icon { width: 24px; height: 24px; border-radius: 5px; }
+.ig-board .d-tr .tr-kda { font-size: 15px; }
+.ig-board .d-tc-empty-state { min-height: 80px; }
 
 /* 本局实时信息条（历史卡片里，紧跟胜率 / KDA 之后） */
 .ig-live { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -189,19 +177,18 @@
   .ig-board .d-trow-head .wr { font-size: 20px; }
   .ig-board .d-trow-head .kda { font-size: 17px; }
   .ig-board .d-trow-cards { gap: 7px; }
-  .ig-board .d-tcard { padding: 7px 7px 5px; gap: 3px; }
-  .ig-board .d-tc-top .avatar { width: 34px; height: 34px; }
+  .ig-board .d-tcard { padding: 9px 8px 8px; gap: 6px; }
+  .ig-board .d-tc-top .avatar { width: 32px; height: 32px; }
   .ig-board .d-tc-top .nm b { font-size: 12px; }
-  .ig-board .d-tc-wr b { font-size: 25px; }
-  .ig-board .d-tc-kda b { font-size: 18px; }
-  .ig-board .d-tc-box { padding: 3px 5px; }
-  .ig-board .d-tc-box .v b { font-size: 16px; }
+  .ig-board .d-tc-wr .v b { font-size: 26px; }
+  .ig-board .d-tc-kda b { font-size: 17px; }
+  .ig-board .d-tc-stat .v b { font-size: 15px; }
   .ig-board .d-tc-tags em { padding: 2px 4px; }
-  .ig-board .d-tc-lanes .lane { padding: 1px 4px; }
-  .ig-board .d-tc-champs > img, .ig-board .d-tc-champs > .lb-champ-fallback:not(.none) { width: 23px; height: 23px; }
-  .ig-board .d-tr { min-height: 24px; }
-  .ig-board .d-tr .tr-icon { width: 24px; height: 24px; }
-  .ig-board .d-tr .tr-kda { font-size: 15px; }
+  .ig-board .d-tc-lanes .lane { padding: 2px 4px; }
+  .ig-board .d-tc-champs .ch img, .ig-board .d-tc-champs .ch .lb-champ-fallback { width: 22px; height: 22px; }
+  .ig-board .d-tr { height: 32px; }
+  .ig-board .d-tr .tr-icon { width: 22px; height: 22px; }
+  .ig-board .d-tr .tr-kda { font-size: 14px; }
   .ig-live em { padding: 2px 4px; }
   .ig-live-grid { grid-template-rows: minmax(0, 1fr) 150px; }
   .ig-lrow { gap: 8px; padding: 0 10px 0 8px; }

@@ -118,6 +118,8 @@ function probeInPage(kind) {
     }).length
     const dataCard = document.querySelector('.d-tcard:not(.is-hidden)')
     out.rows = dataCard ? [...dataCard.querySelectorAll('.d-tr')].filter((el) => getComputedStyle(el).display !== 'none').length : 0
+    const recent = dataCard ? dataCard.querySelector('.d-tc-recent') : null
+    out.recentScroll = recent ? { sh: recent.scrollHeight, ch: recent.clientHeight } : null
     const board = document.querySelector('.d-board')
     out.boardOver = board ? board.scrollHeight - board.clientHeight : 0
     const pool = document.querySelector('.d-pool')
@@ -144,6 +146,8 @@ function probeInPage(kind) {
     }).length
     const dataCard = document.querySelector('.ig-board .d-tcard')
     out.rows = dataCard ? [...dataCard.querySelectorAll('.d-tr')].filter((el) => getComputedStyle(el).display !== 'none').length : 0
+    const recent = dataCard ? dataCard.querySelector('.d-tc-recent') : null
+    out.recentScroll = recent ? { sh: recent.scrollHeight, ch: recent.clientHeight } : null
     const board = document.querySelector('.ig-board')
     out.boardOver = board ? board.scrollHeight - board.clientHeight : 0
     const lrows = [...document.querySelectorAll('.ig-lrow')]
@@ -207,7 +211,8 @@ async function main() {
           check(info.badCards === 0, `BP ${tab} ${vp.name}：${info.badCards} 张战绩卡内容溢出`)
           if (tab === 'stats') {
             check(info.metricOverlap === 0, `BP 战绩查询 ${vp.name}：${info.metricOverlap} 张卡胜率与 KDA 重叠`)
-            check(info.rows === vp.rows, `BP 战绩查询 ${vp.name}：近期对局应显示 ${vp.rows} 行，实际 ${info.rows} 行`)
+            check(info.rows > 0, `BP 战绩查询 ${vp.name}：近期对局没有渲染出行`)
+            check(info.recentScroll && info.recentScroll.ch > 0, `BP 战绩查询 ${vp.name}：近期战绩滚动区高度为 0`)
             check(info.boardOver <= 1, `BP 战绩查询 ${vp.name}：战绩板纵向溢出 ${info.boardOver}px`)
           }
           if (tab === 'pool') {
@@ -241,7 +246,8 @@ async function main() {
         check(history.overflowCount === 0 && !history.overflowX && !history.docOverflow, `进入游戏·历史 ${vp.name}：存在越界/横向溢出 ${history.overflow.slice(0, 4).join(' | ')}`)
         check(history.badCards === 0, `进入游戏·历史 ${vp.name}：${history.badCards} 张战绩卡内容溢出`)
         check(history.metricOverlap === 0, `进入游戏·历史 ${vp.name}：${history.metricOverlap} 张卡胜率与 KDA 重叠`)
-        check(history.rows === vp.rows, `进入游戏·历史 ${vp.name}：近期对局应显示 ${vp.rows} 行，实际 ${history.rows} 行`)
+        check(history.rows > 0, `进入游戏·历史 ${vp.name}：近期对局没有渲染出行`)
+        check(history.recentScroll && history.recentScroll.ch > 0, `进入游戏·历史 ${vp.name}：近期战绩滚动区高度为 0`)
         check(history.boardOver <= 1, `进入游戏·历史 ${vp.name}：战绩板纵向溢出 ${history.boardOver}px`)
         await page.locator('.ig-tabs button[data-tab="live"]').click()
         await page.waitForTimeout(500)

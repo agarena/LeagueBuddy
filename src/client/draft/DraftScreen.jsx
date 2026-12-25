@@ -402,6 +402,8 @@ export default function DraftScreen({
               ) : null}
               {tab === 'stats' ? (
                 <StatsTab
+                  api={api}
+                  count={loadCount}
                   champSelect={champSelect}
                   assets={assets}
                   players={players}
