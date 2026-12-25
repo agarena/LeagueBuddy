@@ -205,13 +205,150 @@
   background: var(--cd-dim);
 }
 
-.cd-account .dot.on {
-  background: var(--cd-teal);
+.cd-status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
 }
 
-.cd-account .dot.off {
-  background: var(--cd-red);
-  box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.14);
+.cd-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cd-text);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cd-status-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cd-status-btn:focus-visible {
+  outline: 1px solid var(--cd-teal);
+  outline-offset: 1px;
+}
+
+.cd-status-btn:disabled {
+  cursor: default;
+}
+
+.cd-status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cd-dim);
+}
+
+.cd-status-btn.is-online .cd-status-dot { background: #4fe3c1; box-shadow: 0 0 0 3px rgba(79, 227, 193, 0.14); }
+.cd-status-btn.is-away .cd-status-dot { background: #ffd36e; box-shadow: 0 0 0 3px rgba(255, 211, 110, 0.14); }
+.cd-status-btn.is-offline .cd-status-dot { background: #8b98a6; box-shadow: 0 0 0 3px rgba(139, 152, 166, 0.14); }
+.cd-status-btn.is-game .cd-status-dot { background: #ff7d78; box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.16); }
+.cd-status-btn.is-spectate .cd-status-dot { background: #86b8ff; box-shadow: 0 0 0 3px rgba(126, 176, 255, 0.16); }
+.cd-status-btn.is-off .cd-status-dot { background: var(--cd-red); box-shadow: 0 0 0 3px rgba(255, 111, 107, 0.14); }
+
+.cd-status-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  background: transparent;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.cd-status-btn.is-online .cd-status-badge { color: #7ff0d6; border-color: rgba(79, 227, 193, 0.38); background: rgba(79, 227, 193, 0.1); }
+.cd-status-btn.is-away .cd-status-badge { color: #ffd98a; border-color: rgba(255, 211, 110, 0.38); background: rgba(255, 211, 110, 0.1); }
+.cd-status-btn.is-offline .cd-status-badge { color: #b3bec9; border-color: rgba(139, 152, 166, 0.38); background: rgba(139, 152, 166, 0.1); }
+.cd-status-btn.is-game .cd-status-badge { color: #ff9a96; border-color: rgba(255, 111, 107, 0.4); background: rgba(255, 111, 107, 0.1); }
+.cd-status-btn.is-spectate .cd-status-badge { color: #a9ccff; border-color: rgba(126, 176, 255, 0.4); background: rgba(126, 176, 255, 0.1); }
+
+.cd-status-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 90;
+  min-width: 148px;
+  padding: 5px;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 8px;
+  background: #0c141d;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.cd-status-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cd-muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cd-status-item:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cd-text);
+}
+
+.cd-status-item.is-on {
+  background: rgba(79, 227, 193, 0.08);
+  color: var(--cd-text);
+  font-weight: 700;
+}
+
+.cd-status-item:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.cd-status-item i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #8b98a6;
+}
+
+.cd-status-item i.is-online { background: #4fe3c1; }
+.cd-status-item i.is-away { background: #ffd36e; }
+.cd-status-item i.is-offline { background: #8b98a6; }
+.cd-status-item i.is-game { background: #ff7d78; }
+.cd-status-item i.is-spectate { background: #86b8ff; }
+
+.cd-status-item em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--cd-teal);
+}
+
+.cd-status-error {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  color: var(--cd-red);
 }
 
 .cd-account-text {

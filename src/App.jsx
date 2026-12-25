@@ -21,6 +21,7 @@ import UpdateModal from './components/UpdateModal.jsx'
 import DailyCheckin from './components/claim/DailyCheckin.jsx'
 import AiGateControl from './components/AiGateControl.jsx'
 import BrandLogo from './components/BrandLogo.jsx'
+import ChatStatusBadge from './components/chat/ChatStatusBadge.jsx'
 import {
   IconEye,
   IconEyeOff,
@@ -787,7 +788,7 @@ export default function App() {
             className="cd-account"
             title={connected ? `${summoner.gameName || '已登录'}${summoner.tagLine ? `#${summoner.tagLine}` : ''}${summoner.level ? ` · Lv.${summoner.level}` : ''} · 已连接` : '客户端未连接'}
           >
-            <span className={'dot ' + (connected ? 'on' : 'off')} />
+            <ChatStatusBadge api={api} connected={connected} />
             {connected ? (
               <>
                 <div className="cd-account-text">

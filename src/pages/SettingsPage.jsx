@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { fmtRp } from '../lib.js'
 import AutoClaimPanel from '../components/claim/AutoClaimPanel.jsx'
-import ChatStatusPanel from '../components/chat/ChatStatusPanel.jsx'
 import GameplayCards from '../components/settings/GameplayCards.jsx'
 import DiagnosticExport from '../components/DiagnosticExport.jsx'
 import AiRulesPanel from '../components/AiRulesPanel.jsx'
@@ -165,8 +164,6 @@ export default function SettingsPage({
             电脑配置较低、进入游戏黑屏或符文页卡住时可开启。开启后预设快捷键、语音热键和局内实时面板会暂停；关闭硬件加速需要重启程序后生效。
           </div>
         </div>
-
-        <ChatStatusPanel api={api} connected={connected} />
 
         <AutoClaimPanel api={api} />
 
