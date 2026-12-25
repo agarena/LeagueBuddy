@@ -1,79 +1,59 @@
-// 选人页签「OP.GG」：按阿卡丽 OP.GG 窗口的功能（梯队榜 + 英雄详情 + 海克斯大乱斗强化符文），用 React + 现有风格重画。
+// 选人页签「OP.GG」：功能对齐 League Akari 的 OP.GG 页面（榜单 + 英雄详情 + 强化符文 + 平衡性调整 + 出装/符文/技能应用）。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { IconSearch } from '../../components/Icon.jsx'
 import { ChampIcon, championNameOf } from '../ui.jsx'
+import {
+  AUG_RARITIES,
+  AUG_SORTS,
+  OPGG_MODES,
+  OPGG_POSITIONS,
+  OPGG_REGIONS,
+  OPGG_TIERS,
+  applyRuneParams,
+  applySpellParams,
+  arr,
+  buildDetail,
+  buildItemSetPayload,
+  buildListRows,
+  listOf,
+  opggGet,
+  pct,
+  pctText,
+  playText,
+  sortAugments,
+} from './opggData.js'
 
-const BASE = 'https://lol-api-champion.op.gg'
-const MODES = [
-  ['ranked', '单双排'],
-  ['aram', '大乱斗'],
-  ['aram_mayhem', '海克斯大乱斗']
-]
-const POSITIONS = ['top', 'jungle', 'mid', 'bottom', 'support']
+export { opggGet, listOf } from './opggData.js'
 
-function pct(value) {
-  const num = Number(value)
-  if (!Number.isFinite(num)) return '—'
-  return `${(num * 100).toFixed(1)}%`
+const MODE_LABELS = Object.fromEntries(OPGG_MODES)
+const POSITION_LABELS = Object.fromEntries(OPGG_POSITIONS)
+
+const listCache = new Map()
+let versionsCache = null
+let balanceCache = null
+let augmentMetaCache = null
+
+async function fetchVersions() {
+  if (versionsCache) return versionsCache
+  const json = await opggGet('/api/meta/versions')
+  versionsCache = arr(json && json.data).map((v) => String(v)).filter(Boolean)
+  return versionsCache
 }
 
-function compact(value) {
-  const num = Number(value) || 0
-  if (num >= 10000) return `${(num / 1000).toFixed(1)}k`
-  return num.toLocaleString('zh-CN')
+async function fetchBalance() {
+  if (balanceCache) return balanceCache
+  const json = await opggGet('/api/contents/aram-balance')
+  const list = listOf(json && json.data) || []
+  balanceCache = new Map(list.map((row) => [Number(row && row.champion_id) || 0, row]))
+  return balanceCache
 }
 
-async function opggGet(url, params) {
-  const api = typeof window !== 'undefined' && window.lol && window.lol.opggRequest
-  if (!api) throw new Error('OP.GG 接口未接入')
-  const raw = await api({ baseURL: BASE, url, params })
-  // 主进程 handle() 会把返回值包成 { ok, data }；解开后才是代理层返回的 { status, data: 响应体 }
-  if (raw && raw.ok === false) throw new Error(raw.error || 'OP.GG 请求失败')
-  const res = raw && raw.ok === true && raw.data !== undefined ? raw.data : raw
-  if (!res || res.error) throw new Error((res && res.error) || 'OP.GG 请求失败')
-  return res.data
-}
-
-function arr(value) {
-  return Array.isArray(value) ? value : []
-}
-
-// OP.GG 偶尔会把列表包成对象或返回异常结构：先尽量取到数组，取不到返回 null 由调用方给出可读错误
-function listOf(value) {
-  if (Array.isArray(value)) return value
-  if (value && typeof value === 'object') {
-    for (const key of ['data', 'list', 'items', 'champions', 'tiers']) {
-      if (Array.isArray(value[key])) return value[key]
-    }
-    const values = Object.values(value)
-    if (values.length && values.every((item) => item && typeof item === 'object' && (item.champion_id != null || item.id != null))) return values
-  }
-  return null
-}
-
-function iconOfItem(assets, id) {
-  const entry = assets && assets.items ? assets.items[Number(id)] : null
-  return entry ? entry.icon : null
-}
-
-function iconOfPerk(assets, id) {
-  const entry = assets && assets.perks ? assets.perks[Number(id)] : null
-  return entry ? entry.icon : null
-}
-
-function iconOfStyle(assets, id) {
-  const entry = assets && assets.perkStyles ? assets.perkStyles[Number(id)] : null
-  return entry ? entry.icon : null
-}
-
-function iconOfSpell(assets, id) {
-  const entry = assets && assets.spells ? assets.spells[Number(id)] : null
-  return entry ? entry.icon : null
-}
-
-function iconOfAugment(assets, id) {
-  const entry = assets && assets.augments ? assets.augments[Number(id)] : null
-  return entry ? entry.icon : null
+async function fetchAugmentMeta() {
+  if (augmentMetaCache) return augmentMetaCache
+  const json = await opggGet('/api/meta/aram-augments', { hl: 'zh_CN' })
+  const list = listOf(json && json.data) || []
+  augmentMetaCache = new Map(list.map((row) => [Number(row && row.id) || 0, row]))
+  return augmentMetaCache
 }
 
 function Ico({ src, size = 22, title = '' }) {
@@ -81,198 +61,514 @@ function Ico({ src, size = 22, title = '' }) {
   return <img className="og-ico" src={src} width={size} height={size} alt="" title={title || undefined} loading="lazy" draggable={false} />
 }
 
-function BuildBlock({ title, rows, assets }) {
-  const list = Array.isArray(rows) ? rows.slice(0, 3) : []
-  if (!list.length) return null
+function itemIcon(assets, id, size = 24) {
+  const entry = assets && assets.items ? assets.items[Number(id)] : null
+  return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `装备 ${id}`} />
+}
+
+function spellIcon(assets, id, size = 24) {
+  const entry = assets && assets.spells ? assets.spells[Number(id)] : null
+  return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `技能 ${id}`} />
+}
+
+function perkIcon(assets, id, size = 18) {
+  const entry = assets && assets.perks ? assets.perks[Number(id)] : null
+  return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `符文 ${id}`} />
+}
+
+function styleIcon(assets, id, size = 22) {
+  const entry = assets && assets.perkStyles ? assets.perkStyles[Number(id)] : null
+  return <Ico key={id + '-' + size} src={entry ? entry.icon : null} size={size} title={(entry && entry.name) || `系 ${id}`} />
+}
+
+function ShowAll({ checked, onChange }) {
   return (
-    <div className="og-block">
-      <div className="og-block-title">{title}</div>
-      <div className="og-block-rows">
-        {list.map((row, idx) => (
-          <div className="og-block-row" key={idx}>
-            <div className="og-block-icons">
-              {arr(row.ids || row.spell_ids || row.item_ids).map((id, i) => (
-                <Ico key={i} src={iconOfItem(assets, id)} size={24} />
-              ))}
-            </div>
-            <span className="og-block-meta">{pct(row.pick_rate ?? row.pickRate)} · {compact(row.play)} 场</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <label className="og-check" onClick={(event) => event.stopPropagation()}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      展示全部
+    </label>
   )
 }
 
-function ChampionDetail({ championId, mode, position, assets, onClose }) {
-  const [state, setState] = useState({ loading: true, error: '', data: null, augments: null })
+function TierBadge({ tier, size = '' }) {
+  const t = Number(tier) || 0
+  if (!t) return <span className={'og-tier' + size} aria-label="无梯队">—</span>
+  return <span className={'og-tier t' + Math.max(1, Math.min(5, t)) + size}>T{t}</span>
+}
 
-  useEffect(() => {
-    let alive = true
-    setState({ loading: true, error: '', data: null, augments: null })
-    if (mode === 'aram_mayhem') {
-      opggGet(`/api/contents/stats/champions/${championId}/aram-augments`)
-        .then((res) => { if (alive) setState({ loading: false, error: '', data: null, augments: Array.isArray(res?.data) ? res.data : [] }) })
-        .catch((err) => { if (alive) setState({ loading: false, error: err.message || '读取失败', data: null, augments: null }) })
-      return () => { alive = false }
-    }
-    const url = mode === 'aram'
-      ? `/api/global/champions/aram/${championId}/none`
-      : `/api/global/champions/ranked/${championId}/${position || 'mid'}`
-    opggGet(url)
-      .then((res) => { if (alive) setState({ loading: false, error: '', data: res?.data || null, augments: null }) })
-      .catch((err) => { if (alive) setState({ loading: false, error: err.message || '读取失败', data: null, augments: null }) })
-    return () => { alive = false }
-  }, [championId, mode, position])
+function GradeBadge({ grade }) {
+  if (!grade) return <span className="og-grade none" aria-hidden="true">·</span>
+  return <span className={'og-grade g-' + grade.toLowerCase()}>{grade}</span>
+}
 
-  const name = championNameOf(assets, championId)
-  const data = state.data
-  const summary = data?.summary
-  const stats = (() => {
-    if (!summary) return null
-    if (position && Array.isArray(summary.positions)) {
-      const hit = summary.positions.find((p) => String(p.name || '').toLowerCase() === position)
-      if (hit && hit.stats) return hit.stats
-    }
-    return summary.average_stats || null
-  })()
+function BuildStats({ row, apply, onApply, applyKey, applying, applyLabel }) {
+  return (
+    <>
+      <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
+      <span className="og-sub" title="场次">{playText(row.play)}</span>
+      <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+      {onApply ? (
+        <button
+          type="button"
+          className="og-apply"
+          disabled={!apply || applying === applyKey}
+          title={applyLabel || '应用到客户端'}
+          onClick={() => onApply()}
+        >{applying === applyKey ? '应用中' : '应用'}</button>
+      ) : null}
+    </>
+  )
+}
+
+function ChampionDetail({ championId, mode, position, detailState, assets, act, applying, runApply }) {
+  const [augRarity, setAugRarity] = useState('all')
+  const [augSort, setAugSort] = useState('default')
+  const [augAdvanced, setAugAdvanced] = useState(false)
+  const [showAll, setShowAll] = useState({})
+  const toggleAll = (key) => setShowAll((prev) => ({ ...prev, [key]: !prev[key] }))
+  const name = championNameOf(assets, championId) || `英雄 ${championId}`
+  const detail = detailState.detail
+  const summary = detail && detail.summary ? detail.summary : null
+  const modeLabel = MODE_LABELS[mode] || mode
+  const posLabel = mode === 'ranked' && position && position !== 'all' ? ` · ${POSITION_LABELS[position] || position}` : ''
+
+  const augRows = useMemo(() => {
+    if (!detail || !Array.isArray(detail.augments)) return []
+    const filtered = augRarity === 'all' ? detail.augments : detail.augments.filter((a) => a.rarity === augRarity)
+    return sortAugments(filtered, augSort)
+  }, [detail, augRarity, augSort])
+
+  const augVisible = showAll.augments ? augRows : augRows.slice(0, 16)
+
+  const spells = detail ? detail.spells : []
+  const runes = detail ? detail.runes : []
+  const masteries = detail ? detail.skillMasteries : []
+  const items = detail && detail.items ? detail.items : { starter: [], boots: [], core: [], last: [] }
+  const counters = detail ? detail.counters : []
+  const itemBuilds = detail && detail.itemBuilds ? detail.itemBuilds : { single: [], combined: [] }
+
+  const limit = (key, rows, n = 4) => (showAll[key] ? rows : rows.slice(0, n))
+
+  const applySpell = (spell, idx) => {
+    const payload = applySpellParams(spell)
+    if (!payload) return
+    const names = arr(spell.ids).map((id) => (assets && assets.spells && assets.spells[Number(id)] ? assets.spells[Number(id)].name : id)).join(' + ')
+    runApply('spell:' + idx, payload, `已应用召唤师技能：${names}`)
+  }
+  const applyRunes = (rune, idx) => {
+    const payload = applyRuneParams(rune)
+    if (!payload) return
+    runApply('rune:' + idx, payload, '已应用符文配法')
+  }
+  const applyItems = () => {
+    const payload = buildItemSetPayload(detail, championId, name)
+    if (!payload) return
+    runApply('items', { type: 'champSelect:applyItemSet', championId, title: payload.title, blocks: payload.blocks }, '已导入当前装备方案')
+  }
+
+  const itemSetReady = !!(detail && buildItemSetPayload(detail, championId, name))
 
   return (
     <div className="og-detail">
       <div className="og-detail-head">
-        <ChampIcon id={championId} size={36} />
+        <ChampIcon id={championId} size={40} />
         <div className="og-detail-name">
           <b>{name}</b>
-          <span>{MODES.find(([k]) => k === mode)?.[1] || mode}{position ? ` · ${position}` : ''}</span>
+          <span>{modeLabel}{posLabel}</span>
         </div>
-        <button type="button" className="og-close" onClick={onClose} aria-label="关闭英雄详情">×</button>
+        {summary ? <TierBadge tier={summary.tier} size=" big" /> : null}
+        <button type="button" className="og-close" onClick={() => {}} aria-label="关闭英雄详情" style={{ display: 'none' }}>×</button>
       </div>
-      {state.loading ? <div className="og-empty">正在读取 OP.GG 详情…</div> : null}
-      {state.error ? <div className="og-empty is-error">OP.GG 详情读取失败：{state.error}</div> : null}
-      {!state.loading && !state.error && mode === 'aram_mayhem' ? (
-        <div className="og-augments">
-          <div className="og-block-title">强化符文推荐</div>
-          {(state.augments || []).slice(0, 24).map((a) => {
-            const entry = assets?.augments?.[a.id]
-            return (
-              <div className="og-aug-row" key={a.id}>
-                <Ico src={iconOfAugment(assets, a.id)} size={26} />
-                <span className="og-aug-name">{entry?.name || `强化符文 ${a.id}`}</span>
-                <span className="og-aug-meta">强度 {a.performance ?? '—'} · 热门 {a.popular ?? '—'}%</span>
-              </div>
-            )
-          })}
-          {!(state.augments || []).length ? <div className="og-empty">OP.GG 暂无这个英雄的强化符文数据</div> : null}
-        </div>
-      ) : null}
-      {!state.loading && !state.error && data ? (
+
+      {detailState.loading && !detail ? <div className="og-empty">正在读取 OP.GG 详情…</div> : null}
+      {detailState.error ? <div className="og-empty is-error"><span>OP.GG 详情读取失败：{detailState.error}</span></div> : null}
+
+      {detail ? (
         <>
-          {stats ? (
-            <div className="og-stat-grid">
-              <div><b>{pct(stats.win_rate ?? stats.winRate)}</b><span>胜率</span></div>
-              <div><b>{pct(stats.pick_rate ?? stats.pickRate)}</b><span>选取率</span></div>
-              <div><b>{pct(stats.ban_rate ?? stats.banRate)}</b><span>禁用率</span></div>
-              <div><b>{compact(stats.play)}</b><span>场次</span></div>
+          {summary ? (
+            <div className="og-head-stats">
+              <div><b>{pct(summary.winRate)}</b><span>胜率</span></div>
+              <div><b>{pct(summary.pickRate)}</b><span>登场率</span></div>
+              {summary.banRate != null ? <div><b>{pct(summary.banRate)}</b><span>禁用率</span></div> : null}
+              <div><b>{summary.play ? Number(summary.play).toLocaleString('zh-CN') : '—'}</b><span>场次</span></div>
+              {summary.rank ? <div><b>#{summary.rank}</b><span>排名</span></div> : null}
             </div>
           ) : null}
-          <BuildBlock title="召唤师技能" rows={arr(data.summoner_spells).map((s) => ({ ...s, ids: s.ids || s.spell_ids }))} assets={assets} />
-          <BuildBlock title="起始装备" rows={data.starter_items} assets={assets} />
-          <BuildBlock title="鞋子" rows={data.boots} assets={assets} />
-          <BuildBlock title="核心装备" rows={data.core_items} assets={assets} />
-          <BuildBlock title="后续装备" rows={data.last_items} assets={assets} />
-          {Array.isArray(data.runes) && data.runes.length ? (
-            <div className="og-block">
-              <div className="og-block-title">符文</div>
-              {data.runes.slice(0, 3).map((r, idx) => (
-                <div className="og-rune-row" key={idx}>
-                  <Ico src={iconOfStyle(assets, r.primary_page_id)} size={24} />
-                  {arr(r.primary_rune_ids).map((id) => <Ico key={`p${id}`} src={iconOfPerk(assets, id)} size={20} />)}
-                  <span className="og-rune-sep" />
-                  <Ico src={iconOfStyle(assets, r.secondary_page_id)} size={22} />
-                  {arr(r.secondary_rune_ids).map((id) => <Ico key={`s${id}`} src={iconOfPerk(assets, id)} size={18} />)}
-                  <span className="og-block-meta">{pct(r.pick_rate)}</span>
+
+          {detail.balance.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>平衡性调整</b></div>
+              <div className="og-balance">
+                {detail.balance.map((row) => (
+                  <div key={row.key} className={'og-bal-row ' + row.effect}>
+                    <span>{row.label}</span>
+                    <b>{row.text}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {mode === 'aram_mayhem' ? (
+            <div className="og-sec">
+              <div className="og-sec-head">
+                <b>强化符文</b>
+                <div className="og-aug-tabs" role="tablist" aria-label="强化符文品质">
+                  {AUG_RARITIES.map(([key, label]) => (
+                    <button key={key} type="button" role="tab" aria-selected={augRarity === key} className={'og-aug-tab' + (augRarity === key ? ' is-on' : '')} onClick={() => setAugRarity(key)}>{label}</button>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : null}
-          {Array.isArray(data.skills) && data.skills.length ? (
-            <div className="og-block">
-              <div className="og-block-title">技能加点</div>
-              {data.skills.slice(0, 2).map((s, idx) => (
-                <div className="og-skill-row" key={idx}>
-                  {arr(s.order).map((k, i) => <span key={i} className={`og-skill og-skill-${String(k).toLowerCase()}`}>{k}</span>)}
-                  <span className="og-block-meta">{pct(s.pick_rate)}</span>
+              </div>
+              <div className="og-aug-tools">
+                <label className="og-check">
+                  <input type="checkbox" checked={augAdvanced} onChange={(event) => setAugAdvanced(event.target.checked)} />
+                  显示进阶数据
+                </label>
+                <ShowAll checked={!!showAll.augments} onChange={() => toggleAll('augments')} />
+                <select className="og-mini-select" aria-label="强化符文排序" value={augSort} onChange={(event) => setAugSort(event.target.value)}>
+                  {AUG_SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+              </div>
+              {augVisible.length ? (
+                <div className="og-aug-grid">
+                  {augVisible.map((a, index) => (
+                    <div key={a.id} className="og-aug-row" title={a.name}>
+                      <span className="og-aug-idx">#{index + 1}</span>
+                      <GradeBadge grade={a.grade} />
+                      <Ico src={a.icon} size={26} title={a.name} />
+                      <span className="og-aug-name">{a.name}</span>
+                      {augAdvanced ? <span className="og-aug-meta">强度 {a.performance.toFixed(2)} · 热门 {a.popular.toFixed(2)}%</span> : null}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              ) : <div className="og-empty">OP.GG 暂无这个英雄的强化符文数据</div>}
             </div>
           ) : null}
-          {!stats && !data.summoner_spells && !data.core_items ? <div className="og-empty">OP.GG 暂无这个英雄的详细数据</div> : null}
+
+          {spells.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>召唤师技能</b><ShowAll checked={!!showAll.spells} onChange={() => toggleAll('spells')} /></div>
+              <div className="og-rows">
+                {limit('spells', spells).map((row, index) => (
+                  <div key={index} className="og-build-row">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-build-icons">{arr(row.ids).map((id) => spellIcon(assets, id, 24))}</span>
+                    <BuildStats row={row} apply={act} applying={applying} applyKey={'spell:' + index} onApply={act ? () => applySpell(row, index) : null} applyLabel="设置召唤师技能" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {runes.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>符文配法</b><ShowAll checked={!!showAll.runes} onChange={() => toggleAll('runes')} /></div>
+              <div className="og-rows">
+                {limit('runes', runes).map((row, index) => (
+                  <div key={index} className="og-build-row rune">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-rune-lines">
+                      <span className="og-rune-line">{styleIcon(assets, row.primaryStyleId, 22)}{arr(row.primaryRuneIds).map((id) => perkIcon(assets, id, 18))}</span>
+                      <span className="og-rune-line">{styleIcon(assets, row.subStyleId, 18)}{arr(row.secondaryRuneIds).map((id) => perkIcon(assets, id, 16))}{arr(row.statShardIds).map((id) => perkIcon(assets, id, 14))}</span>
+                    </span>
+                    <BuildStats row={row} apply={act} applying={applying} applyKey={'rune:' + index} onApply={act ? () => applyRunes(row, index) : null} applyLabel="写入并套用符文页" />
+                  </div>
+                ))}
+              </div>
+              <div className="og-sec-note">应用时会创建或替换客户端符文页。</div>
+            </div>
+          ) : null}
+
+          {masteries.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>技能点法</b><ShowAll checked={!!showAll.skills} onChange={() => toggleAll('skills')} /></div>
+              <div className="og-rows">
+                {limit('skills', masteries, 3).map((row, index) => {
+                  const build = arr(row.builds)[0] || null
+                  const order = build ? build.order : []
+                  const statsRow = build ? { ...row, pickRate: build.pickRate != null ? build.pickRate : row.pickRate, play: build.play || row.play, winRate: build.winRate != null ? build.winRate : row.winRate } : row
+                  return (
+                    <div key={index} className="og-skill-row2">
+                      <div className="og-build-row">
+                        <span className="og-idx">#{index + 1}</span>
+                        <span className="og-skill-prio">{arr(row.ids).map((code, i) => <span key={code + i}>{i ? ' > ' : ''}<b className={'og-skill-code q' + code.toLowerCase()}>{code}</b></span>)}</span>
+                        <BuildStats row={statsRow} apply={null} applying={applying} />
+                      </div>
+                      {order.length ? (
+                        <div className="og-skill-order">
+                          {order.map((code, i) => <span key={i} className={'og-skill og-skill-' + String(code).toLowerCase()}>{code}</span>)}
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {itemSetReady ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>方案应用</b></div>
+              <div className="og-set-apply">
+                <span>导入当前装备方案</span>
+                <button type="button" className="og-apply" disabled={!act || applying === 'items'} onClick={applyItems}>{applying === 'items' ? '应用中' : '应用'}</button>
+              </div>
+            </div>
+          ) : null}
+
+          {items.starter.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>初始装备</b><ShowAll checked={!!showAll.starter} onChange={() => toggleAll('starter')} /></div>
+              <div className="og-rows">
+                {limit('starter', items.starter).map((row, index) => (
+                  <div key={index} className="og-item-row">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 24))}</span>
+                    <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
+                    <span className="og-sub" title="场次">{playText(row.play)}</span>
+                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {items.boots.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>鞋子</b><ShowAll checked={!!showAll.boots} onChange={() => toggleAll('boots')} /></div>
+              <div className="og-item-grid two">
+                {limit('boots', items.boots).map((row, index) => (
+                  <div key={index} className="og-item-row two">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 22))}</span>
+                    <span className="og-item-meta"><b title="出场率">{pct(row.pickRate)}</b><em title="场次">{playText(row.play)}</em></span>
+                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {items.core.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>核心装备</b><ShowAll checked={!!showAll.core} onChange={() => toggleAll('core')} /></div>
+              <div className="og-rows">
+                {limit('core', items.core).map((row, index) => (
+                  <div key={index} className="og-item-row">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 24))}</span>
+                    <b className="og-stat" title="出场率">{pct(row.pickRate)}</b>
+                    <span className="og-sub" title="场次">{playText(row.play)}</span>
+                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {items.last.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>装备</b><ShowAll checked={!!showAll.last} onChange={() => toggleAll('last')} /></div>
+              <div className="og-item-grid two">
+                {limit('last', items.last).map((row, index) => (
+                  <div key={index} className="og-item-row two">
+                    <span className="og-idx">#{index + 1}</span>
+                    <span className="og-build-icons">{arr(row.ids).map((id) => itemIcon(assets, id, 22))}</span>
+                    <span className="og-item-meta"><b title="出场率">{pct(row.pickRate)}</b><em title="场次">{playText(row.play)}</em></span>
+                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')} title="胜率">{pct(row.winRate)}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {counters.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>对位数据</b><ShowAll checked={!!showAll.counters} onChange={() => toggleAll('counters')} /></div>
+              <div className="og-counter-grid">
+                {limit('counters', counters, 8).map((row) => (
+                  <div key={row.championId} className="og-counter-row" title={`${championNameOf(assets, row.championId)} · 对位胜 ${row.win}/${row.play}`}>
+                    <ChampIcon id={row.championId} size={22} />
+                    <span className="og-counter-name">{championNameOf(assets, row.championId) || `英雄 ${row.championId}`}</span>
+                    <b className={'og-stat ' + (row.winRate != null && row.winRate >= 0.5 ? 'wr-pos' : '')}>{pct(row.winRate)}</b>
+                    <span className="og-sub">{playText(row.play)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {itemBuilds.single.length || itemBuilds.combined.length ? (
+            <div className="og-sec">
+              <div className="og-sec-head"><b>按顺序出装</b></div>
+              <div className="og-prog">
+                {itemBuilds.single.slice(0, 4).map((stage) => (
+                  <div key={'s' + stage.order} className="og-prog-row">
+                    <span className="og-idx">单件 {stage.order}</span>
+                    <span className="og-prog-builds">
+                      {stage.builds.slice(0, 3).map((build, i) => (
+                        <span key={i} className="og-prog-build" title={`出场率 ${pct(build.pickRate)} · 胜率 ${pct(build.winRate)}`}>
+                          {arr(build.ids).map((id) => itemIcon(assets, id, 20))}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                ))}
+                {itemBuilds.combined.slice(0, 4).map((stage) => (
+                  <div key={'c' + stage.order} className="og-prog-row">
+                    <span className="og-idx">组合 {stage.order}</span>
+                    <span className="og-prog-builds">
+                      {stage.builds.slice(0, 3).map((build, i) => (
+                        <span key={i} className="og-prog-build" title={`出场率 ${pct(build.pickRate)} · 胜率 ${pct(build.winRate)}`}>
+                          {arr(build.ids).map((id) => itemIcon(assets, id, 20))}
+                        </span>
+                      ))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {!detail.balance.length && !detail.augments.length && !spells.length && !runes.length && !masteries.length && !items.starter.length && !items.boots.length && !items.core.length && !items.last.length && !counters.length ? (
+            <div className="og-empty">OP.GG 暂无这个英雄的详细数据</div>
+          ) : null}
         </>
       ) : null}
-      {!state.loading && !state.error && !data && mode !== 'aram_mayhem' ? <div className="og-empty">OP.GG 暂无这个英雄的数据</div> : null}
     </div>
   )
 }
 
-export { opggGet, listOf }
-
-export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedChampionId = 0 }) {
+export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedChampionId = 0, act = null }) {
   const [mode, setMode] = useState(modeProp)
+  const [region, setRegion] = useState('kr')
+  const [tier, setTier] = useState('all')
+  const [position, setPosition] = useState('all')
+  const [version, setVersion] = useState('')
+  const [versions, setVersions] = useState([])
   const [query, setQuery] = useState('')
   const [listState, setListState] = useState({ loading: true, error: '', rows: [] })
   const [active, setActive] = useState(0)
   const [activePosition, setActivePosition] = useState('')
+  const [detailState, setDetailState] = useState({ loading: false, error: '', detail: null })
+  const [applying, setApplying] = useState('')
   const [reload, setReload] = useState(0)
+  const [detailReload, setDetailReload] = useState(0)
   const requestRef = useRef(0)
+  const detailSeqRef = useRef(0)
 
   useEffect(() => { setMode(modeProp) }, [modeProp])
+  useEffect(() => { setActivePosition('') }, [mode])
+
+  useEffect(() => {
+    let alive = true
+    fetchVersions().then((list) => { if (alive) setVersions(list) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   useEffect(() => {
     const seq = ++requestRef.current
     setListState({ loading: true, error: '', rows: [] })
     let alive = true
     const run = async () => {
+      let url
+      let params
       if (mode === 'aram_mayhem') {
-        const res = await opggGet('/api/contents/tiers', { type: 'aram_mayhem' })
-        const list = listOf(res?.data)
-        if (!list) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
-        const rows = list.map((e) => ({ id: Number(e.champion_id ?? e.id), tier: e.tier ?? null, rank: e.rank ?? null }))
-        return rows
+        url = '/api/contents/tiers'
+        params = { type: 'aram_mayhem' }
+      } else if (mode === 'aram') {
+        url = `/api/${region}/champions/aram`
+        params = { tier: tier || 'all' }
+        if (version) params.version = version
+      } else {
+        url = `/api/${region}/champions/ranked`
+        params = { tier: tier || 'all' }
+        if (version) params.version = version
       }
-      const res = await opggGet(mode === 'aram' ? '/api/global/champions/aram' : '/api/global/champions/ranked', { tier: 'all' })
-      const list = listOf(res?.data)
-      if (!list) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
-      return list.map((e) => {
-        const avg = e.average_stats || {}
-        const pos = Array.isArray(e.positions) && e.positions.length
-          ? [...e.positions].sort((a, b) => (Number(b?.stats?.play) || 0) - (Number(a?.stats?.play) || 0))[0]
-          : null
-        return {
-          id: Number(e.id),
-          tier: avg.tier_data?.tier ?? avg.tier ?? null,
-          rank: avg.tier_data?.rank ?? avg.rank ?? null,
-          winRate: avg.win_rate,
-          pickRate: avg.pick_rate,
-          banRate: avg.ban_rate,
-          play: avg.play,
-          position: pos ? String(pos.name || '').toLowerCase() : ''
-        }
-      })
+      const cacheKey = url + '?' + new URLSearchParams(params).toString()
+      let json = !reload ? listCache.get(cacheKey) : null
+      if (!json) {
+        json = await opggGet(url, params)
+        listCache.set(cacheKey, json)
+      }
+      const rows = buildListRows(mode, json, { position })
+      if (!rows) throw new Error('OP.GG 返回的榜单数据格式异常，请点重试')
+      return rows
     }
     run()
       .then((rows) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: '', rows }) })
-      .catch((err) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: err.message || 'OP.GG 读取失败', rows: [] }) })
+      .catch((err) => { if (alive && seq === requestRef.current) setListState({ loading: false, error: (err && err.message) || 'OP.GG 读取失败', rows: [] }) })
     return () => { alive = false }
-  }, [mode, reload])
+  }, [mode, region, tier, position, version, reload])
 
   useEffect(() => {
     if (selectedChampionId > 0) setActive(Number(selectedChampionId))
   }, [selectedChampionId])
 
+  const activeRow = useMemo(() => listState.rows.find((row) => row.id === active) || null, [listState.rows, active])
+
+  useEffect(() => {
+    if (!active) {
+      setDetailState({ loading: false, error: '', detail: null })
+      return undefined
+    }
+    const seq = ++detailSeqRef.current
+    let alive = true
+    setDetailState((prev) => ({
+      loading: true,
+      error: '',
+      detail: prev.detail && prev.detail.championId === active && prev.detail.kind === mode ? prev.detail : null,
+    }))
+    const run = async () => {
+      const pos = mode === 'ranked' ? (activePosition || (activeRow && activeRow.position) || 'all') : ''
+      let json
+      if (mode === 'ranked') {
+        const params = { tier: tier || 'all', is_more: true }
+        if (version) params.version = version
+        json = await opggGet(`/api/${region}/champions/ranked/${active}/${pos === 'all' ? 'mid' : pos}`, params)
+      } else {
+        const params = { tier: tier || 'all' }
+        if (version) params.version = version
+        json = await opggGet(`/api/${region}/champions/aram/${active}/none`, params)
+      }
+      let augmentsJson = null
+      let augmentMeta = null
+      let balanceRow = null
+      if (mode === 'aram_mayhem') {
+        const [aug, meta, balance] = await Promise.all([
+          opggGet(`/api/contents/stats/champions/${active}/aram-augments`).catch(() => null),
+          fetchAugmentMeta().catch(() => null),
+          fetchBalance().catch(() => null),
+        ])
+        augmentsJson = aug
+        augmentMeta = meta
+        balanceRow = balance ? balance.get(active) : null
+      } else if (mode === 'aram') {
+        const balance = await fetchBalance().catch(() => null)
+        balanceRow = balance ? balance.get(active) : null
+      }
+      return buildDetail({ mode, championId: active, json, augmentsJson, augmentMeta, balanceRow, listRow: activeRow, position: pos, assets })
+    }
+    run()
+      .then((detail) => { if (alive && seq === detailSeqRef.current) setDetailState({ loading: false, error: '', detail }) })
+      .catch((err) => { if (alive && seq === detailSeqRef.current) setDetailState({ loading: false, error: (err && err.message) || 'OP.GG 详情读取失败', detail: null }) })
+    return () => { alive = false }
+  }, [active, mode, region, tier, version, activePosition, activeRow, assets, detailReload])
+
   const openChampion = useCallback((row) => {
     setActive(row.id)
-    const pos = row.position && POSITIONS.includes(row.position) ? row.position : ''
-    setActivePosition(pos)
+    setActivePosition(row.position || '')
   }, [])
+
+  const runApply = useCallback(async (key, payload, okText) => {
+    if (typeof act !== 'function' || !payload) return
+    setApplying(key)
+    try {
+      await act(payload, okText)
+    } finally {
+      setApplying('')
+    }
+  }, [act])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -284,18 +580,44 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
     }).slice(0, 200)
   }, [listState.rows, query, assets])
 
+  const showPosition = mode === 'ranked'
+  const showTier = mode !== 'aram_mayhem'
+  const showVersion = mode !== 'aram_mayhem'
+
   return (
     <div className="og-wrap">
       <div className="og-left">
         <div className="og-bar">
           <div className="og-modes" role="tablist" aria-label="OP.GG 模式">
-            {MODES.map(([key, label]) => (
+            {OPGG_MODES.map(([key, label]) => (
               <button key={key} type="button" role="tab" aria-selected={mode === key} className={'og-mode' + (mode === key ? ' is-on' : '')} onClick={() => setMode(key)}>{label}</button>
             ))}
           </div>
+          <button type="button" className="og-refresh" title="刷新 OP.GG 数据" onClick={() => { listCache.clear(); setReload((n) => n + 1); setDetailReload((n) => n + 1) }}>刷新</button>
+        </div>
+        <div className="og-filters">
+          <select className="og-select" aria-label="地区" value={region} onChange={(event) => setRegion(event.target.value)}>
+            {OPGG_REGIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          {showTier ? (
+            <select className="og-select" aria-label="段位" value={tier} onChange={(event) => setTier(event.target.value)}>
+              {OPGG_TIERS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          ) : null}
+          {showPosition ? (
+            <select className="og-select" aria-label="位置" value={position} onChange={(event) => setPosition(event.target.value)}>
+              {OPGG_POSITIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          ) : null}
+          {showVersion ? (
+            <select className="og-select" aria-label="版本" value={version} onChange={(event) => setVersion(event.target.value)}>
+              <option value="">最新版本</option>
+              {versions.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          ) : null}
           <label className="og-search">
             <IconSearch size={13} />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜索英雄" aria-label="搜索英雄" />
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索英雄" aria-label="搜索英雄" />
           </label>
         </div>
         <div className="og-list">
@@ -311,14 +633,20 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
             <button
               key={row.id}
               type="button"
-              className={'og-row' + (Number(active) === row.id ? ' is-on' : '')}
+              className={'og-row' + (mode === 'aram_mayhem' ? ' mayhem' : '') + (Number(active) === row.id ? ' is-on' : '')}
               onClick={() => openChampion(row)}
             >
-              <span className={'og-tier' + (row.tier != null ? ' t' + Math.max(1, Math.min(5, Number(row.tier) || 4)) : '')}>{row.tier != null ? `T${row.tier}` : '—'}</span>
+              <TierBadge tier={row.tier} />
               <ChampIcon id={row.id} size={28} />
               <span className="og-row-name">{championNameOf(assets, row.id) || `英雄 ${row.id}`}</span>
-              {row.winRate != null ? <span className="og-row-stat">{pct(row.winRate)}</span> : null}
-              {row.pickRate != null ? <span className="og-row-stat dim">{pct(row.pickRate)}</span> : null}
+              {mode === 'aram_mayhem' ? (
+                <span className="og-row-stat" title="排名">{row.rank ? `#${row.rank}` : '—'}</span>
+              ) : (
+                <>
+                  <span className="og-row-stat" title="胜率">{pct(row.winRate)}</span>
+                  <span className="og-row-stat dim" title="登场率">{pct(row.pickRate)}</span>
+                </>
+              )}
             </button>
           ))}
         </div>
@@ -326,11 +654,15 @@ export default function OpggTab({ assets, mode: modeProp = 'ranked', selectedCha
       <div className="og-right">
         {active ? (
           <ChampionDetail
+            key={active + ':' + mode}
             championId={active}
             mode={mode}
-            position={activePosition}
+            position={activePosition || (activeRow && activeRow.position) || 'all'}
+            detailState={detailState}
             assets={assets}
-            onClose={() => setActive(0)}
+            act={act}
+            applying={applying}
+            runApply={runApply}
           />
         ) : (
           <div className="og-empty">点左侧任意英雄查看 OP.GG 详情</div>

@@ -1015,7 +1015,7 @@ function registerIpc() {
     return { ok: true }
   })
   handle('client:opgg', async (payload) => {
-    const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
+    const mode = payload && payload.mode === 'aram_mayhem' ? 'aram_mayhem' : payload && payload.mode === 'aram' ? 'aram' : 'ranked'
     try {
       const opgg = require('../core/in-game/opgg-kr')
       const data = await opgg.getModeData(mode, { force: !!(payload && payload.force) })
@@ -1032,7 +1032,7 @@ function registerIpc() {
     }
   })
   handle('client:opggDetail', async (payload) => {
-    const mode = payload && payload.mode === 'aram' ? 'aram' : 'ranked'
+    const mode = payload && payload.mode === 'aram_mayhem' ? 'aram_mayhem' : payload && payload.mode === 'aram' ? 'aram' : 'ranked'
     try {
       const opgg = require('../core/in-game/opgg-kr')
       const data = await opgg.getChampionDetails({

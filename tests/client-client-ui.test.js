@@ -141,7 +141,14 @@ test('客户端页面：界面包含选模式、房间、匹配、接受对局�
     assert.ok(statsCard.includes(text), `PlayerStatsCard missing ${text}`)
   }
   const opgg = read('src/client/draft/OpggTab.jsx')
-  for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggRequest', 'selectedChampionId', 'listOf', 'og-retry', '数据格式异常']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  for (const text of ['og-wrap', 'og-row', 'aram_mayhem', 'opggGet', 'selectedChampionId', 'listOf', 'og-retry', '数据格式异常']) assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  for (const text of ['平衡性调整', '强化符文', '召唤师技能', '符文配法', '技能点法', '方案应用', '初始装备', '鞋子', '核心装备', '对位数据', '按顺序出装', '显示进阶数据', '展示全部']) {
+    assert.ok(opgg.includes(text), `OpggTab missing ${text}`)
+  }
+  const opggData = read('src/client/draft/opggData.js')
+  for (const text of ['白银阶', '黄金阶', '棱彩阶', 'champSelect:applyRunePage']) {
+    assert.ok(opggData.includes(text), `opggData missing ${text}`)
+  }
   assert.match(read('src/styles/deck/draft.css'), /\.lb-bp \.d-exit-btn \{[^}]*linear-gradient\(180deg, #ff8b88, #d94f4c\)/)
   assert.match(draft, /useOpgg\(/, 'OP.GG 数据由选人页统一读取，速览与页签共用')
 

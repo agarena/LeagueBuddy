@@ -34,7 +34,7 @@ export default function DraftScreen({
   const opggMode = isAram ? (isMayhem ? 'aram_mayhem' : 'aram') : 'ranked'
 
   const players = useDraftPlayers({ api, visible, champSelect, namesHint, count: loadCount })
-  const opgg = useOpgg({ api, visible, active: true, mode })
+  const opgg = useOpgg({ api, visible, active: true, mode: opggMode })
   const partyState = useIngameParty({ api, visible })
   const roleMap = useMemo(() => buildOpggRoleMap(opgg.data), [opgg.data])
   const championPool = useMemo(() => buildChampionPool(collection, assets), [collection, assets])
@@ -418,6 +418,7 @@ export default function DraftScreen({
                   assets={assets}
                   mode={opggMode}
                   selectedChampionId={stageChampion}
+                  act={act}
                 />
               ) : null}
             </div>
@@ -448,7 +449,7 @@ export default function DraftScreen({
             ))}
             {!theirTeam.length ? <div className="d-pool-empty">等待对手加入</div> : null}
           </div>
-          <OpggMini championId={hoverId || stageChampion} role={myRole} data={opgg.data} status={opgg.status} error={opgg.error} assets={assets} mode={mode} />
+          <OpggMini championId={hoverId || stageChampion} role={myRole} data={opgg.data} status={opgg.status} error={opgg.error} assets={assets} mode={opggMode} />
           <div className="d-exit">
             <button
               type="button"

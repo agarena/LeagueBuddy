@@ -150,7 +150,7 @@ export function OpggMini({ championId, role, data, status, error, assets, mode }
   const counters = pos && Array.isArray(pos.counters) ? pos.counters.slice(0, 4) : []
   return (
     <div className="d-mini" aria-label="OP.GG 速览">
-      <div className="d-mini-head">OP.GG 速览<span>韩服 · {mode === 'aram' ? '大乱斗' : '排位'}</span></div>
+      <div className="d-mini-head">OP.GG 速览<span>韩服 · {mode === 'aram' ? '大乱斗' : mode === 'aram_mayhem' ? '海克斯大乱斗' : '排位'}</span></div>
       {!championId ? (
         <p className="hint">鼠标停在英雄池的任意英雄上，这里会显示它的梯队、胜率和劣势对位。</p>
       ) : status === 'error' && !data ? (
@@ -177,16 +177,22 @@ export function OpggMini({ championId, role, data, status, error, assets, mode }
             <div><b>{pctTextOf(pos.pickRate)}</b><span>登场率</span></div>
           </div>
           <div className="d-mini-c">
-            劣势对位
-            {counters.map((counter) => (
-              <ChampIcon
-                key={counter.championId}
-                id={counter.championId}
-                size={20}
-                title={`${championNameOf(assets, counter.championId)} · 对位胜 ${counter.win || 0}/${counter.play || 0}`}
-              />
-            ))}
-            {!counters.length ? <span>—</span> : null}
+            {mode !== 'ranked' ? (
+              <>排名<span className="d-mini-rank">{pos.rank ? `#${pos.rank}` : '—'}</span></>
+            ) : (
+              <>
+                劣势对位
+                {counters.map((counter) => (
+                  <ChampIcon
+                    key={counter.championId}
+                    id={counter.championId}
+                    size={20}
+                    title={`${championNameOf(assets, counter.championId)} · 对位胜 ${counter.win || 0}/${counter.play || 0}`}
+                  />
+                ))}
+                {!counters.length ? <span>—</span> : null}
+              </>
+            )}
           </div>
         </>
       )}

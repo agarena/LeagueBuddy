@@ -8,7 +8,9 @@ const REGION = 'kr'
 const MODE_ENDPOINT = {
   ranked: 'ranked',
   aram: 'aram',
+  aram_mayhem: 'aram_mayhem',
 }
+const MAYHEM_TIERS_URL = 'https://lol-api-champion.op.gg/api/contents/tiers?type=aram_mayhem'
 const TTL_MS = 12 * 60 * 60 * 1000
 const ROLE_LABELS = {
   TOP: '上路',
@@ -137,26 +139,85 @@ function toTier(value) {
 function normalizeEntry(entry) {
   if (!entry || !Number.isFinite(Number(entry.id))) return null
   const positions = Array.isArray(entry.positions) ? entry.positions : []
+  const normalized = positions
+    .filter((p) => p && p.stats)
+    .map((p) => ({
+      role: String(p.name || '').toUpperCase(),
+      play: Number(p.stats.play) || 0,
+      winRate: Number(p.stats.win_rate) || 0,
+      pickRate: Number(p.stats.pick_rate) || 0,
+      roleRate: Number(p.stats.role_rate) || 0,
+      tier: toTier(p.stats.tier_data && p.stats.tier_data.tier),
+      counters: (Array.isArray(p.counters) ? p.counters : [])
+        .map((c) => ({
+          championId: Number(c && c.champion_id),
+          play: Number(c && c.play) || 0,
+          win: Number(c && c.win) || 0,
+        }))
+        .filter((c) => c.championId > 0),
+    }))
+  // 大乱斗榜单没有分路列表（positions: null），用整体平均数据合成一条 ARAM 位置，供速览展示
+  const avg = entry.average_stats
+  if (!normalized.length && avg && typeof avg === 'object' && Number(avg.play) > 0) {
+    const tierData = avg.tier_data || {}
+    normalized.push({
+      role: 'ARAM',
+      play: Number(avg.play) || 0,
+      winRate: avg.win_rate == null ? null : Number(avg.win_rate) || 0,
+      pickRate: avg.pick_rate == null ? null : Number(avg.pick_rate) || 0,
+      roleRate: 1,
+      tier: toTier(tierData.tier != null ? tierData.tier : avg.tier),
+      rank: Number(tierData.rank != null ? tierData.rank : avg.rank) || 0,
+      counters: [],
+    })
+  }
   return {
     championId: Number(entry.id),
-    positions: positions
-      .filter((p) => p && p.stats)
-      .map((p) => ({
-        role: String(p.name || '').toUpperCase(),
-        play: Number(p.stats.play) || 0,
-        winRate: Number(p.stats.win_rate) || 0,
-        pickRate: Number(p.stats.pick_rate) || 0,
-        roleRate: Number(p.stats.role_rate) || 0,
-        tier: toTier(p.stats.tier_data && p.stats.tier_data.tier),
-        counters: (Array.isArray(p.counters) ? p.counters : [])
-          .map((c) => ({
-            championId: Number(c && c.champion_id),
-            play: Number(c && c.play) || 0,
-            win: Number(c && c.win) || 0,
-          }))
-          .filter((c) => c.championId > 0),
-      })),
+    positions: normalized,
   }
+}
+
+function normalizeMayhemEntry(entry) {
+  const championId = Number(entry && (entry.champion_id != null ? entry.champion_id : entry.id)) || 0
+  if (!championId) return null
+  return {
+    championId,
+    positions: [{
+      role: 'ARAM_MAYHEM',
+      play: 0,
+      winRate: null,
+      pickRate: null,
+      roleRate: 1,
+      tier: toTier(entry.tier),
+      rank: Number(entry.rank) || 0,
+      counters: [],
+    }],
+  }
+}
+
+async function fetchModeList(key, region, request) {
+  if (key === 'aram_mayhem') {
+    const json = await request(MAYHEM_TIERS_URL)
+    const list = (Array.isArray(json && json.data) ? json.data : []).map(normalizeMayhemEntry).filter(Boolean)
+    // 海克斯榜单只有梯队，补拉大乱斗平均数据带上胜率/登场率/场次
+    try {
+      const aram = await request(`https://lol-api-champion.op.gg/api/${region}/champions/aram?tier=all`)
+      const byId = new Map((Array.isArray(aram && aram.data) ? aram.data : []).map((row) => [Number(row && row.id) || 0, row]))
+      for (const item of list) {
+        const avg = byId.get(item.championId) && byId.get(item.championId).average_stats
+        if (!avg) continue
+        const pos = item.positions[0]
+        pos.play = Number(avg.play) || 0
+        pos.winRate = avg.win_rate == null ? null : Number(avg.win_rate) || 0
+        pos.pickRate = avg.pick_rate == null ? null : Number(avg.pick_rate) || 0
+      }
+    } catch {
+      /* 补数据失败不影响梯队展示 */
+    }
+    return list
+  }
+  const json = await request(`https://lol-api-champion.op.gg/api/${region}/champions/${MODE_ENDPOINT[key]}`)
+  return (Array.isArray(json && json.data) ? json.data : []).map(normalizeEntry).filter(Boolean)
 }
 
 function roleLabel(role) {
@@ -194,10 +255,7 @@ async function getModeData(mode = 'ranked', options = {}) {
     return { ...cached, stale: false }
   }
   try {
-    const json = await request(`https://lol-api-champion.op.gg/api/${region}/champions/${MODE_ENDPOINT[key]}`)
-    const list = (Array.isArray(json && json.data) ? json.data : [])
-      .map(normalizeEntry)
-      .filter(Boolean)
+    const list = await fetchModeList(key, region, request)
     if (!list.length) throw new Error('OP.GG 返回空数据')
     const payload = {
       region,
@@ -391,7 +449,7 @@ async function getChampionDetails(options = {}) {
       items: { starter: [], boots: [], core: [], last: [] }, counters: [], version: '',
     }
   }
-  const mode = options.mode === 'aram' ? 'aram' : 'ranked'
+  const mode = options.mode === 'ranked' ? 'ranked' : 'aram'
   const region = options.region || REGION
   const request = options.requestJson || requestJson
   const now = typeof options.now === 'function' ? options.now : Date.now

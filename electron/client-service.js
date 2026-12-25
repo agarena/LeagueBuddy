@@ -1406,6 +1406,80 @@ function createClientService(options = {}) {
       }
     }
 
+    // OP.GG「应用符文配法」：按页名找到或新建符文页，写入并切为当前页
+    if (type === 'champSelect:applyRunePage') {
+      const primaryStyleId = Number(p.primaryStyleId) || 0
+      const subStyleId = Number(p.subStyleId) || 0
+      const selectedPerkIds = (Array.isArray(p.selectedPerkIds) ? p.selectedPerkIds : [])
+        .map((id) => Number(id) || 0)
+        .filter((id) => id > 0)
+      if (!primaryStyleId || !subStyleId || !selectedPerkIds.length) return { ok: false, error: '缺少符文页信息', type }
+      const pageName = String(p.pageName || 'LeagueBuddy OP.GG').trim().slice(0, 40) || 'LeagueBuddy OP.GG'
+      const pagesRaw = await lcu(conn, '/lol-perks/v1/pages')
+      const pages = Array.isArray(pagesRaw) ? pagesRaw : (pagesRaw && Array.isArray(pagesRaw.pages) ? pagesRaw.pages : [])
+      const existing = pages.find((pg) => pg && pg.isDeletable !== false && String(pg.name || '') === pageName && Number(pg.id) > 0) || null
+      const body = { name: pageName, primaryStyleId, subStyleId, selectedPerkIds, current: true }
+      let saved = null
+      if (existing) {
+        saved = await lcu(conn, `/lol-perks/v1/pages/${Number(existing.id)}`, { method: 'PUT', body: { ...body, id: Number(existing.id) } })
+      } else {
+        saved = await lcu(conn, '/lol-perks/v1/pages', { method: 'POST', body })
+        if (!saved) {
+          const editable = pages.find((pg) => pg && pg.isDeletable !== false && Number(pg.id) > 0) || null
+          if (editable) saved = await lcu(conn, `/lol-perks/v1/pages/${Number(editable.id)}`, { method: 'PUT', body: { ...body, id: Number(editable.id) } })
+        }
+      }
+      if (!saved) {
+        log(`应用符文失败：${type} page=${pageName}`)
+        return { ok: false, error: '应用符文失败，请在客户端确认符文页是否可编辑', type }
+      }
+      const pageId = Number(saved.id || (existing && existing.id)) || 0
+      if (pageId > 0) await lcu(conn, '/lol-perks/v1/currentpage', { method: 'PUT', body: { id: pageId } })
+      scheduleTick(80)
+      return { ok: true, type, pageId }
+    }
+
+    // OP.GG「导入当前装备方案」：把方案写进客户端装备方案（带召唤师编号）
+    if (type === 'champSelect:applyItemSet') {
+      let summonerId = Number((state && state.summoner && state.summoner.summonerId) || (conn && conn.summoner && conn.summoner.summonerId)) || 0
+      if (!summonerId) {
+        const me = await lcu(conn, '/lol-summoner/v1/current-summoner')
+        summonerId = Number(me && me.summonerId) || 0
+      }
+      if (!summonerId) return { ok: false, error: '暂时读不到召唤师信息，无法写入装备方案', type }
+      const title = String(p.title || 'OP.GG 出装').trim().slice(0, 60) || 'OP.GG 出装'
+      const blocks = (Array.isArray(p.blocks) ? p.blocks : [])
+        .map((block) => ({
+          type: String((block && block.type) || '').trim() || '装备',
+          items: (Array.isArray(block && block.items) ? block.items : [])
+            .map((item) => ({ id: String(item && item.id != null ? item.id : item), count: Number(item && item.count) || 1 }))
+            .filter((item) => item.id && item.id !== '0'),
+        }))
+        .filter((block) => block.items.length)
+      if (!blocks.length) return { ok: false, error: '当前没有可导入的装备方案', type }
+      const championId = Number(p.championId) || 0
+      const itemSet = {
+        title,
+        type: 'custom',
+        map: 'any',
+        mode: 'any',
+        priority: false,
+        sortrank: 0,
+        associatedChampions: championId > 0 ? [championId] : [],
+        associatedMaps: [],
+        blocks,
+        startedFrom: 'blank',
+        uid: `lb-opgg-${championId}-${Date.now()}`,
+      }
+      const saved = await lcu(conn, `/lol-item-sets/v1/item-sets/${summonerId}/sets`, { method: 'POST', body: itemSet })
+      if (!saved) {
+        log(`导入装备方案失败：${type} summoner=${summonerId}`)
+        return { ok: false, error: '导入装备方案失败，请稍后再试', type }
+      }
+      scheduleTick(80)
+      return { ok: true, type }
+    }
+
     // 自定义对局 / 训练房「开始」不走匹配队列：根据当前房间状态告诉规划层改用开始选人接口
     const planPayload = type === 'queue:start' && isCustomLobbyState() ? { ...p, custom: true } : p
     const plan = planAction(planPayload)
