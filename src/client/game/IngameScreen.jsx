@@ -259,6 +259,7 @@ function PlayerOngoingCard({ row, showName, assets, loading, onOpen, index }) {
   const fullName = shownBase + (shownTag ? `#${shownTag}` : '')
   const clickable = !row.isBot && !!row.puuid && typeof onOpen === 'function'
   const levelBadge = row.level > 0 ? row.level : (econ && econ.level ? econ.level : 0)
+  const roleKey = row.role
   const wrPct = winRate != null ? winRate * 100 : null
 
   const tags = []
@@ -296,7 +297,7 @@ function PlayerOngoingCard({ row, showName, assets, loading, onOpen, index }) {
         </span>
       </header>
 
-      <div className="igc-stats">
+      <div className={'igc-stats' + (roleKey ? '' : ' is-two')}>
         <span className="igc-stat">
           <b className={wrClass(wrPct)}>{pctText(winRate)}</b>
           <i>{count ? `${count} 场` : '近期胜率'}</i>
@@ -305,10 +306,12 @@ function PlayerOngoingCard({ row, showName, assets, loading, onOpen, index }) {
           <b>{avgKda != null ? avgKda.toFixed(2) : '—'}</b>
           <i>KDA</i>
         </span>
-        <span className="igc-stat igc-role">
-          <PositionIcon role={row.role} className="igc-role-icon" />
-          <i>{ROLE_LABELS[row.role] || '任意位置'}</i>
-        </span>
+        {roleKey ? (
+          <span className="igc-stat igc-role">
+            <PositionIcon role={roleKey} className="igc-role-icon" />
+            <i>{ROLE_LABELS[roleKey] || '分路'}</i>
+          </span>
+        ) : null}
       </div>
 
       <div className="igc-tags">{tags}</div>
@@ -701,7 +704,7 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
       loading: loadingOf(row),
       displayName: row.name,
       iconId: row.profileIconId,
-      roleLabel: ROLE_LABELS[roleKey] || '任意位置',
+      roleLabel: ROLE_LABELS[roleKey] || '分路未知',
       championName: row.championId ? championNameOf(assets, row.championId) : '',
       squad: row.puuid ? squads[row.puuid] || null : null,
     }

@@ -59,7 +59,7 @@
 .d-o-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; flex: none; }
 
 /* 主体三列 */
-.d-body { min-height: 0; display: grid; grid-template-columns: 300px 1fr 300px; gap: 14px; padding: 12px var(--page-pad-x) 14px; position: relative; z-index: 1; }
+.d-body { min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) 300px; gap: 14px; padding: 12px var(--page-pad-x) 14px; position: relative; z-index: 1; }
 .d-col { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .d-col-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; flex: none; }
 .d-col-head span:first-child { font-size: var(--fs-3); font-weight: 700; }
@@ -282,7 +282,7 @@
 .d-bench-empty { width: 34px; height: 34px; border-radius: var(--r-sm); border: 1px dashed var(--line); }
 
 @media (max-width: 1599px) {
-  .d-body { grid-template-columns: 256px 1fr 256px; gap: 10px; }
+  .d-body { grid-template-columns: 256px minmax(0, 1fr) 256px; gap: 10px; }
   .d-stage { height: 96px; }
   .d-stage-info { left: 16px; right: 250px; }
   .d-stage-info .n { font-size: 22px; }
@@ -302,7 +302,7 @@
 }
 
 /* 战绩查询：照参考图的十人板模板（蓝队/红队两排 × 5 张卡），BP 阶段敌方 5 人未公开 */
-.d-board { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.d-board { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 16px; }
 .d-trow { display: flex; flex-direction: column; gap: 8px; }
 .d-trow-head { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 2px; }
 .d-trow-head .dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -320,8 +320,8 @@
 .d-trow-head .party.sq-b { background: rgba(169, 151, 255, 0.14); color: var(--squad-b); border-color: rgba(169, 151, 255, 0.42); }
 .d-trow-head .party.sq-c { background: rgba(86, 160, 246, 0.14); color: var(--squad-c); border-color: rgba(86, 160, 246, 0.42); }
 .d-trow-head .party.sq-d { background: rgba(240, 139, 180, 0.14); color: var(--squad-d); border-color: rgba(240, 139, 180, 0.42); }
-.d-trow-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.d-tcard { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(16, 29, 42, 0.94), rgba(7, 13, 20, 0.94)); border: 1px solid var(--line); border-top: 2px solid var(--line-strong); text-align: left; min-width: 0; transition: border-color var(--dur-1), background var(--dur-1); }
+.d-trow-cards { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.d-tcard { flex: none; width: 280px; height: 440px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(16, 29, 42, 0.94), rgba(7, 13, 20, 0.94)); border: 1px solid var(--line); border-top: 2px solid var(--line-strong); text-align: left; min-width: 0; transition: border-color var(--dur-1), background var(--dur-1); }
 .d-tcard.sq-a { border-top-color: var(--squad-a); }
 .d-tcard.sq-b { border-top-color: var(--squad-b); }
 .d-tcard.sq-c { border-top-color: var(--squad-c); }
@@ -410,10 +410,22 @@
 .d-tcard.is-hidden span:last-child { font-size: var(--fs-1); color: var(--dim); }
 .d-board-note { padding: 0 2px; font-size: 12px; color: var(--dim); }
 
-/* 卡片随可用高度伸展：蓝队一排占满剩余高度，近期对局行等分伸缩 */
-.d-board .d-trow.blue { flex: 1; min-height: 0; }
-.d-board .d-trow.blue .d-trow-cards { flex: 1; min-height: 0; }
-.d-board .d-trow.blue .d-tcard { min-height: 0; }
+/* 卡片固定尺寸，不随窗口伸缩；放不下时由 .d-trow-cards 横向滚动、.d-board 纵向滚动 */
+.d-board::-webkit-scrollbar,
+.d-trow-cards::-webkit-scrollbar,
+.d-tc-recent::-webkit-scrollbar { width: 6px; height: 6px; }
+.d-board::-webkit-scrollbar-track,
+.d-trow-cards::-webkit-scrollbar-track,
+.d-tc-recent::-webkit-scrollbar-track { background: transparent; }
+.d-board::-webkit-scrollbar-thumb,
+.d-trow-cards::-webkit-scrollbar-thumb,
+.d-tc-recent::-webkit-scrollbar-thumb { background: rgba(124, 160, 180, 0.3); border: 0; border-radius: 3px; }
+.d-board::-webkit-scrollbar-thumb:hover,
+.d-trow-cards::-webkit-scrollbar-thumb:hover,
+.d-tc-recent::-webkit-scrollbar-thumb:hover { background: rgba(124, 160, 180, 0.48); }
+.d-board::-webkit-scrollbar-corner,
+.d-trow-cards::-webkit-scrollbar-corner,
+.d-tc-recent::-webkit-scrollbar-corner { background: transparent; }
 
 
 @media (max-width: 1599px) {
