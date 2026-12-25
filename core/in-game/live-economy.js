@@ -113,6 +113,11 @@ function resolveLiveEntry(rawPlayer, catalog, data) {
   const championId = champion ? champion.id : 0
   const level = Math.max(1, Number(rawPlayer.level) || 1)
   const levelGold = levelGoldValue(championId, level, data)
+  const scores = rawPlayer.scores && typeof rawPlayer.scores === 'object' ? rawPlayer.scores : null
+  const kdaNumbers = scores
+    ? [Number(scores.kills), Number(scores.deaths), Number(scores.assists)]
+    : []
+  const hasKda = kdaNumbers.length === 3 && kdaNumbers.every(Number.isFinite)
   return {
     puuid: String(rawPlayer.puuid || ''),
     summonerName: String(rawPlayer.summonerName || ''),
@@ -124,6 +129,9 @@ function resolveLiveEntry(rawPlayer, catalog, data) {
     level,
     dead: rawPlayer.isDead === true,
     respawnTimer: Math.max(0, Number(rawPlayer.respawnTimer) || 0),
+    kills: hasKda ? kdaNumbers[0] : null,
+    deaths: hasKda ? kdaNumbers[1] : null,
+    assists: hasKda ? kdaNumbers[2] : null,
     items,
     itemGold,
     levelGold,
@@ -181,6 +189,9 @@ function attachLiveEconomy(players, teams, rawLive, options = {}) {
     }
     player.liveDead = entry.dead
     player.respawnTimer = entry.respawnTimer
+    if (entry.kills != null && entry.deaths != null && entry.assists != null) {
+      player.liveKda = { kills: entry.kills, deaths: entry.deaths, assists: entry.assists }
+    }
   }
   const teamValues = {}
   for (const team of Array.isArray(teams) ? teams : []) {

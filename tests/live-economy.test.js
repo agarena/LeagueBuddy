@@ -30,6 +30,7 @@ test('live 经济数据：解析全部 10 人装备/等级并合并到阵容算�
         rawChampionName: 'Ahri',
         level: 8,
         isDead: false,
+        scores: { kills: 4, deaths: 1, assists: 7 },
         items: [{ itemID: 1001, count: 1, slot: 0 }, { itemID: 3153, count: 1, slot: 1 }],
       },
       {
@@ -59,6 +60,8 @@ test('live 经济数据：解析全部 10 人装备/等级并合并到阵容算�
   assert.equal(players[0].economy.items.length, 2)
   assert.equal(players[1].economy.dead, true)
   assert.equal(players[1].respawnTimer, 12)
+  assert.deepEqual(players[0].liveKda, { kills: 4, deaths: 1, assists: 7 })
+  assert.equal(players[1].liveKda, undefined, '没有 scores 的玩家不编本局 KDA')
   assert.equal(result.summary.available, true)
   assert.equal(result.summary.allyValue, players[0].economy.totalValue)
   assert.equal(result.summary.enemyValue, players[1].economy.totalValue)

@@ -1,12 +1,11 @@
-// 进入游戏：顶栏（对局状态 / 计时 / 经济估值差 / 历史·对局页签）+ 十人战绩板 + 实时阵容 / 经济 / 事件 / 投降记录。
+// 进入游戏：顶栏（对局状态 / 计时 / 经济估值差 / 历史·对局页签）+ 阿卡丽风格十人卡片墙 + 实时阵容 / 经济 / 事件 / 投降记录。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { formatGameClock, loadLiveGame, loadLocalStats, loadPlayerStats } from '../../lib/matchStats.js'
+import { formatGameClock, loadLiveGame, loadLocalStats, loadPlayerStats, queueLabel } from '../../lib/matchStats.js'
 import { ROLE_LABELS, normalizeRoleKey } from '../../lib/clientRoom.js'
 import { computeSurrenderMarks, surrenderRateFromStats } from '../../lib/surrenderVotes.js'
-import { cardFromLiveHistory, cardFromStats, pctText, teamSummaryOf, wrClass } from '../../lib/playerCardStats.js'
+import { cardFromLiveHistory, cardFromStats, fmtGameTime, pctText, teamSummaryOf, wrClass } from '../../lib/playerCardStats.js'
 import { squadChipsOf, squadOf } from '../../lib/squad.js'
-import { Avatar, ChampIcon, Splash, artChampionFor, championNameOf, splitDisplayName } from '../ui.jsx'
-import PlayerStatsCard from '../PlayerStatsCard.jsx'
+import { Avatar, ChampIcon, PositionIcon, championNameOf, splitDisplayName } from '../ui.jsx'
 import { useIngameParty } from '../draft/useDraftData.js'
 import { roomCardCache } from '../room/roomStats.js'
 import { hiddenNameCode } from '../../lib/nameVisibility.js'
@@ -37,10 +36,15 @@ function normalizeLivePlayer(player, index) {
   const p = player && typeof player === 'object' ? player : {}
   const teamKey = String(p.teamKey || '')
   const econ = p.economy && typeof p.economy === 'object' ? p.economy : null
+  const isBot = !!p.isBot
   const kills = Number(p.kills)
   const deaths = Number(p.deaths)
   const assists = Number(p.assists)
   const hasKda = p.kills != null && p.deaths != null && p.assists != null && [kills, deaths, assists].every(Number.isFinite)
+  const rawLiveKda = p.liveKda && typeof p.liveKda === 'object' ? p.liveKda : null
+  const liveKda = rawLiveKda
+    ? { kills: Number(rawLiveKda.kills) || 0, deaths: Number(rawLiveKda.deaths) || 0, assists: Number(rawLiveKda.assists) || 0 }
+    : (hasKda ? { kills, deaths, assists } : null)
   const economy = econ
     ? {
         level: Number(econ.level) || 0,
@@ -53,15 +57,20 @@ function normalizeLivePlayer(player, index) {
     : null
   return {
     puuid: String(p.puuid || ''),
+    botKey: String(p.botKey || ''),
+    isBot,
     side: teamKey.includes('200') ? 'red' : 'blue',
-    name: p.displayName || p.name || `玩家 ${index + 1}`,
+    name: isBot ? '电脑' : (p.displayName || p.name || `玩家 ${index + 1}`),
     gameName: p.gameName || '',
     tagLine: p.tagLine || '',
+    level: Number(p.level) || 0,
     profileIconId: Number(p.profileIconId) || 0,
     championId: Number(p.championId) || 0,
     role: normalizeRoleKey(p.position),
     isSelf: !!p.isSelf,
+    ranked: p.ranked && typeof p.ranked === 'object' ? p.ranked : null,
     history: p.history && typeof p.history === 'object' ? p.history : null,
+    liveKda,
     live: {
       kills: hasKda ? kills : null,
       deaths: hasKda ? deaths : null,
@@ -81,15 +90,20 @@ function snapshotRow(member, index, side, fallback) {
   const rawName = m.name || `${fallback} ${index + 1}`
   return {
     puuid: String(m.puuid || ''),
+    botKey: '',
+    isBot: !!m.isBot,
     side,
     name: rawName,
     gameName: '',
     tagLine: '',
+    level: 0,
     profileIconId: Number(m.profileIconId) || 0,
     championId: Number(m.championId || m.revealedChampionId || m.pickIntentId) || 0,
     role: normalizeRoleKey(m.roleKey || m.assignedPosition),
     isSelf: !!m.isSelf,
+    ranked: null,
     history: null,
+    liveKda: null,
     live: null,
   }
 }
@@ -98,6 +112,276 @@ function squadChipsOfRows(rows) {
   const list = []
   for (const row of Array.isArray(rows) ? rows : []) if (row && row.squad) list.push(row.squad)
   return squadChipsOf(list)
+}
+
+// ---------- 阿卡丽风格对局中卡片墙 ----------
+
+const QUEUE_SHORT = {
+  420: '单双排位',
+  440: '灵活组排',
+  450: '极地大乱斗',
+  2400: '海克斯大乱斗',
+  2410: '海克斯大乱斗',
+  2450: '海克斯大乱斗',
+  430: '普通匹配',
+  480: '快速匹配',
+  900: '无限火力',
+  1700: '斗魂竞技场',
+  830: '人机',
+  840: '人机',
+  850: '人机',
+}
+
+function shortQueueName(queueId) {
+  const id = Number(queueId) || 0
+  return QUEUE_SHORT[id] || queueLabel(id) || '对局'
+}
+
+function historyFromCard(card) {
+  if (!card || !card.hasData) return null
+  const total = card.total || {}
+  const recent = Array.isArray(card.recentGames) ? card.recentGames : []
+  const champs = Array.isArray(card.champs) ? card.champs : []
+  const lanes = Array.isArray(card.lanes) ? card.lanes : []
+  const winRate = total.winRate != null && Number.isFinite(Number(total.winRate)) ? Number(total.winRate) / 100 : null
+  return {
+    count: Number(total.games) || 0,
+    wins: Number(total.wins) || 0,
+    winRate,
+    avgKda: Number(card.kda) > 0 ? Number(card.kda) : null,
+    recent,
+    champions: champs.map((row) => ({
+      championId: row.championId,
+      games: row.games,
+      wins: row.wins,
+      winRate: Number.isFinite(Number(row.winRate)) ? Number(row.winRate) / 100 : 0,
+    })),
+    positions: lanes.map((lane) => ({ position: String(lane.key || '').toUpperCase(), games: lane.games })),
+    mainPosition: lanes[0] ? String(lanes[0].key || '').toUpperCase() : '',
+  }
+}
+
+function historyOfRow(row) {
+  if (!row || row.isBot) return null
+  const hist = row.history
+  if (hist && (Number(hist.count) > 0 || (Array.isArray(hist.recent) && hist.recent.length))) return hist
+  const fallback = historyFromCard(row.card)
+  if (fallback) return fallback
+  return hist || null
+}
+
+function teamSummaryOfRows(rows) {
+  let games = 0
+  let wins = 0
+  let kdaWeighted = 0
+  let kdaWeight = 0
+  for (const row of rows) {
+    const hist = historyOfRow(row)
+    if (!hist || !Number(hist.count)) continue
+    const count = Number(hist.count) || 0
+    games += count
+    wins += Number(hist.wins) || 0
+    const kda = Number(hist.avgKda)
+    if (Number.isFinite(kda) && kda > 0) {
+      kdaWeighted += kda * count
+      kdaWeight += count
+    }
+  }
+  return { winRate: games ? wins / games : null, kda: kdaWeight ? kdaWeighted / kdaWeight : null }
+}
+
+function streakOfRecent(recent) {
+  const list = (Array.isArray(recent) ? recent : []).filter((game) => game && !game.remake && !game.abort)
+  if (!list.length) return null
+  const first = list[0].win === true
+  let n = 0
+  for (const game of list) {
+    if ((game.win === true) === first) n += 1
+    else break
+  }
+  return n >= 2 ? { win: first, n } : null
+}
+
+function rankText(entry) {
+  if (!entry || !entry.label) return '未定级'
+  return entry.lp != null ? `${entry.label} ${entry.lp}` : entry.label
+}
+
+function MatchRow({ game, assets }) {
+  const win = game && game.win === true
+  const result = game && game.remake ? '重开' : (game && game.abort ? '终止' : (win ? '胜' : '负'))
+  const mode = shortQueueName(game && game.queueId)
+  const time = fmtGameTime(game && game.creation)
+  const title = `${championNameOf(assets, game && game.championId) || '英雄'} · ${mode} · ${time} · ${result}`
+  return (
+    <div className={'igc-match ' + (win ? 'w' : 'l')} role="listitem" title={title}>
+      <ChampIcon id={game && game.championId} size={null} className="igc-mchamp" />
+      <span className="igc-mmeta">
+        <b className="igc-mmode">{mode}</b>
+        <span className="igc-mtime">{time} <em>{result}</em></span>
+      </span>
+      <span className="igc-mkda">{Number(game && game.kills) || 0}<i>/</i>{Number(game && game.deaths) || 0}<i>/</i>{Number(game && game.assists) || 0}</span>
+    </div>
+  )
+}
+
+function SkeletonCard() {
+  return (
+    <div className="igc-card is-skel" aria-hidden="true">
+      <div className="igc-head">
+        <span className="igc-skel igc-skel-avatar" />
+        <span className="igc-skel-lines"><i /><i /></span>
+      </div>
+      <span className="igc-skel igc-skel-bar" />
+      <span className="igc-skel igc-skel-bar short" />
+      <span className="igc-skel igc-skel-block" />
+    </div>
+  )
+}
+
+function PlayerOngoingCard({ row, showName, assets, loading, onOpen, index }) {
+  const hist = historyOfRow(row)
+  const recent = Array.isArray(hist && hist.recent) ? hist.recent.slice(0, 10) : []
+  const champs = Array.isArray(hist && hist.champions) ? hist.champions.slice(0, 6) : []
+  const count = hist ? Number(hist.count) || 0 : 0
+  const winRate = hist && hist.winRate != null && Number.isFinite(Number(hist.winRate)) ? Number(hist.winRate) : null
+  const avgKda = hist && Number(hist.avgKda) > 0 ? Number(hist.avgKda) : null
+  const streak = streakOfRecent(recent)
+  const liveInfo = row.live
+  const econ = liveInfo && liveInfo.economy ? liveInfo.economy : null
+  const liveKda = row.liveKda
+  const ranked = row.ranked || {}
+  const solo = ranked.solo || null
+  const flex = ranked.flex || null
+  const { base, tag } = splitDisplayName(row.isBot ? '电脑' : (row.name || '玩家'))
+  const shownBase = row.isBot ? '电脑' : mask(showName, base || row.name || '玩家', row.puuid || row.name || index)
+  const shownTag = row.isBot ? '' : (showName ? (row.tagLine || tag) : '')
+  const fullName = shownBase + (shownTag ? `#${shownTag}` : '')
+  const clickable = !row.isBot && !!row.puuid && typeof onOpen === 'function'
+  const levelBadge = row.level > 0 ? row.level : (econ && econ.level ? econ.level : 0)
+  const wrPct = winRate != null ? winRate * 100 : null
+
+  const tags = []
+  if (row.isSelf) tags.push(<em key="self" className="self">自己</em>)
+  if (row.isBot) tags.push(<em key="bot" className="bot">电脑</em>)
+  if (liveKda) tags.push(<em key="kda" className="kda">{econ && econ.level ? `Lv.${econ.level} ` : ''}{liveKda.kills}/{liveKda.deaths}/{liveKda.assists}</em>)
+  if (liveInfo && liveInfo.alive === false) tags.push(<em key="dead" className="dead">阵亡{econ && econ.respawnTimer ? ` ${econ.respawnTimer}s` : ''}</em>)
+  else if (liveInfo && liveInfo.alive === true) tags.push(<em key="alive" className="alive">存活</em>)
+  if (streak) tags.push(<em key="streak" className={streak.win ? 'streak-w' : 'streak-l'}>{streak.n}{streak.win ? '连胜' : '连败'}</em>)
+  else if (winRate != null && winRate >= 0.55) tags.push(<em key="hot" className="hot">高胜率</em>)
+
+  return (
+    <article className={'igc-card' + (row.isSelf ? ' is-self' : '') + (row.isBot ? ' is-bot' : '')} aria-label={`${fullName} 战绩卡`}>
+      <header className="igc-head">
+        <span className="igc-avatar">
+          {row.isBot
+            ? <span className="igc-avatar-bot" aria-hidden="true">电脑</span>
+            : <Avatar iconId={row.profileIconId} name={row.name} size={null} className="igc-avatar-img" />}
+          {levelBadge > 0 ? <em className="igc-lv" title={row.level > 0 ? `召唤师等级 ${row.level}` : `局内等级 ${levelBadge}`}>{levelBadge}</em> : null}
+        </span>
+        <span className="igc-id">
+          <span className="igc-name-line">
+            {clickable ? (
+              <button type="button" className="igc-name" title={`查看 ${fullName} 的战绩详情`} onClick={onOpen}>
+                {shownBase}{shownTag ? <i>#{shownTag}</i> : null}
+              </button>
+            ) : (
+              <span className="igc-name">{shownBase}{shownTag ? <i>#{shownTag}</i> : null}</span>
+            )}
+          </span>
+          <span className="igc-ranks">
+            <span className={'igc-rank rank-' + String((solo && solo.tier) || 'none').toLowerCase()} title={solo ? `单双排位 ${solo.text || solo.label}` : '单双排位未定级'}>单双 {rankText(solo)}</span>
+            <span className={'igc-rank rank-' + String((flex && flex.tier) || 'none').toLowerCase()} title={flex ? `灵活组排 ${flex.text || flex.label}` : '灵活组排未定级'}>灵活 {rankText(flex)}</span>
+          </span>
+        </span>
+      </header>
+
+      <div className="igc-stats">
+        <span className="igc-stat">
+          <b className={wrClass(wrPct)}>{pctText(winRate)}</b>
+          <i>{count ? `${count} 场` : '近期胜率'}</i>
+        </span>
+        <span className="igc-stat">
+          <b>{avgKda != null ? avgKda.toFixed(2) : '—'}</b>
+          <i>KDA</i>
+        </span>
+        <span className="igc-stat igc-role">
+          <PositionIcon role={row.role} className="igc-role-icon" />
+          <i>{ROLE_LABELS[row.role] || '任意位置'}</i>
+        </span>
+      </div>
+
+      <div className="igc-tags">{tags}</div>
+
+      <div className="igc-champs">
+        {champs.length ? champs.map((champ) => {
+          const wr = Number(champ.winRate)
+          const good = Number.isFinite(wr) && wr >= 0.5
+          return (
+            <ChampIcon
+              key={champ.championId}
+              id={champ.championId}
+              size={null}
+              className={'igc-champ ' + (good ? 'w' : 'l')}
+              title={`${championNameOf(assets, champ.championId)} · ${champ.games} 场 · 胜率 ${pctText(champ.winRate)}`}
+            />
+          )
+        }) : <span className="igc-champs-empty">{row.isBot ? '电脑玩家' : '暂无常用英雄'}</span>}
+      </div>
+
+      <div className="igc-history" role="list" aria-label="近期战绩">
+        {loading ? (
+          <div className="igc-empty">读取中…</div>
+        ) : recent.length ? (
+          recent.map((game, gameIndex) => <MatchRow key={game.gameId || gameIndex} game={game} assets={assets} />)
+        ) : (
+          <div className="igc-empty">{row.isBot ? '电脑玩家暂无战绩' : (hist && hist.error ? '近期战绩读取失败' : '暂无近期战绩')}</div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function OngoingTeamBlock({ side, label, list, showName, assets, onOpen, loadingOf }) {
+  const summary = teamSummaryOfRows(list)
+  const chips = squadChipsOfRows(list)
+  const placeholders = Math.max(0, 5 - list.length)
+  const wrPct = summary.winRate != null ? summary.winRate * 100 : null
+  return (
+    <section className={'ig-team-block ' + side} aria-label={`${label}五人战绩`}>
+      <header className="ig-team-head">
+        <span className="ig-team-dot" />
+        <b className="ig-team-name">{label}</b>
+        <span className={'ig-team-wr ' + wrClass(wrPct)}>{summary.winRate != null ? pctText(summary.winRate) : '—'}</span>
+        <span className="ig-team-kda">{summary.kda != null ? summary.kda.toFixed(2) : '—'}</span>
+        <span className="ig-team-label">近期胜率 / 平均 KDA</span>
+        <span className="ig-team-spacer" />
+        {chips.length ? (
+          <span className="party-list ig-team-chips">
+            {chips.map((squad) => (
+              <span key={squad.letter} className={'party ' + squad.cls}>
+                <i />小队 {squad.letter}{squad.inferred ? ' · 疑似' : ''} {squad.count} 人
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </header>
+      <div className="ig-team-cards">
+        {list.map((row, index) => (
+          <PlayerOngoingCard
+            key={(row.botKey || row.puuid || side + index) + ''}
+            row={row}
+            showName={showName}
+            assets={assets}
+            loading={loadingOf(row)}
+            onOpen={row.puuid && !row.isBot ? () => onOpen(row) : null}
+            index={index}
+          />
+        ))}
+        {Array.from({ length: placeholders }).map((_, index) => <SkeletonCard key={'skel-' + side + index} />)}
+      </div>
+    </section>
+  )
 }
 
 function eventRowsOf(rulesState) {
@@ -428,11 +712,6 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
     red: rows.red.map(decorate),
   }), [rows, statsByPuuid, assets, now, squads]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const selfPuuid = useMemo(() => {
-    const self = [...board.blue, ...board.red].find((row) => row.isSelf)
-    return (self && self.puuid) || null
-  }, [board])
-
   const openStatsFor = useCallback((row) => {
     if (typeof onOpenStats !== 'function' || !row || !row.puuid) return
     const { base, tag } = splitDisplayName(row.name || '')
@@ -465,12 +744,8 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
   const redValue = allyIsBlue ? enemyValue : allyValue
   const diff = blueValue - redValue
   const queueName = (queue && queue.name) || ''
-  const groupKey = (queue && queue.group) || 'sr'
 
   // 投降记录：输入同意人数 → 按历史投降率从低到高标记未投降
-  const teamCards = [...board.blue, ...board.red].filter((row) => row.isSelf)
-  const selfCardRow = teamCards[0] || null
-
   const surrenderBase = useMemo(() => myTeamRows.map((row, index) => {
     const puuid = row && row.puuid ? row.puuid : ''
     const entry = puuid ? statsByPuuid[puuid] : null
@@ -562,70 +837,25 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
   }, [agreedCount, surrenderPlayers, api, voteKey])
 
   const historyBoard = (
-    <div className="d-board ig-board" aria-label="双方十人战绩">
-      {[['blue', '蓝队'], ['red', '红队']].map(([side, label]) => {
-        const list = board[side]
-        const team = teamSummaryOf(list.map((row) => row.card))
-        const chips = squadChipsOfRows(list)
-        return (
-          <div key={side} className={'d-trow ' + side}>
-            <div className="d-trow-head">
-              <span className="dot" />
-              <b>{label}</b>
-              <span className={'wr ' + wrClass(team.winRate)}>{pctText(team.winRate)}</span>
-              <span className="kda">{team.kda != null && Number.isFinite(Number(team.kda)) ? Number(team.kda).toFixed(2) : '—'}</span>
-              {chips.length ? (
-                <span className="party-list">
-                  {chips.map((squad) => (
-                    <span key={squad.letter} className={'party ' + squad.cls}>
-                      <i />小队 {squad.letter}{squad.inferred ? ' · 疑似' : ''} {squad.count} 人
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-            </div>
-            <div className="d-trow-cards">
-              {list.map((row, index) => {
-                const liveInfo = row.live
-                const econ = liveInfo && liveInfo.economy ? liveInfo.economy : null
-                const extra = liveInfo ? (
-                  <span className="ig-live">
-                    <em className="kda" title="本局 KDA">
-                      本局 {liveInfo.kills != null ? `${liveInfo.kills}/${liveInfo.deaths}/${liveInfo.assists}` : '—'}
-                    </em>
-                    <em title="当前等级">{econ && econ.level ? `Lv.${econ.level}` : 'Lv.—'}</em>
-                    <em title={liveInfo.valueTitle || undefined}>{econ ? `${formatGold(econ.totalValue)} 经济` : '— 经济'}</em>
-                    {liveInfo.alive === true ? <em className="alive">存活</em> : null}
-                    {liveInfo.alive === false ? <em className="dead">阵亡{econ && econ.respawnTimer ? ` ${econ.respawnTimer}s` : ''}</em> : null}
-                  </span>
-                ) : null
-                return (
-                  <PlayerStatsCard
-                    key={(row.puuid || side + index) + ''}
-                    card={row.card}
-                    loading={row.loading}
-                    name={row.name}
-                    iconId={row.profileIconId}
-                    roleLabel={row.roleLabel}
-                    championName={row.championName}
-                    isSelf={row.isSelf}
-                    squad={row.squad}
-                    showName={showName}
-                    modeLabel="全部模式"
-                    assets={assets}
-                    api={api}
-                    puuid={row.puuid || ''}
-                    selfPuuid={selfPuuid}
-                    onClick={row.puuid ? () => openStatsFor(row) : null}
-                    extra={extra}
-                  />
-                )
-              })}
-              {!list.length ? <div className="d-tc-empty">等待对局数据</div> : null}
-            </div>
-          </div>
-        )
-      })}
+    <div className="ig-ongoing" aria-label="双方十人战绩">
+      <OngoingTeamBlock
+        side="blue"
+        label="蓝队"
+        list={board.blue}
+        showName={showName}
+        assets={assets}
+        onOpen={openStatsFor}
+        loadingOf={loadingOf}
+      />
+      <OngoingTeamBlock
+        side="red"
+        label="红队"
+        list={board.red}
+        showName={showName}
+        assets={assets}
+        onOpen={openStatsFor}
+        loadingOf={loadingOf}
+      />
     </div>
   )
 
@@ -644,7 +874,9 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
           {list.map((row, index) => {
             const liveInfo = row.live
             const econ = liveInfo && liveInfo.economy ? liveInfo.economy : null
-            const kda = liveInfo && liveInfo.kills != null ? `${liveInfo.kills}/${liveInfo.deaths}/${liveInfo.assists}` : '—'
+            const kda = row.liveKda
+              ? `${row.liveKda.kills}/${row.liveKda.deaths}/${row.liveKda.assists}`
+              : (liveInfo && liveInfo.kills != null ? `${liveInfo.kills}/${liveInfo.deaths}/${liveInfo.assists}` : '—')
             const winRate = row.card && row.card.total ? pctText(row.card.total.winRate) : '—'
             const champs = row.card && Array.isArray(row.card.champs) ? row.card.champs.slice(0, 3) : []
             const clickable = typeof onOpenStats === 'function' && !!row.puuid
@@ -693,10 +925,6 @@ export default function IngameScreen({ api, visible, queue, snapshot, startedAt,
   return (
     <section className="cl-page lb-screen lb-ingame">
       <div className="ig-app">
-        <div className="ig-bg" aria-hidden="true">
-          <Splash championId={(selfCardRow && selfCardRow.championId) || artChampionFor(groupKey, assets)} assets={assets} />
-        </div>
-
         <header className="ig-head">
           <div className="ig-mode">
             <b>{queueName || '对局进行中'}</b>

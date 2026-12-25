@@ -120,7 +120,7 @@ test('选人阶段阵容：我方/敌方分组、隐藏对手与自检标记', (
   assert.equal(hidden.teamKey, 'TEAM-200')
 })
 
-test('对局中阵容：合并 playerChampionSelections 的双招与英雄，过滤空 puuid', () => {
+test('对局中阵容：合并 playerChampionSelections 的双招与英雄，假 puuid 保留为电脑占位', () => {
   const session = {
     gameData: {
       gameId: 7788,
@@ -142,7 +142,12 @@ test('对局中阵容：合并 playerChampionSelections 的双招与英雄，过
   assert.equal(roster.allyKey, 'TEAM-100')
   assert.equal(roster.gameInfo.gameId, 7788)
   assert.equal(roster.gameInfo.queueId, 440)
-  assert.equal(roster.members.length, 2)
+  assert.equal(roster.members.length, 3)
+  const bot = roster.members.find((member) => member.isBot === true)
+  assert.ok(bot, '自定义/人机局里的电脑玩家保留为占位成员')
+  assert.equal(bot.puuid, null)
+  assert.equal(bot.teamKey, 'TEAM-100')
+  assert.ok(bot.botKey && bot.botKey.startsWith('bot:TEAM-100:'))
   const self = roster.members.find((member) => member.puuid === SELF)
   assert.equal(self.championId, 164)
   assert.equal(self.spell1Id, 4)
@@ -305,6 +310,66 @@ test('getLiveGame 未连接时返回 disconnected 空态', async () => {
   assert.equal(result.connected, false)
   assert.equal(result.stage, 'disconnected')
   assert.deepEqual(result.teams, [])
+})
+
+test('getLiveGame 自定义/人机局：假 puuid 电脑玩家保留占位，十人齐全且不查资料', async () => {
+  const caches = live.createCaches()
+  const BOT_PUUID = '00000000-0000-0000-0000-000000000000'
+  let summonerCalls = 0
+  const conn = { port: 2999, summoner: { puuid: SELF } }
+  const request = async (_conn, apiPath) => {
+    if (apiPath === '/lol-gameflow/v1/gameflow-phase') return { status: 200, json: 'InProgress' }
+    if (apiPath === '/lol-gameflow/v1/session') {
+      return {
+        status: 200,
+        json: {
+          gameData: {
+            gameId: 8899,
+            queue: { id: 3270, gameMode: 'CLASSIC' },
+            playerChampionSelections: [
+              { puuid: SELF, championId: 103, spell1Id: 4, spell2Id: 14 },
+              { puuid: BOT_PUUID, championId: 86 }
+            ],
+            teamOne: [
+              { puuid: SELF, cellId: 0, selectedPosition: 'middle' },
+              ...Array.from({ length: 4 }, (_, i) => ({ puuid: BOT_PUUID, cellId: i + 1, championId: 10 + i, isBot: true }))
+            ],
+            teamTwo: Array.from({ length: 5 }, (_, i) => ({ puuid: BOT_PUUID, cellId: i, championId: 20 + i, isBot: true }))
+          }
+        }
+      }
+    }
+    if (apiPath.startsWith('/lol-summoner/v2/summoners/puuid/')) {
+      summonerCalls += 1
+      return { status: 200, json: { gameName: '自己', tagLine: '0001', summonerLevel: 200, profileIconId: 1 } }
+    }
+    if (apiPath.startsWith('/lol-ranked/v1/ranked-stats/')) return { status: 404, json: null }
+    if (apiPath.startsWith('/lol-match-history/v1/products/lol/')) return { status: 404, json: null }
+    return { status: 404, json: null }
+  }
+  const deps = {
+    getConnection: async () => conn,
+    request,
+    createMatchContext: async () => { throw new Error('sgp unavailable') },
+    fetchLiveClientData: async () => null,
+    now: () => 10000,
+    caches
+  }
+  const result = await live.getLiveGame({}, deps)
+  assert.equal(result.stage, 'in-game')
+  assert.equal(result.players.length, 10, '自定义局十人（含电脑）都应保留')
+  const bots = result.players.filter((player) => player.isBot === true)
+  assert.equal(bots.length, 9)
+  for (const bot of bots) {
+    assert.equal(bot.puuid, null)
+    assert.equal(bot.displayName, '电脑')
+    assert.equal(bot.history, null)
+    assert.ok(bot.botKey)
+  }
+  assert.equal(result.teams.length, 2)
+  assert.equal(result.teams[0].players.length, 5)
+  assert.equal(result.teams[1].players.length, 5)
+  assert.equal(summonerCalls, 1, '电脑玩家不发起召唤师资料请求')
 })
 
 test('阶段跟踪：进入结算或回到大厅触发自动刷新，初始阶段和结算内部变化不触发', () => {

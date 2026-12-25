@@ -159,7 +159,7 @@ test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济�
     assert.ok(html.includes(text), `IngameScreen 渲染缺少：${text}`)
   }
   const source = read('src/client/game/IngameScreen.jsx')
-  for (const text of ['ig-live-grid', 'PlayerStatsCard', 'surrenderVotesSave', 'computeSurrenderMarks', 'ingameRulesState', 'onOpenStats']) {
+  for (const text of ['ig-live-grid', 'ig-team-cards', 'igc-card', 'igc-history', 'igc-match', 'surrenderVotesSave', 'computeSurrenderMarks', 'ingameRulesState', 'onOpenStats']) {
     assert.ok(source.includes(text), `IngameScreen 缺少：${text}`)
   }
 })

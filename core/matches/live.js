@@ -154,15 +154,23 @@ function buildInGameRoster(session, selfPuuid) {
     const out = []
     const seen = new Set()
     for (const raw of list || []) {
-      if (!raw || !isRealPuuid(raw.puuid) || seen.has(raw.puuid)) continue
-      seen.add(raw.puuid)
-      const sel = selections.get(raw.puuid) || {}
+      if (!raw) continue
+      const real = isRealPuuid(raw.puuid)
+      const key = real ? raw.puuid : `bot:${teamKey}:${raw.cellId != null ? raw.cellId : out.length}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const sel = real ? (selections.get(raw.puuid) || {}) : {}
       const member = makeMember({
         ...raw,
         championId: normalizeChampionId(raw.championId, sel.championId),
         spell1Id: raw.spell1Id || sel.spell1Id,
         spell2Id: raw.spell2Id || sel.spell2Id
-      }, { selfPuuid, teamKey })
+      }, { selfPuuid, teamKey, hidden: !real })
+      if (!real) {
+        member.isBot = true
+        member.botKey = key
+        member.puuid = null
+      }
       out.push(member)
     }
     return out
@@ -513,6 +521,21 @@ async function loadHistory(conn, member, deps) {
 }
 
 async function loadPlayerInfo(conn, member, deps) {
+  if (member.isBot) {
+    return {
+      ...member,
+      name: '',
+      gameName: '',
+      tagLine: '',
+      displayName: '电脑',
+      level: null,
+      profileIconId: 0,
+      summoner: null,
+      ranked: null,
+      history: null,
+      loading: false
+    }
+  }
   if (member.hidden || !member.puuid) {
     return {
       ...member,
