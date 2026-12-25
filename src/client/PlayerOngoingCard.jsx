@@ -178,6 +178,8 @@ export default function PlayerOngoingCard({ row, showName, assets, loading, onOp
   const fullName = shownBase + (shownTag ? `#${shownTag}` : '')
   const clickable = !row.isBot && !!row.puuid && typeof onOpen === 'function'
   const levelBadge = row.level > 0 ? row.level : (econ && econ.level ? econ.level : 0)
+  const member = row.member && typeof row.member === 'object' ? row.member : {}
+  const cardChampionId = Number(row.championId || member.revealedChampionId || member.championId || member.pickIntentId) || 0
   const roleKey = row.role
   const wrPct = winRate != null ? winRate * 100 : null
 
@@ -194,9 +196,11 @@ export default function PlayerOngoingCard({ row, showName, assets, loading, onOp
     <article className={'igc-card' + (row.isSelf ? ' is-self' : '') + (row.isBot ? ' is-bot' : '')} aria-label={`${fullName} 战绩卡`}>
       <header className="igc-head">
         <span className="igc-avatar">
-          {row.isBot
-            ? <span className="igc-avatar-bot" aria-hidden="true">电脑</span>
-            : <Avatar iconId={row.profileIconId} name={row.name} size={null} className="igc-avatar-img" />}
+          {cardChampionId > 0
+            ? <ChampIcon id={cardChampionId} size={null} className="igc-avatar-img" />
+            : row.isBot
+              ? <span className="igc-avatar-bot" aria-hidden="true">电脑</span>
+              : <Avatar iconId={row.profileIconId} name={row.name} size={null} className="igc-avatar-img" />}
           {levelBadge > 0 ? <em className="igc-lv" title={row.level > 0 ? `召唤师等级 ${row.level}` : `局内等级 ${levelBadge}`}>{levelBadge}</em> : null}
         </span>
         <span className="igc-id">

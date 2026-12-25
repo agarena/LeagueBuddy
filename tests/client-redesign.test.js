@@ -168,6 +168,34 @@ test('进入游戏页：渲染不报错，包含历史 / 对局页签、经济�
   }
 })
 
+test('战绩卡左上角显示当前英雄头像而不是召唤师资料头像', () => {
+  const Card = loadBundled('src/client/PlayerOngoingCard.jsx').default
+  const base = { puuid: 'p-1', name: '玩家甲', showName: true, level: 405, profileIconId: 588, history: null }
+
+  const inGame = renderToStaticMarkup(React.createElement(Card, { row: { ...base, championId: 236 } }))
+  assert.ok(inGame.includes('champion-icons/236.png'), '有本局英雄 ID 时显示英雄头像')
+  assert.ok(!inGame.includes('profile-icons/588.jpg'), '不再用召唤师资料头像')
+  assert.ok(inGame.includes('igc-lv'), '保留右下角等级角标')
+
+  const bot = renderToStaticMarkup(React.createElement(Card, { row: { ...base, puuid: '', name: '电脑', isBot: true, championId: 64 } }))
+  assert.ok(bot.includes('champion-icons/64.png'), '电脑玩家的卡片同样显示其英雄头像')
+  assert.ok(!bot.includes('igc-avatar-bot'), '有英雄时不显示「电脑」占位字')
+
+  const champSelect = renderToStaticMarkup(React.createElement(Card, {
+    row: { ...base, championId: 0, member: { pickIntentId: 103 } },
+  }))
+  assert.ok(champSelect.includes('champion-icons/103.png'), '选人未锁定时可用预选英雄兜底')
+
+  const fallback = renderToStaticMarkup(React.createElement(Card, { row: { ...base, championId: 0 } }))
+  assert.ok(fallback.includes('profile-icons/588.jpg'), '尚未拿到英雄 ID 时回退资料头像')
+
+  const botFallback = renderToStaticMarkup(React.createElement(Card, { row: { ...base, puuid: '', isBot: true, championId: 0 } }))
+  assert.ok(botFallback.includes('igc-avatar-bot'), '无英雄 ID 的电脑玩家回退「电脑」占位')
+
+  const statsTabSource = read('src/client/draft/StatsTab.jsx')
+  assert.ok(statsTabSource.includes('championId,'), '选人战绩查询页把 championId 传给共用卡片')
+})
+
 test('最新皮肤：背景原画优先取最新皮肤，房间卡显示最新皮肤名而不是原皮', () => {
   const ui = loadBundled('src/client/ui.jsx')
   const assets = {
