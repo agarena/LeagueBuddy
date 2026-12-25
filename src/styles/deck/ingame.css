@@ -68,9 +68,9 @@
 .ig-team-label { font-size: var(--fs-1); color: var(--dim); white-space: nowrap; }
 .ig-team-spacer { flex: 1; }
 .ig-team-chips { display: inline-flex; gap: 6px; flex: none; }
-.ig-team-cards { display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.ig-team-cards { display: grid; grid-template-columns: repeat(auto-fill, 260px); align-content: start; gap: 8px; }
 
-.igc-card { flex: none; width: 280px; height: 370px; display: flex; flex-direction: column; gap: 6px; padding: 9px 10px 8px; border-radius: 8px; background: rgba(10, 20, 30, 0.88); border: 1px solid var(--line); overflow: hidden; transition: border-color var(--dur-1), background var(--dur-1); }
+.igc-card { flex: none; width: 260px; height: 370px; display: flex; flex-direction: column; gap: 6px; padding: 9px 10px 8px; border-radius: 8px; background: rgba(10, 20, 30, 0.88); border: 1px solid var(--line); overflow: hidden; transition: border-color var(--dur-1), background var(--dur-1); }
 .igc-card:hover { border-color: var(--line-strong); }
 .igc-card.is-self { border-color: var(--amber-line); }
 .igc-card.is-bot { background: rgba(10, 20, 30, 0.72); border-style: dashed; }
@@ -152,19 +152,14 @@ button.igc-name:hover { color: var(--amber-2); }
 
 /* 卡片墙细滚动条：与项目内列表滚动条一致，6px、透明轨道、圆角滑块 */
 .ig-ongoing::-webkit-scrollbar,
-.ig-team-cards::-webkit-scrollbar,
 .igc-history::-webkit-scrollbar { width: 6px; height: 6px; }
 .ig-ongoing::-webkit-scrollbar-track,
-.ig-team-cards::-webkit-scrollbar-track,
 .igc-history::-webkit-scrollbar-track { background: transparent; }
 .ig-ongoing::-webkit-scrollbar-thumb,
-.ig-team-cards::-webkit-scrollbar-thumb,
 .igc-history::-webkit-scrollbar-thumb { background: rgba(124, 160, 180, 0.3); border: 0; border-radius: 3px; }
 .ig-ongoing::-webkit-scrollbar-thumb:hover,
-.ig-team-cards::-webkit-scrollbar-thumb:hover,
 .igc-history::-webkit-scrollbar-thumb:hover { background: rgba(124, 160, 180, 0.48); }
 .ig-ongoing::-webkit-scrollbar-corner,
-.ig-team-cards::-webkit-scrollbar-corner,
 .igc-history::-webkit-scrollbar-corner { background: transparent; }
 
 /* 对局页签：双方实时阵容 + 底部三块 */
@@ -251,10 +246,6 @@ button.igc-name:hover { color: var(--amber-2); }
   .ig-head { gap: 10px; }
   .ig-tabs button { padding: 0 12px; }
   .ig-team-label { display: none; }
-  .ig-team-cards { gap: 7px; }
-  .igc-card { padding: 8px 8px 7px; gap: 5px; }
-  .igc-stat b { font-size: 16px; }
-  .igc-tags { height: 20px; }
   .igc-live-grid { grid-template-rows: minmax(0, 1fr) 150px; }
   .ig-lrow { gap: 8px; padding: 0 10px 0 8px; }
   .ig-lrow .champ { width: 42px; height: 42px; border-radius: 8px; }

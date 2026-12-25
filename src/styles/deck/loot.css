@@ -280,7 +280,7 @@
 
 .loot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(214px, 1fr));
+  grid-template-columns: repeat(auto-fill, 240px);
   gap: 8px;
   padding: 10px 12px 14px;
 }
@@ -290,8 +290,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 100%;
-  min-height: 114px;
+  width: 240px;
+  height: 160px;
+  min-height: 0;
+  overflow: hidden;
   padding: 10px 10px 9px 13px;
   border: 1px solid var(--cd-line-soft);
   border-radius: 3px;
@@ -832,7 +834,6 @@
 
 @media (max-width: 1180px) {
   .loot-layout { grid-template-columns: 212px minmax(0, 1fr); }
-  .loot-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .loot-sort { margin-left: 0; }
 }
 
@@ -844,7 +845,6 @@
   .loot-tier-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .loot-rail-rule { display: none; }
   .loot-rail-hint { margin-bottom: 7px; }
-  .loot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .loot-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -865,8 +865,6 @@
   .loot-sort select { flex: 1 1 auto; width: 100%; max-width: none; min-width: 0; padding: 0 5px; }
   .loot-ownership { flex: 1 1 190px; max-width: 100%; overflow-x: auto; }
   .loot-select-all { flex: 0 0 auto; padding: 0 8px; }
-  .loot-grid { grid-template-columns: minmax(0, 1fr); padding: 8px 9px 12px; }
-  .loot-card { min-height: 108px; }
   .loot-batch { padding: 8px 10px; gap: 8px; }
   .loot-batch-info { width: 100%; gap: 6px; font-size: 12px; }
   .loot-batch-actions { width: 100%; }

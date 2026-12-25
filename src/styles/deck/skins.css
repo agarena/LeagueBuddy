@@ -363,12 +363,12 @@
 
 .skin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  grid-template-columns: repeat(auto-fill, 280px);
   gap: 14px;
   margin-top: 8px;
 }
 
-.champ-pop-grid { grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 14px; }
+.champ-pop-grid { grid-template-columns: repeat(auto-fill, 280px); gap: 14px; }
 
 .store-main > .empty { margin: 12px 0; }
 
@@ -379,7 +379,8 @@
 .plan-skin-grid .skin-card.cd-skin-card {
   position: relative;
   display: block;
-  width: 100%;
+  width: 280px;
+  height: 373px;
   min-width: 0;
   min-height: 0;
   aspect-ratio: 3 / 4;
@@ -793,22 +794,9 @@
 .sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--cd-line); }
 .sp-hint { font-size: 11px; color: var(--cd-dim); }
 
-@media (min-width: 1600px) {
-  .skin-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-}
-
-@media (min-width: 2300px) {
-  .skin-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-}
-
 @media (max-width: 1440px) {
   .store-page { padding: 12px 14px 0; }
   .store-layout { grid-template-columns: 238px minmax(0, 1fr); gap: 10px; }
-  .skin-grid { gap: 12px; }
-}
-
-@media (max-width: 1280px) {
-  .skin-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 }
 
 /* 皮肤页右上角：AI 选皮肤顾问（原总览页对话框迁入，紧凑输入框 + 建议弹窗） */

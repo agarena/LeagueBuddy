@@ -167,8 +167,8 @@
 .act-state { margin: 14px 0; padding: 18px 14px; border: 1px dashed var(--cd-line-strong); border-radius: 4px; background: rgba(11, 20, 29, 0.5); color: var(--cd-muted); text-align: center; font-size: 13px; }
 .act-state p { margin: 0 0 10px; }
 .act-retry { min-height: 28px; padding: 4px 10px; border: 1px solid var(--cd-teal-line); border-radius: 3px; background: var(--cd-teal-soft); color: var(--cd-teal); cursor: pointer; }
-.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding-top: 10px; }
-.act-card { overflow: hidden; border: 1px solid var(--cd-line); border-radius: 4px; background: linear-gradient(180deg, rgba(13, 23, 33, 0.94), rgba(8, 15, 22, 0.94)); transition: border-color 0.16s, transform 0.16s; }
+.act-grid { display: grid; grid-template-columns: repeat(auto-fill, 360px); gap: 12px; padding-top: 10px; }
+.act-card { width: 360px; height: 320px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--cd-line); border-radius: 4px; background: linear-gradient(180deg, rgba(13, 23, 33, 0.94), rgba(8, 15, 22, 0.94)); transition: border-color 0.16s, transform 0.16s; }
 .act-card:hover { border-color: var(--cd-teal-line); transform: translateY(-2px); }
 .act-media { position: relative; aspect-ratio: 16 / 7; background: linear-gradient(145deg, #132432, #0a131c) center / cover no-repeat; }
 .act-badge, .act-left { position: absolute; top: 8px; padding: 2px 6px; border-radius: 2px; font-size: 11px; font-weight: 700; backdrop-filter: blur(4px); }
@@ -312,7 +312,7 @@
 .plan-edit-hint { font-size: 12px; color: #c6e8e3; }
 .plan-msg { margin-top: 8px; padding: 7px 10px; border: 1px solid var(--cd-amber-line); border-radius: 3px; background: var(--cd-amber-soft); color: #f2d6a4; font-size: 12px; }
 .plan-main-body { margin-top: 12px; }
-.plan-skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 14px; align-items: start; }
+.plan-skin-grid { display: grid; grid-template-columns: repeat(auto-fill, 280px); gap: 14px; align-items: start; }
 .plan-skin-grid .skin-card.cd-skin-card { min-height: 0; }
 .plan-empty-skins { margin-top: 12px; padding: 22px 14px; border: 1px dashed var(--cd-line-strong); border-radius: 3px; text-align: center; color: var(--cd-muted); font-size: 13px; }
 

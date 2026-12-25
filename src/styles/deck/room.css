@@ -72,13 +72,16 @@
 
 /* ---------- 主体：卡墙 + 好友列（好友列独立一列，跨顶栏与卡墙两行） ---------- */
 .lb-room-body { grid-area: wall; min-height: 0; display: flex; padding: 10px var(--lb-page-pad-x) 12px; }
-.lb-wall { flex: 1 1 auto; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: start; gap: 12px; }
-.lb-wall.many { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
-.lb-wall.many > * { flex: 0 0 calc((100% - 48px) / 5); }
+.lb-wall { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.lb-wall > * { flex: 0 0 240px; }
+.lb-wall::-webkit-scrollbar { height: 6px; }
+.lb-wall::-webkit-scrollbar-track { background: transparent; }
+.lb-wall::-webkit-scrollbar-thumb { background: rgba(124, 160, 180, 0.3); border: 0; border-radius: 3px; }
+.lb-wall::-webkit-scrollbar-thumb:hover { background: rgba(124, 160, 180, 0.48); }
 
 /* 玩家卡：固定 5 列卡墙里的固定大小卡片；卡背是最近使用英雄的最新皮肤原画 */
 .lb-pcard {
-  position: relative; min-width: 0; height: 600px; max-height: 100%; overflow: hidden; isolation: isolate;
+  position: relative; flex: none; width: 240px; height: 600px; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column;
   border: 1px solid var(--lb-line); border-radius: var(--lb-r-xl); background: var(--lb-panel);
   box-shadow: var(--lb-shadow-1); color: var(--lb-text); text-align: left; cursor: pointer; padding: 0;
@@ -142,7 +145,7 @@
 .lb-pcard-recent .lb-rg-mid .lb-rg-meta { display: none; }
 
 /* 空位 */
-.lb-seat-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 600px; max-height: 100%; border: 1.5px dashed var(--lb-line-strong); border-radius: var(--lb-r-xl); background: rgba(12, 22, 32, 0.4); color: var(--lb-muted); cursor: pointer; font: inherit; transition: border-color var(--lb-dur-2), background var(--lb-dur-2), color var(--lb-dur-2), transform var(--lb-dur-2) var(--lb-ease-out); animation: lb-card-in var(--lb-dur-3) var(--lb-ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.lb-seat-empty { flex: none; width: 240px; height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; border: 1.5px dashed var(--lb-line-strong); border-radius: var(--lb-r-xl); background: rgba(12, 22, 32, 0.4); color: var(--lb-muted); cursor: pointer; font: inherit; transition: border-color var(--lb-dur-2), background var(--lb-dur-2), color var(--lb-dur-2), transform var(--lb-dur-2) var(--lb-ease-out); animation: lb-card-in var(--lb-dur-3) var(--lb-ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
 .lb-seat-empty:hover:not(:disabled) { border-color: var(--lb-amber-line); color: var(--lb-amber-2); background: rgba(232, 184, 106, 0.06); transform: translateY(-2px); }
 .lb-seat-empty:disabled, .lb-seat-empty.is-wait { cursor: default; }
 .lb-seat-empty.is-wait { border-style: dashed; opacity: 0.72; }
@@ -246,51 +249,16 @@
 .lb-ready-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lb-line-soft); font-size: var(--cd-fs-1); color: var(--lb-dim); line-height: 1.5; }
 .lb-ready-foot b { color: var(--lb-teal); font-weight: 700; }
 
-/* ---------- 窄窗口（1440 宽一档）：卡片变窄时压缩字号、徽章移到右上角、分路隐藏场次 ---------- */
+/* ---------- 窄窗口（1440 宽一档）：只压缩房间外围布局，卡片本身固定 240×600 不缩放 ---------- */
 @media (max-width: 1599px) {
   .lb-room-head { gap: 10px; }
   .cl-page.lb-room { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 12px; }
   .lb-friends { padding: 12px 10px 8px; }
   .lb-team { grid-template-columns: 240px minmax(0, 1fr) 330px; gap: 12px; }
-  .lb-pcard-top { position: relative; padding: 12px 12px 0; gap: 7px; }
-  .lb-pcard-top .lb-avatar { width: 34px; height: 34px; }
-  .lb-pcard-top .lb-badge { position: absolute; top: 11px; right: 11px; height: 18px; padding: 0 5px; font-size: var(--cd-fs-1); }
-  .lb-pcard-id { padding-right: 42px; }
-  .lb-pcard-id b { font-size: 13px; }
-  .lb-pcard-id span { font-size: var(--cd-fs-1); }
-  .lb-pcard-main { padding: 0 12px 8px; }
-  .lb-pcard-hero { font-size: var(--cd-fs-1); }
-  .lb-pcard-wr { gap: 9px; margin-bottom: 8px; }
-  .lb-pcard-wr .wr { font-size: 40px; }
-  .lb-pcard-wr .wr-side .lb-k { font-size: var(--cd-fs-1); white-space: nowrap; }
-  .lb-pcard-wr .wr-side .n { font-size: var(--cd-fs-1); white-space: nowrap; }
-  .lb-pcard-metrics { gap: 5px; margin-bottom: 8px; }
-  .lb-pcard-metric { padding: 5px 6px; }
-  .lb-pcard-metric .lb-k { font-size: var(--cd-fs-1); white-space: normal; line-height: 1.2; min-height: 24px; display: flex; align-items: center; }
-  .lb-pcard-metric .v b { font-size: 19px; }
-  .lb-pcard-metric .v i { font-size: var(--cd-fs-1); }
-  .lb-pcard-champs { gap: 4px; }
-  .lb-pcard-champs .ch { padding: 4px 5px; }
-  .lb-pcard-champs .ch img, .lb-pcard-champs .ch .lb-champ-fallback { width: 26px; height: 26px; }
-  .lb-pcard-champs .ch-txt b { font-size: var(--cd-fs-1); }
-  .lb-pcard-champs .ch-txt span { font-size: var(--cd-fs-1); }
-  .lb-pcard-lanes .lb-badge { font-size: var(--cd-fs-1); height: 20px; padding: 0 5px; }
-  .lb-pcard-lanes .lb-badge i { display: none; }
-  .lb-pcard-recent { padding: 8px 12px 12px; }
-  .lb-pcard-recent .lb-rg-row { height: 28px; }
-  .lb-pcard-recent .lb-rg-kda { font-size: 12px; }
-  .lb-pcard-nodata { font-size: var(--cd-fs-1); padding: 8px; }
   .lb-start-why { display: none; }
 }
 /* 窗口高度不足：压缩顶栏与底栏，给卡墙留高度 */
 @media (max-height: 780px) {
   .cl-page.lb-room { grid-template-rows: 58px minmax(0, 1fr) 96px; }
   .lb-room-body { padding-top: 12px; padding-bottom: 10px; }
-  .lb-pcard-recent .lb-rg-row { height: 26px; margin-bottom: 3px; }
-  .lb-pcard-wr .wr { font-size: 48px; }
-  .lb-pcard-metrics { margin-bottom: 6px; }
-  .lb-pcard-sec { margin-bottom: 6px; }
-}
-@media (max-height: 780px) and (max-width: 1599px) {
-  .lb-pcard-wr .wr { font-size: 36px; }
 }
