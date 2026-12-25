@@ -74,8 +74,8 @@
 - 线上地址：**https://skin-advisor-58797.app.workbuddy.host/?sharecode=2SLFJLFSPC**
   - 站点由 WorkBuddy 托管（站点名「皮肤决策助手官网」，domainPrefix `skin-advisor-58797`），同目录覆盖发布，链接与 sharecode 不变。
   - 平台有分享码门禁：不带 `?sharecode=2SLFJLFSPC` 会 403；软件内置请求（`core/app-update.js`、`core/bili-map.js`、`site/api/latest.json` 的 `downloadUrl`）必须带 sharecode。
-  - **发布上线使用 HC 调用 workbuddy 1 执行发布任务**，账号使用 **workbuddy1**（站点由 workbuddy 托管）。调用时整目录上传 `site/`，参数：`directory=site/`、`language=static`、`entryHtml=index.html`、`domainPrefix=skin-advisor-58797`、`userAskedToPublish=true`。
-  - **2026-12-22 起 HC 发布通道不可用（发布任务执行失败），暂不修复**：发布上线一律由用户手动操作（把 `site/` 目录交给 WorkBuddy 按上述参数覆盖发布）；AI 不得再尝试 HC 自动发布，自动通道恢复须等用户明确通知。发布前仍须完成 mtime 对齐等本节准备工作，并在用户发布后运行 `npm run verify:online` 验证。
+  - **桌面版 WorkBuddy 直接使用内置 `workbuddy_sites_deploy` 工具发布**（2026-12-25 用户明确说明并验证可用：此前“AI 不得自动发布”的 HC 限制是给外部 Agent 写的，桌面版 WorkBuddy 不受此限）。参数：`directory` 为 `site/` 绝对路径、`language=static`、`entryHtml=index.html`、`domainPrefix=skin-advisor-58797`、`userAskedToPublish=true`（仅在用户当次明确要求发布时置 true）；发布完成后必须运行 `npm run verify:online` 与公网独立检查。只有内置工具明确报错且不可重试时，才把 `site/` 交用户手动覆盖发布。
+  - 提示：`workbuddy_sites_deploy` 为整目录打包上传；为控制上传体积（约 ≤255MB 上限）且不重复传未变化的模型包，可把模型包 zip 本地备份移出 `site/assets/downloads/` 再发布（远端已存在且覆盖不删除缺失文件，发布后仍须 HEAD 校验模型包 URL 返回 200 且大小一致）。
   - 当前发布工具的整目录覆盖只做覆盖/新增，**不会删除远端已存在但本地缺失的旧文件/旧安装包**；发布后若发现旧包仍可访问，如实告知用户，不要谎报已删除。
   - **未经用户明确同意，不得执行发布上线或 `git push`。**
 - **对外发布必须同时更新网站与 GitHub 且版本一致（务必遵守）**：
@@ -114,7 +114,7 @@
    - 重排后逐文件校验内容与重排前完全一致，**重排会改变 zip 字节，必须重新计算 SHA256 和大小**，并同步回 `site/api/latest.json`、`site/index.html`、`site/changelog.html`、`README.md` 等所有展示位置；
    - 文件名保持 `LeagueBuddy-<版本>-<YYYYMMDDHHMM>-x64.zip`（不要加 `-main` 等后缀）。
 4. 对齐时间戳：让 `site/index.html` 与 `site/api/latest.json` 的修改时间（上传后体现为 HTTP `Last-Modified`）与包文件名时间戳相差不超过 **2 小时**（必要时发布前用 `utime` 调整文件 mtime，不改内容）。
-5. 部署网站：把更新后的 `site/` 整目录覆盖发布到 WorkBuddy 原站点（上传总量上限约 255MB，注意 `site/` 体积；HC 自动发布通道不可用时由用户手动操作，见上节参数）。
+5. 部署网站：把更新后的 `site/` 整目录覆盖发布到 WorkBuddy 原站点（上传总量上限约 255MB，注意 `site/` 体积；桌面版 WorkBuddy 优先用内置 `workbuddy_sites_deploy` 直接覆盖发布，参数见上节）。
 6. **同步更新 GitHub 上的版本**：无论用户说的是「更新网站」还是「更新 GitHub」，在用户确认对外发布后都必须完成本步骤：推送发布版本的 `main` 提交到 `origin`、推送与版本号一致的 tag（如 `v1.1.38`）、创建/更新 GitHub Release 并设为 Latest（说明与 `site/api/latest.json`、`site/changelog.html` 当前版本一致），并上传与站点相同的最终便携版 zip 到 Release 附件；核对仓库版本文件与 Release 版本均与下载页一致（详见「下载发布页与线上地址」）。不得只更新网站或只更新 GitHub 其中一端。
 7. 发布后运行 **`npm run verify:online`**，必须全部通过（否则视为发布未完成）：
    - 线上首页与 `api/latest.json` 的 HTTP `Last-Modified` 与包文件名时间戳（`YYYYMMDDHHMM`，北京时间）相差不超过 2 小时；
